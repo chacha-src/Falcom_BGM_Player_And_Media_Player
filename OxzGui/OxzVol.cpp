@@ -11,6 +11,7 @@
 static const wchar_t* kKey = L"Software\\OxzGui";
 static int gAsk = 0;
 static int gSfx = 0;
+static int gCompat = 0;
 static int gThreads = 0;
 static unsigned long long gSplit = 0;
 static std::wstring gSplitText;
@@ -79,29 +80,34 @@ static void RememberSplit(const wchar_t* text)
 
 void OxzOptApply()
 {
-	DWORD ask = 0, sfx = 0, threads = 0, cb = sizeof(DWORD);
+	DWORD ask = 0, sfx = 0, compat = 0, threads = 0, cb = sizeof(DWORD);
 	wchar_t text[64];
 	DWORD n = sizeof(text);
 	if (RegGetValueW(HKEY_CURRENT_USER, kKey, L"ask", RRF_RT_REG_DWORD, NULL, &ask, &cb) != ERROR_SUCCESS) ask = 0;
 	cb = sizeof(DWORD);
 	if (RegGetValueW(HKEY_CURRENT_USER, kKey, L"sfx", RRF_RT_REG_DWORD, NULL, &sfx, &cb) != ERROR_SUCCESS) sfx = 0;
 	cb = sizeof(DWORD);
+	if (RegGetValueW(HKEY_CURRENT_USER, kKey, L"compat", RRF_RT_REG_DWORD, NULL, &compat, &cb) != ERROR_SUCCESS) compat = 0;
+	cb = sizeof(DWORD);
 	if (RegGetValueW(HKEY_CURRENT_USER, kKey, L"threads", RRF_RT_REG_DWORD, NULL, &threads, &cb) != ERROR_SUCCESS) threads = 0;
 	text[0] = 0;
 	if (RegGetValueW(HKEY_CURRENT_USER, kKey, L"split", RRF_RT_REG_SZ, NULL, text, &n) != ERROR_SUCCESS) text[0] = 0;
 	gAsk = ask ? 1 : 0;
 	gSfx = sfx ? 1 : 0;
+	gCompat = compat ? 1 : 0;
 	if ((int)threads < 0) threads = 0;
-	if (threads > 12) threads = 12;
+	if (threads > 64) threads = 64;
 	gThreads = (int)threads;
 	gSplitText = text;
 	gSplit = OxzParseBytes(text);
 	if (gSplit && gSplit < 64ull * 1024ull) gSplit = 64ull * 1024ull;
 	OxzCoreSetThreads(gThreads);
+	OxzCoreSetCompat(gCompat);
 }
 
 int OxzOptAsk() { return gAsk; }
 int OxzOptSfx() { return gSfx; }
+int OxzOptCompat() { return gCompat; }
 int OxzOptThreads() { return gThreads; }
 unsigned long long OxzOptSplit() { return gSplit; }
 const wchar_t* OxzOptSplitText() { return gSplitText.c_str(); }
@@ -120,11 +126,19 @@ void OxzOptSetSfx(int on)
 	RegSetKeyValueW(HKEY_CURRENT_USER, kKey, L"sfx", REG_DWORD, &v, sizeof(v));
 }
 
+void OxzOptSetCompat(int on)
+{
+	DWORD v = on ? 1 : 0;
+	gCompat = (int)v;
+	OxzCoreSetCompat((int)v);
+	RegSetKeyValueW(HKEY_CURRENT_USER, kKey, L"compat", REG_DWORD, &v, sizeof(v));
+}
+
 void OxzOptSetThreads(int n)
 {
 	DWORD v;
 	if (n < 0) n = 0;
-	if (n > 12) n = 12;
+	if (n > 64) n = 64;
 	gThreads = n;
 	v = (DWORD)n;
 	OxzCoreSetThreads(n);

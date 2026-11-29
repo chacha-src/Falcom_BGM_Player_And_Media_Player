@@ -38,18 +38,28 @@ OxzCore.lib のほかに、同じランタイムで作った次の静的ライ�
 ■ 初期設定
 
 関数は C リンケージです。パスは wchar_t の絶対パスでも相対パスでも受け取れます。
-戻り値は OXZ_CORE_OK (0)、OXZ_CORE_ERR (2)、中身が空のときの OXZ_CORE_EMPTY (3) です。
+戻り値は OXZ_CORE_OK (0)、OXZ_CORE_ERR (2)、中身が空のときの OXZ_CORE_EMPTY (3)、
+中断されたときの OXZ_CORE_CANCEL (4) です。
 
   OxzCoreSetLevel(10);     /* 1 は速い。10 は小さい。未設定時は 10 */
   OxzCoreSetPpmd(1);       /* 0 で PPMd を使わない */
-  OxzCoreSetThreads(0);    /* 0 は自動。1 から 12 */
+  OxzCoreSetThreads(0);    /* 0 は自動。1 から 64 */
+  OxzCoreSetCompat(0);     /* 1 で旧版 v1 互換コーデック・フィルタのみ使用 */
+  OxzCoreCancel();         /* 進行中の圧縮・展開・検証を安全に中断 */
+  OxzCoreResetCancel();    /* 次の処理の前に中断フラグを解除 */
 
+新規コーデックとして BCM (19: SA-IS BWT + MTF + RLE0 + SSE Range Coder)、
+ROLZ (20: Reduced-Offset LZ + Range Coder)、rANS (21: 4-way Order-0/1 rANS)、
+Pict2 (22: YCoCg-R + MED 2D 可逆画像圧縮: BMP/TGA/PPM/PGM/DDS) を備え、
+前処理フィルタとして RIP相対変換 (1)、Delta-1 (2)、Delta-4 (4) に加え
+BCJ-x86 (8)、AVX2 Shuffle-4 (16)、AVX2 Shuffle-2 (32) を自動選択します。
+同一内容のファイルは 128-bit ハッシュ + CRC32 + バイト比較で自動重複排除されます。
 レベル 4 以上は、先に軽い設定で候補を試し、有力なものだけ本番の設定でやり直します。
 256KB 以下はファイル全体で方式を決めます。それより大きいファイルは、等間隔の
 8 箇所、合計 128KB で決めます。PPMd は 8MB を超えるファイルには使いません。
 
 
-■ 新規に書く
+■ 新規に書く / 直接入力から書く
 
 作業フォルダの中身が、そのまま書庫の中の相対パスになります。
 
@@ -58,6 +68,10 @@ OxzCore.lib のほかに、同じランタイムで作った次の静的ライ�
   if (rc == OXZ_CORE_EMPTY) { /* フォルダにファイルが無い */ }
   if (rc != OXZ_CORE_OK) { /* 失敗。中途半端な .oxz は残さない */ }
 
+一時フォルダへコピーせず、任意のファイル・フォルダ配列から直接作成（または既存の OXZPKG へ無展開で差分追記）する場合は OxzCoreSaveInputs を使います。
+
+  int rc2 = OxzCoreSaveInputs(inputs, inputCount, existingOxzOrNull, L"C:\\out\\data.oxz", &bytes, OnProg, NULL);
+
 保存は data.oxz.building に書いてから、成功したときだけ data.oxz へ移します。
 OnProg は次の形です。展開中は別スレッドから呼ばれることがあるので、
 画面を触るときは自分で直列化してください。
@@ -65,7 +79,7 @@ OnProg は次の形です。展開中は別スレッドから呼ばれること�
   void OnProg(const wchar_t* name, unsigned index, unsigned total, int pct, void* user);
 
 
-■ 開く
+■ 開く・メモリ上で検証する
 
   if (!OxzCoreIsPkg(path)) { /* OXZPKG ではない。古い 7z 形式の oxz は 0 */ }
 
@@ -74,12 +88,15 @@ OnProg は次の形です。展開中は別スレッドから呼ばれること�
   uint64_t baseOff = 0, baseSize = 0;
   if (OxzCoreReadDir(path, &items, &count, &baseOff, &baseSize) != OXZ_CORE_OK) { /* 失敗 */ }
   for (int i = 0; i < count; ++i) {
-    /* items[i].name は相対パス。isDir、tomb（削除印）、unpacked、packed、method */
+    /* items[i].name は相対パス。isDir、tomb（削除印）、unpacked、packed、method、flags */
   }
   OxzCoreFreeItems(items, count);
 
 baseSize が 0 より大きいときは、先頭に古い 7z 形式の本体が付いています。
 OxzCoreReadDir はその本体を展開しません。一覧だけです。
+ディスクへ一切書き出さず、メモリマップ上で全エントリを並列デコード＋CRC32 検証する場合は OxzCoreVerify を呼びます。
+
+  int vrc = OxzCoreVerify(path, BaseVerifyFn, NULL, OnVerifyItem, NULL);
 
 
 ■ 展開する
@@ -162,20 +179,30 @@ The caller includes only OxzCore.h. Codec headers are not part of the public int
 Setup
 
 The functions use C linkage. Paths are wchar_t, absolute or relative.
-Return values are OXZ_CORE_OK (0), OXZ_CORE_ERR (2), and OXZ_CORE_EMPTY (3)
-when a new archive would contain no files.
+Return values are OXZ_CORE_OK (0), OXZ_CORE_ERR (2), OXZ_CORE_EMPTY (3)
+when a new archive would contain no files, and OXZ_CORE_CANCEL (4) when
+cancelled.
 
   OxzCoreSetLevel(10);     /* 1 is fast, 10 is small. Default is 10. */
   OxzCoreSetPpmd(1);       /* 0 disables PPMd. */
-  OxzCoreSetThreads(0);    /* 0 is automatic. The range is 1 to 12. */
+  OxzCoreSetThreads(0);    /* 0 is automatic. The range is 1 to 64. */
+  OxzCoreSetCompat(0);     /* 1 restricts encoding to legacy v1 codecs/filters. */
+  OxzCoreCancel();         /* requests safe cancellation of an active operation. */
+  OxzCoreResetCancel();    /* clears the cancel flag before a new operation. */
 
+In addition to legacy codecs (0..18) and filters (RIP=1, Delta-1=2, Delta-4=4),
+the library includes BCM (19: SA-IS BWT + MTF + RLE0 + SSE range coder),
+ROLZ (20: reduced-offset LZ + range coder), rANS (21: 4-way interleaved rANS),
+and Pict2 (22: YCoCg-R + MED 2D lossless image codec for BMP/TGA/PPM/PGM/DDS),
+plus BCJ-x86 (8), AVX2 Shuffle-4 (16), and AVX2 Shuffle-2 (32), with automatic
+exact content deduplication across identical files.
 At level 4 and above the library scouts every codec with a fast setting,
 then re-encodes only the likely winners at the real setting. A file of
 256KB or less is judged whole. A larger file is judged from eight evenly
 spaced samples, 128KB in total. PPMd is not used on a file over 8MB.
 
 
-Create
+Create / Direct Input Save
 
 The directory tree becomes the paths inside the archive.
 
@@ -184,6 +211,12 @@ The directory tree becomes the paths inside the archive.
   if (rc == OXZ_CORE_EMPTY) { /* the directory has no files */ }
   if (rc != OXZ_CORE_OK) { /* failed. A partial .oxz is not left behind. */ }
 
+To pack arbitrary files and directories directly without copying to a staging
+directory (and optionally append/overwrite onto an existing OXZPKG without
+decompressing unchanged blocks), call OxzCoreSaveInputs:
+
+  int rc2 = OxzCoreSaveInputs(inputs, inputCount, existingOxzOrNull, L"C:\\out\\data.oxz", &bytes, OnProg, NULL);
+
 Save writes data.oxz.building and replaces data.oxz only after success.
 OnProg has this shape. During extract it may run on a worker thread, so
 marshal any UI work yourself.
@@ -191,7 +224,7 @@ marshal any UI work yourself.
   void OnProg(const wchar_t* name, unsigned index, unsigned total, int pct, void* user);
 
 
-Open
+Open & In-RAM Verify
 
   if (!OxzCoreIsPkg(path)) { /* not OXZPKG. An older 7z-bodied oxz returns 0. */ }
 
@@ -200,12 +233,16 @@ Open
   uint64_t baseOff = 0, baseSize = 0;
   if (OxzCoreReadDir(path, &items, &count, &baseOff, &baseSize) != OXZ_CORE_OK) { /* failed */ }
   for (int i = 0; i < count; ++i) {
-    /* items[i].name is the relative path. isDir, tomb (deleted), unpacked, packed, method */
+    /* items[i].name is the relative path. isDir, tomb (deleted), unpacked, packed, method, flags */
   }
   OxzCoreFreeItems(items, count);
 
 When baseSize is greater than 0, an older 7z body is still attached.
 OxzCoreReadDir does not extract that body. It only lists the archive.
+To verify all entries in RAM via memory mapping and parallel CRC32 checks
+without writing to disk, call OxzCoreVerify:
+
+  int vrc = OxzCoreVerify(path, BaseVerifyFn, NULL, OnVerifyItem, NULL);
 
 
 Extract

@@ -89,6 +89,7 @@ extern "C" static void OxzSaveProg(const wchar_t* name, unsigned index, unsigned
 		unsigned long long n = p->weightNumer;
 		if (n > p->weightDenom) n = p->weightDenom;
 		overallTen += (int)(((unsigned long long)p->span * 10ull * n) / p->weightDenom);
+		OxzProgBytes(n, p->weightDenom);
 		if (!index) holdPlace = 1;
 		else if (shown < 1) shown = 1;
 	} else if (total) {
@@ -272,6 +273,14 @@ void OxzProgFile(const wchar_t* file, unsigned index, unsigned total, int filePc
 	if (overall < 0) overall = 0;
 	if (overall > 100) overall = 100;
 	OxzProgDetail(file, index, total, filePct * 10, overall * 10);
+}
+
+void OxzProgBytes(unsigned long long done, unsigned long long total)
+{
+	OxzProgLock();
+	if (done > gProg.bytesDone) gProg.bytesDone = done;
+	if (total > gProg.bytesTotal) gProg.bytesTotal = total;
+	OxzProgUnlock();
 }
 
 void OxzProgRead(OxzSnap* out)
@@ -492,9 +501,22 @@ bool OxzReadList(const std::wstring& file, std::vector<std::wstring>& out)
 		return false;
 	}
 	CloseHandle(h);
-	const wchar_t* p = (const wchar_t*)buf;
-	size_t n = (size_t)sz.QuadPart / sizeof(wchar_t);
-	if (n && p[0] == 0xFEFF) { p++; n--; }
+	std::wstring decoded;
+	const wchar_t* p = NULL;
+	size_t n = 0;
+	if (sz.QuadPart >= 3 && buf[0] == 0xEF && buf[1] == 0xBB && buf[2] == 0xBF) {
+		int wn = MultiByteToWideChar(CP_UTF8, 0, (const char*)(buf + 3), (int)(sz.QuadPart - 3), NULL, 0);
+		if (wn > 0) {
+			decoded.resize((size_t)wn);
+			MultiByteToWideChar(CP_UTF8, 0, (const char*)(buf + 3), (int)(sz.QuadPart - 3), &decoded[0], wn);
+			p = decoded.data();
+			n = decoded.size();
+		}
+	} else {
+		p = (const wchar_t*)buf;
+		n = (size_t)sz.QuadPart / sizeof(wchar_t);
+		if (n && p[0] == 0xFEFF) { p++; n--; }
+	}
 	std::wstring cur;
 	for (size_t i = 0; i < n; ++i) {
 		if (p[i] == L'\r') continue;
@@ -684,6 +706,7 @@ int OxzExtractTo(const wchar_t* arc, const wchar_t* dest, std::wstring& err, int
 			prog.usedBase = 0;
 			rc = OxzCoreExtract(use.c_str(), dest, OxzPkgBase, &prog, OxzPkgProg, &prog);
 			OxzReleaseOxz(use, temp);
+			if (rc == OXZ_CORE_CANCEL) return OXZ_CORE_CANCEL;
 			if (rc != OXZ_CORE_OK) {
 				err = prog.err.empty() ? OxzTxt(OS_OPEN_FAIL) : prog.err;
 				return 2;
@@ -698,6 +721,7 @@ int OxzExtractTo(const wchar_t* arc, const wchar_t* dest, std::wstring& err, int
 		prog.span = span;
 		prog.usedBase = 0;
 		rc = OxzCoreExtract(arc, dest, OxzPkgBase, &prog, OxzPkgProg, &prog);
+		if (rc == OXZ_CORE_CANCEL) return OXZ_CORE_CANCEL;
 		if (rc != OXZ_CORE_OK) {
 			err = prog.err.empty() ? OxzTxt(OS_OPEN_FAIL) : prog.err;
 			return 2;
@@ -722,6 +746,7 @@ int OxzTest(const wchar_t* arc, std::wstring& err, int base, int span)
 {
 	std::vector<OxzTestRow> rows;
 	int rc = OxzTestArchive(arc, rows, err, base, span);
+	if (rc == OXZ_CORE_CANCEL) return OXZ_CORE_CANCEL;
 	if (rc != 0 && err.empty()) err = OxzTxt(OS_TEST_FAIL);
 	return rc;
 }
@@ -743,6 +768,7 @@ int OxzPackWork(const std::wstring& work, const std::wstring& archive, unsigned 
 	prog.usedBase = 0;
 	rc = OxzCoreSave(work.c_str(), archive.c_str(), &n, OxzSaveProg, &prog);
 	bytes = n;
+	if (rc == OXZ_CORE_CANCEL) return OXZ_CORE_CANCEL;
 	if (rc == OXZ_CORE_EMPTY) { err = OxzTxt(OS_EMPTY); return 2; }
 	if (rc != OXZ_CORE_OK) { err = OxzTxt(OS_SAVE_FAIL); return 2; }
 	if (OxzIsOxz(archive) && !OxzSealOutput(archive, &bytes, err)) return 2;
@@ -760,15 +786,89 @@ static int OxzTakeInput(const std::wstring& path, const std::wstring& dest)
 
 int OxzMergePack(const std::wstring& existing, const std::vector<std::wstring>& inputs, const std::wstring& dest, unsigned long long& bytes, std::wstring& err)
 {
+	int has = !existing.empty() && GetFileAttributesW(existing.c_str()) != INVALID_FILE_ATTRIBUTES;
+	int wrap = OxzTarWrap(dest.c_str());
+	int isZip = OxzEndsI(dest.c_str(), L".zip");
+
+	std::vector<std::wstring> validPaths;
+	validPaths.reserve(inputs.size());
+	for (size_t i = 0; i < inputs.size(); ++i) {
+		if (OxzTakeInput(inputs[i], dest))
+			validPaths.push_back(inputs[i]);
+	}
+	if (validPaths.empty()) {
+		err = OxzTxt(OS_NOTHING);
+		return 2;
+	}
+
+	OxzProgArchive(dest.c_str());
+
+	/* Fast zero-temp direct compression path for .oxz (new or incremental pure OXZPKG) */
+	if (wrap < 0 && !isZip) {
+		if (OxzIsOxz(dest) && OxzOptSfx()) {
+			std::wstring stub = OxzBeside(L"OxzSfx.exe");
+			if (GetFileAttributesW(stub.c_str()) == INVALID_FILE_ATTRIBUTES) { err = OxzTxt(OS_SFX_MISSING); return 2; }
+		}
+		std::vector<OxzCoreInput> coreIns(validPaths.size());
+		for (size_t i = 0; i < validPaths.size(); ++i) {
+			coreIns[i].rel = NULL;
+			coreIns[i].disk = validPaths[i].c_str();
+			coreIns[i].isDir = 0;
+		}
+		if (!has) {
+			OxzSpanProg prog;
+			unsigned long long n = 0;
+			prog.base = 0;
+			prog.span = 100;
+			int rc = OxzCoreSaveInputs(coreIns.data(), coreIns.size(), NULL, dest.c_str(), &n, OxzSaveProg, &prog);
+			bytes = n;
+			if (rc == OXZ_CORE_CANCEL) return OXZ_CORE_CANCEL;
+			if (rc == OXZ_CORE_EMPTY) { err = OxzTxt(OS_EMPTY); return 2; }
+			if (rc == OXZ_CORE_OK) {
+				if (OxzIsOxz(dest) && !OxzSealOutput(dest, &bytes, err)) return 2;
+				return 0;
+			}
+			err = OxzTxt(OS_SAVE_FAIL);
+			return 2;
+		} else {
+			std::wstring exUse;
+			int exTemp = 0;
+			int haveExPkg = OxzMaterializeOxz(existing.c_str(), exUse, &exTemp);
+			if (!haveExPkg && OxzCoreIsPkg(existing.c_str())) {
+				exUse = existing;
+				exTemp = 0;
+				haveExPkg = 1;
+			}
+			if (haveExPkg) {
+				OxzSpanProg prog;
+				unsigned long long n = 0;
+				prog.base = 0;
+				prog.span = 100;
+				int rc = OxzCoreSaveInputs(coreIns.data(), coreIns.size(), exUse.c_str(), dest.c_str(), &n, OxzSaveProg, &prog);
+				OxzReleaseOxz(exUse, exTemp);
+				if (rc == OXZ_CORE_CANCEL) return OXZ_CORE_CANCEL;
+				if (rc == OXZ_CORE_OK) {
+					bytes = n;
+					if (OxzIsOxz(dest) && !OxzSealOutput(dest, &bytes, err)) return 2;
+					return 0;
+				}
+				/* If existing had a foreign/7z base, fall through cleanly to staging directory */
+			}
+		}
+	}
+
+	/* Fast zero-temp direct compression path for brand-new .zip */
+	if (!has && isZip) {
+		return OxzWriteZipInputs(validPaths, dest, bytes, err, 0, 100);
+	}
+
+	/* Fallback staging path for .tar*, appending to .zip, or legacy 7z-base .oxz */
 	std::wstring work = OxzNewWork();
 	int rc = 2;
-	int added = 0;
-	int has = !existing.empty() && GetFileAttributesW(existing.c_str()) != INVALID_FILE_ATTRIBUTES;
 	int extSpan = has ? 35 : 0;
 	int impSpan = 15;
 	int packBase = extSpan + impSpan;
 	int packSpan = 100 - packBase;
-	OxzProgArchive(dest.c_str());
 	if (has) {
 		rc = OxzExtractTo(existing.c_str(), work.c_str(), err, 0, extSpan);
 		if (rc != 0) {
@@ -779,29 +879,16 @@ int OxzMergePack(const std::wstring& existing, const std::vector<std::wstring>& 
 	}
 	unsigned files = 0;
 	unsigned long long nbytes = 0;
-	for (size_t i = 0; i < inputs.size(); ++i) {
-		if (!OxzTakeInput(inputs[i], dest)) continue;
-		OxzCountPath(inputs[i], files, nbytes);
-	}
+	for (size_t i = 0; i < validPaths.size(); ++i)
+		OxzCountPath(validPaths[i], files, nbytes);
 	{
 		OxzScopeHold hold(extSpan, impSpan, files, nbytes);
-		for (size_t i = 0; i < inputs.size(); ++i) {
-			if (!OxzTakeInput(inputs[i], dest)) continue;
-			OxzImportOne(inputs[i], work);
-			added++;
-		}
+		for (size_t i = 0; i < validPaths.size(); ++i)
+			OxzImportOne(validPaths[i], work);
 	}
-	if (added <= 0) {
-		err = OxzTxt(OS_NOTHING);
-		OxzRmTree(work);
-		return 2;
-	}
-	{
-		int wrap = OxzTarWrap(dest.c_str());
-		if (wrap >= 0) rc = OxzWriteTar(work, dest, bytes, err, packBase, packSpan);
-		else if (OxzEndsI(dest.c_str(), L".zip")) rc = OxzWriteZip(work, dest, bytes, err, packBase, packSpan);
-		else rc = OxzPackWork(work, dest, bytes, err, packBase, packSpan);
-	}
+	if (wrap >= 0) rc = OxzWriteTar(work, dest, bytes, err, packBase, packSpan);
+	else if (isZip) rc = OxzWriteZip(work, dest, bytes, err, packBase, packSpan);
+	else rc = OxzPackWork(work, dest, bytes, err, packBase, packSpan);
 	OxzRmTree(work);
 	return rc;
 }

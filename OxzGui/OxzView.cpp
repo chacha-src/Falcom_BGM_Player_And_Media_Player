@@ -13,10 +13,24 @@
 static COLORREF MapColor(int i)
 {
 	static const COLORREF c[] = {
-		RGB(70, 130, 200), RGB(60, 160, 110), RGB(210, 130, 60), RGB(160, 80, 170),
-		RGB(200, 80, 100), RGB(50, 150, 170), RGB(170, 150, 50), RGB(110, 110, 190)
+		RGB(64, 140, 218), RGB(52, 168, 116), RGB(224, 134, 54), RGB(166, 86, 188),
+		RGB(214, 78, 102), RGB(44, 162, 182), RGB(182, 152, 46), RGB(108, 112, 206),
+		RGB(228, 102, 72), RGB(76, 178, 154), RGB(144, 118, 214), RGB(194, 98, 154),
+		RGB(92, 158, 76),  RGB(208, 162, 64), RGB(72, 128, 178), RGB(168, 108, 86)
 	};
-	return c[i & 7];
+	return c[i & 15];
+}
+
+static void FormatMapUnit(unsigned long long n, wchar_t* out, size_t cch)
+{
+	static const wchar_t* u[] = { L"B", L"KB", L"MB", L"GB", L"TB" };
+	double v = (double)n;
+	int i = 0;
+	while (v >= 1024.0 && i < 4) { v /= 1024.0; i++; }
+	if (i == 0) _snwprintf_s(out, cch, _TRUNCATE, L"%llu B", n);
+	else if (v >= 100.0) _snwprintf_s(out, cch, _TRUNCATE, L"%.0f %s", v, u[i]);
+	else if (v >= 10.0) _snwprintf_s(out, cch, _TRUNCATE, L"%.1f %s", v, u[i]);
+	else _snwprintf_s(out, cch, _TRUNCATE, L"%.2f %s", v, u[i]);
 }
 
 struct MapView {
@@ -36,31 +50,68 @@ struct MapView {
 
 static MapView* gMap;
 
+static void UpdateMapScroll(HWND hwnd, MapView* v)
+{
+	if (!hwnd || !v) return;
+	RECT rc;
+	GetClientRect(hwnd, &rc);
+	int page = rc.bottom > 40 ? rc.bottom : 40;
+	SCROLLINFO si;
+	memset(&si, 0, sizeof(si));
+	si.cbSize = sizeof(si);
+	si.fMask = SIF_RANGE | SIF_PAGE | SIF_POS;
+	si.nMin = 0;
+	si.nMax = v->content > 0 ? v->content : 0;
+	si.nPage = (UINT)page;
+	if (v->scroll > v->content - page) v->scroll = v->content - page;
+	if (v->scroll < 0) v->scroll = 0;
+	si.nPos = v->scroll;
+	SetScrollInfo(hwnd, SB_VERT, &si, TRUE);
+}
+
 static void MapPaint(HWND hwnd, MapView* v)
 {
 	PAINTSTRUCT ps;
 	HDC win = BeginPaint(hwnd, &ps);
 	RECT rc;
 	GetClientRect(hwnd, &rc);
+	int cw = rc.right > 1 ? rc.right : 1;
+	int ch = rc.bottom > 1 ? rc.bottom : 1;
 	void* plate = NULL;
 	HDC dc = win;
+	HDC memDc = NULL;
+	HBITMAP memBmp = NULL;
+	HGDIOBJ oldBmp = NULL;
 	COLORREF wash = OxzPerPixelAcrylic() ? RGB(1, 1, 1) : OxzLook().bg0;
-	if (OxzPerPixelAcrylic())
-		dc = OxzPlateBegin(&plate, win, rc.right > 0 ? rc.right : 1, rc.bottom > 0 ? rc.bottom : 1, wash);
+	if (OxzPerPixelAcrylic()) {
+		dc = OxzPlateBegin(&plate, win, cw, ch, wash);
+	} else {
+		memDc = CreateCompatibleDC(win);
+		memBmp = CreateCompatibleBitmap(win, cw, ch);
+		if (memDc && memBmp) {
+			oldBmp = SelectObject(memDc, memBmp);
+			dc = memDc;
+		}
+	}
 	const OxzPal& pal = OxzLook();
 	HBRUSH bg = CreateSolidBrush(wash);
 	FillRect(dc, &rc, bg);
 	DeleteObject(bg);
 	SetBkMode(dc, TRANSPARENT);
 	HFONT old = (HFONT)SelectObject(dc, v->font);
-	int y = 12 - v->scroll;
-	wchar_t head[320];
+	int y = 14 - v->scroll;
+	wchar_t head[360];
 	if (v->known && v->size) {
-		wchar_t a[48], b[48], r[32];
+		wchar_t a[48], b[48], r[32], savedStr[48];
 		OxzFormatGrouped(v->size, a, 48);
 		OxzFormatGrouped(v->packed, b, 48);
 		OxzFormatRatio(v->packed, v->size, r, 32);
-		_snwprintf_s(head, _TRUNCATE, L"%s    %s  →  %s    %s", v->title.c_str(), a, b, r);
+		if (v->packed < v->size) {
+			FormatMapUnit(v->size - v->packed, savedStr, 48);
+			_snwprintf_s(head, _TRUNCATE, L"%s    %s  \x2192  %s  (%s,  -%s)", v->title.c_str(), a, b, r, savedStr);
+		} else {
+			_snwprintf_s(head, _TRUNCATE, L"%s    %s  \x2192  %s  (%s)", v->title.c_str(), a, b, r);
+		}
 	} else {
 		wchar_t a[48];
 		OxzFormatGrouped(v->size, a, 48);
@@ -69,7 +120,7 @@ static void MapPaint(HWND hwnd, MapView* v)
 	SetTextColor(dc, pal.text);
 	TextOutW(dc, 16, y, head, (int)wcslen(head));
 	y += 28;
-	int barX = 16, barW = rc.right - 32;
+	int barX = 16, barW = cw - 32;
 	if (barW < 40) barW = 40;
 	RECT full = { barX, y, barX + barW, y + 18 };
 	HBRUSH pale = CreateSolidBrush(pal.bg1);
@@ -85,68 +136,126 @@ static void MapPaint(HWND hwnd, MapView* v)
 		DeleteObject(ink);
 	}
 	y += 36;
+	int colW = (cw - 64) / 3;
+	if (colW < 180) colW = 180;
+	if (colW > 300) colW = 300;
 	int left = 16;
-	int right = rc.right - 220;
-	if (right < left + 180) right = left + 180;
-	int midL = left + 200;
-	int midR = right;
+	int right = cw - colW - 16;
+	if (right < left + colW + 80) right = left + colW + 80;
+	int midL = left + colW + 8;
+	int midR = right - 8;
+
 	v->fy.assign(v->folders.size(), 0);
 	v->cy.assign(v->codecs.size(), 0);
 	int fy0 = y;
 	for (size_t i = 0; i < v->folders.size(); ++i) {
-		v->fy[i] = y + 10;
+		v->fy[i] = y + 14;
 		const OxzMapNode& n = v->folders[i];
-		TextOutW(dc, left, y, n.name.c_str(), (int)n.name.size());
+		wchar_t label[240];
 		if (n.size) {
-			wchar_t r[32];
+			wchar_t hu[32], r[32];
+			FormatMapUnit(n.packed ? n.packed : n.size, hu, 32);
 			OxzFormatRatio(n.packed, n.size, r, 32);
-			TextOutW(dc, left + 186, y + 14, r, (int)wcslen(r));
+			_snwprintf_s(label, _TRUNCATE, L"%s  (%s, %s)", n.name.c_str(), hu, r);
+		} else {
+			wcsncpy_s(label, n.name.c_str(), _TRUNCATE);
 		}
-		RECT b = { left, y + 16, left + 180, y + 26 };
+		RECT tr = { left, y, left + colW, y + 18 };
+		SetTextColor(dc, pal.text);
+		DrawTextW(dc, label, -1, &tr, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+		RECT b = { left, y + 20, left + colW - 12, y + 29 };
 		HBRUSH pale2 = CreateSolidBrush(pal.bg1);
 		FillRect(dc, &b, pale2);
 		DeleteObject(pale2);
 		if (n.size) {
 			unsigned long long use = n.packed && n.packed < n.size ? n.packed : n.size;
-			int w = (int)(180ull * use / n.size);
-			if (w < 1) w = 1;
-			RECT p = { left, y + 16, left + w, y + 26 };
+			int bw = (colW - 12);
+			int w = (int)((unsigned long long)bw * use / n.size);
+			if (w < 2) w = 2;
+			if (w > bw) w = bw;
+			RECT p = { left, y + 20, left + w, y + 29 };
 			HBRUSH ink = CreateSolidBrush(pal.accent2);
 			FillRect(dc, &p, ink);
 			DeleteObject(ink);
 		}
-		y += 36;
+		y += 40;
 	}
+
 	int cy = fy0;
+	unsigned long long maxCodecPk = 1;
 	for (size_t i = 0; i < v->codecs.size(); ++i) {
-		v->cy[i] = cy + 10;
-		const OxzMapNode& n = v->codecs[i];
-		SetTextColor(dc, MapColor((int)i));
-		if (n.size) {
-			wchar_t line[160], r[32];
-			OxzFormatRatio(n.packed, n.size, r, 32);
-			_snwprintf_s(line, _TRUNCATE, L"%s  %s", n.name.c_str(), r);
-			TextOutW(dc, midR, cy, line, (int)wcslen(line));
-		} else {
-			TextOutW(dc, midR, cy, n.name.c_str(), (int)n.name.size());
-		}
-		SetTextColor(dc, pal.text);
-		cy += 36;
+		unsigned long long pk = v->codecs[i].packed ? v->codecs[i].packed : v->codecs[i].size;
+		if (pk > maxCodecPk) maxCodecPk = pk;
 	}
+	for (size_t i = 0; i < v->codecs.size(); ++i) {
+		v->cy[i] = cy + 14;
+		const OxzMapNode& n = v->codecs[i];
+		COLORREF cc = MapColor((int)i);
+		SetTextColor(dc, cc);
+		wchar_t line[200];
+		if (n.size) {
+			wchar_t hu[32], r[32];
+			FormatMapUnit(n.packed ? n.packed : n.size, hu, 32);
+			OxzFormatRatio(n.packed, n.size, r, 32);
+			_snwprintf_s(line, _TRUNCATE, L"%s   %s  (%s)", n.name.c_str(), r, hu);
+		} else {
+			wcsncpy_s(line, n.name.c_str(), _TRUNCATE);
+		}
+		RECT tr = { right, cy, cw - 16, cy + 18 };
+		DrawTextW(dc, line, -1, &tr, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+		int bw = colW - 16;
+		if (bw > 20) {
+			RECT b = { right, cy + 20, right + bw, cy + 29 };
+			HBRUSH pale2 = CreateSolidBrush(pal.bg1);
+			FillRect(dc, &b, pale2);
+			DeleteObject(pale2);
+			unsigned long long pk = n.packed ? n.packed : n.size;
+			int w = (int)((unsigned long long)bw * pk / maxCodecPk);
+			if (w < 2 && pk) w = 2;
+			if (w > bw) w = bw;
+			RECT p = { right, cy + 20, right + w, cy + 29 };
+			HBRUSH ink = CreateSolidBrush(cc);
+			FillRect(dc, &p, ink);
+			DeleteObject(ink);
+		}
+		cy += 40;
+	}
+
+	unsigned long long maxLinkPk = 1;
+	for (size_t i = 0; i < v->links.size(); ++i)
+		if (v->links[i].packed > maxLinkPk) maxLinkPk = v->links[i].packed;
+	int ctrlDx = (midR - midL) / 2;
+	if (ctrlDx < 20) ctrlDx = 20;
 	for (size_t i = 0; i < v->links.size(); ++i) {
 		const OxzMapLink& L = v->links[i];
 		if (L.from < 0 || L.from >= (int)v->fy.size() || L.to < 0 || L.to >= (int)v->cy.size()) continue;
-		HPEN pen = CreatePen(PS_SOLID, 2, MapColor(L.to));
+		int thick = 1 + (int)(4ull * L.packed / maxLinkPk);
+		if (thick > 5) thick = 5;
+		HPEN pen = CreatePen(PS_SOLID, thick, MapColor(L.to));
 		HPEN op = (HPEN)SelectObject(dc, pen);
-		MoveToEx(dc, midL, v->fy[L.from], NULL);
-		LineTo(dc, midR - 8, v->cy[L.to]);
+		POINT pts[4] = {
+			{ midL, v->fy[L.from] },
+			{ midL + ctrlDx, v->fy[L.from] },
+			{ midR - ctrlDx, v->cy[L.to] },
+			{ midR, v->cy[L.to] }
+		};
+		PolyBezier(dc, pts, 4);
 		SelectObject(dc, op);
 		DeleteObject(pen);
 	}
+
 	v->content = (y > cy ? y : cy) + v->scroll + 24;
 	SelectObject(dc, old);
-	if (plate) OxzPlateEnd(plate, win, 0, 0, 1);
+	if (plate) {
+		OxzPlateEnd(plate, win, 0, 0, 1);
+	} else if (memDc && memBmp) {
+		BitBlt(win, 0, 0, cw, ch, memDc, 0, 0, SRCCOPY);
+		SelectObject(memDc, oldBmp);
+		DeleteObject(memBmp);
+		DeleteDC(memDc);
+	}
 	EndPaint(hwnd, &ps);
+	UpdateMapScroll(hwnd, v);
 }
 
 static LRESULT CALLBACK MapProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
@@ -154,8 +263,11 @@ static LRESULT CALLBACK MapProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 	MapView* v = (MapView*)GetWindowLongPtrW(hwnd, GWLP_USERDATA);
 	switch (msg) {
 	case WM_ERASEBKGND:
-		if (OxzPerPixelAcrylic()) return 1;
-		return DefWindowProcW(hwnd, msg, wp, lp);
+		return 1;
+	case WM_SIZE:
+		if (v) UpdateMapScroll(hwnd, v);
+		InvalidateRect(hwnd, NULL, FALSE);
+		return 0;
 	case WM_PAINT:
 		if (v) MapPaint(hwnd, v);
 		return 0;
@@ -167,11 +279,15 @@ static LRESULT CALLBACK MapProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 		int maxs = v->content - page;
 		if (maxs < 0) maxs = 0;
 		int cmd = LOWORD(wp);
-		if (cmd == SB_LINEUP) v->scroll -= 24;
-		else if (cmd == SB_LINEDOWN) v->scroll += 24;
+		if (cmd == SB_LINEUP) v->scroll -= 32;
+		else if (cmd == SB_LINEDOWN) v->scroll += 32;
 		else if (cmd == SB_PAGEUP) v->scroll -= page;
 		else if (cmd == SB_PAGEDOWN) v->scroll += page;
-		else if (cmd == SB_THUMBTRACK || cmd == SB_THUMBPOSITION) v->scroll = HIWORD(wp);
+		else if (cmd == SB_THUMBTRACK || cmd == SB_THUMBPOSITION) {
+			SCROLLINFO si = { sizeof(si), SIF_TRACKPOS };
+			if (GetScrollInfo(hwnd, SB_VERT, &si)) v->scroll = si.nTrackPos;
+			else v->scroll = HIWORD(wp);
+		}
 		if (v->scroll < 0) v->scroll = 0;
 		if (v->scroll > maxs) v->scroll = maxs;
 		SetScrollPos(hwnd, SB_VERT, v->scroll, TRUE);
@@ -224,8 +340,8 @@ void OxzShowMap(HWND owner, HFONT font, const wchar_t* title, unsigned long long
 	view.font = font;
 	gMap = &view;
 	DWORD ex = (OxzLang() == 7) ? WS_EX_LAYOUTRTL : 0;
-	HWND hwnd = CreateWindowExW(ex | WS_EX_DLGMODALFRAME, L"OxzMap", title, WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_VSCROLL,
-		CW_USEDEFAULT, CW_USEDEFAULT, 760, 560, owner, NULL, GetModuleHandleW(NULL), NULL);
+	HWND hwnd = CreateWindowExW(ex, L"OxzMap", title, WS_OVERLAPPEDWINDOW | WS_VSCROLL,
+		CW_USEDEFAULT, CW_USEDEFAULT, 860, 600, owner, NULL, GetModuleHandleW(NULL), NULL);
 	if (!hwnd) { gMap = NULL; return; }
 	SetWindowLongPtrW(hwnd, GWLP_USERDATA, (LONG_PTR)&view);
 	OxzApplyChrome(hwnd);
@@ -527,6 +643,8 @@ void OxzShowTest(HWND owner, HFONT font, const wchar_t* title, const std::vector
 	wcsncpy_s(result, OxzTxt(OS_TEST), _TRUNCATE);
 	col.pszText = result;
 	ListView_InsertColumn(ui.list, 1, &col);
+	SendMessageW(ui.list, WM_SETREDRAW, FALSE, 0);
+	ListView_SetItemCount(ui.list, (int)rows.size());
 	for (size_t i = 0; i < rows.size(); ++i) {
 		LVITEMW it;
 		wchar_t st[160];
@@ -536,10 +654,12 @@ void OxzShowTest(HWND owner, HFONT font, const wchar_t* title, const std::vector
 		it.pszText = (LPWSTR)rows[i].name.c_str();
 		it.lParam = rows[i].ok ? 1 : 0;
 		ListView_InsertItem(ui.list, &it);
-		if (rows[i].ok) wcsncpy_s(st, L"OK", _TRUNCATE);
+		if (rows[i].ok) wcsncpy_s(st, rows[i].detail.empty() ? L"OK" : rows[i].detail.c_str(), _TRUNCATE);
 		else { ui.bad++; wcsncpy_s(st, rows[i].detail.empty() ? OxzTxt(OS_TEST_FAIL) : rows[i].detail.c_str(), _TRUNCATE); }
 		ListView_SetItemText(ui.list, (int)i, 1, st);
 	}
+	SendMessageW(ui.list, WM_SETREDRAW, TRUE, 0);
+	InvalidateRect(ui.list, NULL, FALSE);
 	{
 		wchar_t items[64], line[240];
 		_snwprintf_s(items, _TRUNCATE, OxzTxt(OS_ITEMS), ui.total);

@@ -90,6 +90,7 @@ static int EncodeLzma2(const void* in, size_t inSize, void* out, size_t outCap, 
 		}
 		if ((wideDict || userLevel < 10) && props.lzmaProps.fb > 32) props.lzmaProps.fb = 32;
 		if (userLevel >= 7 && (wideDict || userLevel < 10)) props.lzmaProps.mc = 16;
+		else if (userLevel == 10) props.lzmaProps.mc = 24;
 	}
 	props.lzmaProps.numThreads = 1;
 	dict = 1u << 16;

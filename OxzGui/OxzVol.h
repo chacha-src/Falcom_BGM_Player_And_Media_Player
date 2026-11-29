@@ -15,11 +15,13 @@
 void OxzOptApply();
 int OxzOptAsk();
 int OxzOptSfx();
+int OxzOptCompat();
 int OxzOptThreads();
 unsigned long long OxzOptSplit();
 const wchar_t* OxzOptSplitText();
 void OxzOptSetAsk(int on);
 void OxzOptSetSfx(int on);
+void OxzOptSetCompat(int on);
 void OxzOptSetThreads(int n);
 void OxzOptSetSplitText(const wchar_t* text);
 int OxzSplitPresetCount();

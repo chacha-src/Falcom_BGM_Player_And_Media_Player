@@ -43,7 +43,9 @@ int OxzExtractInProc(const wchar_t* arc, const wchar_t* dest, std::wstring& err,
 int OxzMaterialize(const wchar_t* arc, const wchar_t* work, const std::vector<OxzEnt>& ents, std::wstring& err, int base, int span);
 int OxzTestArchive(const wchar_t* arc, std::vector<OxzTestRow>& rows, std::wstring& err, int base, int span);
 int OxzWriteZip(const std::wstring& work, const std::wstring& archive, unsigned long long& bytes, std::wstring& err, int base, int span);
+int OxzWriteZipInputs(const std::vector<std::wstring>& inputs, const std::wstring& archive, unsigned long long& bytes, std::wstring& err, int base, int span);
 int OxzWriteTar(const std::wstring& work, const std::wstring& archive, unsigned long long& bytes, std::wstring& err, int base, int span);
+std::wstring OxzFormatCodec(unsigned short method, unsigned short flags);
 /* One uncompressed file, written as an lz4 frame. Returns 3 when the folder is not a single file. */
 int OxzWriteOneLz4(const std::wstring& work, const std::wstring& archive, unsigned long long& bytes, std::wstring& err, int base, int span);
 /* 0 plain tar, 1 gz, 2 bz2, 3 xz, 4 zst, 5 lz4, -1 otherwise */

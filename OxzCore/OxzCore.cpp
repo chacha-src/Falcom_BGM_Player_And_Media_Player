@@ -10,11 +10,13 @@
 #include <string>
 #include <map>
 #include <set>
+#include <unordered_map>
 #include <algorithm>
 #include <thread>
 #include <atomic>
 #include <mutex>
 #include <condition_variable>
+#include <math.h>
 #include <immintrin.h>
 
 #define ZSTD_STATIC_LINKING_ONLY
@@ -33,6 +35,7 @@
 #include "OxzFilt.h"
 #include "OxzFast.h"
 #include "OxzMedia.h"
+#include "OxzMinor.h"
 #include "OxzLossless.h"
 
 struct FilePulse;
@@ -91,10 +94,21 @@ enum {
 	M_TTA = 15,
 	M_PICT = 16,
 	M_VID = 17,
-	M_LZSS = 18
+	M_LZSS = 18,
+	M_BCM = 19,
+	M_ROLZ = 20,
+	M_RANS = 21,
+	M_PICT2 = 22
 };
 
-enum { F_RIP = 1, F_DELTA1 = 2, F_DELTA4 = 4 };
+enum {
+	F_RIP = 1,
+	F_DELTA1 = 2,
+	F_DELTA4 = 4,
+	F_BCJ86 = 8,
+	F_SHUF4 = 16,
+	F_SHUF2 = 32
+};
 
 enum { ORIGIN_NEW = 0, ORIGIN_BASE = 1, ORIGIN_OVERLAY = 2, ORIGIN_TOMB = 3 };
 
@@ -108,6 +122,8 @@ static thread_local size_t gLevelBytes = 0;
 static int gUserLevel = 10;
 static int gThreadCap = 0;
 static int gUsePpmd = 1;
+static int gCompatV1 = 0;
+static std::atomic<int> gCancelFlag(0);
 static thread_local int tZstdLdm = 0;
 static thread_local int tInSurvey = 0;
 static thread_local int tInFilePool = 0;
@@ -132,9 +148,27 @@ static int Scale(int lo, int hi)
 
 static int ZstdLevel(int hi)
 {
-	int level = EffortCap(Scale(1, hi), 3);
+	int level = EffortCap(Scale(1, hi), 2);
 	if (tZstdCeiling > 0 && level > tZstdCeiling) level = tZstdCeiling;
 	return level;
+}
+
+static int TightWlog(size_t ln)
+{
+	if (ln <= 1024u) return 10;
+	if (ln >= 32ull * 1024ull * 1024ull) return 25;
+	if (ln >= 8ull * 1024ull * 1024ull) return 24;
+	if (ln >= 2ull * 1024ull * 1024ull) return 23;
+	unsigned long msb = 10;
+#if defined(_M_X64) || defined(_WIN64)
+	_BitScanReverse64(&msb, (unsigned __int64)(ln - 1u));
+#else
+	_BitScanReverse(&msb, (unsigned long)(ln - 1u));
+#endif
+	int w = (int)msb + 1;
+	if (w < 10) w = 10;
+	if (w > 22) w = 22;
+	return w;
 }
 
 static size_t LevelN(size_t n)
@@ -147,7 +181,7 @@ static unsigned HwCap(void)
 	unsigned n = std::thread::hardware_concurrency();
 	if (n < 1) n = 4;
 	if (gThreadCap >= 1 && n > (unsigned)gThreadCap) n = (unsigned)gThreadCap;
-	if (n > 12) n = 12;
+	if (n > 64) n = 64;
 	if (n < 1) n = 1;
 	return n;
 }
@@ -169,8 +203,8 @@ static int ZstdArm(ZSTD_CCtx* c, size_t n, int level, int wlog)
 	if (!c || tInSurvey || tInFilePool || tZstdCeiling == 1 || n < 2ull * 1024ull * 1024ull) return 1;
 	zt = InnerThreads(n);
 	if (zt < 2) return 1;
-	if (level >= 19 && zt > 4) zt = 4;
-	else if (zt > 8) zt = 8;
+	if (level >= 19 && zt > 8) zt = 8;
+	else if (zt > 16) zt = 16;
 	if (ZSTD_isError(ZSTD_CCtx_setParameter(c, ZSTD_c_nbWorkers, (int)zt))) return 1;
 	if (wlog < 10) wlog = 10;
 	if (wlog > 27) wlog = 27;
@@ -213,28 +247,39 @@ static void PulseZstdDone(ZSTD_CCtx* c, unsigned long long n, int doneFrame)
 
 static size_t ZstdCompressWatch(ZSTD_CCtx* c, void* dst, size_t dstCap, const void* src, size_t n)
 {
-	std::atomic<int> run(1);
 	int lo = tEmitLo;
 	int emit = tPulseEmit;
 	FilePulse* fp = tFilePulse;
+	std::mutex wmu;
+	std::condition_variable wcv;
+	bool finished = false;
 	std::thread watch;
 	size_t got;
 	if (emit && fp) {
-		watch = std::thread([c, n, lo, fp, &run]() {
+		watch = std::thread([c, n, lo, fp, &wmu, &wcv, &finished]() {
 			tPulseEmit = 1;
 			tEmitLo = lo;
-			while (run.load()) {
+			std::unique_lock<std::mutex> lk(wmu);
+			while (!finished) {
+				lk.unlock();
 				ZSTD_frameProgression pr = ZSTD_getFrameProgression(c);
 				unsigned long long done = pr.consumed;
 				if (done > n) done = n;
 				PulseEncode(fp, done, n);
-				Sleep(40);
+				lk.lock();
+				if (!finished) wcv.wait_for(lk, std::chrono::milliseconds(40));
 			}
 		});
 	}
 	got = ZSTD_compress2(c, dst, dstCap, src, n);
-	run.store(0);
-	if (watch.joinable()) watch.join();
+	if (watch.joinable()) {
+		{
+			std::lock_guard<std::mutex> lk(wmu);
+			finished = true;
+		}
+		wcv.notify_all();
+		watch.join();
+	}
 	if (emit && fp && !ZSTD_isError(got)) PulseEncode(fp, n, n);
 	return got;
 }
@@ -463,7 +508,7 @@ struct SaveWorkerPool {
 					}
 					for (;;) {
 						size_t i = cursor.fetch_add(1);
-						if (i >= count) break;
+						if (i >= count || gCancelFlag.load(std::memory_order_relaxed)) break;
 						fn(ctx, i);
 					}
 					{
@@ -511,7 +556,7 @@ struct SaveWorkerPool {
 		cvStart.notify_all();
 		for (;;) {
 			size_t i = cursor.fetch_add(1);
-			if (i >= count) break;
+			if (i >= count || gCancelFlag.load(std::memory_order_relaxed)) break;
 			fn(ctx, i);
 		}
 		{
@@ -813,6 +858,24 @@ static int WriteAll(HANDLE h, const void* src, size_t n)
 	return 1;
 }
 
+static int WriteAt(HANDLE h, uint64_t off, const void* src, size_t n)
+{
+	const uint8_t* p = (const uint8_t*)src;
+	while (n) {
+		DWORD chunk = n > (4u << 20) ? (4u << 20) : (DWORD)n;
+		DWORD wr = 0;
+		OVERLAPPED ov;
+		memset(&ov, 0, sizeof(ov));
+		ov.Offset = (DWORD)off;
+		ov.OffsetHigh = (DWORD)(off >> 32);
+		if (!WriteFile(h, p, chunk, &wr, &ov) || wr != chunk) return 0;
+		p += wr;
+		off += wr;
+		n -= wr;
+	}
+	return 1;
+}
+
 static uint64_t FileLen(HANDLE h)
 {
 	LARGE_INTEGER li;
@@ -823,6 +886,97 @@ static uint64_t FileLen(HANDLE h)
 static HANDLE OpenRead(const wchar_t* path)
 {
 	return CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+}
+
+struct MappedView {
+	HANDLE file = INVALID_HANDLE_VALUE;
+	HANDLE map = NULL;
+	const uint8_t* ptr = NULL;
+	uint64_t len = 0;
+	bool ownFile = false;
+
+	MappedView() = default;
+	MappedView(const MappedView&) = delete;
+	MappedView& operator=(const MappedView&) = delete;
+
+	void Close()
+	{
+		if (ptr) { UnmapViewOfFile(ptr); ptr = NULL; }
+		if (map) { CloseHandle(map); map = NULL; }
+		if (ownFile && file != INVALID_HANDLE_VALUE) { CloseHandle(file); file = INVALID_HANDLE_VALUE; }
+		ownFile = false;
+		len = 0;
+	}
+
+	~MappedView() { Close(); }
+
+	bool MapHandle(HANDLE h, uint64_t size)
+	{
+		Close();
+		if (h == INVALID_HANDLE_VALUE) return false;
+		len = size;
+		if (size == 0) {
+			ptr = (const uint8_t*)"";
+			return true;
+		}
+		if (size != (uint64_t)(size_t)size) return false;
+		map = CreateFileMappingW(h, NULL, PAGE_READONLY, (DWORD)(size >> 32), (DWORD)size, NULL);
+		if (!map) return false;
+		ptr = (const uint8_t*)MapViewOfFile(map, FILE_MAP_READ, 0, 0, (SIZE_T)size);
+		if (!ptr) {
+			CloseHandle(map);
+			map = NULL;
+			return false;
+		}
+		return true;
+	}
+
+	bool OpenPath(const wchar_t* path)
+	{
+		Close();
+		HANDLE h = OpenRead(path);
+		if (h == INVALID_HANDLE_VALUE) return false;
+		uint64_t sz = FileLen(h);
+		if (!MapHandle(h, sz)) {
+			CloseHandle(h);
+			return false;
+		}
+		file = h;
+		ownFile = true;
+		return true;
+	}
+};
+
+struct ContentKey {
+	uint64_t size;
+	uint64_t h1;
+	uint64_t h2;
+	bool operator==(const ContentKey& o) const { return size == o.size && h1 == o.h1 && h2 == o.h2; }
+};
+
+struct ContentKeyHash {
+	size_t operator()(const ContentKey& k) const { return (size_t)(k.h1 ^ (k.h2 * 0x9E3779B97F4A7C15ULL) ^ k.size); }
+};
+
+static ContentKey HashBuffer128(const uint8_t* p, size_t n)
+{
+	uint64_t a = 0xCBF29CE484222325ULL ^ (uint64_t)n;
+	uint64_t b = 0x84222325CBF29CE4ULL + (uint64_t)n * 0x9E3779B97F4A7C15ULL;
+	size_t i = 0;
+	for (; i + 16 <= n; i += 16) {
+		uint64_t v0, v1;
+		memcpy(&v0, p + i, 8);
+		memcpy(&v1, p + i + 8, 8);
+		a = _rotl64(a ^ (v0 * 0xBF58476D1CE4E5B9ULL), 27) * 0x94D049BB133111EBULL;
+		b = _rotl64(b ^ (v1 * 0x94D049BB133111EBULL), 31) * 0xBF58476D1CE4E5B9ULL;
+	}
+	for (; i < n; ++i) {
+		a = (a ^ p[i]) * 0x100000001B3ULL;
+		b = (b + p[i] + 1ULL) * 0x9E3779B97F4A7C15ULL;
+	}
+	a ^= a >> 33; a *= 0xFF51AFD7ED558CCDULL; a ^= a >> 33;
+	b ^= b >> 33; b *= 0xC4CEB9FE1A85EC53ULL; b ^= b >> 33;
+	return { (uint64_t)n, a, b };
 }
 
 static int Is7zHead(const uint8_t* b, size_t n)
@@ -953,29 +1107,28 @@ static int TryZstdStream(const uint8_t* in, size_t n, std::vector<uint8_t>& out,
 	else if (ln <= 1024ull * 1024ull * 1024ull) hi = 12;
 	else hi = 9;
 	level = ZstdLevel(hi);
-	if (ln >= 32ull * 1024ull * 1024ull) wlog = 25;
-	else if (ln >= 8ull * 1024ull * 1024ull) wlog = 24;
-	else if (ln < 1u * 1024u * 1024u) wlog = 21;
-	if (pass == 1 && wlog < 24) wlog = 24;
+	wlog = TightWlog(ln);
+	if (pass == 1 && wlog < 24 && ln >= (1u << 20)) wlog = 24;
 	if (tZstdCeiling == 1 && wlog > 19) wlog = 19;
 	if (pass == 1 && ln > 256ull * 1024ull * 1024ull) return 0;
 	bound = ZSTD_compressBound(n);
 	if (ZSTD_isError(bound) || bound == 0) return 0;
 	try { buf.resize(bound); } catch (...) { return 0; }
-	c = ZSTD_createCCtx();
+	int ownCtx = (!tInSurvey && !tInFilePool && tZstdCeiling != 1 && n >= 2ull * 1024ull * 1024ull && InnerThreads(n) >= 2) ? 1 : 0;
+	c = ownCtx ? ZSTD_createCCtx() : TlsZstdCCtx();
 	if (!c) return 0;
 	ZSTD_CCtx_setParameter(c, ZSTD_c_compressionLevel, level);
 	ZSTD_CCtx_setParameter(c, ZSTD_c_checksumFlag, 0);
 	ZSTD_CCtx_setParameter(c, ZSTD_c_windowLog, wlog);
 	if (pass == 1) ZSTD_CCtx_setParameter(c, ZSTD_c_enableLongDistanceMatching, 1);
 	{
-		int workers = ZstdArm(c, n, level, wlog);
+		int workers = ownCtx ? ZstdArm(c, n, level, wlog) : 1;
 		size_t produced = 0;
 		const size_t slice = 4u << 20;
 		ZSTD_CCtx_setPledgedSrcSize(c, n);
 		if (workers > 1) {
 			size_t got = ZstdCompressWatch(c, buf.data(), buf.size(), in, n);
-			ZSTD_freeCCtx(c);
+			if (ownCtx) ZSTD_freeCCtx(c);
 			if (ZSTD_isError(got)) return 0;
 			if (got == 0 || got >= n) return -1;
 			buf.resize(got);
@@ -999,20 +1152,20 @@ static int TryZstdStream(const uint8_t* in, size_t n, std::vector<uint8_t>& out,
 			while (!stepDone) {
 				ZSTD_outBuffer output;
 				size_t inBefore, rem;
-				if (produced >= buf.size()) { ZSTD_freeCCtx(c); return 0; }
+				if (produced >= buf.size()) { if (ownCtx) ZSTD_freeCCtx(c); return 0; }
 				output.dst = buf.data() + produced;
 				output.size = buf.size() - produced;
 				if (output.size > slice) output.size = slice;
 				output.pos = 0;
 				inBefore = input.pos;
 				rem = ZSTD_compressStream2(c, &output, &input, last ? ZSTD_e_end : ZSTD_e_continue);
-				if (ZSTD_isError(rem)) { ZSTD_freeCCtx(c); return 0; }
+				if (ZSTD_isError(rem)) { if (ownCtx) ZSTD_freeCCtx(c); return 0; }
 				produced += output.pos;
 				if (output.pos) PulseZstdDone(c, n, 0);
 				if (last) stepDone = rem == 0;
 				else stepDone = input.pos == input.size;
 				if (!stepDone && input.pos == inBefore && output.pos == 0) {
-					if (workers < 2 || ++spins > 20000) { ZSTD_freeCCtx(c); return 0; }
+					if (workers < 2 || ++spins > 20000) { if (ownCtx) ZSTD_freeCCtx(c); return 0; }
 					PulseZstdDone(c, n, 0);
 					Sleep(1);
 					continue;
@@ -1022,7 +1175,7 @@ static int TryZstdStream(const uint8_t* in, size_t n, std::vector<uint8_t>& out,
 			PulseZstdDone(c, n, last);
 			if (last) break;
 		}
-		ZSTD_freeCCtx(c);
+		if (ownCtx) ZSTD_freeCCtx(c);
 		if (produced == 0 || produced >= n) return 0;
 		buf.resize(produced);
 		out.swap(buf);
@@ -1053,9 +1206,7 @@ static int TryZstd(const uint8_t* in, size_t n, std::vector<uint8_t>& out, int m
 	else if (ln <= 1024ull * 1024ull * 1024ull) hi = 12;
 	else hi = 9;
 	level = ZstdLevel(hi);
-	if (ln >= 32ull * 1024ull * 1024ull) wlog = 25;
-	else if (ln >= 8ull * 1024ull * 1024ull) wlog = 24;
-	else if (ln < 1u * 1024u * 1024u) wlog = 21;
+	wlog = TightWlog(ln);
 	if (tZstdCeiling == 1 && wlog > 19) wlog = 19;
 	for (pass = 0; pass < 2; ++pass) {
 		size_t bound, got;
@@ -1128,8 +1279,8 @@ static int DeflateOnce(const uint8_t* in, size_t n, std::vector<uint8_t>& out, i
 	size_t bound, cap, got;
 	uint8_t* sb;
 	if (n == 0) return 0;
-	if (ln <= 64ull * 1024ull * 1024ull) hi = 12;
-	else if (ln <= 512ull * 1024ull * 1024ull) hi = 9;
+	if (ln <= 64u * 1024u) hi = 12;
+	else if (ln <= 256ull * 1024ull * 1024ull) hi = 9;
 	else hi = 6;
 	level = EffortCap(Scale(1, hi), 1);
 	c = TlsDeflateComp(level);
@@ -1160,8 +1311,7 @@ static int BrotliParallel(const uint8_t* in, size_t n, int q, int win, std::vect
 	size_t chunk = 4ull * 1024ull * 1024ull;
 	size_t parts, total = 0, pi;
 	unsigned workers, t;
-	if (chunk > n / 2) chunk = n / 2;
-	if (chunk < 256u * 1024u) return 0;
+	if (n < 8ull * 1024ull * 1024ull) return 0;
 	parts = (n + chunk - 1) / chunk;
 	if (parts < 2) return 0;
 	{
@@ -1263,7 +1413,8 @@ static int TryBrotli(const uint8_t* in, size_t n, std::vector<uint8_t>& out)
 	cap = BrotliEncoderMaxCompressedSize(n);
 	if (cap == 0) return 0;
 	ln = LevelN(n);
-	if (ln <= 8u * 1024u * 1024u) q = BROTLI_MAX_QUALITY;
+	if (ln <= 512u * 1024u || (ln <= 2u * 1024u * 1024u && MostlyText(in, n))) q = BROTLI_MAX_QUALITY;
+	else if (ln <= 16ull * 1024ull * 1024ull) q = 10;
 	else if (ln <= 64ull * 1024ull * 1024ull) q = 9;
 	else if (ln <= 256ull * 1024ull * 1024ull) q = 6;
 	else q = 4;
@@ -1272,7 +1423,7 @@ static int TryBrotli(const uint8_t* in, size_t n, std::vector<uint8_t>& out)
 	best = n;
 	modes = (!tScout && n <= 8u * 1024u * 1024u && ln <= 8u * 1024u * 1024u && MostlyText(in, n)) ? 2 : 1;
 	threads = InnerThreads(n);
-	if (!tScout && threads > 1 && n >= 2ull * 1024ull * 1024ull && BrotliParallel(in, n, q, win, out, threads)) return 1;
+	if (!tScout && threads > 1 && n >= 8ull * 1024ull * 1024ull && BrotliParallel(in, n, q, win, out, threads)) return 1;
 	sb = TlsScratch(cap);
 	if (!sb) return 0;
 	for (mode = 0; mode < modes; ++mode) {
@@ -1391,7 +1542,7 @@ static int TryLizard(const uint8_t* in, size_t n, std::vector<uint8_t>& out)
 	uint8_t* sb;
 	if (n == 0 || n > kLzBlockMax) return 0;
 	ln = LevelN(n);
-	if (ln <= 4u * 1024u * 1024u) level = LIZARD_MAX_CLEVEL;
+	if (ln <= 256u * 1024u) level = 39;
 	else if (ln <= 64ull * 1024ull * 1024ull) level = 22;
 	else level = LIZARD_DEFAULT_CLEVEL;
 	level = EffortCap(Scale(LIZARD_MIN_CLEVEL, level), 10);
@@ -1426,7 +1577,12 @@ static int TryLzfse(const uint8_t* in, size_t n, std::vector<uint8_t>& out)
 static int TryBzip2(const uint8_t* in, size_t n, std::vector<uint8_t>& out)
 {
 	if (n == 0 || n > 0xFFFFFFFFull) return 0;
-	return OxzBzipCompress(in, n, out, EffortCap(Scale(1, 9), 1), InnerThreads(n), gEncHook.fn, gEncHook.user);
+	int maxBlkLv = (int)((n + 99999u) / 100000u);
+	if (maxBlkLv < 1) maxBlkLv = 1;
+	if (maxBlkLv > 9) maxBlkLv = 9;
+	int lv = EffortCap(Scale(1, 9), 1);
+	if (lv > maxBlkLv) lv = maxBlkLv;
+	return OxzBzipCompress(in, n, out, lv, InnerThreads(n), gEncHook.fn, gEncHook.user);
 }
 
 static int TryPpmd(const uint8_t* in, size_t n, std::vector<uint8_t>& out)
@@ -1436,10 +1592,32 @@ static int TryPpmd(const uint8_t* in, size_t n, std::vector<uint8_t>& out)
 	if (n == 0) return 0;
 	sb = TlsScratch(n);
 	if (!sb) return 0;
-	if (OxzPpmdCompress(in, n, sb, n, &got, LevelN(n), tScout ? 1 : gUserLevel) != 0) return 0;
+	int ul = tScout ? (gUserLevel > 3 ? 3 : gUserLevel) : gUserLevel;
+	if (OxzPpmdCompress(in, n, sb, n, &got, LevelN(n), ul) != 0) return 0;
 	if (got == 0 || got >= n) return 0;
 	try { out.assign(sb, sb + got); } catch (...) { return 0; }
 	return 1;
+}
+
+static int TryBcm(const uint8_t* in, size_t n, std::vector<uint8_t>& out)
+{
+	if (gCompatV1 || n < 16 || n > (64ull << 20)) return 0;
+	int lv = tScout ? 2 : gUserLevel;
+	return OxzBcmCompress(in, n, out, lv, InnerThreads(n));
+}
+
+static int TryRolz(const uint8_t* in, size_t n, std::vector<uint8_t>& out)
+{
+	if (gCompatV1 || n < 16 || n > (64ull << 20)) return 0;
+	int lv = tScout ? 2 : gUserLevel;
+	return OxzRolzCompress(in, n, out, lv, InnerThreads(n));
+}
+
+static int TryRans(const uint8_t* in, size_t n, std::vector<uint8_t>& out)
+{
+	if (gCompatV1 || n < 16 || n > (16ull << 20)) return 0;
+	int lv = tScout ? 3 : gUserLevel;
+	return OxzRansCompress(in, n, out, lv);
 }
 
 struct Choice {
@@ -1459,13 +1637,13 @@ struct FastAlt {
 
 static int CodecIsFast(int method)
 {
-	return method == M_ZSTD || method == M_LZ4 || method == M_LIZARD || method == M_LZFSE;
+	return method == M_ZSTD || method == M_LZ4 || method == M_LIZARD || method == M_LZFSE || method == M_RANS;
 }
 
 static int CodecIsSlow(int method)
 {
 	return method == M_LZMA2 || method == M_BROTLI || method == M_BZIP2 || method == M_PPMD
-		|| method == M_DEFLATE || method == M_RAWDEFLATE;
+		|| method == M_DEFLATE || method == M_RAWDEFLATE || method == M_BCM || method == M_ROLZ;
 }
 
 static void Consider(Choice* best, int method, int flags, uint8_t prop, std::vector<uint8_t>& packed)
@@ -1554,6 +1732,28 @@ static void Delta4Dec(uint8_t* p, size_t n)
 	for (; i < n; ++i) p[i] = (uint8_t)(p[i] + p[i - 4]);
 }
 
+static void ApplyFilters(uint8_t* p, size_t n, int flags)
+{
+	if (!p || !n || !flags) return;
+	if (flags & F_RIP) OxzRipConvert(p, n, 1);
+	if (flags & F_BCJ86) OxzBcjX86(p, n, 1);
+	if (flags & F_SHUF4) OxzShuffle4InPlace(p, n);
+	if (flags & F_SHUF2) OxzShuffle2InPlace(p, n);
+	if (flags & F_DELTA4) Delta4Enc(p, n);
+	else if (flags & F_DELTA1) Delta1Enc(p, n);
+}
+
+static void UndoFilters(uint8_t* p, size_t n, int flags)
+{
+	if (!p || !n || !flags) return;
+	if (flags & F_DELTA4) Delta4Dec(p, n);
+	else if (flags & F_DELTA1) Delta1Dec(p, n);
+	if (flags & F_SHUF2) OxzUnshuffle2InPlace(p, n);
+	if (flags & F_SHUF4) OxzUnshuffle4InPlace(p, n);
+	if (flags & F_BCJ86) OxzBcjX86(p, n, 0);
+	if (flags & F_RIP) OxzRipConvert(p, n, 0);
+}
+
 static void RunCodecs(Choice* best, const uint8_t* p, size_t n, int flags)
 {
 	std::vector<uint8_t> tmp;
@@ -1563,10 +1763,12 @@ static void RunCodecs(Choice* best, const uint8_t* p, size_t n, int flags)
 	if (TryLz4(p, n, tmp)) Consider(best, M_LZ4, flags, 0, tmp);
 	if (TryLizard(p, n, tmp)) Consider(best, M_LIZARD, flags, 0, tmp);
 	if (TryLzfse(p, n, tmp)) Consider(best, M_LZFSE, flags, 0, tmp);
-	if (TryDeflate(p, n, tmp)) Consider(best, M_DEFLATE, flags, 0, tmp);
 	if (TryRawDeflate(p, n, tmp)) Consider(best, M_RAWDEFLATE, flags, 0, tmp);
 	if (TryBzip2(p, n, tmp)) Consider(best, M_BZIP2, flags, 0, tmp);
 	if (TryBrotli(p, n, tmp)) Consider(best, M_BROTLI, flags, 0, tmp);
+	if (TryBcm(p, n, tmp)) Consider(best, M_BCM, flags, 0, tmp);
+	if (TryRolz(p, n, tmp)) Consider(best, M_ROLZ, flags, 0, tmp);
+	if (TryRans(p, n, tmp)) Consider(best, M_RANS, flags, 0, tmp);
 	if (TryPpmd(p, n, tmp)) Consider(best, M_PPMD, flags, 0, tmp);
 	if (TryLzma(p, n, tmp, &prop)) Consider(best, M_LZMA2, flags, prop, tmp);
 }
@@ -1575,9 +1777,7 @@ static void Trial(Choice* best, const uint8_t* raw, size_t n, int flags)
 {
 	std::vector<uint8_t> b;
 	try { b.assign(raw, raw + n); } catch (...) { return; }
-	if (flags & F_RIP) OxzRipConvert(b.data(), b.size(), 1);
-	if (flags & F_DELTA4) Delta4Enc(b.data(), b.size());
-	else if (flags & F_DELTA1) Delta1Enc(b.data(), b.size());
+	ApplyFilters(b.data(), b.size(), flags);
 	RunCodecs(best, b.data(), b.size(), flags);
 }
 
@@ -1600,30 +1800,17 @@ static int OneCodec(const uint8_t* in, size_t n, int method, int zstdPass, std::
 	case M_PICT: return OxzPictCompress(in, n, tmp);
 	case M_VID: return OxzVidCompress(in, n, tmp);
 	case M_LZSS: return OxzLzssCompress(in, n, tmp);
+	case M_BCM: return TryBcm(in, n, tmp);
+	case M_ROLZ: return TryRolz(in, n, tmp);
+	case M_RANS: return TryRans(in, n, tmp);
+	case M_PICT2: return gCompatV1 ? 0 : OxzPict2Compress(in, n, tmp);
 	default: return 0;
 	}
 }
 
 static void WarmCodecs()
 {
-	static std::once_flag once;
-	std::call_once(once, []() {
-		uint8_t sample[64];
-		std::vector<uint8_t> tmp;
-		uint8_t prop = 0;
-		int i;
-		for (i = 0; i < 64; ++i) sample[i] = (uint8_t)(i * 17 + 3);
-		OneCodec(sample, 64, M_ZSTD, 0, tmp, &prop);
-		OneCodec(sample, 64, M_LZ4, 0, tmp, &prop);
-		OneCodec(sample, 64, M_LIZARD, 0, tmp, &prop);
-		OneCodec(sample, 64, M_LZFSE, 0, tmp, &prop);
-		OneCodec(sample, 64, M_DEFLATE, 0, tmp, &prop);
-		OneCodec(sample, 64, M_RAWDEFLATE, 0, tmp, &prop);
-		OneCodec(sample, 64, M_BZIP2, 0, tmp, &prop);
-		OneCodec(sample, 64, M_BROTLI, 0, tmp, &prop);
-		OneCodec(sample, 64, M_PPMD, 0, tmp, &prop);
-		OneCodec(sample, 64, M_LZMA2, 0, tmp, &prop);
-	});
+	CrcEnsure();
 }
 
 struct FilePulse {
@@ -1947,22 +2134,55 @@ static void RunJobs(std::vector<Survey>& jobs, const uint8_t* const* srcPtr, siz
 	}
 }
 
+static double BufEntropyBits(const uint8_t* p, size_t n)
+{
+	if (!p || n == 0) return 0.0;
+	uint32_t cnt[256] = { 0 };
+	size_t step = n > 65536u ? (n / 32768u) : 1u;
+	size_t total = 0;
+	for (size_t i = 0; i < n; i += step) {
+		cnt[p[i]]++;
+		total++;
+	}
+	if (!total) return 0.0;
+	double inv = 1.0 / (double)total;
+	double h = 0.0;
+	for (int c = 0; c < 256; ++c) {
+		if (!cnt[c]) continue;
+		double pr = (double)cnt[c] * inv;
+		h -= pr * (log(pr) * 1.4426950408889634);
+	}
+	return h;
+}
+
+static size_t FilterScoreBuf(const uint8_t* buf, size_t n, std::vector<uint8_t>& lz4Out)
+{
+	size_t lz = Lz4ScoreBuf(buf, n, lz4Out);
+	double h = BufEntropyBits(buf, n);
+	size_t entBytes = (size_t)((h * (double)n) * 0.125) + 32u;
+	return entBytes < lz ? entBytes : lz;
+}
+
+static int MethodNeedsPromo(int method, size_t n)
+{
+	if (method == M_LZFSE || method == M_LZSS) return 0;
+	if (method == M_BZIP2 && n <= 100000u) return 0;
+	return 1;
+}
+
 static Choice Search(const uint8_t* raw, size_t n, int isPe, FastAlt* alt)
 {
-	static const int kMethod[] = {
-		M_ZSTD, M_ZSTD, M_LZ4, M_LIZARD, M_LZFSE, M_RAWDEFLATE, M_BZIP2, M_BROTLI, M_PPMD, M_LZMA2
-	};
-	static const int kPass[] = { 0, 1, 0, 0, 0, 0, 0, 0, 0, 0 };
-	int flags[6];
-	int keepFlag[6];
-	size_t score[6];
-	std::vector<uint8_t> filtBuf[6];
-	const uint8_t* srcPtr[6];
+	int candFlags[10];
+	int keepFlag[10];
+	size_t score[10];
+	std::vector<uint8_t> filtBuf[10];
+	const uint8_t* srcPtr[10];
 	std::vector<uint8_t> lz4Out;
-	size_t baseScore;
+	size_t baseScore = n;
+	size_t minScore = n;
 	size_t ln;
 	int nflags = 0;
-	int f, m;
+	int f;
 	int probing;
 	std::vector<Survey> jobs;
 	Choice best;
@@ -1976,36 +2196,36 @@ static Choice Search(const uint8_t* raw, size_t n, int isPe, FastAlt* alt)
 	best.flags = 0;
 	best.prop = 0;
 	best.zstdLdm = 0;
-	if (n == 0) return best;
+	if (n == 0 || gCancelFlag.load(std::memory_order_relaxed)) return best;
 	CrcEnsure();
-	WarmCodecs();
 	ln = LevelN(n);
-	for (f = 0; f < 6; ++f) srcPtr[f] = NULL;
-	flags[nflags++] = 0;
-	if (isPe) flags[nflags++] = F_RIP;
-	if (n >= 32) {
-		flags[nflags++] = F_DELTA1;
-		flags[nflags++] = F_DELTA4;
-		if (isPe) {
-			flags[nflags++] = F_RIP | F_DELTA1;
-			flags[nflags++] = F_RIP | F_DELTA4;
+	for (f = 0; f < 10; ++f) { srcPtr[f] = NULL; keepFlag[f] = 0; score[f] = n; }
+
+	candFlags[nflags++] = 0;
+	if (isPe) {
+		candFlags[nflags++] = F_RIP;
+		if (!gCompatV1 && n >= 16) {
+			candFlags[nflags++] = F_BCJ86;
+			candFlags[nflags++] = F_RIP | F_BCJ86;
 		}
 	}
-	baseScore = 0;
+	if (n >= 64) {
+		candFlags[nflags++] = F_DELTA1;
+		candFlags[nflags++] = F_DELTA4;
+		if (!gCompatV1) {
+			candFlags[nflags++] = F_SHUF4;
+			candFlags[nflags++] = F_SHUF4 | F_DELTA1;
+			candFlags[nflags++] = F_SHUF2;
+		}
+	}
+
 	for (f = 0; f < nflags; ++f) {
-		keepFlag[f] = 0;
-		if (flags[f] == 0) {
+		if (candFlags[f] == 0) {
 			srcPtr[f] = raw;
 		} else {
 			try {
-				if ((flags[f] & F_RIP) && flags[f] != F_RIP && nflags > 1 && flags[1] == F_RIP && srcPtr[1]) {
-					filtBuf[f] = filtBuf[1];
-				} else {
-					filtBuf[f].assign(raw, raw + n);
-					if (flags[f] & F_RIP) OxzRipConvert(filtBuf[f].data(), n, 1);
-				}
-				if (flags[f] & F_DELTA4) Delta4Enc(filtBuf[f].data(), n);
-				else if (flags[f] & F_DELTA1) Delta1Enc(filtBuf[f].data(), n);
+				filtBuf[f].assign(raw, raw + n);
+				ApplyFilters(filtBuf[f].data(), n, candFlags[f]);
 				srcPtr[f] = filtBuf[f].data();
 			} catch (...) {
 				srcPtr[f] = NULL;
@@ -2013,30 +2233,113 @@ static Choice Search(const uint8_t* raw, size_t n, int isPe, FastAlt* alt)
 				continue;
 			}
 		}
-		score[f] = Lz4ScoreBuf(srcPtr[f], n, lz4Out);
-		if (flags[f] == 0) baseScore = score[f];
+		score[f] = FilterScoreBuf(srcPtr[f], n, lz4Out);
+		if (candFlags[f] == 0) baseScore = score[f];
+		if (score[f] < minScore) minScore = score[f];
 	}
 	{ std::vector<uint8_t>().swap(lz4Out); }
-	for (f = 0; f < nflags; ++f) if (flags[f] == F_RIP && score[f] < baseScore) baseScore = score[f];
 	if (baseScore == 0) baseScore = n;
+
+	/* Keep raw (0), the single best PE branch filter, and up to the single best data transform */
+	keepFlag[0] = 1;
+	if (isPe) {
+		int bestPe = -1;
+		size_t bestPeSc = (size_t)-1;
+		for (f = 1; f < nflags; ++f) {
+			if (!srcPtr[f] || (candFlags[f] & (F_RIP | F_BCJ86)) == 0) continue;
+			if (score[f] < bestPeSc) { bestPeSc = score[f]; bestPe = f; }
+		}
+		if (bestPe >= 0) keepFlag[bestPe] = 1;
+	}
+	{
+		int bestDt = -1;
+		size_t bestDtSc = baseScore;
+		for (f = 1; f < nflags; ++f) {
+			if (!srcPtr[f] || (candFlags[f] & (F_RIP | F_BCJ86)) != 0) continue;
+			if (score[f] < bestDtSc) { bestDtSc = score[f]; bestDt = f; }
+		}
+		if (bestDt >= 0 && bestDtSc + baseScore / 40 < baseScore) keepFlag[bestDt] = 1;
+	}
 	for (f = 0; f < nflags; ++f) {
-		if (!srcPtr[f]) continue;
-		if (flags[f] == 0 || flags[f] == F_RIP) keepFlag[f] = 1;
-		else if (score[f] + baseScore / 32 < baseScore) keepFlag[f] = 1;
-		else {
+		if (!keepFlag[f]) {
 			std::vector<uint8_t>().swap(filtBuf[f]);
 			srcPtr[f] = NULL;
 		}
 	}
-	jobs.reserve((size_t)nflags * 10 + 2);
+
+	double rawEntropy = BufEntropyBits(raw, n);
+	bool looksHighEntropy = (rawEntropy >= 7.982 && minScore >= n - (n >> 7));
+
+	/* Fast gate for incompressible / already-compressed streams, or ultra-fast levels 1..2 */
+	if (looksHighEntropy || gUserLevel <= 2) {
+		static const int kFastMethods[] = { M_ZSTD, M_LZ4, M_LIZARD, M_LZFSE, M_RAWDEFLATE, M_RANS };
+		for (f = 0; f < nflags; ++f) {
+			if (!keepFlag[f]) continue;
+			for (int m = 0; m < (int)(sizeof(kFastMethods) / sizeof(kFastMethods[0])); ++m) {
+				int cm = kFastMethods[m];
+				if (cm == M_RANS && (gCompatV1 || ln > (4ull << 20))) continue;
+				if (looksHighEntropy && (cm == M_LIZARD)) continue;
+				Survey s;
+				s.method = cm;
+				s.flags = candFlags[f];
+				s.flagIdx = f;
+				s.zstdPass = 0;
+				s.ok = 0;
+				s.zstdLdm = 0;
+				s.prop = 0;
+				jobs.push_back(std::move(s));
+			}
+		}
+		RunJobs(jobs, srcPtr, n, looksHighEntropy ? 1 : 0);
+		size_t fastBest = n;
+		for (size_t i = 0; i < jobs.size(); ++i) {
+			if (jobs[i].ok == 1 && jobs[i].data.size() < fastBest) fastBest = jobs[i].data.size();
+		}
+		/* If high-entropy data compressed by < 0.5% across all fast & entropy coders, skip heavy codecs! */
+		if (gUserLevel <= 2 || (looksHighEntropy && fastBest >= n - (n >> 8))) {
+			for (size_t i = 0; i < jobs.size(); ++i) {
+				if (jobs[i].ok != 1) continue;
+				if (alt && CodecIsFast(jobs[i].method) && jobs[i].data.size() < alt->packed) {
+					alt->method = jobs[i].method;
+					alt->flags = jobs[i].flags;
+					alt->zstdLdm = jobs[i].zstdLdm;
+					alt->packed = jobs[i].data.size();
+				}
+				if (jobs[i].data.size() < n && (best.method == M_STORE || jobs[i].data.size() < best.data.size())) {
+					best.method = jobs[i].method;
+					best.flags = jobs[i].flags;
+					best.prop = jobs[i].prop;
+					best.zstdLdm = jobs[i].zstdLdm;
+					best.data.swap(jobs[i].data);
+				}
+			}
+			if (best.method == M_STORE) {
+				try { best.data.assign(raw, raw + n); } catch (...) {}
+			}
+			return best;
+		}
+		jobs.clear();
+	}
+
+	static const int kMethod[] = {
+		M_ZSTD, M_ZSTD, M_LZ4, M_LIZARD, M_LZFSE, M_RAWDEFLATE, M_BZIP2, M_BROTLI, M_BCM, M_ROLZ, M_RANS, M_PPMD, M_LZMA2
+	};
+	static const int kPass[] = { 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+	jobs.reserve((size_t)nflags * 13 + 2);
 	for (f = 0; f < nflags; ++f) {
 		if (!keepFlag[f]) continue;
-		for (m = 0; m < (int)(sizeof(kMethod) / sizeof(kMethod[0])); ++m) {
+		for (int m = 0; m < (int)(sizeof(kMethod) / sizeof(kMethod[0])); ++m) {
+			int cm = kMethod[m];
+			if (cm == M_PPMD && (!gUsePpmd || ln > kPpmdMax)) continue;
+			if (cm == M_ZSTD && kPass[m] == 1 && ln <= 512u * 1024u) continue;
+			if ((cm == M_BCM || cm == M_ROLZ || cm == M_RANS) && gCompatV1) continue;
+			if (cm == M_BCM && ln > (8ull << 20)) continue;
+			if (cm == M_ROLZ && ln > (16ull << 20)) continue;
+			if (cm == M_RANS && ln > (4ull << 20)) continue;
 			Survey s;
-			if (kMethod[m] == M_PPMD && (!gUsePpmd || ln > kPpmdMax)) continue;
-			if (kMethod[m] == M_ZSTD && kPass[m] == 1 && ln <= 512u * 1024u) continue;
-			s.method = kMethod[m];
-			s.flags = flags[f];
+			s.method = cm;
+			s.flags = candFlags[f];
 			s.flagIdx = f;
 			s.zstdPass = kPass[m];
 			s.ok = 0;
@@ -2046,7 +2349,7 @@ static Choice Search(const uint8_t* raw, size_t n, int isPe, FastAlt* alt)
 		}
 	}
 	probing = gLevelBytes > n + 4096;
-	if (!isPe && n >= 512 && ln <= 64ull * 1024ull * 1024ull) {
+	if (!isPe && n >= 512 && ln <= 64ull * 1024ull * 1024ull && rawEntropy < 7.90) {
 		Survey s;
 		s.method = M_FLAC;
 		s.flags = 0;
@@ -2069,13 +2372,13 @@ static Choice Search(const uint8_t* raw, size_t n, int isPe, FastAlt* alt)
 		jobs.push_back(std::move(s));
 	}
 	RunJobs(jobs, srcPtr, n, gUserLevel >= 4 ? 1 : 0);
-	if (gUserLevel >= 4) {
+	if (gUserLevel >= 4 && !gCancelFlag.load(std::memory_order_relaxed)) {
 		size_t bestSz = (size_t)-1;
 		int bestI = -1;
-		int promo[6];
+		int promo[8];
 		int np = 0, p;
 		size_t i;
-		static const int kSlow[] = { M_LZMA2, M_BROTLI, M_BZIP2 };
+		static const int kHighRatio[] = { M_LZMA2, M_BROTLI, M_BCM, M_ROLZ, M_BZIP2 };
 		for (i = 0; i < jobs.size(); ++i) {
 			if (jobs[i].ok != 1 || jobs[i].method == M_PPMD) continue;
 			if (jobs[i].data.size() < bestSz) {
@@ -2084,44 +2387,58 @@ static Choice Search(const uint8_t* raw, size_t n, int isPe, FastAlt* alt)
 			}
 		}
 		if (bestI >= 0) {
-			int s;
 			size_t nearSz = (size_t)-1;
 			int nearI = -1;
-			promo[np++] = bestI;
-			for (s = 0; s < 3 && np < 4; ++s) {
+			if (MethodNeedsPromo(jobs[bestI].method, n)) promo[np++] = bestI;
+			for (int s = 0; s < 5 && np < 5; ++s) {
+				int targetM = kHighRatio[s];
+				if (!MethodNeedsPromo(targetM, n)) continue;
+				int already = (jobs[bestI].method == targetM) ? 1 : 0;
+				for (p = 0; p < np; ++p) if (jobs[promo[p]].method == targetM) already = 1;
+				if (already) continue;
 				size_t sz = (size_t)-1;
 				int idx = -1;
-				int already = 0;
-				for (p = 0; p < np; ++p) if (jobs[promo[p]].method == kSlow[s]) already = 1;
-				if (already) continue;
 				for (i = 0; i < jobs.size(); ++i) {
-					if (jobs[i].ok != 1 || jobs[i].method != kSlow[s]) continue;
+					if (jobs[i].ok != 1 || jobs[i].method != targetM) continue;
 					if (jobs[i].data.size() < sz) { sz = jobs[i].data.size(); idx = (int)i; }
 				}
-				if (idx < 0 || sz > bestSz * 2) continue;
+				if (idx < 0 || (uint64_t)sz * 100ull > (uint64_t)bestSz * 118ull) continue;
 				promo[np++] = idx;
 			}
 			for (i = 0; i < jobs.size(); ++i) {
-				int already = 0;
+				int already = (bestI == (int)i) ? 1 : 0;
 				if (jobs[i].ok != 1 || jobs[i].method == M_PPMD || jobs[i].method == M_FLAC) continue;
-				if (jobs[i].data.size() * 100 > bestSz * 115) continue;
+				if (!MethodNeedsPromo(jobs[i].method, n)) continue;
+				if ((uint64_t)jobs[i].data.size() * 100ull > (uint64_t)bestSz * 112ull) continue;
 				for (p = 0; p < np; ++p) if (promo[p] == (int)i) already = 1;
 				if (already) continue;
 				if (jobs[i].data.size() < nearSz) { nearSz = jobs[i].data.size(); nearI = (int)i; }
 			}
-			if (nearI >= 0 && np < 5) promo[np++] = nearI;
-			for (i = 0; i < jobs.size() && np < 6; ++i) {
-				int already = 0;
+			if (nearI >= 0 && np < 6) promo[np++] = nearI;
+			/* Promote PPMd when competitive so gUserLevel 4..10 gets full high-order PPMd! */
+			if (gUsePpmd && np < 7) {
+				size_t psz = (size_t)-1;
+				int pidx = -1;
+				for (i = 0; i < jobs.size(); ++i) {
+					if (jobs[i].ok != 1 || jobs[i].method != M_PPMD) continue;
+					if (jobs[i].data.size() < psz) { psz = jobs[i].data.size(); pidx = (int)i; }
+				}
+				if (pidx >= 0 && (uint64_t)psz * 100ull <= (uint64_t)bestSz * 110ull) promo[np++] = pidx;
+			}
+			for (i = 0; i < jobs.size() && np < 8; ++i) {
+				int already = (bestI == (int)i) ? 1 : 0;
 				if (jobs[i].ok != 1 || jobs[i].method != M_FLAC) continue;
-				if (jobs[i].data.size() * 100 > bestSz * 120) continue;
+				if ((uint64_t)jobs[i].data.size() * 100ull > (uint64_t)bestSz * 115ull) continue;
 				for (p = 0; p < np; ++p) if (promo[p] == (int)i) already = 1;
 				if (!already) promo[np++] = (int)i;
 			}
-			for (p = 0; p < np; ++p) {
-				jobs[promo[p]].ok = 0;
-				jobs[promo[p]].data.clear();
+			if (np > 0) {
+				for (p = 0; p < np; ++p) {
+					jobs[promo[p]].ok = 0;
+					jobs[promo[p]].data.clear();
+				}
+				RunJobs(jobs, srcPtr, n, 0);
 			}
-			RunJobs(jobs, srcPtr, n, 0);
 		}
 	}
 	{
@@ -2185,9 +2502,7 @@ static int EmitMethod(const uint8_t* raw, size_t n, int method, int flags, int z
 	EncPulseUser watch;
 	if (flags != 0) {
 		try { b.assign(raw, raw + n); } catch (...) { return 0; }
-		if (flags & F_RIP) OxzRipConvert(b.data(), b.size(), 1);
-		if (flags & F_DELTA4) Delta4Enc(b.data(), b.size());
-		else if (flags & F_DELTA1) Delta1Enc(b.data(), b.size());
+		ApplyFilters(b.data(), b.size(), flags);
 		src = b.data();
 	}
 	watch.fp = tFilePulse;
@@ -2250,14 +2565,15 @@ static int KeepSmaller(Choice* best, int method, std::vector<uint8_t>& packed)
 
 static int TrySpecial(const uint8_t* raw, size_t n, Choice* best)
 {
-	int pcm, pict, vid, any = 0;
+	int pcm, pict, pict2, vid, any = 0;
 	Choice got;
 	EncPulseUser watch;
 	std::vector<uint8_t> packed;
 	pcm = OxzPcmMaybe(raw, n);
 	pict = OxzPictMaybe(raw, n);
+	pict2 = (!gCompatV1) ? OxzPict2Maybe(raw, n) : 0;
 	vid = OxzVidMaybe(raw, n);
-	if (!pcm && !pict && !vid) return 0;
+	if (!pcm && !pict && !pict2 && !vid) return 0;
 	got.method = M_STORE;
 	got.flags = 0;
 	got.prop = 0;
@@ -2276,6 +2592,10 @@ static int TrySpecial(const uint8_t* raw, size_t n, Choice* best)
 		if (OxzAlacCompress(raw, n, packed)) any |= KeepSmaller(&got, M_ALAC, packed);
 		packed.clear();
 		if (OxzTtaCompress(raw, n, packed)) any |= KeepSmaller(&got, M_TTA, packed);
+		packed.clear();
+	}
+	if (pict2) {
+		if (OxzPict2Compress(raw, n, packed)) any |= KeepSmaller(&got, M_PICT2, packed);
 		packed.clear();
 	}
 	if (pict) {
@@ -2317,13 +2637,15 @@ static Choice Pick(const uint8_t* raw, size_t n, int isPe)
 		if (!BuildSample(raw, n, sample)) return Search(raw, n, isPe, 0);
 		bound = ZSTD_compressBound(sample.size());
 		if (!isPe && n >= kFastFile && !ZSTD_isError(bound) && bound > 0) {
-			std::vector<uint8_t> quick;
-			size_t zgot = 0;
-			try { quick.resize(bound); } catch (...) { quick.clear(); }
-			if (!quick.empty())
-				zgot = ZSTD_compress(quick.data(), quick.size(), sample.data(), sample.size(), 1);
-			if (!quick.empty() && !ZSTD_isError(zgot) && zgot > 0 && zgot * 25 < sample.size()) {
+			uint8_t* qbuf = TlsScratch(bound);
+			size_t zgot = qbuf ? ZSTD_compress(qbuf, bound, sample.data(), sample.size(), 1) : 0;
+			if (qbuf && !ZSTD_isError(zgot) && zgot > 0 && zgot * 25 < sample.size()) {
 				method = M_ZSTD;
+				cap = 1;
+			} else if ((ZSTD_isError(zgot) || zgot == 0 || zgot + (sample.size() >> 7) >= sample.size())
+				&& BufEntropyBits(sample.data(), sample.size()) > 7.95) {
+				/* Genuine encrypted / random / pre-compressed stream: skip 22-codec Search and ultra passes */
+				method = M_STORE;
 				cap = 1;
 			}
 		}
@@ -2342,6 +2664,20 @@ static Choice Pick(const uint8_t* raw, size_t n, int isPe)
 				method = alt.method;
 				flags = alt.flags;
 			}
+		} else if (ranked && !isPe && n >= kFastFile && !sample.empty() &&
+			(probe.method == M_STORE || probe.data.size() + (sample.size() >> 7) >= sample.size())) {
+			/* Sample saved < 0.78% across all 22 codecs: avoid burning seconds of ultra CPU on near-random data */
+			cap = 1;
+			ldm = 0;
+			if (CodecIsSlow(probe.method)) {
+				if (alt.method != M_STORE && alt.packed > 0 && alt.packed < sample.size()) {
+					method = alt.method;
+					flags = alt.flags;
+				} else {
+					method = M_ZSTD;
+					flags = 0;
+				}
+			}
 		}
 		best.method = M_STORE;
 		best.flags = 0;
@@ -2350,13 +2686,15 @@ static Choice Pick(const uint8_t* raw, size_t n, int isPe)
 		tEmitLo = 250;
 		scoutSave = tScout;
 		ceilSave = tZstdCeiling;
-		if (cap) {
+		/* Crucial fix: if the 8-slice 128KB sample was incompressible or ultra-high-ratio,
+		   use capped fast check instead of btultra Level-19 + LDM! */
+		if (cap || method == M_STORE) {
 			tScout = 1;
 			tZstdCeiling = 1;
 		}
 		if (method != M_STORE && EmitMethod(raw, n, method, flags, ldm, &best))
 			got = 1;
-		else if (method != M_ZSTD && EmitMethod(raw, n, M_ZSTD, flags, cap ? 0 : 1, &best))
+		else if (!cap && method != M_ZSTD && EmitMethod(raw, n, M_ZSTD, flags, 1, &best))
 			got = 1;
 		tScout = scoutSave;
 		tZstdCeiling = ceilSave;
@@ -2545,18 +2883,22 @@ static int DecodeToBuf(const DirEnt& e, const uint8_t* src, uint8_t* dst, size_t
 		if (!OxzVidDecompress(src, (size_t)e.packed, dst, n)) return 0;
 	} else if (e.method == M_LZSS) {
 		if (!OxzLzssDecompress(src, (size_t)e.packed, dst, n)) return 0;
+	} else if (e.method == M_BCM) {
+		if (!OxzBcmDecompress(src, (size_t)e.packed, dst, n, InnerThreads(n))) return 0;
+	} else if (e.method == M_ROLZ) {
+		if (!OxzRolzDecompress(src, (size_t)e.packed, dst, n, InnerThreads(n))) return 0;
+	} else if (e.method == M_RANS) {
+		if (!OxzRansDecompress(src, (size_t)e.packed, dst, n)) return 0;
+	} else if (e.method == M_PICT2) {
+		if (!OxzPict2Decompress(src, (size_t)e.packed, dst, n)) return 0;
 	} else {
 		return 0;
 	}
-	if (e.flags & F_DELTA4) Delta4Dec(dst, n);
-	else if (e.flags & F_DELTA1) Delta1Dec(dst, n);
-	if (e.flags & F_RIP) OxzRipConvert(dst, n, 0);
+	UndoFilters(dst, n, e.flags);
 	if (e.crc == CrcFinish(dst, n)) return 1;
 	if (e.method == M_BZIP2 && n <= 0xFFFFFFFFull && e.packed <= 0xFFFFFFFFull) {
 		if (!OxzBzipDecompress(src, (size_t)e.packed, dst, n, 0)) return 0;
-		if (e.flags & F_DELTA4) Delta4Dec(dst, n);
-		else if (e.flags & F_DELTA1) Delta1Dec(dst, n);
-		if (e.flags & F_RIP) OxzRipConvert(dst, n, 0);
+		UndoFilters(dst, n, e.flags);
 		if (e.crc == CrcFinish(dst, n)) return 1;
 	}
 	return 0;
@@ -2576,7 +2918,8 @@ static int MethodHasPayload(uint16_t m)
 	return m == M_STORE || m == M_ZSTD || m == M_LZ4 || m == M_DEFLATE || m == M_LZMA2
 		|| m == M_BROTLI || m == M_RAWDEFLATE || m == M_LIZARD || m == M_LZFSE
 		|| m == M_BZIP2 || m == M_PPMD || m == M_FLAC || m == M_ALAC || m == M_TTA
-		|| m == M_PICT || m == M_VID || m == M_LZSS;
+		|| m == M_PICT || m == M_VID || m == M_LZSS
+		|| m == M_BCM || m == M_ROLZ || m == M_RANS || m == M_PICT2;
 }
 
 static int LoadDir(HANDLE h, uint64_t fileSize, std::vector<DirEnt>& ents, uint64_t* baseOff, uint64_t* baseSize)
@@ -2776,6 +3119,35 @@ static int FillPicked(const std::wstring& path, uint64_t size, OutItem* it)
 	const uint8_t* raw = NULL;
 	size_t n = (size_t)size;
 	Choice c;
+	if (size == 0) {
+		it->crc = 0;
+		it->method = M_STORE;
+		it->flags = 0;
+		it->prop = 0;
+		it->unpacked = 0;
+		it->packed = 0;
+		it->payload.clear();
+		it->op = OP_COMP;
+		return 1;
+	}
+	if (size != (uint64_t)n || size > (512ull << 20)) return 0;
+	if (size >= 65536ull) {
+		MappedView mv;
+		if (mv.OpenPath(path.c_str()) && mv.len == size && mv.ptr) {
+			if (tFilePulse) Publish(tFilePulse, 200, 0);
+			c = Pick(mv.ptr, n, LooksPe(mv.ptr, n));
+			it->crc = CrcFinish(mv.ptr, n);
+			mv.Close();
+			it->method = (uint16_t)c.method;
+			it->flags = (uint16_t)c.flags;
+			it->prop = c.prop;
+			it->unpacked = size;
+			it->packed = c.data.size();
+			it->payload.swap(c.data);
+			it->op = OP_COMP;
+			return 1;
+		}
+	}
 	if (!LoadFileRaw(path, size, &raw)) return 0;
 	c = Pick(raw, n, LooksPe(raw, n));
 	it->crc = n ? CrcFinish(raw, n) : 0;
@@ -2787,6 +3159,57 @@ static int FillPicked(const std::wstring& path, uint64_t size, OutItem* it)
 	it->payload.swap(c.data);
 	it->op = OP_COMP;
 	return 1;
+}
+
+static int FileContentDigest(const std::wstring& path, uint64_t size, ContentKey* outKey, uint32_t* outCrc)
+{
+	if (size == 0 || size != (uint64_t)(size_t)size || size > (256ull << 20)) return 0;
+	size_t n = (size_t)size;
+	if (size >= 65536ull) {
+		MappedView mv;
+		if (mv.OpenPath(path.c_str()) && mv.len == size && mv.ptr) {
+			*outKey = HashBuffer128(mv.ptr, n);
+			*outCrc = CrcFinish(mv.ptr, n);
+			return 1;
+		}
+	}
+	const uint8_t* raw = NULL;
+	if (!LoadFileRaw(path, size, &raw)) return 0;
+	*outKey = HashBuffer128(raw, n);
+	*outCrc = CrcFinish(raw, n);
+	return 1;
+}
+
+static int FilesByteEqual(const std::wstring& a, const std::wstring& b, uint64_t size)
+{
+	if (size == 0) return 1;
+	if (SamePath(a, b)) return 1;
+	if (size <= (256ull << 20)) {
+		MappedView ma, mb;
+		if (ma.OpenPath(a.c_str()) && mb.OpenPath(b.c_str()) && ma.len == size && mb.len == size && ma.ptr && mb.ptr)
+			return memcmp(ma.ptr, mb.ptr, (size_t)size) == 0;
+	}
+	HANDLE ha = OpenRead(a.c_str());
+	if (ha == INVALID_HANDLE_VALUE) return 0;
+	HANDLE hb = OpenRead(b.c_str());
+	if (hb == INVALID_HANDLE_VALUE) { CloseHandle(ha); return 0; }
+	std::vector<uint8_t> ba(1u << 20), bb(1u << 20);
+	uint64_t left = size;
+	int eq = 1;
+	while (left > 0) {
+		DWORD chunk = left > (1u << 20) ? (1u << 20) : (DWORD)left;
+		DWORD ra = 0, rb = 0;
+		if (!ReadFile(ha, ba.data(), chunk, &ra, NULL) || ra != chunk ||
+			!ReadFile(hb, bb.data(), chunk, &rb, NULL) || rb != chunk ||
+			memcmp(ba.data(), bb.data(), chunk) != 0) {
+			eq = 0;
+			break;
+		}
+		left -= chunk;
+	}
+	CloseHandle(hb);
+	CloseHandle(ha);
+	return eq;
 }
 
 struct StreamProg {
@@ -3015,9 +3438,12 @@ static int MoveReplace(const std::wstring& src, const std::wstring& dst)
 {
 	int i;
 	for (i = 0; i < 5; ++i) {
-		if (MoveFileExW(src.c_str(), dst.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+		if (MoveFileExW(src.c_str(), dst.c_str(), MOVEFILE_REPLACE_EXISTING))
 			return 1;
-		Sleep(50);
+		DWORD attr = GetFileAttributesW(dst.c_str());
+		if (attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_READONLY))
+			SetFileAttributesW(dst.c_str(), attr & ~FILE_ATTRIBUTE_READONLY);
+		Sleep(30);
 	}
 	return 0;
 }
@@ -3143,6 +3569,210 @@ extern "C" int OxzCoreRemember(const wchar_t* workDir, const wchar_t* archiveOrN
 	return OXZ_CORE_OK;
 }
 
+struct PreparedBatchItem {
+	int ready;
+	size_t leaderIdx;
+	uint64_t writtenOff;
+	OutItem it;
+	PreparedBatchItem() : ready(0), leaderIdx(0), writtenOff(0) {}
+};
+
+static int CompressBatchPrepared(
+	const std::vector<WorkItem>& items,
+	const std::vector<uint8_t>& mustFlags,
+	HANDLE out,
+	uint64_t& pos,
+	std::vector<PreparedBatchItem>& prepared,
+	int* outPulsed,
+	OxzCoreProgFn prog,
+	void* progUser)
+{
+	size_t i, N = items.size();
+	if (outPulsed) *outPulsed = 0;
+	try { prepared.assign(N, PreparedBatchItem()); }
+	catch (...) { return OXZ_CORE_ERR; }
+	if (gCancelFlag.load(std::memory_order_relaxed)) return OXZ_CORE_CANCEL;
+
+	unsigned poolCap = HwCap();
+	SaveWorkerPool workerPool(poolCap > 1 ? poolCap - 1 : 0);
+	struct PoolArm {
+		explicit PoolArm(SaveWorkerPool* p) { gSavePool = p; }
+		~PoolArm() { gSavePool = NULL; }
+	} poolArm(poolCap > 1 ? &workerPool : NULL);
+
+	/* 1. Exact content deduplication for duplicate-size candidate files */
+	std::vector<uint64_t> groupBytes(N, 0);
+	{
+		std::unordered_map<uint64_t, uint32_t> sizeFreq;
+		sizeFreq.reserve(N);
+		for (i = 0; i < N; ++i) {
+			if (!mustFlags[i] || items[i].isDir) continue;
+			groupBytes[i] = items[i].size ? items[i].size : 1;
+			if (items[i].size > 0 && items[i].size <= (256ull << 20))
+				sizeFreq[items[i].size]++;
+		}
+		std::vector<size_t> hashJobs;
+		for (i = 0; i < N; ++i) {
+			if (!mustFlags[i] || items[i].isDir) continue;
+			if (items[i].size > 0 && items[i].size <= (256ull << 20)) {
+				auto fit = sizeFreq.find(items[i].size);
+				if (fit != sizeFreq.end() && fit->second >= 2)
+					hashJobs.push_back(i);
+			}
+		}
+		if (hashJobs.size() >= 2) {
+			struct HashSlot { ContentKey key; uint32_t crc; int ok; };
+			std::vector<HashSlot> slots(hashJobs.size(), { { 0, 0 }, 0, 0 });
+			struct HashCtx {
+				const std::vector<WorkItem>* items;
+				const std::vector<size_t>* jobs;
+				std::vector<HashSlot>* slots;
+			} hctx = { &items, &hashJobs, &slots };
+			CrcEnsure();
+			auto hstep = [](void* p, size_t idx) {
+				HashCtx* hc = (HashCtx*)p;
+				if (gCancelFlag.load(std::memory_order_relaxed)) return;
+				size_t wi = (*hc->jobs)[idx];
+				const WorkItem& w = (*hc->items)[wi];
+				(*hc->slots)[idx].ok = FileContentDigest(w.disk, w.size, &(*hc->slots)[idx].key, &(*hc->slots)[idx].crc);
+			};
+			if (poolCap > 1) workerPool.Run(hashJobs.size(), hstep, &hctx);
+			else for (i = 0; i < hashJobs.size(); ++i) hstep(&hctx, i);
+			if (gCancelFlag.load(std::memory_order_relaxed)) return OXZ_CORE_CANCEL;
+
+			std::unordered_map<ContentKey, std::vector<size_t>, ContentKeyHash> buckets;
+			buckets.reserve(hashJobs.size());
+			for (i = 0; i < hashJobs.size(); ++i) {
+				if (!slots[i].ok) continue;
+				size_t wi = hashJobs[i];
+				std::vector<size_t>& vec = buckets[slots[i].key];
+				int matched = 0;
+				for (size_t k = 0; k < vec.size(); ++k) {
+					size_t leaderJob = vec[k];
+					size_t leaderWi = hashJobs[leaderJob];
+					if (slots[leaderJob].crc == slots[i].crc &&
+						items[leaderWi].size == items[wi].size &&
+						FilesByteEqual(items[leaderWi].disk, items[wi].disk, items[wi].size)) {
+						prepared[wi].ready = 2;
+						prepared[wi].leaderIdx = leaderWi;
+						groupBytes[leaderWi] += items[wi].size;
+						matched = 1;
+						break;
+					}
+				}
+				if (!matched) vec.push_back(i);
+			}
+		}
+	}
+
+	/* 2. Build LPT-ordered unique compression worklist */
+	std::vector<size_t> uniqueJobs;
+	uniqueJobs.reserve(N);
+	for (i = 0; i < N; ++i) {
+		if (!mustFlags[i] || items[i].isDir) continue;
+		if (prepared[i].ready == 2) continue;
+		if (items[i].size > (512ull << 20)) continue; /* streamed later */
+		uniqueJobs.push_back(i);
+	}
+	if (!uniqueJobs.empty()) {
+		std::stable_sort(uniqueJobs.begin(), uniqueJobs.end(), [&](size_t a, size_t b) {
+			return items[a].size > items[b].size;
+		});
+		SavePulse pulse;
+		struct PulseArm {
+			int on;
+			PulseArm() : on(0) {}
+			void arm(SavePulse* p) { gPulse = p; on = 1; }
+			~PulseArm() { if (on) gPulse = NULL; }
+		} arm;
+		pulse.fn = prog;
+		pulse.user = progUser;
+		pulse.total = (unsigned)uniqueJobs.size();
+		for (i = 0; i < uniqueJobs.size(); ++i) pulse.bytesAll += groupBytes[uniqueJobs[i]];
+		if (prog && pulse.total) { arm.arm(&pulse); if (outPulsed) *outPulsed = 1; }
+
+		std::mutex ioMu;
+		std::atomic<int> ioErr(0);
+		auto runPick = [&](size_t ix) {
+			if (gCancelFlag.load(std::memory_order_relaxed) || ioErr.load(std::memory_order_relaxed)) return;
+			PreparedBatchItem& pr = prepared[ix];
+			PulseGuard guard(items[ix].rel, groupBytes[ix]);
+			pr.it.rel = items[ix].rel;
+			pr.it.attr = items[ix].attr;
+			pr.it.mtime = items[ix].mtime;
+			int ok = 0;
+			try {
+				ok = FillPicked(items[ix].disk, items[ix].size, &pr.it);
+			} catch (...) { ok = 0; }
+			if (!ok || gCancelFlag.load(std::memory_order_relaxed)) {
+				pr.ready = -1;
+				guard.cancel();
+				return;
+			}
+			{
+				std::lock_guard<std::mutex> lk(ioMu);
+				if (ioErr.load(std::memory_order_relaxed)) { pr.ready = -1; return; }
+				uint64_t myOff = pos;
+				if (pr.it.packed > 0) {
+					if (!WriteAt(out, myOff, pr.it.payload.data(), pr.it.payload.size())) {
+						ioErr.store(1, std::memory_order_relaxed);
+						pr.ready = -1;
+						return;
+					}
+					pos += pr.it.packed;
+				}
+				pr.writtenOff = myOff;
+				pr.ready = 1;
+			}
+			std::vector<uint8_t>().swap(pr.it.payload);
+		};
+
+		if (uniqueJobs.size() == 1 || poolCap <= 1) {
+			for (i = 0; i < uniqueJobs.size(); ++i) runPick(uniqueJobs[i]);
+		} else {
+			int outerHeavy = (uniqueJobs.size() > 3) ? 1 : 0;
+			struct BatchCtx {
+				const std::vector<size_t>* list;
+				const decltype(runPick)* fn;
+				int outerHeavy;
+			} bctx = { &uniqueJobs, &runPick, outerHeavy };
+			auto step = [](void* p, size_t idx) {
+				BatchCtx* bc = (BatchCtx*)p;
+				int prevPool = tInFilePool;
+				int prevInline = tRunInline;
+				tInFilePool = bc->outerHeavy;
+				tRunInline = 1;
+				(*bc->fn)((*bc->list)[idx]);
+				tRunInline = prevInline;
+				tInFilePool = prevPool;
+			};
+			workerPool.Run(uniqueJobs.size(), step, &bctx);
+		}
+		if (gCancelFlag.load(std::memory_order_relaxed)) return OXZ_CORE_CANCEL;
+		if (ioErr.load(std::memory_order_relaxed)) return OXZ_CORE_ERR;
+		if (!Seek(out, pos)) return OXZ_CORE_ERR;
+	}
+
+	/* 3. Bind deduplicated followers to their leader's written payload */
+	for (i = 0; i < N; ++i) {
+		if (prepared[i].ready != 2) continue;
+		size_t ld = prepared[i].leaderIdx;
+		if (ld < N && prepared[ld].ready == 1) {
+			prepared[i].it.method = prepared[ld].it.method;
+			prepared[i].it.flags = prepared[ld].it.flags;
+			prepared[i].it.prop = prepared[ld].it.prop;
+			prepared[i].it.crc = prepared[ld].it.crc;
+			prepared[i].it.unpacked = prepared[ld].it.unpacked;
+			prepared[i].it.packed = prepared[ld].it.packed;
+			prepared[i].writtenOff = prepared[ld].writtenOff;
+			prepared[i].ready = 1;
+		} else {
+			prepared[i].ready = 0;
+		}
+	}
+	return OXZ_CORE_OK;
+}
+
 extern "C" int OxzCoreSave(const wchar_t* workDir, const wchar_t* archive, unsigned long long* outBytes, OxzCoreProgFn prog, void* progUser)
 {
 	std::wstring work = FullPath(workDir);
@@ -3157,10 +3787,12 @@ extern "C" int OxzCoreSave(const wchar_t* workDir, const wchar_t* archive, unsig
 	uint64_t baseOff = 0, baseSize = 0;
 	uint32_t count = 0;
 	int snapOk, baseKept = 0;
-	size_t i, nfiles = 0;
+	int errCode = OXZ_CORE_ERR;
+	size_t i;
 	unsigned index = 0;
 	DWORD attr;
 	if (outBytes) *outBytes = 0;
+	if (gCancelFlag.load(std::memory_order_relaxed)) return OXZ_CORE_CANCEL;
 	if (work.empty() || dest.empty()) return OXZ_CORE_ERR;
 	attr = GetFileAttributesW(work.c_str());
 	if (attr == INVALID_FILE_ATTRIBUTES || !(attr & FILE_ATTRIBUTE_DIRECTORY)) return OXZ_CORE_ERR;
@@ -3174,16 +3806,16 @@ extern "C" int OxzCoreSave(const wchar_t* workDir, const wchar_t* archive, unsig
 			int spanOk = gSnap.kind == 1 ? (gSnap.baseOff == 0 && len == gSnap.baseSize && len > 0)
 				: (gSnap.baseSize > 0 && gSnap.baseOff <= len && gSnap.baseSize <= len - gSnap.baseOff);
 			if (spanOk) {
+				std::map<std::wstring, size_t, ILess> itemMap;
+				for (size_t k = 0; k < items.size(); ++k) itemMap[items[k].rel] = k;
 				for (std::map<std::wstring, SnapFile, ILess>::iterator it = gSnap.files.begin(); it != gSnap.files.end(); ++it) {
 					SnapFile& sf = it->second;
-					size_t k;
 					if (sf.origin != ORIGIN_BASE || sf.isDir) continue;
-					for (k = 0; k < items.size(); ++k) {
-						if (!SamePath(items[k].rel, sf.rel)) continue;
-						if (!items[k].isDir && items[k].size == sf.size && items[k].mtime == sf.mtime) baseKept = 1;
-						break;
+					auto mit = itemMap.find(sf.rel);
+					if (mit != itemMap.end()) {
+						const WorkItem& wi = items[mit->second];
+						if (!wi.isDir && wi.size == sf.size && wi.mtime == sf.mtime) { baseKept = 1; break; }
 					}
-					if (baseKept) break;
 				}
 			}
 			if (!baseKept) { CloseHandle(baseFile); baseFile = INVALID_HANDLE_VALUE; }
@@ -3208,7 +3840,6 @@ extern "C" int OxzCoreSave(const wchar_t* workDir, const wchar_t* archive, unsig
 		pos = 64 + baseSize;
 	}
 	if (baseFile != INVALID_HANDLE_VALUE) { CloseHandle(baseFile); baseFile = INVALID_HANDLE_VALUE; }
-	for (i = 0; i < items.size(); ++i) if (!items[i].isDir) nfiles++;
 	{
 		std::map<std::wstring, int, ILess> live;
 		unsigned total;
@@ -3240,100 +3871,64 @@ extern "C" int OxzCoreSave(const wchar_t* workDir, const wchar_t* archive, unsig
 			explicit SnapClose(HANDLE* p) : ph(p) {}
 			~SnapClose() { if (*ph != INVALID_HANDLE_VALUE) { CloseHandle(*ph); *ph = INVALID_HANDLE_VALUE; } }
 		} snapClose(&snapSrc);
-		{
-			struct Prepared { int ready; OutItem it; Prepared() : ready(0) {} };
-			std::vector<Prepared> prepared;
-			std::vector<size_t> smallPick, largePick;
-			int pulsed = 0;
-			auto must = [&](size_t ix) -> int {
-				WorkItem& w = items[ix];
-				SnapFile* sf = snapOk ? FindSnap(&gSnap, w.rel) : NULL;
-				if (w.isDir) return 0;
-				if (sf && !sf->dropped && sf->origin == ORIGIN_OVERLAY && !sf->isDir && sf->size == w.size && sf->mtime == w.mtime && MethodHasPayload(sf->method)) return 0;
-				if (baseKept && sf && sf->origin == ORIGIN_BASE && !sf->isDir && sf->size == w.size && sf->mtime == w.mtime) return 0;
-				return 1;
-			};
-			auto runPick = [&](size_t ix) {
-				Prepared& pr = prepared[ix];
-				PulseGuard guard(items[ix].rel, items[ix].size);
-				pr.it.rel = items[ix].rel;
-				pr.it.attr = items[ix].attr;
-				pr.it.mtime = items[ix].mtime;
-				try {
-					if (FillPicked(items[ix].disk, items[ix].size, &pr.it)) pr.ready = 1;
-					else { pr.ready = -1; guard.cancel(); }
-				} catch (...) { pr.ready = -1; guard.cancel(); }
-			};
-			try { prepared.resize(items.size()); }
-			catch (...) { goto fail; }
-			for (i = 0; i < items.size(); ++i) {
-				if (!must(i)) continue;
-				if (items[i].size >= 8ull * 1024ull * 1024ull) largePick.push_back(i);
-				else smallPick.push_back(i);
-			}
-			{
-				unsigned poolCap = HwCap();
-				SaveWorkerPool workerPool(poolCap > 1 ? poolCap - 1 : 0);
-				struct PoolArm {
-					explicit PoolArm(SaveWorkerPool* p) { gSavePool = p; }
-					~PoolArm() { gSavePool = NULL; }
-				} poolArm(poolCap > 1 ? &workerPool : NULL);
-				SavePulse pulse;
-				struct PulseArm {
-					int on;
-					PulseArm() : on(0) {}
-					void arm(SavePulse* p) { gPulse = p; on = 1; }
-					~PulseArm() { if (on) gPulse = NULL; }
-				} arm;
-				pulse.fn = prog;
-				pulse.user = progUser;
-				pulse.total = (unsigned)(largePick.size() + smallPick.size());
-				for (i = 0; i < largePick.size(); ++i) pulse.bytesAll += items[largePick[i]].size ? items[largePick[i]].size : 1;
-				for (i = 0; i < smallPick.size(); ++i) pulse.bytesAll += items[smallPick[i]].size ? items[smallPick[i]].size : 1;
-				if (prog && pulse.total) { arm.arm(&pulse); pulsed = 1; }
-				for (i = 0; i < largePick.size(); ++i) runPick(largePick[i]);
-				if (smallPick.size() < poolCap || poolCap <= 1) {
-					for (i = 0; i < smallPick.size(); ++i) runPick(smallPick[i]);
-				} else {
-					std::stable_sort(smallPick.begin(), smallPick.end(), [&](size_t a, size_t b) {
-						return items[a].size > items[b].size;
-					});
-					struct SmallCtx {
-						const std::vector<size_t>* list;
-						const decltype(runPick)* fn;
-					} sctx = { &smallPick, &runPick };
-					auto step = [](void* p, size_t idx) {
-						SmallCtx* sc = (SmallCtx*)p;
-						int prevPool = tInFilePool;
-						int prevInline = tRunInline;
-						tInFilePool = 1;
-						tRunInline = 1;
-						(*sc->fn)((*sc->list)[idx]);
-						tRunInline = prevInline;
-						tInFilePool = prevPool;
-					};
-					workerPool.Run(smallPick.size(), step, &sctx);
+
+		std::vector<uint8_t> mustFlags(items.size(), 0);
+		for (i = 0; i < items.size(); ++i) {
+			WorkItem& w = items[i];
+			SnapFile* sf = snapOk ? FindSnap(&gSnap, w.rel) : NULL;
+			if (w.isDir) continue;
+			if (sf && !sf->dropped && sf->origin == ORIGIN_OVERLAY && !sf->isDir && sf->size == w.size && sf->mtime == w.mtime && MethodHasPayload(sf->method)) continue;
+			if (baseKept && sf && sf->origin == ORIGIN_BASE && !sf->isDir && sf->size == w.size && sf->mtime == w.mtime) continue;
+			mustFlags[i] = 1;
+		}
+		std::vector<PreparedBatchItem> prepared;
+		int pulsed = 0;
+		int brc = CompressBatchPrepared(items, mustFlags, out, pos, prepared, &pulsed, prog, progUser);
+		if (brc != OXZ_CORE_OK) { errCode = brc; goto fail; }
+
+		for (i = 0; i < items.size(); ++i) {
+			if (gCancelFlag.load(std::memory_order_relaxed)) { errCode = OXZ_CORE_CANCEL; goto fail; }
+			WorkItem& w = items[i];
+			SnapFile* sf = snapOk ? FindSnap(&gSnap, w.rel) : NULL;
+			std::string utf = RelUtf8(w.rel);
+			if (utf.empty() || utf.size() > 4096) goto fail;
+			if (prog && !pulsed) prog(w.rel.c_str(), index, total, 0, progUser);
+			if (w.isDir) {
+				PutEntry(dir, M_DIR, 0, 0, 0, w.attr, w.mtime, 0, 0, 0, w.rel);
+				count++;
+			} else if (sf && !sf->dropped && sf->origin == ORIGIN_OVERLAY && !sf->isDir && sf->size == w.size && sf->mtime == w.mtime && MethodHasPayload(sf->method)) {
+				HANDLE src = ensureSnapSrc();
+				int copied = 0;
+				if (src != INVALID_HANDLE_VALUE) {
+					if (sf->dataOff <= snapLen && sf->packed <= snapLen - sf->dataOff && Seek(out, pos))
+						copied = CopyRangeBuf(src, sf->dataOff, sf->packed, out, copyBuf);
 				}
-			}
-	for (i = 0; i < items.size(); ++i) {
-		WorkItem& w = items[i];
-		SnapFile* sf = snapOk ? FindSnap(&gSnap, w.rel) : NULL;
-		std::string utf;
-		int pct0 = 0;
-		utf = RelUtf8(w.rel);
-		if (utf.empty() || utf.size() > 4096) goto fail;
-		if (prog && !pulsed) prog(w.rel.c_str(), index, total, pct0, progUser);
-		if (w.isDir) {
-			PutEntry(dir, M_DIR, 0, 0, 0, w.attr, w.mtime, 0, 0, 0, w.rel);
-			count++;
-		} else if (sf && !sf->dropped && sf->origin == ORIGIN_OVERLAY && !sf->isDir && sf->size == w.size && sf->mtime == w.mtime && MethodHasPayload(sf->method)) {
-			HANDLE src = ensureSnapSrc();
-			int copied = 0;
-			if (src != INVALID_HANDLE_VALUE) {
-				if (sf->dataOff <= snapLen && sf->packed <= snapLen - sf->dataOff && Seek(out, pos))
-					copied = CopyRangeBuf(src, sf->dataOff, sf->packed, out, copyBuf);
-			}
-			if (!copied) {
+				if (!copied) {
+					OutItem it;
+					it.rel = w.rel;
+					it.attr = w.attr;
+					it.mtime = w.mtime;
+					if (!FillPicked(w.disk, w.size, &it)) {
+						StreamProg sp;
+						ArmStream(&sp, prog, progUser, w.rel.c_str(), w.size);
+						if (!StreamZstdOrStore(w.disk, w.size, out, pos, &it, prog ? &sp : NULL)) goto fail;
+					} else {
+						if (!Seek(out, pos) || (it.packed && !WriteAll(out, it.payload.data(), it.payload.size()))) goto fail;
+					}
+					PutEntry(dir, it.method, it.flags, it.prop, it.crc, w.attr, w.mtime, it.unpacked, it.packed, pos, w.rel);
+					pos += it.packed;
+				} else {
+					PutEntry(dir, sf->method, sf->flags, sf->prop, sf->crc, w.attr, w.mtime, sf->unpacked, sf->packed, pos, w.rel);
+					pos += sf->packed;
+				}
+				count++;
+			} else if (baseKept && sf && sf->origin == ORIGIN_BASE && !sf->isDir && sf->size == w.size && sf->mtime == w.mtime) {
+				/* unchanged base entry */
+			} else if (i < prepared.size() && prepared[i].ready == 1) {
+				const OutItem& it = prepared[i].it;
+				PutEntry(dir, it.method, it.flags, it.prop, it.crc, w.attr, w.mtime, it.unpacked, it.packed, prepared[i].writtenOff, w.rel);
+				count++;
+			} else {
 				OutItem it;
 				it.rel = w.rel;
 				it.attr = w.attr;
@@ -3343,78 +3938,51 @@ extern "C" int OxzCoreSave(const wchar_t* workDir, const wchar_t* archive, unsig
 					ArmStream(&sp, prog, progUser, w.rel.c_str(), w.size);
 					if (!StreamZstdOrStore(w.disk, w.size, out, pos, &it, prog ? &sp : NULL)) goto fail;
 				} else {
-					if (!Seek(out, pos) || !WriteAll(out, it.payload.data(), it.payload.size())) goto fail;
+					if (!Seek(out, pos) || (it.packed && !WriteAll(out, it.payload.data(), it.payload.size()))) goto fail;
 				}
 				PutEntry(dir, it.method, it.flags, it.prop, it.crc, w.attr, w.mtime, it.unpacked, it.packed, pos, w.rel);
 				pos += it.packed;
-			} else {
-				PutEntry(dir, sf->method, sf->flags, sf->prop, sf->crc, w.attr, w.mtime, sf->unpacked, sf->packed, pos, w.rel);
-				pos += sf->packed;
-			}
-			count++;
-		} else if (baseKept && sf && sf->origin == ORIGIN_BASE && !sf->isDir && sf->size == w.size && sf->mtime == w.mtime) {
-			/* 変わっていない base の中身。書庫へは足さない。 */
-		} else if (i < prepared.size() && prepared[i].ready == 1) {
-			OutItem& it = prepared[i].it;
-			if (!Seek(out, pos) || (it.packed && !WriteAll(out, it.payload.data(), it.payload.size()))) goto fail;
-			PutEntry(dir, it.method, it.flags, it.prop, it.crc, w.attr, w.mtime, it.unpacked, it.packed, pos, w.rel);
-			pos += it.packed;
-			count++;
-		} else {
-			OutItem it;
-			it.rel = w.rel;
-			it.attr = w.attr;
-			it.mtime = w.mtime;
-			if (!FillPicked(w.disk, w.size, &it)) {
-				StreamProg sp;
-				ArmStream(&sp, prog, progUser, w.rel.c_str(), w.size);
-				if (!StreamZstdOrStore(w.disk, w.size, out, pos, &it, prog ? &sp : NULL)) goto fail;
-			} else {
-				if (!Seek(out, pos) || (it.packed && !WriteAll(out, it.payload.data(), it.payload.size()))) goto fail;
-			}
-			PutEntry(dir, it.method, it.flags, it.prop, it.crc, w.attr, w.mtime, it.unpacked, it.packed, pos, w.rel);
-			pos += it.packed;
-			count++;
-		}
-		if (prog && !pulsed) prog(w.rel.c_str(), index, total, 100, progUser);
-		index++;
-	}
-		}
-	if (snapOk) {
-		for (std::map<std::wstring, SnapFile, ILess>::iterator it = gSnap.files.begin(); it != gSnap.files.end(); ++it) {
-			SnapFile& sf = it->second;
-			HANDLE src;
-			int copied = 0;
-			if (sf.origin != ORIGIN_OVERLAY || sf.dropped) continue;
-			if (live.find(sf.rel) != live.end()) continue;
-			if (prog) prog(sf.rel.c_str(), index, total, 0, progUser);
-			if (sf.isDir) {
-				PutEntry(dir, M_DIR, 0, 0, 0, sf.attr, sf.mtime, 0, 0, 0, sf.rel);
-				count++;
-			} else if (MethodHasPayload(sf.method)) {
-				src = ensureSnapSrc();
-				if (src != INVALID_HANDLE_VALUE) {
-					if (sf.dataOff <= snapLen && sf.packed <= snapLen - sf.dataOff && Seek(out, pos))
-						copied = CopyRangeBuf(src, sf.dataOff, sf.packed, out, copyBuf);
-				}
-				if (!copied) goto fail;
-				PutEntry(dir, sf.method, sf.flags, sf.prop, sf.crc, sf.attr, sf.mtime, sf.unpacked, sf.packed, pos, sf.rel);
-				pos += sf.packed;
 				count++;
 			}
-			if (prog) prog(sf.rel.c_str(), index, total, 100, progUser);
+			if (prog && !pulsed) prog(w.rel.c_str(), index, total, 100, progUser);
 			index++;
 		}
-	}
+
+		if (snapOk) {
+			for (std::map<std::wstring, SnapFile, ILess>::iterator it = gSnap.files.begin(); it != gSnap.files.end(); ++it) {
+				if (gCancelFlag.load(std::memory_order_relaxed)) { errCode = OXZ_CORE_CANCEL; goto fail; }
+				SnapFile& sf = it->second;
+				HANDLE src;
+				int copied = 0;
+				if (sf.origin != ORIGIN_OVERLAY || sf.dropped) continue;
+				if (live.find(sf.rel) != live.end()) continue;
+				if (prog) prog(sf.rel.c_str(), index, total, 0, progUser);
+				if (sf.isDir) {
+					PutEntry(dir, M_DIR, 0, 0, 0, sf.attr, sf.mtime, 0, 0, 0, sf.rel);
+					count++;
+				} else if (MethodHasPayload(sf.method)) {
+					src = ensureSnapSrc();
+					if (src != INVALID_HANDLE_VALUE) {
+						if (sf.dataOff <= snapLen && sf.packed <= snapLen - sf.dataOff && Seek(out, pos))
+							copied = CopyRangeBuf(src, sf.dataOff, sf.packed, out, copyBuf);
+					}
+					if (!copied) goto fail;
+					PutEntry(dir, sf.method, sf.flags, sf.prop, sf.crc, sf.attr, sf.mtime, sf.unpacked, sf.packed, pos, sf.rel);
+					pos += sf.packed;
+					count++;
+				}
+				if (prog) prog(sf.rel.c_str(), index, total, 100, progUser);
+				index++;
+			}
+		}
 	}
 	if (baseKept) {
+		std::map<std::wstring, int, ILess> onDiskSet;
+		for (size_t k = 0; k < items.size(); ++k) onDiskSet[items[k].rel] = 1;
 		for (std::map<std::wstring, SnapFile, ILess>::iterator it = gSnap.files.begin(); it != gSnap.files.end(); ++it) {
-			size_t k;
-			int onDisk = 0;
 			if (it->second.origin == ORIGIN_NEW) continue;
 			if (it->second.origin == ORIGIN_OVERLAY && !it->second.dropped) continue;
-			for (k = 0; k < items.size(); ++k) if (SamePath(items[k].rel, it->second.rel)) { onDisk = 1; break; }
-			if (!onDisk) tombs.push_back(it->second.rel);
+			if (onDiskSet.find(it->second.rel) == onDiskSet.end()) tombs.push_back(it->second.rel);
 		}
 		std::sort(tombs.begin(), tombs.end(), [](const std::wstring& a, const std::wstring& b) { return a.size() > b.size(); });
 		for (i = 0; i < tombs.size(); ++i) {
@@ -3427,22 +3995,286 @@ extern "C" int OxzCoreSave(const wchar_t* workDir, const wchar_t* archive, unsig
 	if (dir.size() > 0xFFFFFFFFull) goto fail;
 	if (!Seek(out, pos) || (!dir.empty() && !WriteAll(out, dir.data(), dir.size()))) goto fail;
 	WriteHeader(out, baseKept ? baseOff : 0, baseKept ? baseSize : 0, pos, count, (uint32_t)dir.size());
-	FlushFileBuffers(out);
 	CloseHandle(out);
 	out = INVALID_HANDLE_VALUE;
 	if (!MoveReplace(building, dest)) { DeleteFileW(building.c_str()); return OXZ_CORE_ERR; }
-	if (outBytes) {
-		HANDLE rh = OpenRead(dest.c_str());
-		if (rh != INVALID_HANDLE_VALUE) { *outBytes = FileLen(rh); CloseHandle(rh); }
-	}
+	if (outBytes) *outBytes = pos + dir.size();
 	OxzCoreRemember(workDir, archive);
-	(void)nfiles;
 	return OXZ_CORE_OK;
 fail:
 	if (baseFile != INVALID_HANDLE_VALUE) CloseHandle(baseFile);
 	if (out != INVALID_HANDLE_VALUE) CloseHandle(out);
 	DeleteFileW(building.c_str());
-	return OXZ_CORE_ERR;
+	return errCode;
+}
+
+static std::wstring NormInputRel(const wchar_t* relOrNull, const std::wstring& fullDisk)
+{
+	std::wstring s;
+	if (relOrNull && relOrNull[0]) {
+		s = SlashToBack(relOrNull);
+		while (!s.empty() && s.front() == L'\\') s.erase(s.begin());
+		while (!s.empty() && s.back() == L'\\') s.pop_back();
+	} else {
+		std::wstring t = fullDisk;
+		while (t.size() > 3 && t.back() == L'\\') t.pop_back();
+		size_t sl = t.find_last_of(L"\\/");
+		s = (sl == std::wstring::npos) ? t : t.substr(sl + 1);
+	}
+	if (s.empty()) return L"";
+	size_t p = 0;
+	while (p < s.size()) {
+		size_t q = s.find(L'\\', p);
+		std::wstring part = (q == std::wstring::npos) ? s.substr(p) : s.substr(p, q - p);
+		if (part.empty() || part == L"." || part == L".." || part.find(L':') != std::wstring::npos)
+			return L"";
+		if (q == std::wstring::npos) break;
+		p = q + 1;
+	}
+	return s;
+}
+
+static int HasStrictPrefixRel(const std::wstring& path, const std::wstring& prefix)
+{
+	return path.size() > prefix.size() &&
+		_wcsnicmp(path.c_str(), prefix.c_str(), prefix.size()) == 0 &&
+		path[prefix.size()] == L'\\';
+}
+
+extern "C" int OxzCoreSaveInputs(const OxzCoreInput* inputs, size_t inputCount,
+	const wchar_t* existingArchiveOrNull, const wchar_t* destArchive,
+	unsigned long long* outBytes, OxzCoreProgFn prog, void* progUser)
+{
+	if (outBytes) *outBytes = 0;
+	if (gCancelFlag.load(std::memory_order_relaxed)) return OXZ_CORE_CANCEL;
+	if (!destArchive || !destArchive[0]) return OXZ_CORE_ERR;
+	if (!inputs && inputCount > 0) return OXZ_CORE_ERR;
+
+	std::wstring dest = FullPath(destArchive);
+	if (dest.empty()) return OXZ_CORE_ERR;
+
+	/* Expand inputs directly from original disk paths (zero temp disk copy) */
+	std::vector<WorkItem> rawItems;
+	for (size_t k = 0; k < inputCount; ++k) {
+		if (!inputs[k].disk || !inputs[k].disk[0]) return OXZ_CORE_ERR;
+		std::wstring fullDisk = FullPath(inputs[k].disk);
+		while (fullDisk.size() > 3 && fullDisk.back() == L'\\') fullDisk.pop_back();
+		WIN32_FILE_ATTRIBUTE_DATA fad;
+		if (!GetFileAttributesExW(fullDisk.c_str(), GetFileExInfoStandard, &fad))
+			return OXZ_CORE_ERR;
+		std::wstring baseRel = NormInputRel(inputs[k].rel, fullDisk);
+		if (baseRel.empty()) return OXZ_CORE_ERR;
+
+		/* Synthesize intermediate parent directories if baseRel is nested */
+		size_t sl = baseRel.find(L'\\');
+		while (sl != std::wstring::npos) {
+			WorkItem pdir;
+			pdir.rel = baseRel.substr(0, sl);
+			pdir.disk = L"";
+			pdir.size = 0;
+			pdir.mtime = FtToU(fad.ftLastWriteTime);
+			pdir.attr = FILE_ATTRIBUTE_DIRECTORY;
+			pdir.isDir = 1;
+			rawItems.push_back(pdir);
+			sl = baseRel.find(L'\\', sl + 1);
+		}
+
+		WorkItem rootIt;
+		rootIt.rel = baseRel;
+		rootIt.disk = fullDisk;
+		rootIt.mtime = FtToU(fad.ftLastWriteTime);
+		rootIt.attr = fad.dwFileAttributes;
+		rootIt.isDir = (fad.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? 1 : 0;
+		rootIt.size = rootIt.isDir ? 0 : (((uint64_t)fad.nFileSizeHigh << 32) | fad.nFileSizeLow);
+		rawItems.push_back(rootIt);
+		if (rootIt.isDir) Walk(fullDisk, baseRel, rawItems);
+	}
+
+	/* Deduplicate overlapping rel paths: later input wins, clearing file<->dir conflicts */
+	std::vector<WorkItem> items;
+	{
+		std::map<std::wstring, size_t, ILess> chosen;
+		std::vector<uint8_t> alive(rawItems.size(), 1);
+		for (size_t k = 0; k < rawItems.size(); ++k) {
+			const WorkItem& cur = rawItems[k];
+			auto it = chosen.find(cur.rel);
+			if (it != chosen.end()) {
+				size_t prevIdx = it->second;
+				/* If synthetic dir follows an explicit dir, keep explicit dir metadata */
+				if (cur.isDir && cur.disk.empty() && rawItems[prevIdx].isDir) {
+					alive[k] = 0;
+					continue;
+				}
+				alive[prevIdx] = 0;
+				/* If replacing dir with file, drop old descendants of that dir */
+				if (!cur.isDir && rawItems[prevIdx].isDir) {
+					for (size_t j = 0; j < k; ++j)
+						if (alive[j] && HasStrictPrefixRel(rawItems[j].rel, cur.rel)) alive[j] = 0;
+				}
+			}
+			/* Also if cur is under a prior file at an ancestor path, drop that prior file */
+			size_t sl = cur.rel.find(L'\\');
+			while (sl != std::wstring::npos) {
+				std::wstring anc = cur.rel.substr(0, sl);
+				auto ait = chosen.find(anc);
+				if (ait != chosen.end() && !rawItems[ait->second].isDir) {
+					alive[ait->second] = 0;
+					chosen.erase(ait);
+				}
+				sl = cur.rel.find(L'\\', sl + 1);
+			}
+			chosen[cur.rel] = k;
+		}
+		items.reserve(rawItems.size());
+		for (size_t k = 0; k < rawItems.size(); ++k)
+			if (alive[k]) items.push_back(rawItems[k]);
+	}
+
+	/* Inspect optional existing archive for zero-decode incremental merge */
+	HANDLE exH = INVALID_HANDLE_VALUE;
+	uint64_t exLen = 0;
+	std::vector<DirEnt> keptEx;
+	if (existingArchiveOrNull && existingArchiveOrNull[0]) {
+		std::wstring exFull = FullPath(existingArchiveOrNull);
+		DWORD exAttr = GetFileAttributesW(exFull.c_str());
+		if (exAttr != INVALID_FILE_ATTRIBUTES && !(exAttr & FILE_ATTRIBUTE_DIRECTORY)) {
+			exH = OpenRead(exFull.c_str());
+			if (exH == INVALID_HANDLE_VALUE) return OXZ_CORE_ERR;
+			exLen = FileLen(exH);
+			std::vector<DirEnt> exEnts;
+			uint64_t exBaseOff = 0, exBaseSize = 0;
+			if (!LoadDir(exH, exLen, exEnts, &exBaseOff, &exBaseSize) || exBaseSize > 0) {
+				CloseHandle(exH);
+				return OXZ_CORE_ERR;
+			}
+			std::map<std::wstring, int, ILess> newMap;
+			for (size_t k = 0; k < items.size(); ++k) newMap[items[k].rel] = items[k].isDir ? 2 : 1;
+			for (size_t k = 0; k < exEnts.size(); ++k) {
+				const DirEnt& de = exEnts[k];
+				if (de.method == M_TOMB) continue;
+				if (de.method != M_DIR && !MethodHasPayload(de.method)) continue;
+				if (newMap.find(de.name) != newMap.end()) continue;
+				/* Check file<->dir conflict with new items */
+				int conflict = 0;
+				size_t sl = de.name.find(L'\\');
+				while (sl != std::wstring::npos) {
+					auto ait = newMap.find(de.name.substr(0, sl));
+					if (ait != newMap.end() && ait->second == 1) { conflict = 1; break; }
+					sl = de.name.find(L'\\', sl + 1);
+				}
+				if (!conflict && de.method != M_DIR) {
+					auto lb = newMap.lower_bound(de.name + L"\\");
+					if (lb != newMap.end() && HasStrictPrefixRel(lb->first, de.name)) conflict = 1;
+				}
+				if (!conflict) keptEx.push_back(de);
+			}
+		}
+	}
+
+	if (items.empty() && keptEx.empty()) {
+		if (exH != INVALID_HANDLE_VALUE) CloseHandle(exH);
+		return OXZ_CORE_EMPTY;
+	}
+
+	std::wstring building = dest + L".building";
+	DeleteFileW(building.c_str());
+	HANDLE out = CreateFileW(building.c_str(), GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+	if (out == INVALID_HANDLE_VALUE) {
+		if (exH != INVALID_HANDLE_VALUE) CloseHandle(exH);
+		return OXZ_CORE_ERR;
+	}
+	int errCode = OXZ_CORE_ERR;
+	uint64_t pos = 64;
+	uint32_t count = 0;
+	std::vector<uint8_t> dir;
+	{
+		uint8_t zeros[64];
+		memset(zeros, 0, sizeof(zeros));
+		if (!WriteAll(out, zeros, 64)) goto fail_in;
+	}
+	{
+		std::vector<uint8_t> mustFlags(items.size(), 0);
+		for (size_t k = 0; k < items.size(); ++k)
+			if (!items[k].isDir) mustFlags[k] = 1;
+
+		std::vector<PreparedBatchItem> prepared;
+		int pulsed = 0;
+		int brc = CompressBatchPrepared(items, mustFlags, out, pos, prepared, &pulsed, prog, progUser);
+		if (brc != OXZ_CORE_OK) { errCode = brc; goto fail_in; }
+
+		unsigned total = (unsigned)(items.size() + keptEx.size());
+		if (!total) total = 1;
+		unsigned index = 0;
+
+		for (size_t k = 0; k < items.size(); ++k) {
+			if (gCancelFlag.load(std::memory_order_relaxed)) { errCode = OXZ_CORE_CANCEL; goto fail_in; }
+			const WorkItem& w = items[k];
+			std::string utf = RelUtf8(w.rel);
+			if (utf.empty() || utf.size() > 4096) goto fail_in;
+			if (prog && !pulsed) prog(w.rel.c_str(), index, total, 0, progUser);
+			if (w.isDir) {
+				PutEntry(dir, M_DIR, 0, 0, 0, w.attr, w.mtime, 0, 0, 0, w.rel);
+				count++;
+			} else if (k < prepared.size() && prepared[k].ready == 1) {
+				const OutItem& it = prepared[k].it;
+				PutEntry(dir, it.method, it.flags, it.prop, it.crc, w.attr, w.mtime, it.unpacked, it.packed, prepared[k].writtenOff, w.rel);
+				count++;
+			} else {
+				OutItem it;
+				it.rel = w.rel;
+				it.attr = w.attr;
+				it.mtime = w.mtime;
+				if (!FillPicked(w.disk, w.size, &it)) {
+					StreamProg sp;
+					ArmStream(&sp, prog, progUser, w.rel.c_str(), w.size);
+					if (!StreamZstdOrStore(w.disk, w.size, out, pos, &it, prog ? &sp : NULL)) goto fail_in;
+				} else {
+					if (!Seek(out, pos) || (it.packed && !WriteAll(out, it.payload.data(), it.payload.size()))) goto fail_in;
+				}
+				PutEntry(dir, it.method, it.flags, it.prop, it.crc, w.attr, w.mtime, it.unpacked, it.packed, pos, w.rel);
+				pos += it.packed;
+				count++;
+			}
+			if (prog && !pulsed) prog(w.rel.c_str(), index, total, 100, progUser);
+			index++;
+		}
+
+		if (!keptEx.empty()) {
+			std::vector<uint8_t> copyBuf;
+			for (size_t k = 0; k < keptEx.size(); ++k) {
+				if (gCancelFlag.load(std::memory_order_relaxed)) { errCode = OXZ_CORE_CANCEL; goto fail_in; }
+				const DirEnt& de = keptEx[k];
+				std::string utf = RelUtf8(de.name);
+				if (utf.empty() || utf.size() > 4096) goto fail_in;
+				if (de.method == M_DIR) {
+					PutEntry(dir, M_DIR, 0, 0, 0, de.attr, de.mtime, 0, 0, 0, de.name);
+					count++;
+				} else {
+					if (de.dataOff > exLen || de.packed > exLen - de.dataOff || !Seek(out, pos)) goto fail_in;
+					if (!CopyRangeBuf(exH, de.dataOff, de.packed, out, copyBuf)) goto fail_in;
+					PutEntry(dir, de.method, de.flags, de.prop, de.crc, de.attr, de.mtime, de.unpacked, de.packed, pos, de.name);
+					pos += de.packed;
+					count++;
+				}
+				index++;
+			}
+		}
+	}
+	if (exH != INVALID_HANDLE_VALUE) { CloseHandle(exH); exH = INVALID_HANDLE_VALUE; }
+	if (dir.size() > 0xFFFFFFFFull) goto fail_in;
+	if (!Seek(out, pos) || (!dir.empty() && !WriteAll(out, dir.data(), dir.size()))) goto fail_in;
+	WriteHeader(out, 0, 0, pos, count, (uint32_t)dir.size());
+	CloseHandle(out);
+	out = INVALID_HANDLE_VALUE;
+	if (!MoveReplace(building, dest)) { DeleteFileW(building.c_str()); return OXZ_CORE_ERR; }
+	if (outBytes) *outBytes = pos + dir.size();
+	return OXZ_CORE_OK;
+
+fail_in:
+	if (exH != INVALID_HANDLE_VALUE) CloseHandle(exH);
+	if (out != INVALID_HANDLE_VALUE) CloseHandle(out);
+	DeleteFileW(building.c_str());
+	return errCode;
 }
 
 static int WriteMember(const std::wstring& path, const uint8_t* p, size_t n, uint64_t mtime, uint32_t attr)
@@ -3450,23 +4282,39 @@ static int WriteMember(const std::wstring& path, const uint8_t* p, size_t n, uin
 	HANDLE h;
 	FILETIME ft;
 	DWORD safeAttr = attr & (FILE_ATTRIBUTE_ARCHIVE | FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_NOT_CONTENT_INDEXED);
-	DWORD flags = (safeAttr ? safeAttr : FILE_ATTRIBUTE_NORMAL) | FILE_FLAG_SEQUENTIAL_SCAN;
-	h = CreateFileW(path.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, flags, NULL);
+	DWORD createFlags = (safeAttr ? safeAttr : FILE_ATTRIBUTE_NORMAL) | FILE_FLAG_SEQUENTIAL_SCAN;
+	h = CreateFileW(path.c_str(), GENERIC_WRITE | FILE_WRITE_ATTRIBUTES, 0, NULL, CREATE_ALWAYS, createFlags, NULL);
 	if (h == INVALID_HANDLE_VALUE) {
 		DWORD err = GetLastError();
 		if (err == ERROR_PATH_NOT_FOUND) {
 			EnsureParents(path);
-			h = CreateFileW(path.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, flags, NULL);
+			h = CreateFileW(path.c_str(), GENERIC_WRITE | FILE_WRITE_ATTRIBUTES, 0, NULL, CREATE_ALWAYS, createFlags, NULL);
 			if (h == INVALID_HANDLE_VALUE) err = GetLastError();
 		}
 		if (h == INVALID_HANDLE_VALUE && err == ERROR_ACCESS_DENIED) {
 			SetFileAttributesW(path.c_str(), FILE_ATTRIBUTE_NORMAL);
-			h = CreateFileW(path.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, flags, NULL);
+			h = CreateFileW(path.c_str(), GENERIC_WRITE | FILE_WRITE_ATTRIBUTES, 0, NULL, CREATE_ALWAYS, createFlags, NULL);
 		}
 		if (h == INVALID_HANDLE_VALUE) return 0;
 	}
 	if (n && !WriteAll(h, p, n)) { CloseHandle(h); DeleteFileW(path.c_str()); return 0; }
 	ft = UToFt(mtime);
+	{
+		FILE_BASIC_INFO fbi;
+		LARGE_INTEGER li;
+		li.LowPart = ft.dwLowDateTime;
+		li.HighPart = (LONG)ft.dwHighDateTime;
+		fbi.CreationTime = li;
+		fbi.LastAccessTime = li;
+		fbi.LastWriteTime = li;
+		fbi.ChangeTime = li;
+		fbi.FileAttributes = (safeAttr | (attr & FILE_ATTRIBUTE_READONLY));
+		if (!fbi.FileAttributes) fbi.FileAttributes = FILE_ATTRIBUTE_NORMAL;
+		if (SetFileInformationByHandle(h, FileBasicInfo, &fbi, sizeof(fbi))) {
+			CloseHandle(h);
+			return 1;
+		}
+	}
 	SetFileTime(h, &ft, &ft, &ft);
 	CloseHandle(h);
 	if (attr & FILE_ATTRIBUTE_READONLY) SetFileAttributesW(path.c_str(), safeAttr | FILE_ATTRIBUTE_READONLY);
@@ -3590,13 +4438,15 @@ extern "C" int OxzCoreExtract(const wchar_t* archive, const wchar_t* dest, OxzCo
 	uint64_t baseOff = 0, baseSize = 0, len;
 	HANDLE h;
 	std::wstring tempBase;
-	unsigned overlays = 0, seen = 0;
+	unsigned overlays = 0;
 	size_t i;
 	std::vector<std::wstring> tombs;
+	if (gCancelFlag.load(std::memory_order_relaxed)) return OXZ_CORE_CANCEL;
 	h = OpenRead(arc.c_str());
 	if (h == INVALID_HANDLE_VALUE) return OXZ_CORE_ERR;
 	len = FileLen(h);
 	if (!LoadDir(h, len, ents, &baseOff, &baseSize)) { CloseHandle(h); return OXZ_CORE_ERR; }
+	EnsureParents(JoinPath(root, L"_"));
 	CreateDirectoryW(root.c_str(), NULL);
 	if (baseSize) {
 		wchar_t tmp[MAX_PATH];
@@ -3627,111 +4477,43 @@ extern "C" int OxzCoreExtract(const wchar_t* archive, const wchar_t* dest, OxzCo
 		if (!UnderRoot(root, full)) { CloseHandle(h); return OXZ_CORE_ERR; }
 		DeleteAny(full);
 	}
-	for (i = 0; i < ents.size(); ++i) {
-		std::wstring full;
-		if (ents[i].method != M_DIR) continue;
-		full = FullPath(JoinPath(root, ents[i].name).c_str());
-		if (!UnderRoot(root, full)) { CloseHandle(h); return OXZ_CORE_ERR; }
-		EnsureParents(full);
-		CreateDirectoryW(full.c_str(), NULL);
-	}
+
 	{
-		struct ExJob { size_t ei; std::wstring full; int large; };
-		std::vector<ExJob> small, big;
-		std::set<std::wstring, ILess> parents;
-		unsigned total = overlays ? overlays : 1;
-		std::atomic<unsigned> done(0);
-		std::atomic<int> failed(0);
-		CrcEnsure();
+		struct ExJob { size_t ei; std::wstring full; };
+		std::vector<ExJob> memJobs, streamJobs;
+		std::set<std::wstring, ILess> dirSet;
+
 		auto cleanRel = [](const std::wstring& rel) -> int {
-			size_t k;
 			if (rel.empty()) return 0;
-			for (k = 0; k < rel.size(); ++k) {
+			for (size_t k = 0; k < rel.size(); ++k) {
 				wchar_t ch = rel[k];
-				if (ch == L'/') return 0;
+				if (ch == L'/' || ch == L':') return 0;
 				if ((ch == L'.' || ch == L' ') && (k + 1 == rel.size() || rel[k + 1] == L'\\')) return 0;
 			}
 			return 1;
 		};
-		auto runOne = [&](const ExJob& job, HANDLE rh, const uint8_t* spanPtr, uint64_t spanOff, uint64_t spanEnd, RawBuf& packed, RawBuf& plain) -> int {
-			int dr;
-			size_t upk = 0;
-			const DirEnt& ent = ents[job.ei];
-			if (failed.load()) return 0;
-			if (prog) prog(ent.name.c_str(), done.load(), total, 0, progUser);
-			if (!spanPtr && ent.flags == 0 && (ent.method == M_STORE || ent.method == M_ZSTD) && ent.unpacked >= 1024ull * 1024ull) {
-				int sok;
-				tExWatch.fn = prog;
-				tExWatch.user = progUser;
-				tExWatch.name = ent.name.c_str();
-				tExWatch.index = done.load();
-				tExWatch.total = total;
-				tExWatch.unpacked = ent.unpacked;
-				tExWatch.tick = 0;
-				tExOn = 1;
-				sok = StreamDecode(rh, ent, job.full);
-				tExOn = 0;
-				if (!sok) return 0;
-				done.fetch_add(1);
-				if (prog) prog(ent.name.c_str(), done.load(), total, 100, progUser);
-				return 1;
+		auto addDirAncestors = [&](const std::wstring& d) {
+			std::wstring cur = d;
+			while (cur.size() > root.size()) {
+				if (!dirSet.insert(cur).second) break;
+				size_t sl = cur.find_last_of(L'\\');
+				if (sl == std::wstring::npos || sl <= root.size()) break;
+				cur.resize(sl);
 			}
-			if (ent.packed != (uint64_t)(size_t)ent.packed || ent.unpacked != (uint64_t)(size_t)ent.unpacked) dr = -1;
-			else {
-				size_t pk = (size_t)ent.packed;
-				const uint8_t* pkSrc = NULL;
-				upk = (size_t)ent.unpacked;
-				if (spanPtr && ent.dataOff >= spanOff && ent.packed <= spanEnd - ent.dataOff) {
-					pkSrc = spanPtr + (size_t)(ent.dataOff - spanOff);
-					dr = (upk == 0 || plain.ensure(upk)) ? 1 : -1;
-				} else {
-					dr = ((pk == 0 || packed.ensure(pk)) && (upk == 0 || plain.ensure(upk))) ? 1 : -1;
-					if (dr == 1) {
-						if (pk && !ReadAt(rh, ent.dataOff, packed.data, pk)) return 0;
-						pkSrc = pk ? packed.data : (const uint8_t*)"";
-					}
-				}
-				if (dr == 1) {
-					if (prog && ent.unpacked >= 1024ull * 1024ull) {
-						tExWatch.fn = prog;
-						tExWatch.user = progUser;
-						tExWatch.name = ent.name.c_str();
-						tExWatch.index = done.load();
-						tExWatch.total = total;
-						tExWatch.unpacked = ent.unpacked;
-						tExWatch.tick = 0;
-						tExOn = 1;
-					}
-					dr = DecodeToBuf(ent, pk ? pkSrc : (const uint8_t*)"", upk ? plain.data : (uint8_t*)"", upk);
-					tExOn = 0;
-				}
-			}
-			if (dr == 1) {
-				if (!WriteMember(job.full, upk ? plain.data : NULL, upk, ent.mtime, ent.attr)) return 0;
-			} else if (dr < 0 && rh != INVALID_HANDLE_VALUE && ent.flags == 0 && (ent.method == M_STORE || ent.method == M_ZSTD)) {
-				int sok;
-				tExWatch.fn = prog;
-				tExWatch.user = progUser;
-				tExWatch.name = ent.name.c_str();
-				tExWatch.index = done.load();
-				tExWatch.total = total;
-				tExWatch.unpacked = ent.unpacked;
-				tExWatch.tick = 0;
-				tExOn = 1;
-				sok = StreamDecode(rh, ent, job.full);
-				tExOn = 0;
-				if (!sok) return 0;
-			} else {
-				return 0;
-			}
-			done.fetch_add(1);
-			if (prog) prog(ent.name.c_str(), done.load(), total, 100, progUser);
-			return 1;
 		};
+
 		for (i = 0; i < ents.size(); ++i) {
-			ExJob job;
-			size_t sl;
+			if (ents[i].method == M_DIR) {
+				std::wstring full = (!root.empty() && root.size() + 1 + ents[i].name.size() < MAX_PATH - 4 && cleanRel(ents[i].name))
+					? JoinPath(root, ents[i].name)
+					: FullPath(JoinPath(root, ents[i].name).c_str());
+				if (full.size() >= MAX_PATH - 4 && !UnderRoot(root, full)) { CloseHandle(h); return OXZ_CORE_ERR; }
+				if (!cleanRel(ents[i].name) && !UnderRoot(root, full)) { CloseHandle(h); return OXZ_CORE_ERR; }
+				addDirAncestors(full);
+				continue;
+			}
 			if (!MethodHasPayload(ents[i].method)) continue;
+			ExJob job;
 			job.ei = i;
 			if (!root.empty() && root.size() + 1 + ents[i].name.size() < MAX_PATH - 4 && cleanRel(ents[i].name)) {
 				job.full = JoinPath(root, ents[i].name);
@@ -3739,134 +4521,306 @@ extern "C" int OxzCoreExtract(const wchar_t* archive, const wchar_t* dest, OxzCo
 				job.full = FullPath(JoinPath(root, ents[i].name).c_str());
 				if (!UnderRoot(root, job.full)) { CloseHandle(h); return OXZ_CORE_ERR; }
 			}
-			job.large = (ents[i].unpacked >= 8ull * 1024ull * 1024ull || ents[i].packed >= 8ull * 1024ull * 1024ull) ? 1 : 0;
-			sl = job.full.find_last_of(L'\\');
-			if (sl != std::wstring::npos && sl > root.size()) parents.insert(job.full.substr(0, sl));
-			if (job.large || ents[i].packed != (uint64_t)(size_t)ents[i].packed) big.push_back(job);
-			else small.push_back(job);
+			size_t sl = job.full.find_last_of(L'\\');
+			if (sl != std::wstring::npos && sl > root.size()) addDirAncestors(job.full.substr(0, sl));
+
+			if (ents[i].unpacked > (512ull << 20) || ents[i].packed != (uint64_t)(size_t)ents[i].packed || ents[i].unpacked != (uint64_t)(size_t)ents[i].unpacked)
+				streamJobs.push_back(job);
+			else
+				memJobs.push_back(job);
 		}
-		for (std::set<std::wstring, ILess>::iterator pit = parents.begin(); pit != parents.end(); ++pit) {
-			EnsureParents(*pit);
-			CreateDirectoryW(pit->c_str(), NULL);
+
+		/* Create unique directories once in shortest-path-first order */
+		if (!dirSet.empty()) {
+			std::vector<std::wstring> orderedDirs(dirSet.begin(), dirSet.end());
+			std::sort(orderedDirs.begin(), orderedDirs.end(), [](const std::wstring& a, const std::wstring& b) {
+				return a.size() < b.size();
+			});
+			for (i = 0; i < orderedDirs.size(); ++i)
+				CreateDirectoryW(orderedDirs[i].c_str(), NULL);
 		}
-		if (big.size() <= 1) {
-			RawBuf packed, plain;
-			for (i = 0; i < big.size(); ++i) {
-				int rc = runOne(big[i], h, NULL, 0, 0, packed, plain);
-				if (rc != 1) { CloseHandle(h); return OXZ_CORE_ERR; }
-			}
-		} else {
-			unsigned ft = HwCap();
-			unsigned t;
-			int heavy = 0;
-			std::atomic<size_t> bcursor(0);
-			std::vector<std::thread> bpool;
-			for (i = 0; i < big.size(); ++i) {
-				const DirEnt& be = ents[big[i].ei];
-				if (!(be.flags == 0 && (be.method == M_STORE || be.method == M_ZSTD))) heavy = 1;
-			}
-			if (ft > big.size()) ft = (unsigned)big.size();
-			if (heavy && ft > 2) ft = 2;
-			else if (ft > 4) ft = 4;
-			for (t = 0; t < ft; ++t) {
-				bpool.push_back(std::thread([&]() {
-					HANDLE rh = OpenRead(arc.c_str());
-					RawBuf packed, plain;
-					if (rh == INVALID_HANDLE_VALUE) { failed.store(1); return; }
-					for (;;) {
-						size_t c = bcursor.fetch_add(1);
-						int rc;
-						if (c >= big.size() || failed.load()) break;
-						rc = runOne(big[c], rh, NULL, 0, 0, packed, plain);
-						if (rc != 1) failed.store(1);
-					}
-					CloseHandle(rh);
-				}));
-				BoostThread(bpool.back());
-			}
-			for (t = 0; t < bpool.size(); ++t) bpool[t].join();
-			if (failed.load()) { CloseHandle(h); return OXZ_CORE_ERR; }
-		}
-		if (small.size() <= 1) {
-			RawBuf packed, plain;
-			for (i = 0; i < small.size(); ++i) {
-				if (runOne(small[i], h, NULL, 0, 0, packed, plain) != 1) { CloseHandle(h); return OXZ_CORE_ERR; }
-			}
-		} else {
-			unsigned ft = HwCap();
-			unsigned t;
-			RawBuf arcSpan;
-			uint64_t spanOff = (uint64_t)-1, spanEnd = 0;
-			int haveSpan = 0;
-			std::stable_sort(small.begin(), small.end(), [&](const ExJob& a, const ExJob& b) {
+
+		unsigned total = overlays ? overlays : 1;
+		std::atomic<unsigned> done(0);
+		std::atomic<int> failed(0);
+		std::atomic<DWORD> lastProgTick(0);
+		std::mutex progMu;
+		CrcEnsure();
+
+		/* Zero-copy memory map of archive up to 16 GB */
+		MappedView arcMap;
+		int hasMap = (len > 0 && len <= (16ull << 30)) ? (arcMap.MapHandle(h, len) ? 1 : 0) : 0;
+
+		if (!memJobs.empty()) {
+			std::stable_sort(memJobs.begin(), memJobs.end(), [&](const ExJob& a, const ExJob& b) {
 				return ents[a.ei].unpacked > ents[b.ei].unpacked;
 			});
-			for (i = 0; i < small.size(); ++i) {
-				const DirEnt& se = ents[small[i].ei];
-				if (!se.packed) continue;
-				if (se.dataOff < spanOff) spanOff = se.dataOff;
-				if (se.dataOff + se.packed > spanEnd) spanEnd = se.dataOff + se.packed;
-			}
-			if (spanEnd >= spanOff && spanEnd - spanOff <= 128ull * 1024ull * 1024ull) {
-				size_t spanLen = (size_t)(spanEnd - spanOff);
-				if (spanLen == 0) {
-					haveSpan = 1;
-				} else if (arcSpan.ensure(spanLen) && ReadAt(h, spanOff, arcSpan.data, spanLen)) {
-					haveSpan = 1;
+
+			auto runMemOne = [&](const ExJob& job, RawBuf& packedBuf, RawBuf& plainBuf) -> int {
+				if (failed.load(std::memory_order_relaxed)) return 0;
+				if (gCancelFlag.load(std::memory_order_relaxed)) return 0;
+				const DirEnt& ent = ents[job.ei];
+				size_t pk = (size_t)ent.packed;
+				size_t upk = (size_t)ent.unpacked;
+				const uint8_t* pkSrc = (const uint8_t*)"";
+				if (pk > 0) {
+					if (hasMap && ent.dataOff <= arcMap.len && ent.packed <= arcMap.len - ent.dataOff) {
+						pkSrc = arcMap.ptr + (size_t)ent.dataOff;
+					} else {
+						if (!packedBuf.ensure(pk) || !ReadAt(h, ent.dataOff, packedBuf.data, pk)) return 0;
+						pkSrc = packedBuf.data;
+					}
 				}
-			}
-			if (ft > small.size()) ft = (unsigned)small.size();
-			if (haveSpan) {
+				if (upk > 0 && !plainBuf.ensure(upk)) return 0;
+				int singleLarge = (memJobs.size() == 1 && prog && ent.unpacked >= (1ull << 20));
+				if (singleLarge) {
+					tExWatch.fn = prog;
+					tExWatch.user = progUser;
+					tExWatch.name = ent.name.c_str();
+					tExWatch.index = done.load(std::memory_order_relaxed);
+					tExWatch.total = total;
+					tExWatch.unpacked = ent.unpacked;
+					tExWatch.tick = 0;
+					tExOn = 1;
+				}
+				int dr = DecodeToBuf(ent, pkSrc, upk ? plainBuf.data : (uint8_t*)"", upk);
+				tExOn = 0;
+				if (dr != 1) return 0;
+				if (!WriteMember(job.full, upk ? plainBuf.data : NULL, upk, ent.mtime, ent.attr)) return 0;
+
+				unsigned curDone = done.fetch_add(1, std::memory_order_relaxed) + 1;
+				if (prog) {
+					DWORD now = GetTickCount();
+					DWORD prev = lastProgTick.load(std::memory_order_relaxed);
+					if (curDone >= total || (DWORD)(now - prev) >= 40) {
+						if (curDone >= total || lastProgTick.compare_exchange_weak(prev, now, std::memory_order_relaxed)) {
+							std::lock_guard<std::mutex> lk(progMu);
+							prog(ent.name.c_str(), curDone, total, 100, progUser);
+						}
+					}
+				}
+				return 1;
+			};
+
+			unsigned ft = HwCap();
+			if (memJobs.size() == 1 || ft <= 1) {
+				RawBuf packed, plain;
+				for (i = 0; i < memJobs.size(); ++i) {
+					if (!runMemOne(memJobs[i], packed, plain)) { failed.store(1); break; }
+				}
+			} else {
+				if (ft > memJobs.size()) ft = (unsigned)memJobs.size();
 				SaveWorkerPool exPool(ft > 1 ? ft - 1 : 0);
-				struct ExSpanCtx {
+				int outerHeavy = (memJobs.size() > 3) ? 1 : 0;
+				struct ExMemCtx {
 					const std::vector<ExJob>* list;
-					const decltype(runOne)* fn;
-					const uint8_t* ptr;
-					uint64_t off;
-					uint64_t end;
+					const decltype(runMemOne)* fn;
 					std::atomic<int>* fail;
-				} ectx = { &small, &runOne, spanEnd > spanOff ? arcSpan.data : (const uint8_t*)"", spanOff, spanEnd, &failed };
+					int outerHeavy;
+				} ectx = { &memJobs, &runMemOne, &failed, outerHeavy };
 				auto step = [](void* p, size_t idx) {
-					ExSpanCtx* ec = (ExSpanCtx*)p;
+					ExMemCtx* ec = (ExMemCtx*)p;
 					static thread_local RawBuf tlPacked, tlPlain;
+					if (ec->fail->load(std::memory_order_relaxed) || gCancelFlag.load(std::memory_order_relaxed)) return;
 					int prevPool = tInFilePool;
-					if (ec->fail->load()) return;
-					tInFilePool = 1;
-					if ((*ec->fn)((*ec->list)[idx], INVALID_HANDLE_VALUE, ec->ptr, ec->off, ec->end, tlPacked, tlPlain) != 1)
-						ec->fail->store(1);
+					tInFilePool = ec->outerHeavy;
+					if (!(*ec->fn)((*ec->list)[idx], tlPacked, tlPlain))
+						ec->fail->store(1, std::memory_order_relaxed);
 					tInFilePool = prevPool;
 				};
-				exPool.Run(small.size(), step, &ectx);
-			} else {
-				std::atomic<size_t> cursor(0);
-				std::vector<std::thread> pool;
-				for (t = 0; t < ft; ++t) {
-					pool.push_back(std::thread([&]() {
-						HANDLE rh = OpenRead(arc.c_str());
-						RawBuf packed, plain;
-						tInFilePool = 1;
-						if (rh == INVALID_HANDLE_VALUE) { failed.store(1); return; }
-						for (;;) {
-							size_t c = cursor.fetch_add(1);
-							int rc;
-							if (c >= small.size() || failed.load()) break;
-							rc = runOne(small[c], rh, NULL, 0, 0, packed, plain);
-							if (rc != 1) failed.store(1);
-						}
-						CloseHandle(rh);
-						tInFilePool = 0;
-					}));
-					BoostThread(pool.back());
-				}
-				for (t = 0; t < pool.size(); ++t) pool[t].join();
+				exPool.Run(memJobs.size(), step, &ectx);
 			}
-			if (failed.load()) { CloseHandle(h); return OXZ_CORE_ERR; }
 		}
-		seen = done.load();
+
+		for (i = 0; i < streamJobs.size() && !failed.load() && !gCancelFlag.load(std::memory_order_relaxed); ++i) {
+			const DirEnt& ent = ents[streamJobs[i].ei];
+			if (ent.flags == 0 && (ent.method == M_STORE || ent.method == M_ZSTD)) {
+				tExWatch.fn = prog;
+				tExWatch.user = progUser;
+				tExWatch.name = ent.name.c_str();
+				tExWatch.index = done.load();
+				tExWatch.total = total;
+				tExWatch.unpacked = ent.unpacked;
+				tExWatch.tick = 0;
+				tExOn = 1;
+				int sok = StreamDecode(h, ent, streamJobs[i].full);
+				tExOn = 0;
+				if (!sok) { failed.store(1); break; }
+				unsigned curDone = done.fetch_add(1) + 1;
+				if (prog) prog(ent.name.c_str(), curDone, total, 100, progUser);
+			} else {
+				failed.store(1);
+				break;
+			}
+		}
+
+		arcMap.Close();
+		CloseHandle(h);
+		if (gCancelFlag.load(std::memory_order_relaxed)) return OXZ_CORE_CANCEL;
+		if (failed.load()) return OXZ_CORE_ERR;
 	}
-	CloseHandle(h);
 	if (prog && overlays == 0) prog(L"", 0, 1, 100, progUser);
 	return OXZ_CORE_OK;
+}
+
+extern "C" int OxzCoreVerify(const wchar_t* archive,
+	OxzCoreBaseFn baseFn, void* baseUser,
+	OxzCoreVerifyFn itemFn, void* itemUser,
+	OxzCoreProgFn prog, void* progUser)
+{
+	if (!archive || !archive[0]) return OXZ_CORE_ERR;
+	if (gCancelFlag.load(std::memory_order_relaxed)) return OXZ_CORE_CANCEL;
+	std::wstring arc = FullPath(archive);
+	HANDLE h = OpenRead(arc.c_str());
+	if (h == INVALID_HANDLE_VALUE) return OXZ_CORE_ERR;
+	uint64_t len = FileLen(h);
+	std::vector<DirEnt> ents;
+	uint64_t baseOff = 0, baseSize = 0;
+	if (!LoadDir(h, len, ents, &baseOff, &baseSize)) { CloseHandle(h); return OXZ_CORE_ERR; }
+
+	if (baseSize > 0) {
+		if (!baseFn) { CloseHandle(h); return OXZ_CORE_ERR; }
+		wchar_t tmp[MAX_PATH], name[MAX_PATH];
+		if (!GetTempPathW(MAX_PATH, tmp)) { CloseHandle(h); return OXZ_CORE_ERR; }
+		_snwprintf_s(name, _TRUNCATE, L"%soxzv%08X.oxz", tmp, GetTickCount());
+		HANDLE th = CreateFileW(name, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+		if (th == INVALID_HANDLE_VALUE) { CloseHandle(h); return OXZ_CORE_ERR; }
+		if (!CopyRange(h, baseOff, baseSize, th)) { CloseHandle(th); DeleteFileW(name); CloseHandle(h); return OXZ_CORE_ERR; }
+		CloseHandle(th);
+		int brc = baseFn(name, L"", baseUser);
+		DeleteFileW(name);
+		if (brc != 0) { CloseHandle(h); return OXZ_CORE_ERR; }
+	}
+
+	std::vector<size_t> jobs;
+	jobs.reserve(ents.size());
+	for (size_t i = 0; i < ents.size(); ++i)
+		if (MethodHasPayload(ents[i].method)) jobs.push_back(i);
+
+	if (jobs.empty()) {
+		CloseHandle(h);
+		if (prog) prog(L"", 1, 1, 100, progUser);
+		return OXZ_CORE_OK;
+	}
+
+	std::stable_sort(jobs.begin(), jobs.end(), [&](size_t a, size_t b) {
+		return ents[a].unpacked > ents[b].unpacked;
+	});
+
+	CrcEnsure();
+	MappedView arcMap;
+	int hasMap = (len > 0 && len <= (16ull << 30)) ? (arcMap.MapHandle(h, len) ? 1 : 0) : 0;
+
+	unsigned total = (unsigned)jobs.size();
+	std::atomic<unsigned> done(0);
+	std::atomic<int> anyBad(0);
+	std::atomic<DWORD> lastProgTick(0);
+	std::mutex cbMu;
+
+	auto verifyOne = [&](size_t ei, RawBuf& packedBuf, RawBuf& plainBuf) {
+		if (gCancelFlag.load(std::memory_order_relaxed)) return;
+		const DirEnt& ent = ents[ei];
+		int ok = 0;
+		if (ent.packed == (uint64_t)(size_t)ent.packed && ent.unpacked == (uint64_t)(size_t)ent.unpacked && ent.unpacked <= (1024ull << 20)) {
+			size_t pk = (size_t)ent.packed;
+			size_t upk = (size_t)ent.unpacked;
+			const uint8_t* pkSrc = (const uint8_t*)"";
+			int havePk = 1;
+			if (pk > 0) {
+				if (hasMap && ent.dataOff <= arcMap.len && ent.packed <= arcMap.len - ent.dataOff) {
+					pkSrc = arcMap.ptr + (size_t)ent.dataOff;
+				} else if (packedBuf.ensure(pk) && ReadAt(h, ent.dataOff, packedBuf.data, pk)) {
+					pkSrc = packedBuf.data;
+				} else {
+					havePk = 0;
+				}
+			}
+			if (havePk && (upk == 0 || plainBuf.ensure(upk))) {
+				ok = (DecodeToBuf(ent, pkSrc, upk ? plainBuf.data : (uint8_t*)"", upk) == 1) ? 1 : 0;
+			}
+		} else if (ent.flags == 0 && (ent.method == M_STORE || ent.method == M_ZSTD)) {
+			/* Stream CRC verify for >1GB entries in RAM without disk writes */
+			std::vector<uint8_t> ibuf(4u << 20), obuf(4u << 20);
+			uint32_t crc = 0xFFFFFFFFu;
+			uint64_t left = ent.packed, off = ent.dataOff, produced = 0;
+			int sok = 1;
+			if (ent.method == M_STORE) {
+				while (left > 0) {
+					DWORD chunk = left > ibuf.size() ? (DWORD)ibuf.size() : (DWORD)left;
+					if (!ReadAt(h, off, ibuf.data(), chunk)) { sok = 0; break; }
+					crc = CrcBlock(ibuf.data(), chunk, crc);
+					off += chunk; left -= chunk; produced += chunk;
+				}
+			} else {
+				ZSTD_DCtx* d = TlsZstdDCtx();
+				if (!d) sok = 0;
+				while (sok && (left > 0 || produced < ent.unpacked)) {
+					DWORD chunk = left > ibuf.size() ? (DWORD)ibuf.size() : (DWORD)left;
+					if (chunk > 0) {
+						if (!ReadAt(h, off, ibuf.data(), chunk)) { sok = 0; break; }
+						off += chunk; left -= chunk;
+					}
+					ZSTD_inBuffer input = { ibuf.data(), chunk, 0 };
+					for (;;) {
+						ZSTD_outBuffer output = { obuf.data(), obuf.size(), 0 };
+						size_t before = input.pos;
+						size_t rem = ZSTD_decompressStream(d, &output, &input);
+						if (ZSTD_isError(rem)) { sok = 0; break; }
+						if (output.pos) { crc = CrcBlock(obuf.data(), output.pos, crc); produced += output.pos; }
+						if (rem == 0 && input.pos == input.size) break;
+						if (input.pos == input.size && output.pos == 0) { if (left == 0) sok = 0; break; }
+						if (input.pos == before && output.pos == 0) { sok = 0; break; }
+					}
+					if (left == 0) break;
+				}
+			}
+			crc ^= 0xFFFFFFFFu;
+			ok = (sok && produced == ent.unpacked && crc == ent.crc) ? 1 : 0;
+		}
+		if (!ok) anyBad.store(1, std::memory_order_relaxed);
+		unsigned curDone = done.fetch_add(1, std::memory_order_relaxed) + 1;
+		if (itemFn || prog) {
+			DWORD now = GetTickCount();
+			DWORD prev = lastProgTick.load(std::memory_order_relaxed);
+			int fireProg = prog && (curDone >= total || (DWORD)(now - prev) >= 40);
+			if (fireProg) lastProgTick.store(now, std::memory_order_relaxed);
+			if (itemFn || fireProg) {
+				std::lock_guard<std::mutex> lk(cbMu);
+				if (itemFn) itemFn(ent.name.c_str(), ent.unpacked, ent.packed, ent.method, ent.flags, ent.crc, ok, itemUser);
+				if (fireProg) prog(ent.name.c_str(), curDone, total, (int)(curDone * 100ull / total), progUser);
+			}
+		}
+	};
+
+	unsigned ft = HwCap();
+	if (jobs.size() == 1 || ft <= 1) {
+		RawBuf pk, pl;
+		for (size_t i = 0; i < jobs.size(); ++i) verifyOne(jobs[i], pk, pl);
+	} else {
+		if (ft > jobs.size()) ft = (unsigned)jobs.size();
+		SaveWorkerPool vPool(ft > 1 ? ft - 1 : 0);
+		int outerHeavy = (jobs.size() > 3) ? 1 : 0;
+		struct VCtx {
+			const std::vector<size_t>* list;
+			const decltype(verifyOne)* fn;
+			int outerHeavy;
+		} vctx = { &jobs, &verifyOne, outerHeavy };
+		auto step = [](void* p, size_t idx) {
+			VCtx* vc = (VCtx*)p;
+			static thread_local RawBuf tlPacked, tlPlain;
+			if (gCancelFlag.load(std::memory_order_relaxed)) return;
+			int prevPool = tInFilePool;
+			tInFilePool = vc->outerHeavy;
+			(*vc->fn)((*vc->list)[idx], tlPacked, tlPlain);
+			tInFilePool = prevPool;
+		};
+		vPool.Run(jobs.size(), step, &vctx);
+	}
+
+	arcMap.Close();
+	CloseHandle(h);
+	if (gCancelFlag.load(std::memory_order_relaxed)) return OXZ_CORE_CANCEL;
+	return anyBad.load(std::memory_order_relaxed) ? OXZ_CORE_ERR : OXZ_CORE_OK;
 }
 
 static int RelUnder(const std::wstring& rel, const std::wstring& root)
@@ -3901,13 +4855,44 @@ extern "C" int OxzCoreGetPpmd(void)
 extern "C" void OxzCoreSetThreads(int n)
 {
 	if (n < 0) n = 0;
-	if (n > 12) n = 12;
+	if (n > 64) n = 64;
 	gThreadCap = n;
 }
 
 extern "C" int OxzCoreGetThreads(void)
 {
 	return gThreadCap;
+}
+
+extern "C" void OxzCoreSetCompat(int v1Only)
+{
+	gCompatV1 = v1Only ? 1 : 0;
+}
+
+extern "C" int OxzCoreGetCompat(void)
+{
+	return gCompatV1;
+}
+
+extern "C" void OxzCoreCancel(void)
+{
+	gCancelFlag.store(1, std::memory_order_relaxed);
+}
+
+extern "C" void OxzCoreResetCancel(void)
+{
+	gCancelFlag.store(0, std::memory_order_relaxed);
+}
+
+extern "C" int OxzCoreIsCancelled(void)
+{
+	return gCancelFlag.load(std::memory_order_relaxed);
+}
+
+extern "C" uint32_t OxzCoreCrc32(const void* data, size_t n)
+{
+	CrcEnsure();
+	return n ? CrcFinish((const uint8_t*)data, n) : 0;
 }
 
 extern "C" void OxzPulseEncode(unsigned long long done, unsigned long long span)
@@ -4435,6 +5420,88 @@ extern "C" int OxzSpeedSelfTest(void)
 				if (DecodeToBuf(de, picked.data.data(), back.data(), back.size()) != 1 || back != gen) code = 58;
 			}
 		}
+	}
+	/* 60..66: New minor high-ratio codecs & pre-filters round-trip verification */
+	if (!code) {
+		std::vector<uint8_t> exe(65539), work;
+		for (i = 0; i < exe.size(); ++i) exe[i] = (uint8_t)((i * 37) ^ (i >> 3));
+		for (i = 64; i + 16 < exe.size(); i += 97) {
+			exe[i] = (i & 1) ? 0xE8 : 0xE9;
+			uint32_t rel = (uint32_t)(0x4000u - (uint32_t)i);
+			memcpy(&exe[i + 1], &rel, 4);
+		}
+		work = exe;
+		OxzBcjX86(work.data(), work.size(), 1);
+		OxzBcjX86(work.data(), work.size(), 0);
+		if (work != exe) code = 60;
+		else {
+			work = exe;
+			OxzShuffle4InPlace(work.data(), work.size());
+			OxzUnshuffle4InPlace(work.data(), work.size());
+			if (work != exe) code = 61;
+			else {
+				OxzShuffle2InPlace(work.data(), work.size());
+				OxzUnshuffle2InPlace(work.data(), work.size());
+				if (work != exe) code = 62;
+			}
+		}
+	}
+	if (!code) {
+		/* BCM (SA-IS BWT + MTF + RLE0 + SSE Range Coder), multi-block parallel */
+		const char* txt = "struct Node { int left, right, weight; const char* symbol; };\n";
+		size_t tlen = strlen(txt);
+		std::vector<uint8_t> src(5u * 1024u * 1024u + 137), back;
+		for (i = 0; i < src.size(); ++i) src[i] = (uint8_t)(txt[i % tlen] ^ ((i % 4099 == 0) ? (i & 31) : 0));
+		back.resize(src.size());
+		if (!OxzBcmCompress(src.data(), src.size(), packed, 9, 4) ||
+			!OxzBcmDecompress(packed.data(), packed.size(), back.data(), back.size(), 4) ||
+			back != src) code = 63;
+	}
+	if (!code) {
+		/* ROLZ (Reduced-Offset LZ + Binary Range Coder), multi-block parallel */
+		std::vector<uint8_t> src(3u * 1024u * 1024u + 53), back;
+		for (i = 0; i < src.size(); ++i) {
+			size_t rec = i / 32, off = i % 32;
+			if (off < 8) src[i] = (uint8_t)("OXZREC01"[off]);
+			else if (off < 16) src[i] = (uint8_t)((rec * 13 + off) & 0x7F);
+			else src[i] = (uint8_t)("field_value=true"[off - 16]);
+		}
+		back.resize(src.size());
+		if (!OxzRolzCompress(src.data(), src.size(), packed, 8, 4) ||
+			!OxzRolzDecompress(packed.data(), packed.size(), back.data(), back.size(), 4) ||
+			back != src) code = 64;
+	}
+	if (!code) {
+		/* rANS (4-way interleaved Order-0 / Order-1 + RLE0) */
+		std::vector<uint8_t> src(131079), back(131079);
+		for (i = 0; i < src.size(); ++i) src[i] = (i % 19 < 14) ? 0 : (uint8_t)((i * 7 + (i >> 5)) & 63);
+		if (!OxzRansCompress(src.data(), src.size(), packed, 9) ||
+			!OxzRansDecompress(packed.data(), packed.size(), back.data(), back.size()) ||
+			back != src) code = 65;
+	}
+	if (!code) {
+		/* Pict2 (YCoCg-R + MED 2D lossless image codec) */
+		const uint32_t w = 64, h = 48, stride = w * 3;
+		std::vector<uint8_t> bmp(54 + stride * h, 0), back(54 + stride * h);
+		uint32_t fsz = (uint32_t)bmp.size();
+		bmp[0] = 'B'; bmp[1] = 'M';
+		memcpy(&bmp[2], &fsz, 4);
+		bmp[10] = 54; bmp[14] = 40;
+		memcpy(&bmp[18], &w, 4);
+		memcpy(&bmp[22], &h, 4);
+		bmp[26] = 1; bmp[28] = 24;
+		for (uint32_t y = 0; y < h; ++y) {
+			for (uint32_t x = 0; x < w; ++x) {
+				uint8_t* p = &bmp[54 + y * stride + x * 3];
+				p[0] = (uint8_t)(x * 3 + y * 2);
+				p[1] = (uint8_t)(x * 3 + y * 2 + ((x ^ y) & 3));
+				p[2] = (uint8_t)(x * 3 + y * 2 + 5);
+			}
+		}
+		if (!OxzPict2Maybe(bmp.data(), bmp.size()) ||
+			!OxzPict2Compress(bmp.data(), bmp.size(), packed) ||
+			!OxzPict2Decompress(packed.data(), packed.size(), back.data(), back.size()) ||
+			back != bmp) code = 66;
 	}
 	gUserLevel = saved;
 	gLevelBytes = 0;

@@ -141,6 +141,14 @@ static const wchar_t* kTxt[OS_COUNT][14] = {
 	{ L"ファイル名", L"File name", L"Nom du fichier", L"Nome file", L"Nombre", L"파일 이름", L"文件名", L"اسم الملف", L"Имя файла", L"Dateiname", L"Nome do arquivo", L"Bestandsnaam", L"Nazwa pliku", L"Dosya adi" },
 	{ L"tar の形式", L"tar format", L"Format tar", L"Formato tar", L"Formato tar", L"tar 형식", L"tar 格式", L"تنسيق tar", L"Формат tar", L"tar-Format", L"Formato tar", L"tar-formaat", L"Format tar", L"tar bicimi" },
 	{ L"分割サイズが自己解凍の exe より小さいです。", L"The split size is smaller than the self-extractor.", L"La decoupe est plus petite que l'extracteur.", L"La divisione e piu piccola dell'autoestraente.", L"La division es menor que el autoextraible.", L"분할 크기가 자동 풀림 프로그램보다 작습니다.", L"分卷大小小于自解压程序。", L"حجم التقسيم أصغر من برنامج الاستخراج.", L"Размер тома меньше модуля самораспаковки.", L"Die Teilgroesse ist kleiner als der Entpacker.", L"A divisao e menor que o autoextraivel.", L"De deelgrootte is kleiner dan het uitpakprogramma.", L"Rozmiar podzialu jest mniejszy niz program samorozpakowania.", L"Bolme boyutu acici programdan kucuk." },
+	{ L"検索", L"Filter", L"Filtrer", L"Filtra", L"Filtrar", L"검색", L"筛选", L"تصفية", L"Фильтр", L"Filter", L"Filtrar", L"Filter", L"Filtruj", L"Filtre" },
+	{ L"中断", L"Cancel", L"Annuler", L"Annulla", L"Cancelar", L"중단", L"取消", L"إلغاء", L"Отмена", L"Abbrechen", L"Cancelar", L"Annuleren", L"Anuluj", L"İptal" },
+	{ L"中断しました。", L"Canceled.", L"Annulé.", L"Annullato.", L"Cancelado.", L"중단했습니다.", L"已取消。", L"تم الإلغاء.", L"Отменено.", L"Abgebrochen.", L"Cancelado.", L"Geannuleerd.", L"Anulowano.", L"İptal edildi." },
+	{ L"高速 (2)", L"Fast (2)", L"Rapide (2)", L"Veloce (2)", L"Rápido (2)", L"고속 (2)", L"快速 (2)", L"سريع (2)", L"Быстро (2)", L"Schnell (2)", L"Rápido (2)", L"Snel (2)", L"Szybko (2)", L"Hızlı (2)" },
+	{ L"標準 (6)", L"Normal (6)", L"Normal (6)", L"Normale (6)", L"Normal (6)", L"표준 (6)", L"标准 (6)", L"قياسي (6)", L"Обычно (6)", L"Standard (6)", L"Normal (6)", L"Normaal (6)", L"Standard (6)", L"Normal (6)" },
+	{ L"高圧縮 (9)", L"High (9)", L"Élevé (9)", L"Alto (9)", L"Alto (9)", L"고압축 (9)", L"高压缩 (9)", L"عالٍ (9)", L"Высокое (9)", L"Hoch (9)", L"Alto (9)", L"Hoog (9)", L"Wysoka (9)", L"Yüksek (9)" },
+	{ L"極限 (10)", L"Ultra (10)", L"Ultra (10)", L"Ultra (10)", L"Ultra (10)", L"극한 (10)", L"极限 (10)", L"فائق (10)", L"Ультра (10)", L"Ultra (10)", L"Ultra (10)", L"Ultra (10)", L"Ultra (10)", L"Ultra (10)" },
+	{ L"旧版互換 (v1 のみ)", L"Legacy v1 compatibility", L"Compatibilité v1", L"Compatibilità v1", L"Compatibilidad v1", L"구버전 호환 (v1)", L"旧版兼容 (仅 v1)", L"توافق الإصدار v1", L"Совместимость с v1", L"v1-Kompatibilität", L"Compatibilidade v1", L"v1-compatibiliteit", L"Zgodność z v1", L"Eski v1 uyumluluğu" },
 };
 
 static const wchar_t* kName[14] = {

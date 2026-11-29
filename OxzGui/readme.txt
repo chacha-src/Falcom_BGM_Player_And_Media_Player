@@ -1,7 +1,7 @@
 【ファイル名】OxzGui.exe
 【タイトル名】oxz 書庫ツール
 【作　　　者】ちゃちゃ
-【バージョン】rel.2026.11.25
+【バージョン】rel.2026.11.29
 【動 作 O S 】Microsoft Windows 11
 【コンパイラ】Microsoft Visual Studio 2026 Community
 【ﾎｰﾑ  ﾍﾟｰｼﾞ】http://ppp.oohara.jp/
@@ -80,28 +80,39 @@ zip や 7z などのダブルクリック先は変えません。開く、展開
 開く、新規、ファイル追加、フォルダ追加、削除、名前変更、展開、保存、書庫テスト、関連図、設定
 が並びます。書庫テストはファイルごとの成否を出します。関連図は、書庫全体とフォルダの絞め具合、フォルダとコーデックのつながりを描きます。
 
-一覧は今いるフォルダだけを出します。名前の前には、その種類のアイコンが付きます。
+一覧は今いるフォルダだけを出します。ツールバーの下には「↑」ボタン、現在のパス表示、
+リアルタイム検索欄（Ctrl+F で移動、Esc でクリア。名前とコーデック名で絞り込み）があります。
+名前の前には、その種類のアイコンが付きます。
 exe や dll は、ファイル自身のアイコンです。先頭の .. をダブルクリックするか、
-Backspace で上へ戻ります。フォルダをダブルクリックすると中に入ります。
+Backspace または Alt+↑ で上へ戻ります。フォルダをダブルクリックすると中に入ります。
 ファイルをダブルクリックするか、右クリックの「開く」で、関連付けられたアプリが開きます。
 txt や xml をエディタで保存すると、約 1 秒後に、変わったファイルだけを oxz へ反映します。
-設定では圧縮率を 1 から 10 まで選べます。1 は速く、10 は小さくなります。PPMd を使うかどうかもそこで切り替えます。
+設定と圧縮オプションでは圧縮率を 1 から 10 まで選べ、ワンクリックのプリセット
+（高速 2 / 標準 6 / 高圧縮 9 / 極限 10）も備えています。スレッド数は最大 64（0 は自動）です。
+PPMd の有無に加え、「旧版互換 (v1)」を選べば旧版の OxzGui でも開ける従来コーデックだけで作成します。
 開いているのが zip や 7z のときは元の書庫は残し、同じ名前の oxz に反映します。
 まだ保存していない新規は、最初の保存で保存先を聞いてから反映します。
 列見出しをクリックすると、その列で並べ替えます。
 
 一覧の列は、名前、サイズ、大きさ（B / KB / MB / GB / TB）、
 格納サイズ、格納量、比率、コーデック、種類、属性、更新日時、作成日時です。
-新しい oxz では、ファイルごとに実際の格納サイズと比率、使ったコーデックが出ます。
+新しい oxz では、ファイルごとに実際の格納サイズと比率、使ったコーデックと前処理フィルタ（+bcj / +sh4 / +sh2 / +d1 / +d4 / +rip）が出ます。
+従来の Zstd / LZMA2 / Brotli / bzip2 / PPMd / Deflate / LZ4 / Lizard / LZFSE / FLAC / ALAC / TTA / Pict / Vid / LZSS に加え、
+BCM（SA-IS BWT + MTF + RLE0 + SSE レンジコーダ）、ROLZ（文脈予測オフセット LZ + レンジコーダ）、
+rANS（4 レーンインターリーブ非対称数系）、Pict2（YCoCg-R + MED 2 次元可逆画像圧縮：BMP / TGA / PPM / PGM / DDS）
+および x86 分岐変換（BCJ-x86）・AVX2 バイトプレーン転置（Shuffle-2 / Shuffle-4）に対応しています。
+書庫内に全く同じ内容のファイルが複数ある場合は 1 回だけ圧縮して格納領域を共有します。
 256KB 以下はファイル全体で方式を決めます。それより大きいファイルは、先頭から末尾まで等間隔に 8 箇所、合計 128KB を集めて決め、その方式で全体を圧縮します。
-圧縮と展開は、別々のファイルを同時に進め、大きな bzip2、Zstd、LZMA2、Brotli はコーデックの内側でも分けて同時に処理します。書庫の形式はこれまでのままで、すでにある oxz もそのまま読めます。
+圧縮と展開は一時フォルダを介さず直接読み書きし、メモリマップと並列パイプラインで複数ファイルを同時に処理します（zip の作成・展開・テストも libdeflate で並列処理します）。
+すでにある古い oxz（7z 形式・旧 OXZPKG とも）はこれまで通りそのまま読めます。
 PPMd は展開が重いので、8MB を超えるファイルには使いません。それより小さいファイルでも、他の方式より 5% 以上小さいときだけ使います。
 埋め込み 7z の中だけのファイルは、一つにまとまっているので比率は出さず、コーデックは 7z です。
 まだ保存していないファイルは - です。
 フォルダの格納サイズは、中のファイルが全部分かっているとき、その合計です。
 
-作業中は、書庫名、今のファイル名、そのファイルの％と全体の％、
-プログレスバー、何個中の何個か、経過時間と残り時間が出ます。
+作業中は、書庫名、今のファイル名、そのファイルの％と全体の％、転送速度（MB/s）、
+プログレスバー（タスクバー進捗連動）、中断ボタン、何個中の何個か、経過時間と残り時間が出ます。
+書庫テストはディスクへ書き出さずメモリ上で並列 CRC 検証を行います。
 圧縮はファイルごとの進み具合です。変わっていないファイルはすぐ終わります。
 展開は短時間で終わります。
 
@@ -180,7 +191,7 @@ English
 [File] OxzGui.exe
 [Title] oxz archive tool
 [Author] Chacha
-[Version] rel.2026.11.23
+[Version] rel.2026.11.29
 [OS] Microsoft Windows 11
 [Compiler] Microsoft Visual Studio 2026 Community
 [Homepage] http://ppp.oohara.jp/
@@ -261,13 +272,17 @@ Open, New, Add files, Add folder, Delete, Rename, Extract, Save, Test,
 Map, and Settings. Test lists each file as ok or failed. Map draws the
 archive and folder ratios, and how folders connect to codecs.
 
-The list shows only the folder you are in. Each name has its associated icon.
+The list shows only the folder you are in, with an Up button, breadcrumb path
+box, and live search bar (Ctrl+F to focus, Esc to clear, matching file name
+and codec) right below the toolbar. Each name has its associated icon.
 An exe or dll uses the icon stored in that file. Double-click .. or press
-Backspace to go up. Double-click a folder to open it. Double-click a file,
+Backspace or Alt+Up to go up. Double-click a folder to open it. Double-click a file,
 or choose Open on the list menu, to start the associated program. Saving that
 file in an editor updates the oxz about a second later, recompressing only
-what changed. Settings chooses a compression level from 1 to 10: 1 is fast
-and 10 is smaller. PPMd can be turned off there too. A zip or 7z stays as it was, and the edit is written to an
+what changed. Settings and Compress options choose a compression level from
+1 to 10 with quick presets (Fast 2 / Standard 6 / High 9 / Ultra 10), up to
+64 threads (0 = Auto), PPMd toggle, and a Legacy v1 compatibility option for
+producing archives readable by older v1 builds. A zip or 7z stays as it was, and the edit is written to an
 oxz of the same name. A new unsaved list
 asks for the oxz path on the first save. Click a column title to sort by that
 column.
@@ -275,13 +290,17 @@ column.
 Columns are name, size, a readable size (B / KB / MB / GB / TB),
 stored size, a readable packed size, ratio, codec, type, attributes,
 modified, and created.
-A new oxz shows each file's real packed size, ratio, and codec.
-A file of 256KB or less is tried as a whole. A larger file is judged from
-eight evenly spaced samples, 128KB in total, and that choice compresses
-the whole file. Compression and extraction also run separate files at the
-same time, and a large bzip2, Zstd, LZMA2, or Brotli member is split
-inside the codec. The archive format stays as it is, and an existing
-oxz still reads out to the same bytes. PPMd is slow to extract, so it is not used for a file over
+A new oxz shows each file's real packed size, ratio, codec, and pre-filter
+(+bcj, +sh4, +sh2, +d1, +d4, +rip). Alongside Zstd, LZMA2, Brotli, bzip2,
+PPMd, Deflate, LZ4, Lizard, LZFSE, FLAC, ALAC, TTA, Pict, Vid, and LZSS,
+it supports BCM (SA-IS BWT + MTF + RLE0 + SSE range coder), ROLZ
+(reduced-offset LZ + range coder), rANS (4-way interleaved rANS), and
+Pict2 (YCoCg-R + MED 2D lossless image codec for BMP, TGA, PPM, PGM, DDS),
+plus BCJ-x86 and AVX2 Shuffle-2 / Shuffle-4 filters and exact file-content
+deduplication. Direct packing without temporary staging, memory-mapped
+extraction, in-RAM archive verification, and parallel libdeflate ZIP
+pack/extract/test are built in. Existing 7z and v1 oxz archives open
+unchanged. PPMd is slow to extract, so it is not used for a file over
 8MB. On a smaller file it is used only when it is at least 5% smaller
 than the other codecs.
 A file that exists only inside an embedded 7z has no separate ratio, and
@@ -290,7 +309,8 @@ A folder's stored size is the sum of the files inside it when every one of
 them is known.
 
 While working, the window shows the archive name, the current file,
-that file's percent and the overall percent, a progress bar, how many
+that file's percent and the overall percent, live MB/s throughput,
+a progress bar synced with the Windows taskbar, a Cancel button, how many
 items are done, and the elapsed and remaining time.
 Compress reports each file. Files that did not change finish immediately.
 Extract stays short.

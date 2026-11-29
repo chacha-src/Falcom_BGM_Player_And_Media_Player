@@ -1,4 +1,5 @@
 #include "OxzMedia.h"
+#include "OxzMinor.h"
 #define ZSTD_STATIC_LINKING_ONLY
 #include "zstd.h"
 #include <string.h>
@@ -274,6 +275,398 @@ int OxzPictDecompress(const uint8_t* in, size_t n, uint8_t* dst, size_t dstLen)
 	compAt = at;
 	if (!ZstdUnpack(in + compAt, comp, dst + head, pixels)) return 0;
 	for (r = 0; r < info.rows; ++r) UnfilterSub(dst + head + (size_t)r * info.stride, info.stride, info.bpp);
+	return 1;
+}
+
+/* =========================================================================
+   Pict2 (OXZPICT2): Lossless YCoCg-R / Planar + JPEG-LS MED 2D Predictor
+   Supports uncompressed BMP (8/24/32), TGA (8/24/32), PPM/PGM, and DDS
+   ========================================================================= */
+struct Pict2Info {
+	int kind;
+	uint32_t pixOff;
+	uint32_t width;
+	uint32_t stride;
+	uint32_t rows;
+	uint32_t bpp;
+	uint32_t tail;
+};
+
+static int ParseNetpbmInt(const uint8_t* p, size_t n, size_t& pos, uint32_t& val)
+{
+	while (pos < n) {
+		uint8_t c = p[pos];
+		if (c == '#') {
+			while (pos < n && p[pos] != '\n') pos++;
+		} else if (c == ' ' || c == '\t' || c == '\r' || c == '\n') {
+			pos++;
+		} else break;
+	}
+	if (pos >= n || p[pos] < '0' || p[pos] > '9') return 0;
+	uint64_t v = 0;
+	while (pos < n && p[pos] >= '0' && p[pos] <= '9') {
+		v = v * 10u + (uint64_t)(p[pos++] - '0');
+		if (v > 20000u) return 0;
+	}
+	val = (uint32_t)v;
+	return 1;
+}
+
+static int Pict2InfoOf(const uint8_t* p, size_t n, Pict2Info* info)
+{
+	memset(info, 0, sizeof(*info));
+	if (!p || n < 18) return 0;
+
+	/* 1. BMP (8 / 24 / 32-bit BI_RGB uncompressed) */
+	if (n >= 54 && p[0] == 'B' && p[1] == 'M') {
+		uint32_t pix = U32(p + 10);
+		uint32_t dib = U32(p + 14);
+		if (dib >= 40 && (uint64_t)14 + dib <= n && pix < n) {
+			int32_t w = I32(p + 18);
+			int32_t h = I32(p + 22);
+			uint16_t planes = U16(p + 26);
+			uint16_t bits = U16(p + 28);
+			uint32_t comp = U32(p + 30);
+			if (planes == 1 && comp == 0 && (bits == 8 || bits == 24 || bits == 32)
+				&& w >= 4 && w <= 20000 && h != 0 && h <= 20000 && h >= -20000) {
+				uint32_t rows = (uint32_t)(h < 0 ? -h : h);
+				uint32_t bpp = (uint32_t)bits / 8u;
+				uint32_t stride = ((uint32_t)w * (uint32_t)bits + 31u) / 32u * 4u;
+				uint64_t pixels = (uint64_t)rows * stride;
+				if (rows >= 4 && stride >= (uint32_t)w * bpp && (uint64_t)pix + pixels <= n && pixels <= (256ull << 20)) {
+					info->kind = 1;
+					info->pixOff = pix;
+					info->width = (uint32_t)w;
+					info->stride = stride;
+					info->rows = rows;
+					info->bpp = bpp;
+					info->tail = (uint32_t)(n - pix - (size_t)pixels);
+					return 1;
+				}
+			}
+		}
+	}
+
+	/* 2. TGA (uncompressed TrueColor type 2 or Grayscale type 3) */
+	if (n >= 18 && p[1] == 0 && (p[2] == 2 || p[2] == 3) && U16(p + 5) == 0) {
+		uint32_t w = U16(p + 12);
+		uint32_t h = U16(p + 14);
+		uint32_t bits = p[16];
+		if (((p[2] == 2 && (bits == 24 || bits == 32)) || (p[2] == 3 && bits == 8))
+			&& w >= 4 && h >= 4 && w <= 20000 && h <= 20000) {
+			uint32_t off = 18u + p[0];
+			uint32_t bpp = bits / 8u;
+			uint32_t stride = w * bpp;
+			uint64_t pixels = (uint64_t)h * stride;
+			if ((uint64_t)off + pixels <= n && pixels <= (256ull << 20)) {
+				info->kind = 2;
+				info->pixOff = off;
+				info->width = w;
+				info->stride = stride;
+				info->rows = h;
+				info->bpp = bpp;
+				info->tail = (uint32_t)(n - off - (size_t)pixels);
+				return 1;
+			}
+		}
+	}
+
+	/* 3. Binary PPM (P6) / PGM (P5) */
+	if (n >= 32 && p[0] == 'P' && (p[1] == '6' || p[1] == '5') && (p[2] == ' ' || p[2] == '\t' || p[2] == '\r' || p[2] == '\n')) {
+		size_t pos = 2;
+		uint32_t w = 0, h = 0, maxv = 0;
+		if (ParseNetpbmInt(p, n < 512 ? n : 512, pos, w) &&
+			ParseNetpbmInt(p, n < 512 ? n : 512, pos, h) &&
+			ParseNetpbmInt(p, n < 512 ? n : 512, pos, maxv) &&
+			maxv == 255 && w >= 4 && h >= 4 && pos < n &&
+			(p[pos] == ' ' || p[pos] == '\t' || p[pos] == '\r' || p[pos] == '\n')) {
+			pos++;
+			uint32_t bpp = (p[1] == '6') ? 3u : 1u;
+			uint32_t stride = w * bpp;
+			uint64_t pixels = (uint64_t)h * stride;
+			if (pos + pixels == n && pixels <= (256ull << 20)) {
+				info->kind = 3;
+				info->pixOff = (uint32_t)pos;
+				info->width = w;
+				info->stride = stride;
+				info->rows = h;
+				info->bpp = bpp;
+				info->tail = 0;
+				return 1;
+			}
+		}
+	}
+
+	/* 4. Uncompressed DDS (RGBA8 / BGRA8 / RGB8 / L8) */
+	if (n >= 128 && Four(p, "DDS ") && U32(p + 4) == 124u) {
+		uint32_t h = U32(p + 12);
+		uint32_t w = U32(p + 16);
+		uint32_t pfFlags = U32(p + 80);
+		uint32_t fourcc = U32(p + 84);
+		uint32_t bits = U32(p + 88);
+		if (fourcc == 0 && (pfFlags & 0x20040u) != 0 && (bits == 8 || bits == 24 || bits == 32)
+			&& w >= 4 && h >= 4 && w <= 20000 && h <= 20000) {
+			uint32_t bpp = bits / 8u;
+			uint32_t stride = w * bpp;
+			uint64_t pixels = (uint64_t)h * stride;
+			if (128ull + pixels <= n && pixels <= (256ull << 20) && (n - 128u - (size_t)pixels) <= (64u << 20)) {
+				info->kind = 4;
+				info->pixOff = 128u;
+				info->width = w;
+				info->stride = stride;
+				info->rows = h;
+				info->bpp = bpp;
+				info->tail = (uint32_t)(n - 128u - (size_t)pixels);
+				return 1;
+			}
+		}
+	}
+	return 0;
+}
+
+int OxzPict2Maybe(const uint8_t* p, size_t n)
+{
+	Pict2Info info;
+	return p && Pict2InfoOf(p, n, &info);
+}
+
+static __forceinline uint8_t MedPred(int a, int b, int c)
+{
+	int mn = a < b ? a : b;
+	int mx = a > b ? a : b;
+	int p = (c >= mx) ? mn : ((c <= mn) ? mx : (a + b - c));
+	return (uint8_t)p;
+}
+
+static void MedEncodePlane(const uint8_t* src, uint8_t* dst, uint32_t w, uint32_t h)
+{
+	dst[0] = src[0];
+	for (uint32_t x = 1; x < w; ++x) dst[x] = (uint8_t)(src[x] - src[x - 1]);
+	for (uint32_t y = 1; y < h; ++y) {
+		const uint8_t* cur = src + (size_t)y * w;
+		const uint8_t* prv = cur - w;
+		uint8_t* out = dst + (size_t)y * w;
+		out[0] = (uint8_t)(cur[0] - prv[0]);
+		for (uint32_t x = 1; x < w; ++x) {
+			out[x] = (uint8_t)(cur[x] - MedPred(cur[x - 1], prv[x], prv[x - 1]));
+		}
+	}
+}
+
+static void MedDecodePlane(uint8_t* buf, uint32_t w, uint32_t h)
+{
+	for (uint32_t x = 1; x < w; ++x) buf[x] = (uint8_t)(buf[x] + buf[x - 1]);
+	for (uint32_t y = 1; y < h; ++y) {
+		uint8_t* cur = buf + (size_t)y * w;
+		const uint8_t* prv = cur - w;
+		cur[0] = (uint8_t)(cur[0] + prv[0]);
+		for (uint32_t x = 1; x < w; ++x) {
+			cur[x] = (uint8_t)(cur[x] + MedPred(cur[x - 1], prv[x], prv[x - 1]));
+		}
+	}
+}
+
+int OxzPict2Compress(const uint8_t* in, size_t n, std::vector<uint8_t>& out)
+{
+	Pict2Info info;
+	if (!in || !Pict2InfoOf(in, n, &info)) return 0;
+
+	const size_t planeN = (size_t)info.width * info.rows;
+	const size_t pixels = (size_t)info.stride * info.rows;
+	const uint32_t pad = info.stride - info.width * info.bpp;
+
+	std::vector<uint8_t> planes, resid, zPacked, rPacked, body;
+	try {
+		planes.resize(pixels);
+		resid.resize(pixels);
+	} catch (...) { return 0; }
+
+	const uint8_t* pixSrc = in + info.pixOff;
+	if (info.bpp == 1) {
+		uint8_t* p0 = planes.data();
+		uint8_t* pp = planes.data() + planeN;
+		for (uint32_t y = 0; y < info.rows; ++y) {
+			const uint8_t* r = pixSrc + (size_t)y * info.stride;
+			memcpy(p0 + (size_t)y * info.width, r, info.width);
+			if (pad) memcpy(pp + (size_t)y * pad, r + info.width, pad);
+		}
+		MedEncodePlane(p0, resid.data(), info.width, info.rows);
+		if (pad) memcpy(resid.data() + planeN, pp, (size_t)pad * info.rows);
+	} else if (info.bpp == 3) {
+		uint8_t* pg = planes.data();
+		uint8_t* pd0 = pg + planeN;
+		uint8_t* pd2 = pd0 + planeN;
+		uint8_t* pp = pd2 + planeN;
+		for (uint32_t y = 0; y < info.rows; ++y) {
+			const uint8_t* r = pixSrc + (size_t)y * info.stride;
+			size_t base = (size_t)y * info.width;
+			for (uint32_t x = 0; x < info.width; ++x) {
+				uint8_t c0 = r[x * 3 + 0], g = r[x * 3 + 1], c2 = r[x * 3 + 2];
+				pg[base + x] = g;
+				pd0[base + x] = (uint8_t)(c0 - g);
+				pd2[base + x] = (uint8_t)(c2 - g);
+			}
+			if (pad) memcpy(pp + (size_t)y * pad, r + (size_t)info.width * 3u, pad);
+		}
+		MedEncodePlane(pg, resid.data(), info.width, info.rows);
+		MedEncodePlane(pd0, resid.data() + planeN, info.width, info.rows);
+		MedEncodePlane(pd2, resid.data() + planeN * 2, info.width, info.rows);
+		if (pad) memcpy(resid.data() + planeN * 3, pp, (size_t)pad * info.rows);
+	} else if (info.bpp == 4) {
+		uint8_t* pg = planes.data();
+		uint8_t* pd0 = pg + planeN;
+		uint8_t* pd2 = pd0 + planeN;
+		uint8_t* pa = pd2 + planeN;
+		uint8_t* pp = pa + planeN;
+		for (uint32_t y = 0; y < info.rows; ++y) {
+			const uint8_t* r = pixSrc + (size_t)y * info.stride;
+			size_t base = (size_t)y * info.width;
+			for (uint32_t x = 0; x < info.width; ++x) {
+				uint8_t c0 = r[x * 4 + 0], g = r[x * 4 + 1], c2 = r[x * 4 + 2], a = r[x * 4 + 3];
+				pg[base + x] = g;
+				pd0[base + x] = (uint8_t)(c0 - g);
+				pd2[base + x] = (uint8_t)(c2 - g);
+				pa[base + x] = a;
+			}
+			if (pad) memcpy(pp + (size_t)y * pad, r + (size_t)info.width * 4u, pad);
+		}
+		MedEncodePlane(pg, resid.data(), info.width, info.rows);
+		MedEncodePlane(pd0, resid.data() + planeN, info.width, info.rows);
+		MedEncodePlane(pd2, resid.data() + planeN * 2, info.width, info.rows);
+		MedEncodePlane(pa, resid.data() + planeN * 3, info.width, info.rows);
+		if (pad) memcpy(resid.data() + planeN * 4, pp, (size_t)pad * info.rows);
+	} else {
+		return 0;
+	}
+
+	bool okZ = ZstdPack(resid.data(), resid.size(), zPacked) != 0;
+	bool okR = false;
+	if (!OxzEncodeScout() && resid.size() <= (8u << 20)) {
+		okR = OxzRansCompress(resid.data(), resid.size(), rPacked, OxzEncodeLevel()) != 0;
+	}
+	if (!okZ && !okR) return 0;
+	const bool useR = okR && (!okZ || rPacked.size() < zPacked.size());
+	const std::vector<uint8_t>& best = useR ? rPacked : zPacked;
+	uint8_t backend = useR ? 1u : 0u;
+
+	try {
+		body.clear();
+		body.reserve(53u + info.pixOff + info.tail + best.size());
+		body.insert(body.end(), (const uint8_t*)"OXZPICT2", (const uint8_t*)"OXZPICT2" + 8);
+		body.push_back(backend);
+		P32(body, (uint32_t)info.kind);
+		P32(body, info.pixOff);
+		P32(body, info.width);
+		P32(body, info.stride);
+		P32(body, info.rows);
+		P32(body, info.bpp);
+		P32(body, info.tail);
+		P64(body, pixels);
+		P32(body, (uint32_t)best.size());
+		if (info.pixOff) body.insert(body.end(), in, in + info.pixOff);
+		if (info.tail) body.insert(body.end(), in + info.pixOff + pixels, in + n);
+		body.insert(body.end(), best.begin(), best.end());
+	} catch (...) { return 0; }
+
+	if (body.size() >= n) return 0;
+	out.swap(body);
+	OxzPulseEncode(n, n);
+	return 1;
+}
+
+int OxzPict2Decompress(const uint8_t* in, size_t n, uint8_t* dst, size_t dstLen)
+{
+	if (!in || !dst || n < 49 || memcmp(in, "OXZPICT2", 8) != 0) return 0;
+	uint8_t backend = in[8];
+	uint32_t kind = U32(in + 9);
+	uint32_t pixOff = U32(in + 13);
+	uint32_t width = U32(in + 17);
+	uint32_t stride = U32(in + 21);
+	uint32_t rows = U32(in + 25);
+	uint32_t bpp = U32(in + 29);
+	uint32_t tail = U32(in + 33);
+	uint64_t rawN = 0;
+	for (int i = 0; i < 8; ++i) rawN |= (uint64_t)in[37 + i] << (8 * i);
+	uint32_t comp = U32(in + 45);
+	(void)kind;
+
+	if (!width || !rows || (bpp != 1 && bpp != 3 && bpp != 4)) return 0;
+	if ((uint64_t)width * bpp > stride) return 0;
+	if ((uint64_t)rows * stride != rawN) return 0;
+	if ((uint64_t)pixOff + rawN + tail != dstLen) return 0;
+	size_t at = 49u;
+	if (at + pixOff + tail + comp != n) return 0;
+
+	if (pixOff) memcpy(dst, in + at, pixOff);
+	at += pixOff;
+	if (tail) memcpy(dst + pixOff + (size_t)rawN, in + at, tail);
+	at += tail;
+
+	std::vector<uint8_t> resid;
+	try { resid.resize((size_t)rawN); } catch (...) { return 0; }
+	if (backend == 0) {
+		if (!ZstdUnpack(in + at, comp, resid.data(), resid.size())) return 0;
+	} else if (backend == 1) {
+		if (!OxzRansDecompress(in + at, comp, resid.data(), resid.size())) return 0;
+	} else {
+		return 0;
+	}
+
+	const size_t planeN = (size_t)width * rows;
+	const uint32_t pad = stride - width * bpp;
+	uint8_t* pixDst = dst + pixOff;
+
+	if (bpp == 1) {
+		uint8_t* p0 = resid.data();
+		const uint8_t* pp = p0 + planeN;
+		MedDecodePlane(p0, width, rows);
+		for (uint32_t y = 0; y < rows; ++y) {
+			uint8_t* r = pixDst + (size_t)y * stride;
+			memcpy(r, p0 + (size_t)y * width, width);
+			if (pad) memcpy(r + width, pp + (size_t)y * pad, pad);
+		}
+	} else if (bpp == 3) {
+		uint8_t* pg = resid.data();
+		uint8_t* pd0 = pg + planeN;
+		uint8_t* pd2 = pd0 + planeN;
+		const uint8_t* pp = pd2 + planeN;
+		MedDecodePlane(pg, width, rows);
+		MedDecodePlane(pd0, width, rows);
+		MedDecodePlane(pd2, width, rows);
+		for (uint32_t y = 0; y < rows; ++y) {
+			uint8_t* r = pixDst + (size_t)y * stride;
+			size_t base = (size_t)y * width;
+			for (uint32_t x = 0; x < width; ++x) {
+				uint8_t g = pg[base + x];
+				r[x * 3 + 0] = (uint8_t)(pd0[base + x] + g);
+				r[x * 3 + 1] = g;
+				r[x * 3 + 2] = (uint8_t)(pd2[base + x] + g);
+			}
+			if (pad) memcpy(r + (size_t)width * 3u, pp + (size_t)y * pad, pad);
+		}
+	} else {
+		uint8_t* pg = resid.data();
+		uint8_t* pd0 = pg + planeN;
+		uint8_t* pd2 = pd0 + planeN;
+		uint8_t* pa = pd2 + planeN;
+		const uint8_t* pp = pa + planeN;
+		MedDecodePlane(pg, width, rows);
+		MedDecodePlane(pd0, width, rows);
+		MedDecodePlane(pd2, width, rows);
+		MedDecodePlane(pa, width, rows);
+		for (uint32_t y = 0; y < rows; ++y) {
+			uint8_t* r = pixDst + (size_t)y * stride;
+			size_t base = (size_t)y * width;
+			for (uint32_t x = 0; x < width; ++x) {
+				uint8_t g = pg[base + x];
+				r[x * 4 + 0] = (uint8_t)(pd0[base + x] + g);
+				r[x * 4 + 1] = g;
+				r[x * 4 + 2] = (uint8_t)(pd2[base + x] + g);
+				r[x * 4 + 3] = pa[base + x];
+			}
+			if (pad) memcpy(r + (size_t)width * 4u, pp + (size_t)y * pad, pad);
+		}
+	}
 	return 1;
 }
 

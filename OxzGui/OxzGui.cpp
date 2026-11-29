@@ -13,6 +13,7 @@
 #include <vector>
 #include <algorithm>
 #include <map>
+#include <unordered_map>
 #include "OxzLang.h"
 #include "OxzWork.h"
 #include "OxzArc.h"
@@ -38,14 +39,17 @@ enum {
 	ID_OPEN = 1001, ID_NEW, ID_ADDFILE, ID_ADDFOLDER, ID_DEL, ID_RENAME, ID_EXTRACT, ID_SAVE, ID_SETTINGS,
 	ID_LIST, ID_STATUS, ID_PROG, ID_TESTVIEW, ID_MAP,
 	ID_PROG_FILE, ID_LBL_ALL, ID_LBL_FILE, ID_PCT_ALL, ID_PCT_FILE,
+	ID_NAV_UP = 1080, ID_NAV_PATH, ID_SEARCH_LBL, ID_SEARCH_BOX, ID_SEARCH_CLR, ID_JOB_CANCEL, ID_FOCUS_SEARCH,
 	ID_COPY = 1301, ID_CUT, ID_PASTE, ID_SELECTALL, ID_REFRESH, ID_UP, ID_OPENSEL,
 	ID_CONV_OXZ = 1310, ID_CONV_ZIP, ID_CONV_TAR,
 	ID_SET_LANG = 1101, ID_SET_INSTALL, ID_SET_REMOVE, ID_SET_CLOSE, ID_SET_HELP, ID_SET_STAT,
 	ID_SET_LEVEL = 1107, ID_SET_LEVEL_LBL, ID_SET_LEVEL_VAL, ID_SET_LEVEL_HINT, ID_SET_PPMD,
 	ID_SET_SPLIT_LBL = 1112, ID_SET_SPLIT, ID_SET_ASK, ID_SET_SFX, ID_SET_THREADS_LBL, ID_SET_THREADS,
+	ID_SET_COMPAT = 1120, ID_SET_PRE2, ID_SET_PRE6, ID_SET_PRE9, ID_SET_PRE10, ID_SET_TH_HINT,
 	ID_ASK_LEVEL = 1210, ID_ASK_SPLIT, ID_ASK_SFX, ID_ASK_THREADS, ID_ASK_OK, ID_ASK_CANCEL,
 	ID_ASK_LEVEL_LBL, ID_ASK_SPLIT_LBL, ID_ASK_THREADS_LBL, ID_ASK_LEVEL_VAL,
 	ID_ASK_NAME_LBL, ID_ASK_NAME, ID_ASK_BROWSE,
+	ID_ASK_COMPAT = 1230, ID_ASK_PRE2, ID_ASK_PRE6, ID_ASK_PRE9, ID_ASK_PRE10, ID_ASK_TH_HINT,
 	ID_TAR_0 = 1240, ID_TAR_1, ID_TAR_2, ID_TAR_3, ID_TAR_4, ID_TAR_5, ID_TAR_OK, ID_TAR_CANCEL
 };
 enum { JOB_OPEN = 1, JOB_SAVE, JOB_EXTRACT, JOB_PACK, JOB_ADD, JOB_EXTHERE, JOB_EXTRACTTO, JOB_EXTAT, JOB_TEST, JOB_DROPSAVE, JOB_PACKEACH, JOB_CONVERT, WM_JOB = WM_APP + 1, WM_START = WM_APP + 5 };
@@ -91,6 +95,13 @@ struct OpenWatch {
 struct BtnSt { WNDPROC old; int hover; int down; };
 
 static HWND gHwnd, gList, gStatus, gProg, gProgFile, gLblAll, gLblFile, gPctAll, gPctFile, gSet;
+static HWND gNavUp = NULL, gNavPath = NULL, gSearchLbl = NULL, gSearchBox = NULL, gSearchClr = NULL, gBtnCancel = NULL;
+static WNDPROC gSearchOldProc = NULL;
+static std::wstring gFilterText;
+static int gFilterSyncing = 0;
+static ITaskbarList3* gTaskbar = NULL;
+static std::vector<Item> gAllCache;
+static int gAllValid = 0;
 static HWND gRenameEdit = NULL;
 static int gRenameRow = -1, gRenameClosing = 0;
 static WNDPROC gRenameOldProc = NULL;
@@ -104,7 +115,7 @@ static std::vector<Item> gItems;
 static int gHasFile = 0, gSortCol = 0, gSortAsc = 1, gDropHi = -1;
 static std::vector<std::wstring> gCut;
 static OxzUpdHit* gUpdWait = NULL;
-static int gOwned = 0, gBusy = 0, gExit = 0, gCloseWhenDone = 0, gSyncDone = 0, gRefreshing = 0, gVirtual = 0;
+static int gOwned = 0, gBusy = 0, gExit = 0, gCloseWhenDone = 0, gSyncDone = 0, gRefreshing = 0, gVirtual = 0, gInCreate = 0;
 static std::vector<OxzEnt> gForeign;
 static HIMAGELIST gIcons = NULL;
 static DWORD gBusyTick = 0;
@@ -282,6 +293,25 @@ static int MeasureText(HWND hwnd, const wchar_t* s)
 	return w < 72 ? 72 : w;
 }
 
+static void UpdateNavBar()
+{
+	if (gNavUp) EnableWindow(gNavUp, (!gBusy && !gBrowse.empty()) ? TRUE : FALSE);
+	if (gNavPath) {
+		std::wstring p;
+		if (!gArchive.empty()) p = OxzBaseName(gArchive);
+		else if (gHasFile || !gWork.empty()) p = OxzTxt(OS_NEWARCHIVE);
+		if (!gBrowse.empty()) {
+			if (!p.empty()) p += L"  \\  ";
+			else p += L"\\";
+			p += gBrowse;
+		} else if (!p.empty()) {
+			p += L"  \\";
+		}
+		SetWindowTextW(gNavPath, p.c_str());
+	}
+	if (gSearchClr) EnableWindow(gSearchClr, (!gBusy && !gFilterText.empty()) ? TRUE : FALSE);
+}
+
 static void Relayout()
 {
 	if (!gHwnd || !gList) return;
@@ -298,7 +328,31 @@ static void Relayout()
 		MoveWindow(b, x, y, w, rowH, TRUE);
 		x += w + 6;
 	}
-	int top = y + rowH + 8;
+	int navY = y + rowH + 6;
+	int navH = 26;
+	if (gNavUp && gNavPath && gSearchLbl && gSearchBox && gSearchClr) {
+		int upW = 38;
+		int clrW = 28;
+		int searchW = (rc.right - 16) / 4;
+		if (searchW < 150) searchW = 150;
+		if (searchW > 240) searchW = 240;
+		wchar_t stxt[64];
+		GetWindowTextW(gSearchLbl, stxt, 64);
+		int slblW = MeasureText(gHwnd, stxt) - 18;
+		if (slblW < 42) slblW = 42;
+		int clrX = rc.right - 8 - clrW;
+		int boxX = clrX - 4 - searchW;
+		int lblX = boxX - 6 - slblW;
+		int pathX = 8 + upW + 6;
+		int pathW = lblX - 8 - pathX;
+		if (pathW < 80) pathW = 80;
+		MoveWindow(gNavUp, 8, navY, upW, navH, TRUE);
+		MoveWindow(gNavPath, pathX, navY + 1, pathW, navH - 2, TRUE);
+		MoveWindow(gSearchLbl, lblX, navY + 2, slblW, navH - 4, TRUE);
+		MoveWindow(gSearchBox, boxX, navY + 1, searchW, navH - 2, TRUE);
+		MoveWindow(gSearchClr, clrX, navY, clrW, navH, TRUE);
+	}
+	int top = navY + navH + 6;
 	int foot = gBusy ? 176 : 56;
 	int listH = rc.bottom - top - foot;
 	if (listH < 40) listH = 40;
@@ -308,6 +362,8 @@ static void Relayout()
 		if (gBusy) {
 			int lab = MeasureText(gHwnd, OxzTxt(OS_PROG_FILE));
 			int lab2 = MeasureText(gHwnd, OxzTxt(OS_PROG_ALL));
+			int cancelW = gBtnCancel ? MeasureText(gHwnd, OxzTxt(OS_CANCEL_JOB)) : 0;
+			if (cancelW > 0 && cancelW < 84) cancelW = 84;
 			int pctW = 78;
 			int yAll = rc.bottom - 168;
 			int yFile = rc.bottom - 140;
@@ -316,7 +372,8 @@ static void Relayout()
 			if (lab < 72) lab = 72;
 			if (lab > 168) lab = 168;
 			barX = 12 + lab;
-			barW = rc.right - barX - pctW - 16;
+			int rightPad = cancelW ? (cancelW + 10) : 0;
+			barW = rc.right - barX - pctW - 16 - rightPad;
 			if (barW < 48) barW = 48;
 			MoveWindow(gLblAll, 8, yAll, lab, 22, TRUE);
 			MoveWindow(gProg, barX, yAll + 3, barW, 16, TRUE);
@@ -325,8 +382,13 @@ static void Relayout()
 			MoveWindow(gProgFile, barX, yFile + 3, barW, 16, TRUE);
 			MoveWindow(gPctFile, barX + barW + 6, yFile, pctW, 22, TRUE);
 			for (int i = 0; i < 6; ++i) if (bars[i]) ShowWindow(bars[i], SW_SHOW);
+			if (gBtnCancel) {
+				MoveWindow(gBtnCancel, rc.right - 8 - cancelW, yAll, cancelW, 48, TRUE);
+				ShowWindow(gBtnCancel, SW_SHOW);
+			}
 		} else {
 			for (int i = 0; i < 6; ++i) if (bars[i]) ShowWindow(bars[i], SW_HIDE);
+			if (gBtnCancel) ShowWindow(gBtnCancel, SW_HIDE);
 		}
 	}
 	MoveWindow(gStatus, 8, gBusy ? rc.bottom - 112 : rc.bottom - 48, rc.right - 16, gBusy ? 104 : 40, TRUE);
@@ -387,7 +449,11 @@ static void Relabel()
 	}
 	if (gLblAll) SetWindowTextW(gLblAll, OxzTxt(OS_PROG_ALL));
 	if (gLblFile) SetWindowTextW(gLblFile, OxzTxt(OS_PROG_FILE));
+	if (gSearchLbl) SetWindowTextW(gSearchLbl, OxzTxt(OS_SEARCH));
+	if (gBtnCancel) SetWindowTextW(gBtnCancel, OxzTxt(OS_CANCEL_JOB));
+	if (gSearchBox) SendMessageW(gSearchBox, EM_SETCUEBANNER, FALSE, (LPARAM)L"Ctrl+F");
 	SetTitle();
+	UpdateNavBar();
 	ApplyRtl(gHwnd);
 	ApplyCaption(gHwnd);
 	Relayout();
@@ -414,6 +480,16 @@ static void DropWork()
 	gBrowse.clear();
 	gHasFile = 0;
 	gItems.clear();
+	gAllCache.clear();
+	gAllValid = 0;
+	if (!gFilterText.empty()) {
+		gFilterText.clear();
+		if (gSearchBox) {
+			gFilterSyncing = 1;
+			SetWindowTextW(gSearchBox, L"");
+			gFilterSyncing = 0;
+		}
+	}
 }
 
 static std::wstring LeafOf(const std::wstring& rel)
@@ -424,7 +500,6 @@ static std::wstring LeafOf(const std::wstring& rel)
 
 static void CodecLabel(const Item& it, wchar_t* out, size_t n)
 {
-	const wchar_t* s = L"";
 	if (!out || n == 0) return;
 	out[0] = 0;
 	if (it.up) return;
@@ -433,31 +508,12 @@ static void CodecLabel(const Item& it, wchar_t* out, size_t n)
 		return;
 	}
 	if (it.dir || it.method < 0) return;
-	switch (it.method) {
-	case 0: s = L"Store"; break;
-	case 1: s = L"Zstd"; break;
-	case 2: s = L"LZ4"; break;
-	case 3: s = L"Deflate"; break;
-	case 4: s = L"LZMA2"; break;
-	case 5: s = L"Brotli"; break;
-	case 8: s = L"DeflateRaw"; break;
-	case 9: s = L"Lizard"; break;
-	case 10: s = L"LZFSE"; break;
-	case 11: s = L"bzip2"; break;
-	case 12: s = L"PPMd"; break;
-	case 13: s = L"FLAC"; break;
-	case 14: s = L"ALAC"; break;
-	case 15: s = L"TTA"; break;
-	case 16: s = L"Pict"; break;
-	case 17: s = L"Vid"; break;
-	case 18: s = L"LZSS"; break;
-	case 100: s = L"7z"; break;
-	default: s = L"?"; break;
+	if (it.method == 100) {
+		wcsncpy_s(out, n, L"7z", _TRUNCATE);
+		return;
 	}
-	wcsncpy_s(out, n, s, _TRUNCATE);
-	if (it.flags & 1) wcscat_s(out, n, L"+RIP");
-	if (it.flags & 2) wcscat_s(out, n, L"+d1");
-	if (it.flags & 4) wcscat_s(out, n, L"+d4");
+	std::wstring fmt = OxzFormatCodec((unsigned short)it.method, (unsigned short)it.flags);
+	wcsncpy_s(out, n, fmt.c_str(), _TRUNCATE);
 }
 
 static void FormatAttr(DWORD attr, wchar_t* out);
@@ -670,22 +726,59 @@ static int IconForRow(const Item& row, HIMAGELIST list, std::map<std::wstring, i
 	return AddShellIcon(list, row.name.c_str(), FILE_ATTRIBUTE_NORMAL, 0, cache, key);
 }
 
+static std::wstring FoldKey(const std::wstring& s)
+{
+	std::wstring out = s;
+	if (!out.empty()) CharLowerBuffW(&out[0], (DWORD)out.size());
+	return out;
+}
+
+static int ContainsI(const std::wstring& hay, const std::wstring& needle)
+{
+	if (needle.empty()) return 1;
+	if (hay.size() < needle.size()) return 0;
+	std::wstring h = FoldKey(hay);
+	std::wstring n = FoldKey(needle);
+	return h.find(n) != std::wstring::npos;
+}
+
 static void UpdateStatus()
 {
 	if (gBusy) return;
+	UpdateNavBar();
 	unsigned n = 0, sel = 0;
+	unsigned long long selSz = 0, selPk = 0;
+	int selKnown = 1;
 	for (size_t i = 0; i < gItems.size(); ++i) if (!gItems[i].up) n++;
 	int i = -1;
-	while (gList && (i = ListView_GetNextItem(gList, i, LVNI_SELECTED)) >= 0)
-		if (i < (int)gItems.size() && !gItems[i].up) sel++;
+	while (gList && (i = ListView_GetNextItem(gList, i, LVNI_SELECTED)) >= 0) {
+		if (i < (int)gItems.size() && !gItems[i].up) {
+			sel++;
+			selSz += gItems[i].size;
+			if (!gItems[i].packedKnown) selKnown = 0;
+			else selPk += gItems[i].packed;
+		}
+	}
 	wchar_t msg[160];
 	_snwprintf_s(msg, _TRUNCATE, OxzTxt(OS_ITEMS), n);
 	std::wstring s = gBrowse.empty() ? msg : (gBrowse + L"    " + msg);
 	if (sel) {
-		wchar_t b[64];
+		wchar_t b[64], hu[32];
 		_snwprintf_s(b, _TRUNCATE, OxzTxt(OS_SELECTED), sel);
+		FormatUnit(selSz, hu, 32);
 		s += L"    ";
 		s += b;
+		if (selSz) {
+			s += L" (";
+			s += hu;
+			if (selKnown && selPk) {
+				wchar_t phu[32];
+				FormatUnit(selPk, phu, 32);
+				s += L" \x2192 ";
+				s += phu;
+			}
+			s += L")";
+		}
 	}
 	{
 		unsigned long long sz = 0, pk = 0;
@@ -706,11 +799,21 @@ static void UpdateStatus()
 				else pk += gItems[k].packed;
 			}
 		}
-		if (known && sz) {
-			wchar_t b[64];
-			OxzFormatRatio(pk, sz, b, 64);
+		if (sz) {
+			wchar_t hu[32];
+			FormatUnit(sz, hu, 32);
 			s += L"    ";
-			s += b;
+			s += hu;
+			if (known) {
+				wchar_t phu[32], r[48];
+				FormatUnit(pk, phu, 32);
+				OxzFormatRatio(pk, sz, r, 48);
+				s += L" \x2192 ";
+				s += phu;
+				s += L" (";
+				s += r;
+				s += L")";
+			}
 		}
 	}
 	SetStatus(s.c_str());
@@ -766,47 +869,76 @@ static void ApplyPack(std::vector<Item>& all)
 	SumFolders(all);
 }
 
+/* Single-pass O(N * depth) bottom-up ancestor aggregation replacing O(N^2) nested loops */
 static void SumFolders(std::vector<Item>& all)
 {
+	struct Acc {
+		size_t idx;
+		unsigned long long sz;
+		unsigned long long pk;
+		int any;
+		int allKnown;
+		int anyCodec;
+		int mixed;
+		std::wstring mark;
+	};
+	std::unordered_map<std::wstring, size_t> dirMap;
+	std::vector<Acc> accs;
+	dirMap.reserve(all.size() / 4 + 8);
 	for (size_t i = 0; i < all.size(); ++i) {
-		unsigned long long sum = 0, sumSz = 0;
-		int any = 0, allKnown = 1;
-		std::wstring prefix;
 		if (!all[i].dir) continue;
-		prefix = all[i].rel + L"\\";
-		for (size_t k = 0; k < all.size(); ++k) {
-			if (all[k].dir) continue;
-			if (all[k].rel.size() > prefix.size() && _wcsnicmp(all[k].rel.c_str(), prefix.c_str(), prefix.size()) == 0) {
-				any = 1;
-				sumSz += all[k].size;
-				if (!all[k].packedKnown) allKnown = 0;
-				else sum += all[k].packed;
+		Acc a;
+		a.idx = i;
+		a.sz = 0;
+		a.pk = 0;
+		a.any = 0;
+		a.allKnown = 1;
+		a.anyCodec = 0;
+		a.mixed = 0;
+		size_t ai = accs.size();
+		accs.push_back(a);
+		dirMap[FoldKey(all[i].rel)] = ai;
+	}
+	if (accs.empty()) return;
+
+	for (size_t k = 0; k < all.size(); ++k) {
+		if (all[k].dir) continue;
+		const std::wstring& rel = all[k].rel;
+		size_t slash = rel.find_last_of(L'\\');
+		if (slash == std::wstring::npos) continue;
+		wchar_t label[64];
+		CodecLabel(all[k], label, 64);
+		std::wstring c = label;
+		std::wstring key = FoldKey(rel);
+		while (slash != std::wstring::npos) {
+			key.resize(slash);
+			std::unordered_map<std::wstring, size_t>::iterator it = dirMap.find(key);
+			if (it != dirMap.end()) {
+				Acc& a = accs[it->second];
+				a.any = 1;
+				a.sz += all[k].size;
+				if (!all[k].packedKnown) a.allKnown = 0;
+				else a.pk += all[k].packed;
+				if (!c.empty()) {
+					a.anyCodec = 1;
+					if (a.mark.empty()) a.mark = c;
+					else if (!a.mixed && _wcsicmp(a.mark.c_str(), c.c_str()) != 0) a.mixed = 1;
+				}
 			}
-		}
-		all[i].size = sumSz;
-		if (any && allKnown) {
-			all[i].packed = sum;
-			all[i].packedKnown = 1;
+			slash = key.find_last_of(L'\\');
 		}
 	}
-	for (size_t i = 0; i < all.size(); ++i) {
-		std::wstring prefix, mark;
-		int any = 0, mixed = 0;
-		if (!all[i].dir) continue;
-		prefix = all[i].rel + L"\\";
-		for (size_t k = 0; k < all.size(); ++k) {
-			wchar_t label[64];
-			std::wstring c;
-			if (all[k].dir) continue;
-			if (!(all[k].rel.size() > prefix.size() && _wcsnicmp(all[k].rel.c_str(), prefix.c_str(), prefix.size()) == 0)) continue;
-			CodecLabel(all[k], label, 64);
-			c = label;
-			if (c.empty()) continue;
-			any = 1;
-			if (mark.empty()) mark = c;
-			else if (_wcsicmp(mark.c_str(), c.c_str()) != 0) mixed = 1;
+
+	const wchar_t* mixedTxt = OxzTxt(OS_MIXED);
+	for (size_t m = 0; m < accs.size(); ++m) {
+		const Acc& a = accs[m];
+		Item& d = all[a.idx];
+		d.size = a.sz;
+		if (a.any && a.allKnown) {
+			d.packed = a.pk;
+			d.packedKnown = 1;
 		}
-		if (any) all[i].codec = mixed ? OxzTxt(OS_MIXED) : mark;
+		if (a.anyCodec) d.codec = a.mixed ? mixedTxt : a.mark;
 	}
 }
 
@@ -818,9 +950,34 @@ static FILETIME FtU(uint64_t v)
 	return ft;
 }
 
-static int SameRel(const std::wstring& a, const std::wstring& b)
+static void MergeDisk(std::vector<Item>& all, const std::vector<Item>& disk)
 {
-	return _wcsicmp(a.c_str(), b.c_str()) == 0;
+	if (disk.empty()) return;
+	std::unordered_map<std::wstring, size_t> indexByRel;
+	indexByRel.reserve(all.size() + disk.size());
+	for (size_t n = 0; n < all.size(); ++n)
+		indexByRel[FoldKey(all[n].rel)] = n;
+	for (size_t k = 0; k < disk.size(); ++k) {
+		std::wstring key = FoldKey(disk[k].rel);
+		std::unordered_map<std::wstring, size_t>::iterator it = indexByRel.find(key);
+		if (it != indexByRel.end()) {
+			size_t hit = it->second;
+			if (!disk[k].dir && (disk[k].size != all[hit].size || CompareFileTime(&disk[k].ft, &all[hit].ft) != 0)) {
+				all[hit].packedKnown = 0;
+				all[hit].method = -1;
+				all[hit].flags = 0;
+				all[hit].codec.clear();
+			}
+			all[hit].size = disk[k].size;
+			all[hit].ft = disk[k].ft;
+			all[hit].created = disk[k].created;
+			all[hit].attr = disk[k].attr;
+		} else {
+			if (!disk[k].dir) gHasFile = 1;
+			indexByRel[key] = all.size();
+			all.push_back(disk[k]);
+		}
+	}
 }
 
 static void FillVirtual(std::vector<Item>& all)
@@ -829,6 +986,7 @@ static void FillVirtual(std::vector<Item>& all)
 	int count = 0, i;
 	std::vector<Item> disk;
 	if (OxzCoreList(&items, &count) != OXZ_CORE_OK) return;
+	all.reserve((size_t)count);
 	for (i = 0; i < count; ++i) {
 		Item it;
 		if (!items[i].name || items[i].tomb) continue;
@@ -851,58 +1009,14 @@ static void FillVirtual(std::vector<Item>& all)
 	}
 	OxzCoreFreeItems(items, count);
 	if (!gWork.empty()) Walk(disk, gWork, L"");
-	for (size_t k = 0; k < disk.size(); ++k) {
-		size_t hit = all.size();
-		for (size_t n = 0; n < all.size(); ++n) {
-			if (SameRel(all[n].rel, disk[k].rel)) { hit = n; break; }
-		}
-		if (hit < all.size()) {
-			if (!disk[k].dir && (disk[k].size != all[hit].size || CompareFileTime(&disk[k].ft, &all[hit].ft) != 0)) {
-				all[hit].packedKnown = 0;
-				all[hit].method = -1;
-				all[hit].flags = 0;
-				all[hit].codec.clear();
-			}
-			all[hit].size = disk[k].size;
-			all[hit].ft = disk[k].ft;
-			all[hit].created = disk[k].created;
-			all[hit].attr = disk[k].attr;
-		} else {
-			if (!disk[k].dir) gHasFile = 1;
-			all.push_back(disk[k]);
-		}
-	}
+	MergeDisk(all, disk);
 	SumFolders(all);
-}
-
-static void MergeDisk(std::vector<Item>& all, const std::vector<Item>& disk)
-{
-	for (size_t k = 0; k < disk.size(); ++k) {
-		size_t hit = all.size();
-		for (size_t n = 0; n < all.size(); ++n) {
-			if (SameRel(all[n].rel, disk[k].rel)) { hit = n; break; }
-		}
-		if (hit < all.size()) {
-			if (!disk[k].dir && (disk[k].size != all[hit].size || CompareFileTime(&disk[k].ft, &all[hit].ft) != 0)) {
-				all[hit].packedKnown = 0;
-				all[hit].method = -1;
-				all[hit].flags = 0;
-				all[hit].codec.clear();
-			}
-			all[hit].size = disk[k].size;
-			all[hit].ft = disk[k].ft;
-			all[hit].created = disk[k].created;
-			all[hit].attr = disk[k].attr;
-		} else {
-			if (!disk[k].dir) gHasFile = 1;
-			all.push_back(disk[k]);
-		}
-	}
 }
 
 static void FillForeign(std::vector<Item>& all)
 {
 	std::vector<Item> disk;
+	all.reserve(gForeign.size());
 	for (size_t i = 0; i < gForeign.size(); ++i) {
 		Item it;
 		const OxzEnt& e = gForeign[i];
@@ -940,17 +1054,30 @@ static void LoadRows(std::vector<Item>& all)
 	}
 }
 
-static void Refresh()
+static int MatchesBrowseAndFilter(const Item& it)
 {
-	std::vector<Item> all;
+	if (gFilterText.empty()) return InBrowse(it.rel);
+	if (!gBrowse.empty()) {
+		std::wstring prefix = gBrowse + L"\\";
+		if (it.rel.size() <= prefix.size() || _wcsnicmp(it.rel.c_str(), prefix.c_str(), prefix.size()) != 0)
+			return 0;
+	}
+	if (ContainsI(it.rel, gFilterText)) return 1;
+	wchar_t c[64];
+	CodecLabel(it, c, 64);
+	return c[0] && ContainsI(c, gFilterText);
+}
+
+static void RefreshView()
+{
 	EndInlineRename(0);
 	gRefreshing = 1;
+	SendMessageW(gList, WM_SETREDRAW, FALSE, 0);
 	ListView_DeleteAllItems(gList);
 	gItems.clear();
-	LoadRows(all);
 	EnsureBrowse();
-	for (size_t i = 0; i < all.size(); ++i)
-		if (InBrowse(all[i].rel)) gItems.push_back(all[i]);
+	for (size_t i = 0; i < gAllCache.size(); ++i)
+		if (MatchesBrowseAndFilter(gAllCache[i])) gItems.push_back(gAllCache[i]);
 	std::sort(gItems.begin(), gItems.end(), ItemLess);
 	if (!gBrowse.empty()) {
 		Item up;
@@ -974,15 +1101,20 @@ static void Refresh()
 	if (cy < 16) cy = 16;
 	HIMAGELIST neu = ImageList_Create(cx, cy, ILC_COLOR32 | ILC_MASK, 16, 16);
 	std::map<std::wstring, int> icons;
+	ListView_SetItemCount(gList, (int)gItems.size());
+	size_t browseCut = gBrowse.empty() ? 0 : (gBrowse.size() + 1);
 	for (size_t i = 0; i < gItems.size(); ++i) {
 		LVITEMW it;
 		wchar_t sz[64], human[64], pk[64], ph[64], ratio[32], codec[64], kind[64], attr[8], when[64], made[64];
 		const Item& row = gItems[i];
+		const wchar_t* dispName = row.name.c_str();
+		if (!row.up && !gFilterText.empty() && row.rel.size() > browseCut)
+			dispName = row.rel.c_str() + browseCut;
 		memset(&it, 0, sizeof(it));
 		it.mask = LVIF_TEXT | LVIF_IMAGE;
 		it.iItem = (int)i;
 		it.iImage = IconForRow(row, neu, icons);
-		it.pszText = (LPWSTR)row.name.c_str();
+		it.pszText = (LPWSTR)dispName;
 		ListView_InsertItem(gList, &it);
 		sz[0] = human[0] = pk[0] = ph[0] = ratio[0] = codec[0] = kind[0] = attr[0] = when[0] = made[0] = 0;
 		if (!row.up) {
@@ -1023,10 +1155,20 @@ static void Refresh()
 	HIMAGELIST old = ListView_SetImageList(gList, neu, LVSIL_SMALL);
 	if (old) ImageList_Destroy(old);
 	gIcons = neu;
+	SendMessageW(gList, WM_SETREDRAW, TRUE, 0);
+	RedrawWindow(gList, NULL, NULL, RDW_INVALIDATE | RDW_ALLCHILDREN);
 	gRefreshing = 0;
 	ApplySortArrow();
 	if (!gBusy) UpdateStatus();
 	SetTitle();
+}
+
+static void Refresh()
+{
+	gAllCache.clear();
+	LoadRows(gAllCache);
+	gAllValid = 1;
+	RefreshView();
 }
 
 static std::wstring BrowseDir()
@@ -1072,7 +1214,8 @@ static void GoUp()
 	std::wstring child = s == std::wstring::npos ? gBrowse : gBrowse.substr(s + 1);
 	if (s == std::wstring::npos) gBrowse.clear();
 	else gBrowse.resize(s);
-	Refresh();
+	if (gAllValid) RefreshView();
+	else Refresh();
 	SelectByName(child);
 }
 
@@ -1157,7 +1300,16 @@ static void EnterRow(int row)
 		return;
 	}
 	gBrowse = gItems[row].rel;
-	Refresh();
+	if (!gFilterText.empty()) {
+		gFilterText.clear();
+		if (gSearchBox) {
+			gFilterSyncing = 1;
+			SetWindowTextW(gSearchBox, L"");
+			gFilterSyncing = 0;
+		}
+	}
+	if (gAllValid) RefreshView();
+	else Refresh();
 	int focus = (!gItems.empty() && gItems[0].up && gItems.size() > 1) ? 1 : 0;
 	if (focus < (int)gItems.size()) {
 		ListView_SetItemState(gList, focus, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
@@ -1201,12 +1353,21 @@ static void SetBusy(int on, const wchar_t* text)
 	gBusy = on;
 	gBusyText = text ? text : L"";
 	gBusyTick = GetTickCount();
-	for (int i = 0; i < (int)(sizeof(kBtnId) / sizeof(kBtnId[0])); ++i)
-		EnableWindow(GetDlgItem(gHwnd, kBtnId[i]), on ? FALSE : TRUE);
+	for (int i = 0; i < (int)(sizeof(kBtnId) / sizeof(kBtnId[0])); ++i) {
+		HWND b = gHwnd ? GetDlgItem(gHwnd, kBtnId[i]) : NULL;
+		if (b) EnableWindow(b, on ? FALSE : TRUE);
+	}
+	if (gSearchBox) EnableWindow(gSearchBox, on ? FALSE : TRUE);
+	if (gBtnCancel) EnableWindow(gBtnCancel, on ? TRUE : FALSE);
+	UpdateNavBar();
 	if (gProg) SetBarPos(gProg, 0);
 	if (gProgFile) SetBarPos(gProgFile, 0);
 	if (gPctAll) SetWindowTextW(gPctAll, L"0.0%");
 	if (gPctFile) SetWindowTextW(gPctFile, L"0.0%");
+	if (gTaskbar && gHwnd) {
+		gTaskbar->SetProgressState(gHwnd, on ? TBPF_NORMAL : TBPF_NOPROGRESS);
+		if (on) gTaskbar->SetProgressValue(gHwnd, 0, 1000);
+	}
 	if (on) {
 		SetStatus(gBusyText.c_str());
 		SetTimer(gHwnd, 1, 100, NULL);
@@ -1513,6 +1674,7 @@ static Job* NewJob()
 
 static void StartJob(Job* j)
 {
+	OxzCoreResetCancel();
 	gJob = j;
 	HANDLE th = CreateThread(NULL, 0, JobThread, j, 0, NULL);
 	if (!th) {
@@ -1886,7 +2048,8 @@ static void OnMap()
 		Tell(gHwnd, OxzTxt(OS_NOFILES), MB_ICONINFORMATION);
 		return;
 	}
-	LoadRows(all);
+	if (gAllValid) all = gAllCache;
+	else LoadRows(all);
 	for (size_t i = 0; i < all.size(); ++i) {
 		std::wstring parent, codec;
 		wchar_t label[64];
@@ -2384,9 +2547,20 @@ static void SyncInstalledCopy()
 static void OnJobDone()
 {
 	Job* j = gJob;
+	DWORD elapsedMs = gBusyTick ? (GetTickCount() - gBusyTick) : 0;
 	gJob = NULL;
 	SetBusy(0, NULL);
 	if (!j) return;
+	if (j->rc == OXZ_CORE_CANCEL) {
+		if (j->kind == JOB_SAVE) WatchAfterSave(1);
+		if (j->kind == JOB_SAVE && j->sub == 4 && !j->work.empty() && (gWork.empty() || !OxzSamePath(gWork, j->work)))
+			OxzRmTree(j->work);
+		SetStatus(OxzTxt(OS_CANCELLED));
+		int closeNow = j->closeAfter;
+		delete j;
+		if (closeNow || gExit) PostMessageW(gHwnd, WM_CLOSE, 0, 0);
+		return;
+	}
 	if (j->kind == JOB_TEST) {
 		if (j->sub == 1) {
 			if (j->rc) gResult = j->rc;
@@ -2399,6 +2573,7 @@ static void OnJobDone()
 			}
 			if (!gExit) OxzShowTest(gHwnd, gFont, OxzTxt(OS_TEST), j->report);
 			delete j;
+			if (gExit) PostMessageW(gHwnd, WM_CLOSE, 0, 0);
 			return;
 		}
 		if (j->rc) gResult = j->rc;
@@ -2458,30 +2633,37 @@ static void OnJobDone()
 	}
 	if (fail && j->kind == JOB_SAVE && j->sub == 4 && !j->work.empty() && (gWork.empty() || !OxzSamePath(gWork, j->work)))
 		OxzRmTree(j->work);
+	wchar_t secBuf[32];
+	_snwprintf_s(secBuf, _TRUNCATE, L"%.2f s", (double)elapsedMs / 1000.0);
 	if (fail) {
 		if (!gExit) Tell(gHwnd, j->err.empty() ? OxzTxt(OS_SAVE_FAIL) : j->err.c_str(), MB_ICONWARNING);
 	} else if (j->kind == JOB_SAVE || j->kind == JOB_PACK || j->kind == JOB_ADD || j->kind == JOB_DROPSAVE) {
 		gArchive = j->archive;
-		wchar_t msg[400];
+		wchar_t msg[512];
 		const wchar_t* head = (j->kind == JOB_ADD || j->kind == JOB_DROPSAVE || j->merged) ? OxzTxt(OS_ADDED) : (j->kind == JOB_PACK ? OxzTxt(OS_CREATED) : OxzTxt(OS_SAVED));
-		wchar_t bytes[48];
+		wchar_t bytes[48], hu[32];
 		OxzFormatGrouped(j->bytes, bytes, 48);
-		_snwprintf_s(msg, _TRUNCATE, L"%s  %s %s   %s", head, bytes, OxzTxt(OS_BYTES), j->archive.c_str());
+		FormatUnit(j->bytes, hu, 32);
+		_snwprintf_s(msg, _TRUNCATE, L"%s  %s (%s %s)   [%s]   %s", head, hu, bytes, OxzTxt(OS_BYTES), secBuf, j->archive.c_str());
 		SetStatus(msg);
 		SetTitle();
 	} else if (j->kind == JOB_EXTRACT || j->kind == JOB_EXTHERE || j->kind == JOB_EXTRACTTO || j->kind == JOB_EXTAT) {
-		SetStatus(OxzTxt(OS_EXTRACTED));
+		wchar_t msg[256];
+		_snwprintf_s(msg, _TRUNCATE, L"%s   [%s]", OxzTxt(OS_EXTRACTED), secBuf);
+		SetStatus(msg);
 	} else if (j->kind == JOB_PACKEACH) {
-		wchar_t msg[200];
-		wchar_t bytes[48];
+		wchar_t msg[256];
+		wchar_t bytes[48], hu[32];
 		OxzFormatGrouped(j->bytes, bytes, 48);
-		_snwprintf_s(msg, _TRUNCATE, L"%s  %s %s", OxzTxt(OS_CREATED), bytes, OxzTxt(OS_BYTES));
+		FormatUnit(j->bytes, hu, 32);
+		_snwprintf_s(msg, _TRUNCATE, L"%s  %s (%s %s)   [%s]", OxzTxt(OS_CREATED), hu, bytes, OxzTxt(OS_BYTES), secBuf);
 		SetStatus(msg);
 	} else if (j->kind == JOB_CONVERT) {
-		wchar_t msg[500];
-		wchar_t bytes[48];
+		wchar_t msg[512];
+		wchar_t bytes[48], hu[32];
 		OxzFormatGrouped(j->bytes, bytes, 48);
-		_snwprintf_s(msg, _TRUNCATE, L"%s  %s %s   %s", OxzTxt(OS_CONVERTED), bytes, OxzTxt(OS_BYTES), j->archive.c_str());
+		FormatUnit(j->bytes, hu, 32);
+		_snwprintf_s(msg, _TRUNCATE, L"%s  %s (%s %s)   [%s]   %s", OxzTxt(OS_CONVERTED), hu, bytes, OxzTxt(OS_BYTES), secBuf, j->archive.c_str());
 		SetStatus(msg);
 	}
 	int closeNow = !fail && j->closeAfter;
@@ -2657,6 +2839,31 @@ static void RefreshSetStatus()
 	SetWindowTextW(GetDlgItem(gSet, ID_SET_STAT), OxzIsInstalled() ? OxzTxt(OS_INSTALLED) : OxzTxt(OS_NOT_INSTALLED));
 }
 
+static int DetectedHwThreads()
+{
+	SYSTEM_INFO si;
+	GetSystemInfo(&si);
+	int n = (int)si.dwNumberOfProcessors;
+	if (n < 1) n = 1;
+	if (n > 64) n = 64;
+	return n;
+}
+
+static void SetLevelSlider(HWND hwnd, int barId, int valId, int v, int persist)
+{
+	wchar_t num[8];
+	if (v < 1) v = 1;
+	if (v > 10) v = 10;
+	SendMessageW(GetDlgItem(hwnd, barId), TBM_SETPOS, TRUE, v);
+	_snwprintf_s(num, _TRUNCATE, L"%d", v);
+	SetWindowTextW(GetDlgItem(hwnd, valId), num);
+	if (persist) {
+		DWORD dv = (DWORD)v;
+		OxzCoreSetLevel(v);
+		RegSetKeyValueW(HKEY_CURRENT_USER, L"Software\\OxzGui", L"level", REG_DWORD, &dv, sizeof(dv));
+	}
+}
+
 static void RelabelSet()
 {
 	if (!gSet) return;
@@ -2668,11 +2875,21 @@ static void RelabelSet()
 	SetWindowTextW(GetDlgItem(gSet, OS_LANG), OxzTxt(OS_LANG));
 	SetWindowTextW(GetDlgItem(gSet, ID_SET_LEVEL_LBL), OxzTxt(OS_LEVEL));
 	SetWindowTextW(GetDlgItem(gSet, ID_SET_LEVEL_HINT), OxzTxt(OS_LEVEL_HINT));
+	SetWindowTextW(GetDlgItem(gSet, ID_SET_PRE2), OxzTxt(OS_PRESET_FAST));
+	SetWindowTextW(GetDlgItem(gSet, ID_SET_PRE6), OxzTxt(OS_PRESET_STD));
+	SetWindowTextW(GetDlgItem(gSet, ID_SET_PRE9), OxzTxt(OS_PRESET_HIGH));
+	SetWindowTextW(GetDlgItem(gSet, ID_SET_PRE10), OxzTxt(OS_PRESET_MAX));
 	SetWindowTextW(GetDlgItem(gSet, ID_SET_PPMD), OxzTxt(OS_PPMD));
+	SetWindowTextW(GetDlgItem(gSet, ID_SET_COMPAT), OxzTxt(OS_COMPAT_V1));
 	SetWindowTextW(GetDlgItem(gSet, ID_SET_SPLIT_LBL), OxzTxt(OS_SPLIT));
 	SetWindowTextW(GetDlgItem(gSet, ID_SET_ASK), OxzTxt(OS_ASK));
 	SetWindowTextW(GetDlgItem(gSet, ID_SET_SFX), OxzTxt(OS_SFX));
 	SetWindowTextW(GetDlgItem(gSet, ID_SET_THREADS_LBL), OxzTxt(OS_THREADS));
+	{
+		wchar_t thHint[64];
+		_snwprintf_s(thHint, _TRUNCATE, L"(0 = Auto: %d, max 64)", DetectedHwThreads());
+		SetWindowTextW(GetDlgItem(gSet, ID_SET_TH_HINT), thHint);
+	}
 	RefreshSetStatus();
 	ApplyRtl(gSet);
 	ApplyCaption(gSet);
@@ -2700,27 +2917,34 @@ static LRESULT CALLBACK SetProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 	case WM_CREATE: {
 		gSet = hwnd;
 		HWND lang = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 16, 16, 200, 24, hwnd, (HMENU)OS_LANG, NULL, NULL);
-		HWND list = CreateWindowExW(WS_EX_CLIENTEDGE, L"LISTBOX", L"", WS_CHILD | WS_VISIBLE | WS_VSCROLL | LBS_NOTIFY, 16, 44, 220, 280, hwnd, (HMENU)ID_SET_LANG, NULL, NULL);
-		HWND help = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_READONLY | WS_VSCROLL, 252, 44, 430, 150, hwnd, (HMENU)ID_SET_HELP, NULL, NULL);
-		HWND lvl = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 252, 204, 120, 22, hwnd, (HMENU)ID_SET_LEVEL_LBL, NULL, NULL);
-		HWND bar = CreateWindowExW(0, TRACKBAR_CLASSW, L"", WS_CHILD | WS_VISIBLE | TBS_AUTOTICKS, 372, 200, 220, 32, hwnd, (HMENU)ID_SET_LEVEL, NULL, NULL);
-		HWND val = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 600, 204, 36, 22, hwnd, (HMENU)ID_SET_LEVEL_VAL, NULL, NULL);
-		HWND hint = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 252, 234, 380, 22, hwnd, (HMENU)ID_SET_LEVEL_HINT, NULL, NULL);
-		HWND ppmd = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 252, 260, 380, 24, hwnd, (HMENU)ID_SET_PPMD, NULL, NULL);
-		HWND splitL = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 252, 294, 80, 22, hwnd, (HMENU)ID_SET_SPLIT_LBL, NULL, NULL);
-		HWND split = CreateWindowExW(0, L"COMBOBOX", L"", WS_CHILD | WS_VISIBLE | CBS_DROPDOWN | CBS_AUTOHSCROLL | WS_VSCROLL, 340, 290, 220, 180, hwnd, (HMENU)ID_SET_SPLIT, NULL, NULL);
-		HWND ask = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 252, 324, 380, 24, hwnd, (HMENU)ID_SET_ASK, NULL, NULL);
-		HWND sfx = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 252, 352, 380, 24, hwnd, (HMENU)ID_SET_SFX, NULL, NULL);
-		HWND thL = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 252, 386, 80, 22, hwnd, (HMENU)ID_SET_THREADS_LBL, NULL, NULL);
-		HWND th = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_NUMBER | ES_AUTOHSCROLL, 340, 382, 64, 24, hwnd, (HMENU)ID_SET_THREADS, NULL, NULL);
-		HWND st = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 252, 418, 430, 24, hwnd, (HMENU)ID_SET_STAT, NULL, NULL);
-		HWND inst = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, 252, 452, 200, 34, hwnd, (HMENU)ID_SET_INSTALL, NULL, NULL);
-		HWND rem = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, 462, 452, 200, 34, hwnd, (HMENU)ID_SET_REMOVE, NULL, NULL);
-		HWND closeb = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, 462, 496, 200, 34, hwnd, (HMENU)ID_SET_CLOSE, NULL, NULL);
-		HWND hs[] = { lang, list, help, lvl, bar, val, hint, ppmd, splitL, split, ask, sfx, thL, th, st, inst, rem, closeb };
+		HWND list = CreateWindowExW(WS_EX_CLIENTEDGE, L"LISTBOX", L"", WS_CHILD | WS_VISIBLE | WS_VSCROLL | LBS_NOTIFY, 16, 44, 220, 310, hwnd, (HMENU)ID_SET_LANG, NULL, NULL);
+		HWND help = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_READONLY | WS_VSCROLL, 252, 44, 430, 140, hwnd, (HMENU)ID_SET_HELP, NULL, NULL);
+		HWND lvl = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 252, 194, 120, 22, hwnd, (HMENU)ID_SET_LEVEL_LBL, NULL, NULL);
+		HWND bar = CreateWindowExW(0, TRACKBAR_CLASSW, L"", WS_CHILD | WS_VISIBLE | TBS_AUTOTICKS, 372, 190, 220, 32, hwnd, (HMENU)ID_SET_LEVEL, NULL, NULL);
+		HWND val = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 600, 194, 36, 22, hwnd, (HMENU)ID_SET_LEVEL_VAL, NULL, NULL);
+		HWND pre2 = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, 252, 224, 102, 26, hwnd, (HMENU)ID_SET_PRE2, NULL, NULL);
+		HWND pre6 = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, 360, 224, 102, 26, hwnd, (HMENU)ID_SET_PRE6, NULL, NULL);
+		HWND pre9 = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, 468, 224, 106, 26, hwnd, (HMENU)ID_SET_PRE9, NULL, NULL);
+		HWND pre10 = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, 580, 224, 102, 26, hwnd, (HMENU)ID_SET_PRE10, NULL, NULL);
+		HWND hint = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 252, 254, 430, 20, hwnd, (HMENU)ID_SET_LEVEL_HINT, NULL, NULL);
+		HWND ppmd = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 252, 278, 430, 24, hwnd, (HMENU)ID_SET_PPMD, NULL, NULL);
+		HWND compat = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 252, 304, 430, 24, hwnd, (HMENU)ID_SET_COMPAT, NULL, NULL);
+		HWND splitL = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 252, 338, 80, 22, hwnd, (HMENU)ID_SET_SPLIT_LBL, NULL, NULL);
+		HWND split = CreateWindowExW(0, L"COMBOBOX", L"", WS_CHILD | WS_VISIBLE | CBS_DROPDOWN | CBS_AUTOHSCROLL | WS_VSCROLL, 340, 334, 220, 180, hwnd, (HMENU)ID_SET_SPLIT, NULL, NULL);
+		HWND ask = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 252, 366, 430, 24, hwnd, (HMENU)ID_SET_ASK, NULL, NULL);
+		HWND sfx = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 252, 392, 430, 24, hwnd, (HMENU)ID_SET_SFX, NULL, NULL);
+		HWND thL = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 252, 424, 80, 22, hwnd, (HMENU)ID_SET_THREADS_LBL, NULL, NULL);
+		HWND th = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_NUMBER | ES_AUTOHSCROLL, 340, 420, 64, 24, hwnd, (HMENU)ID_SET_THREADS, NULL, NULL);
+		HWND thHint = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 412, 424, 260, 22, hwnd, (HMENU)ID_SET_TH_HINT, NULL, NULL);
+		HWND st = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 252, 454, 430, 24, hwnd, (HMENU)ID_SET_STAT, NULL, NULL);
+		HWND inst = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, 252, 486, 200, 34, hwnd, (HMENU)ID_SET_INSTALL, NULL, NULL);
+		HWND rem = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, 462, 486, 200, 34, hwnd, (HMENU)ID_SET_REMOVE, NULL, NULL);
+		HWND closeb = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, 462, 528, 200, 34, hwnd, (HMENU)ID_SET_CLOSE, NULL, NULL);
+		HWND hs[] = { lang, list, help, lvl, bar, val, pre2, pre6, pre9, pre10, hint, ppmd, compat, splitL, split, ask, sfx, thL, th, thHint, st, inst, rem, closeb };
 		SendMessageW(bar, TBM_SETRANGE, TRUE, MAKELONG(1, 10));
 		SendMessageW(bar, TBM_SETPOS, TRUE, OxzCoreGetLevel());
 		SendMessageW(ppmd, BM_SETCHECK, OxzCoreGetPpmd() ? BST_CHECKED : BST_UNCHECKED, 0);
+		SendMessageW(compat, BM_SETCHECK, OxzOptCompat() ? BST_CHECKED : BST_UNCHECKED, 0);
 		{
 			wchar_t num[8];
 			_snwprintf_s(num, _TRUNCATE, L"%d", OxzCoreGetLevel());
@@ -2737,6 +2961,7 @@ static LRESULT CALLBACK SetProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 			SetWindowTextW(th, num);
 		}
 		for (int i = 0; i < (int)(sizeof(hs) / sizeof(hs[0])); ++i) SendMessageW(hs[i], WM_SETFONT, (WPARAM)gFont, TRUE);
+		SubBtn(pre2); SubBtn(pre6); SubBtn(pre9); SubBtn(pre10);
 		SubBtn(inst); SubBtn(rem); SubBtn(closeb);
 		for (int i = 0; i < 14; ++i) SendMessageW(list, LB_ADDSTRING, 0, (LPARAM)OxzLangName(i));
 		SendMessageW(list, LB_SETCURSEL, OxzLang(), 0);
@@ -2764,17 +2989,22 @@ static LRESULT CALLBACK SetProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 			if (sel >= 0 && sel <= 13) {
 				OxzLangSet(sel);
 				MakeFont(gHwnd);
-				for (int i = 0; i < (int)(sizeof(kBtnId) / sizeof(kBtnId[0])); ++i) SendMessageW(GetDlgItem(gHwnd, kBtnId[i]), WM_SETFONT, (WPARAM)gFont, TRUE);
-				SendMessageW(gList, WM_SETFONT, (WPARAM)gFont, TRUE);
-				SendMessageW(gStatus, WM_SETFONT, (WPARAM)gFont, TRUE);
+				EnumChildWindows(gHwnd, ApplyFontCb, (LPARAM)gFont);
 				Relabel();
-				HWND hs[] = { GetDlgItem(hwnd, OS_LANG), GetDlgItem(hwnd, ID_SET_LANG), GetDlgItem(hwnd, ID_SET_HELP), GetDlgItem(hwnd, ID_SET_LEVEL_LBL), GetDlgItem(hwnd, ID_SET_LEVEL_HINT), GetDlgItem(hwnd, ID_SET_PPMD), GetDlgItem(hwnd, ID_SET_SPLIT_LBL), GetDlgItem(hwnd, ID_SET_SPLIT), GetDlgItem(hwnd, ID_SET_ASK), GetDlgItem(hwnd, ID_SET_SFX), GetDlgItem(hwnd, ID_SET_THREADS_LBL), GetDlgItem(hwnd, ID_SET_THREADS), GetDlgItem(hwnd, ID_SET_STAT), GetDlgItem(hwnd, ID_SET_INSTALL), GetDlgItem(hwnd, ID_SET_REMOVE), GetDlgItem(hwnd, ID_SET_CLOSE) };
-				for (int i = 0; i < (int)(sizeof(hs) / sizeof(hs[0])); ++i) SendMessageW(hs[i], WM_SETFONT, (WPARAM)gFont, TRUE);
+				EnumChildWindows(hwnd, ApplyFontCb, (LPARAM)gFont);
 				RelabelSet();
 				OxzRefreshMenuText();
 				InvalidateRect(gHwnd, NULL, TRUE);
 				InvalidateRect(hwnd, NULL, TRUE);
 			}
+			return 0;
+		}
+		if (LOWORD(wp) == ID_SET_PRE2) { SetLevelSlider(hwnd, ID_SET_LEVEL, ID_SET_LEVEL_VAL, 2, 1); return 0; }
+		if (LOWORD(wp) == ID_SET_PRE6) { SetLevelSlider(hwnd, ID_SET_LEVEL, ID_SET_LEVEL_VAL, 6, 1); return 0; }
+		if (LOWORD(wp) == ID_SET_PRE9) { SetLevelSlider(hwnd, ID_SET_LEVEL, ID_SET_LEVEL_VAL, 9, 1); return 0; }
+		if (LOWORD(wp) == ID_SET_PRE10) { SetLevelSlider(hwnd, ID_SET_LEVEL, ID_SET_LEVEL_VAL, 10, 1); return 0; }
+		if (LOWORD(wp) == ID_SET_COMPAT) {
+			OxzOptSetCompat(SendMessageW(GetDlgItem(hwnd, ID_SET_COMPAT), BM_GETCHECK, 0, 0) == BST_CHECKED);
 			return 0;
 		}
 		if (LOWORD(wp) == ID_SET_ASK || LOWORD(wp) == ID_SET_SFX || LOWORD(wp) == ID_SET_SPLIT || LOWORD(wp) == ID_SET_THREADS) {
@@ -2933,6 +3163,7 @@ static void SyncAskOxz(HWND hwnd)
 	EnableWindow(GetDlgItem(hwnd, ID_ASK_SPLIT), on);
 	EnableWindow(GetDlgItem(hwnd, ID_ASK_SPLIT_LBL), on);
 	EnableWindow(GetDlgItem(hwnd, ID_ASK_SFX), on);
+	EnableWindow(GetDlgItem(hwnd, ID_ASK_COMPAT), on);
 }
 
 static LRESULT CALLBACK AskProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
@@ -2945,22 +3176,35 @@ static LRESULT CALLBACK AskProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 		HWND lvl = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 16, 16, 100, 22, hwnd, (HMENU)ID_ASK_LEVEL_LBL, NULL, NULL);
 		HWND bar = CreateWindowExW(0, TRACKBAR_CLASSW, L"", WS_CHILD | WS_VISIBLE | TBS_AUTOTICKS | WS_TABSTOP, 124, 12, 420, 32, hwnd, (HMENU)ID_ASK_LEVEL, NULL, NULL);
 		HWND val = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 556, 16, 40, 22, hwnd, (HMENU)ID_ASK_LEVEL_VAL, NULL, NULL);
-		HWND splitL = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 16, 56, 100, 22, hwnd, (HMENU)ID_ASK_SPLIT_LBL, NULL, NULL);
-		HWND split = CreateWindowExW(0, L"COMBOBOX", L"", WS_CHILD | WS_VISIBLE | CBS_DROPDOWN | CBS_AUTOHSCROLL | WS_VSCROLL | WS_TABSTOP, 124, 52, 420, 180, hwnd, (HMENU)ID_ASK_SPLIT, NULL, NULL);
-		HWND sfx = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP, 16, 92, 420, 24, hwnd, (HMENU)ID_ASK_SFX, NULL, NULL);
-		HWND thL = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 16, 128, 100, 22, hwnd, (HMENU)ID_ASK_THREADS_LBL, NULL, NULL);
-		HWND th = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_NUMBER | WS_TABSTOP, 124, 124, 64, 24, hwnd, (HMENU)ID_ASK_THREADS, NULL, NULL);
-		HWND nameL = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 16, 164, 100, 22, hwnd, (HMENU)ID_ASK_NAME_LBL, NULL, NULL);
-		HWND name = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL | WS_TABSTOP, 124, 160, 420, 26, hwnd, (HMENU)ID_ASK_NAME, NULL, NULL);
-		HWND browse = CreateWindowExW(0, L"BUTTON", L"...", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_TABSTOP, 552, 158, 48, 28, hwnd, (HMENU)ID_ASK_BROWSE, NULL, NULL);
-		HWND ok = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | BS_DEFPUSHBUTTON | WS_TABSTOP, 360, 208, 120, 34, hwnd, (HMENU)ID_ASK_OK, NULL, NULL);
-		HWND cancel = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_TABSTOP, 490, 208, 110, 34, hwnd, (HMENU)ID_ASK_CANCEL, NULL, NULL);
-		wchar_t num[8];
-		HWND hs[] = { lvl, bar, val, splitL, split, sfx, thL, th, nameL, name, browse, ok, cancel };
+		HWND pre2 = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_TABSTOP, 124, 46, 104, 26, hwnd, (HMENU)ID_ASK_PRE2, NULL, NULL);
+		HWND pre6 = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_TABSTOP, 234, 46, 104, 26, hwnd, (HMENU)ID_ASK_PRE6, NULL, NULL);
+		HWND pre9 = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_TABSTOP, 344, 46, 108, 26, hwnd, (HMENU)ID_ASK_PRE9, NULL, NULL);
+		HWND pre10 = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_TABSTOP, 458, 46, 104, 26, hwnd, (HMENU)ID_ASK_PRE10, NULL, NULL);
+		HWND splitL = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 16, 84, 100, 22, hwnd, (HMENU)ID_ASK_SPLIT_LBL, NULL, NULL);
+		HWND split = CreateWindowExW(0, L"COMBOBOX", L"", WS_CHILD | WS_VISIBLE | CBS_DROPDOWN | CBS_AUTOHSCROLL | WS_VSCROLL | WS_TABSTOP, 124, 80, 420, 180, hwnd, (HMENU)ID_ASK_SPLIT, NULL, NULL);
+		HWND sfx = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP, 16, 118, 290, 24, hwnd, (HMENU)ID_ASK_SFX, NULL, NULL);
+		HWND compat = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP, 316, 118, 300, 24, hwnd, (HMENU)ID_ASK_COMPAT, NULL, NULL);
+		HWND thL = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 16, 152, 100, 22, hwnd, (HMENU)ID_ASK_THREADS_LBL, NULL, NULL);
+		HWND th = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_NUMBER | WS_TABSTOP, 124, 148, 64, 24, hwnd, (HMENU)ID_ASK_THREADS, NULL, NULL);
+		HWND thHint = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 198, 152, 340, 22, hwnd, (HMENU)ID_ASK_TH_HINT, NULL, NULL);
+		HWND nameL = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE, 16, 188, 100, 22, hwnd, (HMENU)ID_ASK_NAME_LBL, NULL, NULL);
+		HWND name = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL | WS_TABSTOP, 124, 184, 420, 26, hwnd, (HMENU)ID_ASK_NAME, NULL, NULL);
+		HWND browse = CreateWindowExW(0, L"BUTTON", L"...", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_TABSTOP, 552, 182, 48, 28, hwnd, (HMENU)ID_ASK_BROWSE, NULL, NULL);
+		HWND ok = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | BS_DEFPUSHBUTTON | WS_TABSTOP, 360, 228, 120, 34, hwnd, (HMENU)ID_ASK_OK, NULL, NULL);
+		HWND cancel = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_TABSTOP, 490, 228, 110, 34, hwnd, (HMENU)ID_ASK_CANCEL, NULL, NULL);
+		wchar_t num[8], thTxt[64];
+		HWND hs[] = { lvl, bar, val, pre2, pre6, pre9, pre10, splitL, split, sfx, compat, thL, th, thHint, nameL, name, browse, ok, cancel };
 		SetWindowTextW(lvl, OxzTxt(OS_LEVEL));
+		SetWindowTextW(pre2, OxzTxt(OS_PRESET_FAST));
+		SetWindowTextW(pre6, OxzTxt(OS_PRESET_STD));
+		SetWindowTextW(pre9, OxzTxt(OS_PRESET_HIGH));
+		SetWindowTextW(pre10, OxzTxt(OS_PRESET_MAX));
 		SetWindowTextW(splitL, OxzTxt(OS_SPLIT));
 		SetWindowTextW(sfx, OxzTxt(OS_SFX));
+		SetWindowTextW(compat, OxzTxt(OS_COMPAT_V1));
 		SetWindowTextW(thL, OxzTxt(OS_THREADS));
+		_snwprintf_s(thTxt, _TRUNCATE, L"(0 = Auto: %d, max 64)", DetectedHwThreads());
+		SetWindowTextW(thHint, thTxt);
 		SetWindowTextW(nameL, OxzTxt(OS_FILENAME));
 		SetWindowTextW(ok, OxzTxt(OS_DO_PACK));
 		SetWindowTextW(cancel, OxzTxt(OS_CLOSE));
@@ -2972,10 +3216,12 @@ static LRESULT CALLBACK AskProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 		for (int i = 0; i < OxzSplitPresetCount(); ++i) SendMessageW(split, CB_ADDSTRING, 0, (LPARAM)OxzSplitPreset(i));
 		SetWindowTextW(split, OxzOptSplitText()[0] ? OxzOptSplitText() : OxzTxt(OS_SPLIT_NONE));
 		SendMessageW(sfx, BM_SETCHECK, OxzOptSfx() ? BST_CHECKED : BST_UNCHECKED, 0);
+		SendMessageW(compat, BM_SETCHECK, OxzOptCompat() ? BST_CHECKED : BST_UNCHECKED, 0);
 		_snwprintf_s(num, _TRUNCATE, L"%d", OxzOptThreads());
 		SetWindowTextW(th, num);
 		SetWindowTextW(name, gAskPath.c_str());
 		for (int i = 0; i < (int)(sizeof(hs) / sizeof(hs[0])); ++i) SendMessageW(hs[i], WM_SETFONT, (WPARAM)gFont, TRUE);
+		SubBtn(pre2); SubBtn(pre6); SubBtn(pre9); SubBtn(pre10);
 		SubBtn(browse); SubBtn(ok); SubBtn(cancel);
 		OxzApplyChrome(hwnd);
 		OxzBindAcrylic(hwnd);
@@ -2997,6 +3243,10 @@ static LRESULT CALLBACK AskProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 		return 0;
 	}
 	case WM_COMMAND:
+		if (LOWORD(wp) == ID_ASK_PRE2) { SetLevelSlider(hwnd, ID_ASK_LEVEL, ID_ASK_LEVEL_VAL, 2, 0); return 0; }
+		if (LOWORD(wp) == ID_ASK_PRE6) { SetLevelSlider(hwnd, ID_ASK_LEVEL, ID_ASK_LEVEL_VAL, 6, 0); return 0; }
+		if (LOWORD(wp) == ID_ASK_PRE9) { SetLevelSlider(hwnd, ID_ASK_LEVEL, ID_ASK_LEVEL_VAL, 9, 0); return 0; }
+		if (LOWORD(wp) == ID_ASK_PRE10) { SetLevelSlider(hwnd, ID_ASK_LEVEL, ID_ASK_LEVEL_VAL, 10, 0); return 0; }
 		if (LOWORD(wp) == ID_ASK_NAME && HIWORD(wp) == EN_CHANGE) { SyncAskOxz(hwnd); return 0; }
 		if (LOWORD(wp) == ID_ASK_BROWSE) {
 			wchar_t buf[2048];
@@ -3034,6 +3284,7 @@ static LRESULT CALLBACK AskProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 			RegSetKeyValueW(HKEY_CURRENT_USER, L"Software\\OxzGui", L"level", REG_DWORD, &v, sizeof(v));
 			OxzOptSetSplitText(split);
 			OxzOptSetSfx(SendMessageW(GetDlgItem(hwnd, ID_ASK_SFX), BM_GETCHECK, 0, 0) == BST_CHECKED);
+			OxzOptSetCompat(SendMessageW(GetDlgItem(hwnd, ID_ASK_COMPAT), BM_GETCHECK, 0, 0) == BST_CHECKED);
 			OxzOptSetThreads(_wtoi(threads));
 			gAskPath = path;
 			gAskOk = 1;
@@ -3081,7 +3332,7 @@ static int AskCompress(HWND owner, const std::wstring& suggest, std::wstring& ou
 	if (owner) GetWindowRect(owner, &r);
 	else { r.left = 80; r.top = 80; }
 	d = CreateWindowExW(WS_EX_DLGMODALFRAME, L"OxzAsk", OxzTxt(OS_ASK_TITLE), WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN,
-		r.left + 60, r.top + 60, 700, 320, owner, NULL, GetModuleHandleW(NULL), NULL);
+		r.left + 60, r.top + 60, 700, 344, owner, NULL, GetModuleHandleW(NULL), NULL);
 	if (!d) return 0;
 	ShowWindow(d, SW_SHOW);
 	UpdateWindow(d);
@@ -3222,7 +3473,7 @@ static void ShowSettings()
 	RECT r;
 	GetWindowRect(gHwnd, &r);
 	HWND d = CreateWindowExW(WS_EX_DLGMODALFRAME, L"OxzSet", L"", WS_POPUP | WS_CAPTION | WS_SYSMENU,
-		r.left + 40, r.top + 40, 720, 640, gHwnd, NULL, GetModuleHandleW(NULL), NULL);
+		r.left + 40, r.top + 40, 720, 670, gHwnd, NULL, GetModuleHandleW(NULL), NULL);
 	if (!d) return;
 	ShowWindow(d, SW_SHOW);
 	UpdateWindow(d);
@@ -3812,21 +4063,75 @@ static void BeginListDrag()
 
 static void OxzForceShow(HWND hwnd);
 
+static LRESULT CALLBACK SearchBoxProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
+{
+	WNDPROC old = gSearchOldProc;
+	if (msg == WM_KEYDOWN) {
+		if (wp == VK_ESCAPE) {
+			SetWindowTextW(hwnd, L"");
+			if (gList) SetFocus(gList);
+			return 0;
+		}
+		if (wp == VK_DOWN || wp == VK_RETURN) {
+			if (gList) {
+				SetFocus(gList);
+				if (!gItems.empty() && ListView_GetNextItem(gList, -1, LVNI_SELECTED) < 0) {
+					int r = (gItems[0].up && gItems.size() > 1) ? 1 : 0;
+					ListView_SetItemState(gList, r, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+				}
+			}
+			return 0;
+		}
+	}
+	if (msg == WM_CHAR && (wp == 27 || wp == L'\r' || wp == L'\n'))
+		return 0;
+	return old ? CallWindowProcW(old, hwnd, msg, wp, lp) : DefWindowProcW(hwnd, msg, wp, lp);
+}
+
 static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 {
 	switch (msg) {
 	case WM_CREATE: {
 		gHwnd = hwnd;
+		if (gExit && (gCloseWhenDone || gStartKind == 12)) return 0;
+		gInCreate = 1;
 		OxzSetLookRefresh(RefreshLook);
 		MakeFont(hwnd);
-		ApplyCaption(hwnd);
-		ApplyRtl(hwnd);
+		if (!gExit) {
+			ApplyCaption(hwnd);
+			ApplyRtl(hwnd);
+		}
 		for (int i = 0; i < (int)(sizeof(kBtnId) / sizeof(kBtnId[0])); ++i) {
 			HWND b = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW,
 				0, 0, 10, 10, hwnd, (HMENU)(INT_PTR)kBtnId[i], NULL, NULL);
 			SendMessageW(b, WM_SETFONT, (WPARAM)gFont, TRUE);
 			SubBtn(b);
 		}
+		gNavUp = CreateWindowExW(0, L"BUTTON", L"\x2191", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW,
+			0, 0, 10, 10, hwnd, (HMENU)(INT_PTR)ID_NAV_UP, NULL, NULL);
+		gNavPath = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_READONLY | ES_AUTOHSCROLL,
+			0, 0, 10, 10, hwnd, (HMENU)(INT_PTR)ID_NAV_PATH, NULL, NULL);
+		gSearchLbl = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE | SS_RIGHT | SS_CENTERIMAGE,
+			0, 0, 10, 10, hwnd, (HMENU)(INT_PTR)ID_SEARCH_LBL, NULL, NULL);
+		gSearchBox = CreateWindowExW(0, L"EDIT", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL,
+			0, 0, 10, 10, hwnd, (HMENU)(INT_PTR)ID_SEARCH_BOX, NULL, NULL);
+		gSearchClr = CreateWindowExW(0, L"BUTTON", L"\x00D7", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW,
+			0, 0, 10, 10, hwnd, (HMENU)(INT_PTR)ID_SEARCH_CLR, NULL, NULL);
+		gBtnCancel = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_TABSTOP | BS_OWNERDRAW,
+			0, 0, 10, 10, hwnd, (HMENU)(INT_PTR)ID_JOB_CANCEL, NULL, NULL);
+		SendMessageW(gNavUp, WM_SETFONT, (WPARAM)gFont, TRUE);
+		SendMessageW(gNavPath, WM_SETFONT, (WPARAM)gFont, TRUE);
+		SendMessageW(gSearchLbl, WM_SETFONT, (WPARAM)gFont, TRUE);
+		SendMessageW(gSearchBox, WM_SETFONT, (WPARAM)gFont, TRUE);
+		SendMessageW(gSearchClr, WM_SETFONT, (WPARAM)gFont, TRUE);
+		SendMessageW(gBtnCancel, WM_SETFONT, (WPARAM)gFont, TRUE);
+		SubBtn(gNavUp);
+		SubBtn(gSearchClr);
+		SubBtn(gBtnCancel);
+		gSearchOldProc = (WNDPROC)SetWindowLongPtrW(gSearchBox, GWLP_WNDPROC, (LONG_PTR)SearchBoxProc);
+		if (!gExit && SUCCEEDED(CoCreateInstance(CLSID_TaskbarList, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&gTaskbar))) && gTaskbar)
+			gTaskbar->HrInit();
+
 		gList = CreateWindowExW(WS_EX_CLIENTEDGE, WC_LISTVIEWW, L"",
 			WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | LVS_REPORT | LVS_EDITLABELS | LVS_SHOWSELALWAYS,
 			0, 0, 10, 10, hwnd, (HMENU)ID_LIST, NULL, NULL);
@@ -3867,8 +4172,12 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 		SendMessageW(gPctAll, WM_SETFONT, (WPARAM)gFont, TRUE);
 		SendMessageW(gPctFile, WM_SETFONT, (WPARAM)gFont, TRUE);
 		Relabel();
-		gDrop = new GuiDrop();
-		RegisterDragDrop(hwnd, gDrop);
+		if (!gExit) {
+			OxzBindAcrylic(hwnd);
+			gDrop = new GuiDrop();
+			RegisterDragDrop(hwnd, gDrop);
+		}
+		gInCreate = 0;
 		return 0;
 	}
 	case WM_SIZE:
@@ -3878,9 +4187,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 		RECT* r = (RECT*)lp;
 		SetWindowPos(hwnd, NULL, r->left, r->top, r->right - r->left, r->bottom - r->top, SWP_NOZORDER | SWP_NOACTIVATE);
 		MakeFont(hwnd);
-		for (int i = 0; i < (int)(sizeof(kBtnId) / sizeof(kBtnId[0])); ++i) SendMessageW(GetDlgItem(hwnd, kBtnId[i]), WM_SETFONT, (WPARAM)gFont, TRUE);
-		SendMessageW(gList, WM_SETFONT, (WPARAM)gFont, TRUE);
-		SendMessageW(gStatus, WM_SETFONT, (WPARAM)gFont, TRUE);
+		EnumChildWindows(hwnd, ApplyFontCb, (LPARAM)gFont);
 		Relayout();
 		Refresh();
 		return 0;
@@ -3892,12 +4199,39 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 		OxzHostPaint(hwnd);
 		return 0;
 	case WM_PARENTNOTIFY:
-		if (LOWORD(wp) == WM_CREATE) OxzBindAcrylic(hwnd);
+		if (!gInCreate && !gExit && LOWORD(wp) == WM_CREATE) OxzBindAcrylic(hwnd);
 		return 0;
 	case WM_COMMAND:
 		if (OxzLookCommand(LOWORD(wp))) { RefreshLook(); return 0; }
+		if (LOWORD(wp) == ID_JOB_CANCEL && gBusy) {
+			OxzCoreCancel();
+			if (gBtnCancel) EnableWindow(gBtnCancel, FALSE);
+			return 0;
+		}
 		if (gBusy) return 0;
+		if (LOWORD(wp) == ID_SEARCH_BOX && HIWORD(wp) == EN_CHANGE) {
+			if (!gFilterSyncing && gSearchBox) {
+				wchar_t q[512];
+				q[0] = 0;
+				GetWindowTextW(gSearchBox, q, 512);
+				gFilterText = q;
+				if (gAllValid) RefreshView();
+				else Refresh();
+			}
+			return 0;
+		}
 		switch (LOWORD(wp)) {
+		case ID_NAV_UP: GoUp(); break;
+		case ID_SEARCH_CLR:
+			if (gSearchBox) SetWindowTextW(gSearchBox, L"");
+			if (gList) SetFocus(gList);
+			break;
+		case ID_FOCUS_SEARCH:
+			if (gSearchBox) {
+				SetFocus(gSearchBox);
+				SendMessageW(gSearchBox, EM_SETSEL, 0, -1);
+			}
+			break;
 		case ID_OPEN: OnOpen(); break;
 		case ID_NEW: OnNew(); break;
 		case ID_ADDFILE: OnAddFiles(); break;
@@ -3946,8 +4280,11 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 		DrawBtn((DRAWITEMSTRUCT*)lp);
 		return TRUE;
 	case WM_CTLCOLORSTATIC:
-	case WM_CTLCOLOREDIT:
-		return (LRESULT)OxzHostCtlColor((HDC)wp, msg, gPink);
+	case WM_CTLCOLOREDIT: {
+		HWND ctl = (HWND)lp;
+		HBRUSH br = (ctl == gSearchBox || ctl == gNavPath) ? gMint : gPink;
+		return (LRESULT)OxzHostCtlColor((HDC)wp, msg, br);
+	}
 	case WM_NOTIFY: {
 		NMHDR* nm = (NMHDR*)lp;
 		if (nm->hwndFrom == gList && nm->code == NM_CUSTOMDRAW) {
@@ -3974,7 +4311,8 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 			if (gSortCol == col) gSortAsc = !gSortAsc;
 			else { gSortCol = col; gSortAsc = 1; }
 			SaveSort();
-			Refresh();
+			if (gAllValid) RefreshView();
+			else Refresh();
 		}
 		if (nm->idFrom == ID_LIST && nm->code == LVN_ITEMCHANGED && !gRefreshing && !gBusy) UpdateStatus();
 		if (nm->idFrom == ID_LIST && nm->code == NM_DBLCLK && !gBusy)
@@ -4000,7 +4338,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 	}
 	case WM_CONTEXTMENU: {
 		HWND from = (HWND)wp;
-		if (from && (from == gRenameEdit || (gList && from == ListView_GetEditControl(gList)))) break;
+		if (from && (from == gRenameEdit || from == gSearchBox || (gList && from == ListView_GetEditControl(gList)))) break;
 		int onList = (from == gList || (from && GetParent(from) == gList)) ? 1 : 0;
 		QueueMenu(hwnd, from ? from : hwnd, GET_X_LPARAM(lp), GET_Y_LPARAM(lp), onList);
 		return TRUE;
@@ -4018,13 +4356,14 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 		if (wp == 3) { PollWatch(); return 0; }
 		if (wp == 1 && gBusy) {
 			OxzSnap snap;
-			wchar_t elapsed[16], left[16], arc[700], filePct[32], allPct[32], count[80], clock[96], body[2100];
+			wchar_t elapsed[16], left[16], arc[700], filePct[32], allPct[32], count[80], clock[160], speed[64], body[2200];
 			int ten;
 			memset(&snap, 0, sizeof(snap));
 			OxzProgRead(&snap);
 			ten = snap.overallTen;
 			if (gProg) SetBarPos(gProg, ten);
 			if (gProgFile) SetBarPos(gProgFile, snap.fileTen);
+			if (gTaskbar) gTaskbar->SetProgressValue(hwnd, (ULONGLONG)(ten < 0 ? 0 : ten), 1000ULL);
 			OxzFormatTenth(snap.fileTen, filePct, 32);
 			OxzFormatTenth(ten, allPct, 32);
 			if (gPctFile) SetWindowTextW(gPctFile, filePct);
@@ -4047,13 +4386,18 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 			} else {
 				wcscpy_s(left, L"--:--:--");
 			}
+			speed[0] = 0;
+			if (ms >= 120 && snap.bytesDone > 0) {
+				double mbs = ((double)snap.bytesDone / (1024.0 * 1024.0)) / ((double)ms / 1000.0);
+				if (mbs >= 0.05) _snwprintf_s(speed, _TRUNCATE, L"    %.1f MB/s", mbs);
+			}
 			const wchar_t* leaf = snap.archive;
 			const wchar_t* slash = wcsrchr(snap.archive, L'\\');
 			if (slash && slash[1]) leaf = slash + 1;
 			_snwprintf_s(arc, _TRUNCATE, OxzTxt(OS_PROG_ARC), leaf[0] ? leaf : gBusyText.c_str());
 			_snwprintf_s(count, _TRUNCATE, OxzTxt(OS_PROG_COUNT), snap.index, snap.total);
 			_snwprintf_s(clock, _TRUNCATE, OxzTxt(OS_PROG_TIME), elapsed, left);
-			_snwprintf_s(body, _TRUNCATE, L"%s\r\n%s\r\n%s    %s", arc, snap.file, count, clock);
+			_snwprintf_s(body, _TRUNCATE, L"%s\r\n%s\r\n%s    %s%s", arc, snap.file, count, clock, speed);
 			SetStatus(body);
 		}
 		return 0;
@@ -4113,6 +4457,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 	case WM_DESTROY:
 		delete gUpdWait;
 		gUpdWait = NULL;
+		if (gTaskbar) { gTaskbar->Release(); gTaskbar = NULL; }
 		if (gDrop) { RevokeDragDrop(hwnd); gDrop->Release(); gDrop = NULL; }
 		DropWork();
 		PostQuitMessage(0);
@@ -4259,6 +4604,12 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int show)
 	OleInitialize(NULL);
 	int argc = 0;
 	wchar_t** argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+	if (argv && argc >= 2 && !_wcsicmp(argv[1], L"/selftest")) {
+		int rc = OxzSpeedSelfTest();
+		LocalFree(argv);
+		OleUninitialize();
+		return rc;
+	}
 	if (argv && argc >= 3 && !_wcsicmp(argv[1], L"/uninstall_wipe")) {
 		Sleep(600);
 		OxzRmTree(argv[2]);
@@ -4335,7 +4686,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int show)
 	HWND hwnd = CreateWindowExW(OxzLangIsRtl() ? WS_EX_LAYOUTRTL : 0, L"OxzGui", OxzTxt(OS_APP),
 		WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT, 1100, 720, NULL, NULL, hi, NULL);
 	int showMain = SW_SHOWNORMAL;
-	if (gStartKind == 12 || gStartKind == 13 || gStartKind == 14) showMain = SW_HIDE;
+	if (gExit || gStartKind == 12 || gStartKind == 13 || gStartKind == 14) showMain = SW_HIDE;
 	ShowWindow(hwnd, SW_HIDE);
 	if (showMain != SW_HIDE) OxzForceShow(hwnd);
 	UpdateWindow(hwnd);
@@ -4343,7 +4694,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int show)
 	if (gStartKind) PostMessageW(hwnd, WM_START, 0, 0);
 	if (!gExit && gStartKind != 12 && !gCloseWhenDone) PostMessageW(hwnd, WM_APP + 12, 0, 0);
 	if (!gExit && gStartKind != 12 && !gCloseWhenDone) OxzUpdateCheckAsync(hwnd);
-	ACCEL acc[11];
+	ACCEL acc[12];
 	memset(acc, 0, sizeof(acc));
 	acc[0].fVirt = FCONTROL | FVIRTKEY; acc[0].key = 'A'; acc[0].cmd = ID_SELECTALL;
 	acc[1].fVirt = FCONTROL | FVIRTKEY; acc[1].key = 'C'; acc[1].cmd = ID_COPY;
@@ -4356,7 +4707,8 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int show)
 	acc[8].fVirt = FVIRTKEY; acc[8].key = VK_F5; acc[8].cmd = ID_REFRESH;
 	acc[9].fVirt = FVIRTKEY; acc[9].key = VK_BACK; acc[9].cmd = ID_UP;
 	acc[10].fVirt = FALT | FVIRTKEY; acc[10].key = VK_UP; acc[10].cmd = ID_UP;
-	gAccel = CreateAcceleratorTableW(acc, 11);
+	acc[11].fVirt = FCONTROL | FVIRTKEY; acc[11].key = 'F'; acc[11].cmd = ID_FOCUS_SEARCH;
+	gAccel = CreateAcceleratorTableW(acc, 12);
 	MSG msg;
 	while (GetMessageW(&msg, NULL, 0, 0)) {
 		HWND focus = GetFocus();
@@ -4364,7 +4716,8 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int show)
 		cls[0] = 0;
 		if (focus) GetClassNameW(focus, cls, 32);
 		int edit = _wcsicmp(cls, L"Edit") == 0;
-		if (!gBusy && !edit && GetForegroundWindow() == hwnd && gAccel && TranslateAcceleratorW(hwnd, gAccel, &msg))
+		int ctrlF = (msg.message == WM_KEYDOWN && msg.wParam == 'F' && (GetKeyState(VK_CONTROL) & 0x8000) != 0);
+		if (!gBusy && (!edit || ctrlF) && GetForegroundWindow() == hwnd && gAccel && TranslateAcceleratorW(hwnd, gAccel, &msg))
 			continue;
 		TranslateMessage(&msg);
 		DispatchMessageW(&msg);

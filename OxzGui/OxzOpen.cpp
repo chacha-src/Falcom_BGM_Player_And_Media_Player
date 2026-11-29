@@ -13,6 +13,7 @@
 #include "XzEnc.h"
 #include "zlib.h"
 #include "../OxzCore/third/lz4/lib/lz4.h"
+#include "../OxzCore/third/libdeflate/libdeflate.h"
 #include "zip.h"
 #include "iowin32.h"
 #include "../OxzCore/third/bzip2/bzlib.h"
@@ -23,6 +24,11 @@
 #include <stdlib.h>
 #include <algorithm>
 #include <memory>
+#include <thread>
+#include <mutex>
+#include <atomic>
+#include <set>
+#include <map>
 
 int OxzEndsI(const wchar_t* path, const wchar_t* ext)
 {
@@ -167,22 +173,74 @@ static OxzEnt Blank()
 	return e;
 }
 
+struct ZipILess {
+	bool operator()(const std::wstring& a, const std::wstring& b) const {
+		return _wcsicmp(a.c_str(), b.c_str()) < 0;
+	}
+};
+
+static unsigned ZipWorkers()
+{
+	int cap = OxzCoreGetThreads();
+	unsigned hw = std::thread::hardware_concurrency();
+	if (!hw) hw = 4;
+	if (cap > 0) hw = (unsigned)cap;
+	if (hw > 64) hw = 64;
+	return hw ? hw : 1;
+}
+
+std::wstring OxzFormatCodec(unsigned short method, unsigned short flags)
+{
+	const wchar_t* s = L"?";
+	switch (method) {
+	case 0: s = L"Store"; break;
+	case 1: s = L"Zstd"; break;
+	case 2: s = L"LZ4"; break;
+	case 3: s = L"Deflate"; break;
+	case 4: s = L"LZMA2"; break;
+	case 5: s = L"Brotli"; break;
+	case 8: s = L"DeflateRaw"; break;
+	case 9: s = L"Lizard"; break;
+	case 10: s = L"LZFSE"; break;
+	case 11: s = L"bzip2"; break;
+	case 12: s = L"PPMd"; break;
+	case 13: s = L"FLAC"; break;
+	case 14: s = L"ALAC"; break;
+	case 15: s = L"TTA"; break;
+	case 16: s = L"Pict"; break;
+	case 17: s = L"Vid"; break;
+	case 18: s = L"LZSS"; break;
+	case 19: s = L"BCM"; break;
+	case 20: s = L"ROLZ"; break;
+	case 21: s = L"rANS"; break;
+	case 22: s = L"Pict2"; break;
+	case 100: s = L"7z"; break;
+	default: s = L"?"; break;
+	}
+	std::wstring res = s;
+	if (flags & OXZ_F_BCJ86) res += L"+BCJ";
+	if (flags & OXZ_F_RIP) res += L"+RIP";
+	if (flags & OXZ_F_SHUF4) res += L"+sh4";
+	else if (flags & OXZ_F_SHUF2) res += L"+sh2";
+	if (flags & OXZ_F_DELTA4) res += L"+d4";
+	else if (flags & OXZ_F_DELTA1) res += L"+d1";
+	return res;
+}
+
 void OxzAddDirsA(std::vector<OxzEnt>& v)
 {
-	std::vector<std::wstring> have;
+	std::set<std::wstring, ZipILess> have;
 	std::vector<OxzEnt> add;
-	for (size_t i = 0; i < v.size(); ++i) if (v[i].dir) have.push_back(v[i].rel);
+	for (size_t i = 0; i < v.size(); ++i)
+		if (v[i].dir) have.insert(v[i].rel);
 	for (size_t i = 0; i < v.size(); ++i) {
 		std::wstring p = v[i].rel;
 		for (;;) {
 			size_t s = p.find_last_of(L'\\');
-			int found = 0;
 			if (s == std::wstring::npos) break;
 			p.resize(s);
 			if (p.empty()) break;
-			for (size_t k = 0; k < have.size(); ++k) if (_wcsicmp(have[k].c_str(), p.c_str()) == 0) { found = 1; break; }
-			for (size_t k = 0; !found && k < add.size(); ++k) if (_wcsicmp(add[k].rel.c_str(), p.c_str()) == 0) found = 1;
-			if (found) continue;
+			if (!have.insert(p).second) break;
 			OxzEnt e = Blank();
 			e.rel = p;
 			e.origin = p;
@@ -190,7 +248,6 @@ void OxzAddDirsA(std::vector<OxzEnt>& v)
 			e.kind = v[i].kind;
 			e.codec = v[i].codec;
 			add.push_back(e);
-			have.push_back(p);
 		}
 	}
 	for (size_t i = 0; i < add.size(); ++i) v.push_back(add[i]);
@@ -1605,34 +1662,225 @@ static int ListZip(const wchar_t* path, std::vector<OxzEnt>& out, std::wstring& 
 	return 0;
 }
 
+static int ZipWriteFastFile(const std::wstring& path, const unsigned char* data, size_t n, uint64_t mtime)
+{
+	HANDLE o = CreateFileW(path.c_str(), GENERIC_WRITE | FILE_WRITE_ATTRIBUTES, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+	if (o == INVALID_HANDLE_VALUE) {
+		OxzEnsureParentA(path);
+		o = CreateFileW(path.c_str(), GENERIC_WRITE | FILE_WRITE_ATTRIBUTES, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+		if (o == INVALID_HANDLE_VALUE) return 0;
+	}
+	size_t off = 0;
+	while (off < n) {
+		DWORD chunk = (n - off) > (4u << 20) ? (4u << 20) : (DWORD)(n - off);
+		DWORD wr = 0;
+		if (!WriteFile(o, data + off, chunk, &wr, NULL) || wr != chunk) {
+			CloseHandle(o);
+			DeleteFileW(path.c_str());
+			return 0;
+		}
+		off += wr;
+	}
+	if (mtime) OxzStampA(o, mtime);
+	CloseHandle(o);
+	return 1;
+}
+
 static int TakeZip(const wchar_t* arc, const wchar_t* dest, const std::vector<OxzEnt>& ents, std::wstring& err, int base, int span)
 {
 	std::vector<ZipItem> items;
-	int nfile = 0, done = 0;
 	if (ZipListRaw(arc, items, err)) return 2;
 	CreateDirectoryW(dest, NULL);
-	for (size_t i = 0; i < ents.size(); ++i) if (!ents[i].dir) nfile++;
-	if (nfile < 1) nfile = 1;
-	{
-		HANDLE h = OxzOpenReadA(arc);
-		if (h == INVALID_HANDLE_VALUE) { err = OxzTxt(OS_OPEN_FAIL); return 2; }
-		for (size_t i = 0; i < ents.size(); ++i) {
-			const ZipItem* it = NULL;
-			if (ents[i].dir) { OxzEnsureParentA(std::wstring(dest) + L"\\" + ents[i].rel + L"\\x"); continue; }
-			if (ents[i].index >= 0 && (size_t)ents[i].index < items.size() && _wcsicmp(items[ents[i].index].rel.c_str(), ents[i].origin.c_str()) == 0)
-				it = &items[ents[i].index];
-			if (!it) {
-				for (size_t k = 0; k < items.size(); ++k)
-					if (_wcsicmp(items[k].rel.c_str(), ents[i].origin.c_str()) == 0) { it = &items[k]; break; }
-			}
-			if (!it) { CloseHandle(h); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-			OxzNoteA(done, nfile, ents[i].rel.c_str(), base, span);
-			OxzPulseSize(it->size);
-			done++;
-			if (!ZipOne(h, *it, std::wstring(dest) + L"\\" + ents[i].rel, NULL, err)) { CloseHandle(h); return 2; }
+
+	std::map<std::wstring, const ZipItem*, ZipILess> itemByRel;
+	for (size_t k = 0; k < items.size(); ++k)
+		if (!items[k].dir) itemByRel[items[k].rel] = &items[k];
+
+	std::set<std::wstring, ZipILess> dirSet;
+	std::wstring destRoot = dest ? dest : L"";
+	while (destRoot.size() > 3 && (destRoot.back() == L'\\' || destRoot.back() == L'/')) destRoot.pop_back();
+	auto addDirs = [&](const std::wstring& d) {
+		std::wstring cur = d;
+		while (cur.size() > destRoot.size()) {
+			if (!dirSet.insert(cur).second) break;
+			size_t sl = cur.find_last_of(L"\\/");
+			if (sl == std::wstring::npos || sl <= destRoot.size()) break;
+			cur.resize(sl);
 		}
-		CloseHandle(h);
+	};
+
+	struct ZipExJob {
+		const ZipItem* it;
+		std::wstring rel;
+		std::wstring full;
+	};
+	std::vector<ZipExJob> allFiles;
+	allFiles.reserve(ents.size());
+
+	for (size_t i = 0; i < ents.size(); ++i) {
+		std::wstring full = destRoot + L"\\" + ents[i].rel;
+		if (ents[i].dir) {
+			addDirs(full);
+			continue;
+		}
+		size_t sl = full.find_last_of(L"\\/");
+		if (sl != std::wstring::npos && sl > destRoot.size()) addDirs(full.substr(0, sl));
+
+		const ZipItem* it = NULL;
+		if (ents[i].index >= 0 && (size_t)ents[i].index < items.size() &&
+			_wcsicmp(items[ents[i].index].rel.c_str(), ents[i].origin.c_str()) == 0)
+			it = &items[ents[i].index];
+		if (!it) {
+			auto mit = itemByRel.find(ents[i].origin);
+			if (mit != itemByRel.end()) it = mit->second;
+		}
+		if (!it) { err = OxzTxt(OS_OPEN_FAIL); return 2; }
+		allFiles.push_back({ it, ents[i].rel, full });
 	}
+
+	if (!dirSet.empty()) {
+		std::vector<std::wstring> dirs(dirSet.begin(), dirSet.end());
+		std::sort(dirs.begin(), dirs.end(), [](const std::wstring& a, const std::wstring& b) { return a.size() < b.size(); });
+		for (size_t i = 0; i < dirs.size(); ++i) CreateDirectoryW(dirs[i].c_str(), NULL);
+	}
+	if (allFiles.empty()) return 0;
+
+	HANDLE h = OxzOpenReadA(arc);
+	if (h == INVALID_HANDLE_VALUE) { err = OxzTxt(OS_OPEN_FAIL); return 2; }
+	uint64_t arcLen = OxzLenA(h);
+	HANDLE hMap = NULL;
+	const unsigned char* mapPtr = NULL;
+	if (arcLen > 0 && arcLen <= (16ull << 30) && arcLen == (uint64_t)(size_t)arcLen) {
+		hMap = CreateFileMappingW(h, NULL, PAGE_READONLY, (DWORD)(arcLen >> 32), (DWORD)arcLen, NULL);
+		if (hMap) mapPtr = (const unsigned char*)MapViewOfFile(hMap, FILE_MAP_READ, 0, 0, (SIZE_T)arcLen);
+	}
+
+	std::vector<ZipExJob> fastJobs, slowJobs;
+	uint64_t totalBytes = 0;
+	for (size_t i = 0; i < allFiles.size(); ++i) {
+		const ZipItem* it = allFiles[i].it;
+		totalBytes += it->size;
+		if (mapPtr && !(it->flags & 1) &&
+			(it->method == 0 || it->method == 8 || it->method == 93) &&
+			it->size <= (256ull << 20) && it->comp <= (256ull << 20) &&
+			it->local + 30 <= arcLen)
+			fastJobs.push_back(allFiles[i]);
+		else
+			slowJobs.push_back(allFiles[i]);
+	}
+
+	int nfile = (int)allFiles.size();
+	std::atomic<int> doneCount(0);
+	std::atomic<uint64_t> doneBytes(0);
+	std::atomic<int> failFlag(0);
+	std::atomic<DWORD> lastTick(0);
+	std::mutex errMu;
+
+	if (!fastJobs.empty()) {
+		std::stable_sort(fastJobs.begin(), fastJobs.end(), [](const ZipExJob& a, const ZipExJob& b) {
+			return a.it->size > b.it->size;
+		});
+		unsigned nw = ZipWorkers();
+		if (nw > fastJobs.size()) nw = (unsigned)fastJobs.size();
+		std::atomic<size_t> cursor(0);
+
+		auto workerFn = [&]() {
+			struct libdeflate_decompressor* ddec = libdeflate_alloc_decompressor();
+			ZSTD_DCtx* zdec = NULL;
+			std::vector<unsigned char> plain;
+			for (;;) {
+				if (failFlag.load(std::memory_order_relaxed) || OxzCoreIsCancelled()) break;
+				size_t idx = cursor.fetch_add(1, std::memory_order_relaxed);
+				if (idx >= fastJobs.size()) break;
+				const ZipExJob& job = fastJobs[idx];
+				const ZipItem& it = *job.it;
+
+				if (it.local + 30 > arcLen) { failFlag.store(1); break; }
+				const unsigned char* lh = mapPtr + (size_t)it.local;
+				if (lh[0] != 'P' || lh[1] != 'K' || lh[2] != 3 || lh[3] != 4) { failFlag.store(1); break; }
+				uint64_t dataOff = it.local + 30ull + Zu16(lh + 26) + Zu16(lh + 28);
+				if (dataOff > arcLen || it.comp > arcLen - dataOff) { failFlag.store(1); break; }
+
+				const unsigned char* compPtr = mapPtr + (size_t)dataOff;
+				size_t outSz = (size_t)it.size;
+				const unsigned char* outPtr = compPtr;
+				int ok = 0;
+
+				if (it.method == 0) {
+					if (it.comp == it.size) ok = 1;
+				} else if (it.method == 8) {
+					if (ddec) {
+						try { if (plain.size() < outSz) plain.resize(outSz ? outSz : 1); ok = 1; } catch (...) { ok = 0; }
+						if (ok && outSz > 0) {
+							size_t got = 0;
+							ok = (libdeflate_deflate_decompress(ddec, compPtr, (size_t)it.comp, plain.data(), outSz, &got) == LIBDEFLATE_SUCCESS && got == outSz) ? 1 : 0;
+						}
+						outPtr = plain.data();
+					}
+				} else if (it.method == 93) {
+					if (!zdec) zdec = ZSTD_createDCtx();
+					if (zdec) {
+						try { if (plain.size() < outSz) plain.resize(outSz ? outSz : 1); ok = 1; } catch (...) { ok = 0; }
+						if (ok && outSz > 0) {
+							size_t got = ZSTD_decompressDCtx(zdec, plain.data(), outSz, compPtr, (size_t)it.comp);
+							ok = (!ZSTD_isError(got) && got == outSz) ? 1 : 0;
+						}
+						outPtr = plain.data();
+					}
+				}
+
+				if (ok) {
+					uint32_t crc = outSz ? OxzCoreCrc32(outPtr, outSz) : 0;
+					if (crc != it.crc) ok = 0;
+				}
+				if (ok && !ZipWriteFastFile(job.full, outPtr, outSz, it.mtime)) ok = 0;
+				if (!ok) {
+					std::lock_guard<std::mutex> lk(errMu);
+					if (err.empty()) err = OxzTxt(OS_OPEN_FAIL);
+					failFlag.store(1, std::memory_order_relaxed);
+					break;
+				}
+
+				int cur = doneCount.fetch_add(1, std::memory_order_relaxed) + 1;
+				uint64_t bdone = doneBytes.fetch_add(it.size, std::memory_order_relaxed) + it.size;
+				DWORD now = GetTickCount();
+				DWORD prev = lastTick.load(std::memory_order_relaxed);
+				if (cur >= nfile || (DWORD)(now - prev) >= 40) {
+					lastTick.store(now, std::memory_order_relaxed);
+					int ov = base * 10 + (int)((unsigned long long)span * 10ull * (unsigned)cur / (unsigned)nfile);
+					OxzProgBytes(bdone, totalBytes);
+					OxzProgDetail(job.rel.c_str(), (unsigned)cur, (unsigned)nfile, 1000, ov);
+				}
+			}
+			if (zdec) ZSTD_freeDCtx(zdec);
+			if (ddec) libdeflate_free_decompressor(ddec);
+		};
+
+		if (nw <= 1) {
+			workerFn();
+		} else {
+			std::vector<std::thread> pool;
+			pool.reserve(nw - 1);
+			for (unsigned t = 1; t < nw; ++t) pool.emplace_back(workerFn);
+			workerFn();
+			for (size_t t = 0; t < pool.size(); ++t) pool[t].join();
+		}
+	}
+
+	if (mapPtr) UnmapViewOfFile(mapPtr);
+	if (hMap) CloseHandle(hMap);
+
+	if (OxzCoreIsCancelled()) { CloseHandle(h); return OXZ_CORE_CANCEL; }
+	if (failFlag.load()) { CloseHandle(h); if (err.empty()) err = OxzTxt(OS_OPEN_FAIL); return 2; }
+
+	for (size_t i = 0; i < slowJobs.size(); ++i) {
+		if (OxzCoreIsCancelled()) { CloseHandle(h); return OXZ_CORE_CANCEL; }
+		int cur = doneCount.fetch_add(1) + 1;
+		OxzNoteA(cur - 1, nfile, slowJobs[i].rel.c_str(), base, span);
+		OxzPulseSize(slowJobs[i].it->size);
+		if (!ZipOne(h, *slowJobs[i].it, slowJobs[i].full, NULL, err)) { CloseHandle(h); return 2; }
+	}
+	CloseHandle(h);
 	return 0;
 }
 
@@ -1689,7 +1937,7 @@ int OxzListArchive(const wchar_t* path, std::vector<OxzEnt>& out, std::wstring& 
 			e.packed = items[i].packed;
 			e.packedKnown = items[i].isDir ? 0 : 1;
 			e.mtime = items[i].mtime;
-			e.codec = L"oxz";
+			e.codec = items[i].isDir ? L"" : OxzFormatCodec(items[i].method, items[i].flags);
 			out.push_back(e);
 		}
 		OxzCoreFreeItems(items, count);
@@ -1765,23 +2013,259 @@ int OxzMaterialize(const wchar_t* arc, const wchar_t* work, const std::vector<Ox
 	return TakeAll(arc, work, need, err, base, span);
 }
 
+struct OxzVerifyUiCtx {
+	std::vector<OxzTestRow>* rows;
+	int base;
+	int span;
+	uint64_t bytesDone;
+	uint64_t bytesTotal;
+	std::wstring baseErr;
+};
+
+extern "C" static void OxzVerifyItemCb(const wchar_t* name, uint64_t unpacked, uint64_t packed,
+	uint16_t method, uint16_t flags, uint32_t crc, int ok, void* user)
+{
+	(void)packed; (void)crc;
+	OxzVerifyUiCtx* ctx = (OxzVerifyUiCtx*)user;
+	if (!ctx || !ctx->rows) return;
+	OxzTestRow row;
+	row.name = name ? name : L"";
+	row.ok = ok ? 1 : 0;
+	if (ok) {
+		std::wstring cd = OxzFormatCodec(method, flags);
+		row.detail = L"OK (" + cd + L")";
+	} else {
+		row.detail = OxzTxt(OS_TEST_FAIL);
+	}
+	ctx->rows->push_back(row);
+	ctx->bytesDone += unpacked;
+	OxzProgBytes(ctx->bytesDone, ctx->bytesTotal);
+}
+
+extern "C" static void OxzVerifyProgCb(const wchar_t* name, unsigned index, unsigned total, int pct, void* user)
+{
+	(void)pct;
+	OxzVerifyUiCtx* ctx = (OxzVerifyUiCtx*)user;
+	if (!ctx) return;
+	unsigned tot = total ? total : 1;
+	int ov = ctx->base * 10 + (int)((unsigned long long)ctx->span * 10ull * index / tot);
+	OxzProgDetail(name, index, tot, 1000, ov);
+}
+
+extern "C" static int OxzVerifyBaseCb(const wchar_t* sevenPath, const wchar_t* destDir, void* user)
+{
+	(void)destDir;
+	OxzVerifyUiCtx* ctx = (OxzVerifyUiCtx*)user;
+	std::wstring tmp = OxzNewWork();
+	std::wstring e;
+	int rc = OxzExtractNative(sevenPath, tmp.c_str(), 1, 1, e, ctx ? ctx->base : 0, ctx ? (ctx->span / 2) : 50);
+	OxzRmTree(tmp);
+	if (rc && ctx) ctx->baseErr = e;
+	return rc == 0 ? 0 : 1;
+}
+
+static int TestZipInRam(const wchar_t* arc, std::vector<OxzTestRow>& rows, std::wstring& err, int base, int span)
+{
+	std::vector<ZipItem> items;
+	if (ZipListRaw(arc, items, err)) return 2;
+
+	std::vector<size_t> fileIdx;
+	uint64_t totalBytes = 0;
+	for (size_t i = 0; i < items.size(); ++i) {
+		if (!items[i].dir) {
+			fileIdx.push_back(i);
+			totalBytes += items[i].size;
+		}
+	}
+	if (fileIdx.empty()) return 0;
+
+	HANDLE h = OxzOpenReadA(arc);
+	if (h == INVALID_HANDLE_VALUE) { err = OxzTxt(OS_OPEN_FAIL); return 2; }
+	uint64_t arcLen = OxzLenA(h);
+	HANDLE hMap = NULL;
+	const unsigned char* mapPtr = NULL;
+	if (arcLen > 0 && arcLen <= (16ull << 30) && arcLen == (uint64_t)(size_t)arcLen) {
+		hMap = CreateFileMappingW(h, NULL, PAGE_READONLY, (DWORD)(arcLen >> 32), (DWORD)arcLen, NULL);
+		if (hMap) mapPtr = (const unsigned char*)MapViewOfFile(hMap, FILE_MAP_READ, 0, 0, (SIZE_T)arcLen);
+	}
+	if (!mapPtr) {
+		if (hMap) CloseHandle(hMap);
+		CloseHandle(h);
+		return -1; /* fallback */
+	}
+
+	/* Check if all entries can be verified zero-disk in RAM */
+	for (size_t k = 0; k < fileIdx.size(); ++k) {
+		const ZipItem& it = items[fileIdx[k]];
+		if ((it.flags & 1) || (it.method != 0 && it.method != 8 && it.method != 93) ||
+			it.size > (256ull << 20) || it.comp > (256ull << 20) || it.local + 30 > arcLen) {
+			UnmapViewOfFile(mapPtr);
+			CloseHandle(hMap);
+			CloseHandle(h);
+			return -1;
+		}
+	}
+
+	rows.resize(fileIdx.size());
+	std::atomic<size_t> cursor(0);
+	std::atomic<unsigned> doneCount(0);
+	std::atomic<uint64_t> doneBytes(0);
+	std::atomic<int> anyBad(0);
+	std::atomic<DWORD> lastTick(0);
+	unsigned total = (unsigned)fileIdx.size();
+	unsigned nw = ZipWorkers();
+	if (nw > fileIdx.size()) nw = (unsigned)fileIdx.size();
+
+	auto workerFn = [&]() {
+		struct libdeflate_decompressor* ddec = libdeflate_alloc_decompressor();
+		ZSTD_DCtx* zdec = NULL;
+		std::vector<unsigned char> plain;
+		for (;;) {
+			if (OxzCoreIsCancelled()) break;
+			size_t slot = cursor.fetch_add(1, std::memory_order_relaxed);
+			if (slot >= fileIdx.size()) break;
+			const ZipItem& it = items[fileIdx[slot]];
+			int ok = 0;
+			if (it.local + 30 <= arcLen) {
+				const unsigned char* lh = mapPtr + (size_t)it.local;
+				if (lh[0] == 'P' && lh[1] == 'K' && lh[2] == 3 && lh[3] == 4) {
+					uint64_t dataOff = it.local + 30ull + Zu16(lh + 26) + Zu16(lh + 28);
+					if (dataOff <= arcLen && it.comp <= arcLen - dataOff) {
+						const unsigned char* compPtr = mapPtr + (size_t)dataOff;
+						size_t outSz = (size_t)it.size;
+						const unsigned char* outPtr = compPtr;
+						if (it.method == 0) {
+							if (it.comp == it.size) ok = 1;
+						} else if (it.method == 8 && ddec) {
+							try { if (plain.size() < outSz) plain.resize(outSz ? outSz : 1); ok = 1; } catch (...) { ok = 0; }
+							if (ok && outSz > 0) {
+								size_t got = 0;
+								ok = (libdeflate_deflate_decompress(ddec, compPtr, (size_t)it.comp, plain.data(), outSz, &got) == LIBDEFLATE_SUCCESS && got == outSz) ? 1 : 0;
+							}
+							outPtr = plain.data();
+						} else if (it.method == 93) {
+							if (!zdec) zdec = ZSTD_createDCtx();
+							if (zdec) {
+								try { if (plain.size() < outSz) plain.resize(outSz ? outSz : 1); ok = 1; } catch (...) { ok = 0; }
+								if (ok && outSz > 0) {
+									size_t got = ZSTD_decompressDCtx(zdec, plain.data(), outSz, compPtr, (size_t)it.comp);
+									ok = (!ZSTD_isError(got) && got == outSz) ? 1 : 0;
+								}
+								outPtr = plain.data();
+							}
+						}
+						if (ok) {
+							uint32_t crc = outSz ? OxzCoreCrc32(outPtr, outSz) : 0;
+							if (crc != it.crc) ok = 0;
+						}
+					}
+				}
+			}
+			rows[slot].name = it.rel;
+			rows[slot].ok = ok;
+			rows[slot].detail = ok ? (std::wstring(L"OK (") + ZipMethod(it.method) + L")") : OxzTxt(OS_TEST_FAIL);
+			if (!ok) anyBad.store(1, std::memory_order_relaxed);
+
+			unsigned cur = doneCount.fetch_add(1, std::memory_order_relaxed) + 1;
+			uint64_t bdone = doneBytes.fetch_add(it.size, std::memory_order_relaxed) + it.size;
+			DWORD now = GetTickCount();
+			DWORD prev = lastTick.load(std::memory_order_relaxed);
+			if (cur >= total || (DWORD)(now - prev) >= 40) {
+				lastTick.store(now, std::memory_order_relaxed);
+				int ov = base * 10 + (int)((unsigned long long)span * 10ull * cur / total);
+				OxzProgBytes(bdone, totalBytes);
+				OxzProgDetail(it.rel.c_str(), cur, total, 1000, ov);
+			}
+		}
+		if (zdec) ZSTD_freeDCtx(zdec);
+		if (ddec) libdeflate_free_decompressor(ddec);
+	};
+
+	if (nw <= 1) workerFn();
+	else {
+		std::vector<std::thread> pool;
+		pool.reserve(nw - 1);
+		for (unsigned t = 1; t < nw; ++t) pool.emplace_back(workerFn);
+		workerFn();
+		for (size_t t = 0; t < pool.size(); ++t) pool[t].join();
+	}
+
+	UnmapViewOfFile(mapPtr);
+	CloseHandle(hMap);
+	CloseHandle(h);
+	if (OxzCoreIsCancelled()) return OXZ_CORE_CANCEL;
+	if (anyBad.load()) { err = OxzTxt(OS_TEST_FAIL); return 2; }
+	err.clear();
+	return 0;
+}
+
 int OxzTestArchive(const wchar_t* arc, std::vector<OxzTestRow>& rows, std::wstring& err, int base, int span)
 {
 	std::wstring tmp;
 	std::vector<OxzEnt> ents;
 	int rc, bad = 0;
 	rows.clear();
-	if (OxzIsOxzFamily(arc)) {
+
+	/* Zero-disk-write parallel RAM verification for OXZPKG (.oxz / .o01 / SFX) */
+	if (OxzIsOxzFamily(arc) || OxzCoreIsPkg(arc)) {
+		std::wstring use;
+		int temp = 0;
+		int havePkg = OxzMaterializeOxz(arc, use, &temp);
+		if (!havePkg && OxzCoreIsPkg(arc)) {
+			use = arc;
+			temp = 0;
+			havePkg = 1;
+		}
+		if (havePkg) {
+			OxzVerifyUiCtx vctx;
+			vctx.rows = &rows;
+			vctx.base = base;
+			vctx.span = span;
+			vctx.bytesDone = 0;
+			vctx.bytesTotal = 0;
+			{
+				OxzCoreItem* dirItems = NULL;
+				int cnt = 0;
+				uint64_t bo = 0, bs = 0;
+				if (OxzCoreReadDir(use.c_str(), &dirItems, &cnt, &bo, &bs) == OXZ_CORE_OK) {
+					for (int i = 0; i < cnt; ++i)
+						if (!dirItems[i].isDir && !dirItems[i].tomb) vctx.bytesTotal += dirItems[i].unpacked;
+					OxzCoreFreeItems(dirItems, cnt);
+				}
+			}
+			int vrc = OxzCoreVerify(use.c_str(), OxzVerifyBaseCb, &vctx, OxzVerifyItemCb, &vctx, OxzVerifyProgCb, &vctx);
+			OxzReleaseOxz(use, temp);
+			if (vrc == OXZ_CORE_CANCEL) return OXZ_CORE_CANCEL;
+			if (vrc != OXZ_CORE_OK) {
+				err = vctx.baseErr.empty() ? OxzTxt(OS_TEST_FAIL) : vctx.baseErr;
+				if (rows.empty()) {
+					OxzTestRow row;
+					row.name = arc ? arc : L"";
+					row.ok = 0;
+					row.detail = err;
+					rows.push_back(row);
+				}
+				return 2;
+			}
+			/* Sort rows by path for clean deterministic display */
+			std::sort(rows.begin(), rows.end(), [](const OxzTestRow& a, const OxzTestRow& b) {
+				return _wcsicmp(a.name.c_str(), b.name.c_str()) < 0;
+			});
+			err.clear();
+			return 0;
+		}
+
+		/* Legacy non-OXZPKG (7z-bodied .oxz) fallback */
 		tmp = OxzNewWork();
 		rc = OxzExtractTo(arc, tmp.c_str(), err, base, span);
 		{
-			std::vector<OxzEnt> ents;
+			std::vector<OxzEnt> lents;
 			std::wstring e2;
-			if (OxzListArchive(arc, ents, e2) == 0) {
-				for (size_t i = 0; i < ents.size(); ++i) {
+			if (OxzListArchive(arc, lents, e2) == 0) {
+				for (size_t i = 0; i < lents.size(); ++i) {
 					OxzTestRow row;
-					if (ents[i].dir) continue;
-					row.name = ents[i].rel;
+					if (lents[i].dir) continue;
+					row.name = lents[i].rel;
 					row.ok = rc == 0;
 					row.detail = rc == 0 ? L"OK" : err;
 					rows.push_back(row);
@@ -1792,6 +2276,19 @@ int OxzTestArchive(const wchar_t* arc, std::vector<OxzTestRow>& rows, std::wstri
 		if (rc && rows.empty()) { OxzTestRow row; row.name = arc; row.ok = 0; row.detail = err; rows.push_back(row); }
 		return rc ? 2 : 0;
 	}
+
+	/* Zero-disk-write parallel RAM verification for standard .zip */
+	{
+		unsigned char mag[4] = { 0 };
+		DWORD mn = 0;
+		if (Detect(arc, mag, 4, &mn) && mn >= 4 && mag[0] == 'P' && mag[1] == 'K') {
+			int zrc = TestZipInRam(arc, rows, err, base, span);
+			if (zrc >= 0) return zrc;
+			rows.clear();
+			err.clear();
+		}
+	}
+
 	rc = OxzListArchive(arc, ents, err);
 	if (rc) { OxzTestRow row; row.name = arc ? arc : L""; row.ok = 0; row.detail = err.empty() ? OxzTxt(OS_OPEN_FAIL) : err; rows.push_back(row); return rc; }
 	tmp = OxzNewWork();
@@ -1818,7 +2315,13 @@ int OxzTestArchive(const wchar_t* arc, std::vector<OxzTestRow>& rows, std::wstri
 	return rc ? 2 : 0;
 }
 
-struct DiskFile { std::wstring rel; int dir; uint64_t size; FILETIME ft; };
+struct DiskFile {
+	std::wstring rel;
+	std::wstring disk;
+	int dir;
+	uint64_t size;
+	FILETIME ft;
+};
 
 static void WalkDisk(const std::wstring& root, const std::wstring& rel, std::vector<DiskFile>& out)
 {
@@ -1828,7 +2331,9 @@ static void WalkDisk(const std::wstring& root, const std::wstring& rel, std::vec
 	do {
 		DiskFile f;
 		if (wcscmp(fd.cFileName, L".") == 0 || wcscmp(fd.cFileName, L"..") == 0) continue;
+		if (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) continue;
 		f.rel = rel.empty() ? fd.cFileName : (rel + L"\\" + fd.cFileName);
+		f.disk = root + L"\\" + f.rel;
 		f.dir = (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? 1 : 0;
 		f.size = ((uint64_t)fd.nFileSizeHigh << 32) | fd.nFileSizeLow;
 		f.ft = fd.ftLastWriteTime;
@@ -1847,58 +2352,312 @@ static std::string Utf8(const std::wstring& w)
 	return s;
 }
 
-int OxzWriteZip(const std::wstring& work, const std::wstring& archive, unsigned long long& bytes, std::wstring& err, int base, int span)
+static int WriteZipItemsParallel(const std::vector<DiskFile>& files, const std::wstring& archive, unsigned long long& bytes, std::wstring& err, int base, int span)
 {
-	std::vector<DiskFile> files;
-	zlib_filefunc64_def ff;
-	zipFile z;
-	int n = 0, i = 0;
 	bytes = 0;
-	WalkDisk(work, L"", files);
-	for (size_t k = 0; k < files.size(); ++k) if (!files[k].dir) n++;
-	if (n < 1) n = 1;
-	fill_win32_filefunc64W(&ff);
-	z = zipOpen2_64(archive.c_str(), APPEND_STATUS_CREATE, NULL, &ff);
-	if (!z) { err = OxzTxt(OS_OPEN_FAIL); return 2; }
+	if (OxzCoreIsCancelled()) return OXZ_CORE_CANCEL;
+
+	int nFiles = 0;
+	uint64_t totalBytes = 0;
 	for (size_t k = 0; k < files.size(); ++k) {
-		zip_fileinfo zi;
-		std::string name = Utf8(files[k].rel);
-		FILETIME loc;
-		WORD d = 0, t = 0;
-		HANDLE h;
-		std::vector<unsigned char> buf(1 << 16);
-		memset(&zi, 0, sizeof(zi));
-		if (FileTimeToLocalFileTime(&files[k].ft, &loc)) FileTimeToDosDateTime(&loc, &d, &t);
-		zi.dosDate = ((uLong)d << 16) | t;
-		for (size_t c = 0; c < name.size(); ++c) if (name[c] == '\\') name[c] = '/';
-		if (files[k].dir) {
-			if (!name.empty() && name.back() != '/') name.push_back('/');
-			if (zipOpenNewFileInZip4_64(z, name.c_str(), &zi, NULL, 0, NULL, 0, NULL, 0, 0, 0, -15, 8, Z_DEFAULT_STRATEGY, NULL, 0, 45, 0x800, 1) != ZIP_OK) { zipClose(z, NULL); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-			zipCloseFileInZip(z);
+		if (!files[k].dir) {
+			nFiles++;
+			totalBytes += files[k].size;
+		}
+	}
+	if (nFiles < 1) nFiles = 1;
+
+	zlib_filefunc64_def ff;
+	fill_win32_filefunc64W(&ff);
+	std::wstring building = archive + L".building";
+	DeleteFileW(building.c_str());
+	zipFile z = zipOpen2_64(building.c_str(), APPEND_STATUS_CREATE, NULL, &ff);
+	if (!z) { err = OxzTxt(OS_OPEN_FAIL); return 2; }
+
+	int oxzLv = OxzCoreGetLevel();
+	int defLv = (oxzLv <= 1) ? 1 : (oxzLv <= 3) ? 3 : (oxzLv <= 6) ? 6 : (oxzLv <= 8) ? 9 : 12;
+	int zlibLv = (oxzLv <= 1) ? 1 : (oxzLv <= 8) ? oxzLv : 9;
+
+	int doneFiles = 0;
+	uint64_t doneBytes = 0;
+	size_t idx = 0;
+
+	while (idx < files.size()) {
+		if (OxzCoreIsCancelled()) { zipClose(z, NULL); DeleteFileW(building.c_str()); return OXZ_CORE_CANCEL; }
+
+		/* Emit leading directory entries or single huge (>64MB) streaming files directly */
+		if (files[idx].dir || files[idx].size > (64ull << 20)) {
+			const DiskFile& f = files[idx];
+			zip_fileinfo zi;
+			memset(&zi, 0, sizeof(zi));
+			FILETIME loc;
+			WORD d = 0, t = 0;
+			if (FileTimeToLocalFileTime(&f.ft, &loc)) FileTimeToDosDateTime(&loc, &d, &t);
+			zi.dosDate = ((uLong)d << 16) | t;
+			std::string name = Utf8(f.rel);
+			for (size_t c = 0; c < name.size(); ++c) if (name[c] == '\\') name[c] = '/';
+
+			if (f.dir) {
+				if (!name.empty() && name.back() != '/') name.push_back('/');
+				if (zipOpenNewFileInZip4_64(z, name.c_str(), &zi, NULL, 0, NULL, 0, NULL, 0, 0, 0, -15, 8, Z_DEFAULT_STRATEGY, NULL, 0, 45, 0x800, 1) != ZIP_OK) {
+					zipClose(z, NULL); DeleteFileW(building.c_str()); err = OxzTxt(OS_OPEN_FAIL); return 2;
+				}
+				zipCloseFileInZip(z);
+			} else {
+				OxzNoteA(doneFiles, nFiles, f.rel.c_str(), base, span);
+				OxzPulseSize(f.size);
+				doneFiles++;
+				int zip64 = (f.size >= 0xFFFFFFFFull) ? 1 : 0;
+				if (zipOpenNewFileInZip4_64(z, name.c_str(), &zi, NULL, 0, NULL, 0, NULL, Z_DEFLATED, zlibLv, 0, -15, 8, Z_DEFAULT_STRATEGY, NULL, 0, 45, 0x800, zip64) != ZIP_OK) {
+					zipClose(z, NULL); DeleteFileW(building.c_str()); err = OxzTxt(OS_OPEN_FAIL); return 2;
+				}
+				HANDLE h = OxzOpenReadA(f.disk.c_str());
+				if (h == INVALID_HANDLE_VALUE) {
+					zipClose(z, NULL); DeleteFileW(building.c_str()); err = OxzTxt(OS_OPEN_FAIL); return 2;
+				}
+				std::vector<unsigned char> buf(1u << 20);
+				for (;;) {
+					DWORD g = 0;
+					if (!ReadFile(h, buf.data(), (DWORD)buf.size(), &g, NULL)) {
+						CloseHandle(h); zipClose(z, NULL); DeleteFileW(building.c_str()); err = OxzTxt(OS_OPEN_FAIL); return 2;
+					}
+					if (!g) break;
+					if (zipWriteInFileInZip(z, buf.data(), g) != ZIP_OK) {
+						CloseHandle(h); zipClose(z, NULL); DeleteFileW(building.c_str()); err = OxzTxt(OS_OPEN_FAIL); return 2;
+					}
+					doneBytes += g;
+					OxzProgBytes(doneBytes, totalBytes);
+					OxzPulseAdd(g);
+				}
+				CloseHandle(h);
+				if (zipCloseFileInZip(z) != ZIP_OK) {
+					zipClose(z, NULL); DeleteFileW(building.c_str()); err = OxzTxt(OS_OPEN_FAIL); return 2;
+				}
+			}
+			idx++;
 			continue;
 		}
-		OxzNoteA(i, n, files[k].rel.c_str(), base, span);
-		OxzPulseSize(files[k].size);
-		i++;
-		if (zipOpenNewFileInZip4_64(z, name.c_str(), &zi, NULL, 0, NULL, 0, NULL, Z_DEFLATED, 6, 0, -15, 8, Z_DEFAULT_STRATEGY, NULL, 0, 45, 0x800, 1) != ZIP_OK) { zipClose(z, NULL); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-		h = OxzOpenReadA((work + L"\\" + files[k].rel).c_str());
-		if (h == INVALID_HANDLE_VALUE) { zipClose(z, NULL); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-		for (;;) {
-			DWORD g = 0;
-			if (!ReadFile(h, buf.data(), (DWORD)buf.size(), &g, NULL)) { CloseHandle(h); zipClose(z, NULL); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-			if (!g) break;
-			if (zipWriteInFileInZip(z, buf.data(), g) != ZIP_OK) { CloseHandle(h); zipClose(z, NULL); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-			OxzPulseAdd(g);
+
+		/* Gather a wave of <= 64 MB files up to 128 MB uncompressed total (max 256 files) */
+		std::vector<size_t> wave;
+		uint64_t waveBytes = 0;
+		size_t scan = idx;
+		while (scan < files.size() && wave.size() < 256) {
+			if (files[scan].dir) { scan++; continue; }
+			if (files[scan].size > (64ull << 20)) break;
+			if (!wave.empty() && waveBytes + files[scan].size > (128ull << 20)) break;
+			wave.push_back(scan);
+			waveBytes += files[scan].size;
+			scan++;
 		}
-		CloseHandle(h);
-		if (zipCloseFileInZip(z) != ZIP_OK) { zipClose(z, NULL); err = OxzTxt(OS_OPEN_FAIL); return 2; }
+
+		struct ZipWaveSlot {
+			std::vector<unsigned char> payload;
+			uint32_t crc = 0;
+			int method = 0;
+			int ok = 0;
+		};
+		std::vector<ZipWaveSlot> slots(wave.size());
+		std::atomic<size_t> wcur(0);
+		std::atomic<int> wfail(0);
+		unsigned nw = ZipWorkers();
+		if (nw > wave.size()) nw = (unsigned)wave.size();
+
+		auto compWorker = [&]() {
+			struct libdeflate_compressor* dcomp = libdeflate_alloc_compressor(defLv);
+			std::vector<unsigned char> readBuf;
+			for (;;) {
+				if (wfail.load(std::memory_order_relaxed) || OxzCoreIsCancelled()) break;
+				size_t wi = wcur.fetch_add(1, std::memory_order_relaxed);
+				if (wi >= wave.size()) break;
+				const DiskFile& f = files[wave[wi]];
+				ZipWaveSlot& sl = slots[wi];
+				size_t rawSz = (size_t)f.size;
+				if (rawSz == 0) {
+					sl.crc = 0;
+					sl.method = 0;
+					sl.ok = 1;
+					continue;
+				}
+				HANDLE fh = OxzOpenReadA(f.disk.c_str());
+				if (fh == INVALID_HANDLE_VALUE) { wfail.store(1); break; }
+				HANDLE fmap = NULL;
+				const unsigned char* rawPtr = NULL;
+				if (rawSz >= 65536) {
+					fmap = CreateFileMappingW(fh, NULL, PAGE_READONLY, 0, (DWORD)rawSz, NULL);
+					if (fmap) rawPtr = (const unsigned char*)MapViewOfFile(fmap, FILE_MAP_READ, 0, 0, rawSz);
+				}
+				if (!rawPtr) {
+					try { readBuf.resize(rawSz); } catch (...) { CloseHandle(fh); wfail.store(1); break; }
+					if (!OxzReadExactA(fh, readBuf.data(), (DWORD)rawSz)) {
+						CloseHandle(fh); wfail.store(1); break;
+					}
+					rawPtr = readBuf.data();
+				}
+				sl.crc = OxzCoreCrc32(rawPtr, rawSz);
+				size_t csz = 0;
+				if (dcomp) {
+					try { sl.payload.resize(rawSz); } catch (...) { sl.payload.clear(); }
+					if (!sl.payload.empty())
+						csz = libdeflate_deflate_compress(dcomp, rawPtr, rawSz, sl.payload.data(), rawSz - 1);
+				}
+				if (csz > 0 && csz < rawSz) {
+					sl.payload.resize(csz);
+					sl.method = Z_DEFLATED;
+					sl.ok = 1;
+				} else {
+					try {
+						sl.payload.assign(rawPtr, rawPtr + rawSz);
+						sl.method = 0;
+						sl.ok = 1;
+					} catch (...) { sl.ok = 0; }
+				}
+				if (fmap) { if (rawPtr != readBuf.data()) UnmapViewOfFile(rawPtr); CloseHandle(fmap); }
+				CloseHandle(fh);
+				if (!sl.ok) { wfail.store(1); break; }
+			}
+			if (dcomp) libdeflate_free_compressor(dcomp);
+		};
+
+		if (nw <= 1) compWorker();
+		else {
+			std::vector<std::thread> pool;
+			pool.reserve(nw - 1);
+			for (unsigned t = 1; t < nw; ++t) pool.emplace_back(compWorker);
+			compWorker();
+			for (size_t t = 0; t < pool.size(); ++t) pool[t].join();
+		}
+
+		if (OxzCoreIsCancelled()) { zipClose(z, NULL); DeleteFileW(building.c_str()); return OXZ_CORE_CANCEL; }
+		if (wfail.load()) { zipClose(z, NULL); DeleteFileW(building.c_str()); err = OxzTxt(OS_OPEN_FAIL); return 2; }
+
+		/* Emit [idx .. scan) in exact directory order using precompressed slots */
+		size_t wi = 0;
+		for (size_t k = idx; k < scan; ++k) {
+			const DiskFile& f = files[k];
+			zip_fileinfo zi;
+			memset(&zi, 0, sizeof(zi));
+			FILETIME loc;
+			WORD d = 0, t = 0;
+			if (FileTimeToLocalFileTime(&f.ft, &loc)) FileTimeToDosDateTime(&loc, &d, &t);
+			zi.dosDate = ((uLong)d << 16) | t;
+			std::string name = Utf8(f.rel);
+			for (size_t c = 0; c < name.size(); ++c) if (name[c] == '\\') name[c] = '/';
+
+			if (f.dir) {
+				if (!name.empty() && name.back() != '/') name.push_back('/');
+				if (zipOpenNewFileInZip4_64(z, name.c_str(), &zi, NULL, 0, NULL, 0, NULL, 0, 0, 0, -15, 8, Z_DEFAULT_STRATEGY, NULL, 0, 45, 0x800, 1) != ZIP_OK) {
+					zipClose(z, NULL); DeleteFileW(building.c_str()); err = OxzTxt(OS_OPEN_FAIL); return 2;
+				}
+				zipCloseFileInZip(z);
+			} else {
+				ZipWaveSlot& sl = slots[wi++];
+				doneFiles++;
+				doneBytes += f.size;
+				int ov = base * 10 + (int)((unsigned long long)span * 10ull * (unsigned)doneFiles / (unsigned)nFiles);
+				OxzProgBytes(doneBytes, totalBytes);
+				OxzProgDetail(f.rel.c_str(), (unsigned)doneFiles, (unsigned)nFiles, 1000, ov);
+
+				if (zipOpenNewFileInZip4_64(z, name.c_str(), &zi, NULL, 0, NULL, 0, NULL, sl.method, 0, /*raw=*/1, -15, 8, Z_DEFAULT_STRATEGY, NULL, 0, 45, 0x800, 0) != ZIP_OK) {
+					zipClose(z, NULL); DeleteFileW(building.c_str()); err = OxzTxt(OS_OPEN_FAIL); return 2;
+				}
+				if (!sl.payload.empty()) {
+					if (zipWriteInFileInZip(z, sl.payload.data(), (unsigned)sl.payload.size()) != ZIP_OK) {
+						zipClose(z, NULL); DeleteFileW(building.c_str()); err = OxzTxt(OS_OPEN_FAIL); return 2;
+					}
+				}
+				std::vector<unsigned char>().swap(sl.payload);
+				if (zipCloseFileInZipRaw64(z, (ZPOS64_T)f.size, (uLong)sl.crc) != ZIP_OK) {
+					zipClose(z, NULL); DeleteFileW(building.c_str()); err = OxzTxt(OS_OPEN_FAIL); return 2;
+				}
+			}
+		}
+		idx = scan;
 	}
-	if (zipClose(z, NULL) != ZIP_OK) { err = OxzTxt(OS_OPEN_FAIL); return 2; }
+
+	if (zipClose(z, NULL) != ZIP_OK) { DeleteFileW(building.c_str()); err = OxzTxt(OS_OPEN_FAIL); return 2; }
+	if (!MoveFileExW(building.c_str(), archive.c_str(), MOVEFILE_REPLACE_EXISTING)) {
+		DWORD a = GetFileAttributesW(archive.c_str());
+		if (a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_READONLY))
+			SetFileAttributesW(archive.c_str(), a & ~FILE_ATTRIBUTE_READONLY);
+		if (!MoveFileExW(building.c_str(), archive.c_str(), MOVEFILE_REPLACE_EXISTING)) {
+			DeleteFileW(building.c_str());
+			err = OxzTxt(OS_OPEN_FAIL);
+			return 2;
+		}
+	}
 	{
 		HANDLE h = OxzOpenReadA(archive.c_str());
 		if (h != INVALID_HANDLE_VALUE) { bytes = OxzLenA(h); CloseHandle(h); }
 	}
 	return 0;
+}
+
+int OxzWriteZip(const std::wstring& work, const std::wstring& archive, unsigned long long& bytes, std::wstring& err, int base, int span)
+{
+	std::vector<DiskFile> files;
+	WalkDisk(work, L"", files);
+	return WriteZipItemsParallel(files, archive, bytes, err, base, span);
+}
+
+static void WalkDiskSub(const std::wstring& diskDir, const std::wstring& relPrefix, std::vector<DiskFile>& out)
+{
+	WIN32_FIND_DATAW fd;
+	std::wstring pat = diskDir;
+	if (!pat.empty() && pat.back() != L'\\' && pat.back() != L'/') pat.push_back(L'\\');
+	pat.push_back(L'*');
+	HANDLE h = FindFirstFileW(pat.c_str(), &fd);
+	if (h == INVALID_HANDLE_VALUE) return;
+	do {
+		if (wcscmp(fd.cFileName, L".") == 0 || wcscmp(fd.cFileName, L"..") == 0) continue;
+		if (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) continue;
+		DiskFile f;
+		f.rel = relPrefix.empty() ? fd.cFileName : (relPrefix + L"\\" + fd.cFileName);
+		f.disk = diskDir;
+		if (!f.disk.empty() && f.disk.back() != L'\\' && f.disk.back() != L'/') f.disk.push_back(L'\\');
+		f.disk += fd.cFileName;
+		f.dir = (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? 1 : 0;
+		f.size = ((uint64_t)fd.nFileSizeHigh << 32) | fd.nFileSizeLow;
+		f.ft = fd.ftLastWriteTime;
+		out.push_back(f);
+		if (f.dir) WalkDiskSub(f.disk, f.rel, out);
+	} while (FindNextFileW(h, &fd));
+	FindClose(h);
+}
+
+int OxzWriteZipInputs(const std::vector<std::wstring>& inputs, const std::wstring& archive, unsigned long long& bytes, std::wstring& err, int base, int span)
+{
+	std::vector<DiskFile> raw;
+	for (size_t k = 0; k < inputs.size(); ++k) {
+		std::wstring p = inputs[k];
+		while (p.size() > 3 && (p.back() == L'\\' || p.back() == L'/')) p.pop_back();
+		WIN32_FILE_ATTRIBUTE_DATA fad;
+		if (!GetFileAttributesExW(p.c_str(), GetFileExInfoStandard, &fad)) continue;
+		if (fad.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) continue;
+		std::wstring leaf = OxzBaseName(p);
+		if (leaf.empty()) continue;
+		DiskFile rootF;
+		rootF.rel = leaf;
+		rootF.disk = p;
+		rootF.dir = (fad.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? 1 : 0;
+		rootF.size = rootF.dir ? 0 : (((uint64_t)fad.nFileSizeHigh << 32) | fad.nFileSizeLow);
+		rootF.ft = fad.ftLastWriteTime;
+		raw.push_back(rootF);
+		if (rootF.dir) WalkDiskSub(p, leaf, raw);
+	}
+	/* Deduplicate rel paths (last wins) */
+	std::map<std::wstring, size_t, ZipILess> seen;
+	std::vector<uint8_t> keep(raw.size(), 1);
+	for (size_t k = 0; k < raw.size(); ++k) {
+		auto it = seen.find(raw[k].rel);
+		if (it != seen.end()) keep[it->second] = 0;
+		seen[raw[k].rel] = k;
+	}
+	std::vector<DiskFile> files;
+	files.reserve(raw.size());
+	for (size_t k = 0; k < raw.size(); ++k)
+		if (keep[k]) files.push_back(raw[k]);
+	return WriteZipItemsParallel(files, archive, bytes, err, base, span);
 }
 
 static void TarOct(char* d, int n, uint64_t v)

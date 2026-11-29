@@ -85,6 +85,7 @@
     <ClCompile Include="OxzCore.cpp" />
     <ClCompile Include="OxzFast.cpp" />
     <ClCompile Include="OxzMedia.cpp" />
+    <ClCompile Include="OxzMinor.cpp" />
     <ClCompile Include="OxzLossless.cpp" />
     <ClCompile Include="..\codec\ALACEncoder.cpp" />
     <ClCompile Include="..\codec\ALACDecoder.cpp" />
