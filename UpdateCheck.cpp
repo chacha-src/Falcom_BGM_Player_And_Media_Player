@@ -23,7 +23,7 @@
 #include "Soft3DTexRes.h"
 
 // 09a があれば優先。なければ 08g。各版は .oxz → .7z → .zip。展開は exe 内。
-static const TCHAR* UPDATE_URL_PRIMARY_ZST = _T("https://ppp.oohara.jp/download/oggYSEDbgm09a_uni_avx2_VC2026.oxz");
+static const TCHAR* UPDATE_URL_PRIMARY_ZST = _T("https://ppp.oohara.jp/download/oggYSEDbgm09a_uni_avx2_VC2026_v2.oxz"); //v1707までoxzがv1で、v1710以降がv2のため参照先を変える
 static const TCHAR* UPDATE_URL_PRIMARY_7Z = _T("https://ppp.oohara.jp/download/oggYSEDbgm09a_uni_avx2_VC2026.7z");
 static const TCHAR* UPDATE_URL_PRIMARY = _T("https://ppp.oohara.jp/download/oggYSEDbgm09a_uni_avx2_VC2026.zip");
 static const TCHAR* UPDATE_URL_FALLBACK_ZST = _T("https://ppp.oohara.jp/download/oggYSEDbgm08g_uni_avx2_VC2026.oxz");
