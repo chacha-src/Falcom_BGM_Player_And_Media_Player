@@ -131,6 +131,7 @@ public:
 	float TextCaretPx();
 	float TextFontPx() const { return m_textPx > 1.f ? m_textPx : 16.f; }
 	float TextPad() const { return m_textPad; }
+	BOOL PaintLoadScreen();
 
 private:
 	// 基盤
@@ -140,7 +141,6 @@ private:
 	int MeasureLoadUnits(int& showUnits);
 	void OpenLoadSlice(int units);
 	void CloseLoadSlice();
-	BOOL PaintLoadScreen();
 	void DrawLoadHud(int permille = -1);
 	static void LoadPulseCb(int cur, int n, void* user);
 	BOOL Recover();
@@ -575,8 +575,9 @@ private:
 	float m_wxSplashAcc;
 	float m_wxMeshWait;
 	int m_wxMesh;
-	// 天候イベント（雷・雹・地震）。固定配列のまま、戦闘中だけ動く。
+	// 天候イベント（雷・雹・地震・ステージ内の天候推移）。固定配列のまま、戦闘中だけ動く。
 	float m_wxEventT;      // 次の天候イベントまでの残り
+	float m_wxShiftT;      // 次のステージ天候変化（雨⇔雷雨⇔晴れ等）までの残り
 	float m_boltT;         // 落雷から雷鳴（揺れ）までの遅延
 	float m_boltMag;       // 雷鳴の強さ
 	float m_quakeT;        // 地震の残り時間

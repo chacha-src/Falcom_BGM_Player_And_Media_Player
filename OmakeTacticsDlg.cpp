@@ -359,9 +359,10 @@ int COmakeTacticsDlg::OnCreate(LPCREATESTRUCT cs)
 		m_ime.ShowWindow(SW_HIDE);
 	}
 	if (m_ime.GetSafeHwnd()) TacBindHIMC(m_ime.GetSafeHwnd(), m_imeCtx);
-	m_gameOk = m_game.Init(m_hWnd, m_viewW, m_viewH);
+	// DX11／音声は StartShown 側。先に窓を出してからロード画面へ混ぜる。
+	m_gameOk = FALSE;
+	m_bootFailed = FALSE;
 	TacHookSysCommands(m_hWnd);
-	TacAudioStart(m_hWnd);
 
 	QueryPerformanceFrequency(&m_qpf);
 	QueryPerformanceCounter(&m_tickAt);
@@ -739,9 +740,63 @@ static void TacHoldDisplay(BOOL on)
 	}
 }
 
+void COmakeTacticsDlg::PaintBootPlaceholder()
+{
+	if (!GetSafeHwnd() || IsIconic()) return;
+	CClientDC dc(this);
+	CRect rc;
+	GetClientRect(&rc);
+	dc.FillSolidRect(&rc, RGB(12, 14, 28));
+	dc.SetBkMode(TRANSPARENT);
+	dc.SetTextColor(RGB(255, 230, 160));
+	CFont titleFont;
+	titleFont.CreateFont(-max(22, rc.Height() / 22), 0, 0, 0, FW_SEMIBOLD, 0, 0, 0, DEFAULT_CHARSET,
+		OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Yu Gothic UI");
+	CFont* old = dc.SelectObject(&titleFont);
+	CRect titleRc = rc;
+	titleRc.top = rc.Height() * 35 / 100;
+	titleRc.bottom = titleRc.top + rc.Height() / 10;
+	dc.DrawText(TT(TX_TITLE), &titleRc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+	dc.SetTextColor(RGB(230, 230, 240));
+	CFont bodyFont;
+	bodyFont.CreateFont(-max(16, rc.Height() / 36), 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET,
+		OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Yu Gothic UI");
+	dc.SelectObject(&bodyFont);
+	CRect loadRc = rc;
+	loadRc.top = rc.Height() * 48 / 100;
+	loadRc.bottom = loadRc.top + rc.Height() / 12;
+	dc.DrawText(TT(TX_MISC_LOADING), &loadRc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+	dc.SelectObject(old);
+}
+
+BOOL COmakeTacticsDlg::BootGraphics()
+{
+	if (m_gameOk) return TRUE;
+	if (m_destroying || !GetSafeHwnd()) return FALSE;
+	PaintBootPlaceholder();
+	::UpdateWindow(m_hWnd);
+	OmakeTacticsPumpInput();
+	LayoutView();
+	m_gameOk = m_game.Init(m_hWnd, m_viewW, m_viewH);
+	if (!m_gameOk) {
+		m_bootFailed = TRUE;
+		Invalidate(FALSE);
+		return FALSE;
+	}
+	m_bootFailed = FALSE;
+	TacHookSysCommands(m_hWnd);
+	m_game.PaintLoadScreen();
+	OmakeTacticsPumpInput();
+	TacAudioStart(m_hWnd);
+	OmakeTacticsPumpInput();
+	m_game.PaintLoadScreen();
+	return TRUE;
+}
+
 void COmakeTacticsDlg::StartShown()
 {
-	if (!m_gameOk || m_destroying || !GetSafeHwnd()) return;
+	if (m_destroying || !GetSafeHwnd()) return;
+	if (!BootGraphics()) return;
 	// ボタン処理が戻ってから、別スレッドが 1 枚ずつ SendMessage する。
 	// ここで描き続けると合成されず真っ黒。投稿して GetMessage を待つと、入力が無いとき約 3fps。
 	TacHoldDisplay(TRUE);
@@ -1203,7 +1258,7 @@ BOOL COmakeTacticsDlg::OnEraseBkgnd(CDC* pDC)
 	if (!pDC) return TRUE;
 	CRect rc;
 	GetClientRect(&rc);
-	pDC->FillSolidRect(&rc, RGB(8, 10, 16));
+	pDC->FillSolidRect(&rc, RGB(12, 14, 28));
 	return TRUE;
 }
 
@@ -1214,18 +1269,35 @@ void COmakeTacticsDlg::OnPaint()
 		return;
 	}
 	CPaintDC dc(this);
-	if (m_gameOk) {
-		CRect rc;
-		GetClientRect(&rc);
-		dc.FillSolidRect(&rc, RGB(8, 10, 16));
-		return;
-	}
 	CRect rc;
 	GetClientRect(&rc);
-	dc.FillSolidRect(&rc, RGB(16, 18, 28));
+	dc.FillSolidRect(&rc, RGB(12, 14, 28));
 	dc.SetBkMode(TRANSPARENT);
+	if (m_bootFailed) {
+		dc.SetTextColor(RGB(230, 230, 240));
+		dc.DrawText(TT(TX_MISC_DXFAIL), &rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+		return;
+	}
+	if (m_gameOk) return;
+	dc.SetTextColor(RGB(255, 230, 160));
+	CFont titleFont;
+	titleFont.CreateFont(-max(22, rc.Height() / 22), 0, 0, 0, FW_SEMIBOLD, 0, 0, 0, DEFAULT_CHARSET,
+		OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Yu Gothic UI");
+	CFont* old = dc.SelectObject(&titleFont);
+	CRect titleRc = rc;
+	titleRc.top = rc.Height() * 35 / 100;
+	titleRc.bottom = titleRc.top + rc.Height() / 10;
+	dc.DrawText(TT(TX_TITLE), &titleRc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 	dc.SetTextColor(RGB(230, 230, 240));
-	dc.DrawText(TT(TX_MISC_DXFAIL), &rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+	CFont bodyFont;
+	bodyFont.CreateFont(-max(16, rc.Height() / 36), 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET,
+		OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Yu Gothic UI");
+	dc.SelectObject(&bodyFont);
+	CRect loadRc = rc;
+	loadRc.top = rc.Height() * 48 / 100;
+	loadRc.bottom = loadRc.top + rc.Height() / 12;
+	dc.DrawText(TT(TX_MISC_LOADING), &loadRc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+	dc.SelectObject(old);
 }
 
 BOOL COmakeTacticsDlg::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
@@ -1737,7 +1809,10 @@ void OpenOmakeTacticsModeless(CWnd* p)
 	extern void CloseSoft3DMazeIfOpen();
 	CloseSoft3DRaceIfOpen();
 	CloseSoft3DMazeIfOpen();
-	if (!EnsureBonusImages(2)) return;
+	// 画像・bin が揃っていればパックの最新確認は飛ばして窓を先に出す。無いときだけ受け取る。
+	if (!BonusImagesLocal(2)) {
+		if (!EnsureBonusImages(2)) return;
+	}
 	s_tacStarting = 1;
 	s_paceArmed = 0;
 	// ボタン処理の途中で Peek+Dispatch すると終了や再入が混ざる。隠すだけしてキューは触らない。
@@ -1754,10 +1829,12 @@ void OpenOmakeTacticsModeless(CWnd* p)
 			og->UnparkHostUiAfterTactics();
 		return;
 	}
-	if (g_tac->IsWindowVisible()) g_tac->ShowWindow(SW_HIDE);
 	if (og && ::IsWindow(og->GetSafeHwnd()))
 		og->ParkHostUiForTactics(g_tac->GetSafeHwnd());
+	// 先に窓と「読み込み中」を出し、DX11／音声初期化は StartShown＝ロードへ混ぜる
 	g_tac->ShowWindow(SW_SHOW);
+	g_tac->PaintBootPlaceholder();
+	::UpdateWindow(g_tac->GetSafeHwnd());
 	TacRaiseOnce(g_tac->GetSafeHwnd());
 	if (og && ::IsWindow(og->GetSafeHwnd())) {
 		::UnregisterHotKey(og->GetSafeHwnd(), 8000);
@@ -1766,6 +1843,14 @@ void OpenOmakeTacticsModeless(CWnd* p)
 		::UnregisterHotKey(og->GetSafeHwnd(), 8003);
 	}
 	s_tacOpenDepth--;
+	// BGM が欠けているときだけここで受け取る（揃っていれば即戻る）
+	if (!EnsureTacticsBgmReadyForOpen()) {
+		g_tac->RequestDestroyWindow();
+		s_tacStarting = 0;
+		return;
+	}
+	g_tac->PaintBootPlaceholder();
+	::UpdateWindow(g_tac->GetSafeHwnd());
 	g_tac->StartShown();
 	s_tacStarting = 0;
 }

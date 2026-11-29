@@ -36,6 +36,9 @@ cbuffer Obj : register(b1)
 	float4 Params;   // x=輪郭幅 y=モード z=発光 w=色相回転
 	float4 Extra;    // x=ディゾルブ y=白フラッシュ z=リム w=揺れ（Skin スロットは OutlineColor.a）
 	float4 OutlineColor;
+	float4 WetSim;   // x=雨粒直撃密度 y=体・衣装の浸潤度 z=下半身・裾保水量 w=個体seed
+	float4 ClimSimA; // x=寒冷赤らみ y=猛暑火照り・発汗 z=降灰黒ずみ w=砂塵付着
+	float4 ClimSimB; // x=積雪・霜付着 y=濃霧結露 z=上方からの乾燥進行度 w=灰砂の雨洗い流し水筋
 };
 cbuffer Bones : register(b2)
 {
@@ -144,7 +147,7 @@ SamplerState CL : register(s2);
 
 struct VSIn { float3 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float4 c : COLOR0; };
 struct VKIn { float3 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; uint4 bi : BLENDINDICES; float4 bw : BLENDWEIGHT; };
-struct PSIn { float4 pos : SV_POSITION; float3 w : TEXCOORD0; float3 n : TEXCOORD1; float2 uv : TEXCOORD2; float4 c : TEXCOORD3; float2 mapxz : TEXCOORD4; };
+struct PSIn { float4 pos : SV_POSITION; float3 w : TEXCOORD0; float3 n : TEXCOORD1; float2 uv : TEXCOORD2; float4 c : TEXCOORD3; float3 mapxz : TEXCOORD4; };
 
 float hash21(float2 p) { return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453); }
 float2 hash22(float2 p)
@@ -428,7 +431,11 @@ PSIn ShadeStatic(VSIn v, row_major float4x4 WM)
 	}
 	}
 	w += n * Params.x;
-	o.w = w; o.n = n; o.uv = v.uv; o.c = v.c; o.mapxz = v.p.xz;
+	float wmS = clamp(length(WM[1].xyz), 0.2, 4.0);
+	o.w = w; o.n = n; o.uv = v.uv; o.c = v.c;
+	o.mapxz = (OutlineColor.a > 1.5 || (Params.y > 6.5 && Params.y < 7.5))
+		? float3(v.p.x * wmS, v.p.z * wmS, v.p.y * wmS)
+		: float3(v.p.x, v.p.z, v.p.y);
 	o.pos = mul(float4(w, 1), VP);
 	return o;
 }
@@ -476,7 +483,7 @@ PSIn VSK(VKIn v)
 	float3 n = normalize(mul(ln, (float3x3)World));
 	BodyWind(w, v.p.y);
 	w += n * Params.x;
-	o.w = w; o.n = n; o.uv = v.uv; o.c = float4(1, 1, 1, 1); o.mapxz = float2(0, 0);
+	o.w = w; o.n = n; o.uv = v.uv; o.c = float4(1, 1, 1, 1); o.mapxz = float3(lp.x, lp.z, lp.y);
 	o.pos = mul(float4(w, 1), VP);
 	return o;
 }
@@ -1195,8 +1202,427 @@ float ColdAmt()
 	return saturate(cold);
 }
 
+// 2D 接平面上の疎な立体涙滴セル（規則格子にならず、表面張力で溜まって滑り落ちる雫と水跡・3Dメニスカス法線勾配を返す）
+float WetTeardropPlane(float2 p, float2 flowD, float2 perpD, float t, float scaleU, float scaleV, float keepThr, float seedOff,
+	out float2 grad2D, out float wakeOut)
+{
+	grad2D = 0;
+	wakeOut = 0;
+	float uRaw = dot(p, perpD) * scaleU;
+	float vRaw = dot(p, flowD) * scaleV;
+	// 風と表面の微細な蛇行（隣の筋と平行にならず自然に揺らぐ）
+	float meander = (vnoise(float2(uRaw * 0.42 + seedOff, vRaw * 0.24 - t * 0.08)) - 0.5) * 0.68;
+	float u = uRaw + meander;
+	float colId = floor(u);
+	float hCol = hash21(float2(colId, seedOff * 3.17));
+	float spd = lerp(0.42, 1.18, hCol);
+	float vShift = vRaw - t * spd;
+	float rowId = floor(vShift);
+	float2 rnd = hash22(float2(colId * 1.31 + seedOff, rowId * 1.73 - seedOff));
+	if (rnd.x < keepThr) return 0.0;
+	// 表面張力のスティック・スリップ（少し溜まってからスッと滑り落ちる）
+	float ph = frac(t * spd * 0.55 + rnd.y * 3.7);
+	float slip = smoothstep(0.18, 0.96, ph);
+	float cU = 0.24 + 0.52 * rnd.y;
+	float cV = 0.24 + 0.44 * slip;
+	float du = frac(u) - cU;
+	float dv = frac(vShift) - cV; // +dv が進行方向（下流側・水滴の丸い先端）、-dv が上流側の尾
+	float rad = lerp(0.14, 0.25, frac(rnd.x * 9.13));
+	// 上流側（dv < 0）には濡れた細い尾（水跡）を引く
+	if (dv < 0.0) {
+		float wakeLen = rad * 3.6;
+		float wkY = saturate(1.0 + dv / max(wakeLen, 1e-3));
+		wakeOut = exp(-abs(du) / max(rad * 0.42, 0.02)) * wkY * wkY * 0.85;
+	}
+	float tailK = (dv < 0.0) ? saturate(1.0 + dv / max(rad * 2.6, 1e-3)) : 1.0;
+	float rU = max(rad * lerp(0.30, 1.0, tailK), 0.025);
+	float rV = (dv >= 0.0) ? rad : (rad * 2.45);
+	float qU = du / rU;
+	float qV = dv / max(rV, 0.025);
+	float r2 = qU * qU + qV * qV;
+	if (r2 >= 1.0) return 0.0;
+	// 涙滴の下端ほど表面張力でぷっくり膨らむ半球メニスカス
+	float dome = sqrt(max(1.0 - r2, 0.0)) * lerp(0.45, 1.12, saturate(dv / max(rad, 0.02) * 0.5 + 0.65)) * tailK;
+	float invDome = rsqrt(max(1.0 - r2, 0.06));
+	float gU = -qU * invDome * tailK;
+	float gV = -qV * invDome * ((dv >= 0.0) ? 1.15 : 0.42);
+	grad2D = perpD * gU + flowD * gV;
+	return dome;
+}
+
+// 雨粒が体・アバター衣装に着弾し、その点から毛細管現象で輪状に染み広がり＆重力で下へ濡れ筋を引く浸潤パッチ計算
+float WetImpactPatch(float2 p, float2 flowD, float2 perpD, float t, float scale, float hitAmt, float soakAmt, float seedOff, out float splashRing)
+{
+	splashRing = 0.0;
+	if (hitAmt < 0.01 && soakAmt < 0.01) return 0.0;
+	float u = dot(p, perpD) * scale;
+	float v = dot(p, flowD) * scale;
+	float2 cell = floor(float2(u, v));
+	float2 f = frac(float2(u, v));
+	float bestPatch = 0.0;
+	float bestRing = 0.0;
+	// 近傍2x2セルを見て、着弾点から隣セルへ染み広がる濡れ斑が切れないようにする
+	[unroll] for (int oy = -1; oy <= 0; oy++) {
+		[unroll] for (int ox = -1; ox <= 0; ox++) {
+			float2 cid = cell + float2(ox + 0.5, oy + 0.5);
+			float2 rnd = hash22(cid * float2(1.27, 1.91) + seedOff);
+			float activeNeed = saturate(1.0 - max(soakAmt * 1.35, hitAmt * 0.72));
+			if (rnd.x < activeNeed * 0.88) continue;
+			float2 center = float2(ox, oy) + 0.22 + 0.56 * rnd;
+			float2 d = f - center;
+			// 雨粒の着弾サイクル（新しい雨粒が次々当たり、そこから周囲と下流へ濡れが広がる）
+			float cyc = frac(t * lerp(0.22, 0.48, rnd.y) + rnd.x * 5.13);
+			float grow = smoothstep(0.0, 0.78, cyc);
+			float baseR = lerp(0.16, 0.88, pow(saturate(soakAmt), 0.68)) * lerp(0.58, 1.15, grow);
+			float downScale = (d.y > 0.0) ? lerp(1.35, 3.10, saturate(soakAmt * 0.85 + grow * 0.35)) : 1.0;
+			float2 q = float2(d.x / max(baseR, 0.05), d.y / max(baseR * downScale, 0.05));
+			float r2 = dot(q, q);
+			float patch = saturate(1.0 - r2) * saturate(0.35 + soakAmt * 0.95 + hitAmt * 0.45);
+			bestPatch = max(bestPatch, patch);
+			// 着弾直後の新鮮な雨粒の透明水輪（まだ乾いている服や濡れた肌の上でポツポツ当たる実感を作る）
+			if (hitAmt > 0.04 && cyc < 0.34) {
+				float ringR = lerp(0.08, 0.34, cyc / 0.34);
+				float dist = length(d);
+				float rk = saturate(1.0 - abs(dist - ringR) * 14.0) * (1.0 - cyc / 0.34) * hitAmt;
+				bestRing = max(bestRing, rk);
+			}
+		}
+	}
+	splashRing = bestRing;
+	return bestPatch;
+}
+
+// キャラ・アバター専用の物理濡れ膜＆雨粒浸潤＆流下水滴・水筋ソルバ
+// ・雨粒の着弾点から体・衣装がじわじわ濡れ広がり（WetSim.xyz）、最終的に全身浸潤＆裾の保水へ至る
+// ・重力＋風圧＋スカート裾や身体の揺れ方向へ接平面投影し、上から下＋風下/揺れ側へ透明な水筋と雫を流す
+void EvalCharRainPhys(float3 w, float3 localP, float3 n, float wetEnv, float rainActive, float skin, float hair, float matKind,
+	out float wetFilm, out float clothSoak, out float dropDome, out float rivMask, out float splashRingOut, out float3 nWater, out float3 flowWorld)
+{
+	splashRingOut = 0.0;
+	float3 rootW = World[3].xyz;
+	float wScale = max(length(World[1].xyz), 0.15);
+	float invScale = rcp(wScale);
+	float3 axR = World[0].xyz * invScale;
+	float3 axU = World[1].xyz * invScale;
+	float3 axF = World[2].xyz * invScale;
+	float localY = saturate(localP.y / 1.62);
+	float isCloth = (hair < 0.5 && skin < 0.25 && matKind >= -0.05) ? 1.0 : 0.0;
+	float isSkirtZone = isCloth * smoothstep(0.62, 0.22, localY);
+
+	// C++ 側の個体別濡れシミュレーション値（WetSim.w > 0.01 の Actor は 0 から時間積分された物理値を使用）
+	bool hasActorSim = (WetSim.w > 0.01);
+	float simHit = hasActorSim ? saturate(WetSim.x) : saturate(rainActive);
+	float simSoak = hasActorSim ? saturate(WetSim.y) : saturate(wetEnv);
+	float simHem = hasActorSim ? saturate(WetSim.z) : saturate(wetEnv * 0.85);
+	float dryTop = hasActorSim ? saturate(ClimSimB.z) : 0.0;
+	float actorSeed = WetSim.w * 37.0;
+
+	// 世界風＋個体・部位ごとにばらつく気流渦＋スカート裾・衣装の揺れ
+	float2 wGlob = AirMain() + AirBreeze();
+	float stormBoost = saturate(rainActive - 0.85);
+	float gust = GustAmt();
+	float2 eddyXZ = CurlSky(rootW.xz * 0.31 + localP.xy * 0.72 + float2(Eye.w * 0.24, -Eye.w * 0.19));
+	float eddySide = (vnoise(rootW.xz * 0.65 + localP.zy * 1.15 + Eye.w * 0.35) - 0.5);
+	float3 localWind = float3(
+		wGlob.x * (1.0 + stormBoost * 0.55) + eddyXZ.x * (1.35 + gust * 1.6),
+		AirLift() * 0.35 + eddySide * 0.45,
+		wGlob.y * (1.0 + stormBoost * 0.55) + eddyXZ.y * (1.35 + gust * 1.6));
+
+	// スカート裾や袖・身体の風揺れ加速度（風向と揺れ位相で裾側へ引っ張られる）
+	float swayOsc = sin(Eye.w * 3.4 + rootW.x * 1.7 + rootW.z * 1.3 + localP.x * 2.2) * (0.55 + gust * 0.75);
+	float3 swayForce = float3(
+		wGlob.x * 1.25 + eddyXZ.y * swayOsc * 1.8,
+		0.0,
+		wGlob.y * 1.25 - eddyXZ.x * swayOsc * 1.8) * (0.28 + isSkirtZone * 1.35 + hair * 0.65);
+
+	// 斜めから吹き付ける雨の入射ベクトル（風上と上面ほど直接雨粒を受ける）
+	float3 rainFrom = normalize(float3(-localWind.x * 1.25, lerp(6.8, 9.4, stormBoost), -localWind.z * 1.25));
+	float windwardHit = saturate(dot(n, rainFrom) * 0.78 + 0.34);
+	float topHit = saturate(n.y * 0.58 + 0.42);
+	float expose = saturate(windwardHit * 0.68 + topHit * 0.46);
+
+	// 重力＋局所風圧＋スカート・身体の揺れを表面接平面へ投影して流下ベクトルを作る
+	float3 totalForce = float3(0.0, -9.8, 0.0)
+		+ localWind * lerp(2.1, 4.4, saturate(isSkirtZone * 0.75 + hair * 0.45 + gust * 0.35))
+		+ swayForce;
+	float3 fTan = totalForce - n * dot(totalForce, n);
+	float fLen = length(fTan);
+	if (fLen < 0.25) {
+		float3 fallback = float3(localWind.x + 0.01, -0.5, localWind.z) - n * dot(float3(localWind.x + 0.01, -0.5, localWind.z), n);
+		fLen = max(length(fallback), 1e-4);
+		fTan = fallback;
+	}
+	flowWorld = fTan / fLen;
+	float3 crossWorld = cross(n, flowWorld);
+	float crLen = length(crossWorld);
+	crossWorld = crLen > 1e-4 ? (crossWorld / crLen) : float3(1, 0, 0);
+
+	// キャラローカル空間へ変換し、回転・移動しても肌や衣装の上を自然に滑り落ちるトライプラナー流下座標を作る
+	float3 nLoc = float3(dot(n, axR), dot(n, axU), dot(n, axF));
+	float3 flowLoc = float3(dot(flowWorld, axR), dot(flowWorld, axU), dot(flowWorld, axF));
+	float3 wTri = pow(abs(nLoc), 3.5);
+	float wSum = max(wTri.x + wTri.y + wTri.z, 1e-4);
+	wTri /= wSum;
+
+	float animRate = lerp(0.16, lerp(1.08, 1.62, stormBoost), saturate(rainActive * 0.90 + simHit * 0.45));
+	float tFlow = Eye.w * animRate;
+	float wallMask = saturate(1.0 - abs(n.y) * 0.60 + 0.24);
+
+	// 雨上がり・晴天移行時のきめ細かい段階乾燥マスク：
+	// 1) 頭・顔・肩・腕の上側や日向・風上から先に表面の濡れ艶と水滴が引き（keepSurface）
+	// 2) 続いて布繊維の濃い濡れ染みが谷間・ひだ・スカート裾へと退きながら乾き切る（keepFiber）
+	float keepSurface = 1.0;
+	float keepFiber = 1.0;
+	if (dryTop > 0.008) {
+		float topFirst = smoothstep(0.08, 0.88, localY);
+		float sunFace = saturate(dot(n, normalize(LightDir.xyz)) * 0.42 + 0.42);
+		float sunWindFace = sunFace * 0.56 + windwardHit * 0.44;
+		float fiberMottle = fbm2(localP.xy * 11.4 + localP.z * 9.6 + actorSeed * 0.19);
+		float dryExpo = topFirst * 0.56 + sunWindFace * 0.24 + fiberMottle * 0.20;
+		keepSurface = smoothstep(dryTop * 1.44 - 0.10, dryTop * 1.44 - 0.48, dryExpo);
+		keepFiber = smoothstep(dryTop * 1.26 + 0.12, dryTop * 1.26 - 0.34, dryExpo - isSkirtZone * 0.16);
+	}
+
+	float2 fXY = float2(flowLoc.x, flowLoc.y);
+	float lXY = length(fXY);
+	fXY = lXY > 0.08 ? (fXY / lXY) : float2(0.0, -1.0);
+	float2 pXY = float2(-fXY.y, fXY.x);
+
+	float2 fZY = float2(flowLoc.z, flowLoc.y);
+	float lZY = length(fZY);
+	fZY = lZY > 0.08 ? (fZY / lZY) : float2(0.0, -1.0);
+	float2 pZY = float2(-fZY.y, fZY.x);
+
+	float wPlaneSum = max(wTri.z + wTri.x, 1e-3);
+	float wZ = wTri.z / wPlaneSum;
+	float wX = wTri.x / wPlaneSum;
+
+	// 雨粒の着弾スポットからじわじわ染み広がる濡れ斑（2スケール合成＋上面着弾）
+	float spRingXY1, spRingXY2, spRingZY1, spRingTOP;
+	float impXY1 = WetImpactPatch(localP.xy, fXY, pXY, Eye.w, 10.5, simHit * expose, simSoak * (0.48 + 0.52 * expose), 1.7 + actorSeed, spRingXY1);
+	float impXY2 = WetImpactPatch(localP.xy, fXY, pXY, Eye.w * 1.18, 19.5, simHit * expose, simSoak * (0.42 + 0.58 * expose), 6.3 + actorSeed, spRingXY2);
+	float impZY1 = WetImpactPatch(localP.zy, fZY, pZY, Eye.w, 10.5, simHit * expose, simSoak * (0.48 + 0.52 * expose), 11.9 + actorSeed, spRingZY1);
+	float impTop = 0.0;
+	spRingTOP = 0.0;
+	if (wTri.y > 0.08 && n.y > 0.16) {
+		float2 wDir2 = length(wGlob) > 0.02 ? normalize(wGlob) : float2(0.7, 0.7);
+		float2 wPerp2 = float2(-wDir2.y, wDir2.x);
+		impTop = WetImpactPatch(localP.xz, wDir2, wPerp2, Eye.w * 0.9, 13.0, simHit, simSoak, 19.4 + actorSeed, spRingTOP);
+	}
+	float impactWet = lerp(max(impXY1, impXY2 * 0.88) * wZ + impZY1 * wX, impTop, wTri.y * 0.68) * expose;
+	splashRingOut = lerp(max(spRingXY1, spRingXY2 * 0.85) * wZ + spRingZY1 * wX, spRingTOP, wTri.y * 0.68) * expose;
+
+	// 上から下へ流れた水が下半身・裾・顎・指先・下向き縁に集まる（simHem と連動）
+	float downRunoff = smoothstep(0.95, 0.10, localY) * simHem * 0.72;
+	float edgeHang = saturate(-n.y * 1.28 + 0.14) * (simSoak * 0.30 + simHem * 0.44);
+	float hemPool = isSkirtZone * smoothstep(0.54, 0.14, localY) * simHem * 0.96;
+	// 衣装の折り目・谷間と雨の当たる面で濃淡を残す（豪雨では全身ずぶ濡れ感が増しつつ、乾き始めはひだの奥に濡れ色が残る）
+	float foldWeave = fbm2(localP.xy * 7.8 + localP.z * 6.4 + actorSeed * 0.13);
+	float shelterCrease = saturate(-n.y * 0.85 + 0.25) * (1.0 - hemPool * 0.78);
+	float drenchBoost = lerp(1.0, 1.22, saturate(simSoak * 1.25 - 0.35));
+	float soakBase = simSoak * drenchBoost * (windwardHit * 0.54 + topHit * 0.44 + 0.20) * lerp(0.58, 1.26, foldWeave) * (1.0 - shelterCrease * 0.36) * keepFiber;
+
+	// 1) 合流して上から下・風下へ流れる滑らかな水筋（鳥肌にならない太く緩やかな透明リビュレット）
+	float uRivXY = dot(localP.xy, pXY) * 5.6 + (fbm3(localP.xy * 2.9 + float2(actorSeed * 0.1, -tFlow * 0.10)) - 0.5) * 0.88;
+	float vRivXY = dot(localP.xy, fXY) * 3.8 - tFlow * 1.62;
+	float uRivZY = dot(localP.zy, pZY) * 5.6 + (fbm3(localP.zy * 2.9 + float2(1.7 + actorSeed * 0.1, -tFlow * 0.10)) - 0.5) * 0.88;
+	float vRivZY = dot(localP.zy, fZY) * 3.8 - tFlow * 1.62;
+
+	float laneXY = frac(uRivXY) - 0.5;
+	float laneZY = frac(uRivZY) - 0.5;
+	float widthXY = 0.13 + 0.070 * vnoise(float2(floor(uRivXY) * 2.1, vRivXY * 0.45));
+	float widthZY = 0.13 + 0.070 * vnoise(float2(floor(uRivZY) * 2.1 + 5.3, vRivZY * 0.45));
+	float pulseXY = 0.48 + 0.52 * smoothstep(0.10, 0.88, vnoise(float2(floor(uRivXY) * 3.7, vRivXY * 0.85)));
+	float pulseZY = 0.48 + 0.52 * smoothstep(0.10, 0.88, vnoise(float2(floor(uRivZY) * 3.7 + 9.1, vRivZY * 0.85)));
+
+	float qRivXY = clamp(laneXY / widthXY, -1.0, 1.0);
+	float qRivZY = clamp(laneZY / widthZY, -1.0, 1.0);
+	float hRivXY = max(1.0 - qRivXY * qRivXY, 0.0); hRivXY = hRivXY * hRivXY * pulseXY;
+	float hRivZY = max(1.0 - qRivZY * qRivZY, 0.0); hRivZY = hRivZY * hRivZY * pulseZY;
+	float gRivXY = -3.8 * qRivXY * max(1.0 - qRivXY * qRivXY, 0.0) * pulseXY;
+	float gRivZY = -3.8 * qRivZY * max(1.0 - qRivZY * qRivZY, 0.0) * pulseZY;
+
+	// 雨粒の着弾・浸潤（impactWet / soakBase）と流下（downRunoff / hemPool）から水膜と吸水度を決定
+	wetFilm = saturate((max(impactWet * 0.98, soakBase * 0.94) + downRunoff * 0.92 + edgeHang) * keepSurface + hemPool * 0.82 * keepFiber);
+	float rivGate = saturate((wetFilm - 0.03) * 1.65) * saturate(simHit * 0.92 + simSoak * 1.15) * lerp(0.35, 1.0, keepSurface);
+	rivMask = (hRivXY * wZ + hRivZY * wX) * wallMask * rivGate;
+	float rivCrossGrad = (gRivXY * wZ + gRivZY * wX) * wallMask * rivGate;
+
+	// 水筋が通った跡と雨粒着弾スポットが濃く濡れ、乾き残る布ひだ・裾とのリアルなコントラストを作る
+	clothSoak = saturate(max(impactWet * 0.98 * keepSurface, soakBase) + rivMask * 0.52 + (downRunoff * 0.95 + hemPool) * keepFiber);
+	wetFilm = saturate(wetFilm + rivMask * 0.40);
+
+	// 2) 肌や衣装の上に結んで成長しながら下・裾揺れ方向へ滑り落ちる透明な立体水滴（素肌には鎖骨・胸元・肩・太ももに細かな玉の雫も結ぶ）
+	float2 dgA_XY, dgB_XY, dgA_ZY, dgB_ZY;
+	float wkA_XY, wkB_XY, wkA_ZY, wkB_ZY;
+	float dA_XY = WetTeardropPlane(localP.xy, fXY, pXY, tFlow, 12.5, 6.8, 0.54, 1.13 + actorSeed, dgA_XY, wkA_XY);
+	float dB_XY = WetTeardropPlane(localP.xy, fXY, pXY, tFlow * 1.24, 21.0, 11.2, 0.60, 4.71 + actorSeed, dgB_XY, wkB_XY) * 0.88;
+	float dA_ZY = WetTeardropPlane(localP.zy, fZY, pZY, tFlow, 12.5, 6.8, 0.54, 8.39 + actorSeed, dgA_ZY, wkA_ZY);
+	float dB_ZY = WetTeardropPlane(localP.zy, fZY, pZY, tFlow * 1.24, 21.0, 11.2, 0.60, 12.6 + actorSeed, dgB_ZY, wkB_ZY) * 0.88;
+	if (skin > 0.35) {
+		float2 dgC_XY, dgC_ZY; float wkC_XY, wkC_ZY;
+		float dC_XY = WetTeardropPlane(localP.xy, fXY, pXY, tFlow * 0.72, 29.0, 18.0, 0.64, 23.1 + actorSeed, dgC_XY, wkC_XY) * 0.76;
+		float dC_ZY = WetTeardropPlane(localP.zy, fZY, pZY, tFlow * 0.72, 29.0, 18.0, 0.64, 29.7 + actorSeed, dgC_ZY, wkC_ZY) * 0.76;
+		if (dC_XY > max(dA_XY, dB_XY)) { dB_XY = dC_XY; dgB_XY = dgC_XY; }
+		if (dC_ZY > max(dA_ZY, dB_ZY)) { dB_ZY = dC_ZY; dgB_ZY = dgC_ZY; }
+	}
+
+	float dXY = max(dA_XY, dB_XY);
+	float2 gXY = (dA_XY >= dB_XY) ? dgA_XY : (dgB_XY * 0.88);
+	float dZY = max(dA_ZY, dB_ZY);
+	float2 gZY = (dA_ZY >= dB_ZY) ? dgA_ZY : (dgB_ZY * 0.88);
+	float wake = (max(wkA_XY, wkB_XY) * wZ + max(wkA_ZY, wkB_ZY) * wX) * wallMask;
+
+	// 上面（肩・鎖骨・頭頂・胸上端）に当たった雨粒の丸い透明水滴
+	float topDrop = 0.0;
+	float2 topGrad = 0;
+	if (wTri.y > 0.08 && n.y > 0.16) {
+		float2 wDir2 = length(wGlob) > 0.02 ? normalize(wGlob) : float2(0.7, 0.7);
+		float2 wPerp2 = float2(-wDir2.y, wDir2.x);
+		float wkTop;
+		topDrop = WetTeardropPlane(localP.xz, wDir2, wPerp2, tFlow * 0.55, 15.0, 13.0, 0.55, 17.3 + actorSeed, topGrad, wkTop) * wTri.y * saturate(n.y * 1.18);
+	}
+
+	float dropAct = saturate(simHit * 0.78 + wetFilm * 0.96) * keepSurface * (hair > 0.5 ? 0.50 : 1.0);
+	dropDome = (lerp(dXY * wZ + dZY * wX, topDrop, wTri.y * 0.65)) * dropAct;
+	rivMask = saturate(rivMask + wake * 0.68 * dropAct);
+	clothSoak = saturate(clothSoak + wake * 0.38 * dropAct);
+
+	// 2D勾配を接平面の crossWorld / flowWorld へ合成し、どのカメラ角度からでも空光を屈折・反射する3D透明凸レンズ水滴法線を作る
+	float gCross = ((dot(gXY, pXY) * wZ + dot(gZY, pZY) * wX) * 0.72 + rivCrossGrad * 0.28) * dropAct;
+	float gAlong = ((dot(gXY, fXY) * wZ + dot(gZY, fZY) * wX) * 0.72 - splashRingOut * 0.42) * dropAct;
+	float pendantRim = edgeHang * saturate(wetFilm * 1.40);
+	gAlong -= pendantRim * 0.32;
+	nWater = normalize(n - crossWorld * gCross - flowWorld * gAlong);
+}
+
+// 個体別気候シミュレーション（ClimSimA/B）を体・アバターへ視覚化
+// Lit 前：アルベド・粗さ・F0（寒さ赤らみ、火照り、降灰黒ずみ、砂塵、積雪、霧結露、泥水筋）
+void ApplyCharClimSimSurf(inout float3 albedo, inout float rough, inout float3 f0,
+	float3 n, float3 localP, float skin, float hair, float person, float matKind)
+{
+	[branch] if (WetSim.w <= 0.01 || (person < 0.5 && hair < 0.5)) return;
+	float chill = saturate(ClimSimA.x);
+	float heat = saturate(ClimSimA.y);
+	float ash = saturate(ClimSimA.z);
+	float sand = saturate(ClimSimA.w);
+	float snow = saturate(ClimSimB.x);
+	float mist = saturate(ClimSimB.y);
+	float mud = saturate(ClimSimB.w);
+	float seed = WetSim.w * 37.0;
+	float localY = saturate(localP.y / 1.62);
+	float topFace = saturate(n.y * 0.72 + 0.28);
+	float cheekZone = saturate(1.0 - abs(localY - 0.78) * 4.2) * saturate(abs(localP.x) * 2.4 + 0.15);
+	float tipZone = saturate(1.0 - abs(localY - 0.82) * 5.5) * (1.0 - saturate(abs(localP.x) * 3.5));
+	float earZone = saturate(1.0 - abs(localY - 0.80) * 5.0) * saturate(abs(localP.x) * 3.8 - 0.55);
+	float knuckle = saturate(1.0 - abs(localY - 0.48) * 3.6) * saturate(abs(localP.x) * 2.8 - 0.35);
+	float kneeZone = saturate(1.0 - abs(localY - 0.28) * 4.0);
+	float flushMask = saturate(cheekZone * 1.15 + tipZone * 0.85 + earZone * 0.70 + knuckle * 0.35 + kneeZone * 0.22);
+	float mott = fbm2(localP.xy * 9.4 + localP.z * 7.2 + seed * 0.17);
+
+	if (chill > 0.04 && skin > 0.30) {
+		float blushAmt = chill * flushMask * (0.55 + mott * 0.45);
+		albedo = lerp(albedo, albedo * float3(1.18, 0.72, 0.68), blushAmt * 0.52);
+		rough = lerp(rough, min(rough + 0.04, 0.72), chill * 0.22);
+	}
+	if (heat > 0.05) {
+		float glowAmt = heat * (skin > 0.30 ? (0.42 + flushMask * 0.58) : 0.18);
+		if (skin > 0.30) {
+			albedo = lerp(albedo, albedo * float3(1.10, 0.92, 0.86), glowAmt * 0.38);
+			rough = lerp(rough, 0.08, heat * 0.35 * (0.55 + flushMask * 0.45));
+			f0 = lerp(f0, float3(0.045, 0.043, 0.040), heat * 0.40);
+		}
+		if (skin < 0.25 && hair < 0.5 && matKind >= -0.05) {
+			float collar = saturate(1.0 - abs(localY - 0.72) * 3.8) * (0.4 + topFace * 0.6);
+			float damp = heat * collar * (0.55 + mott * 0.45);
+			albedo = lerp(albedo, pow(max(albedo, 1e-4), 1.18) * 0.78, damp * 0.55);
+		}
+	}
+	if (ash > 0.03) {
+		float soot = ash * (topFace * 0.72 + (1.0 - localY) * 0.18 + mott * 0.28) * (hair > 0.5 ? 1.15 : 1.0);
+		albedo = lerp(albedo, albedo * float3(0.22, 0.18, 0.16), saturate(soot * 0.78));
+		rough = lerp(rough, min(rough + 0.12, 0.85), ash * 0.35);
+	}
+	if (sand > 0.03) {
+		float dustZone = saturate((1.0 - localY) * 1.15) * 0.70 + topFace * 0.30;
+		float dust = sand * dustZone * (0.55 + mott * 0.45);
+		albedo = lerp(albedo, lerp(albedo, float3(0.78, 0.62, 0.38), 0.72), dust * 0.58);
+		rough = lerp(rough, min(rough + 0.10, 0.88), sand * 0.30);
+	}
+	if (snow > 0.04) {
+		float pile = snow * pow(saturate(topFace), 1.35) * (0.55 + mott * 0.45) * lerp(1.0, 0.55, hair);
+		albedo = lerp(albedo, lerp(albedo, float3(0.92, 0.96, 1.0), 0.88), pile * 0.72);
+		rough = lerp(rough, 0.55, pile * 0.40);
+	}
+	if (mist > 0.05 && chill < 0.55) {
+		float dew = mist * (hair > 0.5 ? 0.85 : (skin > 0.3 ? 0.45 : 0.30)) * (0.4 + topFace * 0.6);
+		rough = lerp(rough, 0.12, dew * 0.28);
+		f0 = lerp(f0, float3(0.04, 0.042, 0.045), dew * 0.35);
+	}
+	if (mud > 0.04) {
+		float ringTmp;
+		float streak = WetImpactPatch(localP.xy, float2(0.08, -1.0), float2(1.0, 0.0), Eye.w * 0.2, 7.5, mud, mud * 0.85, 55.0 + seed, ringTmp);
+		float mudMask = streak * smoothstep(0.95, 0.08, localY) * mud;
+		albedo = lerp(albedo, lerp(albedo, float3(0.28, 0.22, 0.16), 0.75), mudMask * 0.70);
+	}
+}
+
+// Lit 後：汗艶・吐息霜・雪きらめき・霧露の加算ハイライト
+void ApplyCharClimSimLit(inout float3 col, float3 n, float3 v, float3 localP, float skin, float hair, float person, float sh)
+{
+	[branch] if (WetSim.w <= 0.01 || (person < 0.5 && hair < 0.5)) return;
+	float chill = saturate(ClimSimA.x);
+	float heat = saturate(ClimSimA.y);
+	float snow = saturate(ClimSimB.x);
+	float mist = saturate(ClimSimB.y);
+	float seed = WetSim.w * 37.0;
+	float localY = saturate(localP.y / 1.62);
+	float topFace = saturate(n.y * 0.72 + 0.28);
+	float cheekZone = saturate(1.0 - abs(localY - 0.78) * 4.2) * saturate(abs(localP.x) * 2.4 + 0.15);
+	float tipZone = saturate(1.0 - abs(localY - 0.82) * 5.5) * (1.0 - saturate(abs(localP.x) * 3.5));
+	float earZone = saturate(1.0 - abs(localY - 0.80) * 5.0) * saturate(abs(localP.x) * 3.8 - 0.55);
+	float flushMask = saturate(cheekZone * 1.15 + tipZone * 0.85 + earZone * 0.70);
+	float mott = fbm2(localP.xy * 9.4 + localP.z * 7.2 + seed * 0.17);
+
+	if (chill > 0.04 && skin > 0.30) {
+		float blushAmt = chill * flushMask * (0.55 + mott * 0.45);
+		col = lerp(col, col * float3(1.10, 0.90, 0.92) + float3(0.055, 0.010, 0.016), blushAmt * 0.42);
+		if (chill > 0.55 && topFace > 0.35)
+			col += float3(0.86, 0.95, 1.0) * Sparkle(localP.xz + localP.y, Eye.w, 28.0, 0.962) * chill * topFace * 0.28;
+	}
+	if (heat > 0.05) {
+		float glowAmt = heat * (skin > 0.30 ? (0.42 + flushMask * 0.58) : 0.18);
+		if (skin > 0.30)
+			col = lerp(col, col * float3(1.08, 0.95, 0.90) + float3(0.04, 0.012, 0.006), glowAmt * 0.40);
+		float sweatFilm = heat * topFace * (skin > 0.25 ? 0.85 : 0.35) * (0.55 + mott * 0.45);
+		if (sweatFilm > 0.04) {
+			float3 l = normalize(LightDir.xyz);
+			float3 h = normalize(l + v);
+			float ndh = saturate(dot(n, h));
+			float3 skyH = normalize(v * 0.7 + float3(0, 0.55, 0));
+			float ndSky = saturate(dot(n, skyH));
+			col += SunTint() * pow(ndh, 70.0) * sweatFilm * 0.22 * (0.4 + 0.6 * sh);
+			col += float3(0.90, 0.96, 1.0) * pow(ndSky, 28.0) * sweatFilm * 0.16;
+			float beadRing;
+			float bead = WetImpactPatch(localP.xy, float2(0, -1), float2(1, 0), Eye.w * 0.55, 26.0, heat * 0.85, heat * 0.55, 41.0 + seed, beadRing);
+			col += float3(0.92, 0.97, 1.0) * bead * heat * (skin > 0.3 ? 0.28 : 0.12);
+		}
+	}
+	if (snow > 0.04) {
+		float pile = snow * pow(saturate(topFace), 1.35) * (0.55 + mott * 0.45) * lerp(1.0, 0.55, hair);
+		float3 frost = float3(0.92, 0.96, 1.0);
+		col = lerp(col, max(col, frost * 0.85), pile * 0.45);
+		if (pile > 0.12)
+			col += frost * Sparkle(localP.xz * 1.4 + localP.y, Eye.w * 0.6, 18.0, 0.948) * pile * 0.35;
+	}
+	if (mist > 0.05 && chill < 0.55) {
+		float dew = mist * (hair > 0.5 ? 0.85 : (skin > 0.3 ? 0.45 : 0.30)) * (0.4 + topFace * 0.6);
+		col += float3(0.88, 0.94, 1.0) * fbm2(localP.xy * 22.0 + seed) * dew * 0.12 * (0.5 + 0.5 * sh);
+	}
+}
+
 // 雨・強雨・雹は下へ筋を引き、裾と下向きの面で溜まる。雪は上面に残り、灰は上面から筋になって落ちる。暑い昼は肌を汗が伝う。
-float3 RainSlide(float3 col, float3 albedo, float3 n, float3 v, float3 w, float sh, float hairAmt, float flesh)
+float3 RainSlide(float3 col, float3 albedo, float3 n, float3 v, float3 w, float3 localP, float sh, float hairAmt, float flesh, float person)
 {
 	float rain = RainAmt();
 	float wx = Wx.x;
@@ -1204,8 +1630,10 @@ float3 RainSlide(float3 col, float3 albedo, float3 n, float3 v, float3 w, float 
 	float ash = (wx > 2.5 && wx < 3.5) ? 1.0 : 0.0;
 	float hail = (wx > 6.5 && wx < 7.5) ? 0.7 : 0.0;
 	float hot = HotAmt();
-	float water = max(rain, hail);
+	// キャラ・アバターの雨濡れと水滴は PSM 内の物理2層シェーダ（EvalCharRainPhys）で処理するため二重掛けしない
+	float water = (person > 0.5 || hairAmt > 0.5) ? (hail * 0.45) : max(rain, hail);
 	[branch] if (water < 0.01 && snow < 0.5 && ash < 0.5 && hot < 0.04) return col;
+	float3 pRef = (person > 0.5 || hairAmt > 0.5) ? localP : w;
 	float3 up = float3(0, 1, 0);
 	float ny = dot(n, up);
 	float3 upHill = up - n * ny;
@@ -1214,35 +1642,34 @@ float3 RainSlide(float3 col, float3 albedo, float3 n, float3 v, float3 w, float 
 	float3 across = cross(n, downV);
 	float al = length(across);
 	across = al > 1e-3 ? across / al : float3(1, 0, 0);
-	float side = dot(w, across);
-	float along = dot(w, downV);
+	float side = dot(pRef, across);
+	float along = dot(pRef, downV);
 	float sky = saturate(ny);
 	float wall = saturate(sl);
 	float hang = saturate(-ny);
-	float laneN = lerp(10.0, 20.0, saturate(hairAmt + flesh * 0.3));
-	float lane = abs(frac(side * laneN + fbm2(w.xz * 1.6) * 0.22) - 0.5);
+	float laneN = lerp(8.0, 14.0, hairAmt);
+	float lane = abs(frac(side * laneN + fbm2(pRef.xz * 1.6) * 0.28) - 0.5);
 	float path = smoothstep(0.455, 0.5, 0.5 - lane);
 	float spd = lerp(1.35, 2.6, saturate(water)) * lerp(0.85, 1.35, hairAmt);
-	float flow = along * lerp(16.0, 28.0, hairAmt) - Eye.w * spd;
+	float flow = along * lerp(14.0, 24.0, hairAmt) - Eye.w * spd;
 	float bead = pow(saturate(sin(flow) * 0.5 + 0.5), lerp(7.0, 11.0, hairAmt));
 	float tail = pow(saturate(sin(flow + 0.7) * 0.5 + 0.5), 2.4) * path;
 	float run = bead * path * wall;
 	float tip = hang * (0.35 + bead) * (0.45 + path);
-	float film = sky * (0.3 + 0.7 * fbm2(w.xz * 5.2 + float2(0.0, -Eye.w * 0.08)));
+	float film = sky * (0.3 + 0.7 * fbm2(pRef.xz * 5.2 + float2(0.0, -Eye.w * 0.08)));
 	float3 l = normalize(LightDir.xyz);
 	float3 h = normalize(l + v);
 	float ndl = saturate(dot(n, l));
 	float ndh = saturate(dot(n, h));
 	if (water > 0.01) {
-		float wet = saturate((film * 0.75 + run * 1.5 + tail * 0.7 + tip * 0.8 + wall * 0.12) * water);
-		col *= lerp(1.0, lerp(float3(0.64, 0.72, 0.80), float3(0.74, 0.80, 0.86), flesh), saturate(wet * 0.72));
-		float gloss = pow(ndh, lerp(48.0, 96.0, max(hairAmt, flesh)));
-		col += float3(0.72, 0.88, 1.0) * gloss * ndl * sh * wet * 0.55;
-		col += float3(0.86, 0.94, 1.0) * (run * 0.85 + tail * 0.42 + tip * 1.05) * water * (0.55 + 0.45 * sh);
-		col += albedo * pow(1.0 - saturate(dot(n, v)), 2.2) * wet * 0.12;
+		float wet = saturate((film * 0.75 + run * 1.4 + tail * 0.65 + tip * 0.75 + wall * 0.12) * water);
+		col *= lerp(1.0, float3(0.72, 0.78, 0.84), saturate(wet * 0.55));
+		float gloss = pow(ndh, 64.0);
+		col += float3(0.78, 0.90, 1.0) * gloss * ndl * sh * wet * 0.52;
+		col += float3(0.86, 0.94, 1.0) * (run * 0.75 + tail * 0.36 + tip * 0.85) * water * (0.55 + 0.45 * sh);
 	}
 	if (snow > 0.5) {
-		float cling = sky * (0.4 + 0.6 * fbm2(w.xz * 5.5));
+		float cling = sky * (0.4 + 0.6 * fbm2(pRef.xz * 5.5));
 		col = lerp(col, float3(0.93, 0.96, 1.0), cling * 0.5);
 		float meltSpd = 0.42 * (1.0 + saturate(AirL.w / 12.0) * 0.65);
 		float mf = along * 12.0 - Eye.w * meltSpd;
@@ -1251,21 +1678,21 @@ float3 RainSlide(float3 col, float3 albedo, float3 n, float3 v, float3 w, float 
 		col *= lerp(1.0, float3(0.82, 0.88, 0.94), melt * 0.35);
 	}
 	if (ash > 0.5) {
-		float dust = sky * (0.45 + 0.55 * fbm2(w.xz * 3.6 + float2(Eye.w * 0.02, 0.0)));
+		float dust = sky * (0.45 + 0.55 * fbm2(pRef.xz * 3.6 + float2(Eye.w * 0.02, 0.0)));
 		col = lerp(col, col * float3(0.32, 0.28, 0.26), dust * 0.62);
 		float af = along * 9.0 - Eye.w * 0.28;
 		float smear = pow(saturate(sin(af) * 0.5 + 0.5), 3.0) * path * wall;
 		col = lerp(col, float3(0.20, 0.16, 0.14), smear * 0.72 + tip * dust * 0.4);
 	}
 	if (hot > 0.04 && flesh > 0.4 && hairAmt < 0.5) {
-		float sLane = abs(frac(side * 7.0 + fbm2(w.xy * 2.4)) - 0.5);
-		float sPath = smoothstep(0.47, 0.5, 0.5 - sLane);
-		float sf = along * 13.0 - Eye.w * 0.48;
-		float drop = pow(saturate(sin(sf) * 0.5 + 0.5), 16.0) * sPath;
-		float sheen = (sky * 0.55 + wall * 0.25) * fbm2(w.xz * 7.0 + w.y * 3.0);
-		col *= lerp(1.0, float3(0.84, 0.72, 0.66), (sheen * 0.28 + drop * 0.22) * hot);
-		col += float3(1.0, 0.95, 0.90) * (drop * wall * 0.9 + tip * drop * 0.7 + sheen * sky * 0.12) * hot * (0.45 + 0.55 * sh);
-		col += float3(1.0, 0.97, 0.94) * pow(ndh, 70.0) * ndl * drop * hot * 0.35;
+		float2 sweatGrad; float sweatWake;
+		float2 fSw = float2(0.0, -1.0), pSw = float2(1.0, 0.0);
+		float sDrop = WetTeardropPlane(pRef.xy + pRef.zy * 0.35, fSw, pSw, Eye.w * 0.32, 14.0, 9.0, 0.84, 21.5, sweatGrad, sweatWake);
+		float sheen = (sky * 0.55 + wall * 0.35) * saturate(0.45 + 0.55 * fbm3(pRef.xz * 5.0 + pRef.y * 2.5));
+		col = lerp(col, pow(max(col, 1e-4), float3(1.04, 1.08, 1.10)), sheen * hot * 0.35);
+		float3 nSw = normalize(n - across * sweatGrad.x * 0.32 - downV * sweatGrad.y * 0.32);
+		float ndhSw = saturate(dot(nSw, h));
+		col += float3(1.0, 0.96, 0.92) * (pow(ndhSw, 42.0) * sheen * 0.14 + pow(ndhSw, 160.0) * sDrop * 0.85) * hot * (0.45 + 0.55 * sh);
 	}
 	return col;
 }
@@ -1368,15 +1795,23 @@ GOut PSM(PSIn i)
 			sex = uy;
 		}
 	}
+	const float rain = RainAmt();
+	const bool hasActorWet = (WetSim.w > 0.01);
+	const float actorWetMax = max(WetSim.x, max(WetSim.y, WetSim.z));
+	const float wetEnv = hasActorWet ? saturate(actorWetMax) : saturate(max(rain, FxMore.x * 0.88));
+	// VSSB（インスタンシング時 World=MIdent）でも正確にキャラ足元 0..1.65m のローカル座標を保持するよう頂点入力から直接受け取る
+	float3 localSurfP = float3(i.mapxz.x, i.mapxz.z, i.mapxz.y);
 	if (matKind < 0.5 && sex > 0.5) {
 		skin = max(skin, sex > 1.5 ? 0.94 : 0.80);
 		if (ReflectInfo.z < 0.5) {
-			float pore = fbm2(i.w.xz * 48.0 + i.w.y * 36.0);
-			float pore2 = fbm2(i.w.xz * 104.0 - i.w.y * 74.0);
-			albedo *= lerp(sex > 1.5 ? 0.976 : 0.986, sex > 1.5 ? 1.022 : 1.012, pore * 0.65 + pore2 * 0.35);
+			// 肌マイクロ凹凸をキャラローカルに固定し、濡れていくにつれて水膜が毛穴を満たして滑らかになる
+			float drySkin = 1.0 - saturate(wetEnv * 1.18);
+			float pore = fbm2(localSurfP.xz * 44.0 + localSurfP.y * 32.0);
+			float pore2 = fbm2(localSurfP.xz * 96.0 - localSurfP.y * 68.0);
+			albedo *= lerp(1.0, lerp(sex > 1.5 ? 0.980 : 0.988, sex > 1.5 ? 1.018 : 1.010, pore * 0.65 + pore2 * 0.35), 0.15 + 0.85 * drySkin);
 			float3 tSkin = normalize(cross(abs(n.y) > 0.88 ? float3(1, 0, 0) : float3(0, 1, 0), n));
 			float3 bSkin = cross(n, tSkin);
-			n = normalize(n + (tSkin * (pore - 0.5) + bSkin * (pore2 - 0.5)) * (sex > 1.5 ? 0.045 : 0.075));
+			n = normalize(n + (tSkin * (pore - 0.5) + bSkin * (pore2 - 0.5)) * (sex > 1.5 ? 0.042 : 0.068) * (0.12 + 0.88 * drySkin));
 		}
 	} else if (matKind > 0.5)
 		skin = 0;
@@ -1421,31 +1856,78 @@ GOut PSM(PSIn i)
 		rough = lerp(rough, 0.08, 0.7);
 		f0 = lerp(f0, float3(0.06, 0.08, 0.09), 0.5);
 	}
-	const float rain = RainAmt();
-	{
+	float wetFilmC = 0.0, clothSoakC = 0.0, dropDomeC = 0.0, rivMaskC = 0.0, splashRingC = 0.0;
+	float skinWetC = 0.0;
+	float3 nWaterC = n;
+	float3 flowWorldC = float3(0, -1, 0);
+	const bool charWetOn = (wetEnv > 0.012) && (person > 0.5 || hair > 0.5);
+	[branch] if (charWetOn) {
+		EvalCharRainPhys(i.w, localSurfP, n, wetEnv, rain, skin, hair, matSlice >= 0.0 ? -1.0 : matKind,
+			wetFilmC, clothSoakC, dropDomeC, rivMaskC, splashRingC, nWaterC, flowWorldC);
+		if (hair > 0.5) {
+			// 濡れ髪：雨粒から濡れ広がるにつれて束がしっとり締まり、深く艶やかな濡れ色になる
+			albedo = pow(max(albedo, 1e-4), 1.26) * lerp(1.0, 0.44, wetFilmC * 0.94);
+			rough = lerp(rough, 0.036, wetFilmC * 0.96);
+			f0 = lerp(f0, float3(0.060, 0.062, 0.066), wetFilmC * 0.92);
+		} else if (skin > 0.35) {
+			// 濡れ肌：雨粒が当たった箇所と水筋がしっとり濃く血色を帯び、水膜の強い艶と乾き残り部分の対比が出る
+			skinWetC = saturate(clothSoakC * 0.86 + wetFilmC * 0.52 + rivMaskC * 0.48 + dropDomeC * 0.50);
+			float3 richSkin = pow(max(albedo, 1e-4), float3(1.16, 1.30, 1.38)) * float3(0.86, 0.76, 0.72);
+			albedo = lerp(albedo, richSkin, skinWetC * 0.94);
+			rough = lerp(rough, 0.038, skinWetC * 0.96);
+			f0 = lerp(f0, float3(0.048, 0.047, 0.046), skinWetC * 0.94);
+		} else {
+			// アバター衣装・装備の雨粒浸潤シミュレーション：雨粒着弾斑・水筋・裾の保水に沿って濃淡をもって濡れ沈み、薄い白系衣装は肌がほのかに透ける
+			float isMetal = ((matKind > 2.5 && matKind < 3.5) || (matKind > 4.5 && matKind < 5.5) || (matSlice >= 0.0 && matSlice < 24.0)) ? 1.0 : 0.0;
+			float isSilkSheer = ((matKind > 0.5 && matKind < 1.5) || (matKind > 6.5 && matKind < 7.5)) ? 1.0 : 0.0;
+			float isLeather = (matKind > 1.5 && matKind < 2.5) ? 1.0 : 0.0;
+			float soak = clothSoakC * (1.0 - isMetal);
+			if (soak > 0.005) {
+				float origLum = dot(albedo, float3(0.30, 0.59, 0.11));
+				float darkK = isLeather > 0.5 ? 0.44 : (isSilkSheer > 0.5 ? 0.42 : 0.31);
+				// 水筋と着弾中心ほどもう一段深く濡れ沈み、均一な灰色シャツに見えないリアルな濡れむらを残す
+				float streakDeep = lerp(1.0, 0.72, saturate(rivMaskC * 1.25 + dropDomeC * 0.95));
+				float3 soaked = pow(max(albedo, 1e-4), 1.38) * darkK * streakDeep;
+				// 白・淡色ブラウス等は雨で濡れて肩・胸・お腹へ密着した箇所から温かい肌色がしっとり透ける
+				float bodyCling = saturate(n.y * 0.45 + 0.65) * soak;
+				float clingTrans = saturate((origLum - 0.12) * 1.65) * bodyCling * (isSilkSheer > 0.5 ? 0.64 : 0.46);
+				float3 warmFlesh = float3(0.58, 0.39, 0.33);
+				soaked = lerp(soaked, lerp(soaked, warmFlesh, 0.56) + float3(0.055, 0.026, 0.020), clingTrans);
+				albedo = lerp(albedo, soaked, saturate(soak * 0.97));
+			}
+			float coatWet = saturate(wetFilmC * 0.94 + rivMaskC * 0.52 + dropDomeC * 0.48);
+			rough = lerp(rough, isMetal > 0.5 ? 0.038 : 0.045, coatWet * 0.95);
+			f0 = lerp(f0, max(f0, float3(0.048, 0.050, 0.052)), coatWet * (1.0 - isMetal * 0.7));
+		}
+	} else if (!hasActorWet && rain > 0.01) {
 		float coat = saturate(person * 0.88 + hair * 1.05);
-		if (rain > 0.01 && coat > 0.02) {
+		if (coat > 0.02) {
 			float up = saturate(n.y * 0.65 + 0.35);
-			float drop = fbm2(i.w.xz * 14.0 + i.w.y * 9.0);
-			float k = saturate(rain * coat * saturate(0.55 + drop * 0.45) * up);
-			albedo *= lerp(1.0, float3(0.62, 0.70, 0.78), k * 0.72);
-			rough = lerp(rough, lerp(0.12, 0.06, hair), k * 0.9);
-			f0 = lerp(f0, lerp(float3(0.055, 0.06, 0.07), float3(0.08, 0.085, 0.09), hair), k);
+			float k = saturate(rain * coat * up);
+			albedo *= lerp(1.0, 0.74, k * 0.55);
+			rough = lerp(rough, 0.11, k * 0.85);
+			f0 = lerp(f0, float3(0.045, 0.048, 0.052), k);
 		}
 	}
 	float skinLit = skin * 0.85;
 	if (matKind < 0.5 && sex > 1.5) skinLit = min(skin * 1.05, 1.0);
 	else if (matKind < 0.5 && sex > 0.5) skinLit = skin * 0.70;
+	if (charWetOn && skin > 0.35) skinLit = min(skinLit + skinWetC * 0.32, 1.28);
+	// 個体別の寒暖・灰・砂・雪・霧・泥をアルベドへ載せてから照明
+	ApplyCharClimSimSurf(albedo, rough, f0, n, localSurfP, skin, hair, person, matSlice >= 0.0 ? -1.0 : matKind);
 	float3 col = Lit(albedo, n, v, rough, f0, sh, skinLit);
+	ApplyCharClimSimLit(col, n, v, localSurfP, skin, hair, person, sh);
 	const float3 lLight = normalize(LightDir.xyz);
 	const float3 sunC = SunTint();
 	const float coldK = ColdAmt();
 	const float hotK = HotAmt();
-	// 布ベルベット光沢（服）と二段アニソ髪ハイライト
+	const float dryClothKeep = 1.0 - saturate(clothSoakC * 0.92);
+	const float drySkinKeep = 1.0 - saturate(skinWetC * 0.94);
+	// 布ベルベット光沢（乾いた繊維の産毛散乱。濡れると水膜に沈んで消え、代わりに水膜の鋭い艶へ置き換わる）
 	if (person > 0.5 && hair < 0.5 && skin < 0.25 && matSlice < 0.0 && matKind < 0.5 && sex < 0.5) {
 		float ndvC = saturate(dot(n, v));
 		float sheen = pow(1.0 - ndvC, 3.0) * (0.45 + 0.55 * saturate(dot(n, lLight) * 0.5 + 0.5));
-		col += lerp(albedo, sunC, 0.35) * sheen * 0.16 * (0.45 + 0.55 * sh);
+		col += lerp(albedo, sunC, 0.35) * sheen * 0.16 * dryClothKeep * (0.45 + 0.55 * sh);
 	}
 	if (person > 0.5 && hair < 0.5 && sex > 0.5) {
 		float3 hS = normalize(lLight + v);
@@ -1465,13 +1947,14 @@ GOut PSM(PSIn i)
 				col += SkyAmb.rgb * pow(saturate(dot(n, normalize(float3(0.15, 0.85, 0.5) + v))), 90.0) * eyeGlint * 0.42;
 			}
 			if (lipMask > 0.05) {
-				col += sunC * pow(ndhS, 42.0) * ndlS * lipMask * sh * 0.14;
+				col += sunC * pow(ndhS, 42.0) * ndlS * lipMask * sh * (0.14 + skinWetC * 0.18);
 			}
 			if (sex > 1.5) {
 				float edge = pow(1.0 - ndvS, 2.0);
 				float fuzz = pow(1.0 - ndvS, 3.6);
 				col += albedo * float3(1.14, 0.56, 0.44) * sunC * edge * 0.22 * (0.55 + 0.45 * sh);
-				col += lerp(albedo, float3(1.0, 0.92, 0.88), 0.5) * fuzz * (0.07 + 0.05 * sh);
+				// 乾いた産毛散乱（fuzz）は肌が濡れると消え、粉っぽさのない艶やかな濡れ肌になる
+				col += lerp(albedo, float3(1.0, 0.92, 0.88), 0.5) * fuzz * (0.07 + 0.05 * sh) * drySkinKeep;
 				col += sunC * pow(ndhS, 16.0) * ndlS * sh * (0.058 + hotK * 0.04);
 				col += sunC * pow(ndhS, 96.0) * ndlS * sh * (0.082 + hotK * 0.06);
 			} else {
@@ -1493,7 +1976,7 @@ GOut PSM(PSIn i)
 			float damp = saturate(1.2 - dot(albedo, float3(0.25, 0.55, 0.20)));
 			col += albedo * sunC * silk * ndlS * sh * 0.32;
 			col += sunC * silk * ndlS * sh * 0.10 * damp;
-			col += albedo * pow(1.0 - ndvS, 2.5) * sh * 0.10;
+			col += albedo * pow(1.0 - ndvS, 2.5) * sh * 0.10 * dryClothKeep;
 		} else if (matKind < 2.5) {
 			float grain = (ReflectInfo.z > 0.5) ? 0.5 : fbm2(i.w.xz * 62.0 + i.w.y * 44.0);
 			col *= lerp(0.95, 1.04, grain);
@@ -1504,17 +1987,17 @@ GOut PSM(PSIn i)
 		} else if (matKind < 4.5) {
 			float weave = (ReflectInfo.z > 0.5) ? 0.5 : fbm2(i.w.xz * 82.0 + i.w.y * 64.0);
 			col *= lerp(0.96, 1.03, weave);
-			col += albedo * pow(1.0 - ndvS, 3.8) * sh * 0.065;
+			col += albedo * pow(1.0 - ndvS, 3.8) * sh * 0.065 * dryClothKeep;
 		} else if (matKind < 6.5) {
 			float sheen = pow(1.0 - ndvS, 2.1);
-			col += lerp(albedo, float3(1.0, 0.90, 0.94), 0.45) * sunC * sheen * ndlS * sh * 0.28;
+			col += lerp(albedo, float3(1.0, 0.90, 0.94), 0.45) * sunC * sheen * ndlS * sh * 0.28 * dryClothKeep;
 		} else if (matKind < 7.5) {
-			col += sunC * pow(1.0 - ndvS, 1.7) * sh * 0.18;
+			col += sunC * pow(1.0 - ndvS, 1.7) * sh * 0.18 * dryClothKeep;
 			col += albedo * pow(ndhS, 36.0) * ndlS * sh * 0.12;
 		} else {
 			float fuzz = (ReflectInfo.z > 0.5) ? 0.5 : fbm2(i.w.xz * 42.0 + i.w.y * 30.0);
 			col *= lerp(0.95, 1.03, fuzz);
-			col += albedo * pow(1.0 - ndvS, 3.0) * sh * 0.085;
+			col += albedo * pow(1.0 - ndvS, 3.0) * sh * 0.085 * dryClothKeep;
 		}
 	}
 	if (hair > 0.5) {
@@ -1571,29 +2054,72 @@ GOut PSM(PSIn i)
 		col += tr * frC * rimA * (0.5 + 0.5 * sh) * (1. - person * 0.72);
 	}
 	col += emis;
-	{
-		float coat = saturate(person * 0.88 + hair * 1.05);
-		if (rain > 0.01 && coat > 0.02) {
-			float3 hh = normalize(lLight + v);
-			float ndl = saturate(dot(n, lLight));
-			float ndv = saturate(dot(n, v));
-			float ndh = saturate(dot(n, hh));
-			float k = saturate(rain * coat * saturate(n.y * 0.65 + 0.35));
-			col += float3(0.72, 0.88, 1.0) * pow(ndh, lerp(36.0, 72.0, hair)) * ndl * sh * k * 0.55;
-			col += float3(0.55, 0.72, 0.9) * pow(1.0 - ndv, 2.2) * k * 0.28;
-			if (hair > 0.5) {
-				float3 tng = normalize(cross(abs(n.y) > 0.92 ? float3(1, 0, 0) : float3(0, 1, 0), n));
-				float ah = dot(tng, hh);
-				float spec = pow(saturate(sqrt(saturate(1. - ah * ah)) * ndh), 64.0);
-				col += float3(0.85, 0.95, 1.0) * spec * ndl * k * 0.7;
-				float strk = pow(saturate(sin(i.w.y * 28.0 + i.w.x * 6.0) * 0.5 + 0.5), 4.0);
-				col += float3(0.7, 0.85, 1.0) * strk * k * 0.18 * sh;
-			}
+	[branch] if (charWetOn) {
+		// 透明クリアコート水膜（屈折率 1.333）＋雨粒着弾リング＋透明な水筋・雫のレンズ屈折＆全周スカイ艶
+		// （白い紙片のようなベタ塗りは一切行わず、逆光や翼の影の中でも曇天の天頂空光を映して濡れ艶と半透明水滴を立体的に浮かび上がらせる）
+		float3 hW = normalize(lLight + v);
+		float3 skyZenithH = normalize(float3(v.x * 0.35, 0.94, v.z * 0.35) + v);
+		// カメラ上方の雨空ドーム（逆光・影の中でも肩・鎖骨・胸・腕・太もも・スカートひだの立体曲面に濡れた水艶が走る）
+		float3 camSkyDir = normalize(v * 0.84 + float3(0.0, 0.44, 0.0));
+		float3 hCamSky = normalize(camSkyDir + v);
+		float ndlW = saturate(dot(nWaterC, lLight));
+		float ndvW = saturate(dot(nWaterC, v));
+		float ndhW = saturate(dot(nWaterC, hW));
+		float ndhSky = saturate(dot(nWaterC, skyZenithH));
+		float ndhCam = saturate(dot(nWaterC, hCamSky));
+		float coatMask = saturate(max(skinWetC, wetFilmC * 0.94) + rivMaskC * 0.65 + dropDomeC * 1.0);
+
+		// 透明な水滴・水筋内部のレンズ屈折：中心は完全に透明で下地を見せ、上縁の全反射陰と下縁の半透明コースティクスで水の立体感を出す
+		if (dropDomeC > 0.006 || rivMaskC > 0.012 || splashRingC > 0.008) {
+			float3 refractKey = normalize(camSkyDir * 0.55 + float3(0.0, 0.65, 0.0) + lLight * 0.35);
+			float lensFocus = saturate(dot(n - nWaterC, refractKey * 0.62 + flowWorldC * 0.68) * 2.9);
+			float lensShade = saturate(dot(nWaterC - n, refractKey * 0.68 - flowWorldC * 0.45) * 2.6);
+			col *= lerp(1.0, 0.72, lensShade * saturate(dropDomeC * 1.55 + rivMaskC * 0.65 + splashRingC * 0.75));
+			// 濃い紫や黒の衣装の上でも水滴下縁の屈折光が半透明に輝くよう、空光ベースの透過コースティクスを加算
+			float3 skyTint = lerp(SkyAmb.rgb * 1.25, float3(0.86, 0.93, 1.0), 0.52);
+			float3 causticCol = max(albedo * 1.35, skyTint * 0.34) * lerp(sunC, skyTint, 0.55);
+			col += causticCol * lensFocus * (dropDomeC * 0.88 + rivMaskC * 0.38 + splashRingC * 0.55) * (0.68 + 0.32 * sh);
+		}
+
+		// 水膜のフレネル反射（正面 F0=2% は透明、輪郭と水滴の曲面縁だけ雨空をシャープに映す）
+		float fresGrazing = 0.02 + 0.98 * pow(1.0 - ndvW, 4.0);
+		float3 rWater = reflect(-v, nWaterC);
+		float coatMip = lerp(1.05, 0.05, saturate(dropDomeC * 1.85 + rivMaskC * 0.95));
+		float3 envW = (Q.x < 0.5) ? SphereLookupEarly(rWater) : EnvMap.SampleLevel(CL, rWater, coatMip).rgb;
+		float3 skyReflect = max(lerp(SkyAmb.rgb * 1.25, envW, 0.68), float3(0.42, 0.48, 0.58));
+		float skyUp = saturate(rWater.y * 0.68 + 0.48);
+		col += skyReflect * fresGrazing * skyUp * coatMask * (skin > 0.35 ? 0.56 : 0.40) * (0.68 + 0.32 * sh);
+
+		// 濡れ肌・濡れ衣装の立体曲面をなぞる雨空水膜艶＋透明水滴・水筋・雨粒着弾リングの鋭いスペキュラ三日月ハイライト
+		float3 glintTint = lerp(sunC, float3(0.92, 0.97, 1.0), 0.56);
+		float3 skyGlintCol = max(lerp(SkyAmb.rgb * 1.55, float3(0.90, 0.96, 1.0), 0.55), float3(0.72, 0.80, 0.92));
+		float filmDirect = pow(ndhW, lerp(36.0, 68.0, hair)) * (0.24 + 0.76 * ndlW) * coatMask * 0.64;
+		// 曇天ドームの柔らかな濡れ艶（肩・胸・腕・脚・プリーツの曲面に沿う液体光沢）
+		float domeBroad = pow(ndhCam, skin > 0.35 ? 14.0 : 20.0) * saturate(nWaterC.y * 0.48 + 0.62) * coatMask * (skin > 0.35 ? 0.32 : 0.22);
+		float domeCrisp = pow(ndhSky, 34.0) * saturate(nWaterC.y * 0.55 + 0.55) * coatMask * (skin > 0.35 ? 0.36 : 0.25);
+		// 水滴の丸い上縁と水筋の稜線だけに結ぶ極小の透明水グレア（ベタ塗りではなく小さな光の粒として煌めく）
+		float beadMask = saturate(dropDomeC * 1.95 + rivMaskC * 0.85 + splashRingC * 1.20);
+		float dropSunSpec = pow(ndhW, 170.0) * (0.22 + 0.78 * ndlW) * beadMask * 1.55;
+		float dropSkySpec = (pow(ndhSky, 90.0) * 0.95 + pow(ndhCam, 105.0) * 1.05) * beadMask;
+		float rivSheen = pow(ndhCam, 44.0) * saturate(rivMaskC * 1.25 + splashRingC * 0.95) * 0.42;
+		col += glintTint * (filmDirect + dropSunSpec) * (0.38 + 0.62 * sh)
+			+ skyGlintCol * (domeBroad + domeCrisp + rivSheen + dropSkySpec * 1.22) * (0.72 + 0.28 * sh);
+
+		// 濡れ髪の束に沿った水膜アニソトロピック光沢（逆光時でも天頂空光で濡れ束の艶が出る）
+		if (hair > 0.5) {
+			float3 tngW = normalize(cross(abs(nWaterC.y) > 0.92 ? float3(1, 0, 0) : float3(0, 1, 0), nWaterC));
+			float ahW = dot(tngW, hW);
+			float ahSky = dot(tngW, skyZenithH);
+			float specH = pow(saturate(sqrt(saturate(1.0 - ahW * ahW)) * ndhW), 76.0) * ndlW * (0.42 + 0.58 * sh) * 0.62;
+			float specHSky = pow(saturate(sqrt(saturate(1.0 - ahSky * ahSky)) * ndhSky), 44.0) * 0.34;
+			col += glintTint * specH + skyGlintCol * specHSky * wetFilmC;
 		}
 	}
-	col = lerp(col, DewShade(col, albedo, n, v, sh, skin, hair), rain > 0.01 ? 1.0 : (1. - person * 0.6));
-	if (person > 0.5 || hair > 0.5) {
-		float runWx = rain;
+	float dewWeight = (person > 0.5 || hair > 0.5) ? ((charWetOn || hasActorWet) ? 0.0 : 0.38) : 1.0;
+	if (dewWeight > 0.01)
+		col = lerp(col, DewShade(col, albedo, n, v, sh, skin, hair), dewWeight);
+	if (!hasActorWet && (person > 0.5 || hair > 0.5)) {
+		float runWx = 0.0;
 		float wxx = Wx.x;
 		if (wxx > 1.5 && wxx < 3.5) runWx = 1.0;
 		if (wxx > 6.5 && wxx < 7.5) runWx = 1.0;
@@ -1604,7 +2130,7 @@ GOut PSM(PSIn i)
 			if (hr < 0.5 || (hr > 1.5 && hr < 3.5)) runWx = 1.0;
 		}
 		[branch] if (runWx > 0.01)
-			col = RainSlide(col, albedo, n, v, i.w, sh, hair, skin);
+			col = RainSlide(col, albedo, n, v, i.w, localSurfP, sh, hair, skin, person);
 	}
 	col = ApplyFloodSubmerge(col, i.w, n, v, 1.0);
 	col = FogAt(col, i.w);
@@ -2829,7 +3355,7 @@ GOut GroundPS(PSIn i, float theme)
 		}
 	}
 	nLit = MapNudge(nLit, i.w);
-	ApplyGroundMarks(i.mapxz, n, albedo, nLit, rough, glow);
+	ApplyGroundMarks(i.mapxz.xy, n, albedo, nLit, rough, glow);
 	float sh = ShadowAt(i.w, n);
 	float3 col = Lit(albedo, nLit, v, rough, f0, sh, 0);
 	col += glow * (0.7 + tier * 0.22);
@@ -2963,7 +3489,7 @@ GOut ExtraGround(PSIn i, float kind)
 	albedo *= lerp(float3(1, 1, 1), i.c.rgb, kind < 0.5 ? 0.08 : 0.18);
 	albedo *= lerp(1.0, 0.72, cliff);
 	if (kind > 1.5) gloss *= saturate(n.y * 1.15);
-	ApplyGroundMarks(i.mapxz, n, albedo, nLit, rough, glow);
+	ApplyGroundMarks(i.mapxz.xy, n, albedo, nLit, rough, glow);
 	float sh = ShadowAt(i.w, n);
 	float3 col = Lit(albedo, nLit, v, rough, f0, sh, 0);
 	col += glow;
@@ -3247,7 +3773,20 @@ void GSP(point PinP i[1], inout TriangleStream<POut> s)
 	float shape = i[0].sz.y;
 	float3 ax = right * sz;
 	float3 ay = up * sz;
-	if (shape > 7.5) {
+	if (shape > 9.5) {
+		// 地面・水面に落ちた雫が作る水平3D波紋リング
+		ax = float3(sz, 0.0, 0.0);
+		ay = float3(0.0, 0.0, sz);
+	} else if (shape > 8.5) {
+		// キャラ・裾から伝い落ちる繊細な半透明水滴（過剰に伸びた白い札にならず、自然な小粒涙滴にする）
+		float sp = length(vel);
+		float3 vd = sp > 0.02 ? (vel / sp) : float3(0.0, -1.0, 0.0);
+		float3 side = cross(vd, fwd);
+		float sl = length(side);
+		side = sl > 0.001 ? (side / sl) : right;
+		ay = vd * (sz * 1.10 + min(sp * stretch * 0.42, sz * 1.25));
+		ax = side * (sz * 0.80);
+	} else if (shape > 7.5) {
 		float ang = i[0].sz.z;
 		float ca = cos(ang), sa = sin(ang);
 		float3 rx = right * ca + up * sa;
@@ -3340,15 +3879,36 @@ GOut PSP(POut i)
 		a = saturate((0.92 - d) * 6.5);
 		float facet = saturate(1.0 - abs(d - 0.62) * 8.0);
 		rgb = lerp(rgb, float3(1, 1, 1), facet * 0.55);
-	} else {
+	} else if (shape < 8.5) {
 		float along = saturate(q.y * 0.5 + 0.5);
 		float halfW = lerp(0.58, 0.045, along * along);
 		float barbs = saturate(1.0 - abs(q.x) / max(halfW, 0.02));
 		float shaft = saturate(1.0 - abs(q.x) * 16.0) * saturate(1.05 - abs(q.y));
 		a = max(shaft, barbs * saturate(1.02 - abs(q.y)));
+	} else if (shape < 9.5) {
+		// shape 9: 内部が透き通った本物の半透明水滴（中央はほぼ無色透明で下地が透け、繊細なフレネル輪郭と小さな一点ハイライトだけが光る）
+		float tailT = saturate(q.y * 0.5 + 0.5);
+		float halfW = lerp(0.84, 0.14, pow(tailT, 1.40));
+		float2 td = float2(q.x / max(halfW, 0.08), (q.y + 0.15) * 0.94);
+		float d2 = dot(td, td);
+		float mask = saturate((1.0 - d2) * 3.6);
+		float nz = sqrt(max(1.0 - min(d2, 1.0), 0.0));
+		float glint = pow(saturate(nz * 0.74 - td.x * 0.36 + td.y * 0.44), 34.0);
+		float caustic = pow(saturate(-td.y * 0.88 + 0.18), 2.2) * saturate(1.0 - d2) * 0.22;
+		float rimD = pow(1.0 - nz, 3.8);
+		// 中央透過（0.03）＋薄いメニスカス縁＋極小ハイライトで、白い紙片にならない澄んだ水滴にする
+		float transE = 0.03 + rimD * 0.34 + caustic + glint * 0.95;
+		a = mask * saturate(transE);
+		rgb = lerp(rgb * 0.82, float3(0.97, 0.99, 1.0), saturate(glint * 1.6 + rimD * 0.35));
+	} else {
+		// shape 10: 地面に着水した雫の水平二重波紋リング（半透明の水紋）
+		float ring1 = saturate(1.0 - abs(r - 0.80) * 8.5) * 0.48;
+		float ring2 = saturate(1.0 - abs(r - 0.46) * 10.5) * 0.26;
+		a = max(ring1, ring2);
+		rgb = lerp(rgb * 0.85, float3(0.92, 0.97, 1.0), ring1 * 0.65);
 	}
 	float hot = saturate(1. - r);
-	float glow = shape < 7.5 ? (1. + hot * hot * 0.85) : 1.0;
+	float glow = (shape < 7.5) ? (1. + hot * hot * 0.85) : 1.0;
 	return EmitZ(float4(rgb * (a * i.c.a) * glow, a * i.c.a), 0.22);
 }
 
@@ -3903,12 +4463,14 @@ float Mote(float2 uv, float t, float2 vel, float density, float cutoff, float ra
 // 画面全体の空気。画質の段では分岐しない。風向きに塵が流れ、遠い空だけが薄く揺れる。
 void AirCraft(inout float3 col, float2 uv, float z, float th, float t)
 {
+	bool pvMode = (Q.w < -0.5);
+	if (pvMode && z < 0.26) return;
 	float2 wind = AirMain() + AirBreeze();
 	float gust = GustAmt();
 	float sky = saturate((0.58 - uv.y) * 2.4);
-	float far = (z > 0.04) ? smoothstep(0.28, 0.82, z) : sky;
+	float far = (z > 0.04) ? smoothstep(0.28, 0.82, z) : (pvMode ? 0.0 : sky);
 	float nearCut = (z > 0.02 && z < 0.2) ? 0.08 : 1.0;
-	float veil = max(sky * 0.7, far) * nearCut;
+	float veil = (pvMode ? (far * 0.36) : max(sky * 0.7, far)) * nearCut;
 	if (veil < 0.02) return;
 	float2 vel = wind * float2(0.045, -0.02) + float2(0.012, -0.008);
 	float m1 = Mote(uv, t, vel, 38.0, 0.94, 0.07);
@@ -4174,13 +4736,15 @@ void StageSignature(inout float3 col, float2 uv, float th, float t, float z, flo
 void ThemeWorld(inout float3 col, float2 uv, float th, float t, float z)
 {
 	if (th < 0) return;
+	bool pvMode = (Q.w < -0.5);
+	if (pvMode && z < 0.24) return;
 	float tier = StageTier();
 	float presence = (tier < 0.5) ? 0.28 : (0.42 + tier * 0.12);
 	float sky = saturate((0.4 - uv.y) * 2.5);
 	float hasZ = step(0.02, z);
 	float far = hasZ * smoothstep(0.5, 0.84, z);
 	float zMax = z, zMin = z;
-	bool needEdge = (tier > 2.5 && hasZ > 0.5);
+	bool needEdge = (!pvMode && tier > 2.5 && hasZ > 0.5);
 	if (needEdge) {
 		float2 px = Screen.zw * 1.8;
 		float zr = DepthMap.SampleLevel(SL, uv + float2(px.x, 0), 0).r;
@@ -4188,7 +4752,7 @@ void ThemeWorld(inout float3 col, float2 uv, float th, float t, float z)
 		zMax = max(zr, zl);
 		zMin = min(zr, zl);
 	}
-	StageSignature(col, uv, th, t, z, sky, far, max(presence, 0.72), zMax);
+	StageSignature(col, uv, th, t, z, pvMode ? (sky * 0.45) : sky, far, pvMode ? (presence * 0.42) : max(presence, 0.72), zMax);
 	if (needEdge) {
 		float front = saturate((zMax - z) * (tier > 5.5 ? 12.0 : 9.0));
 		float back = saturate((z - zMin) * 6.0);
@@ -4327,7 +4891,9 @@ float4 PSGrade(QOut i) : SV_Target
 	float shaftAmt = 0.22 + saturate(StageTier() / 6.0) * 0.28;
 	float3 shaftAdd = shaft / max(wsum, 1e-3) * shaftMask * shaftAmt * shaftK;
 	float2 px = Screen.zw;
-	float vig = 1;
+	bool pvMode = (Q.w < -0.5);
+	float vig = pvMode ? 0.30 : 1.0;
+	if (pvMode) grade = lerp(float3(1, 1, 1), grade, 0.36);
 	ThemeWorld(col, i.uv, th, gt, zpix);
 	if (StageTier() > 1.5 && zpix > 0.32) {
 		float airZ = smoothstep(0.32, 0.86, zpix);
@@ -4349,14 +4915,15 @@ float4 PSGrade(QOut i) : SV_Target
 		else if (th < 14.5) scatter = float3(0.72, 0.88, 1.0);
 		else if (th < 15.5) scatter = float3(1.0, 0.90, 0.62);
 		else scatter = float3(0.96, 0.74, 0.88);
-		col = lerp(col, col + scatter * SunTint() * 0.10, airZ * 0.44);
+		col = lerp(col, col + scatter * SunTint() * 0.10, airZ * (pvMode ? 0.24 : 0.44));
 	}
 	// 高温・砂漠・火山・熱波では遠景の空気を陽炎で微細に揺らす（手前のキャラや盤面は揺らさない）
 	{
 		float heatShimmer = HotAmt();
 		if (th > 4.5 && th < 5.5) heatShimmer = max(heatShimmer, 0.78);
 		if (heatShimmer > 0.15) {
-			float farMask = (zpix > 0.02) ? smoothstep(0.28, 0.74, zpix) : saturate((0.55 - i.uv.y) * 2.4);
+			float farMask = pvMode ? ((zpix > 0.32) ? smoothstep(0.36, 0.84, zpix) * 0.45 : 0.0)
+				: ((zpix > 0.02) ? smoothstep(0.28, 0.74, zpix) : saturate((0.55 - i.uv.y) * 2.4));
 			col = FarBend(col, i.uv, gt * 1.15, farMask * heatShimmer * 0.55, 0.0018 * heatShimmer);
 		}
 	}
@@ -4601,18 +5168,19 @@ struct WxGpu
 StructuredBuffer<WxGpu> WxDraw : register(t11);
 RWStructuredBuffer<WxGpu> WxSim : register(u0);
 struct WxBody {
-	float4 p; // xyz 足元 w 身長
-	float4 v; // xyz 移動速度 w 裾の揺れ
+	float4 p;    // xyz 足元 w 身長
+	float4 v;    // xyz 移動速度 w 体幅スケール(girth)
+	float4 sway; // xy 裾・体の揺れ＆局所風ベクトル(ワールドXZ) z スカート/衣装量 w 個体位相
 };
 StructuredBuffer<WxBody> WxAct : register(t12);
 StructuredBuffer<float> WxH : register(t13);
 cbuffer WxParm : register(b5)
 {
-	float4 WxFwd;
-	float4 WxSide;
+	float4 WxFwd;  // xyz カメラ前 w=カットシーン床フラグ
+	float4 WxSide; // xyz カメラ横 w=残留濡れ(wetKeep)
 	float4 WxWind; // xyz 風 w=突風
 	float4 WxCnt;  // x=dt y=人数 z=粒数 w=作り直し
-	float4 WxMix;  // x=飛び散り枠 y=天候
+	float4 WxMix;  // x=飛び散り枠 y=天候 z=陽炎 w=降水量
 };
 
 uint WxPcg(uint v)
@@ -4629,6 +5197,10 @@ float WxRnd(inout uint s)
 
 float WxHeight(float x, float z)
 {
+	if (WxFwd.w > 0.5) {
+		if (abs(x) < 20.0 && abs(z) < 20.0) return 0.0;
+		return -99.0;
+	}
 	int ix = (int)floor(x);
 	int iz = (int)floor(z);
 	if (ix < 0 || iz < 0 || ix > 63 || iz > 63) return -99.0;
@@ -4646,59 +5218,122 @@ float WxCouple(float kind)
 	if (kind > 6.5 && kind < 7.5) return 0.65;
 	if (kind > 7.5 && kind < 8.5) return 0.38;
 	if (kind > 9.5 && kind < 10.5) return 0.70;
-	if (kind > 10.5 && kind < 11.5) return 0.40;
+	if (kind > 10.5 && kind < 11.5) return 0.35;
+	if (kind > 12.5 && kind < 13.5) return 0.26;
+	if (kind > 13.5 && kind < 14.5) return 0.0;
 	return 0.20;
+}
+
+// キャラ・アバターの高さ yk (0..1) と方位角 ang における表面位置（スカート裾や上体の風揺れに追従）
+float3 WxCharSurfPos(WxBody a, float yk, float ang, out float2 swayVelXZ)
+{
+	float ht = max(a.p.w, 0.5);
+	float girth = clamp(a.v.w > 0.1 ? a.v.w : 1.0, 0.65, 1.85);
+	float skirt = saturate(a.sway.z);
+	float rad = 0.13;
+	if (yk > 0.80) {
+		rad = lerp(0.11, 0.075, saturate((yk - 0.80) / 0.20));
+	} else if (yk > 0.54) {
+		float u = (yk - 0.54) / 0.26;
+		rad = lerp(0.14, 0.20, sin(u * 3.14159265));
+	} else if (yk > 0.24) {
+		// 腰〜スカート裾：スカート着用時は下端ほど広がり、風で大きく揺れる
+		float u = saturate((0.54 - yk) / 0.30);
+		rad = lerp(0.14, lerp(0.16, 0.33, skirt), pow(u, 0.85));
+	} else {
+		rad = lerp(0.095, 0.125, saturate(yk / 0.24));
+	}
+	rad *= girth;
+
+	// スカート裾の揺れ重み（腰下 0.22〜0.52 で最大）＋上体の風傾き（WindLean 相当）
+	float hemW = smoothstep(0.56, 0.26, yk) * smoothstep(0.12, 0.25, yk) * lerp(0.28, 1.35, skirt);
+	float bodyLeanW = yk * yk * 0.42;
+	float phSeed = frac(a.p.x * 0.37 + a.p.z * 0.61) * 6.2831853;
+	float ph = Eye.w * 4.4 + phSeed + ang * 0.6;
+	float osc = 0.82 + 0.28 * sin(ph);
+	float dOsc = 4.4 * 0.28 * cos(ph);
+	float2 shiftXZ = a.sway.xy * (hemW * osc + bodyLeanW);
+	swayVelXZ = a.sway.xy * (hemW * dOsc);
+
+	float3 radial = float3(cos(ang), 0.0, sin(ang)) * rad;
+	return a.p.xyz + float3(shiftXZ.x, ht * yk, shiftXZ.y) + radial;
 }
 
 void WxBirthSky(inout WxGpu o, uint seed, float wx, float3 eye, float3 fwd, float3 side, float3 wind, float gust)
 {
-	float along = 3.4 + WxRnd(seed) * 13.6;
-	float lat = (WxRnd(seed) * 2.0 - 1.0) * 10.5;
-	float up = -1.0 + WxRnd(seed) * 8.5;
-	o.p.xyz = eye + fwd * along + side * lat + float3(0, up, 0);
+	// WxMix.w = カメラから注視点（キャラ・盤面中心）までの距離。
+	// カメラ回転やズーム（遠景〜キャラ密着アップ）に関わらず、注視点周囲360°の円柱空間とカメラ手前空間の両方に雨を降らせ、
+	// 空中で手前切れせず床・キャラまで確実に到達させる。
+	float camDist = clamp(WxMix.w > 0.5 ? WxMix.w : 10.0, 1.2, 65.0);
+	float3 focus = eye + fwd * camDist;
+	float modePick = WxRnd(seed);
+	float targetFloorY = focus.y - 0.8;
+	if (modePick < 0.74) {
+		// 注視点（キャラ・舞台）を中心とする360°等方ボリューム：カメラを180°反転しても全く同じ密度でキャラと床に雨が降り注ぐ
+		float radMax = clamp(camDist * 0.78, 3.8, 22.0);
+		float ang = WxRnd(seed) * 6.2831853;
+		float rad = sqrt(WxRnd(seed)) * radMax;
+		float px = focus.x + cos(ang) * rad;
+		float pz = focus.z + sin(ang) * rad;
+		float gy0 = WxHeight(px, pz);
+		targetFloorY = (gy0 > -90.0) ? gy0 : (focus.y - 0.8);
+		float skyTop = max(targetFloorY, focus.y - 0.8) + 2.2 + WxRnd(seed) * 13.5;
+		o.p.xyz = float3(px, skyTop, pz);
+	} else {
+		// カメラ近傍〜中間レイヤー：引きカメラでも手前から奥まで途切れず、寄りカメラ（camDist=2m）でも手前0.7mから自然に降る
+		float nearMax = clamp(camDist * 0.88, 2.4, 15.0);
+		float along = 0.75 + WxRnd(seed) * nearMax;
+		float latSpan = clamp(along * 0.82 + 1.6, 2.2, 12.5);
+		float lat = (WxRnd(seed) * 2.0 - 1.0) * latSpan;
+		float3 baseP = eye + fwd * along + side * lat;
+		float gy0 = WxHeight(baseP.x, baseP.z);
+		targetFloorY = (gy0 > -90.0) ? gy0 : (focus.y - 1.5);
+		float up = -0.6 + WxRnd(seed) * 9.5;
+		o.p.xyz = float3(baseP.x, max(baseP.y + up, targetFloorY + 1.5), baseP.z);
+	}
 	o.p.w = 1;
 	o.extra.z = wx;
 	float jig = 1.0 + gust * 0.28;
 	if (wx > 0.5 && wx < 1.5) {
-		float sp = 10.5 + WxRnd(seed) * 5.0;
+		float sp = 11.5 + WxRnd(seed) * 5.0;
 		o.vel = float4(wind.x * 0.92 * jig + WxRnd(seed) * 0.8 - 0.4, -sp, wind.z * 0.92 * jig + WxRnd(seed) * 0.8 - 0.4, 0.048);
-		o.sz = float4(0.028, 0, 1.6, 1.6);
-		o.c = float4(0.74, 0.86, 1, 0.92);
-		o.extra.xyw = float3(16.0, 0.14, 0.018);
+		o.sz = float4(0.026, 0, 2.2, 2.2);
+		o.c = float4(0.76, 0.88, 1, 0.88);
+		o.extra.xyw = float3(16.0, 0.12, 0.018);
 	} else if (wx > 4.5 && wx < 5.5) {
-		float sp = 14.5 + WxRnd(seed) * 6.0;
+		float sp = 15.5 + WxRnd(seed) * 6.0;
 		o.vel = float4(wind.x * 1.12 * jig + WxRnd(seed) * 0.8 - 0.4, -sp, wind.z * 1.12 * jig + WxRnd(seed) * 0.8 - 0.4, 0.058);
-		o.sz = float4(0.025, 0, 1.5, 1.5);
-		o.c = float4(0.74, 0.86, 1, 0.94);
-		o.extra.xyw = float3(16.0, 0.14, 0.016);
+		o.sz = float4(0.024, 0, 2.1, 2.1);
+		o.c = float4(0.76, 0.88, 1, 0.92);
+		o.extra.xyw = float3(16.0, 0.12, 0.016);
 		o.extra.z = 2;
 	} else if (wx > 1.5 && wx < 2.5) {
 		o.vel = float4(wind.x * 0.50 * jig + WxRnd(seed) * 0.6 - 0.3, -1.8 + WxRnd(seed) * 1.0 + wind.y * 0.12, wind.z * 0.50 * jig + WxRnd(seed) * 0.6 - 0.3, 0);
-		o.sz = float4(0.055, 2, 4.0, 4.0);
+		o.sz = float4(0.055, 2, 4.5, 4.5);
 		o.c = float4(0.96, 0.98, 1, 1);
 		o.extra.xyw = float3(0.8, 0.35, 0.04);
 		o.extra.z = 3;
 	} else if (wx > 2.5 && wx < 3.5) {
 		o.vel = float4(wind.x * 0.55 * jig + WxRnd(seed) * 0.5 - 0.25, -2.6 + WxRnd(seed) * 1.4 + wind.y * 0.2, wind.z * 0.55 * jig + WxRnd(seed) * 0.5 - 0.25, 0.02);
-		o.sz = float4(0.04, 0, 3.2, 3.2);
+		o.sz = float4(0.04, 0, 3.6, 3.6);
 		o.c = float4(0.85, 0.4, 0.18, 1);
 		o.extra.xyw = float3(1.6, 0.25, 0.025);
 		o.extra.z = 4;
 	} else if (wx > 6.5 && wx < 7.5) {
 		o.vel = float4(wind.x * 0.22 * jig + WxRnd(seed) * 0.4 - 0.2, -18.0 + WxRnd(seed) * 5.0, wind.z * 0.22 * jig + WxRnd(seed) * 0.4 - 0.2, 0.02);
-		o.sz = float4(0.048, 7, 1.4, 1.4);
+		o.sz = float4(0.048, 7, 2.0, 2.0);
 		o.c = float4(0.9, 0.95, 1, 1);
 		o.extra.xyw = float3(22.0, 0.05, 0.04);
 		o.extra.z = 5;
 	} else if (wx > 5.5 && wx < 6.5) {
 		o.vel = float4(wind.x * 0.92 * jig, -2.2 + WxRnd(seed) * 1.6 + wind.y * 0.1, wind.z * 0.92 * jig, 0.04);
-		o.sz = float4(0.032, 0, 1.8, 1.8);
+		o.sz = float4(0.032, 0, 2.2, 2.2);
 		o.c = float4(0.92, 0.74, 0.38, 1);
 		o.extra.xyw = float3(3.0, 0.2, 0.02);
 		o.extra.z = 6;
 	} else if (wx > 7.5 && wx < 8.5) {
 		o.vel = float4(wind.x * 0.65 * jig + WxRnd(seed) * 0.6 - 0.3, -1.1 + WxRnd(seed) * 0.7 + wind.y * 0.18, wind.z * 0.65 * jig + WxRnd(seed) * 0.6 - 0.3, 0.01);
-		o.sz = float4(0.06, 2, 4.5, 4.5);
+		o.sz = float4(0.06, 2, 4.8, 4.8);
 		o.c = float4(1, 0.72, 0.8, 1);
 		o.extra.xyw = float3(0.45, 0.3, 0.04);
 		o.extra.z = 7;
@@ -4717,92 +5352,130 @@ void WxBirthSky(inout WxGpu o, uint seed, float wx, float3 eye, float3 fwd, floa
 		o.extra.xyw = float3(-0.4, 0.2, 0.08);
 		o.extra.z = 9;
 	}
+	float span = max(o.sz.w, 0.25) * (0.78 + WxRnd(seed) * 0.62);
 	if (o.vel.y < -1.0) {
-		float ft = clamp((up + 3.5) / max(3.5, -o.vel.y), 0.0, 1.35);
-		o.p.xz -= o.vel.xz * (ft * 0.68);
+		float fallDist = max(o.p.y - (targetFloorY - 2.5), 4.0);
+		float fallNeed = fallDist / max(3.5, -o.vel.y);
+		// 風で斜めに流されるぶん風上へオフセットし、狙った注視点（キャラ・盤面）へ正確に降り注がせる
+		float leadT = clamp(fallNeed * 0.62, 0.0, 1.45);
+		o.p.xz -= float2(wind.x, wind.z) * leadT;
+		// 空中で寿命切れして「手前で雨が終わる」現象を防ぐため、床下まで落ち切る寿命を確保
+		span = clamp(max(span, fallNeed + 0.45), 0.9, 3.2);
+		o.sz.w = span;
+		o.sz.z = span * (0.42 + WxRnd(seed) * 0.58);
+	} else {
+		o.sz.w = span;
+		o.sz.z = span * (0.15 + WxRnd(seed) * 0.85);
 	}
-	float span = max(o.sz.w, 0.25);
-	span *= 0.55 + WxRnd(seed) * 0.9;
-	o.sz.w = span;
-	o.sz.z = span * (0.05 + WxRnd(seed) * 0.95);
 }
 
 void WxBirthDrip(inout WxGpu o, uint seed, float3 wind, float gust, float storm, float kind)
 {
 	uint n = (uint)max(WxCnt.y, 1.0);
-	WxBody a = WxAct[seed % n];
+	uint actIdx = seed % n;
+	WxBody a = WxAct[actIdx];
 	if (a.p.w < 0.05) {
-		WxBirthSky(o, seed, WxMix.y, Eye.xyz, WxFwd.xyz, WxSide.xyz, wind, gust);
+		if (WxMix.y >= 0.5)
+			WxBirthSky(o, seed, WxMix.y, Eye.xyz, WxFwd.xyz, WxSide.xyz, wind, gust);
+		else {
+			o.sz = 0; o.c = 0;
+		}
+		return;
+	}
+	float shed = kind;
+	// 雨・強雨・残留濡れ（shed==1）：
+	// 1) 降雨中は降り始めから頭・髪・肩・胸元で雨粒が弾ける繊細な半透明飛沫を発生させ「キャラに雨がかかっている」実感を出す
+	// 2) 保水（a.sway.w）が溜まるにつれてスカート裾・袖口・毛先・顎先へ伝い集まり（kind=12）、半透明の雫としてポタポタ地面へ滴り落ちる（kind=13）
+	if (shed < 1.5) {
+		float actWet = saturate(a.sway.w);
+		bool liveRain = (WxMix.y > 0.5 && WxMix.y < 1.5) || (WxMix.y > 4.5 && WxMix.y < 5.5) || (WxMix.y > 6.5 && WxMix.y < 7.5);
+		if (liveRain && WxRnd(seed) < 0.36) {
+			float hitAng = WxRnd(seed) * 6.2831853;
+			float hitYk = (WxRnd(seed) < 0.58) ? (0.68 + WxRnd(seed) * 0.28) : (0.38 + WxRnd(seed) * 0.30);
+			float2 swHit;
+			float3 hitPos = WxCharSurfPos(a, hitYk, hitAng, swHit);
+			float3 outDir = float3(cos(hitAng), 0.0, sin(hitAng));
+			float bounceSpd = 0.35 + WxRnd(seed) * 0.75;
+			o.p = float4(hitPos + float3(0.0, 0.015, 0.0), 1.0);
+			o.vel = float4(outDir.x * bounceSpd + wind.x * 0.14 + a.v.x * 0.5, 0.65 + WxRnd(seed) * 0.85, outDir.z * bounceSpd + wind.z * 0.14 + a.v.z * 0.5, 0.008);
+			float spLife = 0.20 + WxRnd(seed) * 0.14;
+			o.sz = float4(0.0068 + WxRnd(seed) * 0.0024, 9.0, spLife, spLife);
+			o.c = float4(0.84, 0.94, 1.0, 0.44);
+			o.extra = float4(16.5, 0.32, 11.0, 0.0045);
+			return;
+		}
+		if (actWet < 0.05 || WxRnd(seed) > saturate(actWet * 1.35 + (liveRain ? 0.22 : 0.0))) {
+			if (WxMix.y >= 0.5)
+				WxBirthSky(o, seed, WxMix.y, Eye.xyz, WxFwd.xyz, WxSide.xyz, wind, gust);
+			else {
+				o.sz = 0; o.c = 0;
+			}
+			return;
+		}
+		float2 incDir = -wind.xz * 0.28 - a.sway.xy * 1.4;
+		float baseAng = (dot(incDir, incDir) > 1e-4) ? atan2(incDir.y, incDir.x) : (WxRnd(seed) * 6.2831853);
+		float ang = baseAng + (WxRnd(seed) - 0.5) * 4.4;
+		float route = WxRnd(seed);
+		float skirt = saturate(a.sway.z);
+		float yStart = 0.42;
+		float detachY = 0.26;
+		if (route < 0.52) {
+			// スカート下部 → 風で揺れるスカート裾先へ集まって滴る
+			yStart = lerp(0.42, 0.34, skirt) + WxRnd(seed) * 0.12;
+			detachY = lerp(0.30, 0.22, skirt) + WxRnd(seed) * 0.04;
+		} else if (route < 0.72) {
+			// 前腕・袖 → 袖口・指先
+			yStart = 0.54 + WxRnd(seed) * 0.10;
+			detachY = 0.43 + WxRnd(seed) * 0.06;
+		} else if (route < 0.90) {
+			// 髪・顎 → 毛先・顎先
+			yStart = 0.80 + WxRnd(seed) * 0.09;
+			detachY = 0.70 + WxRnd(seed) * 0.05;
+		} else {
+			// すね → ブーツ・足首
+			yStart = 0.20 + WxRnd(seed) * 0.10;
+			detachY = 0.06 + WxRnd(seed) * 0.06;
+		}
+		if (yStart < detachY + 0.04) yStart = detachY + 0.04;
+		float2 swV;
+		float3 pos0 = WxCharSurfPos(a, yStart, ang, swV);
+		o.p = float4(pos0, 1.0);
+		o.vel = float4(a.v.x * 0.5 + swV.x, -0.28, a.v.z * 0.5 + swV.y, 0.006);
+		float slideLife = 0.65 + WxRnd(seed) * 0.45;
+		o.sz = float4(0.0055 + WxRnd(seed) * 0.0020, 9.0, slideLife, slideLife);
+		o.c = float4(0.82, 0.92, 1.0, 0.22 * actWet);
+		// extra.x: 整数部=actIdx, 小数部=detachY*0.9 / extra.y=現在高さyk / extra.z=12(表面流下中) / extra.w=方位角ang
+		o.extra = float4((float)actIdx + clamp(detachY, 0.04, 0.92) * 0.9, yStart, 12.0, ang);
 		return;
 	}
 	float pick = WxRnd(seed);
-	float ht = a.p.w;
 	float ang = WxRnd(seed) * 6.2831853;
-	if (pick < 0.34) ang += 3.14159265;
+	float yk = (pick < 0.55) ? (0.30 + WxRnd(seed) * 0.35) : (0.72 + WxRnd(seed) * 0.22);
+	float2 swV2;
+	float3 pos = WxCharSurfPos(a, yk, ang, swV2);
 	float3 side = float3(cos(ang), 0.0, sin(ang));
-	float yk = 0.45;
-	float rad = 0.28;
-	float fall = 1.8;
-	if (pick < 0.46) {
-		yk = 0.40 + WxRnd(seed) * 0.10;
-		rad = 0.24 + WxRnd(seed) * 0.12;
-		fall = lerp(1.6, 2.6, storm);
-	} else if (pick < 0.78) {
-		yk = 0.04 + WxRnd(seed) * 0.20;
-		rad = 0.12 + WxRnd(seed) * 0.16;
-		fall = lerp(1.1, 1.8, storm);
-	} else if (pick < 0.90) {
-		yk = 0.90 + WxRnd(seed) * 0.10;
-		rad = 0.05 + WxRnd(seed) * 0.08;
-		fall = 0.7 + storm * 0.6;
-	} else {
-		yk = 0.72 + WxRnd(seed) * 0.06;
-		rad = 0.04 + WxRnd(seed) * 0.05;
-		fall = 0.55;
-	}
-	float3 pos = a.p.xyz + float3(0.0, ht * yk, 0.0) + side * rad;
-	float shed = kind;
 	o.p = float4(pos, 1);
-	float down = fall + WxRnd(seed) * 0.7;
-	float3 move = a.v.xyz;
-	float sp = length(move);
-	float3 kick = 0;
-	if (sp > 0.2) {
-		float keep = lerp(0.55, 0.92, saturate(sp / 6.0));
-		kick = move * keep;
-		kick -= move * (0.22 * saturate((sp - 1.2) / 5.0));
-	}
-	float hem = a.v.w;
-	if (yk < 0.46) {
-		float flick = hem * (0.65 + 0.35 * sin(Eye.w * 6.8 + ang * 2.4 + a.p.x));
-		kick += side * flick;
-		kick.y += abs(flick) * 0.42;
-	} else if (yk > 0.82)
-		kick *= 0.35;
-	o.vel = float4(side * 0.18 + float3(wind.x, 0.0, wind.z) * (0.18 + gust * 0.12) + kick + float3(0.0, -down, 0.0), 0.045);
-	float life = 0.9 + WxRnd(seed) * 0.6;
-	o.sz = float4(0.014, 0, life, life);
+	o.vel = float4(side * 0.14 + float3(wind.x, 0.0, wind.z) * (0.18 + gust * 0.12) + a.v.xyz * 0.6 + float3(swV2.x, -1.2, swV2.y), 0.03);
+	o.sz = float4(0.016, 0, 1.5, 1.5);
 	o.c = float4(0.78, 0.90, 1.0, 0.9);
-	o.extra = float4(12.0, 0.2, 1.0, 0.008);
+	o.extra = float4(10.0, 0.2, 1.0, 0.008);
 	if (shed > 1.5 && shed < 2.5) {
 		o.c = float4(0.96, 0.98, 1.0, 0.95);
-		o.sz.x = 0.02;
-		o.vel.y *= 0.45;
+		o.sz = float4(0.02, 2.0, 2.4, 2.4);
+		o.vel.y = -0.65 - WxRnd(seed) * 0.35;
 		o.extra = float4(1.2, 0.35, 3.0, 0.012);
-		o.sz.z = 2.4; o.sz.w = 2.4;
 	} else if (shed > 2.5 && shed < 3.5) {
 		o.c = float4(0.45, 0.34, 0.28, 0.9);
-		o.sz.x = 0.018;
-		o.vel.y *= 0.55;
+		o.sz = float4(0.018, 0.0, 2.2, 2.2);
+		o.vel.y = -0.85 - WxRnd(seed) * 0.4;
 		o.extra = float4(2.2, 0.3, 4.0, 0.01);
-		o.sz.z = 2.2; o.sz.w = 2.2;
 	} else if (shed > 3.5) {
-		o.c = float4(0.98, 0.94, 0.88, 0.75);
-		o.sz.x = 0.01;
-		o.vel.y = -0.35 - WxRnd(seed) * 0.25;
-		o.extra = float4(6.0, 0.15, 1.0, 0.006);
-		o.sz.z = 1.3 + WxRnd(seed) * 0.5;
+		// 酷暑の汗の滴り（立体涙滴で下へ伝い落ちる）
+		o.c = float4(0.98, 0.95, 0.90, 0.78);
+		o.sz = float4(0.012, 9.0, 1.2 + WxRnd(seed) * 0.5, 1.5);
 		o.sz.w = o.sz.z;
+		o.vel = float4(a.v.x * 0.5, -0.25 - WxRnd(seed) * 0.20, a.v.z * 0.5, 0.012);
+		o.extra = float4(8.5, 0.18, 13.0, 0.010);
 	}
 }
 
@@ -4814,11 +5487,12 @@ void CSWx(uint3 dtid : SV_DispatchThreadID)
 	if (id >= n) return;
 	float dt = min(WxCnt.x, 0.05);
 	float wx = WxMix.y;
+	float wetKeep = WxSide.w;
 	float3 wind = WxWind.xyz;
 	float gust = WxWind.w;
 	uint seed = id * 1973u + (uint)(Eye.w * 4096.0) * 17u + 1u;
 	WxGpu o = WxDraw[id];
-	if (wx < 0.5 && WxMix.z < 0.28) {
+	if (wx < 0.5 && WxMix.z < 0.28 && wetKeep < 0.08) {
 		o.sz.x = 0; o.c.a = 0; o.sz.z = 0;
 		WxSim[id] = o;
 		return;
@@ -4829,6 +5503,7 @@ void CSWx(uint3 dtid : SV_DispatchThreadID)
 	if ((wx > 0.5 && wx < 1.5) || (wx > 4.5 && wx < 5.5) || (wx > 6.5 && wx < 7.5)) shed = 1.0;
 	else if (wx > 1.5 && wx < 2.5) shed = 2.0;
 	else if (wx > 2.5 && wx < 3.5) shed = 3.0;
+	else if (wx < 0.5 && wetKeep >= 0.08) shed = 1.0;
 	else if (WxMix.z > 0.28) shed = 4.0;
 	if (reset || o.sz.z <= 0.0 || o.sz.x < 0.0005) {
 		if (id < dripN && shed > 0.5 && WxCnt.y > 0.5)
@@ -4841,39 +5516,163 @@ void CSWx(uint3 dtid : SV_DispatchThreadID)
 		return;
 	}
 	float3 prev = o.p.xyz;
+	int kindPre = (int)(o.extra.z + 0.1);
+
+	// Stage 1 (kind == 12): キャラ・アバターの肌や衣装・風で揺れるスカート裾に沿って上から下へ流れ、裾先で膨らんでから離脱する
+	if (kindPre == 12) {
+		uint maxAct = (uint)max(WxCnt.y, 1.0);
+		uint actIdx = min((uint)floor(o.extra.x + 0.001), maxAct - 1u);
+		float detachY = saturate(frac(o.extra.x) / 0.9);
+		WxBody a = WxAct[actIdx];
+		float yk = o.extra.y;
+		float ang = o.extra.w;
+		float stormK = (wx > 4.5 && wx < 5.5) ? 1.35 : ((wx < 0.5) ? 0.62 : 1.0);
+		// 端（裾・顎・袖）に近づくほど表面張力で少し減速して雫がぷっくり溜まる
+		float nearTip = saturate((yk - detachY) / 0.07);
+		float slideSpd = lerp(0.16, 0.46, nearTip) * stormK;
+		yk -= slideSpd * dt;
+
+		// 風とスカート裾の揺れ方向へ方位角 ang が自然に引き寄せられる（個体・部位ごとのばらつき込み）
+		float2 goalDir = a.sway.xy * 3.8 + wind.xz * (0.10 + gust * 0.12);
+		float goalLen = length(goalDir);
+		if (goalLen > 0.015) {
+			float2 curDir = float2(cos(ang), sin(ang));
+			float2 gN = goalDir / goalLen;
+			float turn = curDir.x * gN.y - curDir.y * gN.x;
+			ang += turn * min(goalLen, 1.4) * (1.5 + saturate(a.sway.z) * 2.2) * dt;
+		}
+
+		float2 swVel;
+		float yClamp = max(yk, detachY);
+		float3 nextPos = WxCharSurfPos(a, yClamp, ang, swVel);
+		// キャラが消えた／瞬間移動した場合、または裾・先端で溜まり終えたら自由落下（半透明の雫がポタポタ滴下 kind=13）へ遷移
+		float actWetNow = saturate(a.sway.w);
+		if (a.p.w < 0.05 || dot(nextPos - prev, nextPos - prev) > 3.5 || yk <= detachY - 0.022 || o.sz.z <= dt * 2.0) {
+			float3 radial = float3(cos(ang), 0.0, sin(ang));
+			float3 dropPos = (a.p.w >= 0.05 && dot(nextPos - prev, nextPos - prev) <= 3.5) ? nextPos : prev;
+			o.p = float4(dropPos, 1.0);
+			// 表面張力が切れて離れる瞬間は初速ほぼゼロから重力で加速するため「ポタポタ落ちる」自然なリズムになる
+			float3 latVel = a.v.xyz * 0.72 + float3(swVel.x, 0.0, swVel.y) * 1.15
+				+ radial * (0.03 + length(swVel) * 0.16)
+				+ float3(wind.x, 0.0, wind.z) * (0.08 + gust * 0.08);
+			latVel.y = -0.16 - WxRnd(seed) * 0.24;
+			o.vel = float4(latVel, 0.008);
+			float fallLife = 0.95 + WxRnd(seed) * 0.35;
+			o.sz = float4(0.0072 + WxRnd(seed) * 0.0028, 9.0, fallLife, fallLife);
+			o.c = float4(0.84, 0.94, 1.0, lerp(0.32, 0.56, actWetNow));
+			o.extra = float4(11.8, 0.15, 13.0, 0.0075);
+			WxSim[id] = o;
+			return;
+		}
+
+		float3 surfVel = (nextPos - prev) / max(dt, 1e-3);
+		float svLen = length(surfVel);
+		if (svLen > 5.0) surfVel *= (5.0 / svLen);
+		o.p = float4(nextPos, 1.0);
+		o.vel = float4(surfVel, 0.006);
+		o.sz.z -= dt;
+		// 表面流下中はメッシュ側の透明水筋を邪魔しない繊細な半透明粒に抑え、端で雫を結ぶ
+		o.sz.x = lerp(0.0075, 0.0052, nearTip);
+		o.c.a = lerp(0.34, 0.16, nearTip) * actWetNow;
+		o.extra.y = yk;
+		o.extra.w = ang;
+		WxSim[id] = o;
+		return;
+	}
+
+	// Stage 3 リング波紋 (kind == 14): 地面の上で水平に広がりながら半透明に消える
+	if (kindPre == 14) {
+		o.sz.z -= dt;
+		float tr = 1.0 - saturate(o.sz.z / max(o.sz.w, 1e-4));
+		o.sz.x = lerp(0.016, o.extra.w, sqrt(tr));
+		o.c.a = (1.0 - tr) * (1.0 - tr) * 0.52;
+		if (o.sz.z <= 0.0) o.sz.x = 0;
+		WxSim[id] = o;
+		return;
+	}
+
 	float couple = WxCouple(o.extra.z);
-	float follow = min(dt * 2.15, 0.45);
+	float follow = min(dt * (kindPre == 13 ? 1.15 : 2.15), 0.45);
 	float2 wdir = length(wind.xz) > 0.01 ? normalize(wind.xz) : float2(1.0, 0.0);
 	float sheet = 1.0 + (0.28 + gust * 0.42) * sin(dot(o.p.xz, wdir) * 0.34 - Eye.w * 4.2 + o.p.y * 0.18);
 	o.vel.x += (wind.x * couple * sheet - o.vel.x) * follow;
 	o.vel.z += (wind.z * couple * sheet - o.vel.z) * follow;
-	o.vel.x += sin(o.p.z * 0.7 + Eye.w * 1.6) * dt * gust * 1.15;
-	o.vel.z += cos(o.p.x * 0.7 + Eye.w * 1.4) * dt * gust * 1.15;
+	o.vel.x += sin(o.p.z * 0.7 + Eye.w * 1.6) * dt * gust * (kindPre == 13 ? 0.55 : 1.15);
+	o.vel.z += cos(o.p.x * 0.7 + Eye.w * 1.4) * dt * gust * (kindPre == 13 ? 0.55 : 1.15);
 	if ((o.extra.z > 2.5 && o.extra.z < 4.5) || (o.extra.z > 6.5 && o.extra.z < 9.5))
 		o.vel.y += wind.y * dt * 0.35;
-	o.vel.y += AirLift() * dt * 0.6;
+	o.vel.y += AirLift() * dt * (kindPre == 13 ? 0.25 : 0.6);
 	o.vel.y -= o.extra.x * dt;
 	o.vel.xyz *= exp(-o.extra.y * dt);
 	o.p.xyz += o.vel.xyz * dt;
 	o.sz.z -= dt;
 	float t = 1.0 - o.sz.z / max(o.sz.w, 1e-4);
 	o.sz.x = lerp(o.sz.x, o.extra.w, saturate(t * 0.35));
-	float a = o.c.a;
-	a = saturate(o.sz.z / max(o.sz.w, 1e-4) * 3.0) * saturate(t * 8.0 + 0.1);
+	float a = saturate(o.sz.z / max(o.sz.w, 1e-4) * 3.0) * saturate(t * 8.0 + (kindPre == 13 ? 0.55 : 0.1));
 	if (o.extra.z > 7.5 && o.extra.z < 8.5) a *= 0.22;
+	if (o.sz.y > 8.5 && o.sz.y < 9.5) a *= 0.46;
 	o.c.a = a;
 	int kind = (int)(o.extra.z + 0.1);
-	if (kind >= 1 && kind <= 7 && o.vel.y < 0.0) {
+	// 空から降る雨粒（kind==1,2）がキャラクターの頭・肩・身体に当たった瞬間、繊細な半透明飛沫（shape=9）となって弾ける
+	if ((kind == 1 || kind == 2) && o.vel.y < -1.0 && WxCnt.y > 0.5) {
+		uint nActHit = min((uint)WxCnt.y, 16u);
+		[loop] for (uint ai = 0u; ai < nActHit; ai++) {
+			WxBody ab = WxAct[ai];
+			float ht = ab.p.w;
+			if (ht < 0.35) continue;
+			float girth = clamp(ab.v.w > 0.1 ? ab.v.w : 1.0, 0.65, 1.85);
+			float rHit = 0.27 * girth;
+			float2 dXZ = o.p.xz - (ab.p.xz + ab.sway.xy * 0.25);
+			if (dot(dXZ, dXZ) < rHit * rHit && o.p.y <= ab.p.y + ht * 1.02 && prev.y >= ab.p.y + ht * 0.44) {
+				float hitAng = (dot(dXZ, dXZ) > 1e-5) ? atan2(dXZ.y, dXZ.x) : (WxRnd(seed) * 6.2831853);
+				float sp = 0.45 + WxRnd(seed) * 0.90;
+				o.p.y = clamp(o.p.y, ab.p.y + ht * 0.48, ab.p.y + ht * 1.00);
+				o.vel = float4(cos(hitAng) * sp + wind.x * 0.14, 0.70 + WxRnd(seed) * 0.90, sin(hitAng) * sp + wind.z * 0.14, 0.008);
+				o.sz = float4(0.0072, 9.0, 0.20, 0.20);
+				o.c = float4(0.84, 0.94, 1.0, 0.45);
+				o.extra = float4(17.0, 0.32, 11.0, 0.0045);
+				kind = 11;
+				break;
+			}
+		}
+	}
+	if (((kind >= 1 && kind <= 7) || kind == 10 || kind == 13) && o.vel.y < 0.0) {
 		float gy = WxHeight(o.p.x, o.p.z);
-		if (gy > -90.0 && prev.y > gy + 0.02 && o.p.y <= gy + 0.03) {
-			if (kind == 1 || kind == 2 || kind == 10) {
-				o.p.y = gy + 0.04;
-				float ang = WxRnd(seed) * 6.2831853;
-				float sp = 0.8 + WxRnd(seed) * 1.8;
-				o.vel = float4(cos(ang) * sp + wind.x * 0.22, 1.35 + WxRnd(seed) * 1.5, sin(ang) * sp + wind.z * 0.22, 0.032);
-				o.sz = float4(0.022, 0, 0.24, 0.24);
-				o.c = float4(0.76, 0.88, 1, 0.84);
-				o.extra = float4(18.0, 0.3, 11.0, 0.008);
+		if (gy > -90.0 && prev.y > gy + 0.015 && o.p.y <= gy + 0.035) {
+			if (kind == 13) {
+				// キャラ・裾から落ちた水滴の着地：水平波紋リング（shape=10）と繊細な半透明王冠飛沫（shape=9）を作る
+				if (WxRnd(seed) < 0.58) {
+					o.p.y = gy + 0.022;
+					o.vel = 0;
+					float rLife = 0.28 + WxRnd(seed) * 0.12;
+					o.sz = float4(0.016, 10.0, rLife, rLife);
+					o.c = float4(0.84, 0.94, 1.0, 0.50);
+					o.extra = float4(0.0, 0.0, 14.0, 0.09 + WxRnd(seed) * 0.04);
+				} else {
+					o.p.y = gy + 0.026;
+					float ang = WxRnd(seed) * 6.2831853;
+					float sp = 0.45 + WxRnd(seed) * 0.95;
+					o.vel = float4(cos(ang) * sp + wind.x * 0.12, 0.95 + WxRnd(seed) * 0.95, sin(ang) * sp + wind.z * 0.12, 0.009);
+					o.sz = float4(0.0075, 9.0, 0.20, 0.20);
+					o.c = float4(0.84, 0.94, 1.0, 0.46);
+					o.extra = float4(18.0, 0.35, 11.0, 0.005);
+				}
+			} else if (kind == 1 || kind == 2 || kind == 10) {
+				if (WxRnd(seed) < 0.32) {
+					o.p.y = gy + 0.022;
+					o.vel = 0;
+					o.sz = float4(0.016, 10.0, 0.24, 0.24);
+					o.c = float4(0.78, 0.90, 1.0, 0.48);
+					o.extra = float4(0.0, 0.0, 14.0, 0.09 + WxRnd(seed) * 0.04);
+				} else {
+					o.p.y = gy + 0.032;
+					float ang = WxRnd(seed) * 6.2831853;
+					float sp = 0.65 + WxRnd(seed) * 1.35;
+					o.vel = float4(cos(ang) * sp + wind.x * 0.18, 1.15 + WxRnd(seed) * 1.15, sin(ang) * sp + wind.z * 0.18, 0.012);
+					o.sz = float4(0.009, 9.0, 0.22, 0.22);
+					o.c = float4(0.80, 0.92, 1, 0.46);
+					o.extra = float4(18.0, 0.3, 11.0, 0.005);
+				}
 			} else if (kind == 3) {
 				o.p.y = gy + 0.03;
 				o.vel = 0; o.extra.x = 0; o.sz.z = min(o.sz.z, 0.35);

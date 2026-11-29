@@ -106,7 +106,38 @@ struct Actor {
 	int fallKind;           // 0未決 1.. 死亡の倒れ方。倒れたままでは変えない
 	int riseKind;           // 起き上がりの種類
 	int motPick;            // 回避・被弾・攻撃の型を振る番号
+	float wetHit;           // 0..1 雨粒の直撃密度（降り始め・雨中で上昇、止むと真っ先に収まる）
+	float wetSoak;          // 0..1 体・アバター衣装への浸潤度（濡れ濡れ感の中心。雨上がりは日差し・風・体温で乾燥）
+	float wetHem;           // 0..1 下半身・スカート裾への流下保水量（上から下へ乾くため最後まで湿りが残る）
+	float dryTop;           // 0..1 雨上がりの乾燥進行度（頭・肩・日向から下へ向かって乾いていく境界）
+	float climChill;        // 0..1 寒冷反応（頬・鼻先・耳・肩・指先・膝が寒さで赤らみ、肌が引き締まる＋白い吐息）
+	float climHeat;         // 0..1 猛暑・火照り・発汗反応（上気した紅潮＋汗の艶・玉の汗＋襟や胸元の汗じみ）
+	float climAsh;          // 0..1 降灰の煤・黒ずみ付着（髪・肌・アバター裾が少し黒ずみ、雨で泥水として洗い流される）
+	float climSand;         // 0..1 砂嵐の黄土砂塵付着（ブーツ・裾・肩に砂が積もり、風や雨で落ちる）
+	float climSnow;         // 0..1 雪・霜の付着（頭頂・肩・胸元・ひだに積もり、晴天や暖気で解けて濡れへ変わる）
+	float climMist;         // 0..1 濃霧のしっとり朝露・結露（髪先や産毛に微細な水滴が結ぶ）
+	float mudWash;          // 0..1 灰や砂が雨で洗い流される最中の濁り水筋
+	float wetLastT;         // 前回気候・濡れシミュレーション時刻
+	unsigned wetFrame;      // 気候・濡れ更新済みフレーム番号
 };
+
+inline void ActorZeroEnvSim(Actor& a)
+{
+	a.wetHit = a.wetSoak = a.wetHem = a.dryTop = 0.f;
+	a.climChill = a.climHeat = a.climAsh = a.climSand = a.climSnow = a.climMist = a.mudWash = 0.f;
+	a.wetLastT = 0.f;
+	a.wetFrame = 0;
+}
+
+inline void ActorCopyEnvSim(Actor& dst, const Actor& src)
+{
+	dst.wetHit = src.wetHit; dst.wetSoak = src.wetSoak; dst.wetHem = src.wetHem; dst.dryTop = src.dryTop;
+	dst.climChill = src.climChill; dst.climHeat = src.climHeat;
+	dst.climAsh = src.climAsh; dst.climSand = src.climSand;
+	dst.climSnow = src.climSnow; dst.climMist = src.climMist;
+	dst.mudWash = src.mudWash;
+	dst.wetLastT = src.wetLastT; dst.wetFrame = src.wetFrame;
+}
 
 void ActorFromChar(Actor& a, Library& lib, Renderer& r, const CharData& c);
 void ActorFromMonster(Actor& a, const Library& lib, const Renderer& r, int monster, int boss);

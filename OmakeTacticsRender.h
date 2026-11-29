@@ -436,7 +436,19 @@ struct DrawParams {
 	float girth;         // 体型の胴の太さ（標準 1）。髪は太った胴・首・腕の外を流す
 	float gait;          // 0=止まっている 歩き・走り・飛行移動。その場の見本でも向かい風を足す
 	int matSlice;        // Skin 配列。-1=使わない。noTess の武具・敵で OutlineColor.a に載せる
-	DrawParams() : tint(0xFFFFFFFF), outline(0), mode(0), emissive(0), hue(0), dissolve(0), flash(0), rim(.35f), sway(0), outlineColor(0xFF201814), twoSided(0), hairJoint(-1), hideMeshHair(0), hairTint(0xFFFFFFFF), clothHue(0), face(0), bodyScale(1.f), clothTint(0), skinTone(0), blink(0), mouth(0), brow(0), squint(0), sex(0), noTess(0), fly(0), cape(0), girth(1.f), gait(0), matSlice(-1) {}
+	float wetHit;        // 0..1 雨粒の直撃密度（降り始めで立ち上がり、止むと収まる）
+	float wetSoak;       // 0..1 体・衣装への浸潤度（濡れ濡れ感の中心）
+	float wetHem;        // 0..1 下半身・裾への流下保水量（ポタポタ滴下の源・最後まで湿りが残る）
+	float wetSeed;       // 個体ごとの雨滴・気候パターン位相
+	float climChill;     // 0..1 寒さによる肌の赤らみ・冷え
+	float climHeat;      // 0..1 暑さによる火照り・発汗・汗じみ
+	float climAsh;       // 0..1 降灰による煤・黒ずみ付着
+	float climSand;      // 0..1 砂嵐による砂塵付着
+	float climSnow;      // 0..1 雪・霜の付着（暖気で解けて濡れへ遷移）
+	float climMist;      // 0..1 濃霧の微細結露
+	float dryTop;        // 0..1 上半身・日向から進む乾燥境界
+	float mudWash;       // 0..1 灰・砂の雨洗い流し水筋
+	DrawParams() : tint(0xFFFFFFFF), outline(0), mode(0), emissive(0), hue(0), dissolve(0), flash(0), rim(.35f), sway(0), outlineColor(0xFF201814), twoSided(0), hairJoint(-1), hideMeshHair(0), hairTint(0xFFFFFFFF), clothHue(0), face(0), bodyScale(1.f), clothTint(0), skinTone(0), blink(0), mouth(0), brow(0), squint(0), sex(0), noTess(0), fly(0), cape(0), girth(1.f), gait(0), matSlice(-1), wetHit(0), wetSoak(0), wetHem(0), wetSeed(0), climChill(0), climHeat(0), climAsh(0), climSand(0), climSnow(0), climMist(0), dryTop(0), mudWash(0) {}
 };
 
 enum Pass { PASS_SHADOW, PASS_MAIN, PASS_PORTRAIT };
@@ -695,7 +707,7 @@ public:
 	// 着ている衣装の、その高さでの背中の外面（モデル空間の +Z）。無ければ -1e9。
 	float AvatarClothBack(int model, int avatar, float y);
 	BOOL DrawHumanHair(int model, int style, int headJ, const Pose& pose, const M4& world, const DrawParams& dp, int avatar, const void* owner = NULL);
-	void EnsureScalp(int model, int headJ);
+	void EnsureScalp(int model, int headJ, const void* hostSk = NULL);
 	void LoadHairPack();
 	void ReleaseHair();
 	// jig は頂点ごとの胸の揺れの重み（焼いた差分）。amt は揺れの倍率。cloth を渡すと、その衣装の布を owner の状態で動かす。
@@ -739,6 +751,12 @@ public:
 	void SetVeilMask(int on);
 	void SetTheme(int theme) { m_theme = theme; }
 	void SetSky(int wx, int hour) { m_wx = wx; m_hour = hour; }
+	int CurWeather() const { return m_wx; }
+	int CurTheme() const { return m_theme; }
+	int CurHour() const { return m_hour; }
+	float CurGroundWet() const { return m_fcb.fxMore[0]; }
+	unsigned CurFrame() const { return m_frame; }
+	BOOL CurFlood(float& surfY) const { surfY = m_fcb.flood[0]; return m_fcb.flood[1] > 0.5f; }
 	void SetFloodPlane(float surfaceY, int on, float oceanSpan = 1.f)
 	{
 		m_fcb.flood[0] = surfaceY;
@@ -846,8 +864,11 @@ public:
 	void DrawRibbon(const Buf<VtxP>& v);
 	enum { WX_GPU_MAX = 8192, WX_GPU_ACT = 80 };
 	BOOL WxGpuReady() const { return m_csWx != NULL && m_wxGpuUAV[0] != NULL && m_wxGpuUAV[1] != NULL && m_vsPWx != NULL && m_gsP != NULL; }
-	void TickWxGpu(float dt, int wx, const V3& fwd, const V3& side, const V3& wind, float gust, int nAct, const float* act4, const float* height64, float heat);
+	void TickWxGpu(float dt, int wx, const V3& fwd, const V3& side, const V3& wind, float gust, int nAct, const float* act4, const float* height64, float heat, float camDist = 10.f);
 	void DrawWxGpu();
+	V3 LastEye() const { return m_eye; }
+	V3 LastCamFwd() const { return Norm(v3(m_view.m[2], m_view.m[6], m_view.m[10])); }
+	void QueryBodySway(const void* owner, const V3& pos, float time, int seed, float& swayX, float& swayZ, float& skirtAmt) const;
 
 	// 地形
 	BOOL BuildTerrain(Map& m);

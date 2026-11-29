@@ -111,16 +111,20 @@ void CSSkin(uint dtid : SV_DispatchThreadID)
 					float faceBand = smoothstep(0.06, -0.01, u.y) * smoothstep(0.02, -0.10, u.z) * smoothstep(0.55, 0.25, abs(u.x));
 					float faceR = rsqrt(max(e2, 1e-4)) * faceBand;
 					R = max(R, faceR);
-					float pad = (u.z < -0.02 && u.y < 0.02) ? 0.005 : 0.003;
-					if (R > 0.03 && d.y > -0.05 && r < 0.34) {
+					// 凸な頭蓋・額を跨ぐ髪カードの弦（サジッタ 6〜14mm）が頭蓋の下へ潜って禿げないよう十分な厚みを持たせ、
+					// 前髪・額側（u.z < -0.012）は外側のボリューム層を頭蓋へ吸い寄せない。
+					float fore = smoothstep(0.01, -0.04, u.z) * smoothstep(-0.05, 0.04, u.y);
+					float pad = lerp(0.0085, 0.0125, fore);
+					if (R > 0.03 && r < R + pad) {
+						p = SkullC.xyz + u * (R + pad);
+					} else if (R > 0.03 && d.y > -0.05 && u.z >= -0.012 && r < 0.32) {
 						float surf = R + pad;
 						float gap = r - surf;
-						float t = 0.0;
-						if (gap <= 0.0) t = 1.0;
-						else if (gap < 0.12) t = 1.0 - smoothstep(0.070, 0.12, gap);
-						if (u.z < -0.2 && u.y < 0.0) t *= 0.25;
-						if (t > 0.0) p = SkullC.xyz + u * lerp(r, surf, t);
-					} else if (R > 0.03 && r < R + pad) p = SkullC.xyz + u * (R + pad);
+						if (gap > 0.018 && gap < 0.11) {
+							float t = (1.0 - smoothstep(0.055, 0.11, gap)) * 0.30;
+							p = SkullC.xyz + u * lerp(r, surf, t);
+						}
+					}
 				}
 			}
 			if (hj < 64u) {

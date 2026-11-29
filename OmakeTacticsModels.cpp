@@ -3063,9 +3063,183 @@ void PortraitVisFill(const Renderer& r, const Actor& a, float time, DrawParams& 
 	d.clothTint = avaId > 0 ? a.avaTint : 0;
 }
 
-BOOL ActorDraw(Renderer& r, const Library& lib, Actor& a, const M4& world, const DrawParams& dp, float time)
+BOOL ActorDraw(Renderer& r, const Library& lib, Actor& a, const M4& world, const DrawParams& dpIn, float time)
 {
 	if (a.model < 0) return FALSE;
+	DrawParams dp = dpIn;
+	{
+		// 個体ごとの安定した濡れ乱数シード（idleSeed は待機アニメ更新で書き換わるためアドレス由来の固定値を使う）
+		const float stableWetSeed = 1.0f + fmodf((float)(((uintptr_t)&a >> 4) & 0xFFFFu) * 0.0317f, 7.0f);
+		if (!r.InPortrait()) {
+			unsigned curF = r.CurFrame();
+			if (curF == 0) curF = 1;
+			if (a.wetFrame != curF) {
+				bool firstWet = (a.wetFrame == 0);
+				float dt = firstWet ? (1.f / 60.f) : (time - a.wetLastT);
+				if (dt < 0.f) dt = 1.f / 60.f;
+				else if (dt > 1.8f) dt = 1.8f;
+				a.wetFrame = curF;
+				a.wetLastT = time;
+				int wx = r.CurWeather();
+				int theme = r.CurTheme();
+				int hour = r.CurHour();
+				const TacClimate& clim = TacClimateRead();
+				float solar = clim.live ? clim.solar : TacHourSolar(hour);
+				float tempC = clim.live ? clim.tempC : (20.f + (wx == WX_HEAT ? 12.f : (wx == WX_SNOW ? -22.f : (wx == WX_HAIL ? -10.f : 0.f))) - (1.f - solar) * 8.f);
+				float humid = clim.live ? clim.humid : ((wx == WX_RAIN || wx == WX_STORM || wx == WX_FOG) ? 0.94f : 0.45f);
+				float windSpd = clim.live ? clim.speed : ((wx == WX_STORM || wx == WX_SAND) ? 13.5f : ((wx == WX_RAIN) ? 7.2f : 3.4f));
+				// 晴れ(WX_CLEAR)では一切雨粒を受けない。雨(WX_RAIN)でしっかり濡れ、豪雨/雷雨(WX_STORM)で一気にずぶ濡れへ進行
+				float rainRate = (wx == WX_STORM) ? 2.35f : ((wx == WX_RAIN) ? 1.42f : ((wx == WX_HAIL) ? 0.42f : 0.f));
+				float shelter = 1.f - Clampf(a.underRoof, 0.f, 1.f) * 0.82f;
+				float exert = 0.f;
+				if (a.clip == CL_RUN) exert += 0.36f;
+				else if (a.clip == CL_WALK) exert += 0.16f;
+				if (a.flap > 0.45f) exert += 0.24f;
+				if (a.skillPose >= 0 || (a.clip >= CL_1H_CHOP && a.clip <= CL_CAST_LONG)) exert += 0.30f;
+				float moveBoost = 1.f + exert;
+				float flux = rainRate * shelter * moveBoost;
+
+				// 1) 雨・豪雨の「濡れ濡れ」浸潤 ⇔ 晴天・日差し・風・体温による上から下への段階的乾燥シミュレーション
+				float sunHeat = Clampf((wx == WX_CLEAR ? 0.48f : (wx == WX_HEAT ? 0.96f : 0.12f)) * solar + Clampf((tempC - 14.f) / 24.f, -0.08f, 0.65f), 0.f, 1.30f);
+				float windAir = (0.78f + Clampf(windSpd / 13.f, 0.f, 0.68f)) * moveBoost * (1.16f - 0.52f * humid);
+				float evapRate = Clampf((0.048f + 0.078f * sunHeat) * windAir, 0.020f, 0.28f);
+				if (flux > 0.02f) {
+					if (firstWet && a.wetHit < 0.38f && a.wetSoak < 0.10f) {
+						a.wetHit = (wx == WX_STORM) ? 0.62f : 0.42f;
+						a.wetSoak = (wx == WX_STORM) ? 0.22f : 0.12f;
+					}
+					float hitGoal = Clampf(wx == WX_STORM ? 1.f : flux * 0.92f, 0.f, 1.f);
+					a.wetHit += (hitGoal - a.wetHit) * (1.f - expf(-dt * (1.85f + flux * 1.05f)));
+					float soakGain = flux * (0.24f + 0.30f * a.wetHit);
+					a.wetSoak += (1.f - a.wetSoak) * (1.f - expf(-dt * soakGain));
+					a.dryTop *= expf(-dt * (2.8f + flux * 1.6f));
+				} else {
+					// 晴れ・雨上がり：直撃水飛沫は即座に収まり、頭・肩・日向から下へ向かって乾いていく（dryTop: 0→1）
+					a.wetHit *= expf(-dt * (1.75f + evapRate * 7.2f));
+					if (a.wetSoak > 0.008f || a.wetHem > 0.008f)
+						a.dryTop = Clampf(a.dryTop + (1.f - a.dryTop) * (1.f - expf(-dt * evapRate * 2.55f)), 0.f, 1.f);
+					else
+						a.dryTop *= expf(-dt * 2.4f);
+					a.wetSoak = max(0.f, a.wetSoak - dt * evapRate * (0.40f + 0.72f * a.wetSoak));
+				}
+				float drainIn = max(0.f, a.wetSoak - 0.04f) * (0.36f + 0.26f * flux);
+				float dripLoss = (flux > 0.02f)
+					? (0.022f * a.wetHem)
+					: ((0.040f + evapRate * 0.62f) * (0.28f + 0.72f * a.wetHem));
+				a.wetHem = Clampf(a.wetHem + (drainIn * (1.f - a.wetHem * 0.78f) - dripLoss) * dt, 0.f, 1.f);
+
+				// 2) 雪・雹の積雪付着と、晴天・暖気・雨への移行時の「雪解け → 濡れ」相変化シミュレーション
+				float snowIn = (wx == WX_SNOW) ? 1.0f : ((wx == WX_HAIL) ? 0.56f : 0.f);
+				if (snowIn > 0.01f) {
+					if (firstWet && a.climSnow < 0.08f) a.climSnow = 0.08f * snowIn;
+					float snowGoal = Clampf(snowIn * shelter * (1.06f - exert * 0.26f), 0.f, 1.f);
+					a.climSnow += (snowGoal - a.climSnow) * (1.f - expf(-dt * (0.20f + snowIn * 0.14f)));
+				} else if (a.climSnow > 0.001f) {
+					float meltSpd = 0.068f + max(0.f, tempC) * 0.012f + solar * 0.088f + flux * 0.55f + exert * 0.08f;
+					float melted = min(a.climSnow, a.climSnow * (1.f - expf(-dt * meltSpd)) + dt * 0.016f * meltSpd);
+					a.climSnow = max(0.f, a.climSnow - melted);
+					a.wetSoak = Clampf(a.wetSoak + melted * 0.68f, 0.f, 1.f);
+					a.wetHem = Clampf(a.wetHem + melted * 0.42f, 0.f, 1.f);
+				}
+
+				// 3) 寒冷反応（頬・鼻先・耳・肩・指先・膝が寒さで赤らむ＋濡れ風冷え＋白い吐息）
+				float coldEnv = (wx == WX_SNOW) ? 0.92f : ((wx == WX_HAIL) ? 0.76f : 0.f);
+				if (theme == TH_SNOW) coldEnv = max(coldEnv, 0.82f);
+				else if (theme == TH_ORBIT) coldEnv = max(coldEnv, 0.88f);
+				coldEnv = max(coldEnv, Clampf((9.f - tempC) / 18.f, 0.f, 1.f));
+				coldEnv = Clampf(coldEnv + a.wetSoak * 0.34f * Clampf((17.f - tempC) / 16.f, 0.f, 1.f) * (1.f + windSpd * 0.035f) - exert * 0.12f, 0.f, 1.f);
+				if (firstWet && coldEnv > 0.25f && a.climChill < 0.18f) a.climChill = coldEnv * 0.35f;
+				float chillRate = (coldEnv > a.climChill) ? (0.22f + coldEnv * 0.16f) : (0.14f + max(0.f, tempC - 12.f) * 0.012f + solar * 0.08f);
+				a.climChill += (coldEnv - a.climChill) * (1.f - expf(-dt * chillRate));
+
+				// 4) 猛暑・火照り・発汗反応（上気した紅潮＋汗の艶・玉の汗＋衣装の汗じみ、雨や涼風でクールダウン）
+				float heatEnv = (wx == WX_HEAT) ? 0.96f : 0.f;
+				if (theme == TH_VOLCANO) heatEnv = max(heatEnv, 0.86f);
+				else if (theme == TH_DESERT) heatEnv = max(heatEnv, 0.28f + 0.58f * solar);
+				else if (theme == TH_CANYON) heatEnv = max(heatEnv, 0.20f + 0.48f * solar);
+				heatEnv = max(heatEnv, Clampf((tempC - 25.f) / 16.f, 0.f, 1.f));
+				heatEnv = Clampf(heatEnv + exert * 0.45f * Clampf((tempC - 14.f) / 18.f, 0.f, 1.f) - flux * 0.68f - coldEnv * 0.75f, 0.f, 1.f);
+				if (firstWet && heatEnv > 0.25f && a.climHeat < 0.18f) a.climHeat = heatEnv * 0.35f;
+				float heatRate = (heatEnv > a.climHeat) ? (0.20f + heatEnv * 0.16f + exert * 0.15f) : (0.15f + flux * 0.45f + windSpd * 0.012f);
+				a.climHeat += (heatEnv - a.climHeat) * (1.f - expf(-dt * heatRate));
+
+				// 5) 降灰の煤・黒ずみ付着 ＆ 砂嵐の黄土砂塵付着（風や移動で払われ、雨が降ると泥水筋となって洗い流される）
+				float ashIn = (wx == WX_ASH) ? 1.0f : ((theme == TH_VOLCANO && wx != WX_RAIN && wx != WX_STORM) ? 0.30f : 0.f);
+				float sandIn = (wx == WX_SAND) ? 1.0f : (((theme == TH_DESERT || theme == TH_CANYON) && windSpd > 8.5f && wx != WX_RAIN && wx != WX_STORM) ? 0.26f : 0.f);
+				float washSpd = flux * 0.48f;
+				float brushSpd = 0.042f + exert * 0.085f + Clampf(windSpd / 20.f, 0.f, 0.05f);
+				if (ashIn > 0.01f && flux <= 0.02f) {
+					if (firstWet && a.climAsh < 0.08f) a.climAsh = 0.08f * ashIn;
+					a.climAsh += (Clampf(ashIn * shelter, 0.f, 1.f) - a.climAsh) * (1.f - expf(-dt * (0.18f + ashIn * 0.14f)));
+				} else {
+					a.climAsh = max(0.f, a.climAsh * expf(-dt * (brushSpd + washSpd)) - dt * 0.012f * (1.f + washSpd * 6.f));
+				}
+				if (sandIn > 0.01f && flux <= 0.02f) {
+					if (firstWet && a.climSand < 0.08f) a.climSand = 0.08f * sandIn;
+					a.climSand += (Clampf(sandIn * shelter, 0.f, 1.f) - a.climSand) * (1.f - expf(-dt * (0.19f + sandIn * 0.14f)));
+				} else {
+					a.climSand = max(0.f, a.climSand * expf(-dt * (brushSpd + washSpd)) - dt * 0.012f * (1.f + washSpd * 6.f));
+				}
+				float mudGoal = (flux > 0.03f) ? Clampf((a.climAsh * 1.15f + a.climSand * 0.85f) * Clampf(flux * 1.25f, 0.f, 1.f), 0.f, 1.f) : 0.f;
+				a.mudWash += (mudGoal - a.mudWash) * (1.f - expf(-dt * (mudGoal > a.mudWash ? 2.8f : 1.1f)));
+
+				// 6) 濃霧・水辺の微細朝露・結露
+				float mistIn = (wx == WX_FOG) ? 0.92f : ((wx == WX_PETAL) ? 0.22f : (((theme == TH_SWAMP || theme == TH_FALLS) && humid > 0.82f && flux <= 0.02f) ? 0.34f : 0.f));
+				float mistRate = (mistIn > a.climMist) ? 0.20f : (0.18f + solar * 0.22f + windSpd * 0.02f + flux * 0.5f);
+				a.climMist += (mistIn - a.climMist) * (1.f - expf(-dt * mistRate));
+
+				float surfY = 0.f;
+				if (r.CurFlood(surfY)) {
+					float footY = world.m[13];
+					if (surfY > footY + 0.06f) {
+						float sub = Clampf((surfY - footY) / max(a.height, 0.8f), 0.f, 1.f);
+						a.wetHem = max(a.wetHem, Clampf(sub * 1.35f, 0.f, 1.f));
+						a.wetSoak = max(a.wetSoak, Clampf(sub * 0.96f, 0.f, 1.f));
+						a.dryTop *= (1.f - sub * 0.85f);
+						a.climAsh *= (1.f - sub * 0.55f);
+						a.climSand *= (1.f - sub * 0.55f);
+						a.climSnow *= (1.f - sub * 0.75f);
+						a.climHeat *= (1.f - sub * 0.45f);
+					}
+				}
+				a.wetHit = Clampf(a.wetHit, 0.f, 1.f);
+				a.wetSoak = Clampf(a.wetSoak, 0.f, 1.f);
+				a.climChill = Clampf(a.climChill, 0.f, 1.f);
+				a.climHeat = Clampf(a.climHeat, 0.f, 1.f);
+				a.climAsh = Clampf(a.climAsh, 0.f, 1.f);
+				a.climSand = Clampf(a.climSand, 0.f, 1.f);
+				a.climSnow = Clampf(a.climSnow, 0.f, 1.f);
+				a.climMist = Clampf(a.climMist, 0.f, 1.f);
+				a.dryTop = Clampf(a.dryTop, 0.f, 1.f);
+				a.mudWash = Clampf(a.mudWash, 0.f, 1.f);
+			}
+			dp.wetHit = a.wetHit;
+			dp.wetSoak = a.wetSoak;
+			dp.wetHem = a.wetHem;
+			dp.wetSeed = stableWetSeed;
+			dp.climChill = a.climChill;
+			dp.climHeat = a.climHeat;
+			dp.climAsh = a.climAsh;
+			dp.climSand = a.climSand;
+			dp.climSnow = a.climSnow;
+			dp.climMist = a.climMist;
+			dp.dryTop = a.dryTop;
+			dp.mudWash = a.mudWash;
+		} else {
+			dp.wetHit = a.wetHit * 0.45f;
+			dp.wetSoak = a.wetSoak * 0.65f;
+			dp.wetHem = a.wetHem * 0.45f;
+			dp.wetSeed = stableWetSeed;
+			dp.climChill = a.climChill * 0.80f;
+			dp.climHeat = a.climHeat * 0.75f;
+			dp.climAsh = a.climAsh * 0.65f;
+			dp.climSand = a.climSand * 0.60f;
+			dp.climSnow = a.climSnow * 0.70f;
+			dp.climMist = a.climMist * 0.65f;
+			dp.dryTop = a.dryTop;
+			dp.mudWash = a.mudWash * 0.55f;
+		}
+	}
 	if (a.proc == 3) {
 		if (!a.poseValid) ActorPose(a, lib, r);
 		if (!a.poseValid) return TRUE;

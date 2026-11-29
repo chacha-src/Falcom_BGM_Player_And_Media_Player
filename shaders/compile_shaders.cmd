@@ -181,6 +181,7 @@ for /f "usebackq tokens=1-5" %%A in ("%STALE%") do (
   )
 )
 echo cso ok
+powershell -NoProfile -Command "if (Test-Path -LiteralPath 'ogg.rc') { (Get-Item -LiteralPath 'ogg.rc').LastWriteTimeUtc = [DateTime]::UtcNow }"
 del /q "%JOBS%" "%STALE%" 2>nul
 exit /b 0
 

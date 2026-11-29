@@ -4500,11 +4500,65 @@ static bool BonusBinsThere(int kind, const CString& root)
 	return true;
 }
 
+static bool TacBgmLocalReady(bool isHires)
+{
+	EnsureTacticsBgmFolder();
+	const CString dir = TacticsBgmFolder();
+	if (dir.IsEmpty()) return false;
+	const CString hiresDir = dir + _T("\\hires");
+	if (isHires) {
+		const DWORD attr = GetFileAttributes(hiresDir);
+		if (attr == INVALID_FILE_ATTRIBUTES || (attr & FILE_ATTRIBUTE_DIRECTORY) == 0)
+			return false;
+	}
+	const int nName = (int)(sizeof(kTacOggNames) / sizeof(kTacOggNames[0]));
+	for (int i = 0; i < nName; ++i) {
+		if (isHires) {
+			TCHAR qull[MAX_PATH] = {};
+			TacQullNameOf(kTacOggNames[i], qull, _countof(qull));
+			if (!FileLooksLikeQull(hiresDir + _T("\\") + qull))
+				return false;
+		} else if (!FileStartsWithOggS(dir + _T("\\") + kTacOggNames[i])) {
+			return false;
+		}
+	}
+	return true;
+}
+
 static bool TacSyncBgmBeforeOpen()
 {
 	TacAudioReleaseBgmForUpdate();
 	const bool useHires = (savedata.tacBgmHires != 0);
+	// 揃っているときは起動前の HEAD／モーダル確認を飛ばし、窓を先に出す
+	if (TacBgmLocalReady(useHires))
+		return true;
 	return SyncTacticsBgmMode(useHires, true);
+}
+
+bool EnsureTacticsBgmReadyForOpen()
+{
+	CScopedBonusModalGuard modalGuard;
+	if (!modalGuard.Acquired())
+		return false;
+	return TacSyncBgmBeforeOpen();
+}
+
+static CString BonusResourceRoot()
+{
+	TCHAR exeBuf[MAX_PATH] = {};
+	GetModuleFileName(NULL, exeBuf, MAX_PATH);
+	CString exe = exeBuf;
+	int slash = exe.ReverseFind(_T('\\'));
+	if (slash >= 0) exe = exe.Left(slash);
+	return exe + _T("\\tacticsbgm\\resource");
+}
+
+bool BonusImagesLocal(int kind)
+{
+	static const TCHAR* kKey[3] = { _T("meiro\\m_wall0.png"), _T("race\\r_forest.png"), _T("tactics\\tac_tex.bin") };
+	if (kind < 0 || kind > 2) return false;
+	const CString root = BonusResourceRoot();
+	return BonusFileThere(root + _T("\\") + kKey[kind]) && BonusBinsThere(kind, root);
 }
 
 bool EnsureBonusImages(int kind)
@@ -4518,12 +4572,7 @@ bool EnsureBonusImages(int kind)
 	if (!modalGuard.Acquired())
 		return false;
 
-	TCHAR exeBuf[MAX_PATH] = {};
-	GetModuleFileName(NULL, exeBuf, MAX_PATH);
-	CString exe = exeBuf;
-	int slash = exe.ReverseFind(_T('\\'));
-	if (slash >= 0) exe = exe.Left(slash);
-	CString root = exe + _T("\\tacticsbgm\\resource");
+	CString root = BonusResourceRoot();
 	if (!BonusMkDir(root)) {
 		modalGuard.Release();
 		AfxMessageBox(LL14(

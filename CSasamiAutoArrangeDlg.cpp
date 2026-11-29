@@ -209,24 +209,24 @@ private:
 		nd.repeat = 1;
 		nd.melFlow = SC_MF_STYLE;
 		switch (kind) {
-		case SC_SEC_INTRO: nd.bars = 8;  nd.arrange = 2;  nd.form = 0;  break; /* C: 引き算導入 */
+		case SC_SEC_INTRO: nd.bars = 8;  nd.arrange = 0;  nd.form = 0;  break; /* A: 標準（1小節目から厚く導入） */
 		case SC_SEC_BODY:  nd.bars = 16; nd.arrange = 0;  nd.form = 0;  break; /* A: 標準 */
 		case SC_SEC_INTER: nd.bars = 8;  nd.arrange = 7;  nd.form = 0;  break; /* H: ソロ/展開 */
-		case SC_SEC_END:   nd.bars = 4;  nd.arrange = 11; nd.form = 0;  break; /* L: レガート締め */
+		case SC_SEC_END:   nd.bars = 4;  nd.arrange = 3;  nd.form = 0;  break; /* D: 堂々たるフィナーレ締め */
 		case SC_SEC_LOOP:  nd.bars = 0;  nd.arrange = 0;  nd.form = 0;  break; /* | ループ位相リセット */
 		default:           nd.bars = 16; nd.arrange = 0;  nd.form = 0;  break;
 		}
 	}
 
 	void SeedDefault() {
-		/* 既定 = イントロ(8,C) → 本体(16,A) → 間奏(8,H) → 本体(16,D) → エンディング(4,L) */
+		/* 既定 = イントロ(8,A) → 本体(16,A) → 間奏(8,H) → 本体(16,D) → エンディング(4,D) */
 		struct DefItem { int kind, bars, arr, form; };
 		static const DefItem seq[] = {
-			{ SC_SEC_INTRO, 8,  2, 0 },
+			{ SC_SEC_INTRO, 8,  0, 0 },
 			{ SC_SEC_BODY,  16, 0, 0 },
 			{ SC_SEC_INTER, 8,  7, 0 },
 			{ SC_SEC_BODY,  16, 3, 0 },
-			{ SC_SEC_END,   4, 11, 0 }
+			{ SC_SEC_END,   4,  3, 0 }
 		};
 		m_nNode = 0; m_nEdge = 0;
 		for (int i = 0; i < (int)(sizeof(seq) / sizeof(seq[0])); i++) {

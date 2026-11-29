@@ -306,19 +306,19 @@ float3 SkullPush(float3 p, float3 keep)
 	}
 	float Rp = SkullRad(dP);
 	float Rk = SkullRad(dK);
-	float mk = (dP.z < -0.02 && dP.y < 0.02) ? 0.005 : 0.003;
-	// 今いる方位の面まで出す。静止位置の半径で戻すと、頭が太い方位では面の内側に残る。
-	if (Rp > 0.02 && rP < Rp + mk - 0.001) {
+	float foreP = smoothstep(0.01, -0.04, dirP.z) * smoothstep(-0.05, 0.04, dirP.y);
+	float mk = lerp(0.0085, 0.0125, foreP);
+	// 今いる方位の面まで出す。凸な額・頭頂を跨ぐ三角形の弦が頭蓋に潜って禿げないよう 8.5〜12.5mm の余裕を保つ。
+	if (Rp > 0.02 && rP < Rp + mk - 0.0005) {
 		b = C + dirP * (Rp + mk);
 		return mul(float4(b, 1), Pal).xyz;
 	}
-	// 地肌の殻が頭蓋の外に浮いている。頭頂・側頭・耳の高さは面まで戻す。下へ落ちた毛先は残す。
-	if (dP.y > -0.05 && Rp > 0.03 && rP < 0.34) {
+	// 側頭・後頭で大きく浮いた殻だけ緩やかに寄せる。額・前髪側（dirP.z < -0.012）は層を潰すと頭蓋が突き抜けるので触らない。
+	if (dP.y > -0.05 && dirP.z >= -0.012 && Rp > 0.03 && rP < 0.32) {
 		float surf = Rp + mk;
 		float gap = rP - surf;
-		if (gap > 0.0 && gap < 0.12) {
-			float t = 1.0 - smoothstep(0.070, 0.12, gap);
-			if (dP.z < -0.03 && dP.y < 0.0) t *= 0.25;
+		if (gap > 0.018 && gap < 0.11) {
+			float t = (1.0 - smoothstep(0.055, 0.11, gap)) * 0.30;
 			b = C + dirP * lerp(rP, surf, t);
 			return mul(float4(b, 1), Pal).xyz;
 		}

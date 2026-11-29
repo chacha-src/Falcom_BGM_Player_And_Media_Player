@@ -36,7 +36,7 @@ static int TacNameEq32(const char* a, const char* b);
 
 // 描画コマンドは固定配列。new / delete / std::vector は使わない。
 enum { TAC_DRAWQ = 4096 };
-struct TacObjCB { M4 w; float tint[4], params[4], extra[4], oc[4]; };
+struct TacObjCB { M4 w; float tint[4], params[4], extra[4], oc[4], wet[4], climA[4], climB[4]; };
 struct TacDrawCmd {
 	ID3D11Buffer* vb;
 	ID3D11Buffer* ib;
@@ -295,6 +295,9 @@ static void TacFillObj(TacObjCB& o, const M4& world, const DrawParams& dp, float
 	// 輪郭パスも同じ印。滝の mode が残っても、体・装備・髪の頂点は流さない。
 	// a=2 は人フラグ。a>=3 は Skin スロット+3。揺れは Extra.w のまま。
 	if (dp.noTess && dp.mode < 0.5f) o.oc[3] = (dp.matSlice >= 0) ? (3.f + (float)dp.matSlice) : 2.f;
+	o.wet[0] = dp.wetHit; o.wet[1] = dp.wetSoak; o.wet[2] = dp.wetHem; o.wet[3] = dp.wetSeed;
+	o.climA[0] = dp.climChill; o.climA[1] = dp.climHeat; o.climA[2] = dp.climAsh; o.climA[3] = dp.climSand;
+	o.climB[0] = dp.climSnow; o.climB[1] = dp.climMist; o.climB[2] = dp.dryTop; o.climB[3] = dp.mudWash;
 }
 
 static int g_cbHs = 0;
@@ -1537,12 +1540,12 @@ BOOL Renderer::CreateShaders()
 					if (FAILED(m_dev->CreateShaderResourceView(m_wxGpuSB[wi], &sd, &m_wxGpuSRV[wi]))) m_wxGpuSRV[wi] = NULL;
 				}
 				D3D11_BUFFER_DESC ad = {};
-				ad.ByteWidth = WX_GPU_ACT * 32;
+				ad.ByteWidth = WX_GPU_ACT * 48;
 				ad.Usage = D3D11_USAGE_DYNAMIC;
 				ad.BindFlags = D3D11_BIND_SHADER_RESOURCE;
 				ad.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 				ad.MiscFlags = D3D11_RESOURCE_MISC_BUFFER_STRUCTURED;
-				ad.StructureByteStride = 32;
+				ad.StructureByteStride = 48;
 				g_wxActSlot = 0;
 				for (int wi = 0; wi < TAC_WXA_RING; wi++) {
 					g_wxActRing[wi] = NULL;
@@ -1607,7 +1610,7 @@ BOOL Renderer::CreateStates()
 	bd.ByteWidth = 48 * 16;
 	if (FAILED(m_dev->CreateBuffer(&bd, NULL, &m_cbRipple))) return FALSE;
 	TacCbRingMake(m_dev, g_rippleR, bd.ByteWidth);
-	bd.ByteWidth = 64 + 16 * 4;
+	bd.ByteWidth = sizeof(TacObjCB);
 	if (FAILED(m_dev->CreateBuffer(&bd, NULL, &m_cbObj))) return FALSE;
 	bd.ByteWidth = 256;
 	g_cbPoolN = 0;
@@ -4324,8 +4327,8 @@ void Renderer::LoadBattleCreatures(const int* pack, int n)
 		CreatureSkin& sk = m_skins.v[c];
 		const int rm = sk.model;
 		if (rm >= 0) {
-			if (m_scalpModel == rm) { m_scalpModel = -1; m_capDraw.ib = NULL; m_capDraw.nIdx = 0; m_capBind.clear(); }
-			for (int s = 0; s < TAC_SCALP_CACHE; s++) if (m_scalps[s].model == rm) { m_scalps[s].model = -1; m_scalps[s].draw.Release(); m_scalps[s].bind.clear(); }
+			if ((m_scalpModel & 0xFFFF) == rm) { m_scalpModel = -1; m_capDraw.ib = NULL; m_capDraw.vb = NULL; m_capDraw.nIdx = 0; m_capBind.clear(); }
+			for (int s = 0; s < TAC_SCALP_CACHE; s++) if (m_scalps[s].model >= 0 && (m_scalps[s].model & 0xFFFF) == rm) { m_scalps[s].model = -1; m_scalps[s].draw.Release(); m_scalps[s].bind.clear(); }
 		}
 		ReleaseSkinGpu(sk);
 		TAC_REL(sk.baldIB);
@@ -5478,6 +5481,8 @@ void Renderer::ReleaseAvatarCache()
 	for (AvaCache& c : m_avaCache) ReleaseAvaEntry(c);
 	m_avaCache.clear();
 	if (++g_avaCacheGen == 0) g_avaCacheGen = 1;
+	if (m_scalpModel >= 0x10000) { m_scalpModel = -1; m_capDraw.ib = NULL; m_capDraw.vb = NULL; m_capDraw.nIdx = 0; m_capBind.clear(); }
+	for (int s = 0; s < TAC_SCALP_CACHE; s++) if (m_scalps[s].model >= 0x10000) { m_scalps[s].model = -1; m_scalps[s].draw.Release(); m_scalps[s].bind.clear(); }
 	for (int i = 0; i < TAC_SKIN_OUT; i++) {
 		if (m_skinOut[i].src) { m_skinOut[i].owner = NULL; m_skinOut[i].src = NULL; m_skinOut[i].frame = 0; m_skinOut[i].key = 0; }
 	}
@@ -8928,10 +8933,11 @@ static void MeasureHostSkull(Renderer::CreatureSkin& skin, int headJ, float neck
 	const int nvb = (int)skin.bind.size();
 	if (nvb < 8) return;
 	const int nmh = (int)skin.meshHair.size();
+	const int ncl = (int)skin.cloth.size();
 	float yTop = -1e9f;
 	for (int i = 0; i < nvb; i++) {
 		const Renderer::CSkinV& v = skin.bind[i];
-		if (i < nmh && skin.meshHair[i]) continue;
+		if ((i < nmh && skin.meshHair[i]) || (i < ncl && skin.cloth[i])) continue;
 		int best = 0, bw = -1;
 		for (int c = 0; c < 4; c++) if ((int)v.w[c] > bw) { bw = (int)v.w[c]; best = (int)v.j[c]; }
 		if (best == headJ && bw >= 200 && v.p[1] > yTop) yTop = v.p[1];
@@ -8941,7 +8947,7 @@ static void MeasureHostSkull(Renderer::CreatureSkin& skin, int headJ, float neck
 	int n = 0;
 	for (int i = 0; i < nvb; i++) {
 		const Renderer::CSkinV& v = skin.bind[i];
-		if (i < nmh && skin.meshHair[i]) continue;
+		if ((i < nmh && skin.meshHair[i]) || (i < ncl && skin.cloth[i])) continue;
 		int best = 0, bw = -1;
 		for (int c = 0; c < 4; c++) if ((int)v.w[c] > bw) { bw = (int)v.w[c]; best = (int)v.j[c]; }
 		if (best != headJ || bw < 200 || v.p[1] < yTop - 0.035f) continue;
@@ -8956,7 +8962,7 @@ static void MeasureHostSkull(Renderer::CreatureSkin& skin, int headJ, float neck
 	float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f;
 	for (int i = 0; i < nvb; i++) {
 		const Renderer::CSkinV& v = skin.bind[i];
-		if (v.p[1] < yTop - 0.10f || (i < nmh && skin.meshHair[i])) continue;
+		if (v.p[1] < yTop - 0.10f || (i < nmh && skin.meshHair[i]) || (i < ncl && skin.cloth[i])) continue;
 		int best = 0, bw = -1;
 		for (int c = 0; c < 4; c++) if ((int)v.w[c] > bw) { bw = (int)v.w[c]; best = (int)v.j[c]; }
 		if (best != headJ || bw < 200) continue;
@@ -8971,7 +8977,7 @@ static void MeasureHostSkull(Renderer::CreatureSkin& skin, int headJ, float neck
 	skin.skullC[2] = (z0 + z1) * 0.5f;
 	for (int i = 0; i < nvb; i++) {
 		const Renderer::CSkinV& v = skin.bind[i];
-		if (v.p[1] < neckY + 0.012f || (i < nmh && skin.meshHair[i])) continue;
+		if (v.p[1] < neckY + 0.012f || (i < nmh && skin.meshHair[i]) || (i < ncl && skin.cloth[i])) continue;
 		int best = 0, bw = -1;
 		for (int c = 0; c < 4; c++) if ((int)v.w[c] > bw) { bw = (int)v.w[c]; best = (int)v.j[c]; }
 		if (best != headJ || bw < 200) continue;
@@ -10682,6 +10688,25 @@ BOOL Renderer::DrawAvatar(int model, int avatar, int cup, const Pose& pose, cons
 			const int jNeck = SegJoint(segJ, m_avaSeg, ns, "Neck");
 			float neckY = -1.f;
 			if (jNeck >= 0 && jNeck < md.nJ) neckY = MInverse(md.invBind[jNeck]).m[13];
+			if (jHead >= 0) {
+				const int nBindH = (int)nc.skin.bind.size();
+				auto headVert = [&](int v) -> bool {
+					if (v < 0 || v >= nbA || v >= nBindH) return false;
+					if (v < (int)nc.skin.cloth.size() && nc.skin.cloth[v]) return false;
+					int best = 0, bw = -1;
+					for (int c = 0; c < 4; c++) if ((int)nc.skin.bind[v].w[c] > bw) { bw = nc.skin.bind[v].w[c]; best = nc.skin.bind[v].j[c]; }
+					return best == jHead && nc.skin.bind[v].p[1] > neckY + 0.012f;
+				};
+				for (size_t t = 0; t + 2 < idx.size(); t += 3) {
+					int a = idx[t], b = idx[t + 1], c = idx[t + 2];
+					if (a >= nbA || b >= nbA || c >= nbA) continue;
+					if (headVert(a) && headVert(b) && headVert(c)) {
+						nc.skin.headTri.push_back((WORD)a);
+						nc.skin.headTri.push_back((WORD)b);
+						nc.skin.headTri.push_back((WORD)c);
+					}
+				}
+			}
 			MeasureHostSkull(nc.skin, jHead, neckY);
 		}
 		if (m_avaBatchI + 1 < (m_avaBatchN < 1 ? 1 : m_avaBatchN)) m_avaBatchI++;
@@ -11004,23 +11029,31 @@ void Renderer::FlushClothPend()
 	g_pendBusy = 0;
 }
 
-static void TacApplyEnvPhysics(int inPortrait, int theme, const float flood[4], const float field[4],
+static void TacApplyEnvPhysics(int inPortrait, int theme, int wx, float wetKeep, const float flood[4], const float field[4],
 	float time, const M4& world, float& gravScale, float wind[4], float air[4])
 {
 	if (inPortrait) return;
-	const float wx = world.m[12], wy = world.m[13], wz = world.m[14];
+	const float wxWet = (wx == WX_STORM) ? 1.f : ((wx == WX_RAIN || wx == WX_HAIL) ? 0.78f : 0.f);
+	const float wetAmt = fmaxf(wxWet, Clampf(wetKeep, 0.f, 1.f));
+	const float wx0 = world.m[12], wy = world.m[13], wz = world.m[14];
+	const float wxPos = wx0;
 	float sub = 0.f;
 	if (flood[1] > 0.5f) sub = Clampf((flood[0] - (wy + 0.45f)) * 0.85f, 0.f, 1.f);
 	if (theme == 8) sub = fmaxf(sub, 0.78f);
+	if (wetAmt > 0.02f && sub < 0.5f) {
+		gravScale *= (1.f + wetAmt * 0.24f * (1.f - sub));
+		const float wetDrag = 1.f - wetAmt * 0.16f * (1.f - sub);
+		wind[0] *= wetDrag; wind[1] *= wetDrag; wind[2] *= wetDrag;
+	}
 	if (sub > 0.01f) {
 		gravScale *= Lerpf(1.f, 0.30f, sub);
 		const float damp = Lerpf(1.f, 0.28f, sub);
 		wind[0] *= damp; wind[1] *= damp; wind[2] *= damp;
 		air[0] *= damp; air[1] *= damp; air[2] *= damp; air[3] *= damp;
 		const M4 invW = MInverse(world);
-		const float cx = sinf(time * 1.18f + wx * 0.34f + wz * 0.21f) * 0.44f + cosf(time * 0.67f - wz * 0.28f) * 0.22f;
-		const float cz = cosf(time * 0.96f + wz * 0.31f - wx * 0.19f) * 0.42f + sinf(time * 0.58f + wx * 0.25f) * 0.20f;
-		const float cy = sinf(time * 0.84f + wx * 0.27f + wz * 0.29f) * 0.26f + 0.09f;
+		const float cx = sinf(time * 1.18f + wxPos * 0.34f + wz * 0.21f) * 0.44f + cosf(time * 0.67f - wz * 0.28f) * 0.22f;
+		const float cz = cosf(time * 0.96f + wz * 0.31f - wxPos * 0.19f) * 0.42f + sinf(time * 0.58f + wxPos * 0.25f) * 0.20f;
+		const float cy = sinf(time * 0.84f + wxPos * 0.27f + wz * 0.29f) * 0.26f + 0.09f;
 		air[0] += (cx * invW.m[0] + cy * invW.m[4] + cz * invW.m[8]) * sub;
 		air[1] += (cx * invW.m[1] + cy * invW.m[5] + cz * invW.m[9]) * sub;
 		air[2] += (cx * invW.m[2] + cy * invW.m[6] + cz * invW.m[10]) * sub;
@@ -11034,21 +11067,21 @@ static void TacApplyEnvPhysics(int inPortrait, int theme, const float flood[4], 
 	if (field[1] > 0.05f) {
 		const float r = Clampf(field[1], 0.f, 1.f);
 		gravScale *= Lerpf(1.f, 0.72f, r);
-		air[3] += sinf(time * 2.4f + wx * 0.5f) * 0.16f * r;
+		air[3] += sinf(time * 2.4f + wxPos * 0.5f) * 0.16f * r;
 	}
 	if (field[2] > 0.05f) {
-		const float sh = Clampf(field[2], 0.f, 1.f) * sinf(time * 24.f + wx * 1.3f) * 0.80f;
+		const float sh = Clampf(field[2], 0.f, 1.f) * sinf(time * 24.f + wxPos * 1.3f) * 0.80f;
 		wind[0] += sh;
 		wind[2] -= sh * 0.6f;
 	}
 	if (theme == 10) {
 		gravScale *= 0.46f;
-		air[3] += 0.14f + 0.08f * sinf(time * 0.9f + wx * 0.4f);
+		air[3] += 0.14f + 0.08f * sinf(time * 0.9f + wxPos * 0.4f);
 	} else if (theme == 15) {
 		gravScale *= 0.78f;
 		air[3] += 0.20f + 0.09f * sinf(time * 1.3f + wz * 0.3f);
 	} else if (theme == 5) {
-		air[3] += (0.26f + 0.16f * (0.5f + 0.5f * sinf(time * 2.7f + wx * 0.8f + wz * 0.6f))) * (1.f - sub);
+		air[3] += (0.26f + 0.16f * (0.5f + 0.5f * sinf(time * 2.7f + wxPos * 0.8f + wz * 0.6f))) * (1.f - sub);
 	} else if (theme == 9) {
 		air[3] -= 0.18f * (1.f - sub);
 	} else if (theme == 1 || theme == 3 || theme == 4) {
@@ -11223,7 +11256,8 @@ void Renderer::RunCloth(AvaCache& ac, const void* owner, CreatureSkin& src, cons
 	}
 	{
 		float gravScale = 1.f;
-		TacApplyEnvPhysics(m_inPortrait, m_theme, m_fcb.flood, m_fcb.field, m_time, world, gravScale, cb.wind, cb.air);
+		const float actWetKeep = fmaxf(m_fcb.fxMore[0], Clampf(dp.wetSoak * 0.62f + dp.wetHem * 0.52f + dp.climSnow * 0.35f, 0.f, 1.f));
+		TacApplyEnvPhysics(m_inPortrait, m_theme, m_wx, actWetKeep, m_fcb.flood, m_fcb.field, m_time, world, gravScale, cb.wind, cb.air);
 		TacGrav(world, 9.2f * gravScale, cb.grav);
 	}
 	cb.grav[3] = ac.clothY0;
@@ -11351,7 +11385,8 @@ void Renderer::RunCloth(AvaCache& ac, const void* owner, CreatureSkin& src, cons
 			scb.air[3] = (ci->up.d[1] * ci->up.amp * ci->up.env + ci->down.d[1] * ci->down.amp * ci->down.env) * stage;
 			{
 				float gravScale = 1.f;
-				TacApplyEnvPhysics(m_inPortrait, m_theme, m_fcb.flood, m_fcb.field, m_time, world, gravScale, scb.wind, scb.air);
+				const float actWetKeep = fmaxf(m_fcb.fxMore[0], Clampf(dp.wetSoak * 0.62f + dp.wetHem * 0.52f + dp.climSnow * 0.35f, 0.f, 1.f));
+				TacApplyEnvPhysics(m_inPortrait, m_theme, m_wx, actWetKeep, m_fcb.flood, m_fcb.field, m_time, world, gravScale, scb.wind, scb.air);
 				TacGrav(world, 9.2f * gravScale, scb.grav);
 			}
 			const int jChest = ac.softBone[0];
@@ -11658,7 +11693,7 @@ void Renderer::RunHair(int model, int style, int headJ, const Pose& pose, const 
 	cb.wind[3] = cape > 0.5f ? 1.f : 0.f;
 	{
 		float gravScale = 1.f;
-		TacApplyEnvPhysics(m_inPortrait, m_theme, m_fcb.flood, m_fcb.field, m_time, world, gravScale, cb.wind, cb.air);
+		TacApplyEnvPhysics(m_inPortrait, m_theme, m_wx, m_fcb.fxMore[0], m_fcb.flood, m_fcb.field, m_time, world, gravScale, cb.wind, cb.air);
 		TacGrav(world, 4.6f * gravScale, cb.grav);
 	}
 	// 体型の太さ。胴はそのまま、首と腕は肉の付き方が半分ほど。
@@ -12116,12 +12151,15 @@ void Renderer::LoadHairPack()
 	LoadPulse(4, 4);
 }
 
-void Renderer::EnsureScalp(int model, int headJ)
+void Renderer::EnsureScalp(int model, int headJ, const void* hostSk)
 {
-	if (model == m_scalpModel && m_capDraw.ib) return;
+	const CreatureSkin* hsk = (const CreatureSkin*)hostSk;
+	const BOOL useHost = (hsk && !hsk->bind.empty() && hsk->crownOk && hsk->headTri.size() >= 9) ? TRUE : FALSE;
+	const int scalpKey = useHost ? (0x10000 | model) : model;
+	if (scalpKey == m_scalpModel && m_capDraw.ib && m_capBind.size() >= 3) return;
 	for (int s = 0; s < TAC_SCALP_CACHE; s++) {
-		if (m_scalps[s].model == model && m_scalps[s].draw.ib) {
-			m_scalpModel = model;
+		if (m_scalps[s].model == scalpKey && m_scalps[s].draw.ib && m_scalps[s].bind.size() >= 3) {
+			m_scalpModel = scalpKey;
 			m_capDraw = m_scalps[s].draw;
 			m_capBind = m_scalps[s].bind;
 			return;
@@ -12131,15 +12169,17 @@ void Renderer::EnsureScalp(int model, int headJ)
 	m_capDraw.ib = NULL; m_capDraw.vb = NULL; m_capDraw.nIdx = 0;
 	m_capBind.clear();
 	if (!m_dev || !m_ctx || headJ < 0) return;
-	const CreatureSkin* sk = NULL;
-	for (int k = 0; k < (int)m_skins.size(); k++)
-		if (m_skins[k].model == model && !m_skins[k].bind.empty() && m_skins[k].crownOk) { sk = &m_skins[k]; break; }
+	const CreatureSkin* sk = useHost ? hsk : NULL;
+	if (!sk) {
+		for (int k = 0; k < (int)m_skins.size(); k++)
+			if (m_skins[k].model == model && !m_skins[k].bind.empty() && m_skins[k].crownOk) { sk = &m_skins[k]; break; }
+	}
 	if (!sk || sk->skullC[1] < 0.4f) return;
 	const int nv = (int)sk->bind.size();
 	if (sk->headTri.size() >= 9) {
 		const float yTop = sk->crown[1];
 		const float capCx = sk->skullC[0], capCy = sk->skullC[1], capCz = sk->skullC[2];
-		// 0 系も 1/2 系も同じ共通素体の頭を使うので、頭蓋の殻は全モデル同じ範囲（後頭〜頭頂〜側頭、額は出す）にする。
+		// 0 系も 1/2 系もアバター素体も、描いている頭蓋の頂点から後頭〜頭頂〜側頭の地毛殻を作り、分け目や強風でのハゲを防ぐ（額は出す）。
 		static Buf<int> map;
 		map.fill(nv, -1);
 		if (map.size() == nv) {
@@ -12153,10 +12193,10 @@ void Renderer::EnsureScalp(int model, int headJ)
 					cy += sk->bind[ix[c]].p[1];
 					cz += sk->bind[ix[c]].p[2];
 				}
-				// 渦と、突風で髪が離れる側頭・後頭を髪色で塞ぐ。額（天辺から 2cm より下の前側）は出さない。
+				// 渦と、突風で髪が離れる側頭・後頭を髪色で塞ぐ。額（天辺から 2.4cm より下の前側）は出さない。
 				const float dy = cy * (1.f / 3.f) - yTop, dz = cz * (1.f / 3.f) - capCz;
 				if (dy < -0.22f) continue;
-				if (dz < -0.012f && dy < -0.020f) continue;
+				if (dz < -0.015f && dy < -0.024f) continue;
 				for (int c = 0; c < 3; c++) {
 					int v = ix[c];
 					if (map[v] < 0) {
@@ -12166,7 +12206,7 @@ void Renderer::EnsureScalp(int model, int headJ)
 						float nl = sqrtf(nx * nx + ny * ny + nz * nz);
 						if (nl > 1e-6f) { nx /= nl; ny /= nl; nz /= nl; }
 						else { nx = 0.f; ny = 1.f; nz = 0.f; }
-						const float push = 0.005f;
+						const float push = 0.0042f;
 						VtxS s;
 						memset(&s, 0, sizeof(s));
 						s.p[0] = src.p[0] + nx * push;
@@ -12200,11 +12240,11 @@ void Renderer::EnsureScalp(int model, int headJ)
 					D3D11_SUBRESOURCE_DATA vsd = { m_capBind.data(), 0, 0 };
 					m_capDraw.vb = NULL;
 					m_dev->CreateBuffer(&vbd, &vsd, &m_capDraw.vb);
-					m_scalpModel = model;
+					m_scalpModel = scalpKey;
 					int slot = -1;
 					for (int s = 0; s < TAC_SCALP_CACHE; s++) if (m_scalps[s].model < 0) { slot = s; break; }
-					if (slot < 0) { slot = model & (TAC_SCALP_CACHE - 1); m_scalps[slot].draw.Release(); }
-					m_scalps[slot].model = model;
+					if (slot < 0) { slot = (scalpKey ^ (useHost ? 17 : 0)) & (TAC_SCALP_CACHE - 1); m_scalps[slot].draw.Release(); }
+					m_scalps[slot].model = scalpKey;
 					m_scalps[slot].draw = m_capDraw;
 					m_scalps[slot].bind = m_capBind;
 				}
@@ -12220,35 +12260,20 @@ BOOL Renderer::DrawHumanHair(int model, int style, int headJ, const Pose& pose, 
 	if (!capOnly && (m_hairNv < 30 || !m_csSkin || !m_hairBind || !m_hairUAV || !m_hairDraw.ib || !m_cbSkinBone || !m_cbSkinParm || !m_cbHairCloth)) return FALSE;
 	if (style < 0 || model < 0 || model >= (int)models.size() || headJ < 0 || headJ >= pose.nJ) return FALSE;
 	if (capOnly) {
-		EnsureScalp(model, headJ);
+		const CreatureSkin* capHs = NULL;
+		if (avatar > 0) {
+			for (const AvaCache& c : m_avaCache)
+				if (c.model == model && c.skin.crownOk && c.skin.headTri.size() >= 9) { capHs = &c.skin; break; }
+		}
+		EnsureScalp(model, headJ, capHs);
 		if (!(m_capDraw.ib && m_capBind.size() >= 3)) return FALSE;
 		const M4& B = pose.palette[headJ];
-		if (m_capDraw.vb) {
-			DrawParams dc = dp;
-			dc.outline = 0.f;
-			dc.twoSided = 1;
-			dc.sway = 0.f;
-			dc.rim = 0.02f;
-			dc.noTess = 1;
-			// 地肌の頂点色は灰。シェーダは頂点色と Tint を両方掛けるので、今までの髪色×髪色に合わせる。
-			int gch = (int)(m_capC & 255);
-			if (gch < 5) gch = 5;
-			auto sq = [&](unsigned shift) {
-				int t = (int)((dp.tint >> shift) & 255);
-				int v = (t * t + gch / 2) / gch;
-				if (v > 255) v = 255;
-				return v;
-			};
-			dc.tint = RGBA8(sq(0), sq(8), sq(16), (int)((dp.tint >> 24) & 255));
-			DrawStatic(m_capDraw, MMul(B, world), dc);
-			return TRUE;
-		}
-		struct CapOnlyMem { const void* owner; unsigned frame; int n; DWORD tint; Buf<VtxS> v; };
+		struct CapOnlyMem { const void* owner; unsigned frame; int key; int n; DWORD tint; Buf<VtxS> v; };
 		static CapOnlyMem capOnlyMem[48];
 		CapOnlyMem* got = NULL;
 		if (owner) {
 			for (int i = 0; i < 48; i++)
-				if (capOnlyMem[i].owner == owner && capOnlyMem[i].frame == m_frame && capOnlyMem[i].tint == dp.tint && capOnlyMem[i].n == (int)m_capBind.size() && capOnlyMem[i].v.size() == capOnlyMem[i].n) {
+				if (capOnlyMem[i].owner == owner && capOnlyMem[i].frame == m_frame && capOnlyMem[i].key == m_scalpModel && capOnlyMem[i].tint == dp.tint && capOnlyMem[i].n == (int)m_capBind.size() && capOnlyMem[i].v.size() == capOnlyMem[i].n) {
 					got = &capOnlyMem[i];
 					break;
 				}
@@ -12256,8 +12281,9 @@ BOOL Renderer::DrawHumanHair(int model, int style, int headJ, const Pose& pose, 
 		DrawParams dc = dp;
 		dc.outline = 0.f;
 		dc.twoSided = 1;
-		dc.sway = 0.f;
+		dc.sway = dp.sway;
 		dc.rim = 0.02f;
+		dc.mode = 7.f;
 		dc.noTess = 1;
 		if (got) {
 			DrawStaticVerts(m_capDraw, got->v.data(), (UINT)got->n, world, dc);
@@ -12288,6 +12314,7 @@ BOOL Renderer::DrawHumanHair(int model, int style, int headJ, const Pose& pose, 
 			if (slot < 0) slot = (int)(m_frame % 48u);
 			capOnlyMem[slot].owner = owner;
 			capOnlyMem[slot].frame = m_frame;
+			capOnlyMem[slot].key = m_scalpModel;
 			capOnlyMem[slot].tint = dp.tint;
 			capOnlyMem[slot].n = (int)capPosed.size();
 			capOnlyMem[slot].v.resize(capOnlyMem[slot].n);
@@ -12300,7 +12327,6 @@ BOOL Renderer::DrawHumanHair(int model, int style, int headJ, const Pose& pose, 
 	int nj = pose.nJ;
 	if (nj > 63) nj = 63;
 	if (headJ >= nj) return FALSE;
-	EnsureScalp(model, headJ);
 	unsigned hkey = TacPoseKey(pose) ^ ((unsigned)style * 0x9E3779B1u) ^ ((unsigned)model << 16) ^ (unsigned)headJ ^ (dp.cape ? 0xC0A7E001u : 0u);
 	HairOut* ho = NULL;
 	const void* hairOwner = owner;
@@ -12404,6 +12430,7 @@ BOOL Renderer::DrawHumanHair(int model, int style, int headJ, const Pose& pose, 
 			dst.borrowed = borrowed;
 		}
 	}
+	EnsureScalp(model, headJ, hostSkull ? hs : NULL);
 	if (hairFresh) {
 	const AvaModel* am = amCached;
 	int headSeg = headSegCached;
@@ -12535,146 +12562,61 @@ BOOL Renderer::DrawHumanHair(int model, int style, int headJ, const Pose& pose, 
 		ID3D11UnorderedAccessView* nou[2] = { NULL, NULL };
 		m_ctx->CSSetUnorderedAccessViews(0, 2, nou, NULL);
 	}
-	if (m_capDraw.vb && m_capDraw.ib && !hostSkull && headJ < pose.nJ) {
+	// アバター・通常素体ともに、ポーズ後のモデル空間へ変換した地毛殻を髪と同じ sway / WindLean で描き、
+	// 分け目や強風で髪束が揺れたときも頭頂・後頭・側頭が絶対に禿げず、額へ笠がずれないようにする。
+	if (m_capDraw.ib && m_capBind.size() >= 3 && headJ < pose.nJ) {
+		const M4& B = pose.palette[headJ];
+		struct CapMem { const void* owner; unsigned frame; int key; int n; Buf<VtxS> v; };
+		static CapMem capMem[128];
+		CapMem* got = NULL;
+		if (owner) {
+			for (int i = 0; i < 128; i++)
+				if (capMem[i].owner == owner && capMem[i].frame == m_frame && capMem[i].key == m_scalpModel && capMem[i].n == (int)m_capBind.size() && capMem[i].v.size() == capMem[i].n) {
+					got = &capMem[i];
+					break;
+				}
+		}
 		DrawParams dc = dp;
 		dc.outline = 0.f;
 		dc.twoSided = 1;
-		dc.sway = 0.f;
+		dc.sway = dp.sway;
 		dc.rim = 0.02f;
 		dc.mode = 7.f;
 		dc.noTess = 1;
-		DrawStatic(m_capDraw, MMul(pose.palette[headJ], world), dc);
-	} else if (m_capDraw.ib && m_capBind.size() >= 3 && headJ < pose.nJ) {
-		const M4& B = pose.palette[headJ];
-		if (!hostSkull) {
-			struct CapMem { const void* owner; unsigned frame; int n; Buf<VtxS> v; };
-			static CapMem capMem[128];
-			CapMem* got = NULL;
-			if (owner) {
-				for (int i = 0; i < 128; i++)
-					if (capMem[i].owner == owner && capMem[i].frame == m_frame && capMem[i].n == (int)m_capBind.size() && capMem[i].v.size() == capMem[i].n) {
-						got = &capMem[i];
-						break;
-					}
-			}
-			static Buf<VtxS> posed;
-			if (!got) {
-				posed.resize(m_capBind.size());
-				if (posed.size() == m_capBind.size()) {
-					for (int i = 0; i < m_capBind.size(); i++) {
-						const VtxS& s = m_capBind[i];
-						VtxS d = s;
-						d.p[0] = s.p[0] * B.m[0] + s.p[1] * B.m[4] + s.p[2] * B.m[8] + B.m[12];
-						d.p[1] = s.p[0] * B.m[1] + s.p[1] * B.m[5] + s.p[2] * B.m[9] + B.m[13];
-						d.p[2] = s.p[0] * B.m[2] + s.p[1] * B.m[6] + s.p[2] * B.m[10] + B.m[14];
-						float nx = s.n[0] * B.m[0] + s.n[1] * B.m[4] + s.n[2] * B.m[8];
-						float ny = s.n[0] * B.m[1] + s.n[1] * B.m[5] + s.n[2] * B.m[9];
-						float nz = s.n[0] * B.m[2] + s.n[1] * B.m[6] + s.n[2] * B.m[10];
-						float nl = sqrtf(nx * nx + ny * ny + nz * nz);
-						if (nl > 1e-6f) { nx /= nl; ny /= nl; nz /= nl; }
-						d.n[0] = nx; d.n[1] = ny; d.n[2] = nz;
-						posed[i] = d;
-					}
-					DrawParams dc = dp;
-					dc.outline = 0.f;
-					dc.twoSided = 1;
-					dc.sway = 0.f;
-					dc.rim = 0.02f;
-					dc.mode = 7.f;
-					dc.noTess = 1;
-					DrawStaticVerts(m_capDraw, posed.data(), (UINT)posed.size(), world, dc);
-					if (owner) {
-						int slot = -1;
-						for (int i = 0; i < 128; i++) if (capMem[i].owner == owner || capMem[i].owner == NULL) { slot = i; break; }
-						if (slot < 0) slot = (int)(m_frame % 128u);
-						capMem[slot].owner = owner;
-						capMem[slot].frame = m_frame;
-						capMem[slot].n = (int)posed.size();
-						capMem[slot].v.resize(capMem[slot].n);
-						if (capMem[slot].v.size() == capMem[slot].n)
-							memcpy(capMem[slot].v.data(), posed.data(), (size_t)capMem[slot].n * sizeof(VtxS));
-					}
+		static Buf<VtxS> posed;
+		if (!got) {
+			posed.resize(m_capBind.size());
+			if (posed.size() == m_capBind.size()) {
+				for (int i = 0; i < m_capBind.size(); i++) {
+					const VtxS& s = m_capBind[i];
+					VtxS d = s;
+					d.p[0] = s.p[0] * B.m[0] + s.p[1] * B.m[4] + s.p[2] * B.m[8] + B.m[12];
+					d.p[1] = s.p[0] * B.m[1] + s.p[1] * B.m[5] + s.p[2] * B.m[9] + B.m[13];
+					d.p[2] = s.p[0] * B.m[2] + s.p[1] * B.m[6] + s.p[2] * B.m[10] + B.m[14];
+					float nx = s.n[0] * B.m[0] + s.n[1] * B.m[4] + s.n[2] * B.m[8];
+					float ny = s.n[0] * B.m[1] + s.n[1] * B.m[5] + s.n[2] * B.m[9];
+					float nz = s.n[0] * B.m[2] + s.n[1] * B.m[6] + s.n[2] * B.m[10];
+					float nl = sqrtf(nx * nx + ny * ny + nz * nz);
+					if (nl > 1e-6f) { nx /= nl; ny /= nl; nz /= nl; }
+					d.n[0] = nx; d.n[1] = ny; d.n[2] = nz;
+					posed[i] = d;
 				}
-			} else if (got->n > 0) {
-				DrawParams dc = dp;
-				dc.outline = 0.f;
-				dc.twoSided = 1;
-				dc.sway = 0.f;
-				dc.rim = 0.02f;
-				dc.mode = 7.f;
-				dc.noTess = 1;
-				DrawStaticVerts(m_capDraw, got->v.data(), (UINT)got->n, world, dc);
-			}
-		}
-		// 渦の穴だけを天辺の小さい笠で塞ぐ。頭蓋全体の半球は、近いカメラで分け目が白く光り、額を横に切る。
-		// 顔枠はカメラが近く、頭を回すと風の倒れが骨と逆へ滑る。顔では描かない。
-		if (!m_inPortrait && hs && hs->crownOk && hs->skullC[1] > 0.4f) {
-			const int N = 12;
-			static GpuMesh domeM;
-			static ID3D11Device* domeDev = NULL;
-			static DWORD domeCol = 0;
-			if (m_dev && (domeDev != m_dev || domeCol != m_capC || !domeM.ib || !domeM.vb)) {
-				domeM.Release();
-				domeDev = m_dev;
-				domeCol = m_capC;
-				WORD ib[36 * 3];
-				int n = 0;
-				for (int i = 0; i < N; i++) {
-					int a = 1 + i, b = 1 + (i + 1) % N, c0 = 1 + N + i, d0 = 1 + N + (i + 1) % N;
-					ib[n++] = 0; ib[n++] = (WORD)a; ib[n++] = (WORD)b;
-					ib[n++] = (WORD)a; ib[n++] = (WORD)c0; ib[n++] = (WORD)b;
-					ib[n++] = (WORD)b; ib[n++] = (WORD)c0; ib[n++] = (WORD)d0;
-				}
-				VtxS uv[1 + N * 2];
-				memset(uv, 0, sizeof(uv));
-				uv[0].p[1] = 1.f; uv[0].n[1] = 1.f; uv[0].c = m_capC;
-				static const float kCa[2] = { 0.913089f, 0.659983f };
-				static const float kSa[2] = { 0.407760f, 0.751280f };
-				static const float kCs[N] = { 1.f, 0.8660254f, 0.5f, 0.f, -0.5f, -0.8660254f, -1.f, -0.8660254f, -0.5f, 0.f, 0.5f, 0.8660254f };
-				static const float kSn[N] = { 0.f, 0.5f, 0.8660254f, 1.f, 0.8660254f, 0.5f, 0.f, -0.5f, -0.8660254f, -1.f, -0.8660254f, -0.5f };
-				for (int ring = 0; ring < 2; ring++) {
-					float ca = kCa[ring], sa = kSa[ring];
-					for (int i = 0; i < N; i++) {
-						VtxS& v = uv[1 + ring * N + i];
-						v.p[0] = v.n[0] = kCs[i] * sa;
-						v.p[1] = v.n[1] = ca;
-						v.p[2] = v.n[2] = kSn[i] * sa;
-						v.c = m_capC;
-					}
-				}
-				MakeMesh(domeM, uv, sizeof(VtxS), 1 + N * 2, ib, (UINT)n);
-				domeM.tex = -1;
-			}
-			if (domeM.vb && domeM.ib) {
-				float c[3] = { hs->skullC[0], hs->skullC[1], hs->skullC[2] };
-				float up[3] = { hs->crown[0] - c[0], hs->crown[1] - c[1], hs->crown[2] - c[2] };
-				float rl = sqrtf(up[0] * up[0] + up[1] * up[1] + up[2] * up[2]);
-				if (rl > 0.04f) {
-					up[0] /= rl; up[1] /= rl; up[2] /= rl;
-					float side[3] = { up[1], -up[0], 0.f };
-					float sl = sqrtf(side[0] * side[0] + side[1] * side[1] + side[2] * side[2]);
-					if (sl < 0.2f) { side[0] = 0.f; side[1] = up[2]; side[2] = -up[1]; sl = sqrtf(side[1] * side[1] + side[2] * side[2]); }
-					side[0] /= sl; side[1] /= sl; side[2] /= sl;
-					float fwd[3] = { side[1] * up[2] - side[2] * up[1], side[2] * up[0] - side[0] * up[2], side[0] * up[1] - side[1] * up[0] };
-					// 半球（半径 約10cm）は額まで届く。渦を覆う 3.6cm の笠を、天辺の 2mm 上に置く。
-					const float Rxz = 0.036f;
-					const float Ry = 0.008f;
-					const float lift = rl + 0.002f - Ry;
-					M4 domeL = MIdent();
-					domeL.m[0] = side[0] * Rxz; domeL.m[1] = side[1] * Rxz; domeL.m[2] = side[2] * Rxz;
-					domeL.m[4] = up[0] * Ry;    domeL.m[5] = up[1] * Ry;    domeL.m[6] = up[2] * Ry;
-					domeL.m[8] = fwd[0] * Rxz;  domeL.m[9] = fwd[1] * Rxz;  domeL.m[10] = fwd[2] * Rxz;
-					domeL.m[12] = c[0] + up[0] * lift; domeL.m[13] = c[1] + up[1] * lift; domeL.m[14] = c[2] + up[2] * lift;
-					DrawParams dc = dp;
-					dc.outline = 0.f;
-					dc.twoSided = 1;
-					dc.sway = 0.f;
-					dc.rim = 0.02f;
-					dc.mode = 7.f;
-					dc.noTess = 1;
-					DrawStatic(domeM, MMul(domeL, MMul(B, world)), dc);
+				DrawStaticVerts(m_capDraw, posed.data(), (UINT)posed.size(), world, dc);
+				if (owner) {
+					int slot = -1;
+					for (int i = 0; i < 128; i++) if (capMem[i].owner == owner || capMem[i].owner == NULL) { slot = i; break; }
+					if (slot < 0) slot = (int)(m_frame % 128u);
+					capMem[slot].owner = owner;
+					capMem[slot].frame = m_frame;
+					capMem[slot].key = m_scalpModel;
+					capMem[slot].n = (int)posed.size();
+					capMem[slot].v.resize(capMem[slot].n);
+					if (capMem[slot].v.size() == capMem[slot].n)
+						memcpy(capMem[slot].v.data(), posed.data(), (size_t)capMem[slot].n * sizeof(VtxS));
 				}
 			}
+		} else if (got->n > 0) {
+			DrawStaticVerts(m_capDraw, got->v.data(), (UINT)got->n, world, dc);
 		}
 	}
 	ID3D11Buffer* saved = m_hairDraw.vb;
@@ -13107,7 +13049,7 @@ void Renderer::SetLight(V3 dir, V3 focus, float radius)
 	dir = Norm(dir);
 	// マップだけ、光の高さを保ったまま水平にゆっくり回す。約3分で一周。
 	// キャラの向きは決まらないので、一方だけが陰に固定されないようにする。顔枠と作成プレビューは止めたまま。
-	if (radius > 5.f) {
+	if (radius > 5.f && !m_previewPost) {
 		float yaw = fmodf(m_time * 0.035f, 6.2831853f);
 		float c = cosf(yaw), s = sinf(yaw);
 		float x = dir.x * c - dir.z * s;
@@ -14138,7 +14080,13 @@ static BOOL SameInstDp(const DrawParams& a, const DrawParams& b)
 		&& a.outline == b.outline && a.mode == b.mode && a.emissive == b.emissive
 		&& a.hue == b.hue && a.dissolve == b.dissolve && a.flash == b.flash
 		&& a.rim == b.rim && a.sway == b.sway && a.noTess == b.noTess
-		&& a.matSlice == b.matSlice;
+		&& a.matSlice == b.matSlice
+		&& fabsf(a.wetHit - b.wetHit) < 0.015f && fabsf(a.wetSoak - b.wetSoak) < 0.015f
+		&& fabsf(a.wetHem - b.wetHem) < 0.015f && fabsf(a.wetSeed - b.wetSeed) < 0.015f
+		&& fabsf(a.climChill - b.climChill) < 0.015f && fabsf(a.climHeat - b.climHeat) < 0.015f
+		&& fabsf(a.climAsh - b.climAsh) < 0.015f && fabsf(a.climSand - b.climSand) < 0.015f
+		&& fabsf(a.climSnow - b.climSnow) < 0.015f && fabsf(a.climMist - b.climMist) < 0.015f
+		&& fabsf(a.dryTop - b.dryTop) < 0.015f && fabsf(a.mudWash - b.mudWash) < 0.015f;
 }
 
 void Renderer::ResetActorPipe()
@@ -14267,6 +14215,18 @@ void Renderer::FlushInst()
 			memcpy(&fb, &g.dp.flash, 4); cb ^= fb; cb *= 16777619u;
 			memcpy(&fb, &g.dp.rim, 4); cb ^= fb; cb *= 16777619u;
 			memcpy(&fb, &g.dp.sway, 4); cb ^= fb; cb *= 16777619u;
+			memcpy(&fb, &g.dp.wetHit, 4); cb ^= fb; cb *= 16777619u;
+			memcpy(&fb, &g.dp.wetSoak, 4); cb ^= fb; cb *= 16777619u;
+			memcpy(&fb, &g.dp.wetHem, 4); cb ^= fb; cb *= 16777619u;
+			memcpy(&fb, &g.dp.wetSeed, 4); cb ^= fb; cb *= 16777619u;
+			memcpy(&fb, &g.dp.climChill, 4); cb ^= fb; cb *= 16777619u;
+			memcpy(&fb, &g.dp.climHeat, 4); cb ^= fb; cb *= 16777619u;
+			memcpy(&fb, &g.dp.climAsh, 4); cb ^= fb; cb *= 16777619u;
+			memcpy(&fb, &g.dp.climSand, 4); cb ^= fb; cb *= 16777619u;
+			memcpy(&fb, &g.dp.climSnow, 4); cb ^= fb; cb *= 16777619u;
+			memcpy(&fb, &g.dp.climMist, 4); cb ^= fb; cb *= 16777619u;
+			memcpy(&fb, &g.dp.dryTop, 4); cb ^= fb; cb *= 16777619u;
+			memcpy(&fb, &g.dp.mudWash, 4); cb ^= fb; cb *= 16777619u;
 			unsigned long long tb = wouldTess(g) ? 1ull : 0ull;
 			g_tacOrd[i].key = ((unsigned long long)(g.alpha & 1) << 63)
 				| (tb << 62)
@@ -14422,7 +14382,7 @@ void Renderer::FlushInst()
 		auto setRs = [&](ID3D11RasterizerState* rs) { if (rs != curRs) { m_ctx->RSSetState(rs); curRs = rs; } };
 		auto setBl = [&](ID3D11BlendState* bl) { if (bl != curBlend) { m_ctx->OMSetBlendState(bl, NULL, 0xFFFFFFFF); curBlend = bl; } };
 		auto issue = [&](BOOL outline) {
-			SetObj(MIdent(), g.dp, outline ? g.dp.outline : 0.f);
+			SetObj(g.n == 1 ? g.w[0] : MIdent(), g.dp, outline ? g.dp.outline : 0.f);
 			if (m_pass == PASS_SHADOW) {
 				setPs(NULL);
 				setRs(m_rsShadow);
@@ -15336,31 +15296,96 @@ void Renderer::DrawParticles(const Particle* ps, int nPart, const M4* mapXform)
 	m_ctx->OMSetBlendState(m_bsOpaque, NULL, 0xFFFFFFFF);
 }
 
-void Renderer::TickWxGpu(float dt, int wx, const V3& fwd, const V3& side, const V3& wind, float gust, int nAct, const float* act4, const float* height64, float heat)
+void Renderer::QueryBodySway(const void* owner, const V3& pos, float time, int seed, float& swayX, float& swayZ, float& skirtAmt) const
+{
+	swayX = 0.f;
+	swayZ = 0.f;
+	skirtAmt = 0.25f;
+	const TacClimate& clim = TacClimateRead();
+	float wx = clim.live ? clim.windX : 0.f;
+	float wz = clim.live ? clim.windZ : 0.f;
+	// 雨と風の入射・気流の渦は場所や個体ごとに少しずつばらける
+	const float ph = (float)seed * 1.731f + pos.x * 0.41f + pos.z * 0.37f;
+	const float edX = sinf(time * 2.15f + ph) * 0.32f + cosf(time * 3.45f - ph * 0.8f) * 0.18f;
+	const float edZ = cosf(time * 1.92f + ph * 1.1f) * 0.32f + sinf(time * 3.10f + ph * 0.7f) * 0.18f;
+	const float gustK = 0.35f + (clim.live ? clim.gust : 0.2f) * 0.85f;
+	swayX = wx * 0.055f + edX * 0.14f * gustK;
+	swayZ = wz * 0.055f + edZ * 0.14f * gustK;
+	if (owner) {
+		for (int i = 0; i < (int)m_clothInst.size(); i++) {
+			const ClothInst& ci = m_clothInst[i];
+			if (ci.slot >= 0 || ci.owner != owner || !ci.valid) continue;
+			if (ci.n > 0) skirtAmt = 1.f;
+			else skirtAmt = 0.42f;
+			float lx = ci.breeze.d[0] + ci.strong.d[0] * ci.strong.amp * ci.strong.env + ci.gale.d[0] * ci.gale.amp * ci.gale.env;
+			float ly = ci.breeze.d[1] + ci.strong.d[1] * ci.strong.amp * ci.strong.env + ci.gale.d[1] * ci.gale.amp * ci.gale.env;
+			float lz = ci.breeze.d[2] + ci.strong.d[2] * ci.strong.amp * ci.strong.env + ci.gale.d[2] * ci.gale.amp * ci.gale.env;
+			V3 r0 = v3(ci.world.m[0], ci.world.m[1], ci.world.m[2]);
+			V3 r1 = v3(ci.world.m[4], ci.world.m[5], ci.world.m[6]);
+			V3 r2 = v3(ci.world.m[8], ci.world.m[9], ci.world.m[10]);
+			float l0 = Len(r0), l1 = Len(r1), l2 = Len(r2);
+			if (l0 > 1e-4f) r0 = r0 * (1.f / l0);
+			if (l1 > 1e-4f) r1 = r1 * (1.f / l1);
+			if (l2 > 1e-4f) r2 = r2 * (1.f / l2);
+			float cx = lx * r0.x + ly * r1.x + lz * r2.x;
+			float cz = lx * r0.z + ly * r1.z + lz * r2.z;
+			const float flut = 0.78f + 0.28f * sinf(time * 4.3f + ph);
+			swayX = swayX * 0.45f + cx * 0.16f * flut - ci.vel[0] * 0.055f;
+			swayZ = swayZ * 0.45f + cz * 0.16f * flut - ci.vel[2] * 0.055f;
+			break;
+		}
+	}
+	float sl = sqrtf(swayX * swayX + swayZ * swayZ);
+	if (sl > 0.46f) {
+		float k = 0.46f / sl;
+		swayX *= k;
+		swayZ *= k;
+	}
+}
+
+void Renderer::TickWxGpu(float dt, int wx, const V3& fwd, const V3& side, const V3& wind, float gust, int nAct, const float* act4, const float* height64, float heat, float camDist)
 {
 	if (!WxGpuReady() || !m_ctx) return;
 	if (heat < 0.f) heat = 0.f;
 	if (heat > 1.f) heat = 1.f;
 	m_wxHeat = heat;
-	int n = 2048;
-	if (m_quality <= 0 || m_quality == 4) n = 1024;
-	if (n > WX_GPU_MAX) n = WX_GPU_MAX;
-	float dens = 0.55f;
+	const float wetKeep = Clampf(m_fcb.fxMore[0], 0.f, 1.f);
+	int nBase = 4096;
+	if (m_quality <= 0 || m_quality == 4) nBase = 1600;
+	if (nBase > WX_GPU_MAX) nBase = WX_GPU_MAX;
+	float dens = 0.58f;
 	if (wx == WX_CLEAR) dens = heat > 0.28f ? 0.12f : 0.f;
-	else if (wx == WX_RAIN) dens = 0.4f;
-	else if (wx == WX_STORM) dens = 0.72f;
-	n = (int)(n * dens);
-	if (n < 256 && wx != WX_CLEAR) n = 256;
-	if (n > WX_GPU_MAX) n = WX_GPU_MAX;
-	n &= ~63;
+	else if (wx == WX_RAIN) dens = 0.64f;
+	else if (wx == WX_STORM) dens = 0.94f;
+	int nSky = (int)(nBase * dens);
+	if (nSky < 384 && wx != WX_CLEAR) nSky = 384;
+	if (nAct < 0) nAct = 0;
+	if (nAct > WX_GPU_ACT) nAct = WX_GPU_ACT;
+	int drip = 0;
+	BOOL shed = (wx == WX_RAIN || wx == WX_STORM || wx == WX_HAIL || wx == WX_SNOW || wx == WX_ASH || heat > 0.28f || wetKeep > 0.08f);
+	if (shed && nAct > 0) {
+		int per = 8;
+		if (wx == WX_STORM) per = 38;
+		else if (wx == WX_RAIN || wx == WX_HAIL) per = 28;
+		else if (wx == WX_CLEAR && wetKeep > 0.08f) per = max(4, (int)(16.f * wetKeep + 0.5f));
+		drip = nAct * per;
+		if (drip > 1664) drip = 1664;
+		if (drip < 16) drip = 16;
+	}
+	int n = (nSky + drip + 63) & ~63;
+	if (n > WX_GPU_MAX) {
+		n = WX_GPU_MAX & ~63;
+		if (drip > n / 2) drip = n / 2;
+	}
 	if (n <= 0) {
 		m_wxGpuWx = wx;
 		m_wxGpuN = 0;
 		return;
 	}
-	int reset = (wx != m_wxGpuWx || n != m_wxGpuN) ? 1 : 0;
-	if (nAct < 0) nAct = 0;
-	if (nAct > WX_GPU_ACT) nAct = WX_GPU_ACT;
+	int reset = (wx != m_wxGpuWx
+		&& !((m_wxGpuWx == WX_RAIN || m_wxGpuWx == WX_STORM) && wx == WX_CLEAR && wetKeep > 0.08f)
+		&& !((m_wxGpuWx == WX_STORM && wx == WX_RAIN) || (m_wxGpuWx == WX_RAIN && wx == WX_STORM))) ? 1 : 0;
+	if (m_wxGpuN <= 0) reset = 1;
 	auto mapWx = [&](ID3D11Buffer* b, int must) -> void* {
 		if (!b) return NULL;
 		D3D11_MAPPED_SUBRESOURCE mapped;
@@ -15378,8 +15403,8 @@ void Renderer::TickWxGpu(float dt, int wx, const V3& fwd, const V3& side, const 
 	}
 	void* actp = mapWx(m_wxActSB, m_wxGpuN <= 0);
 	if (!actp) return;
-	memset(actp, 0, WX_GPU_ACT * 32);
-	if (act4 && nAct > 0) memcpy(actp, act4, (size_t)nAct * 32);
+	memset(actp, 0, WX_GPU_ACT * 48);
+	if (act4 && nAct > 0) memcpy(actp, act4, (size_t)nAct * 48);
 	m_ctx->Unmap(m_wxActSB, 0);
 	static int s_hgtOk = 0;
 	static ID3D11Buffer* s_hgtBuf = NULL;
@@ -15407,21 +15432,11 @@ void Renderer::TickWxGpu(float dt, int wx, const V3& fwd, const V3& side, const 
 	if (!wxCb) return;
 	{
 		float cb[20];
-		cb[0] = fwd.x; cb[1] = fwd.y; cb[2] = fwd.z; cb[3] = 0;
-		cb[4] = side.x; cb[5] = side.y; cb[6] = side.z; cb[7] = 0;
+		cb[0] = fwd.x; cb[1] = fwd.y; cb[2] = fwd.z; cb[3] = m_fcb.fxMore[2] > 0.5f ? 1.f : 0.f;
+		cb[4] = side.x; cb[5] = side.y; cb[6] = side.z; cb[7] = wetKeep;
 		cb[8] = wind.x; cb[9] = wind.y; cb[10] = wind.z; cb[11] = gust;
 		cb[12] = dt; cb[13] = (float)nAct; cb[14] = (float)n; cb[15] = reset ? 1.f : 0.f;
-		int drip = 0;
-		BOOL shed = (wx == WX_RAIN || wx == WX_STORM || wx == WX_HAIL || wx == WX_SNOW || wx == WX_ASH || heat > 0.28f);
-		if (shed && nAct > 0) {
-			int per = 4;
-			if (wx == WX_STORM) per = 10;
-			else if (wx == WX_RAIN || wx == WX_HAIL) per = 7;
-			drip = nAct * per;
-			if (drip > n / 5) drip = n / 5;
-			if (drip < 8) drip = 8;
-		}
-		cb[16] = (float)drip; cb[17] = (float)wx; cb[18] = heat; cb[19] = TacClimateRead().precip;
+		cb[16] = (float)drip; cb[17] = (float)wx; cb[18] = heat; cb[19] = Clampf(camDist, 1.2f, 65.f);
 		memcpy(wxMs.pData, cb, sizeof(cb));
 		m_ctx->Unmap(wxCb, 0);
 	}
@@ -15526,7 +15541,7 @@ void Renderer::DrawCutFx(const CutFxPt* fx, int n)
 void Renderer::DrawWxGpu()
 {
 	if (!WxGpuReady() || !m_ctx || m_pass == PASS_SHADOW || m_wxGpuN <= 0) return;
-	if (m_wxGpuWx == WX_CLEAR && m_wxHeat < 0.28f) return;
+	if (m_wxGpuWx == WX_CLEAR && m_wxHeat < 0.28f && m_fcb.fxMore[0] < 0.08f) return;
 	FlushQueuedDraws();
 	ClearTess();
 	V3 right = Norm(v3(m_view.m[0], m_view.m[4], m_view.m[8]));
@@ -17420,9 +17435,9 @@ BOOL Renderer::ApplyPost()
 	float qRank = TacQRank(m_quality, m_qPlus);
 	const BOOL inCut = m_fcb.fxMore[2] > 0.5f;
 	UpdateFrameCB();
+	if (TacQFx(m_quality) && m_msaa > 1 && m_zTex && m_zRes && m_zSrv)
+		m_ctx->ResolveSubresource(m_zRes, 0, m_zTex, 0, DXGI_FORMAT_R16_FLOAT);
 	if (m_fcb.q[3] >= 0.f && m_theme >= 0 && TacQFx(m_quality) && m_dofSrv && m_zSrv && (qRank >= 5.f || inCut) && m_psDofH) {
-		if (m_msaa > 1 && m_zTex && m_zRes)
-			m_ctx->ResolveSubresource(m_zRes, 0, m_zTex, 0, DXGI_FORMAT_R16_FLOAT);
 		DrawParams df;
 		df.emissive = TacQLerp(qRank, 0.f, 0.f, 4.f, 6.f, 8.f, 10.f, 12.f, 12.f);
 		df.hue = 0.16f;

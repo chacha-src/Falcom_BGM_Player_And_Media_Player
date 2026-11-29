@@ -11,7 +11,7 @@ extern void OmakeTacticsPumpInput();
 #include <immintrin.h>
 
 namespace otac {
-static void VeilInvalidate();
+void VeilInvalidate();
 
 static const float PI = 3.14159265f;
 
@@ -1345,6 +1345,7 @@ void Game::ApplyStageResume()
 	memset(m_cover, 0, sizeof(m_cover));
 	m_wxMesh = 0;
 	m_wxEventT = m_rng.F(4.f, 9.f);
+	m_wxShiftT = m_rng.F(26.f, 42.f);
 	m_boltT = 0; m_boltMag = 0;
 	m_quakeT = 0; m_quakeMag = 0; m_quakeAcc = 0;
 	m_hailBurstT = 0; m_hailAcc = 0;
@@ -1800,6 +1801,7 @@ void Game::ApplyStageStart(int stage)
 	memset(m_cover, 0, sizeof(m_cover));
 	m_wxMesh = 0;
 	m_wxEventT = m_rng.F(4.f, 9.f);
+	m_wxShiftT = m_rng.F(26.f, 42.f);
 	m_boltT = 0; m_boltMag = 0;
 	m_quakeT = 0; m_quakeMag = 0; m_quakeAcc = 0;
 	m_hailBurstT = 0; m_hailAcc = 0;
@@ -2014,6 +2016,9 @@ void Game::EndBattle(int victory)
 		m_themeSel = -1;
 		m_homeWx = -1;
 		m_homeHr = -1;
+		m_save.spare[6] = 0;
+		m_save.spare[7] = 0;
+		m_save.spare[8] = 0;
 		m_mapSeed = 0;
 		m_mapSeedStage = -1;
 		DropSuspend(0);
@@ -2039,7 +2044,7 @@ void Game::EndBattle(int victory)
 static unsigned char s_veilShow[MAPN][MAPN];
 static int s_veilSerial = 1;
 static int s_veilBuilt = 0;
-static void VeilInvalidate() { s_veilSerial++; }
+void VeilInvalidate() { s_veilSerial++; }
 
 BOOL Game::VeilShows(int x, int z) const
 {
@@ -15270,14 +15275,16 @@ void Game::DrawBattleUi()
 			m_r.HudText(spi, spirX, U(32), sfs, spirHov ? RGBA8(200, 245, 255) : RGBA8(120, 210, 230), 0, 1);
 			tagX = spirX + spirW;
 		}
+		float themeRight = U(14) + w - U(14);
 		if (swp) {
 			varX = tagX + U(12);
-			varW = m_r.TextWidth(swp, sfs, 0);
+			float swpMax = max(U(32.f), themeRight - U(72) - varX);
+			float swpPx = FitTextPx(swp, swpMax, sfs, 1);
+			varW = m_r.TextWidth(swp, swpPx, 1);
 			varHov = !m_navMode && !m_statOpen && Hit(varX - U(6), U(16), varW + U(12), U(32));
-			m_r.HudText(swp, varX, U(32), sfs, varHov ? varHot : varCol, 0, 1);
+			m_r.HudText(swp, varX, U(32), swpPx, varHov ? varHot : varCol, 0, 1);
 			tagX = varX + varW;
 		}
-		float themeRight = U(14) + w - U(14);
 		float themeMax = themeRight - tagX - U(12);
 		if (themeMax < 16.f) themeMax = 16.f;
 		m_r.HudText(th, themeRight, U(32), FitTextPx(th, themeMax, sfs, 0), RGBA8(220, 220, 230), 2, 0);

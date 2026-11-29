@@ -25,6 +25,10 @@ void UpdateBusyPumpUi();
 
 /* 0=迷路 1=レース 2=タクティクス。画像を tacticsbgm\resource へ。UTC より新しいか、bin や png が一つでも無いときに取り直す。 */
 bool EnsureBonusImages(int kind);
+/* ネット確認なし。ローカルに必要 bin／png が揃っているかだけ見る（窓を先に出す判定用）。 */
+bool BonusImagesLocal(int kind);
+/* タクティクス BGM がローカルに無ければ受け取る。揃っていればネット確認せずすぐ戻る。 */
+bool EnsureTacticsBgmReadyForOpen();
 /* おまけ／BGM の確認・ダウンロード・展開中か（二重起動抑止用）。 */
 bool IsUpdateBonusBusy();
 

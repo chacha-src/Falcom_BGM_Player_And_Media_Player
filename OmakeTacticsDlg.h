@@ -14,6 +14,8 @@ public:
 
 	void RequestDestroyWindow();
 	void StartShown();
+	BOOL BootGraphics();
+	void PaintBootPlaceholder();
 	BOOL RunIdleFrame();
 	BOOL HandleKeyMessage(MSG* pMsg);
 	void EnsureImeFocus();
@@ -100,6 +102,7 @@ protected:
 	int m_winApplied = -1;
 	BOOL m_sizing = FALSE;
 	BOOL m_exclFail = FALSE;
+	BOOL m_bootFailed = FALSE;
 	int m_viewW = 0, m_viewH = 0;
 	CEdit m_ime;
 	CFont m_imeFont;

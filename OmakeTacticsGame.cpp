@@ -10,6 +10,8 @@ extern void OmakeTacticsPumpInput();
 
 namespace otac {
 
+void VeilInvalidate();
+
 static const float PI = 3.14159265f;
 // 拍の判定は直近30フレーム。160 だと別の場面が残り、1枚の ms と平均が噛み合わず段が往復する。
 enum { TAC_FPS_WIN = 30 };
@@ -331,6 +333,7 @@ Game::Game()
 	m_wxMeshWait = 0;
 	m_wxMesh = 0;
 	m_wxEventT = 6.f;
+	m_wxShiftT = 32.f;
 	m_boltT = 0; m_boltMag = 0;
 	m_quakeT = 0; m_quakeMag = 0; m_quakeAcc = 0;
 	m_hailBurstT = 0; m_hailAcc = 0;
@@ -490,6 +493,9 @@ BOOL Game::Init(HWND view, int w, int h)
 	m_hwnd = view;
 	m_w = max(8, w); m_h = max(8, h);
 	if (m_save.magic != 0x54414331u) SaveLoad(m_save);
+	m_homeWx = (m_save.spare[6] >= 1 && m_save.spare[6] <= 10) ? (m_save.spare[6] - 1) : -1;
+	m_homeHr = (m_save.spare[7] >= 1 && m_save.spare[7] <= 10) ? (m_save.spare[7] - 1) : -1;
+	m_themeSel = (m_save.spare[8] >= 1 && m_save.spare[8] <= TH_COUNT) ? (m_save.spare[8] - 1) : -1;
 	ApplyAudio();
 	m_rng = Rng(GetTickCount() ^ 0x5EED1234u);
 	m_screen = SC_LOADING;
@@ -1475,7 +1481,8 @@ void Game::Tick(float dt)
 	if (m_syncLock > 0) m_syncLock -= dt;
 	BOOL holdGame = FALSE;
 	if (m_screen == SC_LOADING) {
-		if (m_loadFrames++ >= 2) {
+		// 起動時は窓表示直後の BootGraphics で既にロード絵を出しているので、1 拍で資産読込へ入る
+		if (m_loadFrames++ >= 1) {
 			if (!LoadEverything()) { m_r.DropLoadSky(); m_screen = SC_FAIL; m_loadLive = FALSE; }
 			else {
 				m_loadLive = TRUE;
@@ -1815,39 +1822,93 @@ static V3 PickScenicStageSpot(const Map& m)
 		return s_cached;
 	int bestX = px0, bestZ = pz0;
 	float bestScore = -1e9f;
-	for (int dz = -6; dz <= 6; dz++) {
-		for (int dx = -6; dx <= 6; dx++) {
-			int x = px0 + dx, z = pz0 + dz;
-			if (x < 4 || x >= MAPN - 4 || z < 4 || z >= MAPN - 4) continue;
-			const Cell& c = m.At(x, z);
-			if (c.t == T_VOID || c.t == T_CHASM || c.t == T_LAVA) continue;
-			if (TerrainInfo(c.t).costFoot >= 99 && c.t != T_WATER) continue;
-			float y = m.StandY(x, z);
-			float sc = 100.f - (float)(dx * dx + dz * dz) * 0.85f;
-			if (c.t == T_FOREST) sc -= 35.f;
-			else if (c.t == T_WATER && m.theme != TH_SEABED && m.theme != TH_FALLS && m.theme != TH_SWAMP) sc -= 12.f;
-			else if (c.t == T_ROAD || c.t == T_PLAIN || c.t == T_RUINS || c.t == T_SNOW || c.t == T_SAND) sc += 14.f;
-			if (CellLayN(c) > 1) sc -= 18.f;
-			// カメラ手前側(-Z / +Z)と周囲に壁や樹木が被らない見通しの良い地点を選ぶ
-			for (int k = 1; k <= 4; k++) {
-				for (int sgn = -1; sgn <= 1; sgn += 2) {
-					int cz = z + sgn * k;
-					if (!Map::In(x, cz)) continue;
-					const Cell& fc = m.At(x, cz);
-					if (fc.t == T_FOREST) sc -= (k <= 2) ? 16.f : 6.f;
-					float fy = m.TopY(x, cz);
-					if (fy > y + 0.55f) sc -= (fy - y) * (k <= 2 ? 18.f : 8.f);
+	for (int pass = 0; pass < 2; pass++) {
+		int x0 = (pass == 0) ? 7 : 4, x1 = (pass == 0) ? (MAPN - 8) : (MAPN - 5);
+		int z0 = (pass == 0) ? 8 : 4, z1 = (pass == 0) ? (MAPN - 12) : (MAPN - 5);
+		for (int z = z0; z <= z1; z++) {
+			for (int x = x0; x <= x1; x++) {
+				const Cell& c = m.At(x, z);
+				if (c.t == T_VOID || c.t == T_CHASM || c.t == T_LAVA) continue;
+				if (TerrainInfo(c.t).costFoot >= 99 && c.t != T_WATER) continue;
+				if (pass == 0 && (c.prop != 0 || c.t == T_FOREST || CellLayN(c) > 1)) continue;
+				float y = m.StandY(x, z);
+				float dStart2 = (float)((x - px0) * (x - px0) + (z - pz0) * (z - pz0));
+				float sc = 120.f - min(dStart2, 480.f) * 0.045f;
+				if (c.prop != 0) sc -= 260.f;
+				if (c.t == T_FOREST) sc -= 95.f;
+				else if (c.t == T_WATER) sc -= (m.theme == TH_SEABED || m.theme == TH_FALLS) ? 18.f : 52.f;
+				else if (c.t == T_SWAMP) sc -= 22.f;
+				else if (c.t == T_ROAD || c.t == T_PLAIN || c.t == T_SNOW || c.t == T_SAND) sc += 22.f;
+				else if (c.t == T_HILL || c.t == T_RUINS || c.t == T_BRIDGE) sc += 16.f;
+				if (CellLayN(c) > 1) sc -= 70.f;
+				// 足元周囲3x3: 平坦でプロップ・樹木・上層屋根が無く足場が見やすい場所を優先
+				for (int nz = -1; nz <= 1; nz++) for (int nx = -1; nx <= 1; nx++) {
+					if (!nx && !nz) continue;
+					const Cell& nc = m.At(x + nx, z + nz);
+					if (nc.t == T_VOID || nc.t == T_CHASM) sc -= 14.f;
+					else if (nc.t == T_FOREST) sc -= 18.f;
+					if (nc.prop != 0) sc -= 28.f;
+					if (CellLayN(nc) > 1) sc -= 20.f;
+					float ny = m.TopY(x + nx, z + nz);
+					float dy = fabsf(ny - y);
+					if (dy > 0.35f) sc -= dy * (ny > y ? 16.f : 6.f);
 				}
+				// カメラ側(-Z方向): 手前の壁・段差・木・テント等が一切被らない見通しを確保
+				for (int dz = 1; dz <= 7; dz++) {
+					int span = (dz <= 3) ? 1 : 2;
+					for (int dx = -span; dx <= span; dx++) {
+						int cx = x + dx, cz = z - dz;
+						if (!Map::In(cx, cz)) continue;
+						const Cell& fc = m.At(cx, cz);
+						float w = (dx == 0) ? 1.f : 0.45f;
+						if (fc.t == T_FOREST) sc -= ((dz <= 3) ? 28.f : 12.f) * w;
+						if (fc.prop != 0) sc -= ((dz <= 3) ? 32.f : 12.f) * w;
+						if (CellLayN(fc) > 1) sc -= 18.f * w;
+						float fy = m.TopY(cx, cz);
+						if (fy > y + 0.25f) sc -= (fy - y) * ((dz <= 3) ? 30.f : 14.f) * w;
+					}
+				}
+				// 左右方向: 回転確認や敵一覧の周回でも壁や大木に埋まらない開放感
+				for (int sgn = -1; sgn <= 1; sgn += 2) {
+					for (int k = 1; k <= 4; k++) {
+						int cx = x + sgn * k;
+						if (!Map::In(cx, z)) continue;
+						const Cell& scCell = m.At(cx, z);
+						if (scCell.t == T_FOREST || scCell.prop != 0) sc -= (k <= 2) ? 10.f : 4.f;
+						float sy = m.TopY(cx, z);
+						if (sy > y + 0.65f) sc -= (sy - y) * ((k <= 2) ? 14.f : 5.f);
+					}
+				}
+				// 背景側(+Z方向): 直後の高い壁を避けつつ、中遠景に地形と世界が広がる高台・見晴らしを選ぶ
+				float vistaY = 0.f;
+				int vistaN = 0, vistaVariety = 0;
+				for (int dz = 1; dz <= 18; dz++) {
+					int cz = z + dz;
+					if (!Map::In(x, cz)) break;
+					const Cell& bc = m.At(x, cz);
+					float by = m.TopY(x, cz);
+					if (dz <= 5) {
+						if (bc.t == T_FOREST || bc.prop != 0) sc -= (dz <= 2) ? 18.f : 7.f;
+						if (CellLayN(bc) > 1) sc -= 14.f;
+						if (by > y + 0.7f) sc -= (by - y) * ((dz <= 2) ? 26.f : 12.f);
+					} else if (bc.t != T_VOID) {
+						vistaY += by;
+						vistaN++;
+						if (bc.t == T_WATER || bc.t == T_LAVA || bc.t == T_RUINS || bc.t == T_MOUNTAIN || bc.t == T_HILL)
+							vistaVariety++;
+					}
+				}
+				if (vistaN >= 4) {
+					float avgY = vistaY / (float)vistaN;
+					sc += Clampf(y - avgY, -0.6f, 2.8f) * 7.5f;
+					sc += min(vistaN, 12) * 1.4f + min(vistaVariety, 6) * 2.2f;
+				} else {
+					sc -= 24.f;
+				}
+				if (sc > bestScore) { bestScore = sc; bestX = x; bestZ = z; }
 			}
-			for (int nz = -1; nz <= 1; nz++) for (int nx = -1; nx <= 1; nx++) {
-				if (!nx && !nz) continue;
-				const Cell& nc = m.At(x + nx, z + nz);
-				if (nc.t == T_FOREST) sc -= 6.f;
-				float ny = m.TopY(x + nx, z + nz);
-				if (fabsf(ny - y) > 0.6f) sc -= fabsf(ny - y) * 5.f;
-			}
-			if (sc > bestScore) { bestScore = sc; bestX = x; bestZ = z; }
 		}
+		if (bestScore > -1e8f) break;
 	}
 	s_seed = m.seed; s_theme = m.theme; s_px = px0; s_pz = pz0;
 	s_cached = v3(bestX + 0.5f, m.StandY(bestX, bestZ), bestZ + 0.5f);
@@ -1895,9 +1956,9 @@ void Game::RenderFrame()
 		int st = Clampi(m_save.stageSel, 1, TAC_STAGE_ABS);
 		if (!m_showBuilt || m_showStage != st) BuildShowcase();
 		HomeSky(skyWx, skyHr);
-		if (!m_previewRain && (skyWx == WX_RAIN || skyWx == WX_STORM || skyWx == WX_FOG || skyWx == WX_SAND))
+		if (!m_previewRain && (skyWx == WX_RAIN || skyWx == WX_STORM))
 			skyWx = WX_CLEAR;
-		if (m_previewRain) skyWx = WX_RAIN;
+		if (m_previewRain) skyWx = (m_previewWind || skyWx == WX_STORM) ? WX_STORM : WX_RAIN;
 		if (m_previewNight) skyHr = HR_NIGHT;
 		else if (skyHr == HR_NIGHT || skyHr == HR_DEEP || skyHr == HR_STAR || skyHr == HR_MOON) skyHr = HR_MORNING;
 	} else if (m_screen == SC_BASE || m_screen == SC_PARTY || m_screen == SC_EVOLVE || m_screen == SC_RESULT) {
@@ -1906,13 +1967,15 @@ void Game::RenderFrame()
 	m_r.SetSky(skyWx, skyHr);
 	{
 		BOOL wetNow = (skyWx == WX_RAIN || skyWx == WX_STORM);
-		m_wetGlobal = Clampf(m_wetGlobal + (wetNow ? 0.14f : -0.05f) * m_renderDt, 0.f, 1.f);
+		float stormGain = (skyWx == WX_STORM) ? 0.22f : 0.14f;
+		m_wetGlobal = Clampf(m_wetGlobal + (wetNow ? stormGain : -0.045f) * m_renderDt, 0.f, 1.f);
 		float crit01 = (m_critScreenT > 0.f && m_critScreenMax > 0.01f) ? Clampf(m_critScreenT / m_critScreenMax, 0.f, 1.f) : 0.f;
 		float fairy01 = (m_fairyScreenT > 0.f && m_fairyScreenMax > 0.01f) ? Clampf(m_fairyScreenT / m_fairyScreenMax, 0.f, 1.f) : 0.f;
 		float hit01 = (m_hitScreenT > 0.f && m_hitScreenMax > 0.01f) ? Clampf(m_hitScreenT / m_hitScreenMax, 0.f, 1.f) : 0.f;
 		float quake01 = (m_quakeT > 0.f) ? Clampf(m_quakeMag, 0.f, 1.f) : 0.f;
 		BOOL inCut = (m_screen == SC_BATTLE && m_seqCut && m_cutStage >= 1 && m_cutStage <= 3);
-		BOOL hasMarks = (m_screen == SC_BATTLE) || ((m_screen == SC_BASE || m_screen == SC_PARTY || m_screen == SC_EVOLVE || m_screen == SC_RESULT || m_screen == SC_CREATE) && m_showBuilt);
+		BOOL isPreviewStage = (m_screen == SC_CREATE) || (m_screen == SC_BASE && m_codex == 4);
+		BOOL hasMarks = !isPreviewStage && ((m_screen == SC_BATTLE) || ((m_screen == SC_BASE || m_screen == SC_PARTY || m_screen == SC_EVOLVE || m_screen == SC_RESULT) && m_showBuilt));
 		if (hasMarks) SyncGroundMarks(m_screen != SC_BATTLE, m_renderDt);
 		m_r.SetScreenFx(crit01, fairy01, Clampf(m_wxFlash, 0.f, 1.f), quake01, m_wetGlobal, inCut, hasMarks, hit01);
 	}
@@ -2817,6 +2880,10 @@ int Game::Sel(int id, float x, float y, float w, float h, const wchar_t* label, 
 	if (hov) { m_uiHoverHit = 1; m_uiHoverCand = id; }
 	int d = 0;
 	float vx = x + w * .4f, vw = w * .6f;
+	float kh = Clampf(h / max(1.f, U(30.f)), 0.58f, 1.f);
+	float labFs = U(15) * kh, valFs = U(16) * kh, arrFs = U(14) * kh;
+	float labReserve = (id == ID_CR_AVACOL || id == ID_CR_HAIRCOL) ? U(24) : 0.f;
+	float labMaxW = max(U(24.f), w * .36f - labReserve);
 	if (!on) {
 		if (m_click && m_clickX >= x && m_clickX < x + w && m_clickY >= y && m_clickY < y + h) {
 			m_click = FALSE;
@@ -2824,8 +2891,8 @@ int Game::Sel(int id, float x, float y, float w, float h, const wchar_t* label, 
 		}
 		if (m_activateId == id) m_activateId = -1;
 		m_r.HudGlass(x, y, w, h, RGBA8(26, 26, 32, 220), RGBA8(78, 78, 86), 1.f);
-		m_r.HudText(label, x + U(10), y + h * .5f, FitTextPx(label, w * .36f, U(15), 0), RGBA8(128, 128, 136), 0, 0);
-		m_r.HudText(value, vx + vw * .5f, y + h * .5f, FitTextPx(value, vw - U(28), U(16), 1), RGBA8(150, 150, 158), 1, 1);
+		m_r.HudText(label, x + U(10), y + h * .5f, FitTextPx(label, labMaxW, labFs, 0), RGBA8(128, 128, 136), 0, 0);
+		m_r.HudText(value, vx + vw * .5f, y + h * .5f, FitTextPx(value, vw - U(28), valFs, 1), RGBA8(150, 150, 158), 1, 1);
 		return 0;
 	}
 	if (m_click && m_clickX >= vx && m_clickX < x + w && m_clickY >= y && m_clickY < y + h) {
@@ -2840,11 +2907,11 @@ int Game::Sel(int id, float x, float y, float w, float h, const wchar_t* label, 
 	if (d) TacSfx(TS_CURSOR);
 	m_r.HudGlass(x, y, w, h, (hov || foc) ? RGBA8(64, 78, 130, 236) : RGBA8(34, 40, 70, 230), (hov || foc) ? RGBA8(255, 232, 150) : RGBA8(120, 104, 74), 1.f);
 	if (foc) m_r.HudFrame(x - U(2), y - U(2), w + U(4), h + U(4), U(2), RGBA8(255, 220, 120, 180));
-	m_r.HudText(label, x + U(10), y + h * .5f, FitTextPx(label, w * .36f, U(15), 0), RGBA8(220, 210, 180), 0, 0);
+	m_r.HudText(label, x + U(10), y + h * .5f, FitTextPx(label, labMaxW, labFs, 0), RGBA8(220, 210, 180), 0, 0);
 	BOOL hl = hov && m_mx < vx + vw * .5f, hr = hov && m_mx >= vx + vw * .5f;
-	m_r.HudText(L"◀", vx + U(12), y + h * .5f, U(14), hl ? RGBA8(255, 230, 140) : RGBA8(170, 160, 140), 1, 1);
-	m_r.HudText(L"▶", x + w - U(12), y + h * .5f, U(14), hr ? RGBA8(255, 230, 140) : RGBA8(170, 160, 140), 1, 1);
-	m_r.HudText(value, vx + vw * .5f, y + h * .5f, FitTextPx(value, vw - U(28), U(16), 1), RGBA8(255, 255, 255), 1, 1);
+	m_r.HudText(L"◀", vx + U(12), y + h * .5f, arrFs, hl ? RGBA8(255, 230, 140) : RGBA8(170, 160, 140), 1, 1);
+	m_r.HudText(L"▶", x + w - U(12), y + h * .5f, arrFs, hr ? RGBA8(255, 230, 140) : RGBA8(170, 160, 140), 1, 1);
+	m_r.HudText(value, vx + vw * .5f, y + h * .5f, FitTextPx(value, vw - U(28), valFs, 1), RGBA8(255, 255, 255), 1, 1);
 	return d;
 }
 
@@ -4084,13 +4151,14 @@ void Game::ShedFeathers(Actor& a, V3 origin, float face, BOOL hard)
 		float hs = a.htScale > 0.05f ? a.htScale : 1.f;
 		if (hs < 0.999f || hs > 1.001f) world = MMul(MScale(hs, hs, hs), world);
 	}
-	int per = hard ? 8 : 5;
+	const BOOL inCreate = (m_screen == SC_CREATE);
+	int per = inCreate ? (hard ? 5 : 3) : (hard ? 8 : 5);
 	float fx = sinf(face), fz = cosf(face);
 	float rx = fz, rz = -fx;
 	for (int side = 0; side < 2; side++) {
 		float s = side ? -1.f : 1.f;
 		for (int i = 0; i < per; i++) {
-			float along = m_rng.F(0.42f, 1.f);
+			float along = m_rng.F(inCreate ? 0.52f : 0.42f, 1.f);
 			V3 pos, out, sweep;
 			if (!WingSweepDir(m_r, a, world, side, along, pos, out, sweep)) {
 				float span = m_rng.F(0.35f, 1.05f);
@@ -4100,14 +4168,22 @@ void Game::ShedFeathers(Actor& a, V3 origin, float face, BOOL hard)
 			}
 			Particle q = {};
 			q.p = pos + out * 0.1f;
+			if (inCreate) {
+				q.p.x -= fx * 0.14f;
+				q.p.z -= fz * 0.14f;
+			}
 			// 初速は翼がその瞬間に動いている向き。上には足さない。
 			V3 v = sweep + out * (hard ? 0.85f : 0.22f);
+			if (inCreate) {
+				v.x -= fx * 0.24f;
+				v.z -= fz * 0.24f;
+			}
 			if (hard) v.y -= 1.3f;
 			if (v.y > 0.05f) v.y = -0.35f;
 			q.v = v * m_rng.F(0.88f, 1.12f);
 			q.v.x += m_rng.F(-0.12f, 0.12f);
 			q.v.z += m_rng.F(-0.12f, 0.12f);
-			{
+			if (!inCreate || m_previewWind) {
 				const TacClimate& clim = TacClimateRead();
 				q.v.x += clim.windX * 0.62f;
 				q.v.z += clim.windZ * 0.62f;
@@ -4115,7 +4191,7 @@ void Game::ShedFeathers(Actor& a, V3 origin, float face, BOOL hard)
 			}
 			q.max = m_rng.F(hard ? 1.8f : 1.6f, hard ? 3.1f : 2.6f);
 			q.life = q.max * 0.82f;
-			q.size = m_rng.F(hard ? 0.28f : 0.22f, hard ? 0.52f : 0.40f);
+			q.size = m_rng.F(hard ? 0.28f : 0.22f, hard ? 0.52f : 0.40f) * (inCreate ? 0.74f : 1.f);
 			q.size1 = q.size * 0.72f;
 			if (a.wingGrade >= 3) { q.r = 0.98f; q.g = m_rng.F(0.62f, 0.78f); q.b = m_rng.F(0.78f, 0.92f); }
 			else if (a.wingGrade == 2) { q.r = 1.f; q.g = m_rng.F(0.9f, 0.98f); q.b = m_rng.F(0.7f, 0.84f); }
@@ -4520,8 +4596,8 @@ void Game::TickClimate(float dt)
 			theme = m_showMap.theme;
 			seed = m_showMap.seed ? m_showMap.seed : 17;
 		} else seed = 17;
-		if (!m_previewRain && (wx == WX_RAIN || wx == WX_STORM || wx == WX_FOG || wx == WX_SAND)) wx = WX_CLEAR;
-		if (m_previewRain) wx = WX_RAIN;
+		if (!m_previewRain && (wx == WX_RAIN || wx == WX_STORM)) wx = WX_CLEAR;
+		if (m_previewRain) wx = (m_previewWind || wx == WX_STORM) ? WX_STORM : WX_RAIN;
 		if (m_previewNight) hour = HR_NIGHT;
 		else if (hour == HR_NIGHT || hour == HR_DEEP || hour == HR_STAR || hour == HR_MOON) hour = HR_MORNING;
 	}
@@ -4657,8 +4733,14 @@ void Game::UpdateParticles(float dt)
 			m_sceneAcc -= step;
 			ticks++;
 			int pn = m_r.SceneryPuffCount();
+			const BOOL pvCleanPuff = (m_screen == SC_CREATE || (m_screen == SC_BASE && m_codex == 4)) && m_showBuilt;
+			const V3 pvSpot = pvCleanPuff ? PickScenicStageSpot(m_showMap) : v3(0, 0, 0);
 			for (int i = 0; i < pn; i++) {
 				Renderer::SceneryPuff s = m_r.SceneryPuffAt(i);
+				if (pvCleanPuff) {
+					float dx = s.x - pvSpot.x, dz = s.z - pvSpot.z;
+					if (dx * dx + dz * dz < 36.f) continue;
+				}
 				V3 p = v3(s.x, s.y, s.z);
 				float pwx = 0.f, pwz = 0.f, plift = 0.f;
 				WindField(m_time, s.x, s.z, pwx, pwz, plift, puffTh);
@@ -4823,9 +4905,11 @@ void Game::UpdateParticles(float dt)
 				float camFl = Len(camF);
 				camF = camFl > 0.2f ? camF * (1.f / camFl) : v3(0, 0, 1);
 				auto onLand = [&](float rad, float y0, float y1, V3& out) -> BOOL {
+					const float minR = (m_screen == SC_CREATE || (m_screen == SC_BASE && m_codex == 4)) ? 6.0f : 3.2f;
+					const float maxR = max(rad, minR + 2.5f);
 					for (int t = 0; t < 6; t++) {
 						float ang = m_rng.F(0.f, 6.2831853f);
-						float rr = m_rng.F(3.2f, rad);
+						float rr = m_rng.F(minR, maxR);
 						float x = airFocus.x + cosf(ang) * rr;
 						float z = airFocus.z + sinf(ang) * rr;
 						int ix = (int)floorf(x), iz = (int)floorf(z);
@@ -5220,8 +5304,13 @@ void Game::UpdateParticles(float dt)
 	int airTh = 0;
 	if (m_screen == SC_BATTLE) airTh = Clampi(m_b.map.theme, 0, TH_COUNT - 1);
 	else airTh = Clampi(m_showMap.theme, 0, TH_COUNT - 1);
+	int curSkyWx = WX_CLEAR;
+	if (m_screen == SC_BATTLE) curSkyWx = TacWx(m_b.weather);
+	else if (m_showBuilt) { int hw = 0, hh = 0; HomeSky(hw, hh); curSkyWx = hw; }
 	for (size_t i = 0; i < m_parts.size();) {
 		Particle& p = m_parts[i];
+		// 晴れ(WX_CLEAR)になった瞬間は空から降る雨粒(wxHit 1,2,5)を即座に消去し、晴天時に雨が降らない規則を徹底する
+		if (curSkyWx == WX_CLEAR && (p.wxHit == 1 || p.wxHit == 2 || p.wxHit == 5)) { m_parts[i] = m_parts.back(); m_parts.pop_back(); continue; }
 		p.life -= dt;
 		if (p.life <= 0) { m_parts[i] = m_parts.back(); m_parts.pop_back(); continue; }
 		if (p.wxHit == 7 || (p.wxHit >= 1 && p.wxHit <= 6)) {
@@ -5245,6 +5334,7 @@ void Game::UpdateParticles(float dt)
 		} else if (p.wxHit == 8) {
 			float wx = 0.f, wz = 0.f, lift = 0.f;
 			WindField(m_time, p.p.x, p.p.z, wx, wz, lift, airTh);
+			if (m_screen == SC_CREATE && !m_previewWind) { wx *= 0.12f; wz *= 0.12f; lift *= 0.25f; }
 			float follow = dt * 1.8f;
 			p.v.x += (wx - p.v.x) * follow;
 			p.v.z += (wz - p.v.z) * follow;
@@ -5317,6 +5407,7 @@ void Game::UpdateParticles(float dt)
 			{
 				float wx = 0.f, wz = 0.f, lift = 0.f;
 				WindField(m_time, p.p.x, p.p.z, wx, wz, lift, airTh);
+				if (m_screen == SC_CREATE && !m_previewWind) { wx = 0.f; wz = 0.f; lift = 0.f; }
 				float follow = dt * 2.4f;
 				if (follow > 0.42f) follow = 0.42f;
 				p.v.x += (wx * 0.92f - p.v.x) * follow;
@@ -5539,8 +5630,8 @@ void Game::UpdateParticles(float dt)
 		} else if (m_screen == SC_CREATE && m_showBuilt) {
 			int hw = 0, hh = 0;
 			HomeSky(hw, hh);
-			if (!m_previewRain && (hw == WX_RAIN || hw == WX_STORM || hw == WX_FOG || hw == WX_SAND)) hw = WX_CLEAR;
-			if (m_previewRain) hw = WX_RAIN;
+			if (!m_previewRain && (hw == WX_RAIN || hw == WX_STORM)) hw = WX_CLEAR;
+			if (m_previewRain) hw = (m_previewWind || hw == WX_STORM) ? WX_STORM : WX_RAIN;
 			wxG = hw;
 		}
 		static float hgt[MAPN * MAPN];
@@ -5562,16 +5653,18 @@ void Game::UpdateParticles(float dt)
 			memset(hgt, 0, sizeof(hgt));
 			s_hgtMode = 0;
 		}
-		float act[Renderer::WX_GPU_ACT * 8];
+		const BOOL inCutWx = (m_screen == SC_BATTLE && m_seqCut && m_cutStage >= 1 && m_cutStage <= 3);
+		float act[Renderer::WX_GPU_ACT * 12];
 		int nAct = 0;
 		struct BodyMem { float x, y, z; unsigned char ok, phase; };
 		static BodyMem battleMem[MAX_UNITS];
 		static BodyMem homeMem[MAX_PARTY];
 		static BodyMem prevMem;
-		auto pushBody = [&](BodyMem& mem, V3 ap, float ht, int key, const Map* map) {
+		static BodyMem sumMem;
+		auto pushBody = [&](BodyMem& mem, const Actor* ac, V3 ap, float ht, int key, const Map* map) {
 			if (nAct >= Renderer::WX_GPU_ACT) return;
 			if (ht < 0.3f) ht = 0.8f;
-			if (ht > 1.6f) ht = 1.6f;
+			if (ht > 2.2f) ht = 2.2f;
 			float vx = 0.f, vy = 0.f, vz = 0.f;
 			float dx = ap.x - mem.x, dy = ap.y - mem.y, dz = ap.z - mem.z;
 			float d2 = dx * dx + dy * dy + dz * dz;
@@ -5584,14 +5677,55 @@ void Game::UpdateParticles(float dt)
 			}
 			mem.x = ap.x; mem.y = ap.y; mem.z = ap.z; mem.ok = 1;
 			float sp = sqrtf(vx * vx + vz * vz);
-			float hem = 0.48f + 0.30f * sinf(m_time * 5.4f + (float)key * 1.3f);
-			if (sp > 0.4f) hem += sp * 0.08f;
-			if (hem > 1.7f) hem = 1.7f;
-			int b = nAct * 8;
+			float swayX = 0.f, swayZ = 0.f, skirtAmt = 0.25f;
+			m_r.QueryBodySway(ac, ap, m_time, key, swayX, swayZ, skirtAmt);
+			if (ac && ac->avatar > 0 && skirtAmt < 0.42f) skirtAmt = 0.42f;
+			float girth = 1.f;
+			if (ac) {
+				float g = ac->girth > 0.2f ? ac->girth : 1.f;
+				float s = ac->scale > 0.2f ? ac->scale : 1.f;
+				girth = Clampf(g * s, 0.65f, 1.85f);
+			}
+			float actWet = 0.f;
+			if (ac) actWet = Clampf(ac->wetHem * 0.62f + ac->wetSoak * 0.38f, 0.f, 1.f);
+			else actWet = (wxG == WX_RAIN || wxG == WX_STORM) ? 0.65f : Clampf(m_wetGlobal, 0.f, 1.f);
+			int b = nAct * 12;
 			act[b] = ap.x; act[b + 1] = ap.y; act[b + 2] = ap.z; act[b + 3] = ht;
-			act[b + 4] = vx; act[b + 5] = vy; act[b + 6] = vz; act[b + 7] = hem;
+			act[b + 4] = vx; act[b + 5] = vy; act[b + 6] = vz; act[b + 7] = girth;
+			act[b + 8] = swayX; act[b + 9] = swayZ; act[b + 10] = skirtAmt; act[b + 11] = actWet;
 			nAct++;
 			mem.phase = (unsigned char)(mem.phase + 1);
+			// 雨・嵐および雨上がり直後は、裾や身体に溜まった水（actWet）からポタポタ落ちる雫の着地点に水面波紋を刻む
+			const BOOL rainWet = actWet > 0.16f && (wxG == WX_RAIN || wxG == WX_STORM || m_wetGlobal > 0.18f);
+			if (rainWet && !inCutWx && (!ac || ac->hover < 0.28f) && ((mem.phase + key * 7) % 24) == 0) {
+				float rx = ap.x + swayX * 0.65f + m_rng.F(-0.18f, 0.18f);
+				float rz = ap.z + swayZ * 0.65f + m_rng.F(-0.18f, 0.18f);
+				int rix = (int)floorf(rx), riz = (int)floorf(rz);
+				BOOL onLiq = (m_screen == SC_BATTLE && TacHasVar(m_b, TAC_VAR_FLOOD) && m_b.stampedeLine > 0 && ap.y <= TacFloodSurfaceY(m_b) + 0.35f);
+				if (!onLiq && map && Map::In(rix, riz) && map->At(rix, riz).t == T_WATER) onLiq = TRUE;
+				if (onLiq) {
+					int s = m_ripHead % TAC_RIPN;
+					m_rip[s][0] = rx; m_rip[s][1] = m_time; m_rip[s][2] = rz;
+					m_rip[s][3] = (wxG == WX_STORM) ? 0.34f : 0.24f;
+					m_ripHead++;
+				}
+			}
+			// 寒冷時（雪・雹・極寒地）はキャラの口元から周期的に白い吐息がふわっと立ち昇って風へ流れる
+			if (ac && ac->climChill > 0.28f && !inCutWx && (int)m_parts.size() < 3450 && ((mem.phase + key * 29) % 156) == 0) {
+				const TacClimate& cBr = TacClimateRead();
+				float brK = Clampf((ac->climChill - 0.22f) * 1.35f, 0.2f, 1.f);
+				V3 mouth = ap + v3(m_rng.F(-0.04f, 0.04f), ht * 0.85f, m_rng.F(-0.04f, 0.04f));
+				for (int bp = 0; bp < 2 && (int)m_parts.size() < 3480; bp++) {
+					Particle bq = {};
+					bq.p = mouth + v3(m_rng.F(-0.025f, 0.025f), bp * 0.02f, m_rng.F(-0.025f, 0.025f));
+					bq.v = v3(cBr.windX * 0.14f + m_rng.F(-0.08f, 0.08f), 0.22f + m_rng.F(0.05f, 0.14f), cBr.windZ * 0.14f + m_rng.F(-0.08f, 0.08f));
+					bq.life = bq.max = 0.85f + m_rng.F(0.f, 0.35f);
+					bq.size = 0.032f; bq.size1 = 0.125f;
+					bq.r = 0.90f; bq.g = 0.95f; bq.b = 1.0f; bq.a = (0.16f + 0.14f * brK) * (bp == 0 ? 1.f : 0.78f);
+					bq.shape = 0; bq.add = 0; bq.grav = -0.18f; bq.drag = 1.35f; bq.wxHit = 0;
+					m_parts.push_back(bq);
+				}
+			}
 			if ((int)m_parts.size() >= 3300 || sp < 1.15f || (mem.phase % 10) != 0) return;
 			int ix = (int)floorf(ap.x), iz = (int)floorf(ap.z);
 			int wet = (wxG == WX_RAIN || wxG == WX_STORM || wxG == WX_HAIL) ? 1 : 0;
@@ -5623,17 +5757,31 @@ void Game::UpdateParticles(float dt)
 			}
 		};
 		if (m_screen == SC_BATTLE) {
-			for (int i = 0; i < m_b.nUnits && nAct < Renderer::WX_GPU_ACT; i++) {
-				if (!m_b.u[i].alive || m_dispHp[i] <= 1.f) continue;
-				V3 ap = ActorPos(i);
-				float ht = m_act[i].height;
-				if (!m_r.InView(ap + v3(0, (ht > 0.3f ? ht : 0.8f) * 0.6f, 0), 2.2f)) continue;
-				pushBody(battleMem[i], ap, ht, i, &m_b.map);
+			if (inCutWx) {
+				auto pushCutId = [&](int id) {
+					if (id < 0 || id >= m_b.nUnits || nAct >= Renderer::WX_GPU_ACT) return;
+					V3 ap = ActorPos(id);
+					float ht = m_act[id].height;
+					pushBody(battleMem[id], &m_act[id], ap, ht, id, NULL);
+				};
+				for (int i = 0; i < m_cutAllyN; i++) pushCutId(m_cutAlly[i]);
+				for (int i = 0; i < m_cutFoeN; i++) pushCutId(m_cutFoe[i]);
+				if (nAct == 0 && m_cutA >= 0) pushCutId(m_cutA);
+				if (m_sumOn && !m_sumHide && nAct < Renderer::WX_GPU_ACT)
+					pushBody(sumMem, &m_sumAct, m_sumPos, m_sumAct.height, 77, NULL);
+			} else {
+				for (int i = 0; i < m_b.nUnits && nAct < Renderer::WX_GPU_ACT; i++) {
+					if (!m_b.u[i].alive || m_dispHp[i] <= 1.f) continue;
+					V3 ap = ActorPos(i);
+					float ht = m_act[i].height;
+					if (!m_r.InView(ap + v3(0, (ht > 0.3f ? ht : 0.8f) * 0.6f, 0), 2.2f)) continue;
+					pushBody(battleMem[i], &m_act[i], ap, ht, i, &m_b.map);
+				}
 			}
 		} else if ((m_screen == SC_BASE || m_screen == SC_RESULT || m_screen == SC_PARTY || m_screen == SC_EVOLVE) && m_showBuilt) {
 			if (m_screen == SC_BASE && m_codex == 4 && m_monShown >= 0 && nAct < Renderer::WX_GPU_ACT) {
 				V3 mp = PickScenicStageSpot(m_showMap) + v3(0.f, m_monAct.hover, 0.f);
-				pushBody(prevMem, mp, m_monAct.height, 4, &m_showMap);
+				pushBody(prevMem, &m_monAct, mp, m_monAct.height, 4, &m_showMap);
 			} else {
 				int n = m_showN;
 				if (n > MAX_PARTY) n = MAX_PARTY;
@@ -5641,17 +5789,17 @@ void Game::UpdateParticles(float dt)
 					float ht = m_showAct[i].height;
 					V3 ap = m_showPos[i];
 					if (!m_r.InView(ap + v3(0, (ht > 0.3f ? ht : 0.8f) * 0.6f, 0), 2.2f)) continue;
-					pushBody(homeMem[i], ap, ht, i + 40, &m_showMap);
+					pushBody(homeMem[i], &m_showAct[i], ap, ht, i + 40, &m_showMap);
 				}
 			}
-		} else if (m_screen == SC_CREATE && m_showBuilt && wxG != WX_CLEAR && nAct < Renderer::WX_GPU_ACT) {
+		} else if (m_screen == SC_CREATE && m_showBuilt && (wxG != WX_CLEAR || m_wetGlobal > 0.08f || m_preview.wetHem > 0.04f || m_preview.climHeat > 0.28f) && nAct < Renderer::WX_GPU_ACT) {
 			float ht = m_preview.height;
 			V3 ap = PickScenicStageSpot(m_showMap) + v3(0.f, m_preview.hover, 0.f);
-			pushBody(prevMem, ap, ht, 3, &m_showMap);
+			pushBody(prevMem, &m_preview, ap, ht, 3, &m_showMap);
 		}
-		V3 eye = m_eye;
-		V3 look = m_camTarget;
-		if (m_screen == SC_CREATE && m_showBuilt && wxG != WX_CLEAR) {
+		V3 eye = inCutWx ? m_r.LastEye() : m_eye;
+		V3 look = inCutWx ? (eye + m_r.LastCamFwd() * 4.f) : m_camTarget;
+		if (m_screen == SC_CREATE && m_showBuilt && (wxG != WX_CLEAR || m_wetGlobal > 0.08f || m_preview.wetHem > 0.04f || m_preview.climHeat > 0.28f)) {
 			V3 pos = PickScenicStageSpot(m_showMap);
 			float htS = m_preview.htScale > 0.05f ? m_preview.htScale : 1.f;
 			float h = m_preview.height / htS + m_preview.hover;
@@ -5660,8 +5808,18 @@ void Game::UpdateParticles(float dt)
 			float pitch = Clampf(m_previewPitch, -1.05f, 1.15f);
 			V3 dir = v3(sinf(PI) * cosf(pitch), sinf(pitch), cosf(PI) * cosf(pitch));
 			eye = look + dir * dist;
-			V3 right = Norm(Cross(v3(0, 1, 0), dir * -1.f));
-			V3 shift = right * (-dist * .16f);
+			V3 right = Cross(v3(0, 1, 0), dir * -1.f);
+			right = (Len(right) < 0.01f) ? v3(1, 0, 0) : Norm(right);
+			V3 up = Norm(Cross(dir * -1.f, right));
+			float asp = (float)m_w / (float)max(1, m_h);
+			float tanH = tanf(0.55f * 0.5f);
+			float paneL = min(U(440), (float)m_w * 0.45f);
+			float ndcX = (((paneL + (float)m_w) * 0.5f) / (float)max(1, m_w)) * 2.f - 1.f;
+			const ClassDef& cdW = ClassInfo(m_edit.cls);
+			BOOL hasW = (cdW.moveType == MV_FLY || CharHasPas(m_edit, PAS_FLY) || m_edit.cls == C_SKYKNIGHT || m_edit.cls == C_DRAGONLORD);
+			float botPx = hasW ? U(152) : U(112);
+			float ndcY = (botPx / (float)max(1, m_h)) * 0.42f;
+			V3 shift = right * (-ndcX * dist * tanH * asp) - up * (ndcY * dist * tanH);
 			eye = eye + shift;
 			look = look + shift;
 		}
@@ -5701,7 +5859,7 @@ void Game::UpdateParticles(float dt)
 				if (therm > heat) heat = therm;
 			}
 		}
-		m_r.TickWxGpu(dt, wxG, fwd, side, wind, gust, nAct, act, hgt, heat);
+		m_r.TickWxGpu(dt, wxG, fwd, side, wind, gust, nAct, act, hgt, heat, fl > 0.2f ? fl : 10.f);
 	}
 	if (m_wxMesh && m_screen == SC_BATTLE) {
 		m_wxMeshWait -= dt;
@@ -5741,7 +5899,9 @@ void Game::ClingBodies(float dt)
 		q.shape = 0; q.add = 1; q.grav = grav; q.drag = 0.6f;
 		m_parts.push_back(q);
 	};
+	const BOOL gpuDrip = m_r.WxGpuReady();
 	auto cling = [&](V3 feet, float h, int seed) {
+		if (gpuDrip && (wet || snow || ash)) return;
 		if (h < 0.4f) h = 1.2f;
 		float u = ((seed * 37) % 100) / 100.f;
 		V3 at = feet + v3(((seed % 7) - 3) * 0.07f, h * (0.25f + u * 0.62f), ((seed % 5) - 2) * 0.07f);
@@ -5996,7 +6156,7 @@ void Game::TickGust(float dt)
 		m_gustCool = cool;
 		SpawnGust();
 	}
-	if (wet || clim.precip > 0.35f) {
+	if (wet || wx == WX_HAIL) {
 		static float ripAcc = 0.f;
 		ripAcc += dt;
 		float every = 0.55f / (0.45f + clim.precip + clim.speed * 0.035f);
@@ -6225,6 +6385,101 @@ void Game::UpdateWeatherEvents(float dt)
 	else wx = TacWx(m_b.weather);
 	(void)hr;
 	int theme = Clampi(map.theme, 0, TH_COUNT - 1);
+	// 戦闘ステージ中の自然な天候・気候推移（雨 ⇔ 豪雨/雷雨 ⇔ 晴れ乾燥、雪⇔晴れ雪解け、降灰⇔陽炎⇔雨洗い流し、砂嵐⇔陽炎⇔晴れ等）
+	if (!home && !TacHasVar(m_b, TAC_VAR_MIST) && !(m_seqCut && m_cutStage >= 1 && m_cutStage <= 3)
+		&& theme != TH_SEABED && theme != TH_ORBIT && theme != TH_STATION) {
+		m_wxShiftT -= dt;
+		if (m_wxShiftT <= 0.f) {
+			m_wxShiftT = m_rng.F(28.f, 48.f);
+			float sr = m_rng.F(0.f, 1.f);
+			int nextWx = wx;
+			if (wx == WX_RAIN) {
+				if (sr < 0.46f) nextWx = WX_STORM;
+				else if (sr < 0.88f) nextWx = WX_CLEAR;
+				else nextWx = WX_FOG;
+			} else if (wx == WX_STORM) {
+				if (sr < 0.56f) nextWx = WX_RAIN;
+				else nextWx = WX_CLEAR;
+			} else if (wx == WX_CLEAR) {
+				if (theme == TH_SNOW) {
+					if (sr < 0.56f) nextWx = WX_SNOW;
+					else if (sr < 0.76f) nextWx = WX_HAIL;
+				} else if (theme == TH_VOLCANO) {
+					if (sr < 0.50f) nextWx = WX_ASH;
+					else if (sr < 0.82f) nextWx = WX_HEAT;
+					else if (sr < 0.94f) nextWx = WX_RAIN;
+				} else if (theme == TH_DESERT || theme == TH_CANYON) {
+					if (sr < 0.46f) nextWx = WX_HEAT;
+					else if (sr < 0.84f) nextWx = WX_SAND;
+				} else if (theme == TH_MARCHEN || theme == TH_HEAVEN) {
+					if (sr < 0.50f) nextWx = WX_PETAL;
+					else if (sr < 0.80f) nextWx = WX_RAIN;
+				} else {
+					if (sr < 0.52f) nextWx = WX_RAIN;
+					else if (sr < 0.68f) nextWx = WX_STORM;
+					else if (sr < 0.80f) nextWx = (theme == TH_FOREST || theme == TH_LANTERN) ? WX_PETAL : WX_FOG;
+					else if (sr < 0.88f && TacHour(m_b.weather) == HR_NOON) nextWx = WX_HEAT;
+				}
+			} else if (wx == WX_SNOW) {
+				if (sr < 0.48f) nextWx = WX_CLEAR;
+				else if (sr < 0.76f) nextWx = WX_HAIL;
+			} else if (wx == WX_HAIL) {
+				if (sr < 0.46f) nextWx = (theme == TH_SNOW) ? WX_SNOW : WX_RAIN;
+				else if (sr < 0.86f) nextWx = WX_CLEAR;
+			} else if (wx == WX_ASH) {
+				if (sr < 0.40f) nextWx = WX_HEAT;
+				else if (sr < 0.72f) nextWx = WX_CLEAR;
+				else nextWx = WX_RAIN;
+			} else if (wx == WX_SAND) {
+				if (sr < 0.46f) nextWx = WX_HEAT;
+				else if (sr < 0.86f) nextWx = WX_CLEAR;
+				else nextWx = WX_RAIN;
+			} else if (wx == WX_HEAT) {
+				if (sr < 0.44f) nextWx = WX_CLEAR;
+				else if (sr < 0.74f) nextWx = (theme == TH_VOLCANO) ? WX_ASH : ((theme == TH_DESERT || theme == TH_CANYON) ? WX_SAND : WX_RAIN);
+				else if (sr < 0.92f && theme != TH_DESERT) nextWx = WX_STORM;
+			} else if (wx == WX_FOG) {
+				if (sr < 0.48f) nextWx = WX_RAIN;
+				else if (sr < 0.90f) nextWx = WX_CLEAR;
+				else nextWx = WX_STORM;
+			} else if (wx == WX_PETAL) {
+				if (sr < 0.52f) nextWx = WX_CLEAR;
+				else if (sr < 0.84f) nextWx = WX_RAIN;
+			}
+			if (nextWx != wx) {
+				m_b.weather = TacPackSky(nextWx, TacHour(m_b.weather));
+				wx = nextWx;
+				VeilInvalidate();
+				if (wx == WX_CLEAR) m_hailBurstT = 0.f;
+				if (wx == WX_STORM) m_wxFlash = max(m_wxFlash, 0.34f);
+				if (!m_demo) {
+					auto wxTxId = [](int w) -> int {
+						switch (w) {
+						case WX_RAIN: return TX_WX_RAIN;
+						case WX_SNOW: return TX_WX_SNOW;
+						case WX_ASH: return TX_WX_ASH;
+						case WX_FOG: return TX_WX_FOG;
+						case WX_STORM: return TX_WX_STORM;
+						case WX_SAND: return TX_WX_SAND;
+						case WX_HAIL: return TX_WX_HAIL;
+						case WX_PETAL: return TX_WX_PETAL;
+						case WX_HEAT: return TX_WX_HEAT;
+						default: return TX_WX_CLEAR;
+						}
+					};
+					DWORD wxCol = RGBA8(226, 236, 250);
+					if (wx == WX_CLEAR) wxCol = RGBA8(255, 236, 168);
+					else if (wx == WX_RAIN || wx == WX_STORM) wxCol = RGBA8(168, 214, 255);
+					else if (wx == WX_SNOW || wx == WX_HAIL) wxCol = RGBA8(216, 240, 255);
+					else if (wx == WX_ASH || wx == WX_HEAT) wxCol = RGBA8(255, 186, 136);
+					else if (wx == WX_SAND) wxCol = RGBA8(238, 206, 142);
+					wchar_t lg[96];
+					swprintf_s(lg, L"%s: %s", TT(TX_HOME_WX), TT(wxTxId(wx)));
+					AddLog(lg, wxCol);
+				}
+			}
+		}
+	}
 	BOOL wet = (wx == WX_RAIN || wx == WX_STORM);
 	BOOL storm = (wx == WX_STORM);
 
@@ -6678,6 +6933,15 @@ void Game::BuildShowcase()
 		m_showStage = st;
 		if (m_loadLive && m_loadB > m_loadA) NoteLoad(m_loadA + (m_loadB - m_loadA) / 4);
 	}
+	Actor prevEnv[MAX_PARTY] = {};
+	BYTE prevEnvOk[MAX_PARTY] = {};
+	int prevN = Clampi(m_showN, 0, MAX_PARTY);
+	for (int i = 0; i < prevN; i++) {
+		if (m_showAct[i].wetFrame != 0) {
+			ActorCopyEnvSim(prevEnv[i], m_showAct[i]);
+			prevEnvOk[i] = 1;
+		}
+	}
 	m_showN = 0;
 	int want = 0;
 	for (int i = 0; i < MAX_PARTY; i++) {
@@ -6697,6 +6961,8 @@ void Game::BuildShowcase()
 			m_loadB = spanA + (spanB - spanA) * (got + 1) / want;
 		}
 		ActorFromChar(m_showAct[m_showN], m_lib, m_r, m_save.roster[r]);
+		if (m_showN < prevN && prevEnvOk[m_showN])
+			ActorCopyEnvSim(m_showAct[m_showN], prevEnv[m_showN]);
 		if (slicing) NoteLoad(m_loadB);
 		got++;
 		ActorPlay(m_showAct[m_showN], CL_IDLE, 1, 0);
@@ -6723,6 +6989,18 @@ void Game::BuildShowcase()
 		if (Map::In(px, pz)) showUsed[pz][px] = 1;
 		m_showPos[m_showN] = v3(px + .5f, m_showMap.StandY(px, pz) + m_showAct[m_showN].hover, pz + .5f);
 		m_showN++;
+	}
+	if (m_screen != SC_BATTLE) {
+		V3 sc = v3(32, 0, 32);
+		if (m_showN > 0) {
+			sc = v3(0, 0, 0);
+			for (int i = 0; i < m_showN; i++) sc = sc + m_showPos[i];
+			sc = sc * (1.f / m_showN);
+		} else {
+			int sx = m_showMap.pStartX[0], sz = m_showMap.pStartZ[0];
+			sc = v3(sx + .5f, m_showMap.StandY(sx, sz), sz + .5f);
+		}
+		m_camTarget = sc + v3(0, .8f, 0);
 	}
 	if (slicing) { m_loadA = spanA; m_loadB = spanB; }
 }
@@ -7059,6 +7337,15 @@ void Game::UpdateBase(float dt)
 		m_camYaw += d * Clampf(dt * 6.f, 0.f, 1.f);
 	} else m_showYaw += dt * .08f;
 	if (m_codex == 4) {
+		if (m_monShown == -2) {
+			for (size_t pi = 0; pi < m_parts.size(); ) {
+				if (m_parts[pi].wxHit == 9) { m_parts[pi] = m_parts.back(); m_parts.pop_back(); }
+				else ++pi;
+			}
+			memset(m_gust, 0, sizeof(m_gust));
+			m_gustHN = 0;
+			for (int di = 0; di < DEBRIS_N; di++) m_debris[di].on = 0;
+		}
 		float d = m_camYawGoal - m_camYaw;
 		const float pi = 3.14159265f;
 		while (d > pi) d -= pi * 2.f;
@@ -7071,19 +7358,22 @@ void Game::UpdateBase(float dt)
 		m_r.LoadBattleCreatures(NULL, 0);
 		m_monShown = -2;
 	}
-	for (int i = 0; i < m_showN; i++) {
-		Actor& a = m_showAct[i];
-		ActorUpdate(a, dt);
-		if (a.wings <= 0 || a.wingGrade <= 0 || a.wingTear > 0.2f) continue;
-		float sp = a.flap > 0.5f ? 11.f : (a.hover > 0.f ? 5.2f : 2.2f);
-		float prev = sinf(a.wingPh);
-		a.wingPh += dt * sp;
-		float now = sinf(a.wingPh);
-		if (WingDownbeat(prev, now)) {
-			float face = 0.f;
-			if (m_showMap.nE > 0)
-				face = atan2f((m_showMap.eStartX[0] + .5f) - m_showPos[i].x, (m_showMap.eStartZ[0] + .5f) - m_showPos[i].z);
-			ShedFeathers(a, m_showPos[i], face, a.flap > 0.5f);
+	// キャラプレビュー(SC_CREATE)および敵一覧3Dプレビュー(m_codex==4)中は他編成キャラの翼羽ばたき・羽根放出を完全停止する
+	if (m_screen != SC_CREATE && !(m_screen == SC_BASE && m_codex == 4)) {
+		for (int i = 0; i < m_showN; i++) {
+			Actor& a = m_showAct[i];
+			ActorUpdate(a, dt);
+			if (a.wings <= 0 || a.wingGrade <= 0 || a.wingTear > 0.2f) continue;
+			float sp = a.flap > 0.5f ? 11.f : (a.hover > 0.f ? 5.2f : 2.2f);
+			float prev = sinf(a.wingPh);
+			a.wingPh += dt * sp;
+			float now = sinf(a.wingPh);
+			if (WingDownbeat(prev, now)) {
+				float face = 0.f;
+				if (m_showMap.nE > 0)
+					face = atan2f((m_showMap.eStartX[0] + .5f) - m_showPos[i].x, (m_showMap.eStartZ[0] + .5f) - m_showPos[i].z);
+				ShedFeathers(a, m_showPos[i], face, a.flap > 0.5f);
+			}
 		}
 	}
 	if (m_screen == SC_CREATE) {
@@ -7091,11 +7381,18 @@ void Game::UpdateBase(float dt)
 		if (!m_showBuilt || m_showStage != st) BuildShowcase();
 		ActorUpdate(m_preview, dt);
 		Actor& pv = m_preview;
+		if (pv.wings <= 0 || !m_previewWing || m_previewGround) {
+			for (size_t pi = 0; pi < m_parts.size(); ) {
+				if (m_parts[pi].wxHit == 9) { m_parts[pi] = m_parts.back(); m_parts.pop_back(); }
+				else ++pi;
+			}
+		}
 		V3 pvBase = m_showBuilt ? PickScenicStageSpot(m_showMap) : v3(32.5f, 0.f, 32.5f);
 		V3 pvPos = pvBase + v3(0.f, pv.hover, 0.f);
+		const float pvFace = PI + m_previewYaw;
 		if (pv.wings > 0 && m_previewWing && !m_previewGround && pv.clip == CL_DEATH && pv.t < 4.f) {
 			if (pv.wingTear < 0.03f) {
-				ShedFeathers(pv, pvPos, m_previewYaw, TRUE);
+				ShedFeathers(pv, pvPos, pvFace, TRUE);
 				pv.wingTear = 0.03f;
 				pv.hover = 0.f;
 				pv.flap = 0.f;
@@ -7129,7 +7426,7 @@ void Game::UpdateBase(float dt)
 			pv.wingPh += dt * sp;
 			float now = sinf(pv.wingPh);
 			if (WingDownbeat(prev, now))
-				ShedFeathers(pv, pvPos, m_previewYaw, pv.flap > 0.5f);
+				ShedFeathers(pv, pvPos, pvFace, pv.flap > 0.5f);
 		}
 		AdvancePreviewMot();
 	}
@@ -7187,6 +7484,7 @@ void Game::DrawShowcase3D()
 		target.y = c.y + m_camPan.y + .8f;
 	}
 	ApplyZoomHold();
+	m_camTarget = target;
 	SetupCamera(target, yaw, m_camPitch, m_camDist, .7f);
 	{
 		V3 camDir = v3(sinf(yaw) * cosf(m_camPitch), sinf(m_camPitch), cosf(yaw) * cosf(m_camPitch));
@@ -7329,7 +7627,7 @@ void Game::DrawShowcase3D()
 		DrawDebris();
 		m_r.DrawParticles(m_parts.data(), m_parts.size());
 		DrawGust();
-		if (shWx != WX_CLEAR) m_r.DrawWxGpu();
+		if (shWx != WX_CLEAR || m_wetGlobal > 0.08f) m_r.DrawWxGpu();
 	}
 }
 
@@ -7854,23 +8152,31 @@ void Game::DrawMonStage()
 	V3 right = Cross(v3(0, 1, 0), dir * -1.f);
 	if (Len(right) < 0.01f) right = v3(1, 0, 0);
 	else right = Norm(right);
-	V3 shift = right * (-dist * 0.19f);
+	float asp = (float)m_w / (float)max(1, m_h);
+	float tanH = tanf(0.64f * 0.5f);
+	float paneL = min((float)m_w * 0.52f, U(24) + min(U(520.f), (float)m_w * .46f));
+	float ndcX = (((paneL + (float)m_w) * 0.5f) / (float)max(1, m_w)) * 2.f - 1.f;
+	V3 shift = right * (-ndcX * dist * tanH * asp);
 	V3 eye = target + dir * dist + shift;
-	if (eye.y < c.y + 0.34f) eye.y = c.y + 0.34f;
+	float eyeGndY = c.y;
+	int ex = (int)floorf(eye.x), ez = (int)floorf(eye.z);
+	if (Map::In(ex, ez)) eyeGndY = max(eyeGndY, m_showMap.TopY(ex, ez));
+	if (eye.y < eyeGndY + 0.34f) eye.y = eyeGndY + 0.34f;
 	V3 look = target + shift;
 	m_eye = eye;
 	m_camTarget = c;
 	M4 view = MLookAtLH(eye, look, v3(0, 1, 0));
-	M4 proj = MPerspLH(.64f, (float)m_w / max(1, m_h), .1f, max(860.f, dist * 6.f));
+	M4 proj = MPerspLH(.64f, asp, .1f, max(860.f, dist * 6.f));
 	m_r.SetCamera(view, proj, eye, m_time);
 	V3 camFwd = Norm(look - eye);
 	m_r.SetCamFwd(camFwd.x, camFwd.y, camFwd.z);
-	m_r.SetCoverGhost(c.x, c.y, c.z, c.x, c.y, c.z, 1, max(3.6f, ht * 1.6f), c.y, 1);
-	float sightXz[2] = { c.x, c.z };
-	m_r.SetSight(sightXz, 1, 48.f);
-	m_r.SetFog(max(18.f, dist * 1.8f), max(96.f, dist * 6.5f), .26f, e.fog);
-	m_r.SetAmbient(e.ambSky, e.ambGnd, max(e.amb, .42f), e.hard);
-	m_r.SetLight(GameHourLightDir(e.light, monHr), c, max(18.f, ht * 4.5f));
+	m_r.SetCamNear(max(0.3f, dist * 0.32f), max(0.8f, dist * 0.54f), 0.f);
+	m_r.SetCoverGhost(c.x, c.y, c.z, c.x, c.y, c.z, 1, max(4.6f, ht * 1.8f), c.y, 1, c.y - 0.55f, c.y + 0.30f);
+	m_r.SetSight(NULL, 0, 0.f);
+	m_r.SetFog(max(34.f, dist * 3.8f), max(175.f, dist * 16.f), .11f, e.fog);
+	m_r.SetAmbient(e.ambSky, e.ambGnd, max(e.amb, .50f), min(e.hard, .56f));
+	V3 keyDir = Norm(v3(sinf(yaw + 0.55f) * 0.58f, 0.80f, cosf(yaw + 0.55f) * 0.58f));
+	m_r.SetLight(Norm(Lerp(GameHourLightDir(e.light, monHr), keyDir, 0.62f)), c, max(12.f, ht * 3.8f));
 	m_r.SetFadeAbove(-1);
 	static float s_monRipT = 0.f;
 	if (m_monShown >= 0 && m_time - s_monRipT > 0.65f) {
@@ -7912,7 +8218,6 @@ void Game::DrawMonStage()
 	m_r.DrawSky(e.skyTop, e.skyBot, 0, 0);
 	m_r.SetLiquidRipples(&m_rip[0][0], TAC_RIPN);
 	m_r.DrawWater();
-	m_r.DrawTerrainGhost();
 	m_r.BeginInstBatch();
 	if (m_monShown >= 0) {
 		DrawParams d = dp;
@@ -7921,10 +8226,28 @@ void Game::DrawMonStage()
 		ActorDraw(m_r, m_lib, m_monAct, monW, d, m_time);
 	}
 	m_r.EndInstBatch();
-	DrawDebris();
-	m_r.DrawParticles(m_parts.data(), m_parts.size());
-	DrawGust();
-	if (monWx != WX_CLEAR) m_r.DrawWxGpu();
+	{
+		static Particle monParts[3600];
+		int np = 0;
+		V3 ray = target - eye;
+		float rayLen = Len(ray);
+		V3 rayDir = rayLen > 0.1f ? ray * (1.f / rayLen) : v3(0, 0, 1);
+		float clearR2 = max(0.85f, ht * 0.65f);
+		clearR2 *= clearR2;
+		for (size_t i = 0; i < m_parts.size() && np < 3600; i++) {
+			const Particle& q = m_parts[i];
+			if (q.life <= 0.f || q.p.y < -20.f || q.wxHit == 9) continue;
+			V3 rel = q.p - eye;
+			float along = rel.x * rayDir.x + rel.y * rayDir.y + rel.z * rayDir.z;
+			if (along > 0.f && along < rayLen + 0.45f) {
+				V3 perp = rel - rayDir * along;
+				if (perp.x * perp.x + perp.y * perp.y + perp.z * perp.z < clearR2) continue;
+			}
+			monParts[np++] = q;
+		}
+		if (np > 0) m_r.DrawParticles(monParts, np);
+	}
+	if (monWx != WX_CLEAR || m_wetGlobal > 0.08f) m_r.DrawWxGpu();
 }
 
 void Game::DrawMonCodex()
@@ -7992,12 +8315,16 @@ void Game::DrawMonCodex()
 		? LangPick14(L"すべてのLv", L"Any level", L"Tout niveau", L"Ogni livello", L"Cualquier nivel", L"모든 레벨", L"全部等级", L"كل المستويات", L"Любой уровень", L"Jedes Level", L"Qualquer nível", L"Elk level", L"Każdy poziom", L"Tüm seviye")
 		: bandL[band];
 	float lvW = U(36);
-	if (Btn(ID_MON_LVPREV, x + U(16), fy, lvW, bh, L"◀")) { m_monBand = (band + 7) % 8; m_codexPage = 0; }
-	m_r.HudText(bandName, x + U(16) + lvW + U(8), fy + bh * .5f, U(13), RGBA8(255, 226, 150), 0, 1);
-	if (Btn(ID_MON_LVNEXT, x + U(16) + lvW + U(168), fy, lvW, bh, L"▶")) { m_monBand = (band + 1) % 8; m_codexPage = 0; }
 	const wchar_t* seenW = LangPick14(L"見た敵", L"Seen", L"Vus", L"Visti", L"Vistos", L"본 적", L"见过", L"المشاهد", L"Виденные", L"Gesehen", L"Vistos", L"Gezien", L"Widziani", L"Görülen");
-	float seenX = x + w - U(16) - U(96);
-	if (Btn(ID_MON_SEEN, seenX, fy, U(96), bh, seenW, TRUE, m_monSeenOnly != 0, U(13))) {
+	float seenBtnW = min(U(96.f), max(U(64.f), w * 0.24f));
+	float seenX = x + w - U(16) - seenBtnW;
+	float lvNextX = min(x + U(16) + lvW + U(168), seenX - U(6) - lvW);
+	if (lvNextX < x + U(16) + lvW + U(48)) lvNextX = x + U(16) + lvW + U(48);
+	float bandSpan = max(U(36.f), lvNextX - (x + U(16) + lvW + U(12)));
+	if (Btn(ID_MON_LVPREV, x + U(16), fy, lvW, bh, L"◀")) { m_monBand = (band + 7) % 8; m_codexPage = 0; }
+	m_r.HudText(bandName, x + U(16) + lvW + U(6), fy + bh * .5f, FitTextPx(bandName, bandSpan, U(13), 1), RGBA8(255, 226, 150), 0, 1);
+	if (Btn(ID_MON_LVNEXT, lvNextX, fy, lvW, bh, L"▶")) { m_monBand = (band + 1) % 8; m_codexPage = 0; }
+	if (Btn(ID_MON_SEEN, seenX, fy, seenBtnW, bh, seenW, TRUE, m_monSeenOnly != 0, U(13))) {
 		m_monSeenOnly = m_monSeenOnly ? 0 : 1;
 		m_codexPage = 0;
 	}
@@ -8065,23 +8392,23 @@ void Game::DrawMonCodex()
 		wchar_t span[80];
 		FmtAppearRange(id, m_save.stageCleared, span, 80);
 		swprintf_s(line, L"%s %s  Lv%d", stageW, span, lv);
-		m_r.HudText(line, x + U(16), sy, U(13), RGBA8(255, 226, 150), 0, 1);
+		m_r.HudText(line, x + U(16), sy, FitTextPx(line, w - U(32), U(13), 1), RGBA8(255, 226, 150), 0, 1);
 		sy += U(18);
 		static const int showS[] = { S_HP, S_MP, S_STR, S_DEF, S_MAG, S_RES, S_AGI, S_DEX, S_MOV, S_JMP };
 		static const int showT[] = { TX_ST_HP, TX_ST_MP, TX_ST_STR, TX_ST_DEF, TX_ST_MAG, TX_ST_RES, TX_ST_AGI, TX_ST_DEX, TX_ST_MOV, TX_ST_JMP };
 		for (int i = 0; i < 10; i++) {
 			swprintf_s(line, L"%s %d", TT(showT[i]), stt[showS[i]]);
-			m_r.HudText(line, x + U(16) + (i % 2) * col, sy + (i / 2) * U(16), U(13), RGBA8(230, 232, 240), 0, 0);
+			m_r.HudText(line, x + U(16) + (i % 2) * col, sy + (i / 2) * U(16), FitTextPx(line, col - U(6), U(13), 0), RGBA8(230, 232, 240), 0, 0);
 		}
 		sy += U(16) * 5 + U(2);
 		wchar_t wk[240];
 		MonsterWeakText(id, wk, 240);
 		swprintf_s(line, L"%s  %d-%d", wk, md.rMin, md.rMax);
-		m_r.HudText(line, x + U(16), sy, U(13), RGBA8(210, 220, 235), 0, 0);
+		m_r.HudText(line, x + U(16), sy, FitTextPx(line, w - U(32), U(13), 0), RGBA8(210, 220, 235), 0, 0);
 		sy += U(16);
 		int kn = FoeKills(id);
 		swprintf_s(line, L"%s %d    %s +%d%%", FoeSlainWord(), kn, FoeMasteryWord(), FoeMasteryPct(kn));
-		m_r.HudText(line, x + U(16), sy, U(13), kn > 0 ? RGBA8(255, 214, 120) : RGBA8(170, 176, 190), 0, 0);
+		m_r.HudText(line, x + U(16), sy, FitTextPx(line, w - U(32), U(13), 0), kn > 0 ? RGBA8(255, 214, 120) : RGBA8(170, 176, 190), 0, 0);
 		sy += U(18);
 		wchar_t held[360];
 		MonsterHeldText(id, held, 360);
@@ -8392,24 +8719,31 @@ void Game::DrawCodex()
 			else if (bestLv < 6000ull) tableHi = 6000;
 			else tableHi = 9999;
 		}
-		m_r.HudText(TT(TX_CDX_EXP), x + U(24), yy, U(16), RGBA8(255, 226, 150), 0, 1);
-		yy += U(26);
+		int nLvRows = 0;
+		for (int i = 0; i < 15; i++) if (showLv[i] <= tableHi) nLvRows++;
+		float availG = max(U(180.f), (y + h - U(14)) - yy);
+		float needG = U(26) + nLvRows * U(22) + U(8) + U(24) + 9 * U(20);
+		float kg = min(1.f, availG / max(1.f, needG));
+		float fsH = max(U(11.f), U(16) * kg);
+		float fsR = max(U(10.f), U(15) * kg);
+		m_r.HudText(TT(TX_CDX_EXP), x + U(24), yy, fsH, RGBA8(255, 226, 150), 0, 1);
+		yy += U(26) * kg;
 		for (int i = 0; i < 15; i++) {
 			int lv = showLv[i];
 			if (lv > tableHi) continue;
 			wchar_t row[96];
 			swprintf_s(row, L"Lv %s    %s %s", TacNum(lv), TT(TX_CDX_NEXT), TacNum(ExpToNext(lv)));
-			m_r.HudText(row, x + U(36), yy, U(15), RGBA8(230, 230, 240), 0, 0);
-			yy += U(22);
+			m_r.HudText(row, x + U(36), yy, fsR, RGBA8(230, 230, 240), 0, 0);
+			yy += U(22) * kg;
 		}
-		yy += U(8);
-		m_r.HudText(TT(TX_CDX_JOB), x + U(24), yy, U(16), RGBA8(255, 226, 150), 0, 1);
-		yy += U(24);
+		yy += U(8) * kg;
+		m_r.HudText(TT(TX_CDX_JOB), x + U(24), yy, fsH, RGBA8(255, 226, 150), 0, 1);
+		yy += U(24) * kg;
 		for (int t = 1; t <= 9; t++) {
 			wchar_t row[96];
 			swprintf_s(row, L"%d → %d    Lv %d", t, t + 1, PromoteLevel(t));
-			m_r.HudText(row, x + U(36), yy, U(15), RGBA8(230, 230, 240), 0, 0);
-			yy += U(20);
+			m_r.HudText(row, x + U(36), yy, fsR, RGBA8(230, 230, 240), 0, 0);
+			yy += U(20) * kg;
 		}
 		{
 			float rx = x + min(U(460.f), w * .46f);
@@ -10368,6 +10702,9 @@ void Game::AdoptActiveSlot(BOOL leaveBattle)
 		KeepAppSettings(m_save, keep);
 		SlotClearRuntime();
 	}
+	m_homeWx = (m_save.spare[6] >= 1 && m_save.spare[6] <= 10) ? (m_save.spare[6] - 1) : -1;
+	m_homeHr = (m_save.spare[7] >= 1 && m_save.spare[7] <= 10) ? (m_save.spare[7] - 1) : -1;
+	m_themeSel = (m_save.spare[8] >= 1 && m_save.spare[8] <= TH_COUNT) ? (m_save.spare[8] - 1) : -1;
 	ApplyAudio();
 	m_qHold = -1;
 	m_qFine = TacTierNotch(TacQualityWanted(m_save));
@@ -10413,6 +10750,9 @@ void Game::DeletePickedSlot()
 		SlotClearRuntime();
 		SaveDefaults(m_save);
 		KeepAppSettings(m_save, keep);
+		m_homeWx = -1;
+		m_homeHr = -1;
+		m_themeSel = -1;
 		SaveWrite(m_save);
 		if (m_screen == SC_BATTLE || m_screen == SC_RESULT) EnterBase();
 		else {
@@ -11274,10 +11614,12 @@ void Game::DrawBaseUi()
 		if (int d = Sel(ID_BASE_THEME, bx2, themeTop, bw2, themeSelH, TT(TX_BT_TERRAIN), TT(ThemeNameTx(shown)))) {
 			int cur = shown;
 			m_themeSel = (cur + (d > 0 ? 1 : TH_COUNT - 1)) % TH_COUNT;
+			m_save.spare[8] = m_themeSel + 1;
 			m_mapSeed = 0;
 			m_mapSeedStage = -1;
 			m_showBuilt = FALSE;
 			BuildShowcase();
+			Persist();
 			TacSfx(TS_OK_MAP);
 			return;
 		}
@@ -11334,11 +11676,15 @@ void Game::DrawBaseUi()
 		};
 		if (int d = Sel(ID_BASE_WX, bx2, skyY, bw2, themeSelH, TT(TX_HOME_WX), TT(wxTx(skyWx)))) {
 			m_homeWx = (skyWx + (d > 0 ? 1 : 9)) % 10;
+			m_save.spare[6] = m_homeWx + 1;
+			Persist();
 			TacSfx(TS_OK_MAP);
 			return;
 		}
 		if (int d = Sel(ID_BASE_HR, bx2, skyY + themeSelH + 6.f, bw2, themeSelH, TT(TX_HOME_HR), TT(hrTx(skyHr)))) {
 			m_homeHr = (skyHr + (d > 0 ? 1 : 9)) % 10;
+			m_save.spare[7] = m_homeHr + 1;
+			Persist();
 			TacSfx(TS_OK_MAP);
 			return;
 		}
@@ -11425,9 +11771,31 @@ void Game::EnterCreate(int editIdx)
 	m_previewRiseTo = -1;
 	m_previewWing = TRUE;
 	m_previewGround = FALSE;
-	m_previewNight = FALSE;
-	m_previewWind = FALSE;
-	m_previewRain = FALSE;
+	{
+		int hw = WX_CLEAR, hh = HR_NOON;
+		if (m_showBuilt) HomeSky(hw, hh);
+		m_previewNight = (hh == HR_NIGHT || hh == HR_DEEP || hh == HR_STAR || hh == HR_MOON) ? TRUE : FALSE;
+		m_previewWind = (hw == WX_STORM) ? TRUE : FALSE;
+		m_previewRain = (hw == WX_RAIN || hw == WX_STORM) ? TRUE : FALSE;
+	}
+	ActorZeroEnvSim(m_preview);
+	if (editIdx >= 0) {
+		int si = 0;
+		for (int i = 0; i < MAX_PARTY && si < m_showN; i++) {
+			int r = m_save.party[i];
+			if (r < 0 || r >= MAX_ROSTER || !m_save.roster[r].used) continue;
+			if (r == editIdx && m_showAct[si].wetFrame != 0) {
+				ActorCopyEnvSim(m_preview, m_showAct[si]);
+				break;
+			}
+			si++;
+		}
+	}
+	m_parts.clear();
+	ClearRipples();
+	memset(m_gust, 0, sizeof(m_gust));
+	m_gustHN = 0;
+	for (int i = 0; i < DEBRIS_N; i++) m_debris[i].on = 0;
 	m_focusId = ID_CR_NAME;
 	RefreshPreview();
 }
@@ -11605,8 +11973,11 @@ void Game::RefreshPreview()
 {
 	SyncPinnedMeshes();
 	int fall = m_preview.fallKind;
+	Actor envBackup = {};
+	ActorCopyEnvSim(envBackup, m_preview);
 	CharData c = m_edit;
 	ActorFromChar(m_preview, m_lib, m_r, c);
+	ActorCopyEnvSim(m_preview, envBackup);
 	int style = 0, idle = CL_IDLE;
 	BOOL fly = FALSE;
 	CharPreviewIn(c, m_preview, style, idle, fly);
@@ -11625,6 +11996,7 @@ void Game::DrawCreate3D()
 {
 	int st = Clampi(m_save.stageSel, 1, TAC_STAGE_ABS);
 	if (!m_showBuilt || m_showStage != st) BuildShowcase();
+	m_r.SetPreviewPost(TRUE);
 	m_r.SetTheme(m_showMap.theme);
 	m_r.SetStageId(m_showStage);
 	m_r.SetSceneShift(MIdent());
@@ -11644,42 +12016,53 @@ void Game::DrawCreate3D()
 	V3 right = Cross(v3(0, 1, 0), dir * -1.f);
 	if (Len(right) < 0.01f) right = v3(1, 0, 0);
 	else right = Norm(right);
-	V3 shift = right * (-dist * .16f);
+	V3 up = Norm(Cross(dir * -1.f, right));
+	float asp = (float)m_w / (float)max(1, m_h);
+	float tanH = tanf(0.55f * 0.5f);
+	float paneL = min(U(440), (float)m_w * 0.45f);
+	float ndcX = (((paneL + (float)m_w) * 0.5f) / (float)max(1, m_w)) * 2.f - 1.f;
+	float botPx = PreviewHasWings(m_edit) ? U(152) : U(112);
+	float ndcY = (botPx / (float)max(1, m_h)) * 0.42f;
+	V3 shift = right * (-ndcX * dist * tanH * asp) - up * (ndcY * dist * tanH);
 	V3 camEye = eye + shift;
 	V3 camLook = look + shift;
-	if (camEye.y < pos.y + 0.16f) camEye.y = pos.y + 0.16f;
+	float eyeGndY = pos.y;
+	int ex = (int)floorf(camEye.x), ez = (int)floorf(camEye.z);
+	if (Map::In(ex, ez)) eyeGndY = max(eyeGndY, m_showMap.TopY(ex, ez));
+	float minEyeY = max(pos.y + 0.18f, eyeGndY + 0.24f);
+	if (camEye.y < minEyeY) camEye.y = minEyeY;
 	m_eye = camEye;
 	m_camTarget = pos;
 	M4 view = MLookAtLH(camEye, camLook, v3(0, 1, 0));
-	M4 proj = MPerspLH(.55f, (float)m_w / max(1, m_h), .05f, 820.f);
+	M4 proj = MPerspLH(.55f, asp, .05f, 820.f);
 	m_r.SetCamera(view, proj, camEye, m_time);
 	V3 camFwd = Norm(camLook - camEye);
 	m_r.SetCamFwd(camFwd.x, camFwd.y, camFwd.z);
-	m_r.SetCoverGhost(pos.x, pos.y, pos.z, pos.x, pos.y, pos.z, 1, 4.4f, pos.y, 1);
+	m_r.SetCamNear(max(0.25f, dist * 0.34f), max(0.65f, dist * 0.56f), 0.f);
+	m_r.SetCoverGhost(pos.x, pos.y, pos.z, pos.x, pos.y, pos.z, 1, 5.2f, pos.y, 1, pos.y - 0.55f, pos.y + 0.28f);
 	m_r.SetFadeAbove(-1);
-	float sightXz[2] = { pos.x, pos.z };
-	m_r.SetSight(sightXz, 1, 56.f);
+	m_r.SetSight(NULL, 0, 0.f);
 	m_r.SetStageWind(m_previewWind ? TRUE : FALSE);
 	Env e;
 	ThemeEnv(m_showMap.theme, e);
 	int pvWx = WX_CLEAR, pvHr = HR_NOON;
 	HomeSky(pvWx, pvHr);
-	if (!m_previewRain && (pvWx == WX_RAIN || pvWx == WX_STORM || pvWx == WX_FOG || pvWx == WX_SAND)) pvWx = WX_CLEAR;
-	if (m_previewRain) pvWx = WX_RAIN;
+	if (!m_previewRain && (pvWx == WX_RAIN || pvWx == WX_STORM)) pvWx = WX_CLEAR;
+	if (m_previewRain) pvWx = (m_previewWind || pvWx == WX_STORM) ? WX_STORM : WX_RAIN;
 	if (m_previewNight) pvHr = HR_NIGHT;
 	else if (pvHr == HR_NIGHT || pvHr == HR_DEEP || pvHr == HR_STAR || pvHr == HR_MOON) pvHr = HR_MORNING;
-	m_r.SetFog(max(22.f, dist * 3.8f), max(120.f, dist * 16.f), .24f, e.fog);
+	m_r.SetFog(max(36.f, dist * 6.0f), max(185.f, dist * 26.f), .10f, e.fog);
 	auto mixCol = [](DWORD aC, DWORD bC, float k) -> DWORD {
 		int ar = aC & 255, ag = (aC >> 8) & 255, ab = (aC >> 16) & 255;
 		int br = bC & 255, bg = (bC >> 8) & 255, bb = (bC >> 16) & 255;
 		return RGBA8((int)(ar + (br - ar) * k), (int)(ag + (bg - ag) * k), (int)(ab + (bb - ab) * k));
 	};
 	if (m_previewNight) {
-		m_r.SetAmbient(mixCol(e.ambSky, RGBA8(96, 118, 168), 0.45f), mixCol(e.ambGnd, RGBA8(42, 48, 76), 0.45f), max(e.amb * 0.85f, .36f), .38f);
-		m_r.SetLight(Norm(Lerp(GameHourLightDir(e.light, HR_NIGHT), Norm(v3(.22f, .74f, -.36f)), 0.55f)), pos, 14.f);
+		m_r.SetAmbient(mixCol(e.ambSky, RGBA8(116, 140, 192), 0.50f), mixCol(e.ambGnd, RGBA8(56, 64, 96), 0.50f), max(e.amb * 0.90f, .44f), .36f);
+		m_r.SetLight(Norm(Lerp(GameHourLightDir(e.light, HR_NIGHT), Norm(v3(.28f, .70f, -.54f)), 0.72f)), pos, 9.5f);
 	} else {
-		m_r.SetAmbient(mixCol(e.ambSky, RGBA8(214, 202, 190), 0.42f), mixCol(e.ambGnd, RGBA8(152, 122, 100), 0.42f), max(e.amb, .58f), .54f);
-		m_r.SetLight(Norm(Lerp(GameHourLightDir(e.light, pvHr), Norm(v3(.40f, .86f, -.42f)), 0.52f)), pos, 14.f);
+		m_r.SetAmbient(mixCol(e.ambSky, RGBA8(226, 218, 208), 0.48f), mixCol(e.ambGnd, RGBA8(168, 142, 118), 0.48f), max(e.amb, .62f), .48f);
+		m_r.SetLight(Norm(Lerp(GameHourLightDir(e.light, pvHr), Norm(v3(.36f, .76f, -.56f)), 0.72f)), pos, 9.5f);
 	}
 	static float s_pvRipT = 0.f;
 	if (m_time - s_pvRipT > 0.68f) {
@@ -11696,7 +12079,7 @@ void Game::DrawCreate3D()
 	M4 aw = ActorWorld(a, pos + v3(0, a.hover, 0), PI + m_previewYaw);
 	DrawParams dp;
 	dp.outline = .01f;
-	dp.rim = .56f;
+	dp.rim = .50f;
 	m_r.BeginShadowPass();
 	m_r.DrawTerrain();
 	m_r.BeginInstBatch();
@@ -11718,26 +12101,39 @@ void Game::DrawCreate3D()
 	m_r.DrawSky(e.skyTop, e.skyBot, 0, 0);
 	m_r.SetLiquidRipples(&m_rip[0][0], TAC_RIPN);
 	m_r.DrawWater();
-	m_r.DrawTerrainGhost();
 	m_r.BeginInstBatch();
 	ActorDraw(m_r, m_lib, a, aw, dp, m_time);
 	m_r.EndInstBatch();
-	DrawDebris();
+	if (m_previewWind || m_previewRain) DrawDebris();
 	{
-		// ポートレート用の y < -20 羽根だけ除外し、地上落下羽根と17テーマ環境粒子を描く
+		// ポートレート羽根およびカメラ〜キャラ正面視線上の遮蔽粒子を除外し、キャラ自身と背景世界の視認性を両立する
 		static Particle pvParts[3600];
 		int np = 0;
+		V3 charCenter = pos + v3(0.f, h * 0.52f, 0.f);
+		V3 toChar = charCenter - camEye;
+		float charDist = Len(toChar);
+		V3 rayDir = charDist > 0.1f ? toChar * (1.f / charDist) : v3(0, 0, 1);
+		const float clearR2 = 0.56f * 0.56f;
+		const BOOL allowWingParts = (a.wings > 0 && m_previewWing && !m_previewGround);
 		for (size_t i = 0; i < m_parts.size() && np < 3600; i++) {
 			const Particle& q = m_parts[i];
 			if (q.life <= 0.f || q.p.y < -20.f) continue;
+			if (q.wxHit == 9 && !allowWingParts) continue;
+			if (!m_previewRain && q.wxHit >= 8) {
+				V3 rel = q.p - camEye;
+				float along = rel.x * rayDir.x + rel.y * rayDir.y + rel.z * rayDir.z;
+				if (along > 0.f && along < charDist - 0.12f) {
+					V3 perp = rel - rayDir * along;
+					if (perp.x * perp.x + perp.y * perp.y + perp.z * perp.z < clearR2) continue;
+				}
+			}
 			pvParts[np++] = q;
 		}
 		if (np > 0) m_r.DrawParticles(pvParts, np);
 	}
-	DrawGust();
-	if (pvWx != WX_CLEAR) m_r.DrawWxGpu();
+	if (m_previewWind || m_previewRain) DrawGust();
+	if (pvWx != WX_CLEAR || m_wetGlobal > 0.08f || m_preview.wetHem > 0.04f || m_preview.climHeat > 0.28f) m_r.DrawWxGpu();
 	m_r.SetStageWind(TRUE);
-	m_r.SetPreviewPost(TRUE);
 }
 
 #include "tactics_src/ava_more_nm.inc"
@@ -11753,14 +12149,32 @@ void Game::DrawCreateUi()
 {
 	float pw = U(420), x = U(20), y = U(20), ph = (float)m_h - U(40);
 	Panel(x, y, pw, ph);
-	m_r.HudText(TT(m_editIdx >= 0 ? TX_CR_EDIT : TX_CR_TITLE), x + pw * .5f, y + U(30), U(22), RGBA8(255, 226, 150), 1, 1);
-	float bx = x + U(18), bw = pw - U(36), rh = U(30), gap = U(3);
-	float yy = y + U(58);
+	float footH = min(U(42.f), max(U(30.f), ph * 0.062f));
+	float fy = y + ph - footH - U(10);
+	float yy = y + U(50);
+	m_r.HudText(TT(m_editIdx >= 0 ? TX_CR_EDIT : TX_CR_TITLE), x + pw * .5f, y + U(26), U(22), RGBA8(255, 226, 150), 1, 1);
+	int nRows = 8; // 名前, 性別, 種族, 系統, クラス, 体型・装い/魔物, 服の色, 身長
+	{
+		const int preKind = CharKindOf(m_edit);
+		const BOOL preHum = preKind == CHAR_KIND_HUM;
+		const BOOL preSkel = preKind == CHAR_KIND_SKEL;
+		const BOOL preMesh = preKind == CHAR_KIND_MESH;
+		if (preHum) nRows += 1 + (CharModel(m_edit) < MODEL_ETH_N ? 3 : 0);
+		if (!preSkel && !preMesh) nRows += 3; // 髪型, 髪色, 胸/胸板
+		if (!preMesh) nRows += 3; // 体型, 帽子・兜, マント
+	}
+	float nameExtra = U(3);
+	float availRowsH = max(U(180.f), fy - U(8) - yy - nameExtra);
+	float rowPitch = min(U(33.f), availRowsH / (float)max(1, nRows));
+	float gap = Clampf(rowPitch * 0.09f, 1.5f, U(3.f));
+	float rh = max(14.f, rowPitch - gap);
+	float kRow = Clampf(rh / max(1.f, U(30.f)), 0.60f, 1.f);
+	float bx = x + U(18), bw = pw - U(36);
 	int tipTx = -1;
 	float tipAx = 0, tipAy = 0, tipAw = 0, tipAh = 0;
 	auto note = [&](int id, int tx) {
 		BOOL on = (m_mouseSeen && !m_navMode && Hit(bx, yy, bw, rh)) || (m_navMode && m_focusId == id);
-		if (on) { tipTx = tx; tipAx = bx; tipAy = yy; tipAw = bw; tipAh = rh; }
+		if (on) { tipTx = tx; tipAy = yy; tipAx = bx; tipAw = bw; tipAh = rh; }
 	};
 	// 名前
 	{
@@ -11778,19 +12192,19 @@ void Game::DrawCreateUi()
 		}
 		BOOL nf = m_navMode && m_focusId == ID_CR_NAME;
 		TacMarkBox(m_textBox, bx + U(70), yy, nw - U(70), rh);
-		m_textPx = U(17);
+		m_textPx = U(17) * kRow;
 		m_r.HudRect(bx, yy, nw, rh, foc ? RGBA8(40, 46, 80, 240) : RGBA8(20, 24, 44, 230));
 		m_r.HudFrame(bx, yy, nw, rh, U(1.5f), foc || nf ? RGBA8(255, 230, 150) : RGBA8(120, 104, 74));
-		m_r.HudText(TT(TX_CR_NAME), bx + U(8), yy + rh * .5f, U(13), RGBA8(200, 190, 160), 0, 0);
+		m_r.HudText(TT(TX_CR_NAME), bx + U(8), yy + rh * .5f, U(13) * kRow, RGBA8(200, 190, 160), 0, 0);
 		wchar_t nm[NAME_LEN + 48];
 		if (foc) TacCaretStr(nm, NAME_LEN + 48, m_edit.name, m_textCaret, m_imeComp, fmodf(m_time, 1.f) < .5f);
 		else wcsncpy_s(nm, m_edit.name, _TRUNCATE);
-		m_r.HudText(nm[0] ? nm : TT(TX_CR_NAMEHINT), bx + U(70), yy + rh * .5f, U(17), nm[0] ? RGBA8(255, 255, 255) : RGBA8(140, 140, 150), 0, 1);
-		if (Btn(ID_CR_RANDOM, bx + nw + U(8), yy, U(102), rh, TT(TX_CR_RANDOM), TRUE, FALSE, U(14))) RandomName(m_edit.name, m_edit.gender, m_rng);
+		m_r.HudText(nm[0] ? nm : TT(TX_CR_NAMEHINT), bx + U(70), yy + rh * .5f, FitTextPx(nm[0] ? nm : TT(TX_CR_NAMEHINT), nw - U(76), U(17) * kRow, 1), nm[0] ? RGBA8(255, 255, 255) : RGBA8(140, 140, 150), 0, 1);
+		if (Btn(ID_CR_RANDOM, bx + nw + U(8), yy, U(102), rh, TT(TX_CR_RANDOM), TRUE, FALSE, U(14) * kRow)) RandomName(m_edit.name, m_edit.gender, m_rng);
 		BOOL onRand = (m_mouseSeen && !m_navMode && Hit(bx + nw + U(8), yy, U(102), rh)) || (m_navMode && m_focusId == ID_CR_RANDOM);
 		if (onRand) { tipTx = TX_CRH_RANDOM; tipAx = bx + nw + U(8); tipAy = yy; tipAw = U(102); tipAh = rh; }
 	}
-	yy += rh + gap + U(4);
+	yy += rh + gap + nameExtra;
 	BOOL changed = FALSE;
 	if (int d = Sel(ID_CR_GENDER, bx, yy, bw, rh, TT(TX_CR_GENDER), TT(m_edit.gender ? TX_CR_FEMALE : TX_CR_MALE))) { (void)d; m_edit.gender = !m_edit.gender; CharSetAvatar(m_edit, 1); changed = TRUE; }
 	note(ID_CR_GENDER, TX_CRH_GENDER);
@@ -11934,7 +12348,8 @@ void Game::DrawCreateUi()
 			}
 			note(ID_CR_AVACOL, TX_CRH_AVACOL);
 			DWORD tc = AvaClothTint(col);
-			if (tc) m_r.HudRect(bx + bw * .4f + U(26), yy + U(9), U(16), rh - U(18), tc | 0xFF000000);
+			float swH = max(8.f, rh - U(14));
+			if (tc) m_r.HudRect(bx + bw * .4f - U(20), yy + (rh - swH) * .5f, U(14), swH, tc | 0xFF000000);
 		}
 		yy += rh + gap;
 	}
@@ -11954,7 +12369,8 @@ void Game::DrawCreateUi()
 			if (int d = Sel(ID_CR_HAIRCOL, bx, yy, bw, rh, TT(TX_CR_HAIRCOLOR), v)) { m_edit.hairColor = (m_edit.hairColor + d + HAIR_COLORS) % HAIR_COLORS; changed = TRUE; }
 			note(ID_CR_HAIRCOL, TX_CRH_HAIRCOL);
 			DWORD hc = HairColor(m_edit.hairColor);
-			m_r.HudRect(bx + bw * .4f + U(26), yy + U(9), U(16), rh - U(18), hc | 0xFF000000);
+			float swH = max(8.f, rh - U(14));
+			m_r.HudRect(bx + bw * .4f - U(20), yy + (rh - swH) * .5f, U(14), swH, hc | 0xFF000000);
 		}
 		yy += rh + gap;
 	}
@@ -12043,9 +12459,9 @@ void Game::DrawCreateUi()
 			sy += U(20);
 		}
 	}
-	float fy = y + ph - U(54);
 	BOOL nameOk = m_edit.name[0] != 0;
-	if (Btn(ID_CR_OK, bx, fy, bw * .58f, U(42), TT(isNew ? TX_CR_CREATE : TX_CR_SAVE), nameOk, FALSE, U(19), RGBA8(60, 130, 70, 240))) {
+	if (Btn(ID_CR_OK, bx, fy, bw * .58f, footH, TT(isNew ? TX_CR_CREATE : TX_CR_SAVE), nameOk, FALSE, U(19) * (footH / U(42.f)), RGBA8(60, 130, 70, 240))) {
+		int savedSlot = m_editIdx;
 		if (isNew) {
 			int slot = -1;
 			for (int i = 0; i < RosterCap(); i++) if (!m_save.roster[i].used) { slot = i; break; }
@@ -12062,6 +12478,7 @@ void Game::DrawCreateUi()
 				}
 				Persist();
 				m_partySel = slot;
+				savedSlot = slot;
 			}
 		} else {
 			CharData& c = m_save.roster[m_editIdx];
@@ -12079,13 +12496,24 @@ void Game::DrawCreateUi()
 			Persist();
 		}
 		InvalidatePortraits();
-		m_showN = 0;
 		BuildShowcase();
+		if (savedSlot >= 0 && m_preview.wetFrame != 0) {
+			int si = 0;
+			for (int i = 0; i < MAX_PARTY && si < m_showN; i++) {
+				int r = m_save.party[i];
+				if (r < 0 || r >= MAX_ROSTER || !m_save.roster[r].used) continue;
+				if (r == savedSlot) {
+					ActorCopyEnvSim(m_showAct[si], m_preview);
+					break;
+				}
+				si++;
+			}
+		}
 		AddBanner(m_edit.name, ClassName(m_edit.cls), RGBA8(255, 226, 150), 2, 2.f, MSG_DEPTH);
 		EnterParty();
 		return;
 	}
-	if (Btn(ID_CR_BACK, bx + bw * .62f, fy, bw * .38f, U(42), TT(TX_CR_BACK))) {
+	if (Btn(ID_CR_BACK, bx + bw * .62f, fy, bw * .38f, footH, TT(TX_CR_BACK), TRUE, FALSE, U(17) * (footH / U(42.f)))) {
 		if (m_createFromParty) { m_createFromParty = 0; EnterParty(); return; }
 		EnterBase();
 		return;
@@ -12511,29 +12939,37 @@ void Game::DrawPartyUi()
 		swprintf_s(hint, TT(TX_PT_HINT), pCap);
 		m_r.HudText(hint, x + gw * .5f, y + gh - U(64), U(13), RGBA8(210, 210, 220), 1, 0);
 	}
-	mark(ID_PT_NEW, TX_PTH_NEW, x + U(20), y + gh - U(46), U(160), U(36));
-	mark(ID_PT_SHOP, TX_PTH_SHOP, x + U(190), y + gh - U(46), U(140), U(36));
-	if (Btn(ID_PT_BACK, x + gw - U(180), y + gh - U(46), U(160), U(36), TT(TX_CR_BACK))) {
-		Persist();
-		if (m_partyBack && m_shop) { m_partyBack = 0; m_screen = SC_BASE; m_focusId = ID_SHOP_CLOSE; return; }
-		EnterBase();
-		return;
-	}
-	if (Btn(ID_PT_NEW, x + U(20), y + gh - U(46), U(160), U(36), TT(TX_BASE_CREATE), RosterCount() < rCap)) { m_createFromParty = 1; EnterCreate(-1); return; }
-	if (Btn(ID_PT_SHOP, x + U(190), y + gh - U(46), U(140), U(36), TT(TX_SHOP))) {
-		if (m_shop) { m_partyBack = 0; m_screen = SC_BASE; m_focusId = ID_SHOP_CLOSE; return; }
-		m_shopBack = 1;
-		m_shop = 1;
-		m_shopPage = 0;
-		m_shopSellPage = 0;
-		m_shopKind = 0;
-		m_shopSuper = 0;
-		m_shopFit = 0;
-		m_shopHold = 0;
-	m_sellAsk = 0; m_sellKind = 0; m_sellId = 0; m_sellN = 1; m_sellMax = 1; m_sellFresh = 1; m_sellGo = 0;
-		if (m_partySel >= 0 && m_save.roster[m_partySel].used) m_shopLine = ClassLine(m_save.roster[m_partySel].cls);
-		m_screen = SC_BASE;
-		return;
+	{
+		float bAvail = max(U(180.f), gw - U(40));
+		float bGap = U(8);
+		float kb = min(1.f, (bAvail - bGap * 2.f) / max(1.f, U(460)));
+		float wNew = U(160) * kb, wShop = U(140) * kb, wBack = U(160) * kb;
+		float xNew = x + U(20), xShop = xNew + wNew + bGap, xBack = x + gw - U(20) - wBack;
+		if (xBack < xShop + wShop + bGap) xBack = xShop + wShop + bGap;
+		mark(ID_PT_NEW, TX_PTH_NEW, xNew, y + gh - U(46), wNew, U(36));
+		mark(ID_PT_SHOP, TX_PTH_SHOP, xShop, y + gh - U(46), wShop, U(36));
+		if (Btn(ID_PT_BACK, xBack, y + gh - U(46), wBack, U(36), TT(TX_CR_BACK))) {
+			Persist();
+			if (m_partyBack && m_shop) { m_partyBack = 0; m_screen = SC_BASE; m_focusId = ID_SHOP_CLOSE; return; }
+			EnterBase();
+			return;
+		}
+		if (Btn(ID_PT_NEW, xNew, y + gh - U(46), wNew, U(36), TT(TX_BASE_CREATE), RosterCount() < rCap)) { m_createFromParty = 1; EnterCreate(-1); return; }
+		if (Btn(ID_PT_SHOP, xShop, y + gh - U(46), wShop, U(36), TT(TX_SHOP))) {
+			if (m_shop) { m_partyBack = 0; m_screen = SC_BASE; m_focusId = ID_SHOP_CLOSE; return; }
+			m_shopBack = 1;
+			m_shop = 1;
+			m_shopPage = 0;
+			m_shopSellPage = 0;
+			m_shopKind = 0;
+			m_shopSuper = 0;
+			m_shopFit = 0;
+			m_shopHold = 0;
+			m_sellAsk = 0; m_sellKind = 0; m_sellId = 0; m_sellN = 1; m_sellMax = 1; m_sellFresh = 1; m_sellGo = 0;
+			if (m_partySel >= 0 && m_save.roster[m_partySel].used) m_shopLine = ClassLine(m_save.roster[m_partySel].cls);
+			m_screen = SC_BASE;
+			return;
+		}
 	}
 	// 詳細
 	float dx = x + gw + U(14), dw = (float)m_w - dx - U(20);
@@ -12546,8 +12982,8 @@ void Game::DrawPartyUi()
 	Panel(dx, y, dw, gh);
 	float ps2 = min(U(96), dw * .34f);
 	DrawPortrait(RosterPortrait(m_partySel), dx + U(14), y + U(14), ps2, RGBA8(200, 170, 110));
-	m_r.HudText(c.name, dx + ps2 + U(26), y + U(30), U(20), RGBA8(255, 255, 255), 0, 1);
-	m_r.HudText(ClassName(c.cls), dx + ps2 + U(26), y + U(56), U(15), RGBA8(255, 226, 150), 0, 1);
+	m_r.HudText(c.name, dx + ps2 + U(26), y + U(30), FitTextPx(c.name, dw - ps2 - U(40), U(20), 1), RGBA8(255, 255, 255), 0, 1);
+	m_r.HudText(ClassName(c.cls), dx + ps2 + U(26), y + U(56), FitTextPx(ClassName(c.cls), dw - ps2 - U(40), U(15), 1), RGBA8(255, 226, 150), 0, 1);
 	float gearH = U(22);
 	float gearGap = U(2);
 	float gearBlock = gearH * 6.f + gearGap * 5.f;
@@ -13560,6 +13996,15 @@ void Game::DrawEvolveUi()
 		if (step < 1) step = max(1, ClassInfo(mc.cls).tier);
 		static const int gtx[G_COUNT] = { TX_G_MELEE, TX_G_SWIFT, TX_G_MAGIC, TX_G_HOLY };
 		float ty = top + U(28) + (path[0] ? pathH + U(6) : 0.f);
+		float foot = y + h - U(62);
+		int nTgtRows = nt + (stayCls >= 0 ? 1 : 0);
+		float tgtExtra = (need > 0 && !trial) ? U(18) : 0.f;
+		float previewReserve = (m_evTarget >= 0) ? U(190) : U(16);
+		float tgtRowH = rowH;
+		if (nTgtRows > 0) {
+			float maxPer = ((foot - previewReserve - ty) - nt * tgtExtra) / (float)nTgtRows;
+			if (maxPer < tgtRowH) tgtRowH = Clampf(maxPer, U(34.f), rowH);
+		}
 		for (int k = 0; k < nt; k++) {
 			const ClassDef& cd = ClassInfo(tgt[k]);
 			wchar_t nth[96], l[160];
@@ -13567,45 +14012,47 @@ void Game::DrawEvolveUi()
 			int nthNo = cd.tier >= 1 ? cd.tier : step + 1;
 			swprintf_s(nth, TT(TX_JOB_NTH), nthNo, ClassName(tgt[k]));
 			swprintf_s(l, L"%s   %s", nth, TT(gtx[Clampi(cd.group, 0, G_COUNT - 1)]));
-			if (Btn(ID_EV_TGT0 + k, c1, ty, colW, rowH - U(6), l, TRUE, m_evTarget == tgt[k], U(16))) {
+			if (Btn(ID_EV_TGT0 + k, c1, ty, colW, tgtRowH - U(5), l, TRUE, m_evTarget == tgt[k], min(U(16.f), tgtRowH * 0.34f))) {
 				m_evTarget = tgt[k]; m_evPartner[0] = m_evPartner[1] = -1; m_evPick = 2;
 			}
-			if (m_mouseSeen && Hit(c1, ty, colW, rowH - U(6)) && m_evTarget != tgt[k])
-				DrawHoverNote(m_r, c1, ty, colW, rowH - U(6), m_ui, m_w, m_h, ClassBlurb(tgt[k]));
+			if (m_mouseSeen && Hit(c1, ty, colW, tgtRowH - U(5)) && m_evTarget != tgt[k])
+				DrawHoverNote(m_r, c1, ty, colW, tgtRowH - U(5), m_ui, m_w, m_h, ClassBlurb(tgt[k]));
 			if (need > 0 && !trial) {
 				wchar_t g[96];
 				int ng = -1;
 				for (int t = 0; t < no; t++) if (opt[t].target == tgt[k]) ng = opt[t].needGroup;
 				swprintf_s(g, L"%s: %s", TT(TX_EV_NEED_GROUP), ng < 0 ? TT(TX_EV_ANY) : TT(gtx[ng]));
-				m_r.HudText(g, c1 + U(8), ty + rowH + U(2), U(12), RGBA8(200, 200, 210), 0, 0);
-				ty += rowH + U(22);
-			} else ty += rowH;
+				m_r.HudText(g, c1 + U(8), ty + tgtRowH, FitTextPx(g, colW - U(16), U(12), 0), RGBA8(200, 200, 210), 0, 0);
+				ty += tgtRowH + tgtExtra;
+			} else ty += tgtRowH;
 		}
 		if (stayCls >= 0) {
-			if (Btn(ID_EV_TGT0 + 4, c1, ty, colW, rowH - U(6), stayLb, TRUE, m_evTarget == stayCls, U(15))) {
+			if (Btn(ID_EV_TGT0 + 4, c1, ty, colW, tgtRowH - U(5), stayLb, TRUE, m_evTarget == stayCls, min(U(15.f), tgtRowH * 0.32f))) {
 				m_evTarget = stayCls; m_evPartner[0] = m_evPartner[1] = -1; m_evPick = 2;
 			}
-			ty += rowH;
+			ty += tgtRowH;
 		}
 		if (m_evTarget >= 0) {
 			wchar_t brief[1024];
 			EvoBrief(m_evTarget, brief, 1024);
-			float foot = y + h - U(64);
-			float blurbH = U(132);
-			if (ty + U(8) + blurbH > foot - U(16)) blurbH = max(U(96.f), foot - U(16) - (ty + U(8)));
-			m_r.HudTextBox(brief, c1, ty + U(6), colW, blurbH, U(14), RGBA8(226, 226, 232));
-			ty += blurbH + U(8);
-			m_r.HudText(TT(TX_EV_PREVIEW), c1, ty + U(8), U(14), RGBA8(255, 226, 150), 0, 1);
-			CharData pv = mc;
-			CharData ps[2];
-			int n = 0;
-			for (int kk = 0; kk < 2; kk++) if (m_evPartner[kk] >= 0) ps[n++] = m_save.roster[m_evPartner[kk]];
-			if (trial && m_evTarget == mc.cls) { /* この職のまま。能力は動かさない */ }
-			else if (trial) EvoRetrain(pv, m_evTarget);
-			else EvoApply(pv, m_evTarget, ps, n);
-			int gains[S_COUNT];
-			for (int s = 0; s < S_COUNT; s++) gains[s] = pv.stat[s] - mc.stat[s];
-			DrawStatLines(pv, c1, ty + U(22), colW, gains, -1, -1);
+			const float statNeed = U(22) + U(20) * 5.f + U(6);
+			float blurbAvail = foot - statNeed - (ty + U(10));
+			float blurbH = Clampf(blurbAvail, U(36.f), U(132.f));
+			m_r.HudTextBox(brief, c1, ty + U(4), colW, blurbH, min(U(14.f), max(U(11.f), blurbH * 0.24f)), RGBA8(226, 226, 232));
+			ty += blurbH + U(6);
+			if (ty + U(60) <= foot + U(4)) {
+				m_r.HudText(TT(TX_EV_PREVIEW), c1, ty + U(8), U(14), RGBA8(255, 226, 150), 0, 1);
+				CharData pv = mc;
+				CharData ps[2];
+				int n = 0;
+				for (int kk = 0; kk < 2; kk++) if (m_evPartner[kk] >= 0) ps[n++] = m_save.roster[m_evPartner[kk]];
+				if (trial && m_evTarget == mc.cls) { /* この職のまま。能力は動かさない */ }
+				else if (trial) EvoRetrain(pv, m_evTarget);
+				else EvoApply(pv, m_evTarget, ps, n);
+				int gains[S_COUNT];
+				for (int s = 0; s < S_COUNT; s++) gains[s] = pv.stat[s] - mc.stat[s];
+				DrawStatLines(pv, c1, ty + U(22), colW, gains, -1, -1);
+			}
 		}
 		if (m_evTarget >= 0 && EvoPartnersNeeded(mc) <= 0) {
 			m_btnSfx = -2;
@@ -13684,9 +14131,11 @@ void Game::DrawEvolveUi()
 		int n = 0;
 		for (int k = 0; k < need; k++) if (m_evPartner[k] >= 0) ps[n++] = m_save.roster[m_evPartner[k]];
 		BOOL ok = n >= need && EvoGroupSatisfied(needGroup, ps, n);
-		if (n >= need && !ok) m_r.HudText(TT(TX_EV_NEED_GROUP), c2 + colW * .5f, y + h - U(72), U(13), RGBA8(255, 150, 140), 1, 1);
+		if (n >= need && !ok) m_r.HudText(TT(TX_EV_NEED_GROUP), c2 + colW * .5f, y + h - U(72), FitTextPx(TT(TX_EV_NEED_GROUP), colW, U(13), 1), RGBA8(255, 150, 140), 1, 1);
 		m_btnSfx = -2;
-		if (Btn(ID_EV_DO, c2, y + h - U(56), colW * .6f, U(40), TacHidClass(m_evTarget) ? TT(TX_HID_DO) : TT(TX_EV_DO), ok, FALSE, U(18), RGBA8(150, 90, 200, 240))) { DoEvolve(); return; }
+		float backX = x + w - U(160) - U(20);
+		float doW = min(colW * .6f, max(U(92.f), backX - U(10) - c2));
+		if (Btn(ID_EV_DO, c2, y + h - U(56), doW, U(40), TacHidClass(m_evTarget) ? TT(TX_HID_DO) : TT(TX_EV_DO), ok, FALSE, U(18), RGBA8(150, 90, 200, 240))) { DoEvolve(); return; }
 	} else m_evPartPages = 1;
 	if (Btn(ID_EV_BACK, x + w - U(160) - U(20), y + h - U(56), U(160), U(40), TT(TX_CR_BACK))) {
 		if (m_evFromParty) { m_evFromParty = 0; EnterParty(); return; }
@@ -13711,20 +14160,27 @@ void Game::DrawResultUi()
 		int r = m_resultRoster[i];
 		if (r < 0 || !m_save.roster[r].used) continue;
 		const CharData& c = m_save.roster[r];
-		DrawPortrait(RosterPortrait(r), x + U(30), ry, rowH - U(8), RGBA8(120, 160, 255));
-		m_r.HudText(c.name, x + U(30) + rowH + U(4), ry + rowH * .28f, U(17), RGBA8(255, 255, 255), 0, 1);
-		m_r.HudText(ClassName(c.cls), x + U(30) + rowH + U(4), ry + rowH * .62f, U(13), RGBA8(255, 226, 150), 0, 0);
+		float portSz = max(U(16.f), rowH - U(6));
+		DrawPortrait(RosterPortrait(r), x + U(30), ry + (rowH - portSz) * .5f, portSz, RGBA8(120, 160, 255));
+		float nmX = x + U(30) + portSz + U(8);
+		float nmMaxW = U(156);
+		float nmFs = min(U(17.f), max(U(10.f), rowH * 0.34f));
+		float clsFs = min(U(13.f), max(U(9.f), rowH * 0.25f));
+		m_r.HudText(c.name, nmX, ry + rowH * .27f, FitTextPx(c.name, nmMaxW, nmFs, 1), RGBA8(255, 255, 255), 0, 1);
+		m_r.HudText(ClassName(c.cls), nmX, ry + rowH * .68f, FitTextPx(ClassName(c.cls), nmMaxW, clsFs, 0), RGBA8(255, 226, 150), 0, 0);
 		wchar_t l[160];
 		unsigned __int64 tlv; int showExp, need, left;
 		CharExpView(c, tlv, showExp, need, left);
 		if (c.lv > m_resultLv0[i]) swprintf_s(l, L"%s %s → %s", TT(TX_MISC_LV), TacNum(m_resultLv0[i]), TacNumU64(tlv));
 		else swprintf_s(l, L"%s %s", TT(TX_MISC_LV), TacNumU64(tlv));
-		float nameEnd = x + U(30) + rowH + U(4) + U(160);
+		float nameEnd = nmX + nmMaxW + U(6);
 		float lvW = max(40.f, x + w * .62f - nameEnd);
-		m_r.HudText(l, nameEnd + lvW * .5f, ry + rowH * .3f, FitTextPx(l, lvW, U(16), 1), c.lv > m_resultLv0[i] ? RGBA8(140, 255, 150) : RGBA8(230, 230, 230), 1, 1);
+		float lvFs = min(U(16.f), max(U(10.f), rowH * 0.32f));
+		float expFs = min(U(13.f), max(U(9.f), rowH * 0.25f));
+		m_r.HudText(l, nameEnd + lvW * .5f, ry + rowH * .28f, FitTextPx(l, lvW, lvFs, 1), c.lv > m_resultLv0[i] ? RGBA8(140, 255, 150) : RGBA8(230, 230, 230), 1, 1);
 		swprintf_s(l, L"%s +%s  %s %s", TT(TX_BT_EXP), TacNum(m_resultExp[i]), TT(TX_EXP_LEFT), TacNum(left));
-		m_r.HudText(l, nameEnd + lvW * .5f, ry + rowH * .64f, FitTextPx(l, lvW, U(13), 0), RGBA8(200, 220, 255), 1, 0);
-		Bar(x + w * .66f, ry + rowH * .4f, w * .28f, U(10), need > 0 ? showExp / (float)need : 1.f, RGBA8(120, 200, 255), RGBA8(60, 120, 220));
+		m_r.HudText(l, nameEnd + lvW * .5f, ry + rowH * .68f, FitTextPx(l, lvW, expFs, 0), RGBA8(200, 220, 255), 1, 0);
+		Bar(x + w * .66f, ry + rowH * .38f, w * .28f, min(U(10.f), max(4.f, rowH * .24f)), need > 0 ? showExp / (float)need : 1.f, RGBA8(120, 200, 255), RGBA8(60, 120, 220));
 		ry += rowH;
 	}
 	float by = y + h - U(60);

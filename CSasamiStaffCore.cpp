@@ -8040,7 +8040,7 @@ static double GlideScorePos(ScStaffUi* u, double target, int tempoT)
 	} else {
 		double extra = arrived - span;
 		if (extra < 0.0) extra = 0.0;
-		if (extra > 0.20) extra = 0.20;
+		if (extra > 0.06) extra = 0.06;
 		const double bpm = (double)ScStaffBpmFromTempoT(tempoT);
 		pos = u->playheadAnchor + extra * (bpm / 60.0) * (double)SC_PPQN;
 	}
@@ -8072,15 +8072,36 @@ int ScStaffSyncPreviewPlayhead(ScStaffUi* u, int tempoT)
 		else smf -= lead;
 		raw = (double)u->previewOriginTick + smf;
 	} else {
-		/* エンジンのサンプルを小数 tick にする。heard の 700ms 引きは
-		   先頭でバーを 0 に止めるので、ここでは遅延サンプルだけ引く。 */
+		/* スピーカーから実際に鳴っている位置とバーをピタリ一致させる：
+		   - ローカル VST (VstMidiRead 経路): VstMidiGetPlaySample() はデコード先端（DS未再生キュー込み）
+		     なので、DirectSound 実測未再生キュー(OggGetDsQueuedFrames) と VSTプラグイン遅延を差し引く。
+		   - リモート VST (プリフェッチ経路): ローカルの playSample は進まないが
+		     sec = OggGetGdiPlaybackTimeSec() がプリフェッチ＋DSキュー除去済みの実聴時刻なので
+		     プラグイン遅延のみ差し引く。 */
 		int have = 0;
-		__int64 playSmpl = VstMidiGetPlaySample();
-		if (playSmpl >= 0) {
-			playSmpl -= (__int64)VstMidiGetLatencySamples();
-			if (playSmpl < 0) playSmpl = 0;
+		extern int wavbit_sample_Hz;
+		const int vstSr = (VstMidiGetRate() > 0) ? VstMidiGetRate() : 44100;
+		const int srcSr = (wavbit_sample_Hz >= 8000) ? wavbit_sample_Hz : vstSr;
+		const __int64 latSmpl = (__int64)VstMidiGetLatencySamples();
+		const __int64 playSmpl = VstMidiGetPlaySample();
+		__int64 heardSmpl = -1;
+		if (playSmpl > 0) {
+			__int64 qLag = OggGetDsQueuedFrames();
+			if (qLag >= 0) {
+				if (srcSr != vstSr)
+					qLag = (qLag * (__int64)vstSr + (srcSr / 2)) / (__int64)srcSr;
+			} else {
+				qLag = (__int64)vstSr * (__int64)OggGetPlaybackLagMs(700) / 1000;
+			}
+			heardSmpl = playSmpl - qLag - latSmpl;
+			if (heardSmpl < 0) heardSmpl = 0;
+		} else if (sec > 0.0) {
+			heardSmpl = (__int64)(sec * (double)vstSr + 0.5) - latSmpl;
+			if (heardSmpl < 0) heardSmpl = 0;
+		}
+		if (heardSmpl >= 0) {
 			double smf = 0.0;
-			if (VstMidiTickAtSampleF(playSmpl, &smf)) {
+			if (VstMidiTickAtSampleF(heardSmpl, &smf)) {
 				if (smf < lead) smf = 0.0;
 				else smf -= lead;
 				raw = smf;
@@ -8088,7 +8109,9 @@ int ScStaffSyncPreviewPlayhead(ScStaffUi* u, int tempoT)
 			}
 		}
 		if (!have) {
-			double smf = ScStaffTickFromSecF(sec, tempoT);
+			double s = sec - (double)latSmpl / (double)vstSr;
+			if (s < 0.0) s = 0.0;
+			double smf = ScStaffTickFromSecF(s, tempoT);
 			if (smf < lead) smf = 0.0;
 			else smf -= lead;
 			raw = smf;

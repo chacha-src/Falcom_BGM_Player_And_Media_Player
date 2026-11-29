@@ -37,11 +37,14 @@ cbuffer Obj : register(b1)
 	float4 Params;
 	float4 Extra;
 	float4 OutlineColor;
+	float4 WetSim;
+	float4 ClimSimA;
+	float4 ClimSimB;
 };
 
 struct VSIn { float3 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float4 c : COLOR0; };
-struct TC { float3 w : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float4 c : COLOR0; float2 mapxz : TEXCOORD1; };
-struct PSIn { float4 pos : SV_POSITION; float3 w : TEXCOORD0; float3 n : TEXCOORD1; float2 uv : TEXCOORD2; float4 c : TEXCOORD3; float2 mapxz : TEXCOORD4; };
+struct TC { float3 w : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float4 c : COLOR0; float3 mapxz : TEXCOORD1; };
+struct PSIn { float4 pos : SV_POSITION; float3 w : TEXCOORD0; float3 n : TEXCOORD1; float2 uv : TEXCOORD2; float4 c : TEXCOORD3; float3 mapxz : TEXCOORD4; };
 struct TF { float e[3] : SV_TessFactor; float i : SV_InsideTessFactor; };
 
 float hash21(float2 p) { return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453); }
@@ -148,7 +151,7 @@ TC VST(VSIn v)
 			w.y -= 0.04 * sin(Eye.w * 0.4 + w.x);
 		}
 	}
-	o.w = w; o.n = n; o.uv = v.uv; o.c = v.c; o.mapxz = v.p.xz;
+	o.w = w; o.n = n; o.uv = v.uv; o.c = v.c; o.mapxz = float3(v.p.x, v.p.z, v.p.y);
 	return o;
 }
 
