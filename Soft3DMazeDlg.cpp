@@ -224,10 +224,10 @@ BOOL CS3mHelpDlg::OnInitDialog()
 	CDialog::OnInitDialog();
 	CCC_ApplyWindowIconFromTemplate(this, IDD);
 	SetWindowText(LL14(
-		L"迷路ガイド", L"Maze guide", L"Guide labyrinthe", L"Guida labirinto",
-		L"Guía laberinto", L"미로 가이드", L"迷宫指南", L"دليل المتاهة",
-		L"Руководство по лабиринту", L"Labyrinth-Anleitung", L"Guia labirinto", L"Doolhofgids",
-		L"Przewodnik labiryntu", L"Labirent kılavuzu"));
+		L"迷路「ワンダリングロード」ガイド", L"Maze \"Wandering Road\" guide", L"Guide Labyrinthe « Route Errante »", L"Guida Labirinto \"Strada Errante\"",
+		L"Guía Laberinto \"Camino Errante\"", L"미로 「원더링 로드」 가이드", L"迷宫「漫游之路」指南", L"دليل متاهة \"طريق التجوال\"",
+		L"Руководство: Лабиринт «Блуждающая дорога»", L"Anleitung: Labyrinth „Wandernder Pfad“", L"Guia Labirinto \"Estrada Errante\"", L"Gids Doolhof \"Dolende Weg\"",
+		L"Przewodnik: Labirynt „Błądząca Droga”", L"Kılavuz: Labirent \"Gezgin Yol\""));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
 			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
@@ -260,10 +260,10 @@ void CS3mHelpDlg::OnPaint()
 	const int contentW = max(200, rc.Width() - L * 2);
 
 	dc.SetTextColor(RGB(55, 45, 85));
-	dc.TextOut(L, y, LL14(L"迷路 — 操作とパーツの見方", L"Maze — controls and parts", L"Labyrinthe — commandes et pièces", L"Labirinto — comandi e pezzi",
-		L"Laberinto — controles y piezas", L"미로 — 조작과 파트", L"迷宫 — 操作与部件", L"متاهة — التحكم والأجزاء",
-		L"Лабиринт — управление и детали", L"Labyrinth — Steuerung und Teile", L"Labirinto — controles e peças", L"Doolhof — bediening en onderdelen",
-		L"Labirynt — sterowanie i elementy", L"Labirent — kontroller ve parçalar"));
+	dc.TextOut(L, y, LL14(L"迷路「ワンダリングロード」— 操作とパーツの見方", L"Maze \"Wandering Road\" — controls and parts", L"Labyrinthe « Route Errante » — commandes et pièces", L"Labirinto \"Strada Errante\" — comandi e pezzi",
+		L"Laberinto \"Camino Errante\" — controles y piezas", L"미로 「원더링 로드」 — 조작과 파트", L"迷宫「漫游之路」— 操作与部件", L"متاهة \"طريق التجوال\" — التحكم والأجزاء",
+		L"Лабиринт «Блуждающая дорога» — управление и детали", L"Labyrinth „Wandernder Pfad“ — Steuerung und Teile", L"Labirinto \"Estrada Errante\" — controles e peças", L"Doolhof \"Dolende Weg\" — bediening en onderdelen",
+		L"Labirynt „Błądząca Droga” — sterowanie i elementy", L"Labirent \"Gezgin Yol\" — kontroller ve parçalar"));
 	y += lh + 6;
 
 	// Soft3D 実演（通路・壁・窓・アイテム・ゴールが動く）
@@ -5398,10 +5398,10 @@ void CSoft3DMazeDlg::UpdateStatus()
 {
 	CString s;
 	if (m_won || m_clearPhase != CLEAR_IDLE) {
-		s = LL14(L"ゴール！曲に合わせて迷路クリア。", L"Goal! Maze cleared to the music.", L"But ! Labyrinthe terminé en musique.", L"Traguardo! Labirinto completato a ritmo.",
-			L"¡Meta! Laberinto completado al ritmo.", L"골! 음악에 맞춰 미로 클리어.", L"终点！跟着音乐通关迷宫。", L"الهدف! أُكملت المتاهة مع الموسيقى.",
-			L"Цель! Лабиринт пройден под музыку.", L"Ziel! Labyrinth im Takt geschafft.", L"Gol! Labirinto concluído com a música.", L"Doel! Doolhof gehaald op de muziek.",
-			L"Cel! Labirynt ukończony przy muzyce.", L"Hedef! Labirent müzikle tamamlandı.");
+		s = LL14(L"ゴール！曲に合わせて迷路「ワンダリングロード」クリア。", L"Goal! Maze \"Wandering Road\" cleared to the music.", L"But ! Labyrinthe « Route Errante » terminé en musique.", L"Traguardo! Labirinto \"Strada Errante\" completato a ritmo.",
+			L"¡Meta! Laberinto \"Camino Errante\" completado al ritmo.", L"골! 음악에 맞춰 미로 「원더링 로드」 클리어.", L"终点！跟着音乐通关迷宫「漫游之路」。", L"الهدف! أُكملت متاهة \"طريق التجوال\" مع الموسيقى.",
+			L"Цель! Лабиринт «Блуждающая дорога» пройден под музыку.", L"Ziel! Labyrinth „Wandernder Pfad“ im Takt geschafft.", L"Gol! Labirinto \"Estrada Errante\" concluído com a música.", L"Doel! Doolhof \"Dolende Weg\" gehaald op de muziek.",
+			L"Cel! Labirynt „Błądząca Droga” ukończony przy muzyce.", L"Hedef! Labirent \"Gezgin Yol\" müzikle tamamlandı.");
 	} else {
 		if (m_passCells <= 0)
 			RecountExploreStats();
@@ -8762,9 +8762,7 @@ BOOL CSoft3DMazeDlg::OnInitDialog()
 	if(savedata.s3m_zoom<50||savedata.s3m_zoom>250)savedata.s3m_zoom=100;
 	if(savedata.s3m_map_zoom<50||savedata.s3m_map_zoom>400)savedata.s3m_map_zoom=100;
 
-	SetWindowText(LL14(L"迷路", L"Maze", L"Labyrinthe", L"Labirinto", L"Laberinto",
-		L"미로", L"迷宫", L"متاهة", L"Лабиринт", L"Labyrinth",
-		L"Labirinto", L"Doolhof", L"Labirynt", L"Labirent"));
+	SetWindowText(Soft3DMazeGameTitle());
 	m_sizeL.SetWindowText(LL14(L"大きさ", L"Size", L"Taille", L"Dimensione", L"Tamaño",
 		L"크기", L"大小", L"الحجم", L"Размер", L"Größe", L"Tamanho", L"Grootte", L"Rozmiar", L"Boyut"));
 	m_baseL.SetWindowText(LL14(L"地下", L"Basement", L"Sous-sol", L"Sotterraneo", L"Sótano",
@@ -9180,6 +9178,7 @@ void CSoft3DMazeDlg::OnCloseBtn() { RequestDestroyWindow(); }
 
 void OpenSoft3DMazeModeless(CWnd* p)
 {
+	if (IsUpdateBonusBusy()) return;
 	extern void CloseSoft3DRaceIfOpen();
 	CloseSoft3DRaceIfOpen();
 	if (g_s3m && g_s3m->GetSafeHwnd()) {

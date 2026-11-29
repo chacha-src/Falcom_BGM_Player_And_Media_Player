@@ -558,7 +558,7 @@ void CMp3Image::Load(CString s)
 			return;
 		}
 	}
-	else if (s.Right(4).MakeLower() == "flac" || s.Right(6).MakeLower() == "qull3h") {
+	else if (s.Right(4).MakeLower() == "flac" || s.Right(6).MakeLower() == "qull3h" || s.Right(5).MakeLower() == "hires") {
 		ZeroMemory(bufimage, sizeof(bufimage));
 		ff.Read(bufimage, sizeof(bufimage));
 		if (bufimage[0] == 0xBF) {
@@ -705,7 +705,7 @@ void CMp3Image::Load(CString s)
 		char* cBit = new char[size];
 		ff.Read(cBit, size);
 		ff.Close();
-		if (s.Right(6).MakeLower() == L"qull3h" && flacmode == 1) {
+		if ((s.Right(6).MakeLower() == L"qull3h" || s.Right(5).MakeLower() == L"hires") && flacmode == 1) {
 			BYTE offenc[7] = { 0xd9,0x3F,0x86,0x7B,0xC7,0x61,0xaa };
 			int off = i % 7;
 			for (int ll = 0; ll < size; ll++) {

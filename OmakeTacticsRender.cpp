@@ -146,15 +146,33 @@ void Renderer::PortraitDidDraw(int slot, unsigned key, unsigned extra)
 	g_portHoldOk[slot] = 1;
 }
 
+static unsigned g_portHairQ[Renderer::PORTRAIT_N];
+static M4 g_portHairSeg[Renderer::PORTRAIT_N];
+static char g_portHairHave[Renderer::PORTRAIT_N];
+static Renderer::CreatureSkin* g_portSkinSrc[Renderer::PORTRAIT_N];
+
+void Renderer::PortraitHoldClear(int slot)
+{
+	if (slot < 0 || slot >= PORTRAIT_N) return;
+	g_portHoldOk[slot] = 0;
+	g_portSkinQ[slot] = 0;
+	g_portSkinSrc[slot] = NULL;
+	g_portHairQ[slot] = 0;
+	g_portHairHave[slot] = 0;
+	for (ClothInst& x : m_clothInst) if (x.slot == slot) { x.valid = 0; x.limbOk = 0; x.clothHandOk = 0; x.hipPrevOk = 0; }
+	for (HairInst& x : m_hairInst) if (x.slot == slot) { x.valid = 0; x.placeOk = 0; }
+}
+
 void Renderer::PortraitHoldReset()
 {
 	memset(g_portHoldOk, 0, sizeof(g_portHoldOk));
+	memset(g_portSkinQ, 0, sizeof(g_portSkinQ));
+	memset(g_portSkinSrc, 0, sizeof(g_portSkinSrc));
+	memset(g_portHairQ, 0, sizeof(g_portHairQ));
+	memset(g_portHairHave, 0, sizeof(g_portHairHave));
+	for (ClothInst& x : m_clothInst) if (x.slot >= 0) { x.valid = 0; x.limbOk = 0; x.clothHandOk = 0; x.hipPrevOk = 0; }
+	for (HairInst& x : m_hairInst) if (x.slot >= 0) { x.valid = 0; x.placeOk = 0; }
 }
-static unsigned g_portHairQ[Renderer::PORTRAIT_N];
-static M4 g_portHairPlace[Renderer::PORTRAIT_N];
-static M4 g_portHairPal[Renderer::PORTRAIT_N];
-static char g_portHairHave[Renderer::PORTRAIT_N];
-static Renderer::CreatureSkin* g_portSkinSrc[Renderer::PORTRAIT_N];
 enum { TAC_PT_RING = 4 };
 static ID3D11Texture2D* g_ptRingTex[TAC_PT_RING];
 static ID3D11RenderTargetView* g_ptRingRtv[TAC_PT_RING];
@@ -4961,23 +4979,26 @@ BOOL Renderer::GpuSkinAndDraw(CreatureSkin& src, const float* jig, float amt, co
 	if (portSlot >= PORTRAIT_N) portSlot = PORTRAIT_N - 1;
 	unsigned qkey = 0;
 	if (m_inPortrait && owner) {
-		for (int i = 0; i < TAC_SKIN_OUT; i++) {
-			SkinOut& o = m_skinOut[i];
-			if (o.owner == owner && o.src == &src && o.vb && o.frame == m_frame) {
-				drawOut(o.vb);
-				return TRUE;
+		if (!cloth) {
+			for (int i = 0; i < TAC_SKIN_OUT; i++) {
+				SkinOut& o = m_skinOut[i];
+				if (o.owner == owner && o.src == &src && o.vb && o.nv == src.gpuNv && o.frame == m_frame && o.key == key) {
+					drawOut(o.vb);
+					return TRUE;
+				}
 			}
-		}
-		for (int i = 0; i < TAC_SKIN_OUT; i++) {
-			SkinOut& o = m_skinOut[i];
-			if (o.src == &src && o.vb && o.frame == m_frame && o.key == key) {
-				drawOut(o.vb);
-				return TRUE;
+			for (int i = 0; i < TAC_SKIN_OUT; i++) {
+				SkinOut& o = m_skinOut[i];
+				if (o.src == &src && o.vb && o.nv == src.gpuNv && o.frame == m_frame && o.key == key) {
+					drawOut(o.vb);
+					return TRUE;
+				}
 			}
 		}
 		skinOwner = &g_portSkinOwn[portSlot];
 		if (g_portSkinSrc[portSlot] != &src) { g_portSkinSrc[portSlot] = &src; g_portSkinQ[portSlot] = 0; }
-		qkey = TacPortraitQ(pose, dp);
+		qkey = TacPortraitQ(pose, dp) ^ (unsigned)(uintptr_t)owner;
+		if (!qkey) qkey = 1;
 	}
 	SkinOut* so = skinOwner ? TakeSkinOut(skinOwner, src) : NULL;
 	ID3D11Buffer* outVB = (so && so->vb) ? so->vb : src.outVB;
@@ -4994,6 +5015,10 @@ BOOL Renderer::GpuSkinAndDraw(CreatureSkin& src, const float* jig, float amt, co
 			if (nj < MAXJ) memset((M4*)msB.pData + nj, 0, sizeof(M4) * (size_t)(MAXJ - nj));
 			m_ctx->Unmap(skinBone, 0);
 			if (cloth && owner) {
+				if (TacQueueUses(so->vb)) FlushQueuedDraws();
+				ID3D11Buffer* noneVB = NULL;
+				UINT zero = 0;
+				m_ctx->IASetVertexBuffers(0, 1, &noneVB, &zero, &zero);
 				ID3D11Buffer* keepVB = src.outVB;
 				ID3D11UnorderedAccessView* keepUAV = src.outUAV;
 				src.outVB = so->vb; src.outUAV = so->uav;
@@ -5456,6 +5481,7 @@ void Renderer::ReleaseAvatarCache()
 	for (int i = 0; i < TAC_SKIN_OUT; i++) {
 		if (m_skinOut[i].src) { m_skinOut[i].owner = NULL; m_skinOut[i].src = NULL; m_skinOut[i].frame = 0; m_skinOut[i].key = 0; }
 	}
+	PortraitHoldReset();
 	ReleaseClothInst();
 }
 
@@ -9369,6 +9395,11 @@ BOOL Renderer::DrawAvatar(int model, int avatar, int cup, const Pose& pose, cons
 					m_skinOut[i].owner = NULL; m_skinOut[i].src = NULL; m_skinOut[i].frame = 0; m_skinOut[i].key = 0;
 				}
 			}
+			memset(g_portSkinSrc, 0, sizeof(g_portSkinSrc));
+			memset(g_portSkinQ, 0, sizeof(g_portSkinQ));
+			memset(g_portHairHave, 0, sizeof(g_portHairHave));
+			memset(g_portHairQ, 0, sizeof(g_portHairQ));
+			memset(g_portHoldOk, 0, sizeof(g_portHoldOk));
 		}
 		if (g_avaNeedReset) return holdBare();
 		FlashAvaLocal(8);
@@ -10973,6 +11004,61 @@ void Renderer::FlushClothPend()
 	g_pendBusy = 0;
 }
 
+static void TacApplyEnvPhysics(int inPortrait, int theme, const float flood[4], const float field[4],
+	float time, const M4& world, float& gravScale, float wind[4], float air[4])
+{
+	if (inPortrait) return;
+	const float wx = world.m[12], wy = world.m[13], wz = world.m[14];
+	float sub = 0.f;
+	if (flood[1] > 0.5f) sub = Clampf((flood[0] - (wy + 0.45f)) * 0.85f, 0.f, 1.f);
+	if (theme == 8) sub = fmaxf(sub, 0.78f);
+	if (sub > 0.01f) {
+		gravScale *= Lerpf(1.f, 0.30f, sub);
+		const float damp = Lerpf(1.f, 0.28f, sub);
+		wind[0] *= damp; wind[1] *= damp; wind[2] *= damp;
+		air[0] *= damp; air[1] *= damp; air[2] *= damp; air[3] *= damp;
+		const M4 invW = MInverse(world);
+		const float cx = sinf(time * 1.18f + wx * 0.34f + wz * 0.21f) * 0.44f + cosf(time * 0.67f - wz * 0.28f) * 0.22f;
+		const float cz = cosf(time * 0.96f + wz * 0.31f - wx * 0.19f) * 0.42f + sinf(time * 0.58f + wx * 0.25f) * 0.20f;
+		const float cy = sinf(time * 0.84f + wx * 0.27f + wz * 0.29f) * 0.26f + 0.09f;
+		air[0] += (cx * invW.m[0] + cy * invW.m[4] + cz * invW.m[8]) * sub;
+		air[1] += (cx * invW.m[1] + cy * invW.m[5] + cz * invW.m[9]) * sub;
+		air[2] += (cx * invW.m[2] + cy * invW.m[6] + cz * invW.m[10]) * sub;
+		air[3] += cy * sub * 0.65f;
+	}
+	if (field[0] > 0.05f) {
+		const float g = Clampf(field[0], 0.f, 1.f);
+		gravScale *= Lerpf(1.f, 1.88f, g);
+		air[3] -= 0.28f * g;
+	}
+	if (field[1] > 0.05f) {
+		const float r = Clampf(field[1], 0.f, 1.f);
+		gravScale *= Lerpf(1.f, 0.72f, r);
+		air[3] += sinf(time * 2.4f + wx * 0.5f) * 0.16f * r;
+	}
+	if (field[2] > 0.05f) {
+		const float sh = Clampf(field[2], 0.f, 1.f) * sinf(time * 24.f + wx * 1.3f) * 0.80f;
+		wind[0] += sh;
+		wind[2] -= sh * 0.6f;
+	}
+	if (theme == 10) {
+		gravScale *= 0.46f;
+		air[3] += 0.14f + 0.08f * sinf(time * 0.9f + wx * 0.4f);
+	} else if (theme == 15) {
+		gravScale *= 0.78f;
+		air[3] += 0.20f + 0.09f * sinf(time * 1.3f + wz * 0.3f);
+	} else if (theme == 5) {
+		air[3] += (0.26f + 0.16f * (0.5f + 0.5f * sinf(time * 2.7f + wx * 0.8f + wz * 0.6f))) * (1.f - sub);
+	} else if (theme == 9) {
+		air[3] -= 0.18f * (1.f - sub);
+	} else if (theme == 1 || theme == 3 || theme == 4) {
+		const float boost = 1.f + 0.18f * (1.f - sub);
+		wind[0] *= boost; wind[2] *= boost;
+	} else if (theme == 13 || theme == 16) {
+		air[3] += 0.12f * (1.f - sub);
+	}
+}
+
 void Renderer::RunCloth(AvaCache& ac, const void* owner, CreatureSkin& src, const Pose& pose, const M4& world, const DrawParams& dp, const float* bustLag)
 {
 	const BOOL canSkirt = owner && src.outUAV && ac.clothN > 0 && ac.clothN <= CLOTH_NODES && ac.clothVN > 0
@@ -10995,10 +11081,12 @@ void Renderer::RunCloth(AvaCache& ac, const void* owner, CreatureSkin& src, cons
 		ci->valid = 0; ci->limbOk = 0; ci->clothHandOk = 0;
 	}
 	if (m_inPortrait) {
-		if (ci->slot != m_portraitSlot || ci->model != ac.model || ci->cos != ac.cos || ci->cup != ac.cup) { ci->valid = 0; ci->limbOk = 0; ci->clothHandOk = 0; }
+		if (ci->slot != m_portraitSlot || ci->owner != owner || ci->model != ac.model || ci->cos != ac.cos || ci->cup != ac.cup) {
+			ci->valid = 0; ci->limbOk = 0; ci->clothHandOk = 0; ci->hipPrevOk = 0;
+		}
 		ci->slot = m_portraitSlot;
 	} else if (ci->slot >= 0 || ci->owner != owner || ci->model != ac.model || ci->cos != ac.cos || ci->cup != ac.cup) {
-		ci->valid = 0; ci->limbOk = 0; ci->clothHandOk = 0;
+		ci->valid = 0; ci->limbOk = 0; ci->clothHandOk = 0; ci->hipPrevOk = 0;
 		ci->slot = -1;
 	}
 	ci->owner = owner; ci->model = ac.model; ci->cos = ac.cos; ci->cup = ac.cup;
@@ -11012,11 +11100,23 @@ void Renderer::RunCloth(AvaCache& ac, const void* owner, CreatureSkin& src, cons
 		float dx = world.m[12] - ci->world.m[12];
 		float dy = world.m[13] - ci->world.m[13];
 		float dz = world.m[14] - ci->world.m[14];
-		// 顔枠は同じポーズのあいだ描かない。長い空きで置き直すと、次に描くとき裾や髪が跳ねる。
-		const BOOL longDt = dtRaw > 0.25f && !m_inPortrait;
+		// 顔枠は同じポーズのあいだ描かない。短い間引きでは置き直さないが、長い空きや腰の急変は破綻を防ぐため置き直す。
+		const BOOL longDt = m_inPortrait ? (dtRaw > 1.0f) : (dtRaw > 0.25f);
 		if (t[0] * t[0] + t[1] * t[1] + t[2] * t[2] > 1.5f * 1.5f
 			|| dx * dx + dy * dy + dz * dz > 1.5f * 1.5f
 			|| longDt) reset = 1;
+	}
+	if (ac.clothHip >= 0 && ac.clothHip < pose.nJ) {
+		const float* hm = pose.palette[ac.clothHip].m;
+		if (!isfinite(hm[12]) || !isfinite(hm[13]) || !isfinite(hm[14])) reset = 1;
+		else if (!reset && ci->hipPrevOk) {
+			float hx = hm[12] - ci->hipPrev[0], hy = hm[13] - ci->hipPrev[1], hz = hm[14] - ci->hipPrev[2];
+			if (hx * hx + hy * hy + hz * hz > 0.35f * 0.35f) reset = 1;
+		}
+		if (isfinite(hm[12]) && isfinite(hm[13]) && isfinite(hm[14])) {
+			ci->hipPrev[0] = hm[12]; ci->hipPrev[1] = hm[13]; ci->hipPrev[2] = hm[14];
+			ci->hipPrevOk = 1;
+		}
 	}
 	ci->prevFly = dp.fly;
 	ci->prevGait = dp.gait;
@@ -11107,7 +11207,7 @@ void Renderer::RunCloth(AvaCache& ac, const void* owner, CreatureSkin& src, cons
 		float gsum[3] = {};
 		WindAdd(gsum, ci->strong.d, ci->strong.amp, ci->strong.env);
 		WindAdd(gsum, ci->gale.d, ci->gale.amp, ci->gale.env);
-		const float stage = m_stageWind ? 2.35f : 1.f;
+		const float stage = m_inPortrait ? 0.35f : (m_stageWind ? 2.35f : 1.f);
 		cb.wind[0] = gsum[0] * stage;
 		cb.wind[1] = gsum[1] * stage;
 		cb.wind[2] = gsum[2] * stage;
@@ -11121,7 +11221,11 @@ void Renderer::RunCloth(AvaCache& ac, const void* owner, CreatureSkin& src, cons
 		cb.air[2] = ci->breeze.d[2] * stage;
 		cb.air[3] = (ci->up.d[1] * ci->up.amp * ci->up.env + ci->down.d[1] * ci->down.amp * ci->down.env) * stage;
 	}
-	TacGrav(world, 9.2f, cb.grav);
+	{
+		float gravScale = 1.f;
+		TacApplyEnvPhysics(m_inPortrait, m_theme, m_fcb.flood, m_fcb.field, m_time, world, gravScale, cb.wind, cb.air);
+		TacGrav(world, 9.2f * gravScale, cb.grav);
+	}
 	cb.grav[3] = ac.clothY0;
 	if (step) {
 		for (int s = 0; s < nseg; s++) {
@@ -11245,7 +11349,11 @@ void Renderer::RunCloth(AvaCache& ac, const void* owner, CreatureSkin& src, cons
 			scb.air[1] = ci->breeze.d[1] * stage;
 			scb.air[2] = ci->breeze.d[2] * stage;
 			scb.air[3] = (ci->up.d[1] * ci->up.amp * ci->up.env + ci->down.d[1] * ci->down.amp * ci->down.env) * stage;
-			TacGrav(world, 9.2f, scb.grav);
+			{
+				float gravScale = 1.f;
+				TacApplyEnvPhysics(m_inPortrait, m_theme, m_fcb.flood, m_fcb.field, m_time, world, gravScale, scb.wind, scb.air);
+				TacGrav(world, 9.2f * gravScale, scb.grav);
+			}
 			const int jChest = ac.softBone[0];
 			const M4 chest = (jChest >= 0 && jChest < pose.nJ) ? pose.palette[jChest] : MIdent();
 			for (int s = 0; s < 2; s++) {
@@ -11468,13 +11576,15 @@ void Renderer::RunHair(int model, int style, int headJ, const Pose& pose, const 
 		hi->style = -1; hi->valid = 0;
 	}
 	if (portrait) {
-		if (hi->slot != m_portraitSlot || hi->style != style) hi->valid = 0;
+		if (hi->slot != m_portraitSlot || hi->owner != owner || hi->model != model || hi->style != style) { hi->valid = 0; hi->placeOk = 0; }
 		hi->slot = m_portraitSlot;
-	} else if (hi->slot >= 0 || hi->owner != owner || hi->style != style) {
+	} else if (hi->slot >= 0 || hi->owner != owner || hi->model != model || hi->style != style) {
 		hi->valid = 0;
+		hi->placeOk = 0;
 		hi->slot = -1;
 	}
 	hi->owner = owner;
+	hi->model = model;
 	hi->style = style;
 	if (!makeState(&hi->sb, &hi->uav)) return;
 	ID3D11UnorderedAccessView* stU = hi->uav;
@@ -11492,8 +11602,8 @@ void Renderer::RunHair(int model, int style, int headJ, const Pose& pose, const 
 		float dx = world.m[12] - hi->world.m[12];
 		float dy = world.m[13] - hi->world.m[13];
 		float dz = world.m[14] - hi->world.m[14];
-		// 顔枠は同じポーズのあいだ描かない。長い空きで置き直すと、次に描くとき裾や髪が跳ねる。
-		const BOOL longDt = dtRaw > 0.25f && !m_inPortrait;
+		// 顔枠は短い間引きでは置き直さないが、長い空きは破綻を防ぐため置き直す。
+		const BOOL longDt = m_inPortrait ? (dtRaw > 1.0f) : (dtRaw > 0.25f);
 		if (t[0] * t[0] + t[1] * t[1] + t[2] * t[2] > 1.5f * 1.5f
 			|| dx * dx + dy * dy + dz * dz > 1.5f * 1.5f
 			|| longDt) reset = 1;
@@ -11508,7 +11618,8 @@ void Renderer::RunHair(int model, int style, int headJ, const Pose& pose, const 
 		if (hi->placeOk) {
 			const M4 headDelta = MMul(MInverse(hi->place), place);
 			const float hx = headDelta.m[12], hy = headDelta.m[13], hz = headDelta.m[14];
-			if (hx * hx + hy * hy + hz * hz > 0.75f * 0.75f) reset = 1;
+			const float lim = m_inPortrait ? 0.35f : 0.75f;
+			if (!isfinite(hx) || !isfinite(hy) || !isfinite(hz) || hx * hx + hy * hy + hz * hz > lim * lim) reset = 1;
 			else delta = MMul(headDelta, rootDelta);
 		}
 	}
@@ -11535,13 +11646,21 @@ void Renderer::RunHair(int model, int style, int headJ, const Pose& pose, const 
 	cb.sim[2] = reset ? 1.f : 0.f;
 	cb.sim[3] = m_time;
 	TacWind(m_time, world, velUse, 0.52f, gait, fly, cb.wind, cb.air, NULL);
-	if (m_stageWind) {
+	if (m_inPortrait) {
+		const float stage = 0.35f;
+		cb.wind[0] *= stage; cb.wind[1] *= stage; cb.wind[2] *= stage;
+		cb.air[0] *= stage; cb.air[1] *= stage; cb.air[2] *= stage; cb.air[3] *= stage;
+	} else if (m_stageWind) {
 		const float stage = 2.35f;
 		cb.wind[0] *= stage; cb.wind[1] *= stage; cb.wind[2] *= stage;
 		cb.air[0] *= stage; cb.air[1] *= stage; cb.air[2] *= stage; cb.air[3] *= stage;
 	}
 	cb.wind[3] = cape > 0.5f ? 1.f : 0.f;
-	TacGrav(world, 4.6f, cb.grav);
+	{
+		float gravScale = 1.f;
+		TacApplyEnvPhysics(m_inPortrait, m_theme, m_fcb.flood, m_fcb.field, m_time, world, gravScale, cb.wind, cb.air);
+		TacGrav(world, 4.6f * gravScale, cb.grav);
+	}
 	// 体型の太さ。胴はそのまま、首と腕は肉の付き方が半分ほど。
 	const float gT = Clampf(girth > 0.1f ? girth : 1.f, 0.8f, 1.4f), gL = 1.f + (gT - 1.f) * 0.6f;
 	cb.grav[3] = gT;
@@ -12188,25 +12307,14 @@ BOOL Renderer::DrawHumanHair(int model, int style, int headJ, const Pose& pose, 
 	int portHair = -1;
 	unsigned hairQ = 0;
 	if (m_inPortrait && owner) {
-		for (int i = 0; i < TAC_HAIR_OUT; i++) {
-			HairOut& o = m_hairOut[i];
-			if (o.owner == owner && o.vb && o.frame == m_frame) { ho = &o; break; }
-		}
-		if (!ho) {
-			for (int i = 0; i < TAC_HAIR_OUT; i++) {
-				HairOut& o = m_hairOut[i];
-				if (o.vb && o.frame == m_frame && o.key == hkey) { ho = &o; break; }
-			}
-		}
-		if (!ho) {
-			int ps = m_portraitSlot;
-			if (ps < 0) ps = 0;
-			if (ps >= PORTRAIT_N) ps = PORTRAIT_N - 1;
-			hairOwner = &g_portHairOwn[ps];
-			portHair = ps;
-			hairQ = TacPoseKeyQ(pose) ^ ((unsigned)style * 0x9E3779B1u) ^ ((unsigned)model << 16) ^ (unsigned)headJ ^ (unsigned)(uintptr_t)owner;
-			if (!hairQ) hairQ = 1;
-		}
+		// 戦場で風や移動に煽られた髪バッファを顔枠へ流用すると、前髪が目を覆ったり乱れるため顔枠専用を使う。
+		int ps = m_portraitSlot;
+		if (ps < 0) ps = 0;
+		if (ps >= PORTRAIT_N) ps = PORTRAIT_N - 1;
+		hairOwner = &g_portHairOwn[ps];
+		portHair = ps;
+		hairQ = TacPoseKeyQ(pose) ^ ((unsigned)style * 0x9E3779B1u) ^ ((unsigned)model << 16) ^ (unsigned)headJ ^ (unsigned)(uintptr_t)owner;
+		if (!hairQ) hairQ = 1;
 	}
 	if (!ho) ho = hairOwner ? TakeHairOut(hairOwner) : NULL;
 	ID3D11Buffer* hairVB = m_hairVB;
@@ -12413,18 +12521,17 @@ BOOL Renderer::DrawHumanHair(int model, int style, int headJ, const Pose& pose, 
 	if (ho) { ho->frame = m_frame; ho->key = hkey; hairVB = ho->vb; }
 	if (portHair >= 0 && hairQ) {
 		g_portHairQ[portHair] = hairQ;
-		g_portHairPlace[portHair] = hairPlace;
-		g_portHairPal[portHair] = pose.palette[headJ];
+		g_portHairSeg[portHair] = hairSeg;
 		g_portHairHave[portHair] = 1;
 	}
 	}
 	if (!hairFresh && portHair >= 0 && ho && ho->uav && g_portHairHave[portHair] && g_portHairQ[portHair] == hairQ) {
-		// 顔の髪メッシュは間引いて残す。置き場所は作ったときの頭の骨のままなので、今の骨まで回してから風を足す。
-		// 古い置きのまま今の骨だけ渡すと、殻が頭と逆へ動く。
-		const M4 placeNow = MMul(g_portHairPlace[portHair], MMul(MInverse(g_portHairPal[portHair]), pose.palette[headJ]));
-		RunHair(model, style, headJ, pose, world, hairOwner, placeNow, pose.palette[headJ], ho->uav, (float)dp.cape, dp.girth, dp.gait, dp.fly, NULL);
-		g_portHairPlace[portHair] = placeNow;
-		g_portHairPal[portHair] = pose.palette[headJ];
+		if (TacQueueUses(ho->vb)) FlushQueuedDraws();
+		ID3D11Buffer* noneVB = NULL;
+		UINT zero = 0;
+		m_ctx->IASetVertexBuffers(0, 1, &noneVB, &zero, &zero);
+		const M4 placeNow = MMul(g_portHairSeg[portHair], pose.palette[headJ]);
+		RunHair(model, style, headJ, pose, world, owner, placeNow, pose.palette[headJ], ho->uav, (float)dp.cape, dp.girth, dp.gait, dp.fly, NULL);
 		ID3D11UnorderedAccessView* nou[2] = { NULL, NULL };
 		m_ctx->CSSetUnorderedAccessViews(0, 2, nou, NULL);
 	}
@@ -13222,10 +13329,10 @@ void Renderer::BeginMainPass()
 	m_ctx->RSSetState(m_inPortrait ? m_rsNone : (m_reflecting ? m_rsFront : m_rsBack));
 	m_fcb.screen[0] = m_inPortrait ? (float)PORTRAIT_PX : (float)m_w;
 	m_fcb.screen[1] = m_inPortrait ? (float)PORTRAIT_PX : (float)m_h;
-	float themeKeep = m_fcb.fogColor[3];
+	m_fcb.screen[2] = 1.f / max(1.f, m_fcb.screen[0]);
+	m_fcb.screen[3] = 1.f / max(1.f, m_fcb.screen[1]);
 	if (m_inPortrait) m_fcb.fogColor[3] = -1.f;
 	UpdateFrameCB();
-	if (m_inPortrait) m_fcb.fogColor[3] = themeKeep;
 	if (!m_inPortrait || m_portraitSlot < 0) {
 	ID3D11ShaderResourceView* sh = (m_shSrv && m_fcb.light[3] > .5f) ? m_shSrv : NULL;
 	m_ctx->PSSetShaderResources(1, 1, &sh);
@@ -13682,7 +13789,12 @@ void Renderer::FlushQueuedDraws()
 	// 戦闘の顔は武具の数だけ Map していた。行列はまとめて1回書き、色が同じ描画は定数を出し直さない。
 	BOOL faceInst = FALSE;
 	UINT faceAt = 0;
+	BOOL anyFace = FALSE;
 	if (m_inPortrait && m_vsB && m_ilB && m_dev && g_drawN > 0 && g_drawN <= 4096) {
+		for (int k = 0; k < g_drawN; ++k)
+			if (g_drawQ[k].ib && g_drawQ[k].hs == NULL && g_drawQ[k].vs == m_vsS && g_drawQ[k].il == m_ilS) { anyFace = TRUE; break; }
+	}
+	if (anyFace) {
 		enum { CAP = 4096u * 64u };
 		UINT need = (UINT)g_drawN * 64u;
 		if (need <= CAP) {
@@ -13747,7 +13859,7 @@ void Renderer::FlushQueuedDraws()
 					if (b.vb != c.vb || b.ib != c.ib || b.srv != c.srv || b.ps != c.ps || b.rs != c.rs
 						|| b.nIdx != c.nIdx || b.iBase != c.iBase || b.stride != c.stride || b.vbOff != c.vbOff
 						|| b.ibFmt != c.ibFmt || b.topo != c.topo || b.fcb != c.fcb
-						|| b.vpX != c.vpX || b.vpY != c.vpY || b.vpW != c.vpW)
+						|| b.vpX != c.vpX || b.vpY != c.vpY || b.vpW != c.vpW || b.vpH != c.vpH)
 						break;
 					if (memcmp((const char*)&b.obj + sizeof(M4), (const char*)&c.obj + sizeof(M4), sizeof(TacObjCB) - sizeof(M4)) != 0)
 						break;
@@ -13841,11 +13953,16 @@ void Renderer::FlushQueuedDraws()
 		}
 		if (c.gs) {
 			TacUploadObj(m_ctx, m_cbObj, c.obj, FALSE);
+			faceMat = 0;
 			ID3D11Buffer* objb = g_cbBound ? g_cbBound : m_cbObj;
 			ID3D11Buffer* gcb[2] = { c.fcb ? c.fcb : TacCbCur(g_frameR, m_cbFrame), objb };
 			m_ctx->GSSetConstantBuffers(0, 2, gcb);
 		}
 		if (!c.ib) {
+			if (!c.gs) {
+				TacUploadObj(m_ctx, m_cbObj, c.obj, FALSE);
+				faceMat = 0;
+			}
 			m_ctx->Draw(c.nIdx, 0);
 			i++;
 			continue;
@@ -13856,6 +13973,7 @@ void Renderer::FlushQueuedDraws()
 			ibFmt = c.ibFmt;
 		}
 		TacUploadObj(m_ctx, m_cbObj, c.obj, m_tessOn);
+		faceMat = 0;
 		m_ctx->DrawIndexed(c.nIdx, c.iBase, 0);
 		i++;
 	}
@@ -14669,7 +14787,7 @@ void Renderer::DrawFloodMesh(DWORD waterCol)
 	DrawParams dp;
 	dp.mode = 1.f;
 	dp.twoSided = 1;
-	dp.tint = m_coverGhost ? 0x4CFFFFFF : ((waterCol & 0xFFFFFF) | 0xEA000000);
+	dp.tint = m_coverGhost ? 0x4CFFFFFF : ((waterCol & 0xFFFFFF) | 0xFA000000);
 	SetObj(m_sceneShift, dp, 0);
 	m_ctx->PSSetShaderResources(0, 1, &m_srv[TEX_WHITE]);
 	m_ctx->IASetInputLayout(m_ilS);
@@ -17192,6 +17310,7 @@ BOOL Renderer::BeginPortrait(int slot)
 		SetAmbient(RGBA8(216, 206, 198), RGBA8(138, 118, 108), .62f, .52f);
 		SetLight(Norm(v3(.40f, .82f, -.44f)), v3(0, 0, 0), 3.5f);
 		SetShadowEnabled(FALSE);
+		m_fcb.fogColor[3] = -1.f;
 		m_fcb.fxMore[3] = 1.f;
 		// 直前の HUD が顔の絵を読んだまま同じ面へ描くと、ドライバが GPU の完了を待って両方空く。
 		// 描かない枠の絵は、1 枚前の面から写して残す。
@@ -17239,6 +17358,7 @@ BOOL Renderer::BeginPortrait(int slot)
 
 void Renderer::EndPortrait()
 {
+	FlushQueuedDraws();
 }
 
 void Renderer::FinishPortraits()
@@ -17251,7 +17371,10 @@ void Renderer::FinishPortraits()
 		m_lightVP = g_ptSavedLvp;
 		g_ptSavedOk = 0;
 	}
-	m_fcb.screen[0] = (float)m_w; m_fcb.screen[1] = (float)m_h;
+	m_fcb.screen[0] = (float)m_w;
+	m_fcb.screen[1] = (float)m_h;
+	m_fcb.screen[2] = 1.f / (float)max(1, m_w);
+	m_fcb.screen[3] = 1.f / (float)max(1, m_h);
 	if (wasPortrait) UpdateFrameCB();
 }
 

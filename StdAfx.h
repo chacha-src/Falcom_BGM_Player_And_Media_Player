@@ -1020,6 +1020,8 @@ struct save{
 	// --- 底バー短縮ボタンの世代(末尾追記。旧.datは0) ---
 	// 0→1 の一度だけ、らいらX・ささみ・録音・キャプチャを既定ONにし、VST/CD/MIDI の常時強制をやめる。
 	int mpBotToolsRev;
+	// らいらX の曲。0=ogg（多くは 48kHz） 1=Hires（96kHz/24bit）。末尾追記。旧.datは0
+	int tacBgmHires;
 };
 extern save savedata;
 
@@ -1191,6 +1193,62 @@ const wchar_t* LangPick14(
 	LangPick14(ja,en,fr,it,es,ko,zh,ar,ru,de,pt,nl,pl,tr)
 // LL2は使用しないこと。LL14のみ。翻訳は手抜きしない。
 #define LL2(ja, en) LL14(ja, en, en, en, en, en, en, en, en, en, en, en, en, en)
+
+// おまけ三本の正式タイトル（造語は各言語で意味／音写。ボタン名「らいらX」「おまけ」は変えない）
+inline const wchar_t* Soft3DMazeGameTitle()
+{
+	return LL14(
+		L"迷路「ワンダリングロード」",
+		L"Maze \"Wandering Road\"",
+		L"Labyrinthe « Route Errante »",
+		L"Labirinto \"Strada Errante\"",
+		L"Laberinto \"Camino Errante\"",
+		L"미로 「원더링 로드」",
+		L"迷宫「漫游之路」",
+		L"متاهة \"طريق التجوال\"",
+		L"Лабиринт «Блуждающая дорога»",
+		L"Labyrinth „Wandernder Pfad“",
+		L"Labirinto \"Estrada Errante\"",
+		L"Doolhof \"Dolende Weg\"",
+		L"Labirynt „Błądząca Droga”",
+		L"Labirent \"Gezgin Yol\"");
+}
+inline const wchar_t* Soft3DRaceGameTitle()
+{
+	return LL14(
+		L"スカイレーシング「シュリザングヴェルグ」",
+		L"Sky Racing \"Shurizangvelg\"",
+		L"Sky Racing « Shurizangvelg »",
+		L"Sky Racing \"Shurizangvelg\"",
+		L"Sky Racing \"Shurizangvelg\"",
+		L"스카이 레이싱 「슈리장그벨그」",
+		L"天空竞速「修利赞格维尔格」",
+		L"سباق السماء \"شوريزانغفيرغ\"",
+		L"Небесные гонки «Шуризангверг»",
+		L"Sky-Racing „Shurizangvelg“",
+		L"Sky Racing \"Shurizangvelg\"",
+		L"Sky Racing \"Shurizangvelg\"",
+		L"Sky Racing „Shurizangvelg”",
+		L"Gökyüzü Yarışı \"Shurizangvelg\"");
+}
+inline const wchar_t* OmakeTacticsGameTitle()
+{
+	return LL14(
+		L"タクティクス「らいらX-シクロネーションムートス-」",
+		L"Tactics \"Raira X - Cyclonation Mootos -\"",
+		L"Tactique « Raira X - Cyclonation Mootos - »",
+		L"Tattica \"Raira X - Cyclonation Mootos -\"",
+		L"Tácticas \"Raira X - Cyclonation Mootos -\"",
+		L"택틱스 「라이라 X-사이클로네이션 무토스-」",
+		L"战棋「莱拉X-环旋穆托斯-」",
+		L"تكتيك \"رايرا X - سيكلونيشن موتوس -\"",
+		L"Тактика «Райра X - Циклонейшн Мутос -»",
+		L"Taktik „Raira X - Cyclonation Mootos -“",
+		L"Táticas \"Raira X - Cyclonation Mootos -\"",
+		L"Tactiek \"Raira X - Cyclonation Mootos -\"",
+		L"Taktyka „Raira X - Cyclonation Mootos -”",
+		L"Taktik \"Raira X - Cyclonation Mootos -\"");
+}
 
 enum { S3_MESH_DENSITY_MAX = 20 };
 inline int S3MeshDensityLevel()

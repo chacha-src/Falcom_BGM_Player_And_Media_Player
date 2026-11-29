@@ -6543,6 +6543,8 @@ static volatile LONG g_inPlaybackUiTick = 0;
 /* リストの行移動中はキーがキューに残っていても、モニタとバナーは今描く */
 static volatile LONG g_listNavVisual = 0;
 
+static bool OggMouseButtonQueued();
+
 /* マウスやスクロールでキューが埋まっても、モニタとバナーをここから進める。
    Invalidate だけでは WM_PAINT がキーより後回しになり、行移動中は一枚も出ない。 */
 static void OggAbsPaintNow(CWnd* w)
@@ -6561,16 +6563,24 @@ static void OggAbsVisualBody()
 	extern COggDlg* og;
 	if (!og || !::IsWindow(og->GetSafeHwnd()))
 		return;
+	/* メニュー追跡中の RedrawWindow(UPDATENOW) は FM/MIDI の DXGI GetDC を
+	   クリック処理の中で走らせ、項目選択だけ UI が戻らなくなる。
+	   状態更新は PumpSyncNow。描画はモーダルが WM_PAINT を1枚ずつ出す。 */
+	const int menuTrack = (CCustomPopupMenu::GetTrackingRoot() != NULL) ? 1 : 0;
+	const int clickQueued = OggMouseButtonQueued() ? 1 : 0;
 	InterlockedExchange(&g_listNavVisual, 1);
+	const int syncPaint = (!menuTrack && !clickQueued) ? 1 : 0;
 	if (og->m_MidiMonitorDlg && ::IsWindow(og->m_MidiMonitorDlg->GetSafeHwnd())
 		&& og->m_MidiMonitorDlg->IsWindowVisible()) {
 		og->m_MidiMonitorDlg->PumpSyncNow();
-		OggAbsPaintNow(og->m_MidiMonitorDlg);
+		if (syncPaint)
+			OggAbsPaintNow(og->m_MidiMonitorDlg);
 	}
 	if (og->m_FmMonitorDlg && ::IsWindow(og->m_FmMonitorDlg->GetSafeHwnd())
 		&& og->m_FmMonitorDlg->IsWindowVisible()) {
 		og->m_FmMonitorDlg->PumpSyncNow();
-		OggAbsPaintNow(og->m_FmMonitorDlg);
+		if (syncPaint)
+			OggAbsPaintNow(og->m_FmMonitorDlg);
 	}
 	/* ピアノロール／アナライザーは専用 UI スレッドが自分のティックで描く。
 	   ここから Send/UPDATENOW するとメインがその描画完了を待つ。 */
@@ -15282,7 +15292,7 @@ open_mode_vst_midi:
 	InterlockedExchange(&g_xfLrcPlayCs, -1);
 	OggApplySidecarLrc(filen);
 	if (lrcnum < 2 && savedata.lrc_net && (filen.Right(4).MakeLower() == L".mp3" || filen.Right(4).MakeLower() == L".mp2" || filen.Right(4).MakeLower() == L".mp1" || filen.Right(4).MakeLower() == L".rmp"
-			|| filen.Right(4).MakeLower() == L".m4a" || filen.Right(4).MakeLower() == L".aac" || filen.Right(5).MakeLower() == L".flac" || filen.Right(4).MakeLower() == L".tta" || filen.Right(4).MakeLower() == L".ape"
+			|| filen.Right(4).MakeLower() == L".m4a" || filen.Right(4).MakeLower() == L".aac" || filen.Right(5).MakeLower() == L".flac" || filen.Right(6).MakeLower() == L".hires" || filen.Right(7).MakeLower() == L".qull3h" || filen.Right(4).MakeLower() == L".tta" || filen.Right(4).MakeLower() == L".ape"
 			|| filen.Right(4).MakeLower() == L".dsf" || filen.Right(4).MakeLower() == L".dff" || filen.Right(4).MakeLower() == L".wav" || filen.Right(4).MakeLower() == L".ogg" || filen.Right(5).MakeLower() == L".opus")) {
 			const double wavv = WavBannerChFromBytes(wavchannel);
 			double t3;
@@ -26351,7 +26361,7 @@ void COggDlg::dp(CString a)
 		mode = -1; modesub = -1;
 		play();
 	}
-	else if (filen.Right(5).MakeLower() == ".flac" || filen.Right(5) == ".FLAC" || filen.Right(7).MakeLower() == L".qull3h") {
+	else if (filen.Right(5).MakeLower() == ".flac" || filen.Right(5) == ".FLAC" || filen.Right(7).MakeLower() == L".qull3h" || filen.Right(6).MakeLower() == L".hires") {
 		fnn = ti;
 		mode = -8; modesub = -8;
 		play();
@@ -27039,6 +27049,7 @@ static inline bool PlaybackNotifyThreadMayBeActive()
 
 static int g_stopKeepSasami = 0;
 
+void COgg_RequestStoppedBanner();
 void COggDlg::stop()
 {
 	const int sasamiStop = PlIsSasamiTempPreviewPath(filen) ? 1 : 0;
@@ -27051,6 +27062,7 @@ void COggDlg::stop()
 		AbortPianoRollCaptureNow();
 		if (sasamiStop)
 			SetTimer(4923, 30, NULL);
+		COgg_RequestStoppedBanner();
 		return;
 	}
 	// play/stop1 実行中の再入: 停止要求だけ出して本体は触らない
@@ -27066,6 +27078,7 @@ void COggDlg::stop()
 		if (::IsWindow(m_AnalyzerDlg->GetSafeHwnd()))
 			m_AnalyzerDlg->PauseFeed();
 		MpPromptOnPlaybackStop();
+		COgg_RequestStoppedBanner();
 		return;
 	}
 	s_inStop1 = true;
@@ -27306,6 +27319,7 @@ void COggDlg::stop()
 		g_audioUpscalerArr[0].Reset();
 		g_audioUpscalerArr[1].Reset();
 	}
+	COgg_RequestStoppedBanner();
 }
 
 BOOL COggDlg::stop1()
@@ -28176,6 +28190,24 @@ static int BannerMarqueeSrcStep()
 	return n * 4;
 }
 
+/* 停止中もバナーは描く。絵が止まっているフレームは再合成しない。
+   はみ出しマーキーとホバー遷移のあいだだけ 1 のまま。 */
+static int g_bannerMarqueeLive = 0;
+static volatile LONG g_stoppedBannerNeed = 1;
+static int g_bannerIncremental = 0;
+static int g_bannerForceDraw = 0;
+static int g_bannerReady = 0;
+static int g_bannerUndoEpoch = 0;
+struct BannerGlyph;
+static void BannerGlyphBeginFrame();
+static BannerGlyph* BannerGlyphPeek(const CString& key, COLORREF rgb, HFONT font, int x, int y);
+static void BannerGlyphBlit(HDC dst, int dx, int dy, const BannerGlyph& g, DWORD rop);
+
+void COgg_RequestStoppedBanner()
+{
+	InterlockedExchange(&g_stoppedBannerNeed, 1);
+}
+
 // スクロール開始と描画幅は同じ。相違メーター手前、無ければバナー右端。
 // mojisub は TextOut(x=4)。期間 si を origin=4 から切ると「-*-」直後が黒隙間＋二重 XOR でチラつく。
 static void BannerBlitScrollValue(CDC& dst, CDC& src, int valueX_px, int viewW_px,
@@ -28186,7 +28218,53 @@ static void BannerBlitScrollValue(CDC& dst, CDC& src, int valueX_px, int viewW_p
 	const int srcOrigin = 4;
 	const int visW = viewW_px;
 
+	struct ScrollUndo {
+		int used, y, n;
+		int dx[2], dy[2], w[2], h[2], sx[2], sy[2];
+	};
+	static ScrollUndo s_undo[4];
+	static int s_seenEpoch = -1;
+	if (s_seenEpoch != g_bannerUndoEpoch) {
+		memset(s_undo, 0, sizeof s_undo);
+		s_seenEpoch = g_bannerUndoEpoch;
+	}
+	ScrollUndo* slot = NULL;
+	for (int i = 0; i < 4; ++i) {
+		if (s_undo[i].used && s_undo[i].y == y_px) { slot = &s_undo[i]; break; }
+	}
+	if (!slot) {
+		for (int i = 0; i < 4; ++i) {
+			if (!s_undo[i].used) { slot = &s_undo[i]; break; }
+		}
+		if (!slot) slot = &s_undo[0];
+		slot->used = 1;
+		slot->y = y_px;
+		slot->n = 0;
+	}
+	/* はみ出していない行は前フレームの XOR がそのまま正しい。 */
+	if (g_bannerIncremental && si_px <= viewW_px && slot->n == 1
+		&& slot->dx[0] == valueX_px && slot->dy[0] == y_px && slot->w[0] == visW
+		&& slot->h[0] == blitH_px && slot->sx[0] == srcOrigin && slot->sy[0] == 0) {
+		mcnt_wrap = 0;
+		return;
+	}
+	/* 前フレームと同じビットを XOR し直すと、その行だけ消えて下の行は残る。 */
+	if (g_bannerIncremental) {
+		for (int i = 0; i < slot->n; ++i)
+			BannerBlitGlyphs(dst, src, slot->dx[i], slot->dy[i], slot->w[i], slot->h[i], slot->sx[i], slot->sy[i]);
+	}
+	slot->n = 0;
+	auto remember = [&](int dx, int dy, int w, int h, int sx, int sy) {
+		BannerBlitGlyphs(dst, src, dx, dy, w, h, sx, sy);
+		if (slot->n < 2) {
+			const int i = slot->n++;
+			slot->dx[i] = dx; slot->dy[i] = dy; slot->w[i] = w; slot->h[i] = h;
+			slot->sx[i] = sx; slot->sy[i] = sy;
+		}
+	};
+
 	if (si_px > viewW_px) {
+		g_bannerMarqueeLive = 1;
 		if (mcnt_scroll < 0)
 			mcnt_scroll = 0;
 		if (si_px > 0) {
@@ -28195,18 +28273,15 @@ static void BannerBlitScrollValue(CDC& dst, CDC& src, int valueX_px, int viewW_p
 		}
 		const int remain = si_px - mcnt_scroll;
 		if (remain >= visW) {
-			BannerBlitGlyphs(dst, src, valueX_px, y_px, visW, blitH_px,
-				srcOrigin + mcnt_scroll, 0);
+			remember(valueX_px, y_px, visW, blitH_px, srcOrigin + mcnt_scroll, 0);
 			mcnt_wrap = 0;
 		}
 		else {
 			if (remain > 0)
-				BannerBlitGlyphs(dst, src, valueX_px, y_px, remain, blitH_px,
-					srcOrigin + mcnt_scroll, 0);
+				remember(valueX_px, y_px, remain, blitH_px, srcOrigin + mcnt_scroll, 0);
 			const int wrapW = visW - remain;
 			if (wrapW > 0)
-				BannerBlitGlyphs(dst, src, valueX_px + remain, y_px, wrapW, blitH_px,
-					srcOrigin, 0);
+				remember(valueX_px + remain, y_px, wrapW, blitH_px, srcOrigin, 0);
 			mcnt_wrap = wrapW;
 		}
 		if (srcStep > 0) {
@@ -28218,7 +28293,7 @@ static void BannerBlitScrollValue(CDC& dst, CDC& src, int valueX_px, int viewW_p
 		}
 	}
 	else {
-		BannerBlitGlyphs(dst, src, valueX_px, y_px, visW, blitH_px, srcOrigin, 0);
+		remember(valueX_px, y_px, visW, blitH_px, srcOrigin, 0);
 		mcnt_wrap = 0;
 	}
 }
@@ -28589,13 +28664,9 @@ void COggDlg::timerp()
 	if (InterlockedCompareExchange(&g_appExiting, 0, 0))
 		return;
 
-	/* Track 中にマウスを Peek するとサブメニューホバーが死ぬ。バナー合成は続ける。
-	   ここはマウス/終了だけ。各UIの描画は MP 画面と再生行のあと。 */
-	if (!menuTrack)
-		OggDispatchChromeMessages(0);
-	/* chrome Peek が終了クリックをここで処理し得る。以降の ULW/GDI を走らせない */
-	if (InterlockedCompareExchange(&g_appExiting, 0, 0))
-		return;
+	/* chrome の窓総なめはティック末尾の1回だけ。再生中に先頭と中盤でも歩くと
+	   GetClassName / UpdateWindow で UI スレッドが埋まる。
+	   クリックはティック先頭で既に返している。 */
 	/* 歌詞カラオケは SetTimer だと WM_TIMER が低優先で飢える。
 	   banner と同じ VSYNC Post（timerp）で TickFrame する。 */
 	/* 歌詞はマウスを Peek しない。メニュー中も止めるとデスクトップ歌詞が凍る。 */
@@ -29098,10 +29169,39 @@ void COggDlg::timerp()
 
 	if (bGdiFrame)
 	{
+	BannerGlyphBeginFrame();
+	g_bannerMarqueeLive = 0;
 	const int bannerStep = BannerMarqueeSrcStep();
 	extern int g_mpSideJacket;   // 1=ジャケットを mp 左余白へ分離表示中(内蔵ジャケ抑止)
+	static CString s_bannerSig;
+	static CString s_bannerPrevTime;
+	static CString s_bannerPrevG;
+	{
+		extern CMediaPlayerDlg* mp;
+		extern BOOL MpSsVizIsOpen();
+		const bool soft3dBanner = (mp && ::IsWindow(mp->GetSafeHwnd()) && mp->IsBannerSoft3D());
+		/* mode==-2 は wav 音声でも使う。動画のフレームが進むときだけ全面合成。 */
+		const bool videoLive = (videoonly || (mode == -2 && height != 0));
+		const bool barsLive = (videoLive || soft3dBanner
+			|| (((m_supe.GetCheck() == TRUE) || MpSsVizIsOpen()) && plf == 1 && (wav || ogg || m_dsb)));
+		CString sig;
+		sig.Format(L"%d|%d|%d|%d|%d|%d|%s|%s|%s|%s|%s|%d|%d|%d",
+			mode, modesub, plf, playf, g_mpSideJacket, jx,
+			(LPCTSTR)filen, (LPCTSTR)fnn, (LPCTSTR)stitle, (LPCTSTR)tagname, (LPCTSTR)tagalbum,
+			(int)(m_jacketFocus * 1000.0), savedata.pro_corr_meter, loopcnt);
+		g_bannerIncremental = (g_bannerReady && !barsLive && sig == s_bannerSig) ? 1 : 0;
+		if (!g_bannerIncremental) {
+			++g_bannerUndoEpoch;
+			s_bannerSig = sig;
+			s_bannerPrevTime.Empty();
+			s_bannerPrevG.Empty();
+			g_bannerReady = barsLive ? 0 : 1;
+		}
+	}
 	// バナー実寸のみクリア(旧 3000x2000 はビットマップ外まで塗り GDI を食う)
 	// ジャケ領域は黒塗りしない（差し替え中の1フレ空白＝点滅の主因）
+	// 曲・ホバー・スペアナが止まっていれば前フレームを残し、時刻とマーキーだけ足す。
+	if (!g_bannerIncremental)
 	{
 		const bool haveJak = (jx != -1 && !img.IsNull() && !g_mpSideJacket);
 		int jakW = 0, jakH = 0;
@@ -29128,7 +29228,7 @@ void COggDlg::timerp()
 	//		dcsub.FillSolidRect(0,0,3000,30,RGB(1,1,1));
 
 	bool draw_jacket_early = (m_jacketFocus < 0.5);
-	if (draw_jacket_early && jx != -1 && !img.IsNull() && !g_mpSideJacket) {
+	if (!g_bannerIncremental && draw_jacket_early && jx != -1 && !img.IsNull() && !g_mpSideJacket) {
 		int h_dest = 388;
 		int w_dest = (int)(388.0 * jxy);
 		if (w_dest <= 0) w_dest = 388;
@@ -29137,12 +29237,6 @@ void COggDlg::timerp()
 
 		int alpha = 130 + (int)((220 - 130) * m_jacketFocus);
 		img.AlphaBlend(dc.m_hDC, x_dest, y_dest, w_dest, h_dest, 0, 0, jx, jy, alpha);
-	}
-
-	if (!menuTrack) {
-		s_oggSkipScPump = 1;
-		OggDispatchChromeMessages(0);
-		s_oggSkipScPump = 0;
 	}
 
 	// スペアナは不透明で先に描く。バナー文字は後から XOR でバーの上を通す。
@@ -29288,7 +29382,7 @@ void COggDlg::timerp()
 		if (g.Right(4) == L".m4a") g = L"(m4a)";
 		if (g.Right(4) == L".aac") g = "L(aac)";
 		if (g.Right(5) == L".flac") g = L"(flac)";
-		if (g.Right(7).MakeLower() == L".qull3h") g = L"(flac)";
+		if (g.Right(7).MakeLower() == L".qull3h" || g.Right(6).MakeLower() == L".hires") g = L"(flac)";
 		if (g.Right(5) == L".opus") g = L"(opus)";
 		if (g.Right(4) == L".dsf") g = L"(DSD(dsf))";
 		if (g.Right(4) == L".dff") g = L"(DSD(dff))";
@@ -29424,7 +29518,19 @@ void COggDlg::timerp()
 	if (ta > 59 && ta1 > 59) {
 		s.Format(_T("time:%2d:%02d:%02d/%2d:%02d:%02d"), ta1 / 60, (ta1 % 60), tb1, ta / 60, (ta % 60), tb);
 	}
+	if (g_bannerIncremental && s != s_bannerPrevTime && !s_bannerPrevTime.IsEmpty()) {
+		const double factor = 1.0 - (0.7 * m_jacketFocus);
+		const BYTE ch = (BYTE)(255.0 * factor);
+		const COLORREF trgb = RGB(ch, ch, ch);
+		if (BannerGlyph* old = BannerGlyphPeek(s_bannerPrevTime, trgb, (HFONT)hFont, 4, 32))
+			BannerGlyphBlit(dc.GetSafeHdc(), 4, 32 * 4, *old, SRCINVERT);
+		else
+			g_bannerReady = 0;
+	}
+	g_bannerForceDraw = (g_bannerIncremental && s != s_bannerPrevTime) ? 1 : 0;
 	moji(s, 1, 32, 0xffffff);
+	g_bannerForceDraw = 0;
+	s_bannerPrevTime = s;
 
 	if (rateflg)
 		if (videocnt2 > 30) {
@@ -29687,7 +29793,19 @@ void COggDlg::timerp()
 			s.Format(LL14(L"Loop数:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"Boucle:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"Bucle:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"循环:%3d G:%3d:%02d.%02d", L"حلقة:%3d G:%3d:%02d.%02d", L"Петля:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"Pętla:%3d G:%3d:%02d.%02d", L"Döngü:%3d G:%3d:%02d.%02d"), loopcnt, tag, tbg, tcg);
 		else
 			s.Format(LL14(L"Loop数:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"Boucle:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"Bucle:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"循环:%3d G:%3d:%02d %02d", L"حلقة:%3d G:%3d:%02d %02d", L"Петля:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"Pętla:%3d G:%3d:%02d %02d", L"Döngü:%3d G:%3d:%02d %02d"), loopcnt, tag, tbg, tcg);
+		if (g_bannerIncremental && s != s_bannerPrevG && !s_bannerPrevG.IsEmpty()) {
+			const double factor = 1.0 - (0.7 * m_jacketFocus);
+			const BYTE ch = (BYTE)(239.0 * factor);
+			const COLORREF trgb = RGB(ch, ch, ch);
+			if (BannerGlyph* old = BannerGlyphPeek(s_bannerPrevG, trgb, (HFONT)hFont, 4, 80))
+				BannerGlyphBlit(dc.GetSafeHdc(), 4, 80 * 4, *old, SRCINVERT);
+			else
+				g_bannerReady = 0;
+		}
+		g_bannerForceDraw = (g_bannerIncremental && s != s_bannerPrevG) ? 1 : 0;
 		moji(s, 1, 80, 0xefefef);
+		g_bannerForceDraw = 0;
+		s_bannerPrevG = s;
 	}
 	if (ss != s)
 	{
@@ -29698,7 +29816,7 @@ void COggDlg::timerp()
 	// 相違メーターはスペアナ・XOR 文字の上（不透明）
 	BannerDrawCorrMeter(dc);
 
-	if (!draw_jacket_early && jx != -1 && !img.IsNull() && !g_mpSideJacket) {
+	if (!g_bannerIncremental && !draw_jacket_early && jx != -1 && !img.IsNull() && !g_mpSideJacket) {
 		int h_dest = 388;
 		int w_dest = (int)(388.0 * jxy);
 		if (w_dest <= 0) w_dest = 388;
@@ -29792,15 +29910,23 @@ void COggDlg::timerp()
 			// 合成が落ちる（視覚的に 30fps も出ない）。合成直後にバナーだけ出す。
 			// ジャケ無しプレースホルダは Soft3D/2D アニメなので帯と同時に出す。
 			ms2 = 0;
-			CRect tick = mp->m_bannerRect;
-			if (mp->JacketShowsPlaceholder() && !mp->m_jacketRect.IsRectEmpty()) {
-				CRect u;
-				if (u.UnionRect(&tick, &mp->m_jacketRect) && !u.IsRectEmpty())
-					tick = u;
-			}
-			if (!tick.IsRectEmpty())
-				mp->RedrawWindow(&tick, NULL,
+			/* バナーとジャケを一つの外接矩形にすると、間の曲情報まで毎フレ描き直す。 */
+			if (!mp->m_bannerRect.IsRectEmpty())
+				mp->RedrawWindow(&mp->m_bannerRect, NULL,
 					RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE);
+			if (mp->JacketShowsPlaceholder() && !mp->m_jacketRect.IsRectEmpty())
+				mp->RedrawWindow(&mp->m_jacketRect, NULL,
+					RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE);
+			/* 停止中は絵が変わるあいだだけ次フレームを出す。再生中は従来どおり毎 vblank。 */
+			if (plf == 0 && playf == 0) {
+				int live = g_bannerMarqueeLive;
+				extern int g_mpBannerHover;
+				if (g_mpBannerHover && m_jacketFocus < 0.999)
+					live = 1;
+				if (!g_mpBannerHover && m_jacketFocus > 0.001)
+					live = 1;
+				InterlockedExchange(&g_stoppedBannerNeed, live);
+			}
 			// OnPaint が pending を下ろす。ここで 1 に戻すと次の 16ms が死ぬ。
 		}
 		else if (mpAlive) {
@@ -30699,10 +30825,8 @@ LRESULT COggDlg::OnTimerpVsyncTick(WPARAM, LPARAM)
 		InterlockedExchange(&g_timerpPosted, 0);
 		return 0;
 	}
-	/* EQ/ピアノ/アナライザの PostMessage を Peek する。停止中は TheadLoop が
-	   tick 自体を打たないので、ここを常時呼んでもアイドルは食わない。
-	   Track 中はマウス Peek がサブホバーを奪うのでやらない。 */
-	if (CCustomPopupMenu::GetTrackingRoot() == NULL)
+	/* 再生中だけ、飢えた WM_TIMER を1回汲む。停止中のバナー更新では歩かない。 */
+	if ((plf != 0 || playf != 0) && CCustomPopupMenu::GetTrackingRoot() == NULL)
 		OggDispatchChromeMessages();
 	InterlockedExchange(&g_timerpPosted, 0);
 	if (InterlockedCompareExchange(&g_appExiting, 0, 0) && ::IsWindow(GetSafeHwnd())) {
@@ -30850,7 +30974,12 @@ UINT TheadLoop(LPVOID)
 			Sleep(16);
 			continue;
 		}
-		const int needFast = (playy != 0
+		/* playy==1 は「曲準備の外」。実再生は plf/playf。
+		   停止中はバナーが未描画・マーキー中・ホバー遷移中だけ合成する。 */
+		const int playingUi = (playy != 0 && (plf != 0 || playf != 0)) ? 1 : 0;
+		const int stopped = (playy != 0 && plf == 0 && playf == 0) ? 1 : 0;
+		const int bannerNeed = (stopped && InterlockedCompareExchange(&g_stoppedBannerNeed, 0, 0)) ? 1 : 0;
+		const int needFast = (playingUi || bannerNeed
 			|| IsSoft3DMazeOpen() || IsSoft3DRaceOpen()) ? 1 : 0;
 
 		extern CMediaPlayerDlg* mp;
@@ -30868,7 +30997,7 @@ UINT TheadLoop(LPVOID)
 			Sleep(16);
 		Timing64(f2, FALSE);
 
-		if (needFast)
+		if (playingUi || bannerNeed)
 			COgg_RequestTimerp(og);
 
 		// 情報バナー: 再生中も毎 vblank。クリップがバナーだけの OnPaint では
@@ -34126,7 +34255,7 @@ void COggDlg::OnRestart()
 			mode = modesub = -7;
 			play();
 		}
-		else if (!isGameMode && (filen.Right(5).MakeLower() == ".flac" || filen.Right(5) == ".FLAC" || filen.Right(7).MakeLower() == L".qull3h")) {
+		else if (!isGameMode && (filen.Right(5).MakeLower() == ".flac" || filen.Right(5) == ".FLAC" || filen.Right(7).MakeLower() == L".qull3h" || filen.Right(6).MakeLower() == L".hires")) {
 			mode = modesub = -8;
 			play();
 		}
@@ -35459,19 +35588,70 @@ struct BannerGlyph {
 	int textCx;
 	int bw, bh;
 	HBITMAP bmp;
+	DWORD gen;
 };
-static BannerGlyph g_bannerGlyph[12];
-static int g_bannerGlyphPos = 0;
+static const int kBannerGlyphs = 40;
+static BannerGlyph g_bannerGlyph[kBannerGlyphs];
+static DWORD g_bannerGlyphGen = 1;
 static HDC g_bannerGlyphDc = NULL;
+
+static void BannerGlyphBeginFrame()
+{
+	if (++g_bannerGlyphGen == 0) {
+		g_bannerGlyphGen = 1;
+		for (int i = 0; i < kBannerGlyphs; ++i)
+			g_bannerGlyph[i].gen = 0;
+	}
+}
 
 static BannerGlyph* BannerGlyphFind(const CString& key, COLORREF rgb, HFONT font, int x, int y)
 {
-	for (int i = 0; i < 12; ++i) {
+	for (int i = 0; i < kBannerGlyphs; ++i) {
+		BannerGlyph& g = g_bannerGlyph[i];
+		if (g.bmp && g.font == font && g.rgb == rgb && g.x == x && g.y == y && g.key == key) {
+			g.gen = g_bannerGlyphGen;
+			return &g;
+		}
+	}
+	return NULL;
+}
+
+static BannerGlyph* BannerGlyphPeek(const CString& key, COLORREF rgb, HFONT font, int x, int y)
+{
+	for (int i = 0; i < kBannerGlyphs; ++i) {
 		BannerGlyph& g = g_bannerGlyph[i];
 		if (g.bmp && g.font == font && g.rgb == rgb && g.x == x && g.y == y && g.key == key)
 			return &g;
 	}
 	return NULL;
+}
+
+/* 同じ座標の古い文字列（時刻など）は同じスロットを更新する。
+   このフレームで使ったスロットは消さない。12枚の環だと時刻が毎フレーム
+   変わり、安定している行まで毎回 Uniscribe で作り直していた。 */
+static int BannerGlyphPickSlot(HFONT font, int x, int y)
+{
+	int empty = -1;
+	int samePos = -1;
+	int oldest = -1;
+	DWORD oldestGen = 0xFFFFFFFF;
+	for (int i = 0; i < kBannerGlyphs; ++i) {
+		BannerGlyph& g = g_bannerGlyph[i];
+		if (!g.bmp) {
+			if (empty < 0) empty = i;
+			continue;
+		}
+		if (samePos < 0 && g.font == font && g.x == x && g.y == y && g.gen != g_bannerGlyphGen)
+			samePos = i;
+		if (g.gen != g_bannerGlyphGen && g.gen < oldestGen) {
+			oldestGen = g.gen;
+			oldest = i;
+		}
+	}
+	if (samePos >= 0) return samePos;
+	if (empty >= 0) return empty;
+	if (oldest >= 0) return oldest;
+	return 0;
 }
 
 static void BannerGlyphBlit(HDC dst, int dx, int dy, const BannerGlyph& g, DWORD rop)
@@ -35485,8 +35665,7 @@ static void BannerGlyphBlit(HDC dst, int dx, int dy, const BannerGlyph& g, DWORD
 static void BannerGlyphStore(HDC src, int bw, int bh, const CString& key, COLORREF rgb, HFONT font, int x, int y, int textCx)
 {
 	if (!src || bw <= 0 || bh <= 0) return;
-	BannerGlyph& g = g_bannerGlyph[g_bannerGlyphPos];
-	g_bannerGlyphPos = (g_bannerGlyphPos + 1) % 12;
+	BannerGlyph& g = g_bannerGlyph[BannerGlyphPickSlot(font, x, y)];
 	if (!g_bannerGlyphDc)
 		g_bannerGlyphDc = ::CreateCompatibleDC(src);
 	if (!g_bannerGlyphDc) return;
@@ -35508,6 +35687,7 @@ static void BannerGlyphStore(HDC src, int bw, int bh, const CString& key, COLORR
 	g.textCx = textCx;
 	g.bw = bw;
 	g.bh = bh;
+	g.gen = g_bannerGlyphGen;
 }
 
 int COggDlg::moji(const CString& s, int x, int y, COLORREF rgb)
@@ -35529,7 +35709,7 @@ int COggDlg::mojiPx(const CString& s, int x_px, int y, COLORREF rgb)
 
 	if (BannerGlyph* hit = BannerGlyphFind(s, rgb, (HFONT)hFont, x_px, y)) {
 		SelectObject(dc, fo);
-		if (Ms2DrawDue(ms2))
+		if (Ms2DrawDue(ms2) && !(g_bannerIncremental && !g_bannerForceDraw))
 			BannerGlyphBlit(dc.GetSafeHdc(), x_px, y * 4, *hit, SRCINVERT);
 		return hit->textCx;
 	}
@@ -35558,26 +35738,23 @@ int COggDlg::mojisub(const CString& s, int x, int y, COLORREF rgb)
 	CRect rect;
 	HFONT fo;
 	CSize szinfo;
-	fo = (HFONT)SelectObject(dcsub, hFont);
-
 	BYTE r = GetRValue(rgb);
 	BYTE g = GetGValue(rgb);
 	BYTE b = GetBValue(rgb);
 	double factor = 1.0 - (0.7 * m_jacketFocus);
 	rgb = RGB((BYTE)(r * factor), (BYTE)(g * factor), (BYTE)(b * factor));
 
+	const int subSlot = y + 100000;
+	if (BannerGlyph* hit = BannerGlyphFind(s, rgb, (HFONT)hFont, x, subSlot)) {
+		if (Ms2DrawDue(ms2))
+			BannerGlyphBlit(dcsub.GetSafeHdc(), 0, 0, *hit, SRCCOPY);
+		return hit->textCx;
+	}
+	fo = (HFONT)SelectObject(dcsub, hFont);
 	SetTextColor(dcsub, rgb);
 	SetBkColor(dcsub, RGB(0, 0, 0));
 	SetBkMode(dcsub, TRANSPARENT);
 	szinfo = dcsub.GetOutputTextExtent(s);
-	const int subSlot = y + 100000;
-	if (BannerGlyph* hit = BannerGlyphFind(s, rgb, (HFONT)hFont, x, subSlot)) {
-		if (Ms2DrawDue(ms2)) {
-			BannerGlyphBlit(dcsub.GetSafeHdc(), 0, 0, *hit, SRCCOPY);
-			SelectObject(dcsub, fo);
-		}
-		return hit->textCx;
-	}
 	if (Ms2DrawDue(ms2)) {
 		const int subW = (szinfo.cx < (MDC + 8) * 4) ? ((MDC + 8) * 4) : ((szinfo.cx + MDC + 8) * 4);
 		const int subH = 30 * 4;
@@ -38374,7 +38551,7 @@ void COggDlg::LoadJacket(CString s, CImage* dest)
 			return;
 		}
 	}
-	else if (s.Right(4).MakeLower() == "flac" || s.Right(6).MakeLower() == "qull3h") {
+	else if (s.Right(4).MakeLower() == "flac" || s.Right(6).MakeLower() == "qull3h" || s.Right(5).MakeLower() == "hires") {
 		ZeroMemory(bufimage, 0x300000);
 		ff.Read(bufimage, 0x300000);
 		if (bufimage[0] == 0xBF) {
@@ -38483,7 +38660,7 @@ void COggDlg::LoadJacket(CString s, CImage* dest)
 		}
 		ff.Read(cBit, size);
 		ff.Close();
-		if (s.Right(6).MakeLower() == L"qull3h" && flacmode == 1) {
+		if ((s.Right(6).MakeLower() == L"qull3h" || s.Right(5).MakeLower() == L"hires") && flacmode == 1) {
 			BYTE offenc[7] = { 0xd9,0x3F,0x86,0x7B,0xC7,0x61,0xaa };
 			int off = i % 7;
 			for (int ll = 0; ll < (int)size; ll++) {

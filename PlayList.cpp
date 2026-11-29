@@ -1724,10 +1724,17 @@ static int PlChProbeFlac(HANDLE h)
 	BYTE sig[4];
 	DWORD rd = 0;
 	if (!::ReadFile(h, sig, 4, &rd, NULL) || rd < 4) return 0;
+	static const BYTE key[7] = { 0xd9, 0x3F, 0x86, 0x7B, 0xC7, 0x61, 0xaa };
+	int enc = 0, k = 0;
+	if (sig[0] == 0xBF) {
+		enc = 1;
+		for (int i = 0; i < 4; i++) { sig[i] ^= key[k]; if (++k == 7) k = 0; }
+	}
 	if (memcmp(sig, "fLaC", 4) != 0) return 0;
 	BYTE mh[4];
 	rd = 0;
 	if (!::ReadFile(h, mh, 4, &rd, NULL) || rd < 4) return 0;
+	if (enc) { for (int i = 0; i < 4; i++) { mh[i] ^= key[k]; if (++k == 7) k = 0; } }
 	const int type = mh[0] & 0x7F;
 	const DWORD sz = ((DWORD)mh[1] << 16) | ((DWORD)mh[2] << 8) | (DWORD)mh[3];
 	if (type != 0 || sz < 18) return 0; // STREAMINFO
@@ -1736,6 +1743,7 @@ static int PlChProbeFlac(HANDLE h)
 	const DWORD want = (sz < 34) ? sz : 34;
 	rd = 0;
 	if (!::ReadFile(h, si, want, &rd, NULL) || rd < 18) return 0;
+	if (enc) { for (DWORD i = 0; i < rd; i++) { si[i] ^= key[k]; if (++k == 7) k = 0; } }
 	const int ch = ((si[12] >> 1) & 0x07) + 1;
 	return (ch >= 1 && ch <= 8) ? ch : 0;
 }
@@ -1873,7 +1881,7 @@ static int PlChProbePath(LPCTSTR fol)
 	int ch = 0;
 	if (ext == _T(".wav") || ext == _T(".wave"))
 		ch = PlChProbeWav(h);
-	else if (ext == _T(".flac") || ext == _T(".fla"))
+	else if (ext == _T(".flac") || ext == _T(".fla") || ext == _T(".qull3h") || ext == _T(".hires"))
 		ch = PlChProbeFlac(h);
 	else if (ext == _T(".mp3") || ext == _T(".mp2") || ext == _T(".mp1"))
 		ch = PlChProbeMp3(h);
@@ -5392,7 +5400,7 @@ static bool IsPlaylistDropAllowedExt(const CString& pathOrName)
 	static const LPCTSTR kAudioGame[] = {
 		// ネイティブ音声
 		_T(".mp3"), _T(".mp2"), _T(".mp1"), _T(".rmp"),
-		_T(".ogg"), _T(".oga"), _T(".opus"), _T(".qull3"), _T(".qull3h"),
+		_T(".ogg"), _T(".oga"), _T(".opus"), _T(".qull3"), _T(".qull3h"), _T(".hires"),
 		_T(".flac"), _T(".wav"), _T(".wave"),
 		_T(".m4a"), _T(".aac"), _T(".wma"),
 		_T(".aif"), _T(".aiff"), _T(".aifc"),
@@ -6043,6 +6051,7 @@ void PlEnsureGameName(playlistdata0& d)
 			s = fol; s.MakeLower();
 			if (s.Right(4) == "flac") { s = LL14(L"flacファイル", L"flac File", L"flac fichier", L"flac file", L"flac archivo", L"flac 파일", L"flac文件", L"ملف flac", L"flac файл", L"flac Datei", L"flac arquivo", L"flac bestand", L"flac plik", L"flac dosyası"); break; }
 			if (s.Right(6) == "qull3h") { s = LL14(L"Qull3Hファイル", L"Qull3H File", L"Qull3H fichier", L"Qull3H file", L"Qull3H archivo", L"Qull3H 파일", L"Qull3H文件", L"ملف Qull3H", L"Qull3H файл", L"Qull3H Datei", L"Qull3H arquivo", L"Qull3H bestand", L"Qull3H plik", L"Qull3H dosyası"); break; }
+			if (s.Right(5) == "hires") { s = LL14(L"Hiresファイル", L"Hires File", L"Hires fichier", L"Hires file", L"Hires archivo", L"Hires 파일", L"Hires文件", L"ملف Hires", L"Hires файл", L"Hires Datei", L"Hires arquivo", L"Hires bestand", L"Hires plik", L"Hires dosyası"); break; }
 			break;
 
 		case -9:
@@ -11953,7 +11962,7 @@ if (fff == 0)
 					}
 				}
 						}
-				else if ((ft.Right(5).MakeLower() == ".flac" || ft.Right(5) == ".FLAC" || ft.Right(7).MakeLower() == L".qull3h")) {
+				else if ((ft.Right(5).MakeLower() == ".flac" || ft.Right(5) == ".FLAC" || ft.Right(7).MakeLower() == L".qull3h" || ft.Right(6).MakeLower() == L".hires")) {
 					ft = ft2;
 					CFile ff;
 					char buf[2024];

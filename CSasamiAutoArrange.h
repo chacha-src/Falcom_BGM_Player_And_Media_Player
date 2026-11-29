@@ -67,7 +67,33 @@ enum ScAutoStyle : int {
 	SC_AS_EDM,        /* ビルドアップ付き EDM */
 	SC_AS_DUBSTEP,    /* ダブステップ、ハーフタイム */
 	SC_AS_SYNTHWAVE,  /* シンセウェイブ */
+	/* --- v3 追加本格スタイル（全72スタイル） --- */
+	SC_AS_FUTUREBASS, /* フューチャーベース、スーパーソー＆9th */
+	SC_AS_EUROBEAT,   /* ユーロビート、高速オクターブベース＆シンセブラス */
+	SC_AS_PROGROCK,   /* プログレロック、変則シンコペ＆オルガンユニゾン */
+	SC_AS_KPOP,       /* K-POP モダンダンス、キレ16分＆ドロップ */
+	SC_AS_CELTIC,     /* ケルト／アイリッシュ、笛＆ハープ疾走 */
+	SC_AS_CINEMATIC,  /* シネマティック／トレーラー、重厚弦＆ホルン */
+	SC_AS_VOCAROCK,   /* ボカロ高速ロック、超疾走ツービート＆ピアノ */
+	SC_AS_CYBERPUNK,  /* サイバーパンク／ダークシンセ、歪み16分ベース */
+	SC_AS_CHILLHOP,   /* チルホップ／ジャズホップ、緩めスウィング＆Rhodes */
+	SC_AS_BIGBAND,    /* ミュージカル／ビッグバンド・ショー、華やかホーン */
+	SC_AS_ACIDJAZZ,   /* アシッドジャズ／ファンクロック、クラビ＆スラップ */
+	SC_AS_DEEPHOUSE,  /* ディープハウス／ミニマル、催眠サブ＆9thコード */
 	SC_AS_COUNT
+};
+
+/* 曲の運び（ノードごとに指定可能な8パターン） */
+enum ScMelFlow : int {
+	SC_MF_STYLE = 0,  /* スタイル標準 */
+	SC_MF_STEP,       /* なめらか順次歌唱（隣音中心・歌いやすい） */
+	SC_MF_HOOK,       /* フック反復・キャッチー（2小節モチーフ反復） */
+	SC_MF_LEAP,       /* ドラマチック跳躍（5度/オクターブ＆ロングトーン） */
+	SC_MF_CLIMB,      /* 上昇ビルド・高揚（後半へ階段状に駆け上がる） */
+	SC_MF_CALLRESP,   /* コール＆レスポンス（問いかけと応答の掛け合い） */
+	SC_MF_ORNATE,     /* 16分装飾・技巧（細かい経過音とターン） */
+	SC_MF_MINIMAL,    /* 余白ミニマル・引き算（音数を絞った洗練空間） */
+	SC_MF_COUNT
 };
 
 /* アレンジのかけ方。 */
@@ -113,6 +139,26 @@ enum ScAutoErr : int {
 	SC_AE_OVERFLOW = 3
 };
 
+/* secSeq の要素。SC_SEC_BODY は本体、SC_SEC_LOOP はループ位相リセット区切り「|」。 */
+enum ScSecKind : int {
+	SC_SEC_NONE = 0,
+	SC_SEC_INTRO = 1,
+	SC_SEC_BODY = 2,
+	SC_SEC_INTER = 3,
+	SC_SEC_END = 4,
+	SC_SEC_LOOP = 5
+};
+
+/* GDIノード1枚ごとの個別編曲設定（小節数・回数・アレンジA..P・伴奏⇔BGM・曲の運び） */
+struct ScSecNodeOpt {
+	uint8_t kind;     /* ScSecKind */
+	uint8_t bars;     /* 1ループ小節数 (1..64) */
+	uint8_t repeat;   /* 繰り返し回数 (1..8) */
+	uint8_t arrange;  /* アレンジ A..P (0..15) */
+	uint8_t form;     /* 形式 0(伴奏)..100(BGM) */
+	uint8_t melFlow;  /* 曲の運び ScMelFlow (0..7) */
+};
+
 struct ScAutoArrangeOpt {
 	int style;
 	int jobs;
@@ -143,6 +189,13 @@ struct ScAutoArrangeOpt {
 	int form;             /* 0=伴奏（メロディなし） … 100=BGM（メロディ入り） */
 	int* docTempoT;       /* 非NULLならスタイル BPM を譜面の tempoT へ */
 	int gsMap;            /* 0自動 1=55 2=88 3=88Pro 4=8820/8850 5=XG */
+	/* セクション順（グラフ状の自由構成）。先頭から順に並べる。secSeqN=0 のときは従来の
+	   固定構造（イントロ＋本体＋間奏＋本体＋エンディング）に一致する＝非破壊。 */
+	uint8_t secSeq[32];
+	uint8_t secSeqN;
+	/* --- v3 --- ノード個別設定（secNodeN > 0 のときは各ノードの bars/repeat/arrange/form/melFlow を使用） */
+	ScSecNodeOpt secNodes[32];
+	uint8_t secNodeN;
 };
 
 struct ScAutoArrangeResult {
@@ -184,6 +237,8 @@ void ScAutoStyleProgDesc(int style, int variation, int keySig, wchar_t* buf, int
 int ScAutoStyleVariationCount(int style);
 /* 「アレンジA（標準）」のように、スタイルごとの注釈つき名前。 */
 void ScAutoArrangeCaption(int style, int pat, wchar_t* buf, int cch);
+/* 曲の運び（ScMelFlow 0..7）の表示名。 */
+const wchar_t* ScAutoMelFlowName(int flow);
 int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax,
 	const ScAutoArrangeOpt* opt, ScAutoArrangeResult* out);
 /* モーダル。試し聴きは host->preview、決定でヒストリへ積む。 */

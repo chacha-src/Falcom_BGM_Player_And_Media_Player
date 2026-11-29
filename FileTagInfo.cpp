@@ -2342,7 +2342,7 @@ void ReadFileTagFields(LPCTSTR path, FileTagFields& out)
 		ReadOpusTags(path, out);
 		return;
 	}
-	if (IsExt(ext, _T(".flac")) || IsExt(ext, _T(".qull3h"))) {
+	if (IsExt(ext, _T(".flac")) || IsExt(ext, _T(".qull3h")) || IsExt(ext, _T(".hires"))) {
 		ReadFlacTags(path, out);
 		if (!out.HasAnyTagField())
 			ReadOggVorbisTags(path, out);
@@ -3515,7 +3515,7 @@ int ExtractCoverArt(LPCTSTR path, BYTE* buf, int bufCap, char* mimeOut, int mime
 	ext.MakeLower();
 
 	int n = 0;
-	if (IsExt(ext, _T(".flac")) || IsExt(ext, _T(".qull3h"))) {
+	if (IsExt(ext, _T(".flac")) || IsExt(ext, _T(".qull3h")) || IsExt(ext, _T(".hires"))) {
 		n = CoverFromFlacFile(path, buf, bufCap, mimeOut, mimeCap);
 		if (n == 0)
 			n = CoverFromFlacRawScan(path, buf, bufCap, mimeOut, mimeCap);

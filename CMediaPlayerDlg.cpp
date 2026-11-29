@@ -8,6 +8,7 @@
 extern "C" int ScStaffPreviewIsRunning(void);
 extern "C" int ScStaffPreviewStopFromHost(void);
 #include "oggDlg.h"
+#include "UpdateCheck.h"
 #include "PlayList.h"
 #include "CEqualizer.h"
 #include "CPianoRoll.h"
@@ -1379,6 +1380,8 @@ BEGIN_MESSAGE_MAP(CMediaPlayerDlg, CCustomBlurDialogExBase)
 	ON_COMMAND(ID_MP_SOFT3DMAZE, OnMpSoft3DMaze)
 	ON_COMMAND(ID_MP_SOFT3DRACE, OnMpSoft3DRace)
 	ON_COMMAND(ID_MP_OMAKETACTICS, OnMpOmakeTactics)
+	ON_COMMAND(ID_MP_TAC_BGM_OGG, OnMpTacBgmOgg)
+	ON_COMMAND(ID_MP_TAC_BGM_HIRES, OnMpTacBgmHires)
 	ON_COMMAND(ID_MP_VIDEO_EXTRACT, OnMpVideoExtract)
 	ON_COMMAND(ID_MP_VIDEO_REPLACE, OnMpVideoReplace)
 	ON_COMMAND(ID_MP_GAME_PRESET, OnMpGamePreset)
@@ -2470,11 +2473,39 @@ BOOL CMediaPlayerDlg::OnInitDialog()
 	if (m_botCd.GetSafeHwnd())
 		addTip(m_botCd, LL14(L"CDプレイヤー（再生・取り込み・曲目検索・書き込み）", L"CD player (play / rip / lookup / burn)", L"Lecteur CD (lecture / extraction / recherche / gravure)", L"Lettore CD (play / estrazione / ricerca / masterizza)", L"Reproductor CD (reproducir / extraer / buscar / grabar)", L"CD 플레이어(재생/추출/검색/굽기)", L"CD播放器（播放/抓轨/检索/刻录）", L"مشغل CD (تشغيل/استخراج/بحث/حرق)", L"CD-плеер (воспроизведение/извлечение/поиск/запись)", L"CD-Player (Play/Rip/Suche/Brennen)", L"Leitor de CD (play / extrair / pesquisa / gravar)", L"CD-speler (afspelen / rippen / zoeken / branden)", L"Odtwarzacz CD (odtwarzanie / zgrywanie / szukanie / nagranie)", L"CD oynatici (oynat / aktar / ara / yaz)"));
 	if (m_botOmake.GetSafeHwnd())
-		addTip(m_botOmake, LL14(L"おまけゲーム（レース・迷路・タクティクス）を選んで遊びます。", L"Pick a bonus game (race, maze, tactics).", L"Choisir un jeu bonus (course, labyrinthe, tactique).", L"Scegli un gioco extra (gara, labirinto, tattica).", L"Elegir un juego extra (carrera, laberinto, táctica).", L"보너스 게임(레이스·미로·택틱스)을 골라 플레이합니다.", L"选择附赠游戏（竞速、迷宫、战棋）。", L"اختر لعبة إضافية (سباق، متاهة، تكتيكات).", L"Выбрать бонусную игру (гонка, лабиринт, тактика).", L"Bonusspiel wählen (Rennen, Labyrinth, Taktik).", L"Escolher um jogo extra (corrida, labirinto, tática).", L"Kies een bonusspel (race, doolhof, tactiek).", L"Wybierz grę dodatkową (wyścig, labirynt, taktyka).", L"Ekstra oyun seç (yarış, labirent, taktik)."));
+		addTip(m_botOmake, LL14(
+			L"おまけゲーム（スカイレーシング「シュリザングヴェルグ」・迷路「ワンダリングロード」・タクティクス「らいらX-シクロネーションムートス-」）を選んで遊びます。",
+			L"Pick a bonus game (Sky Racing \"Shurizangvelg\", Maze \"Wandering Road\", Tactics \"Raira X - Cyclonation Mootos -\").",
+			L"Choisir un jeu bonus (Sky Racing « Shurizangvelg », Labyrinthe « Route Errante », Tactique « Raira X - Cyclonation Mootos - »).",
+			L"Scegli un gioco extra (Sky Racing \"Shurizangvelg\", Labirinto \"Strada Errante\", Tattica \"Raira X - Cyclonation Mootos -\").",
+			L"Elegir un juego extra (Sky Racing \"Shurizangvelg\", Laberinto \"Camino Errante\", Tácticas \"Raira X - Cyclonation Mootos -\").",
+			L"보너스 게임(스카이 레이싱 「슈리장그벨그」·미로 「원더링 로드」·택틱스 「라이라 X-사이클로네이션 무토스-」)을 골라 플레이합니다.",
+			L"选择附赠游戏（天空竞速「修利赞格维尔格」、迷宫「漫游之路」、战棋「莱拉X-环旋穆托斯-」）。",
+			L"اختر لعبة إضافية (سباق السماء \"شوريزانغفيرغ\"، متاهة \"طريق التجوال\"، تكتيك \"رايرا X - سيكلونيشن موتوس -\").",
+			L"Выбрать бонусную игру (Небесные гонки «Шуризангверг», Лабиринт «Блуждающая дорога», Тактика «Райра X - Циклонейшн Мутос -»).",
+			L"Bonusspiel wählen (Sky-Racing „Shurizangvelg“, Labyrinth „Wandernder Pfad“, Taktik „Raira X - Cyclonation Mootos -“).",
+			L"Escolher um jogo extra (Sky Racing \"Shurizangvelg\", Labirinto \"Estrada Errante\", Táticas \"Raira X - Cyclonation Mootos -\").",
+			L"Kies een bonusspel (Sky Racing \"Shurizangvelg\", Doolhof \"Dolende Weg\", Tactiek \"Raira X - Cyclonation Mootos -\").",
+			L"Wybierz grę dodatkową (Sky Racing „Shurizangvelg”, Labirynt „Błądząca Droga”, Taktyka „Raira X - Cyclonation Mootos -”).",
+			L"Ekstra oyun seç (Gökyüzü Yarışı \"Shurizangvelg\", Labirent \"Gezgin Yol\", Taktik \"Raira X - Cyclonation Mootos -\")."));
 	if (m_botShortCfg.GetSafeHwnd())
 		addTip(m_botShortCfg, LL14(L"下部ショートカットの表示を切り替えます。ファルコム特化画面と保存のリセットもここから開けます。", L"Show or hide the bottom shortcuts. Falcom screen and reset-saved are here too.", L"Afficher ou masquer les raccourcis du bas. Ecran Falcom et reinitialisation aussi.", L"Mostra o nascondi le scorciatoie in basso. Anche schermata Falcom e reset.", L"Mostrar u ocultar los atajos de abajo. Tambien pantalla Falcom y restablecer.", L"하단 단축 버튼 표시를 바꿉니다. 팔콤 화면과 저장 초기화도 여기.", L"切换底栏快捷按钮。Falcom画面和重置已存也在这里。", L"إظهار أو إخفاء اختصارات الأسفل. شاشة Falcom وإعادة التعيين أيضاً.", L"Показать или скрыть нижние кнопки. Экран Falcom и сброс тоже здесь.", L"Untere Kurzbefehle ein/aus. Falcom-Bildschirm und Zurucksetzen auch hier.", L"Mostrar ou ocultar os atalhos de baixo. Tela Falcom e redefinir tambem.", L"Onderste snelknoppen tonen of verbergen. Falcom-scherm en reset ook hier.", L"Pokaz lub ukryj dolne skroty. Ekran Falcom i reset tez tutaj.", L"Alt kisayollari goster veya gizle. Falcom ekrani ve sifirlama da burada."));
 	if (m_botRairaX.GetSafeHwnd())
-		addTip(m_botRairaX, LL14(L"タクティクスRPG「らいらX」を開きます。おまけメニューにも残しています。", L"Open the tactics RPG \"Raira X\". It also stays in the Extras menu.", L"Ouvre le RPG tactique « Raira X ». Il reste aussi dans Extras.", L"Apre l'RPG tattico \"Raira X\". Resta anche nel menu Extra.", L"Abre el RPG tactico \"Raira X\". Tambien sigue en Extras.", L"택틱스 RPG \"라이라 X\"를 엽니다. 보너스 메뉴에도 남아 있습니다.", L"打开战棋RPG「莱拉X」。附赠菜单里也还在。", L"يفتح RPG التكتيك \"رايرا X\". يبقى أيضاً في الإضافات.", L"Открыть тактическую RPG «Райра X». Она также в меню бонусов.", L"Offnet das Taktik-RPG „Raira X“. Bleibt auch im Extra-Menu.", L"Abre o RPG tatico \"Raira X\". Continua tambem em Extras.", L"Opent de tactische RPG \"Raira X\". Blijft ook in Extra's.", L"Otwiera taktyczne RPG „Raira X”. Zostaje tez w Dodatkach.", L"Taktik RPG \"Raira X\" acar. Ekstralar menusunde de durur."));
+		addTip(m_botRairaX, LL14(
+			L"タクティクス「らいらX-シクロネーションムートス-」を開きます。おまけメニューにも残しています。",
+			L"Open Tactics \"Raira X - Cyclonation Mootos -\". It also stays in the Extras menu.",
+			L"Ouvre Tactique « Raira X - Cyclonation Mootos - ». Il reste aussi dans Extras.",
+			L"Apre Tattica \"Raira X - Cyclonation Mootos -\". Resta anche nel menu Extra.",
+			L"Abre Tácticas \"Raira X - Cyclonation Mootos -\". También sigue en Extras.",
+			L"택틱스 「라이라 X-사이클로네이션 무토스-」를 엽니다. 보너스 메뉴에도 남아 있습니다.",
+			L"打开战棋「莱拉X-环旋穆托斯-」。附赠菜单里也还在。",
+			L"يفتح تكتيك \"رايرا X - سيكلونيشن موتوس -\". يبقى أيضاً في الإضافات.",
+			L"Открыть Тактику «Райра X - Циклонейшн Мутос -». Она также в меню бонусов.",
+			L"Öffnet Taktik „Raira X - Cyclonation Mootos -“. Bleibt auch im Extra-Menü.",
+			L"Abre Táticas \"Raira X - Cyclonation Mootos -\". Continua também em Extras.",
+			L"Opent Tactiek \"Raira X - Cyclonation Mootos -\". Blijft ook in Extra's.",
+			L"Otwiera Taktykę „Raira X - Cyclonation Mootos -”. Zostaje też w Dodatkach.",
+			L"Taktik \"Raira X - Cyclonation Mootos -\" açar. Ekstralar menüsünde de durur."));
 	if (m_botSasami.GetSafeHwnd())
 		addTip(m_botSasami, LL14(L"ささみコンポーザ。MML・譜面・ロールのそれぞれで MIDI と FM を選べます。", L"Sasami Composer. Pick MIDI or FM under MML, score, and roll.", L"Compositeur Sasami. Choisir MIDI ou FM sous MML, partition et roll.", L"Compositore Sasami. Scegli MIDI o FM sotto MML, partitura e roll.", L"Compositor Sasami. Elige MIDI o FM en MML, partitura y roll.", L"사사미 컴포저. MML·악보·롤에서 MIDI와 FM을 고릅니다.", L"笹见作曲。MML、乐谱、卷帘里分别选 MIDI 或 FM。", L"ملحن ساسامي. اختر MIDI أو FM تحت MML والنوتة والرول.", L"Композитор Sasami. MIDI или FM в MML, партитуре и ролле.", L"Sasami-Komponist. MIDI oder FM unter MML, Partitur und Rolle.", L"Compositor Sasami. Escolha MIDI ou FM em MML, partitura e roll.", L"Sasami-componist. Kies MIDI of FM onder MML, partituur en roll.", L"Kompozytor Sasami. MIDI albo FM w MML, partyturze i rolce.", L"Sasami besteci. MML, skor ve ruloda MIDI veya FM sec."));
 	if (m_botSet.GetSafeHwnd())
@@ -2649,6 +2680,7 @@ BOOL CMediaPlayerDlg::RelayPreTranslateMessage(MSG* pMsg)
 	if (relayBtn(m_loop, &CMediaPlayerDlg::ShowPlayModeExtrasMenu)) return TRUE;
 	if (relayBtn(m_random, &CMediaPlayerDlg::ShowPlayModeExtrasMenu)) return TRUE;
 	if (m_botMirror.GetSafeHwnd() && relayBtn(m_botMirror, &CMediaPlayerDlg::ShowMirrorExtrasMenu)) return TRUE;
+	if (m_botRairaX.GetSafeHwnd() && relayBtn(m_botRairaX, &CMediaPlayerDlg::ShowRairaXMenu)) return TRUE;
 	if (m_botSleep.GetSafeHwnd()
 		&& (pMsg->message == WM_RBUTTONUP || pMsg->message == WM_CONTEXTMENU)
 		&& pMsg->hwnd == m_botSleep.GetSafeHwnd()) {
@@ -5548,6 +5580,18 @@ void CMediaPlayerDlg::OnTimer(UINT nIDEvent)
 			// ジャケットを左へ分離している間はバナー内蔵ジャケが無いので
 			// ホバー演出(タイトル減光・ジャケ前面化)は無効化する。
 			g_mpBannerHover = (!g_mpSideJacket && m_bannerRect.PtInRect(pt)) ? 1 : 0;
+			{
+				/* 停止中、ホバーが変わったフレームだけバナー合成を起こす。 */
+				static int s_hov = -1;
+				extern int playf;
+				extern int plf;
+				extern void COgg_RequestStoppedBanner();
+				if (s_hov != g_mpBannerHover) {
+					s_hov = g_mpBannerHover;
+					if (plf == 0 && playf == 0)
+						COgg_RequestStoppedBanner();
+				}
+			}
 
 			// info パネルスクロールは TheadLoop から vblank で駆動（60fps・1px）
 			// Timer3 では行わない（精度不足のため TheadLoop ベースに移植済み）
@@ -5615,6 +5659,9 @@ void CMediaPlayerDlg::OnSize(UINT nType, int cx, int cy)
 	// 未準備の GetCheck/DoLayout は ENSURE→「引数が正しくありません」。
 	if (!m_uiReady)
 		return;
+	extern void COgg_RequestStoppedBanner();
+	if (nType != SIZE_MINIMIZED)
+		COgg_RequestStoppedBanner();
 	try {
 	if (nType == SIZE_MINIMIZED) {
 		if (m_mini.GetSafeHwnd() && m_mini.GetCheck() && og && ::IsWindow(og->GetSafeHwnd())) {
@@ -7111,6 +7158,42 @@ void CMediaPlayerDlg::OnPaint()
 	}
 	CCC_InvalidateKidsIfHostFullPaint(this);
 	extern void COgg_ClearGdiPaintPending();
+	/* バナー／ジャケ／曲情報だけの更新では、クライアント全面のバッファ塗りと
+	   ステータス帯を作らない。再生中はバナーが毎 vblank 来るので、ここが CPU の本体。 */
+	auto clipIn = [](const CRect& outer, const CRect& inner) -> bool {
+		return !outer.IsRectEmpty() && !inner.IsRectEmpty()
+			&& inner.left >= outer.left && inner.top >= outer.top
+			&& inner.right <= outer.right && inner.bottom <= outer.bottom;
+	};
+	auto chromeClip = [&](const CRect& clip) -> bool {
+		if (clip.IsRectEmpty()) return false;
+		CRect u(0, 0, 0, 0);
+		bool any = false;
+		auto add = [&](const CRect& r) {
+			if (r.IsRectEmpty()) return;
+			if (!any) { u = r; any = true; }
+			else { CRect t; t.UnionRect(&u, &r); u = t; }
+		};
+		add(m_bannerRect);
+		add(m_jacketRect);
+		add(m_infoPanelRect);
+		return any && clipIn(u, clip);
+	};
+	auto paintChrome = [&](CDC* pdc, const CRect& clip) {
+		CRect hit;
+		const bool hitBanner = !m_bannerRect.IsRectEmpty() && hit.IntersectRect(&clip, &m_bannerRect);
+		if (hitBanner) {
+			if (IsBannerSoft3D())
+				PresentBannerSoft3D(pdc);
+			else
+				BlitVisualizer(pdc);
+		}
+		DrawSidePanels(pdc);
+		if (!m_infoPanelRect.IsRectEmpty() && hit.IntersectRect(&clip, &m_infoPanelRect))
+			DrawTrackFadeOverlay(pdc, m_infoPanelRect);
+		if (hitBanner)
+			COgg_ClearGdiPaintPending();
+	};
 #if CCUSTOM_AERO_SUPPORT
 	// アクリル(Win11) パス
 	// CCC_PaintAeroGaps は SelectClipRgn を書き換えるため SaveDC/RestoreDC で挟む。
@@ -7120,9 +7203,16 @@ void CMediaPlayerDlg::OnPaint()
 	if (savedata.aero == 1 && CCC_IsWin11()) {
 		CPaintDC dc(this);
 		CRect clipBox; dc.GetClipBox(&clipBox);
+		if (chromeClip(clipBox)) {
+			paintChrome(&dc, clipBox);
+			return;
+		}
+		// PtInRect は右下端が外れる。パネル矩形そのものの Invalidate だと
+		// 「中だけ」判定が外れ、スクロール毎にステータス帯まで塗り直していた。
 		auto clipInside = [](const CRect& clip, const CRect& rect) -> bool {
-			return !rect.IsRectEmpty()
-				&& rect.PtInRect(clip.TopLeft()) && rect.PtInRect(clip.BottomRight());
+			return !rect.IsRectEmpty() && !clip.IsRectEmpty()
+				&& clip.left >= rect.left && clip.top >= rect.top
+				&& clip.right <= rect.right && clip.bottom <= rect.bottom;
 		};
 		// サイドパネルだけの再描画(曲情報スクロール等)では gap クリアをしない。
 		// アクリル gap クリア→再描画の1フレーム空白が曲番号 GDI のちらつきになる。
@@ -7162,6 +7252,10 @@ void CMediaPlayerDlg::OnPaint()
 #endif
 	CPaintDC pdc(this);
 	CRect clipBox; pdc.GetClipBox(&clipBox);
+	if (chromeClip(clipBox)) {
+		paintChrome(&pdc, clipBox);
+		return;
+	}
 	bool hitBanner = !m_bannerRect.IsRectEmpty() && CRect().IntersectRect(&clipBox, &m_bannerRect);
 	// 非アクリル時は背景をベース色で塗る。バナー/サイドパネルは直後の Blit/GDI で
 	// 完全に上書きするため除外する（先に塗ると一瞬フラッシュしてちらつく）。
@@ -12460,7 +12554,21 @@ void CMediaPlayerDlg::ShowToolsExtrasMenu(CPoint screenPt)
 				L"이미지 슬라이드쇼. 플레이리스트를 BGM으로 사용 가능", L"图片幻灯片；可用播放列表作 BGM", L"عرض شرائح للصور؛ يمكن استخدام قائمة التشغيل كـ BGM", L"Слайд-шоу изображений; плейлист как BGM", L"Bild-Diashow; Playlist als BGM möglich",
 				L"Apresentação de imagens; playlist como BGM", L"Afbeeldingsdiavoorstelling; afspeellijst als BGM", L"Pokaz obrazów; playlista jako BGM", L"Görüntü slayt gösterisi; çalma listesi BGM olabilir"));
 		AddOmakeMenuItems(sub->AddSubMenu(LL14(L"おまけ", L"Extras", L"Bonus", L"Extra", L"Extras", L"보너스", L"附赠", L"إضافات", L"Бонус", L"Extras", L"Extras", L"Extra's", L"Dodatki", L"Ekstralar"),
-			LL14(L"おまけゲーム（レース・迷路・タクティクス）", L"Bonus games (race, maze, tactics)", L"Jeux bonus (course, labyrinthe, tactique)", L"Giochi extra (gara, labirinto, tattica)", L"Juegos extra (carrera, laberinto, táctica)", L"보너스 게임(레이스·미로·택틱스)", L"附赠游戏（竞速、迷宫、战棋）", L"ألعاب إضافية (سباق، متاهة، تكتيكات)", L"Бонусные игры (гонка, лабиринт, тактика)", L"Bonusspiele (Rennen, Labyrinth, Taktik)", L"Jogos extra (corrida, labirinto, tática)", L"Bonusspellen (race, doolhof, tactiek)", L"Gry dodatkowe (wyścig, labirynt, taktyka)", L"Ekstra oyunlar (yarış, labirent, taktik)")));
+			LL14(
+				L"おまけゲーム（スカイレーシング「シュリザングヴェルグ」・迷路「ワンダリングロード」・タクティクス「らいらX-シクロネーションムートス-」）",
+				L"Bonus games (Sky Racing \"Shurizangvelg\", Maze \"Wandering Road\", Tactics \"Raira X - Cyclonation Mootos -\")",
+				L"Jeux bonus (Sky Racing « Shurizangvelg », Labyrinthe « Route Errante », Tactique « Raira X - Cyclonation Mootos - »)",
+				L"Giochi extra (Sky Racing \"Shurizangvelg\", Labirinto \"Strada Errante\", Tattica \"Raira X - Cyclonation Mootos -\")",
+				L"Juegos extra (Sky Racing \"Shurizangvelg\", Laberinto \"Camino Errante\", Tácticas \"Raira X - Cyclonation Mootos -\")",
+				L"보너스 게임(스카이 레이싱 「슈리장그벨그」·미로 「원더링 로드」·택틱스 「라이라 X-사이클로네이션 무토스-」)",
+				L"附赠游戏（天空竞速「修利赞格维尔格」、迷宫「漫游之路」、战棋「莱拉X-环旋穆托斯-」）",
+				L"ألعاب إضافية (سباق السماء \"شوريزانغفيرغ\"، متاهة \"طريق التجوال\"، تكتيك \"رايرا X - سيكلونيشن موتوس -\")",
+				L"Бонусные игры (Небесные гонки «Шуризангверг», Лабиринт «Блуждающая дорога», Тактика «Райра X - Циклонейшн Мутос -»)",
+				L"Bonusspiele (Sky-Racing „Shurizangvelg“, Labyrinth „Wandernder Pfad“, Taktik „Raira X - Cyclonation Mootos -“)",
+				L"Jogos extra (Sky Racing \"Shurizangvelg\", Labirinto \"Estrada Errante\", Táticas \"Raira X - Cyclonation Mootos -\")",
+				L"Bonusspellen (Sky Racing \"Shurizangvelg\", Doolhof \"Dolende Weg\", Tactiek \"Raira X - Cyclonation Mootos -\")",
+				L"Gry dodatkowe (Sky Racing „Shurizangvelg”, Labirynt „Błądząca Droga”, Taktyka „Raira X - Cyclonation Mootos -”)",
+				L"Ekstra oyunlar (Gökyüzü Yarışı \"Shurizangvelg\", Labirent \"Gezgin Yol\", Taktik \"Raira X - Cyclonation Mootos -\")")));
 		sub->AddCommand(ID_MP_SSVIZ,
 			LL14(L"SS ビジュアライザ", L"SS visualizer", L"Visualiseur SS", L"Visualizzatore SS", L"Visualizador SS", L"SS 비주얼", L"SS 可视化", L"عارض SS", L"SS-визуализатор", L"SS-Visualizer", L"Visual SS", L"SS-visualizer", L"Wizual SS", L"SS gorsel"),
 			LL14(L"スクリーンセーバー風ビジュアライザを開きます", L"Open the screensaver-style visualizer", L"Ouvrir le visualiseur type ecran de veille", L"Apri il visualizzatore stile screensaver", L"Abrir el visualizador tipo protector", L"화면보호기풍 비주얼라이저를 엽니다", L"打开屏保风格可视化器", L"فتح العارض بأسلوب شاشة التوقف", L"Открыть визуализатор в стиле заставки", L"Screensaver-Visualizer oeffnen", L"Abrir o visualizador estilo protetor", L"Screensaver-achtige visualizer openen", L"Otworz wizualizer w stylu wygaszacza", L"Ekran koruyucu tarzi gorseli ac"));
@@ -14036,7 +14144,7 @@ void CMediaPlayerDlg::OnMpDigitize() { OpenDigitizeModeless(this); }
 void CMediaPlayerDlg::OnMpVoiceChanger() { OpenVoiceChangerModeless(this); }
 void CMediaPlayerDlg::OnMpTunerPractice() { OpenTunerPracticeModeless(this); }
 void CMediaPlayerDlg::OnMpPhotoFrame() { OpenPhotoFrameModeless(this); }
-void CMediaPlayerDlg::OnMpSoft3DMaze() { CloseOmakeTacticsIfOpen(); OpenSoft3DMazeModeless(this); }
+void CMediaPlayerDlg::OnMpSoft3DMaze() { if (IsUpdateBonusBusy()) return; CloseOmakeTacticsIfOpen(); OpenSoft3DMazeModeless(this); }
 void CMediaPlayerDlg::OnMpVstHost() { OpenVstHostModeless(this); }
 void CMediaPlayerDlg::OnMpSasamiText() { CSasamiTextDlg::OpenOwned(this); }
 void CMediaPlayerDlg::OnMpSasamiMidi() { CSasamiMidiScoreDlg::OpenOwned(this); }
@@ -14056,8 +14164,8 @@ void CMediaPlayerDlg::OnMpSasamiFmRoll()
 		CSasamiPianoRollDlg::OpenForFm(sc);
 }
 void CMediaPlayerDlg::OnMpCdPlayer() { OpenCdPlayerModeless(this); }
-void CMediaPlayerDlg::OnMpSoft3DRace() { CloseOmakeTacticsIfOpen(); OpenSoft3DRaceModeless(this); }
-void CMediaPlayerDlg::OnMpOmakeTactics() { OpenOmakeTacticsModeless(this); }
+void CMediaPlayerDlg::OnMpSoft3DRace() { if (IsUpdateBonusBusy()) return; CloseOmakeTacticsIfOpen(); OpenSoft3DRaceModeless(this); }
+void CMediaPlayerDlg::OnMpOmakeTactics() { if (IsUpdateBonusBusy()) return; OpenOmakeTacticsModeless(this); }
 
 void CMediaPlayerDlg::AddBotVisChecks(CCustomPopupMenu* menu)
 {
@@ -14075,7 +14183,21 @@ void CMediaPlayerDlg::AddBotVisChecks(CCustomPopupMenu* menu)
 		LL14(L"下部にキャプチャボタンを出します", L"Show the Capture button on the bottom bar", L"Afficher Capture sur la barre du bas", L"Mostra Cattura sulla barra in basso", L"Mostrar Captura en la barra inferior", L"하단에 캡처 버튼을 표시", L"在底栏显示捕获", L"إظهار الالتقاط في الشريط السفلي", L"Показать Захват на нижней панели", L"Capture unten anzeigen", L"Mostrar Captura na barra inferior", L"Opname onderaan tonen", L"Pokaz Przechwyt na dolnym pasku", L"Altta Yakala dugmesini goster"));
 	chk(ID_MP_BOTVIS_RAIRAX, kMpBotRairaX,
 		LL14(L"らいらX", L"Raira X", L"Raira X", L"Raira X", L"Raira X", L"라이라 X", L"莱拉X", L"رايرا X", L"Райра X", L"Raira X", L"Raira X", L"Raira X", L"Raira X", L"Raira X"),
-		LL14(L"短縮ボタン設定の右に、タクティクス「らいらX」を出します", L"Show tactics \"Raira X\" just right of Shortcut buttons", L"Afficher le tactique « Raira X » a droite des raccourcis", L"Mostra la tattica \"Raira X\" a destra delle scorciatoie", L"Mostrar la tactica \"Raira X\" a la derecha de los atajos", L"단축 버튼 설정 오른쪽에 택틱스 \"라이라 X\"", L"在快捷按钮设置右侧显示战棋「莱拉X」", L"إظهار تكتيك \"رايرا X\" يمين الاختصارات", L"Показать тактику «Райра X» справа от кнопок", L"Taktik „Raira X“ rechts von den Kurzbefehlen", L"Mostrar tatica \"Raira X\" a direita dos atalhos", L"Toon tactiek \"Raira X\" rechts van de snelknoppen", L"Pokaz taktyke „Raira X” na prawo od skrotow", L"Kisayollarin sagina taktik \"Raira X\""));
+		LL14(
+			L"短縮ボタン設定の右に、タクティクス「らいらX-シクロネーションムートス-」を出します",
+			L"Show Tactics \"Raira X - Cyclonation Mootos -\" just right of Shortcut buttons",
+			L"Afficher Tactique « Raira X - Cyclonation Mootos - » à droite des raccourcis",
+			L"Mostra Tattica \"Raira X - Cyclonation Mootos -\" a destra delle scorciatoie",
+			L"Mostrar Tácticas \"Raira X - Cyclonation Mootos -\" a la derecha de los atajos",
+			L"단축 버튼 설정 오른쪽에 택틱스 「라이라 X-사이클로네이션 무토스-」를 표시",
+			L"在快捷按钮设置右侧显示战棋「莱拉X-环旋穆托斯-」",
+			L"إظهار تكتيك \"رايرا X - سيكلونيشن موتوس -\" يمين الاختصارات",
+			L"Показать Тактику «Райра X - Циклонейшн Мутос -» справа от кнопок",
+			L"Taktik „Raira X - Cyclonation Mootos -“ rechts von den Kurzbefehlen anzeigen",
+			L"Mostrar Táticas \"Raira X - Cyclonation Mootos -\" à direita dos atalhos",
+			L"Toon Tactiek \"Raira X - Cyclonation Mootos -\" rechts van de snelknoppen",
+			L"Pokaż Taktykę „Raira X - Cyclonation Mootos -” na prawo od skrótów",
+			L"Kısayolların sağına Taktik \"Raira X - Cyclonation Mootos -\" göster"));
 	chk(ID_MP_BOTVIS_SASAMI, kMpBotSasami,
 		LL14(L"ささみコンポーザ", L"Sasami Composer", L"Compositeur Sasami", L"Compositore Sasami", L"Compositor Sasami", L"사사미 컴포저", L"笹见作曲", L"ملحن ساسامي", L"Композитор Sasami", L"Sasami-Komponist", L"Compositor Sasami", L"Sasami-componist", L"Kompozytor Sasami", L"Sasami besteci"),
 		LL14(L"下部にささみコンポーザ（MML・譜面・ロール）を出します", L"Show Sasami Composer (MML, score, roll) on the bottom bar", L"Afficher le compositeur Sasami (MML, partition, roll) en bas", L"Mostra il compositore Sasami (MML, spartito, roll) in basso", L"Mostrar el compositor Sasami (MML, partitura, roll) abajo", L"하단에 사사미 컴포저(MML·악보·롤)를 표시", L"在底栏显示笹见作曲（MML、乐谱、卷帘）", L"إظهار ملحن ساسامي (MML والنوتة والرول) بالأسفل", L"Показать композитор Sasami (MML, партитура, ролл) внизу", L"Sasami-Komponist (MML, Partitur, Rolle) unten anzeigen", L"Mostrar o compositor Sasami (MML, partitura, roll) embaixo", L"Sasami-componist (MML, partituur, roll) onderaan tonen", L"Pokaz kompozytor Sasami (MML, partytura, rolka) na dole", L"Altta Sasami besteci (MML, skor, rulo) goster"));
@@ -14110,7 +14232,21 @@ void CMediaPlayerDlg::AddBotVisChecks(CCustomPopupMenu* menu)
 		LL14(L"下部にCDプレイヤーを出します", L"Show the CD player on the bottom bar", L"Afficher le lecteur CD en bas", L"Mostra il lettore CD in basso", L"Mostrar el reproductor CD abajo", L"하단에 CD 플레이어를 표시", L"在底栏显示CD播放器", L"إظهار مشغل CD بالأسفل", L"Показать CD-плеер внизу", L"CD-Player unten anzeigen", L"Mostrar o leitor de CD embaixo", L"CD-speler onderaan tonen", L"Pokaz odtwarzacz CD na dole", L"Altta CD oynatici goster"));
 	chk(ID_MP_BOTVIS_MAZE, kMpBotOmake,
 		LL14(L"おまけ", L"Extras", L"Bonus", L"Extra", L"Extras", L"보너스", L"附赠", L"إضافات", L"Бонус", L"Extras", L"Extras", L"Extra's", L"Dodatki", L"Ekstralar"),
-		LL14(L"下部におまけ（レース・迷路・タクティクス）を出します", L"Show Extras (race, maze, tactics) on the bottom bar", L"Afficher Extras (course, labyrinthe, tactique) en bas", L"Mostra Extra (gara, labirinto, tattica) in basso", L"Mostrar Extras (carrera, laberinto, tactica) abajo", L"하단에 보너스(레이스·미로·택틱스)를 표시", L"在底栏显示附赠（竞速、迷宫、战棋）", L"إظهار الإضافات (سباق ومتاهة وتكتيك) بالأسفل", L"Показать бонус (гонка, лабиринт, тактика) внизу", L"Extras (Rennen, Labyrinth, Taktik) unten anzeigen", L"Mostrar Extras (corrida, labirinto, tatica) embaixo", L"Extra's (race, doolhof, tactiek) onderaan tonen", L"Pokaz Dodatki (wyscig, labirynt, taktyka) na dole", L"Altta Ekstralar (yaris, labirent, taktik) goster"));
+		LL14(
+			L"下部におまけ（スカイレーシング「シュリザングヴェルグ」・迷路「ワンダリングロード」・タクティクス「らいらX-シクロネーションムートス-」）を出します",
+			L"Show Extras (Sky Racing \"Shurizangvelg\", Maze \"Wandering Road\", Tactics \"Raira X - Cyclonation Mootos -\") on the bottom bar",
+			L"Afficher Extras (Sky Racing « Shurizangvelg », Labyrinthe « Route Errante », Tactique « Raira X - Cyclonation Mootos - ») en bas",
+			L"Mostra Extra (Sky Racing \"Shurizangvelg\", Labirinto \"Strada Errante\", Tattica \"Raira X - Cyclonation Mootos -\") in basso",
+			L"Mostrar Extras (Sky Racing \"Shurizangvelg\", Laberinto \"Camino Errante\", Tácticas \"Raira X - Cyclonation Mootos -\") abajo",
+			L"하단에 보너스(스카이 레이싱 「슈리장그벨그」·미로 「원더링 로드」·택틱스 「라이라 X-사이클로네이션 무토스-」)를 표시",
+			L"在底栏显示附赠（天空竞速「修利赞格维尔格」、迷宫「漫游之路」、战棋「莱拉X-环旋穆托斯-」）",
+			L"إظهار الإضافات (سباق السماء \"شوريزانغفيرغ\"، متاهة \"طريق التجوال\"، تكتيك \"رايرا X - سيكلونيشن موتوس -\") بالأسفل",
+			L"Показать бонус (Небесные гонки «Шуризангверг», Лабиринт «Блуждающая дорога», Тактика «Райра X - Циклонейшн Мутос -») внизу",
+			L"Extras (Sky-Racing „Shurizangvelg“, Labyrinth „Wandernder Pfad“, Taktik „Raira X - Cyclonation Mootos -“) unten anzeigen",
+			L"Mostrar Extras (Sky Racing \"Shurizangvelg\", Labirinto \"Estrada Errante\", Táticas \"Raira X - Cyclonation Mootos -\") embaixo",
+			L"Extra's (Sky Racing \"Shurizangvelg\", Doolhof \"Dolende Weg\", Tactiek \"Raira X - Cyclonation Mootos -\") onderaan tonen",
+			L"Pokaż Dodatki (Sky Racing „Shurizangvelg”, Labirynt „Błądząca Droga”, Taktyka „Raira X - Cyclonation Mootos -”) na dole",
+			L"Altta Ekstralar (Gökyüzü Yarışı \"Shurizangvelg\", Labirent \"Gezgin Yol\", Taktik \"Raira X - Cyclonation Mootos -\") göster"));
 	menu->AddSeparator();
 	chk(ID_MP_BOTVIS_SET, kMpBotSettings,
 		LL14(L"設定", L"Settings", L"Reglages", L"Impostazioni", L"Ajustes", L"설정", L"设置", L"إعدادات", L"Настройки", L"Einstellungen", L"Config.", L"Instellingen", L"Ustawienia", L"Ayarlar"),
@@ -14229,35 +14365,169 @@ void CMediaPlayerDlg::OnBotSasami()
 	}
 }
 
+static void AddTacBgmQualityItems(CCustomPopupMenu* menu);
+
 void CMediaPlayerDlg::AddOmakeMenuItems(CCustomPopupMenu* menu)
 {
 	if (!menu) return;
 	menu->AddCommand(ID_MP_SOFT3DRACE,
-		LL14(L"おまけレース…", L"Bonus race…", L"Course bonus…", L"Gara extra…", L"Carrera extra…",
-			L"보너스 레이스…", L"附赠竞速…", L"سباق إضافي…", L"Бонусная гонка…", L"Bonus-Rennen…",
-			L"Corrida extra…", L"Bonusrace…", L"Wyścig dodatkowy…", L"Ekstra yarış…"),
-		LL14(L"空中コースを飛ぶレース。アイテムで再生とブースト等に干渉します", L"Fly an aerial course; items tweak playback and boosts", L"Course aérienne ; objets affectent lecture et boosts", L"Gara aerea; oggetti influenzano riproduzione e boost", L"Carrera aérea; objetos afectan reproducción y boosts",
-			L"공중 코스를 나는 레이스. 아이템이 재생·부스트에 개입", L"空中赛道竞速；道具干预播放与加速等", L"سباق جوي؛ العناصر تؤثر على التشغيل والدفع", L"Воздушная гонка; предметы влияют на воспроизведение и бусты", L"Luftrennen; Items greifen in Wiedergabe und Boosts ein",
-			L"Corrida aérea; itens afetam reprodução e boosts", L"Luchtrace; items grijpen in op afspelen en boosts", L"Wyścig powietrzny; przedmioty wpływają na odtwarzanie i boosty", L"Hava yarışı; öğeler çalma ve boost’a müdahale eder"));
+		LL14(
+			L"スカイレーシング「シュリザングヴェルグ」…",
+			L"Sky Racing \"Shurizangvelg\"…",
+			L"Sky Racing « Shurizangvelg »…",
+			L"Sky Racing \"Shurizangvelg\"…",
+			L"Sky Racing \"Shurizangvelg\"…",
+			L"스카이 레이싱 「슈리장그벨그」…",
+			L"天空竞速「修利赞格维尔格」…",
+			L"سباق السماء \"شوريزانغفيرغ\"…",
+			L"Небесные гонки «Шуризангверг»…",
+			L"Sky-Racing „Shurizangvelg“…",
+			L"Sky Racing \"Shurizangvelg\"…",
+			L"Sky Racing \"Shurizangvelg\"…",
+			L"Sky Racing „Shurizangvelg”…",
+			L"Gökyüzü Yarışı \"Shurizangvelg\"…"),
+		LL14(L"空中コースを飛ぶスカイレーシング。アイテムで再生とブースト等に干渉します", L"Fly an aerial course in Sky Racing; items tweak playback and boosts", L"Sky Racing sur un parcours aérien ; objets affectent lecture et boosts", L"Sky Racing su un percorso aereo; oggetti influenzano riproduzione e boost", L"Sky Racing en un recorrido aéreo; objetos afectan reproducción y boosts",
+			L"공중 코스를 나는 스카이 레이싱. 아이템이 재생·부스트에 개입", L"空中赛道天空竞速；道具干预播放与加速等", L"سباق سماء على مسار جوي؛ العناصر تؤثر على التشغيل والدفع", L"Небесные гонки по воздушной трассе; предметы влияют на воспроизведение и бусты", L"Sky-Racing auf einer Luftstrecke; Items greifen in Wiedergabe und Boosts ein",
+			L"Sky Racing em um percurso aéreo; itens afetam reprodução e boosts", L"Sky Racing op een luchtracecircuit; items grijpen in op afspelen en boosts", L"Sky Racing na torze powietrznym; przedmioty wpływają na odtwarzanie i boosty", L"Hava pistinde Gökyüzü Yarışı; öğeler çalma ve boost’a müdahale eder"));
 	menu->AddCommand(ID_MP_SOFT3DMAZE,
-		LL14(L"おまけ迷路ゲーム…", L"Bonus maze game…", L"Jeu de labyrinthe bonus…", L"Labirinto extra…", L"Laberinto extra…",
-			L"보너스 미로 게임…", L"附赠迷宫游戏…", L"لعبة متاهة إضافية…", L"Бонусный лабиринт…", L"Bonus-Labyrinthspiel…",
-			L"Labirinto extra…", L"Bonus-doolhofspel…", L"Labirynt dodatkowy…", L"Ekstra labirent oyunu…"),
+		LL14(
+			L"迷路「ワンダリングロード」…",
+			L"Maze \"Wandering Road\"…",
+			L"Labyrinthe « Route Errante »…",
+			L"Labirinto \"Strada Errante\"…",
+			L"Laberinto \"Camino Errante\"…",
+			L"미로 「원더링 로드」…",
+			L"迷宫「漫游之路」…",
+			L"متاهة \"طريق التجوال\"…",
+			L"Лабиринт «Блуждающая дорога»…",
+			L"Labyrinth „Wandernder Pfad“…",
+			L"Labirinto \"Estrada Errante\"…",
+			L"Doolhof \"Dolende Weg\"…",
+			L"Labirynt „Błądząca Droga”…",
+			L"Labirent \"Gezgin Yol\"…"),
 		LL14(L"大きさで迷路を生成。アイテムでテンポ・ピッチ・次曲・EQ に干渉します", L"Generate a maze by size; items tweak tempo, pitch, next track, EQ", L"Labyrinthe par taille ; objets affectent tempo, hauteur, piste, EQ", L"Labirinto per dimensione; oggetti influenzano tempo, pitch, brano, EQ", L"Laberinto por tamaño; objetos afectan tempo, tono, pista, EQ",
 			L"크기로 미로 생성. 아이템이 템포·피치·다음 곡·EQ에 개입", L"按大小生成迷宫；道具干预速度、音高、下一曲、EQ", L"متاهة حسب الحجم؛ العناصر تؤثر على الإيقاع والطبقة والمسار وEQ", L"Лабиринт по размеру; предметы влияют на темп, высоту, трек, EQ", L"Labyrinth nach Größe; Items greifen in Tempo, Tonhöhe, Titel, EQ ein",
 			L"Labirinto por tamanho; itens afetam tempo, tom, faixa, EQ", L"Doolhof op grootte; items grijpen in op tempo, toon, nummer, EQ", L"Labirynt wg rozmiaru; przedmioty wpływają na tempo, wysokość, utwór, EQ", L"Boyuta göre labirent; öğeler tempo, perde, parça, EQ’ye müdahale eder"));
 	menu->AddCommand(ID_MP_OMAKETACTICS,
-		LL14(L"タクティクスRPG「らいらX」", L"Tactics RPG \"Raira X\"", L"RPG tactique « Raira X »", L"RPG tattico \"Raira X\"", L"RPG táctico \"Raira X\"",
-			L"택틱스 RPG \"라이라 X\"", L"战棋RPG「莱拉X」", L"تكتيك RPG \"رايرا X\"", L"Тактическая RPG «Райра X»", L"Taktik-RPG „Raira X“",
-			L"RPG tático \"Raira X\"", L"Tactische RPG \"Raira X\"", L"Taktyczne RPG „Raira X”", L"Taktik RYO \"Raira X\""),
+		LL14(
+			L"タクティクス「らいらX-シクロネーションムートス-」",
+			L"Tactics \"Raira X - Cyclonation Mootos -\"",
+			L"Tactique « Raira X - Cyclonation Mootos - »",
+			L"Tattica \"Raira X - Cyclonation Mootos -\"",
+			L"Tácticas \"Raira X - Cyclonation Mootos -\"",
+			L"택틱스 「라이라 X-사이클로네이션 무토스-」",
+			L"战棋「莱拉X-环旋穆托斯-」",
+			L"تكتيك \"رايرا X - سيكلونيشن موتوس -\"",
+			L"Тактика «Райра X - Циклонейшн Мутос -»",
+			L"Taktik „Raira X - Cyclonation Mootos -“",
+			L"Táticas \"Raira X - Cyclonation Mootos -\"",
+			L"Tactiek \"Raira X - Cyclonation Mootos -\"",
+			L"Taktyka „Raira X - Cyclonation Mootos -”",
+			L"Taktik \"Raira X - Cyclonation Mootos -\""),
 		LL14(L"ファンタジー風のターン制シミュレーション。キャラを育てて全100ステージに挑みます", L"Fantasy turn-based tactics; train characters and take on 100 stages", L"Tactique au tour par tour fantasy ; entraînez vos héros sur 100 niveaux", L"Tattica a turni fantasy; allena i personaggi in 100 livelli", L"Táctica por turnos de fantasía; entrena personajes en 100 fases",
 			L"판타지 턴제 시뮬레이션. 캐릭터를 키워 100스테이지에 도전", L"奇幻回合制战棋；培养角色挑战全100关", L"تكتيكات فانتازيا بالأدوار؛ درّب الشخصيات وتحدَّ 100 مرحلة", L"Фэнтезийная пошаговая тактика; развивайте героев и пройдите 100 этапов", L"Rundenbasierte Fantasy-Taktik; Figuren trainieren, 100 Stufen meistern",
 			L"Tática por turnos de fantasia; treine personagens em 100 fases", L"Fantasy-tactiek in beurten; train personages in 100 levels", L"Fantastyczna taktyka turowa; rozwijaj postacie przez 100 etapów", L"Fantastik sıra tabanlı taktik; karakter geliştir, 100 bölüme meydan oku"));
 	menu->SetLastItemBold(TRUE);
+	AddTacBgmQualityItems(menu);
+}
+
+static void AddTacBgmQualityItems(CCustomPopupMenu* menu)
+{
+	if (!menu) return;
+	menu->AddSeparator();
+	menu->AddCheck(ID_MP_TAC_BGM_OGG,
+		LL14(L"音質  ogg", L"Quality  ogg", L"Qualité  ogg", L"Qualità  ogg", L"Calidad  ogg",
+			L"음질  ogg", L"音质  ogg", L"الجودة  ogg", L"Качество  ogg", L"Qualität  ogg",
+			L"Qualidade  ogg", L"Kwaliteit  ogg", L"Jakość  ogg", L"Kalite  ogg"),
+		savedata.tacBgmHires == 0,
+		LL14(L"曲ファイルのレートで再生します。多くは 48kHz で、敗北曲は別のレートです",
+			L"Plays at the file rate. Most tracks are 48 kHz; the defeat track differs",
+			L"Lecture au taux du fichier. La plupart sont en 48 kHz ; la défaite diffère",
+			L"Riproduce alla frequenza del file. Quasi tutto è a 48 kHz; la sconfitta differisce",
+			L"Reproduce a la tasa del archivo. Casi todo es a 48 kHz; la derrota difiere",
+			L"파일 레이트로 재생합니다. 대개 48kHz이고 패배곡은 다릅니다",
+			L"按文件采样率播放。多为 48kHz，败北曲不同",
+			L"التشغيل بمعدل الملف. الغالب 48 كيلوهرتز، وأغنية الهزيمة تختلف",
+			L"Воспроизведение с частотой файла. Чаще 48 кГц, тема поражения иная",
+			L"Wiedergabe mit der Dateirate. Meist 48 kHz, das Niederlage-Stück anders",
+			L"Toca na taxa do arquivo. Quase tudo é 48 kHz; a derrota difere",
+			L"Speelt op de bestandssnelheid. Meestal 48 kHz, het nederlaagstuk wijkt af",
+			L"Odtwarzanie z częstotliwością pliku. Zwykle 48 kHz, utwór porażki jest inny",
+			L"Dosya hızında çalar. Çoğu 48 kHz, yenilgi parçası farklıdır"),
+		TRUE);
+	menu->AddCheck(ID_MP_TAC_BGM_HIRES,
+		LL14(L"音質  HiRes", L"Quality  HiRes", L"Qualité  HiRes", L"Qualità  HiRes", L"Calidad  HiRes",
+			L"음질  HiRes", L"音质  HiRes", L"الجودة  HiRes", L"Качество  HiRes", L"Qualität  HiRes",
+			L"Qualidade  HiRes", L"Kwaliteit  HiRes", L"Jakość  HiRes", L"Kalite  HiRes"),
+		savedata.tacBgmHires != 0,
+		LL14(L"96kHz / 24bit の暗号 FLAC。無いときは受け取り、効果音も 96kHz になります",
+			L"Encrypted 96 kHz / 24-bit FLAC. Missing files are downloaded, and effects also run at 96 kHz",
+			L"FLAC chiffré 96 kHz / 24 bits. Télécharge si absent, effets aussi à 96 kHz",
+			L"FLAC cifrato a 96 kHz / 24 bit. Scarica se manca, effetti anche a 96 kHz",
+			L"FLAC cifrado a 96 kHz / 24 bits. Descarga si falta, efectos también a 96 kHz",
+			L"96kHz / 24bit 암호 FLAC. 없으면 받고, 효과음도 96kHz가 됩니다",
+			L"96kHz / 24bit 加密 FLAC。没有就下载，音效也变为 96kHz",
+			L"FLAC مشفر 96 كيلوهرتز / 24 بت. يُنزّل إن غاب، والمؤثرات 96 كيلوهرتز أيضا",
+			L"Шифрованный FLAC 96 кГц / 24 бит. Скачивается при отсутствии, эффекты тоже 96 кГц",
+			L"Verschlüsseltes 96-kHz/24-Bit-FLAC. Wird bei Fehlen geladen, Effekte ebenfalls 96 kHz",
+			L"FLAC cifrado a 96 kHz / 24 bits. Baixa se faltar, efeitos também a 96 kHz",
+			L"Versleutelde 96 kHz / 24-bit FLAC. Wordt opgehaald als het ontbreekt, effecten ook 96 kHz",
+			L"Szyfrowany FLAC 96 kHz / 24 bit. Pobierany gdy brak, efekty też 96 kHz",
+			L"96 kHz / 24 bit şifreli FLAC. Yoksa indirilir, efektler de 96 kHz olur"),
+		TRUE);
+}
+
+void CMediaPlayerDlg::ShowRairaXMenu(CPoint screenPt)
+{
+	if (IsUpdateBonusBusy())
+		return;
+	CCustomPopupMenu menu;
+	menu.SetAeroMode(FALSE);
+	menu.SetSkipChrome(TRUE);
+	menu.AddCommand(ID_MP_OMAKETACTICS,
+		LL14(
+			L"タクティクス「らいらX-シクロネーションムートス-」",
+			L"Tactics \"Raira X - Cyclonation Mootos -\"",
+			L"Tactique « Raira X - Cyclonation Mootos - »",
+			L"Tattica \"Raira X - Cyclonation Mootos -\"",
+			L"Tácticas \"Raira X - Cyclonation Mootos -\"",
+			L"택틱스 「라이라 X-사이클로네이션 무토스-」",
+			L"战棋「莱拉X-环旋穆托스-」",
+			L"تكتيك \"رايرا X - سيكلونيشن موتوس -\"",
+			L"Тактика «Райра X - Циклонейшн Мутос -»",
+			L"Taktik „Raira X - Cyclonation Mootos -“",
+			L"Táticas \"Raira X - Cyclonation Mootos -\"",
+			L"Tactiek \"Raira X - Cyclonation Mootos -\"",
+			L"Taktyka „Raira X - Cyclonation Mootos -”",
+			L"Taktik \"Raira X - Cyclonation Mootos -\""),
+		LL14(L"ファンタジー風のターン制シミュレーションを開きます", L"Open the fantasy turn-based tactics", L"Ouvre la tactique fantasy au tour par tour", L"Apre la tattica fantasy a turni", L"Abre la táctica fantástica por turnos",
+			L"판타지 턴제 시뮬레이션을 엽니다", L"打开奇幻回合制战棋", L"يفتح التكتيك الخيالي بالأدوار", L"Открыть фэнтезийную пошаговую тактику", L"Öffnet die rundenbasierte Fantasy-Taktik",
+			L"Abre a tática de fantasia por turnos", L"Opent de fantasy-tactiek in beurten", L"Otwiera fantastyczną taktykę turową", L"Fantastik sıra tabanlı taktiği açar"));
+	menu.SetLastItemBold(TRUE);
+	AddTacBgmQualityItems(&menu);
+	const UINT cmd = menu.Track(screenPt, this);
+	if (cmd)
+		PostMessage(WM_COMMAND, cmd);
+}
+
+void CMediaPlayerDlg::OnMpTacBgmOgg()
+{
+	if (IsUpdateBonusBusy())
+		return;
+	TacBgmQualitySet(0);
+}
+
+void CMediaPlayerDlg::OnMpTacBgmHires()
+{
+	if (IsUpdateBonusBusy())
+		return;
+	TacBgmQualitySet(1);
 }
 
 void CMediaPlayerDlg::OnBotOmake()
 {
+	if (IsUpdateBonusBusy())
+		return;
 	CCustomPopupMenu menu;
 	menu.SetAeroMode(FALSE);
 	menu.SetSkipChrome(TRUE);
@@ -14689,10 +14959,21 @@ void CMpCheatSheetDlg::OnPaint()
 		L"· Grabar / Captura / WAV …… grabación y exportación", L"· 녹음 / 캡처 / WAV …… 장치 녹음·화면 녹화·내보내기", L"· 录音 / 捕获 / WAV …… 设备录音、屏录、导出", L"· تسجيل / التقاط / WAV …… تسجيل وتصدير",
 		L"· Запись / Захват / WAV …… запись и экспорт", L"· Aufnahme / Capture / WAV …… Aufnahme und Export", L"· Gravar / Captura / WAV …… gravação e exportação", L"· Opnemen / Capture / WAV …… opname en export",
 		L"· Nagraj / Capture / WAV …… nagrywanie i eksport", L"· Kaydet / Yakalama / WAV …… kayıt ve dışa aktarma")); yL += lh;
-	body(L, yL, LL14(L"・騒音計 / 起こし台 / ボイスチェンジャー / チューナー道場 / フォトフレーム / CD / VST / 迷路 / 空中レース", L"· Sound meter / Digitizer / Voice changer / Tuner practice / Photo frame / CD / VST / maze / aerial race", L"· Sonomètre / Numériseur / Changeur de voix / Accordeur / Cadre photo / CD / VST / Labyrinthe / Course aérienne", L"· Fonometro / Digitalizzatore / Cambia voce / Accordatore / Cornice / CD / VST / Labirinto / Gara aerea",
-		L"· Medidor / Digitalizador / Cambiador / Afinador / Marco / CD / VST / Laberinto", L"· 소음계 / 디지타이저 / 보이스체인저 / 튜너 / 포토프레임 / CD / VST / 미로", L"· 声级计 / 数字化 / 变声器 / 调音练习 / 照片框 / CD / VST / 迷宫", L"· مقياس صوت / محول / مغير صوت / موالف / إطار صور / CD / VST / متاهة",
-		L"· Шумомер / Оцифровка / Голос / Тюнер / Фоторамка / CD / VST / Лабиринт", L"· Schallpegel / Digitalisierer / Stimmenwandler / Stimmtraining / Fotorahmen / CD / VST / Labyrinth", L"· Medidor / Digitalizador / Modificador / Afinador / Moldura / CD / VST / Labirinto", L"· Geluidsmeter / Digitizer / Stemvervormer / Stemtrainer / Fotolijst / CD / VST / doolhof",
-		L"· Miernik / Digitalizacja / Zmiana głosu / Stroik / Ramka / CD / VST / Labirynt", L"· Ses ölçer / Dijitalleştirici / Ses değiştirici / Akort / Çerçeve / CD / VST / labirent")); yL += lh + 2;
+	body(L, yL, LL14(
+		L"・騒音計 / 起こし台 / ボイスチェンジャー / チューナー道場 / フォトフレーム / CD / VST / 迷路「ワンダリングロード」 / スカイレーシング「シュリザングヴェルグ」",
+		L"· Sound meter / Digitizer / Voice changer / Tuner practice / Photo frame / CD / VST / Maze \"Wandering Road\" / Sky Racing \"Shurizangvelg\"",
+		L"· Sonomètre / Numériseur / Changeur de voix / Accordeur / Cadre photo / CD / VST / Labyrinthe « Route Errante » / Sky Racing « Shurizangvelg »",
+		L"· Fonometro / Digitalizzatore / Cambia voce / Accordatore / Cornice / CD / VST / Labirinto \"Strada Errante\" / Sky Racing \"Shurizangvelg\"",
+		L"· Medidor / Digitalizador / Cambiador / Afinador / Marco / CD / VST / Laberinto \"Camino Errante\" / Sky Racing \"Shurizangvelg\"",
+		L"· 소음계 / 디지타이저 / 보이스체인저 / 튜너 / 포토프레임 / CD / VST / 미로 「원더링 로드」 / 스카이 레이싱 「슈리장그벨그」",
+		L"· 声级计 / 数字化 / 变声器 / 调音练习 / 照片框 / CD / VST / 迷宫「漫游之路」 / 天空竞速「修利赞格维尔格」",
+		L"· مقياس صوت / محول / مغير صوت / موالف / إطار صور / CD / VST / متاهة \"طريق التجوال\" / سباق السماء \"شوريزانغفيرغ\"",
+		L"· Шумомер / Оцифровка / Голос / Тюнер / Фоторамка / CD / VST / Лабиринт «Блуждающая дорога» / Небесные гонки «Шуризангверг»",
+		L"· Schallpegel / Digitalisierer / Stimmenwandler / Stimmtraining / Fotorahmen / CD / VST / Labyrinth „Wandernder Pfad“ / Sky-Racing „Shurizangvelg“",
+		L"· Medidor / Digitalizador / Modificador / Afinador / Moldura / CD / VST / Labirinto \"Estrada Errante\" / Sky Racing \"Shurizangvelg\"",
+		L"· Geluidsmeter / Digitizer / Stemvervormer / Stemtrainer / Fotolijst / CD / VST / Doolhof \"Dolende Weg\" / Sky Racing \"Shurizangvelg\"",
+		L"· Miernik / Digitalizacja / Zmiana głosu / Stroik / Ramka / CD / VST / Labirynt „Błądząca Droga” / Sky Racing „Shurizangvelg”",
+		L"· Ses ölçer / Dijitalleştirici / Ses değiştirici / Akort / Çerçeve / CD / VST / Labirent \"Gezgin Yol\" / Gökyüzü Yarışı \"Shurizangvelg\"")); yL += lh + 2;
 
 	title(R, yR, LL14(L"保存 / 設定 / 切替", L"Save / Settings / Switch", L"Sauver / Réglages / Basculer", L"Salva / Impostazioni / Passa",
 		L"Guardar / Ajustes / Cambiar", L"저장 / 설정 / 전환", L"保存 / 设置 / 切换", L"حفظ / إعدادات / تبديل",

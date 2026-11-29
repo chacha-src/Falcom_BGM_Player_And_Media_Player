@@ -5,6 +5,10 @@
 #include "oggDlg.h"
 #include "Soft3DTexRes.h"
 #include <vorbis/vorbisfile.h>
+#ifndef FLAC__NO_DLL
+#define FLAC__NO_DLL
+#endif
+#include "flac/stream_decoder.h"
 #include <dsound.h>
 #include <math.h>
 #include <stdio.h>
@@ -18,10 +22,15 @@ extern COggDlg* og;
 extern int plf;
 extern int ps;
 
-enum { TAC_RATE = 44100, TAC_VOICES = 12, MIX_MAX = TAC_RATE * 4 };
+enum { TAC_RATE_CD = 44100, TAC_RATE_OGG = 48000, TAC_RATE_HI = 96000, TAC_VOICES = 12, MIX_MAX = TAC_RATE_HI * 4 };
+// 効果音を焼く標本化。迷路・レースの YmMmlRender は呼ぶあいだだけ 44100 に戻す。
+static int s_renderHz = TAC_RATE_CD;
+static int TacRenderHz() { return s_renderHz >= 8000 ? s_renderHz : TAC_RATE_CD; }
+#define TAC_RATE TacRenderHz()
 
 // 効果音の波形は起動時に一度切る。曲ごとに malloc しない。終了で巻き戻す。
-static unsigned char g_pcm[64 * 1024 * 1024];
+// 96kHz で焼き直しても収まるよう、44.1kHz のときより広く取る。
+static unsigned char g_pcm[96 * 1024 * 1024];
 static size_t g_pcmUsed = 0;
 static float g_mixL[MIX_MAX];
 static float g_mixR[MIX_MAX];
@@ -66,7 +75,7 @@ static ogg_int64_t s_loopB;
 static short s_bpcm[8192];
 static int s_bhave;
 static int s_bpos;
-static short s_bCurL, s_bCurR, s_bNextL, s_bNextR;
+static int s_bCurL, s_bCurR, s_bNextL, s_bNextR;
 static float s_bFrac;
 static int s_bPrimed;
 static int s_pausedMain;
@@ -85,6 +94,25 @@ static CRITICAL_SECTION s_cs;
 static LONG s_csInit;
 static HANDLE s_th;
 static volatile LONG s_run;
+static int s_sfxHz = TAC_RATE_CD;
+static int s_builtHz = 0;
+static int s_outHz = TAC_RATE_OGG;
+static int s_outBits = 16;
+static int s_frameBytes = 4;
+static HWND s_hwnd = NULL;
+static FILE* s_ff = NULL;
+static FLAC__StreamDecoder* s_fdec = NULL;
+static int s_flacOn = 0;
+static int s_fxor = 0;
+static int s_fch = 2;
+static int s_fbits = 16;
+static long long s_fTotal = 0;
+static __int64 s_fEndByte = -1;
+static int s_fHasLoopTag = 0;
+static int s_fpcm[65536 * 2];
+static int s_fhave = 0;
+static int s_fpos = 0;
+static long long s_fAt = 0;
 
 static void TacCsInit()
 {
@@ -681,8 +709,11 @@ static short* MmlMix(const char* src, int& frames, float gain)
 }
 int YmMmlRender(const char* src, short* dst, int capFrames, float gain)
 {
+	int keep = s_renderHz;
+	s_renderHz = TAC_RATE_CD;
 	int frames = 0;
 	short* p = MmlMix(src, frames, gain);
+	s_renderHz = keep;
 	if (!p || frames < 1 || !dst || capFrames < 1) return 0;
 	if (frames > capFrames) frames = capFrames;
 	memcpy(dst, p, (size_t)frames * 2 * sizeof(short));
@@ -827,6 +858,7 @@ static const char* const kMml[TS_N] = {
 };
 static void TacSynthAll()
 {
+	s_renderHz = s_sfxHz >= 8000 ? s_sfxHz : TAC_RATE_CD;
 	for (int id = 0; id < TS_N; id++) {
 		int frames = 0;
 		short* pcm = MmlMix(kMml[id], frames, kGain[id]);
@@ -1011,6 +1043,9 @@ static int TacBgmDir(wchar_t* dir, int cch)
 				DeleteFileW(oldp);
 		}
 	}
+	wchar_t hi[MAX_PATH];
+	swprintf_s(hi, L"%s\\hires", dir);
+	CreateDirectoryW(hi, NULL);
 	return 1;
 }
 
@@ -1044,19 +1079,403 @@ static const wchar_t* TacBgmFile(int scene)
 	}
 }
 
+static int TacQullOk(const wchar_t* path)
+{
+	if (!path || !path[0]) return 0;
+	WIN32_FILE_ATTRIBUTE_DATA a;
+	if (!GetFileAttributesExW(path, GetFileExInfoStandard, &a)) return 0;
+	if (a.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) return 0;
+	ULONGLONG sz = ((ULONGLONG)a.nFileSizeHigh << 32) | a.nFileSizeLow;
+	if (sz < 1024) return 0;
+	FILE* fp = _wfopen(path, L"rb");
+	if (!fp) return 0;
+	unsigned char m[4] = {};
+	size_t n = fread(m, 1, 4, fp);
+	fclose(fp);
+	if (n < 1) return 0;
+	if (m[0] == 0xBF) return 1;
+	return n == 4 && m[0] == 'f' && m[1] == 'L' && m[2] == 'a' && m[3] == 'C';
+}
+
+static void TacQullName(const wchar_t* ogg, wchar_t* out, int cch)
+{
+	if (!ogg || !out || cch < 8) { if (out && cch > 0) out[0] = 0; return; }
+	wcscpy_s(out, cch, ogg);
+	wchar_t* dot = wcsrchr(out, L'.');
+	if (!dot) dot = out + wcslen(out);
+	wcscpy_s(dot, (size_t)(cch - (dot - out)), L".Hires");
+}
+
+static int TacTryQull(const wchar_t* dir, const wchar_t* ogg, wchar_t* out, int cch)
+{
+	wchar_t name[64];
+	TacQullName(ogg, name, 64);
+	if (swprintf_s(out, cch, L"%s\\hires\\%s", dir, name) >= 0 && TacQullOk(out))
+		return 1;
+	if (swprintf_s(out, cch, L"%s\\%s", dir, name) >= 0 && TacQullOk(out))
+		return 1;
+	return 0;
+}
+
+static int TacTryOgg(const wchar_t* dir, const wchar_t* ogg, wchar_t* out, int cch)
+{
+	if (swprintf_s(out, cch, L"%s\\%s", dir, ogg) < 0) return 0;
+	return TacOggOk(out);
+}
+
+static int TacPickPath(int scene, wchar_t* out, int cch)
+{
+	wchar_t dir[MAX_PATH];
+	if (!out || cch < 8 || !TacBgmDir(dir, MAX_PATH)) return 0;
+	const wchar_t* file = TacBgmFile(scene);
+	const int theme = scene >= TAC_BGM_PLAINS && scene <= TAC_BGM_MARCHEN;
+	if (savedata.tacBgmHires) {
+		if (TacTryQull(dir, file, out, cch)) return 1;
+		if (scene != TAC_BGM_HUB) {
+			if (theme && TacTryQull(dir, L"tacticsgame.ogg", out, cch)) return 1;
+			if (TacTryQull(dir, L"tactics.ogg", out, cch)) return 1;
+		}
+	}
+	if (TacTryOgg(dir, file, out, cch)) return 1;
+	if (scene != TAC_BGM_HUB) {
+		if (theme && TacTryOgg(dir, L"tacticsgame.ogg", out, cch)) return 1;
+		if (TacTryOgg(dir, L"tactics.ogg", out, cch)) return 1;
+	}
+	out[0] = 0;
+	return 0;
+}
+
 int TacBgmHas(int scene)
 {
 	if (scene < 0 || scene >= TAC_BGM_N) return 0;
+	wchar_t path[MAX_PATH];
+	return TacPickPath(scene, path, MAX_PATH);
+}
+
+static const unsigned char kQullKey[7] = { 0xd9, 0x3F, 0x86, 0x7B, 0xC7, 0x61, 0xaa };
+
+static FLAC__StreamDecoderReadStatus TacFlacRead(const FLAC__StreamDecoder*, FLAC__byte buffer[], size_t* bytes, void*)
+{
+	if (!s_ff || !bytes || *bytes == 0) return FLAC__STREAM_DECODER_READ_STATUS_ABORT;
+	const __int64 pos = _ftelli64(s_ff);
+	if (pos < 0) return FLAC__STREAM_DECODER_READ_STATUS_ABORT;
+	size_t want = *bytes;
+	if (s_fEndByte > 0) {
+		if (pos >= s_fEndByte) {
+			*bytes = 0;
+			return FLAC__STREAM_DECODER_READ_STATUS_END_OF_STREAM;
+		}
+		if ((__int64)want > s_fEndByte - pos)
+			want = (size_t)(s_fEndByte - pos);
+	}
+	const size_t n = fread(buffer, 1, want, s_ff);
+	*bytes = n;
+	if (s_fxor && n > 0 && pos >= 0) {
+		int k = (int)(pos % 7);
+		for (size_t i = 0; i < n; i++) {
+			buffer[i] = (FLAC__byte)(buffer[i] ^ kQullKey[k]);
+			if (++k == 7) k = 0;
+		}
+	}
+	if (n > 0) return FLAC__STREAM_DECODER_READ_STATUS_CONTINUE;
+	return FLAC__STREAM_DECODER_READ_STATUS_END_OF_STREAM;
+}
+static FLAC__StreamDecoderSeekStatus TacFlacSeek(const FLAC__StreamDecoder*, FLAC__uint64 absolute_byte_offset, void*)
+{
+	if (!s_ff) return FLAC__STREAM_DECODER_SEEK_STATUS_ERROR;
+	if (_fseeki64(s_ff, (__int64)absolute_byte_offset, SEEK_SET) != 0) return FLAC__STREAM_DECODER_SEEK_STATUS_ERROR;
+	return FLAC__STREAM_DECODER_SEEK_STATUS_OK;
+}
+static FLAC__StreamDecoderTellStatus TacFlacTell(const FLAC__StreamDecoder*, FLAC__uint64* absolute_byte_offset, void*)
+{
+	if (!s_ff || !absolute_byte_offset) return FLAC__STREAM_DECODER_TELL_STATUS_ERROR;
+	const __int64 pos = _ftelli64(s_ff);
+	if (pos < 0) return FLAC__STREAM_DECODER_TELL_STATUS_ERROR;
+	*absolute_byte_offset = (FLAC__uint64)pos;
+	return FLAC__STREAM_DECODER_TELL_STATUS_OK;
+}
+static FLAC__StreamDecoderLengthStatus TacFlacLength(const FLAC__StreamDecoder*, FLAC__uint64* stream_length, void*)
+{
+	if (!s_ff || !stream_length) return FLAC__STREAM_DECODER_LENGTH_STATUS_ERROR;
+	if (s_fEndByte > 0) {
+		*stream_length = (FLAC__uint64)s_fEndByte;
+		return FLAC__STREAM_DECODER_LENGTH_STATUS_OK;
+	}
+	const __int64 cur = _ftelli64(s_ff);
+	if (_fseeki64(s_ff, 0, SEEK_END) != 0) return FLAC__STREAM_DECODER_LENGTH_STATUS_ERROR;
+	const __int64 end = _ftelli64(s_ff);
+	if (cur >= 0) _fseeki64(s_ff, cur, SEEK_SET);
+	if (end < 0) return FLAC__STREAM_DECODER_LENGTH_STATUS_ERROR;
+	*stream_length = (FLAC__uint64)end;
+	return FLAC__STREAM_DECODER_LENGTH_STATUS_OK;
+}
+static FLAC__bool TacFlacEof(const FLAC__StreamDecoder*, void*)
+{
+	if (!s_ff) return 1;
+	if (s_fEndByte > 0) {
+		const __int64 pos = _ftelli64(s_ff);
+		if (pos >= s_fEndByte) return 1;
+	}
+	return feof(s_ff) ? 1 : 0;
+}
+static FLAC__StreamDecoderWriteStatus TacFlacWrite(const FLAC__StreamDecoder*, const FLAC__Frame* frame, const FLAC__int32* const buffer[], void*)
+{
+	if (!frame || !buffer) return FLAC__STREAM_DECODER_WRITE_STATUS_ABORT;
+	const int ch = (int)frame->header.channels;
+	const int n = (int)frame->header.blocksize;
+	if (ch < 1 || n < 1) return FLAC__STREAM_DECODER_WRITE_STATUS_CONTINUE;
+	const int useCh = ch > 2 ? 2 : ch;
+	int bits = s_fbits;
+	if (bits < 8 || bits > 32) bits = 16;
+	int o = 0;
+	for (int i = 0; i < n && o + useCh < 65536 * 2; i++) {
+		for (int c = 0; c < useCh; c++) {
+			int s = (int)buffer[c][i];
+			if (bits < 24) s <<= (24 - bits);
+			else if (bits > 24) s >>= (bits - 24);
+			s_fpcm[o++] = s;
+		}
+	}
+	s_fhave = o;
+	s_fpos = 0;
+	s_fch = useCh;
+	return FLAC__STREAM_DECODER_WRITE_STATUS_CONTINUE;
+}
+static void TacFlacMeta(const FLAC__StreamDecoder*, const FLAC__StreamMetadata* metadata, void*)
+{
+	if (!metadata) return;
+	if (metadata->type == FLAC__METADATA_TYPE_STREAMINFO) {
+		const FLAC__StreamMetadata_StreamInfo& si = metadata->data.stream_info;
+		s_fch = si.channels > 0 ? (int)si.channels : 2;
+		if (s_fch > 2) s_fch = 2;
+		s_fbits = si.bits_per_sample > 0 ? (int)si.bits_per_sample : 16;
+		s_bgmRate = si.sample_rate >= 8000 ? (int)si.sample_rate : TAC_RATE_HI;
+		s_fTotal = (long long)si.total_samples;
+		if (!s_fHasLoopTag) {
+			s_loopA = 0;
+			s_loopB = s_fTotal > 0 ? s_fTotal : 1;
+		}
+	} else if (metadata->type == FLAC__METADATA_TYPE_VORBIS_COMMENT) {
+		const FLAC__StreamMetadata_VorbisComment& vc = metadata->data.vorbis_comment;
+		long long a = 0, len = 0, end = 0;
+		int hasA = 0, hasL = 0, hasE = 0;
+		for (FLAC__uint32 i = 0; i < vc.num_comments; i++) {
+			const char* c = vc.comments ? (const char*)vc.comments[i].entry : NULL;
+			if (!c) continue;
+			if (_strnicmp(c, "LOOPSTART=", 10) == 0) { a = _atoi64(c + 10); hasA = 1; }
+			else if (_strnicmp(c, "LOOPLENGTH=", 11) == 0) { len = _atoi64(c + 11); hasL = 1; }
+			else if (_strnicmp(c, "LOOPEND=", 8) == 0) { end = _atoi64(c + 8); hasE = 1; }
+		}
+		if (hasA || hasL || hasE) {
+			s_fHasLoopTag = 1;
+			if (hasA) s_loopA = a;
+			if (hasE && end > s_loopA) s_loopB = end;
+			else if (hasL && len > 0) s_loopB = s_loopA + len;
+			if (s_loopA < 0) s_loopA = 0;
+			if (s_loopB <= s_loopA) s_loopB = s_fTotal > s_loopA ? s_fTotal : s_loopA + 1;
+		}
+	}
+}
+static void TacFlacErr(const FLAC__StreamDecoder*, FLAC__StreamDecoderErrorStatus, void*) {}
+
+static void TacFlacFree()
+{
+	if (s_fdec) {
+		FLAC__stream_decoder_finish(s_fdec);
+		FLAC__stream_decoder_delete(s_fdec);
+		s_fdec = NULL;
+	}
+	if (s_ff) { fclose(s_ff); s_ff = NULL; }
+	s_flacOn = 0;
+	s_fxor = 0;
+	s_fEndByte = -1;
+	s_fHasLoopTag = 0;
+	s_fhave = s_fpos = 0;
+	s_fAt = 0;
+}
+
+static int TacFlacSeekLoop()
+{
+	if (!s_fdec) return 0;
+	const FLAC__uint64 target = (FLAC__uint64)(s_loopA > 0 ? s_loopA : 0);
+	s_fhave = 0;
+	s_fpos = 0;
+	if (!FLAC__stream_decoder_seek_absolute(s_fdec, target)) {
+		FLAC__stream_decoder_flush(s_fdec);
+		if (!FLAC__stream_decoder_seek_absolute(s_fdec, target)) {
+			FLAC__stream_decoder_reset(s_fdec);
+			if (!FLAC__stream_decoder_process_until_end_of_metadata(s_fdec)
+				|| !FLAC__stream_decoder_seek_absolute(s_fdec, target))
+				return 0;
+		}
+	}
+	s_fAt = (long long)target;
+	// libFLAC の seek_absolute は内部で write コールバックを即時呼び出し target 位置からの部分ブロックを返す。
+	// ここで無条件に process_single を重ねると先頭ブロックが上書き消失してループ継ぎ目が飛ぶため、未出力時のみ呼ぶ。
+	if (s_fhave < 1) {
+		if (!FLAC__stream_decoder_process_single(s_fdec)) return 0;
+	}
+	return s_fhave > 0;
+}
+
+static int TacFlacFill()
+{
+	if (!s_fdec) return 0;
+	s_fhave = 0;
+	s_fpos = 0;
+	FLAC__StreamDecoderState st = FLAC__stream_decoder_get_state(s_fdec);
+	if (st == FLAC__STREAM_DECODER_END_OF_STREAM || st == FLAC__STREAM_DECODER_ABORTED || s_fAt >= s_loopB) {
+		if (!TacFlacSeekLoop()) return 0;
+	} else {
+		if (!FLAC__stream_decoder_process_single(s_fdec) || s_fhave < 1) {
+			if (!TacFlacSeekLoop()) return 0;
+		}
+	}
+	const int ch = s_fch > 0 ? s_fch : 1;
+	int frames = s_fhave / ch;
+	if (s_fAt + frames > s_loopB) {
+		int keep = (int)(s_loopB - s_fAt);
+		if (keep < 0) keep = 0;
+		s_fhave = keep * ch;
+		s_fAt = s_loopB;
+	} else {
+		s_fAt += frames;
+	}
+	return s_fhave > 0;
+}
+
+// .Hires にループトレイラが無い曲（tacticsmake.Hires 等）向けに、対になる .ogg の LOOPSTART/LOOPLENGTH を標本化比で換算する
+static int TacReadSiblingOggLoop(const wchar_t* hiPath, int hiRate, ogg_int64_t& outA, ogg_int64_t& outB)
+{
+	if (!hiPath || !hiPath[0] || hiRate < 8000) return 0;
 	wchar_t dir[MAX_PATH];
 	if (!TacBgmDir(dir, MAX_PATH)) return 0;
-	wchar_t path[MAX_PATH];
-	swprintf_s(path, L"%s\\%s", dir, TacBgmFile(scene));
-	return TacOggOk(path);
+	const wchar_t* slash = wcsrchr(hiPath, L'\\');
+	const wchar_t* base = slash ? (slash + 1) : hiPath;
+	wchar_t stem[64];
+	wcsncpy_s(stem, base, _TRUNCATE);
+	wchar_t* dot = wcsrchr(stem, L'.');
+	if (dot) *dot = 0;
+	if (!stem[0]) return 0;
+	wchar_t oggPath[MAX_PATH];
+	if (swprintf_s(oggPath, L"%s\\%s.ogg", dir, stem) < 0) return 0;
+	if (!TacOggOk(oggPath)) return 0;
+	FILE* fp = _wfopen(oggPath, L"rb");
+	if (!fp) return 0;
+	ov_callbacks cb;
+	cb.read_func = BgmRead;
+	cb.seek_func = BgmSeek;
+	cb.close_func = BgmClose;
+	cb.tell_func = BgmTell;
+	OggVorbis_File vf = {};
+	if (ov_open_callbacks(fp, &vf, NULL, 0, cb) < 0) {
+		fclose(fp);
+		return 0;
+	}
+	vorbis_info* vi = ov_info(&vf, -1);
+	const int oggRate = (vi && vi->rate >= 8000) ? (int)vi->rate : TAC_RATE_OGG;
+	const ogg_int64_t oggTotal = ov_pcm_total(&vf, -1);
+	vorbis_comment* vc = ov_comment(&vf, -1);
+	ogg_int64_t a = 0, len = 0, end = 0;
+	int hasA = 0, hasL = 0, hasE = 0;
+	if (vc && vc->user_comments) {
+		for (int i = 0; i < vc->comments; i++) {
+			const char* c = vc->user_comments[i];
+			if (!c) continue;
+			if (_strnicmp(c, "LOOPSTART=", 10) == 0) { a = _atoi64(c + 10); hasA = 1; }
+			else if (_strnicmp(c, "LOOPLENGTH=", 11) == 0) { len = _atoi64(c + 11); hasL = 1; }
+			else if (_strnicmp(c, "LOOPEND=", 8) == 0) { end = _atoi64(c + 8); hasE = 1; }
+		}
+	}
+	ov_clear(&vf);
+	if (!hasA && !hasL && !hasE) return 0;
+	ogg_int64_t loopA = hasA ? a : 0;
+	ogg_int64_t loopB = oggTotal > 0 ? oggTotal : 1;
+	if (hasE && end > loopA) loopB = end;
+	else if (hasL && len > 0) loopB = loopA + len;
+	if (loopA < 0) loopA = 0;
+	if (loopB <= loopA) return 0;
+	const double scale = (double)hiRate / (double)oggRate;
+	outA = (ogg_int64_t)((double)loopA * scale + 0.5);
+	outB = (ogg_int64_t)((double)loopB * scale + 0.5);
+	return outB > outA ? 1 : 0;
+}
+
+static int TacOpenFlac(const wchar_t* path)
+{
+	TacFlacFree();
+	s_bgm = 0;
+	s_bhave = s_bpos = 0;
+	s_ff = _wfopen(path, L"rb");
+	if (!s_ff) return 0;
+	if (_fseeki64(s_ff, 0, SEEK_END) != 0) { TacFlacFree(); return 0; }
+	const __int64 fileBytes = _ftelli64(s_ff);
+	if (fileBytes < 32) { TacFlacFree(); return 0; }
+	s_fEndByte = fileBytes;
+	_fseeki64(s_ff, 0, SEEK_SET);
+	unsigned char b0 = 0;
+	if (fread(&b0, 1, 1, s_ff) == 1) s_fxor = (b0 == 0xBF) ? 1 : 0;
+	int tailL1 = 0, tailL2 = 0, haveTail = 0;
+	if (s_fxor && fileBytes > 24 && _fseeki64(s_ff, fileBytes - 8, SEEK_SET) == 0) {
+		int tr[2] = { 0, 0 };
+		if (fread(tr, sizeof(int), 2, s_ff) == 2) {
+			tailL1 = tr[0];
+			tailL2 = tr[1];
+			haveTail = 1;
+		}
+	}
+	_fseeki64(s_ff, 0, SEEK_SET);
+	s_fdec = FLAC__stream_decoder_new();
+	if (!s_fdec) { TacFlacFree(); return 0; }
+	FLAC__stream_decoder_set_metadata_respond(s_fdec, FLAC__METADATA_TYPE_VORBIS_COMMENT);
+	s_loopA = 0;
+	s_loopB = 1;
+	s_fTotal = 0;
+	s_fHasLoopTag = 0;
+	s_bgmRate = TAC_RATE_HI;
+	if (FLAC__stream_decoder_init_stream(s_fdec, TacFlacRead, TacFlacSeek, TacFlacTell, TacFlacLength, TacFlacEof, TacFlacWrite, TacFlacMeta, TacFlacErr, NULL) != FLAC__STREAM_DECODER_INIT_STATUS_OK) {
+		FLAC__stream_decoder_delete(s_fdec);
+		s_fdec = NULL;
+		TacFlacFree();
+		return 0;
+	}
+	if (!FLAC__stream_decoder_process_until_end_of_metadata(s_fdec)) {
+		TacFlacFree();
+		return 0;
+	}
+	if (s_bgmRate < 8000) s_bgmRate = TAC_RATE_HI;
+	// 0xBF 暗号化 FLAC（.Hires / .qull3h）の末尾8バイト（loop1=開始サンプル, loop2=ループ長サンプル）を反映する
+	if (!s_fHasLoopTag && haveTail && tailL1 >= 0 && tailL2 > 0
+		&& (s_fTotal <= 0 || (long long)tailL1 + (long long)tailL2 <= s_fTotal + 64)) {
+		s_loopA = (ogg_int64_t)tailL1;
+		s_loopB = (ogg_int64_t)tailL1 + (ogg_int64_t)tailL2;
+		s_fEndByte = fileBytes - 8;
+		s_fHasLoopTag = 1;
+	}
+	if (!s_fHasLoopTag) {
+		ogg_int64_t sibA = 0, sibB = 0;
+		if (TacReadSiblingOggLoop(path, s_bgmRate, sibA, sibB)) {
+			s_loopA = sibA;
+			s_loopB = sibB;
+			s_fHasLoopTag = 1;
+		}
+	}
+	if (s_fTotal > 0 && s_loopB > s_fTotal) s_loopB = s_fTotal;
+	if (s_loopA < 0 || (s_fTotal > 0 && s_loopA >= s_fTotal)) s_loopA = 0;
+	if (s_loopB <= s_loopA) s_loopB = s_fTotal > s_loopA ? s_fTotal : s_loopA + 1;
+	s_bgmCh = s_fch > 0 ? s_fch : 2;
+	s_bPrimed = 0;
+	s_bFrac = 0;
+	s_fAt = 0;
+	s_flacOn = 1;
+	s_bgm = 1;
+	return 1;
 }
 
 static int TacOpenBgmPath(const wchar_t* path)
 {
 	s_bgm = 0;
+	s_flacOn = 0;
 	s_bhave = s_bpos = 0;
 	FILE* fp = _wfopen(path, L"rb");
 	if (!fp) return 0;
@@ -1071,7 +1490,8 @@ static int TacOpenBgmPath(const wchar_t* path)
 	}
 	vorbis_info* vi = ov_info(&s_vf, -1);
 	s_bgmCh = vi && vi->channels > 0 ? vi->channels : 2;
-	s_bgmRate = vi && vi->rate >= 8000 ? (int)vi->rate : TAC_RATE;
+	// 曲の多くは 48kHz。敗北曲など別レートはヘッダの値をそのまま使う。
+	s_bgmRate = vi && vi->rate >= 8000 ? (int)vi->rate : TAC_RATE_OGG;
 	s_bPrimed = 0;
 	s_bFrac = 0;
 	TacReadLoop(s_vf);
@@ -1082,43 +1502,142 @@ static int TacOpenBgmPath(const wchar_t* path)
 static void TacCloseBgm();
 static void TacPauseMain(int pause);
 
-// 再生位置の直後だけ残し、先読みしてある旧曲を消す。効果音バッファは触らない。
+static int TacEnsureDs(HWND hwnd)
+{
+	if (s_ds) return 1;
+	if (FAILED(DirectSoundCreate8(NULL, &s_ds, NULL)) || !s_ds) return 0;
+	HWND coop = hwnd ? hwnd : (s_hwnd ? s_hwnd : GetDesktopWindow());
+	s_ds->SetCooperativeLevel(coop, DSSCL_NORMAL);
+	if (hwnd) s_hwnd = hwnd;
+	return 1;
+}
+
+static int TacCreateBuf(int hz, int bits)
+{
+	if (!s_ds) return 0;
+	if (hz < 8000) hz = TAC_RATE_OGG;
+	if (bits != 24) bits = 16;
+	WAVEFORMATEX wfx = {};
+	wfx.wFormatTag = WAVE_FORMAT_PCM;
+	wfx.nChannels = 2;
+	wfx.nSamplesPerSec = (DWORD)hz;
+	wfx.wBitsPerSample = (WORD)bits;
+	wfx.nBlockAlign = (WORD)((bits / 8) * 2);
+	wfx.nAvgBytesPerSec = (DWORD)hz * wfx.nBlockAlign;
+	DSBUFFERDESC d = {};
+	d.dwSize = sizeof(d);
+	d.dwFlags = DSBCAPS_CTRLVOLUME | DSBCAPS_GLOBALFOCUS | DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_LOCSOFTWARE;
+	DWORD bytes = (DWORD)hz * (DWORD)wfx.nBlockAlign / 2;
+	if (wfx.nBlockAlign > 0) bytes -= bytes % wfx.nBlockAlign;
+	if (bytes < (DWORD)wfx.nBlockAlign * 8) bytes = (DWORD)wfx.nBlockAlign * 8;
+	d.dwBufferBytes = bytes;
+	d.lpwfxFormat = &wfx;
+	if (FAILED(s_ds->CreateSoundBuffer(&d, &s_buf, NULL)) || !s_buf) {
+		s_buf = NULL;
+		return 0;
+	}
+	s_outHz = hz;
+	s_outBits = bits;
+	s_frameBytes = wfx.nBlockAlign;
+	s_bytes = d.dwBufferBytes;
+	void* p1 = NULL; void* p2 = NULL; DWORD n1 = 0, n2 = 0;
+	if (SUCCEEDED(s_buf->Lock(0, s_bytes, &p1, &n1, &p2, &n2, 0))) {
+		if (p1 && n1) memset(p1, 0, n1);
+		if (p2 && n2) memset(p2, 0, n2);
+		s_buf->Unlock(p1, n1, p2, n2);
+	}
+	s_buf->SetVolume(-400);
+	s_write = 0;
+	s_started = 0;
+	return 1;
+}
+
+static int TacEnsureBuf(HWND hwnd)
+{
+	if (s_buf) return 1;
+	if (!TacEnsureDs(hwnd)) return 0;
+	const int hz = s_outHz >= 8000 ? s_outHz : TAC_RATE_OGG;
+	const int bits = s_outBits >= 24 ? 24 : 16;
+	if (TacCreateBuf(hz, bits)) return 1;
+	if (bits != 16 && TacCreateBuf(hz, 16)) return 1;
+	if (hz != TAC_RATE_OGG && TacCreateBuf(TAC_RATE_OGG, 16)) return 1;
+	if (hz != TAC_RATE_CD && TacCreateBuf(TAC_RATE_CD, 16)) return 1;
+	return 0;
+}
+
+static void TacApplyOutClock(int hz, int bits)
+{
+	if (hz < 8000) hz = TAC_RATE_OGG;
+	if (bits != 24) bits = 16;
+	if (s_buf && s_outHz == hz && s_outBits == bits) return;
+	if (s_buf) {
+		s_buf->Stop();
+		s_buf->Release();
+		s_buf = NULL;
+	}
+	s_bytes = 0;
+	s_started = 0;
+	s_write = 0;
+	s_outHz = hz;
+	s_outBits = bits;
+	s_frameBytes = bits == 24 ? 6 : 4;
+	if (s_ds) TacEnsureBuf(s_hwnd);
+}
+
 static void TacDropQueuedBgm()
 {
 	if (!s_buf || !s_bytes || !s_started) return;
+	const int fb = s_frameBytes >= 4 ? s_frameBytes : 4;
+	const int hz = s_outHz >= 8000 ? s_outHz : TAC_RATE_OGG;
 	DWORD play = 0, wrt = 0;
 	if (FAILED(s_buf->GetCurrentPosition(&play, &wrt))) return;
-	DWORD lead = (DWORD)(TAC_RATE * 4 / 30);
-	lead &= ~3u;
-	if (lead < 64 || lead >= s_bytes) return;
+	play -= play % (DWORD)fb;
+	DWORD lead = (DWORD)(hz * fb / 30);
+	lead -= lead % (DWORD)fb;
+	if (lead < (DWORD)fb || lead >= s_bytes) return;
 	void* p1 = NULL; void* p2 = NULL; DWORD n1 = 0, n2 = 0;
 	if (SUCCEEDED(s_buf->Lock(play, lead, &p1, &n1, &p2, &n2, 0))) {
 		int sample = 0;
-		const int total = (int)(lead / 2);
-		short* parts[2] = { (short*)p1, (short*)p2 };
+		const int total = (int)(lead / (DWORD)fb);
+		unsigned char* parts[2] = { (unsigned char*)p1, (unsigned char*)p2 };
 		DWORD ns[2] = { n1, n2 };
 		for (int part = 0; part < 2; part++) {
-			if (!parts[part] || ns[part] < 2) continue;
-			int count = (int)(ns[part] / 2);
+			if (!parts[part] || ns[part] < (DWORD)fb) continue;
+			int count = (int)(ns[part] / (DWORD)fb);
 			for (int i = 0; i < count; i++) {
 				float g = total > 1 ? (float)(total - sample) / (float)total : 0.f;
 				if (g < 0.f) g = 0.f;
-				parts[part][i] = (short)((float)parts[part][i] * g);
+				if (fb == 4) {
+					short* s = (short*)(parts[part] + i * 4);
+					s[0] = (short)((float)s[0] * g);
+					s[1] = (short)((float)s[1] * g);
+				} else {
+					for (int c = 0; c < 2; c++) {
+						unsigned char* q = parts[part] + i * fb + c * 3;
+						int v = (int)q[0] | ((int)q[1] << 8) | ((int)q[2] << 16);
+						if (v & 0x800000) v |= ~0xFFFFFF;
+						v = (int)((float)v * g);
+						q[0] = (unsigned char)v;
+						q[1] = (unsigned char)(v >> 8);
+						q[2] = (unsigned char)(v >> 16);
+					}
+				}
 				sample++;
 			}
 		}
 		s_buf->Unlock(p1, n1, p2, n2);
 	}
 	DWORD start = (play + lead) % s_bytes;
-	DWORD silence = (s_bytes - lead) & ~3u;
+	DWORD silence = s_bytes - lead;
+	silence -= silence % (DWORD)fb;
 	p1 = p2 = NULL; n1 = n2 = 0;
-	if (silence >= 4 && SUCCEEDED(s_buf->Lock(start, silence, &p1, &n1, &p2, &n2, 0))) {
+	if (silence >= (DWORD)fb && SUCCEEDED(s_buf->Lock(start, silence, &p1, &n1, &p2, &n2, 0))) {
 		if (p1 && n1) memset(p1, 0, n1);
 		if (p2 && n2) memset(p2, 0, n2);
 		s_buf->Unlock(p1, n1, p2, n2);
 	}
 	s_write = start;
-	s_bgmFade = TAC_RATE / 40;
+	s_bgmFade = hz / 40;
 }
 
 void TacBgmScene(int scene)
@@ -1128,19 +1647,8 @@ void TacBgmScene(int scene)
 		TacLock lk;
 		if (scene < 0 || scene >= TAC_BGM_N) scene = TAC_BGM_HUB;
 		if (scene == s_bgmScene) return;
-		wchar_t dir[MAX_PATH];
-		if (!TacBgmDir(dir, MAX_PATH)) return;
-		wchar_t want[MAX_PATH], game[MAX_PATH], hub[MAX_PATH];
-		swprintf_s(want, L"%s\\%s", dir, TacBgmFile(scene));
-		swprintf_s(game, L"%s\\tacticsgame.ogg", dir);
-		swprintf_s(hub, L"%s\\tactics.ogg", dir);
-		const wchar_t* use = want;
-		if (!TacOggOk(want) && scene != TAC_BGM_HUB) {
-			const int theme = scene >= TAC_BGM_PLAINS && scene <= TAC_BGM_MARCHEN;
-			if (theme && TacOggOk(game)) use = game;
-			else use = hub;
-		}
-		if (!TacOggOk(use)) {
+		wchar_t use[MAX_PATH];
+		if (!TacPickPath(scene, use, MAX_PATH)) {
 			if (s_bgm) TacCloseBgm();
 			s_bgmPath[0] = 0;
 			s_bgmScene = scene;
@@ -1152,7 +1660,10 @@ void TacBgmScene(int scene)
 		}
 		int had = s_bgm;
 		TacCloseBgm();
-		if (!TacOpenBgmPath(use)) {
+		const size_t n = wcslen(use);
+		const int qull = (n > 6 && _wcsicmp(use + n - 6, L".Hires") == 0) ? 1 : 0;
+		const int ok = qull ? TacOpenFlac(use) : TacOpenBgmPath(use);
+		if (!ok) {
 			s_bgmPath[0] = 0;
 			s_bgmScene = scene;
 			return;
@@ -1161,7 +1672,11 @@ void TacBgmScene(int scene)
 		s_bgmScene = scene;
 		s_bgmOut = 0;
 		s_bgmOutTotal = 0;
-		if (had) TacDropQueuedBgm();
+		if (savedata.tacBgmHires)
+			TacApplyOutClock(TAC_RATE_HI, 24);
+		else
+			TacApplyOutClock(s_bgmRate >= 8000 ? s_bgmRate : TAC_RATE_OGG, 16);
+		if (had && s_started) TacDropQueuedBgm();
 		if (!had && s_started) pauseMain = 1;
 	}
 	if (pauseMain) TacPauseMain(1);
@@ -1169,9 +1684,12 @@ void TacBgmScene(int scene)
 
 static void TacCloseBgm()
 {
-	if (s_bgm) ov_clear(&s_vf);
+	if (s_flacOn) TacFlacFree();
+	else if (s_bgm) ov_clear(&s_vf);
 	s_bgm = 0;
+	s_flacOn = 0;
 	s_bhave = s_bpos = 0;
+	s_fhave = s_fpos = 0;
 	s_bPrimed = 0;
 	s_bgmPath[0] = 0;
 	s_bgmScene = -1;
@@ -1191,45 +1709,9 @@ static void TacPauseMain(int pause)
 	}
 }
 
-static int TacEnsureBuf(HWND hwnd)
+static int TacPullBgm(int& L, int& R)
 {
-	if (s_buf) return 1;
-	if (!s_ds) {
-		if (FAILED(DirectSoundCreate8(NULL, &s_ds, NULL)) || !s_ds) return 0;
-		HWND coop = hwnd ? hwnd : GetDesktopWindow();
-		s_ds->SetCooperativeLevel(coop, DSSCL_NORMAL);
-	}
-	WAVEFORMATEX wfx = {};
-	wfx.wFormatTag = WAVE_FORMAT_PCM;
-	wfx.nChannels = 2;
-	wfx.nSamplesPerSec = TAC_RATE;
-	wfx.wBitsPerSample = 16;
-	wfx.nBlockAlign = 4;
-	wfx.nAvgBytesPerSec = TAC_RATE * 4;
-	DSBUFFERDESC d = {};
-	d.dwSize = sizeof(d);
-	d.dwFlags = DSBCAPS_CTRLVOLUME | DSBCAPS_GLOBALFOCUS | DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_LOCSOFTWARE;
-	// ステレオ 16bit で 0.5 秒。先読みは約 0.3 秒に保ち、曲切替の遅れを増やさない。
-	d.dwBufferBytes = TAC_RATE * 2;
-	d.dwBufferBytes &= ~3u;
-	d.lpwfxFormat = &wfx;
-	if (FAILED(s_ds->CreateSoundBuffer(&d, &s_buf, NULL)) || !s_buf) return 0;
-	s_bytes = d.dwBufferBytes;
-	void* p1 = NULL; void* p2 = NULL; DWORD n1 = 0, n2 = 0;
-	if (SUCCEEDED(s_buf->Lock(0, s_bytes, &p1, &n1, &p2, &n2, 0))) {
-		if (p1 && n1) memset(p1, 0, n1);
-		if (p2 && n2) memset(p2, 0, n2);
-		s_buf->Unlock(p1, n1, p2, n2);
-	}
-	s_buf->SetVolume(-400);
-	s_write = 0;
-	s_started = 0;
-	return 1;
-}
-
-static int TacPullBgm(short& L, short& R)
-{
-	if (!s_bgm) return 0;
+	if (!s_bgm || s_flacOn) return 0;
 	const int ch = s_bgmCh < 1 ? 1 : s_bgmCh;
 	if (s_bpos + ch > s_bhave) {
 		ogg_int64_t pos = ov_pcm_tell(&s_vf);
@@ -1254,36 +1736,58 @@ static int TacPullBgm(short& L, short& R)
 	}
 	if (s_bpos + ch > s_bhave) return 0;
 	if (ch == 1) {
-		L = R = s_bpcm[s_bpos++];
+		L = R = ((int)s_bpcm[s_bpos++]) << 8;
 	} else {
-		L = s_bpcm[s_bpos];
-		R = s_bpcm[s_bpos + 1];
+		L = ((int)s_bpcm[s_bpos]) << 8;
+		R = ((int)s_bpcm[s_bpos + 1]) << 8;
 		s_bpos += ch;
 	}
 	return 1;
 }
 
-static int TacPullBgmOut(short& L, short& R)
+static int TacPullFlacSample(int& L, int& R)
 {
-	float step = (float)s_bgmRate / (float)TAC_RATE * s_tempo;
+	if (!s_flacOn || !s_fdec) return 0;
+	const int ch = s_fch < 1 ? 1 : s_fch;
+	if (s_fpos + ch > s_fhave) {
+		if (!TacFlacFill()) return 0;
+	}
+	if (s_fpos + ch > s_fhave) return 0;
+	if (ch == 1) {
+		L = R = s_fpcm[s_fpos++];
+	} else {
+		L = s_fpcm[s_fpos];
+		R = s_fpcm[s_fpos + 1];
+		s_fpos += ch;
+	}
+	return 1;
+}
+
+static int TacPullBgmOut(int& L, int& R)
+{
+	const int hz = s_outHz >= 8000 ? s_outHz : TAC_RATE_OGG;
+	float step = (float)s_bgmRate / (float)hz * s_tempo;
 	if (step < 0.05f) step = 1.f;
 	if (!s_bPrimed) {
-		if (!TacPullBgm(s_bCurL, s_bCurR)) return 0;
-		if (!TacPullBgm(s_bNextL, s_bNextR)) { s_bNextL = s_bCurL; s_bNextR = s_bCurR; }
+		const int primed = s_flacOn ? TacPullFlacSample(s_bCurL, s_bCurR) : TacPullBgm(s_bCurL, s_bCurR);
+		if (!primed) return 0;
+		const int nxt = s_flacOn ? TacPullFlacSample(s_bNextL, s_bNextR) : TacPullBgm(s_bNextL, s_bNextR);
+		if (!nxt) { s_bNextL = s_bCurL; s_bNextR = s_bCurR; }
 		s_bFrac = 0;
 		s_bPrimed = 1;
 	}
 	float a = s_bFrac;
 	if (a < 0) a = 0;
 	if (a > 1.f) a = 1.f;
-	L = (short)((float)s_bCurL + ((float)s_bNextL - (float)s_bCurL) * a);
-	R = (short)((float)s_bCurR + ((float)s_bNextR - (float)s_bCurR) * a);
+	L = (int)((float)s_bCurL + ((float)s_bNextL - (float)s_bCurL) * a);
+	R = (int)((float)s_bCurR + ((float)s_bNextR - (float)s_bCurR) * a);
 	s_bFrac += step;
 	while (s_bFrac >= 1.f) {
 		s_bFrac -= 1.f;
 		s_bCurL = s_bNextL;
 		s_bCurR = s_bNextR;
-		if (!TacPullBgm(s_bNextL, s_bNextR)) { s_bNextL = s_bCurL; s_bNextR = s_bCurR; }
+		const int nxt = s_flacOn ? TacPullFlacSample(s_bNextL, s_bNextR) : TacPullBgm(s_bNextL, s_bNextR);
+		if (!nxt) { s_bNextL = s_bCurL; s_bNextR = s_bCurR; }
 	}
 	return 1;
 }
@@ -1300,24 +1804,35 @@ void TacBgmFadeOut()
 {
 	TacLock lk;
 	if (!s_bgm || s_bgmOutTotal > 0) return;
-	s_bgmOutTotal = TAC_RATE * 2;
+	s_bgmOutTotal = (s_outHz >= 8000 ? s_outHz : TAC_RATE_OGG) * 2;
 	s_bgmOut = s_bgmOutTotal;
 }
 
-static void TacMix(short* dst, int frames)
+static void TacPut24(unsigned char* p, int v)
 {
-	for (int i = 0; i < frames * 2; i++) dst[i] = 0;
+	if (v > 8388607) v = 8388607;
+	if (v < -8388608) v = -8388608;
+	p[0] = (unsigned char)v;
+	p[1] = (unsigned char)(v >> 8);
+	p[2] = (unsigned char)(v >> 16);
+}
+
+static void TacMix(void* dst, int frames)
+{
+	const int fb = s_frameBytes >= 4 ? s_frameBytes : 4;
+	const int hz = s_outHz >= 8000 ? s_outHz : TAC_RATE_OGG;
+	memset(dst, 0, (size_t)frames * (size_t)fb);
 	if (frames > 0 && s_tempo != s_tempoGoal) {
-		float dt = (float)frames / (float)TAC_RATE;
+		float dt = (float)frames / (float)hz;
 		float k = 1.f - expf(-dt / 1.35f);
 		s_tempo += (s_tempoGoal - s_tempo) * k;
 	}
 	if (s_bgm) {
 		const float g0 = 0.07f * (float)s_bgmPct;
-		const int fadeN = TAC_RATE / 40;
-		short holdL = 0, holdR = 0;
+		const int fadeN = hz / 40;
+		int holdL = 0, holdR = 0;
 		for (int f = 0; f < frames; f++) {
-			short L = holdL, R = holdR;
+			int L = holdL, R = holdR;
 			if (TacPullBgmOut(L, R)) { holdL = L; holdR = R; }
 			float g = g0;
 			if (s_bgmFade > 0 && fadeN > 0) {
@@ -1332,12 +1847,21 @@ static void TacMix(short* dst, int frames)
 					s_bgmOut--;
 				} else g = 0.f;
 			}
-			int l = (int)dst[f * 2] + (int)(L * g);
-			int r = (int)dst[f * 2 + 1] + (int)(R * g);
-			if (l > 32767) l = 32767; if (l < -32768) l = -32768;
-			if (r > 32767) r = 32767; if (r < -32768) r = -32768;
-			dst[f * 2] = (short)l;
-			dst[f * 2 + 1] = (short)r;
+			int l = (int)((float)L * g);
+			int r = (int)((float)R * g);
+			if (fb >= 6) {
+				unsigned char* p = (unsigned char*)dst + (size_t)f * 6;
+				TacPut24(p, l);
+				TacPut24(p + 3, r);
+			} else {
+				short* s = (short*)dst;
+				l >>= 8;
+				r >>= 8;
+				if (l > 32767) l = 32767; if (l < -32768) l = -32768;
+				if (r > 32767) r = 32767; if (r < -32768) r = -32768;
+				s[f * 2] = (short)l;
+				s[f * 2 + 1] = (short)r;
+			}
 		}
 	}
 }
@@ -1365,6 +1889,22 @@ static int s_sfxBuilt = 0;
 void TacAudioStart(void* hwnd)
 {
 	TacCsInit();
+	s_hwnd = (HWND)hwnd;
+	TacEnsureDs(s_hwnd);
+	s_sfxHz = savedata.tacBgmHires ? TAC_RATE_HI : TAC_RATE_CD;
+	if (s_sfxBuilt && s_builtHz != s_sfxHz) {
+		PcmRewind();
+		for (int i = 0; i < TS_N; i++) {
+			s_clip[i].pcm = NULL;
+			s_clip[i].play = NULL;
+			s_clip[i].n = s_clip[i].playN = 0;
+		}
+		for (int i = 0; i < TAC_VOICES; i++) {
+			if (s_voice[i].buf) { s_voice[i].buf->Stop(); s_voice[i].buf->Release(); s_voice[i].buf = NULL; }
+			s_voice[i].frames = 0;
+		}
+		s_sfxBuilt = 0;
+	}
 	if (!s_sfxBuilt) {
 		PcmRewind();
 		for (int i = 0; i < TS_N; i++) {
@@ -1380,8 +1920,14 @@ void TacAudioStart(void* hwnd)
 			TacSynthAll();
 		}
 		s_sfxBuilt = 1;
+		s_builtHz = s_sfxHz;
 	}
 	TacBgmScene(TAC_BGM_HUB);
+	if (!s_buf) {
+		s_outHz = savedata.tacBgmHires ? TAC_RATE_HI : TAC_RATE_OGG;
+		s_outBits = savedata.tacBgmHires ? 24 : 16;
+		s_frameBytes = savedata.tacBgmHires ? 6 : 4;
+	}
 	int bgm = s_bgm;
 	if (!TacEnsureBuf((HWND)hwnd)) {
 		if (bgm) {
@@ -1432,10 +1978,11 @@ static int TacSfxBuf(TacVoice& v, int frames)
 	WAVEFORMATEX wfx = {};
 	wfx.wFormatTag = WAVE_FORMAT_PCM;
 	wfx.nChannels = 2;
-	wfx.nSamplesPerSec = TAC_RATE;
+	const int hz = s_builtHz >= 8000 ? s_builtHz : (s_sfxHz >= 8000 ? s_sfxHz : TAC_RATE_CD);
+	wfx.nSamplesPerSec = (DWORD)hz;
 	wfx.wBitsPerSample = 16;
 	wfx.nBlockAlign = 4;
-	wfx.nAvgBytesPerSec = TAC_RATE * 4;
+	wfx.nAvgBytesPerSec = (DWORD)hz * 4;
 	DSBUFFERDESC d = {};
 	d.dwSize = sizeof(d);
 	d.dwFlags = DSBCAPS_CTRLVOLUME | DSBCAPS_GLOBALFOCUS | DSBCAPS_LOCSOFTWARE;
@@ -1569,9 +2116,11 @@ void TacSfxStatus(int effect, int blocked)
 void TacAudioPump()
 {
 	if (!s_buf || !s_bytes) return;
-	static short tmp[TAC_RATE * 2];
+	static unsigned char tmp[96000 * 3];
+	const int fb = s_frameBytes >= 4 ? s_frameBytes : 4;
+	const int hz = s_outHz >= 8000 ? s_outHz : TAC_RATE_OGG;
 	const int chunkMax = (int)sizeof(tmp);
-	const int target = (int)s_bytes - (TAC_RATE * 4 / 5);
+	const int target = (int)s_bytes - (hz * fb / 5);
 	for (int pass = 0; pass < 4; pass++) {
 		DWORD play = 0, wrt = 0;
 		if (s_started) {
@@ -1587,9 +2136,9 @@ void TacAudioPump()
 		if (need > chunkMax) need = chunkMax;
 		int freeB = (int)s_bytes - queued - 2048;
 		if (need > freeB) need = freeB;
-		need &= ~3;
-		if (need < 4) break;
-		TacMix(tmp, need / 4);
+		if (fb > 1) need -= need % fb;
+		if (need < fb) break;
+		TacMix(tmp, need / fb);
 		void* p1 = NULL; void* p2 = NULL; DWORD n1 = 0, n2 = 0;
 		if (FAILED(s_buf->Lock(s_write, (DWORD)need, &p1, &n1, &p2, &n2, 0))) break;
 		if (p1 && n1) memcpy(p1, tmp, n1);
@@ -1600,5 +2149,57 @@ void TacAudioPump()
 	if (!s_started) {
 		s_buf->Play(0, 0, DSBPLAY_LOOPING);
 		s_started = 1;
+	}
+}
+
+void TacAudioReleaseBgmForUpdate()
+{
+	if (!s_run) return;
+	TacLock lk;
+	const int savedScene = s_bgmScene;
+	TacCloseBgm();
+	s_bgmScene = savedScene;
+}
+
+void TacAudioApplyQuality()
+{
+	const int hires = savedata.tacBgmHires ? 1 : 0;
+	const int hz = hires ? TAC_RATE_HI : TAC_RATE_CD;
+	int scene = TAC_BGM_HUB;
+	const int running = s_run ? 1 : 0;
+	{
+		TacLock lk;
+		if (s_bgmScene >= 0) scene = s_bgmScene;
+		s_sfxHz = hz;
+		if (s_sfxBuilt && s_builtHz != hz) {
+			for (int i = 0; i < TAC_VOICES; i++) {
+				if (s_voice[i].buf) { s_voice[i].buf->Stop(); s_voice[i].buf->Release(); s_voice[i].buf = NULL; }
+				s_voice[i].frames = 0;
+			}
+			PcmRewind();
+			for (int i = 0; i < TS_N; i++) {
+				s_clip[i].pcm = NULL;
+				s_clip[i].play = NULL;
+				s_clip[i].n = s_clip[i].playN = 0;
+			}
+			TacSynthAll();
+			s_sfxBuilt = 1;
+			s_builtHz = hz;
+		}
+		if (running) {
+			if (s_buf) { s_buf->Stop(); s_buf->Release(); s_buf = NULL; }
+			s_bytes = 0;
+			s_started = 0;
+			s_write = 0;
+			TacCloseBgm();
+		}
+	}
+	if (!running) return;
+	TacBgmScene(scene);
+	if (!s_buf) {
+		s_outHz = hires ? TAC_RATE_HI : TAC_RATE_OGG;
+		s_outBits = hires ? 24 : 16;
+		s_frameBytes = hires ? 6 : 4;
+		TacEnsureBuf(s_hwnd);
 	}
 }

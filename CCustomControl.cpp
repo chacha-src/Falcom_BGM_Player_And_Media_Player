@@ -12408,8 +12408,10 @@ void OggPumpAbsVisuals()
             ::SendMessage(fg, WM_TIMER, 4126, 0);
             ::SendMessage(fg, WM_TIMER, 4127, 0);
             ::EnumChildWindows(fg, OggAbsSoftChild, 0);
-            /* Invalidate だけだと WM_PAINT がマウスより後回しで、見た目は止まったまま */
-            ::EnumChildWindows(fg, OggAbsPaintDirtyChild, 0);
+            /* メニュー追跡中の UpdateWindow は FM/MIDI の DXGI GetDC とクリックが入れ子になる。
+               Invalidate だけだと WM_PAINT がマウスより後回しで、見た目は止まったまま。 */
+            if (CCustomPopupMenu::GetTrackingRoot() == NULL)
+                ::EnumChildWindows(fg, OggAbsPaintDirtyChild, 0);
         }
     }
     if (s_oggAbsHook)

@@ -142,6 +142,9 @@ void TacSfxHit(int skill, int kind, int element, int style, int ally);
 void TacSfxMiss(int kind, int style);
 void TacSfxStatus(int effect, int blocked);
 void TacAudioSetVol(int bgm, int se);
+// savedata.tacBgmHires に合わせて効果音の標本化と曲デコーダを切り替える。
+void TacAudioReleaseBgmForUpdate();
+void TacAudioApplyQuality();
 void TacBgmScene(int scene);
 int TacBgmHas(int scene);
 void TacBgmTempo(float goal);

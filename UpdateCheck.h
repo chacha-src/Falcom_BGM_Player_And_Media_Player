@@ -25,6 +25,13 @@ void UpdateBusyPumpUi();
 
 /* 0=迷路 1=レース 2=タクティクス。画像を tacticsbgm\resource へ。UTC より新しいか、bin や png が一つでも無いときに取り直す。 */
 bool EnsureBonusImages(int kind);
+/* おまけ／BGM の確認・ダウンロード・展開中か（二重起動抑止用）。 */
+bool IsUpdateBonusBusy();
+
+/* tacticsbgm\hires\*.Hires。無ければ受け取り、サーバの方が新しければ取り直す。 */
+void EnsureTacticsHiresAvailable(bool refreshIfNewer);
+/* 0=ogg 1=Hires。保存して、ハイレゾなら受け取ってから再生側を切り替える。 */
+void TacBgmQualitySet(int hires);
 
 // メイン画面表示後の定期更新チェックスレッドを開始
 void StartUpdateCheckThread(HWND hNotifyWnd);

@@ -739,14 +739,14 @@ public:
 	void SetVeilMask(int on);
 	void SetTheme(int theme) { m_theme = theme; }
 	void SetSky(int wx, int hour) { m_wx = wx; m_hour = hour; }
-	void SetFloodPlane(float surfaceY, int on)
+	void SetFloodPlane(float surfaceY, int on, float oceanSpan = 1.f)
 	{
 		m_fcb.flood[0] = surfaceY;
 		m_fcb.flood[1] = on ? 1.f : 0.f;
 		float under = 0.f;
-		if (on) under = Clampf((surfaceY - m_eye.y) / 2.6f, 0.f, 1.f);
+		if (on) under = Clampf((surfaceY - m_eye.y + 0.14f) / 1.45f, 0.f, 1.f);
 		m_fcb.flood[2] = under;
-		m_fcb.flood[3] = 0.f;
+		m_fcb.flood[3] = on ? Clampf(oceanSpan, 0.f, 1.f) : 0.f;
 	}
 	void SetFieldGrade(float grav, float recoil, float fault, float frost)
 	{
@@ -789,6 +789,7 @@ public:
 	unsigned PortraitVisKey(const Pose& pose, const DrawParams& dp) const;
 	BOOL PortraitCanSkip(int slot, unsigned key, unsigned extra) const;
 	void PortraitDidDraw(int slot, unsigned key, unsigned extra);
+	void PortraitHoldClear(int slot);
 	void PortraitHoldReset();
 	void ClearDepth();
 	void CommitFrame() { UpdateFrameCB(); }
@@ -971,16 +972,19 @@ private:
 		int limbOk;
 		int clothHandOk;
 		int slot;
+		float hipPrev[3];
+		int hipPrevOk;
 		float prevFly, prevGait;
 		// そよ風・強風・暴風・上風・下風は足す前に別々に覚える。ゲートが落ちても数十フレーム残す。
 		struct Chan { float d[3]; float amp; float env; int hold; };
 		Chan breeze, strong, gale, up, down;
-		ClothInst() : owner(NULL), model(-1), cos(-1), cup(-1), n(0), sb(NULL), uav(NULL), softSb(NULL), softUav(NULL), frame(0), time(0), valid(0), limbOk(0), clothHandOk(0), slot(-1), prevFly(-1.f), prevGait(-1.f) {
+		ClothInst() : owner(NULL), model(-1), cos(-1), cup(-1), n(0), sb(NULL), uav(NULL), softSb(NULL), softUav(NULL), frame(0), time(0), valid(0), limbOk(0), clothHandOk(0), slot(-1), hipPrevOk(0), prevFly(-1.f), prevGait(-1.f) {
 			world = MIdent();
 			memset(limbPrev, 0, sizeof(limbPrev));
 			memset(handPrev, 0, sizeof(handPrev));
 			memset(clothHandPrev, 0, sizeof(clothHandPrev));
 			vel[0] = vel[1] = vel[2] = 0.f;
+			hipPrev[0] = hipPrev[1] = hipPrev[2] = 0.f;
 			memset(&breeze, 0, sizeof(breeze));
 			memset(&strong, 0, sizeof(strong));
 			memset(&gale, 0, sizeof(gale));
@@ -1183,7 +1187,7 @@ private:
 	int m_hairI0[16], m_hairIN[16];
 	int m_hairVMin[16], m_hairVMax[16];
 	struct HairInst {
-		const void* owner; int style;
+		const void* owner; int model, style;
 		ID3D11Buffer* sb; ID3D11UnorderedAccessView* uav; ID3D11ShaderResourceView* srv;
 		DWORD frame; float time; M4 world; int valid;
 		float vel[3];
@@ -1191,7 +1195,7 @@ private:
 		int capeBit;
 		float prevFly, prevGait;
 		M4 place; int placeOk;
-		HairInst() : owner(NULL), style(-1), sb(NULL), uav(NULL), srv(NULL), frame(0), time(0), valid(0), slot(-1), capeBit(-1), prevFly(-1.f), prevGait(-1.f), placeOk(0) {
+		HairInst() : owner(NULL), model(-1), style(-1), sb(NULL), uav(NULL), srv(NULL), frame(0), time(0), valid(0), slot(-1), capeBit(-1), prevFly(-1.f), prevGait(-1.f), placeOk(0) {
 			world = MIdent();
 			place = MIdent();
 			vel[0] = vel[1] = vel[2] = 0.f;

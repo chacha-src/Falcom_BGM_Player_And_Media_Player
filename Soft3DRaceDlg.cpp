@@ -724,10 +724,10 @@ BOOL CS3rHelpDlg::OnInitDialog()
 	CDialog::OnInitDialog();
 	CCC_ApplyWindowIconFromTemplate(this, IDD);
 	SetWindowText(LL14(
-		L"空中レースガイド", L"Aerial race guide", L"Guide course aérienne", L"Guida gara aerea",
-		L"Guía carrera aérea", L"공중 레이스 가이드", L"空中竞速指南", L"دليل السباق الجوي",
-		L"Руководство по гонке", L"Luftrennen-Anleitung", L"Guia corrida aérea", L"Luchtracegids",
-		L"Przewodnik wyścigu", L"Hava yarışı kılavuzu"));
+		L"スカイレーシング「シュリザングヴェルグ」ガイド", L"Sky Racing \"Shurizangvelg\" guide", L"Guide Sky Racing « Shurizangvelg »", L"Guida Sky Racing \"Shurizangvelg\"",
+		L"Guía Sky Racing \"Shurizangvelg\"", L"스카이 레이싱 「슈리장그벨그」 가이드", L"天空竞速「修利赞格维尔格」指南", L"دليل سباق السماء \"شوريزانغفيرغ\"",
+		L"Руководство: Небесные гонки «Шуризангверг»", L"Anleitung: Sky-Racing „Shurizangvelg“", L"Guia Sky Racing \"Shurizangvelg\"", L"Gids Sky Racing \"Shurizangvelg\"",
+		L"Przewodnik: Sky Racing „Shurizangvelg”", L"Kılavuz: Gökyüzü Yarışı \"Shurizangvelg\""));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
 			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
@@ -760,12 +760,12 @@ void CS3rHelpDlg::OnPaint()
 	const int contentW = max(200, rc.Width() - L * 2);
 
 	dc.SetTextColor(RGB(55, 45, 95));
-	dc.TextOut(L, y, LL14(L"空中レース — 操作と画面の見方", L"Aerial race — controls and visuals",
-		L"Course aérienne — commandes et visuels", L"Gara aerea — comandi e visuali",
-		L"Carrera aérea — controles y visuales", L"공중 레이스 — 조작과 화면", L"空中竞速 — 操作与画面",
-		L"السباق الجوي — التحكم والعرض", L"Воздушная гонка — управление и вид", L"Luftrennen — Steuerung und Ansicht",
-		L"Corrida aérea — controles e visuais", L"Luchtrace — bediening en beeld",
-		L"Wyścig powietrzny — sterowanie i widok", L"Hava yarışı — kontroller ve görüntü"));
+	dc.TextOut(L, y, LL14(L"スカイレーシング「シュリザングヴェルグ」— 操作と画面の見方", L"Sky Racing \"Shurizangvelg\" — controls and visuals",
+		L"Sky Racing « Shurizangvelg » — commandes et visuels", L"Sky Racing \"Shurizangvelg\" — comandi e visuali",
+		L"Sky Racing \"Shurizangvelg\" — controles y visuales", L"스카이 레이싱 「슈리장그벨그」 — 조작과 화면", L"天空竞速「修利赞格维尔格」— 操作与画面",
+		L"سباق السماء \"شوريزانغفيرغ\" — التحكم والعرض", L"Небесные гонки «Шуризангверг» — управление и вид", L"Sky-Racing „Shurizangvelg“ — Steuerung und Ansicht",
+		L"Sky Racing \"Shurizangvelg\" — controles e visuais", L"Sky Racing \"Shurizangvelg\" — bediening en beeld",
+		L"Sky Racing „Shurizangvelg” — sterowanie i widok", L"Gökyüzü Yarışı \"Shurizangvelg\" — kontroller ve görüntü"));
 	y += lh + 6;
 
 	y = CCC_GdiHelpDrawSoftDemoPair(dc, L, y, contentW, min(160, max(120, rc.Height() / 4)),
@@ -1047,20 +1047,20 @@ void CS3rHelpDlg::OnPaint()
 		L"PCM-SFX: motoren, aftellen/START, ronde, finish, podium, course-out, items, hits. Weergave-menu.",
 		L"SFX PCM: silniki, odliczanie/START, okrążenie, meta, podium, poza torem, przedmioty, uderzenia.",
 		L"PCM SFX: motor, geri sayım/BAŞLA, tur, bitiş, podyum, kurs dışı, öğe, çarpışma. Görünüm menüsü."));
-	line(LL14(L"迷路と同時には開けません。AI／敵機数／長さ／周回／テーマ／密度はコンボで変更（保存されます）。軽量〜美麗（11〜19と美麗は分割描画で約88〜160倍）。5が既定。",
-		L"Cannot open with the maze at once. AI/opponents/length/laps/theme/density combos persist. Light–Fine (11–19 and Fine split-draw ~88–160×). Default 5.",
-		L"Pas avec le labyrinthe. Combos sauvés. Léger–Fin (11–19 et Fin en plusieurs buffers, ~88–160×). Défaut 5.",
-		L"Non insieme al labirinto. Combo salvate. Leggero–Fine (11–19 e Fine a più buffer, ~88–160×). Predef. 5.",
-		L"No a la vez con el laberinto. Combos se guardan. Ligero–Fino (11–19 y Fino en varios buffers, ~88–160×). Predet. 5.",
-		L"미로와 동시 불가. 콤보 저장. 가벼움~미려(11–19·미려는 분할 묘화 약88–160배). 기본 5.",
-		L"不可与 迷宫同时开。设置会保存。轻量〜美丽（11–19与美丽为分块绘制约88–160倍）。默认5。",
-		L"Not with maze. Combos persist. Light–Fine (11–19 and Fine split-draw ~88–160×). Default 5.",
-		L"Не вместе с лабиринтом. Комбо сохраняются. Лёгкий–Изящный (11–19 и Fine, ~88–160×). По умолч. 5.",
-		L"Nicht zusammen mit dem Labyrinth. Kombos gespeichert. Leicht–Fein (11–19 und Fein, ~88–160×). Standard 5.",
-		L"Não junto com o labirinto. Combos salvos. Leve–Belo (11–19 e Belo, ~88–160×). Padrão 5.",
-		L"Niet samen met het doolhof. Combo's bewaard. Licht–Fijn (11–19 en Fijn, ~88–160×). Standaard 5.",
-		L"Nie razem z labiryntem. Combo zapisywane. Lekki–Piękny (11–19 i Fine, ~88–160×). Domyślnie 5.",
-		L"Labirent ile birlikte değil. Kombolar kaydedilir. Hafif–Güzel (11–19 ve Fine, ~88–160×). Varsayılan 5."));
+	line(LL14(L"迷路「ワンダリングロード」と同時には開けません。AI／敵機数／長さ／周回／テーマ／密度はコンボで変更（保存されます）。軽量〜美麗（11〜19と美麗は分割描画で約88〜160倍）。5が既定。",
+		L"Cannot open with Maze \"Wandering Road\" at once. AI/opponents/length/laps/theme/density combos persist. Light–Fine (11–19 and Fine split-draw ~88–160×). Default 5.",
+		L"Pas avec Labyrinthe « Route Errante ». Combos sauvés. Léger–Fin (11–19 et Fin en plusieurs buffers, ~88–160×). Défaut 5.",
+		L"Non insieme a Labirinto \"Strada Errante\". Combo salvate. Leggero–Fine (11–19 e Fine a più buffer, ~88–160×). Predef. 5.",
+		L"No a la vez con Laberinto \"Camino Errante\". Combos se guardan. Ligero–Fino (11–19 y Fino en varios buffers, ~88–160×). Predet. 5.",
+		L"미로 「원더링 로드」와 동시 불가. 콤보 저장. 가벼움~미려(11–19·미려는 분할 묘화 약88–160배). 기본 5.",
+		L"不可与迷宫「漫游之路」同时开。设置会保存。轻量〜美丽（11–19与美丽为分块绘制约88–160倍）。默认5。",
+		L"لا مع متاهة \"طريق التجوال\". الإعدادات تُحفظ. خفيف–دقيق (11–19 والدقيق ~88–160×). الافتراضي 5.",
+		L"Не вместе с Лабиринтом «Блуждающая дорога». Комбо сохраняются. Лёгкий–Изящный (11–19 и Fine, ~88–160×). По умолч. 5.",
+		L"Nicht zusammen mit Labyrinth „Wandernder Pfad“. Kombos gespeichert. Leicht–Fein (11–19 und Fein, ~88–160×). Standard 5.",
+		L"Não junto com Labirinto \"Estrada Errante\". Combos salvos. Leve–Belo (11–19 e Belo, ~88–160×). Padrão 5.",
+		L"Niet samen met Doolhof \"Dolende Weg\". Combo's bewaard. Licht–Fijn (11–19 en Fijn, ~88–160×). Standaard 5.",
+		L"Nie razem z Labiryntem „Błądząca Droga”. Combo zapisywane. Lekki–Piękny (11–19 i Fine, ~88–160×). Domyślnie 5.",
+		L"Labirent \"Gezgin Yol\" ile birlikte değil. Kombolar kaydedilir. Hafif–Güzel (11–19 ve Fine, ~88–160×). Varsayılan 5."));
 	CCC_GdiHelpEndPaint(hp);
 }
 
@@ -8543,9 +8543,7 @@ BOOL CSoft3DRaceDlg::OnInitDialog()
 	if (savedata.s3r_invert_y != 0) savedata.s3r_invert_y = 1;
 	if (savedata.s3_mesh_density < 0 || savedata.s3_mesh_density > S3_MESH_DENSITY_MAX) savedata.s3_mesh_density = 5;
 
-	SetWindowText(LL14(L"空中レース", L"Aerial race", L"Course aérienne", L"Gara aerea", L"Carrera aérea",
-		L"공중 레이스", L"空中竞速", L"السباق الجوي", L"Воздушная гонка", L"Luftrennen",
-		L"Corrida aérea", L"Luchtrace", L"Wyścig powietrzny", L"Hava yarışı"));
+	SetWindowText(Soft3DRaceGameTitle());
 	m_aiL.SetWindowText(LL14(L"AI", L"AI", L"IA", L"IA", L"IA", L"AI", L"AI", L"AI", L"ИИ", L"KI", L"IA", L"AI", L"SI", L"YZ"));
 	m_oppL.SetWindowText(LL14(L"台数", L"Opponents", L"Adversaires", L"Avversari", L"Rivales", L"대수", L"对手数", L"خصوم", L"Соперники", L"Gegner", L"Oponentes", L"Tegenstanders", L"Rywalе", L"Rakip"));
 	m_lenL.SetWindowText(LL14(L"距離", L"Length", L"Longueur", L"Lunghezza", L"Longitud", L"거리", L"长度", L"طول", L"Длина", L"Länge", L"Comprimento", L"Lengte", L"Długość", L"Uzunluk"));
@@ -8895,6 +8893,7 @@ void CSoft3DRaceDlg::OnDestroy()
 
 void OpenSoft3DRaceModeless(CWnd* p)
 {
+	if (IsUpdateBonusBusy()) return;
 	CloseSoft3DMazeIfOpen();
 	if (g_s3r && g_s3r->GetSafeHwnd()) { g_s3r->SetForegroundWindow(); return; }
 	if (!EnsureBonusImages(1)) return;

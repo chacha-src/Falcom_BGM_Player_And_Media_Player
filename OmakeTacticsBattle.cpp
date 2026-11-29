@@ -2252,11 +2252,12 @@ void Game::CommitFault()
 	AddBanner(TT(TX_BT_FAULT), NULL, RGBA8(220, 180, 120), 1, 1.1f, MSG_BLUR);
 }
 
+static int FloodCeiling(const Map& m);
+float TacFloodSurfaceY(const Battle& b);
+
 void Game::TickField(float dt)
 {
-	if (m_screen != SC_BATTLE || m_phase == PH_INTRO) {
-		m_fieldClock += dt;
-	} else m_fieldClock += dt;
+	m_fieldClock += dt;
 	if (m_faultPulse > 0.f) m_faultPulse = max(0.f, m_faultPulse - dt * 0.85f);
 	if (TacHasVar(m_b, TAC_VAR_VEIL)) {
 		for (int i = 0; i < m_b.nUnits; i++) {
@@ -2282,6 +2283,8 @@ void Game::TickField(float dt)
 		VeilInvalidate();
 		FillHideGreen();
 	}
+	const BOOL inCut = (m_seqCut && m_cutStage >= 1 && m_cutStage <= 3);
+	const V3 focus = inCut ? v3(0.f, 0.4f, 0.f) : m_camTarget;
 	if (m_wave > 0.f) {
 		float prev = m_wave;
 		m_wave = max(0.f, m_wave - dt);
@@ -2289,16 +2292,23 @@ void Game::TickField(float dt)
 		m_wxFlash = max(m_wxFlash, sinf(prog * 3.1415926f) * 0.45f);
 		m_wxFlashCol[0] = 0.62f; m_wxFlashCol[1] = 0.82f; m_wxFlashCol[2] = 1.f;
 		m_shake = max(m_shake, 0.38f);
-		if (m_parts.size() < 3400 && ((int)(m_wave * 24.f) != (int)(prev * 24.f))) {
-			float front = -8.f + prog * (MAPN + 16.f);
-			int dir = m_waveDir & 3;
-			for (int k = 0; k < 5; k++) {
-				float lat = m_camTarget.x + m_rng.F(-12.f, 12.f);
-				if (dir < 2) lat = m_camTarget.z + m_rng.F(-12.f, 12.f);
-				V3 sp = (dir == 0) ? v3(front, m_camTarget.y + 1.4f, lat)
-					: (dir == 1 ? v3(MAPN - front, m_camTarget.y + 1.4f, lat)
-					: (dir == 2 ? v3(lat, m_camTarget.y + 1.4f, front) : v3(lat, m_camTarget.y + 1.4f, MAPN - front)));
-				Burst(sp, 3, 2.8f, 0.09f, 0.55f, 0.78f, 0.92f, 1.f, 0, 1, 5.f, 0.8f, 1.2f);
+		if (m_parts.size() < 3400 && ((int)(m_wave * 30.f) != (int)(prev * 30.f))) {
+			if (inCut) {
+				for (int k = 0; k < 5; k++) {
+					V3 sp = v3(m_rng.F(-4.5f, 4.5f), m_rng.F(0.4f, 2.2f), m_rng.F(-4.5f, 4.5f));
+					Burst(sp, 4, 3.2f, 0.09f, 0.55f, 0.82f, 0.94f, 1.f, 0, 1, 5.f, 0.9f, 1.3f);
+				}
+			} else {
+				float front = -8.f + prog * (MAPN + 16.f);
+				int dir = m_waveDir & 3;
+				for (int k = 0; k < 7; k++) {
+					float lat = m_camTarget.x + m_rng.F(-16.f, 16.f);
+					if (dir < 2) lat = m_camTarget.z + m_rng.F(-16.f, 16.f);
+					V3 sp = (dir == 0) ? v3(front, m_camTarget.y + 1.5f, lat)
+						: (dir == 1 ? v3(MAPN - front, m_camTarget.y + 1.5f, lat)
+						: (dir == 2 ? v3(lat, m_camTarget.y + 1.5f, front) : v3(lat, m_camTarget.y + 1.5f, MAPN - front)));
+					Burst(sp, 4, 3.2f, 0.10f, 0.60f, 0.80f, 0.94f, 1.f, 0, 1, 5.2f, 0.9f, 1.4f);
+				}
 			}
 		}
 		if (m_waveHit == 0 && prev > 0.82f && m_wave <= 0.82f) {
@@ -2362,63 +2372,144 @@ void Game::TickField(float dt)
 		}
 	}
 	if (m_parts.size() > 3400) return;
-	float camx = m_camTarget.x, camz = m_camTarget.z;
-	if (TacHasVar(m_b, TAC_VAR_RAGE)) {
+	float camx = focus.x, camz = focus.z;
+	const int tick8 = (int)(m_fieldClock * 8.f);
+	const int prev8 = (int)((m_fieldClock - dt) * 8.f);
+	const BOOL pulse8 = (tick8 != prev8);
+	// 水没ステージ: 水中の味方・敵全員から浮力で揺れ昇る3D気泡ストリーム＋海中マリンスノー（バトル＆カットシーン共通）
+	if (TacHasVar(m_b, TAC_VAR_FLOOD) && m_b.stampedeLine > 0 && pulse8) {
+		const float surfWorld = TacFloodSurfaceY(m_b);
+		const float surfLocal = inCut ? (surfWorld - m_cutAnchor.y) : surfWorld;
+		for (int i = 0; i < m_b.nUnits; i++) {
+			const Unit& u = m_b.u[i];
+			if (!u.alive) continue;
+			if (inCut && !CutFind(i, NULL, NULL)) continue;
+			V3 upos = inCut ? ActorPos(i) : v3(u.px, u.py, u.pz);
+			if (!inCut) {
+				float dx = upos.x - camx, dz = upos.z - camz;
+				if (dx * dx + dz * dz > 26.f * 26.f) continue;
+			}
+			float hh = m_act[i].height > 0.4f ? m_act[i].height : 1.3f;
+			if (inCut && m_act[i].proc != 3 && hh > 1.32f) hh = 1.32f;
+			float mouthY = upos.y + hh * 0.72f;
+			if (mouthY >= surfLocal - 0.12f) continue;
+			BOOL active = inCut || ((m_phase == PH_MOVING || m_phase == PH_E_MOVE) && m_moveUnit == i);
+			if (!active && ((i + tick8) % 3) != 0) continue;
+			int nb = active ? 2 : 1;
+			for (int b = 0; b < nb && m_parts.size() < 3400; b++) {
+				Particle q = {};
+				q.p = v3(upos.x + m_rng.F(-0.22f, 0.22f), mouthY + m_rng.F(-0.15f, 0.12f), upos.z + m_rng.F(-0.22f, 0.22f));
+				q.v = v3(m_rng.F(-0.18f, 0.18f), m_rng.F(0.65f, 1.25f), m_rng.F(-0.18f, 0.18f));
+				float riseDist = max(0.35f, surfLocal - q.p.y);
+				q.life = q.max = min(2.4f, riseDist / max(0.75f, q.v.y));
+				q.size = m_rng.F(0.032f, 0.058f);
+				q.size1 = q.size * 1.45f;
+				q.r = 0.74f; q.g = 0.94f; q.b = 1.f; q.a = 0.88f;
+				q.shape = 1; q.add = 1; q.grav = -0.85f; q.drag = 0.65f;
+				q.wxHit = 0;
+				m_parts.push_back(q);
+			}
+		}
+		// 水中の浮遊プランクトン・光の粒
+		for (int m = 0; m < 2 && m_parts.size() < 3400; m++) {
+			float rx = inCut ? m_rng.F(-4.5f, 4.5f) : (camx + m_rng.F(-12.f, 12.f));
+			float rz = inCut ? m_rng.F(-4.5f, 4.5f) : (camz + m_rng.F(-12.f, 12.f));
+			float baseY = focus.y;
+			if (!inCut && Map::In((int)rx, (int)rz)) baseY = m_b.map.WalkY((int)rx, (int)rz, 0);
+			float ry = baseY + m_rng.F(0.25f, max(0.6f, min(3.2f, surfLocal - baseY - 0.15f)));
+			if (ry < surfLocal - 0.08f)
+				Burst(v3(rx, ry, rz), 1, 0.18f, 0.034f, 1.35f, 0.56f, 0.90f, 1.f, 0, 1, -0.12f, 0.f, 0.2f, 0.02f);
+		}
+	}
+	if (TacHasVar(m_b, TAC_VAR_RAGE) && pulse8) {
 		for (int i = 0; i < m_b.nUnits; i++) {
 			const Unit& u = m_b.u[i];
 			if (!u.alive || u.team != TEAM_ENEMY) continue;
-			if (((i + (int)(m_fieldClock * 4.f)) % 3) != 0) continue;
-			float dx = u.px - camx, dz = u.pz - camz;
-			if (dx * dx + dz * dz > 26.f * 26.f) continue;
-			Burst(v3(u.px, u.py + m_act[i].height * 0.55f, u.pz), 4, 0.7f, 0.09f, 0.45f, 1.f, 0.28f, 0.08f, 0, 1, -0.4f, 0.8f, 1.1f);
+			if (inCut && !CutFind(i, NULL, NULL)) continue;
+			if (!inCut && ((i + tick8) % 2) != 0) continue;
+			V3 upos = inCut ? ActorPos(i) : v3(u.px, u.py, u.pz);
+			if (!inCut && ((upos.x - camx) * (upos.x - camx) + (upos.z - camz) * (upos.z - camz) > 26.f * 26.f)) continue;
+			Burst(v3(upos.x, upos.y + m_act[i].height * 0.45f, upos.z), 3, 0.85f, 0.085f, 0.48f, 1.f, 0.26f, 0.08f, 5, 1, -0.9f, 0.8f, 1.2f);
 		}
 	}
-	if (TacHasVar(m_b, TAC_VAR_FLOOD)) {
-		int drops = 0;
-		int x0 = (int)floorf(camx) - 22, x1 = (int)floorf(camx) + 22;
-		int z0 = (int)floorf(camz) - 22, z1 = (int)floorf(camz) + 22;
-		if (x0 < 0) x0 = 0;
-		if (z0 < 0) z0 = 0;
-		if (x1 >= MAPN) x1 = MAPN - 1;
-		if (z1 >= MAPN) z1 = MAPN - 1;
-		for (int z = z0; z <= z1 && drops < 18; z++) for (int x = x0; x <= x1 && drops < 18; x++) {
-			if (!TacFloodWet(m_b, x, z, 0)) continue;
-			int edge = 0;
-			static const int dx[4] = { 1, -1, 0, 0 }, dz[4] = { 0, 0, 1, -1 };
-			for (int k = 0; k < 4; k++) {
-				int nx = x + dx[k], nz = z + dz[k];
-				if (!Map::In(nx, nz) || m_b.map.At(nx, nz).t == T_VOID || m_b.map.At(nx, nz).t == T_CHASM) edge = 1;
-			}
-			if (!edge && ((x * 3 + z * 5) % 17) != ((int)m_fieldClock % 17)) continue;
-			float dxc = (x + 0.5f) - camx, dzc = (z + 0.5f) - camz;
-			if (dxc * dxc + dzc * dzc > 22.f * 22.f) continue;
-			float y = m_b.map.WalkY(x, z, 0);
-			Burst(v3(x + 0.5f, y + 2.8f, z + 0.5f), 2, 0.35f, 0.05f, 0.7f, 0.45f, 0.68f, 1.f, 0, 1, 9.f, 1.4f, -0.6f);
-			drops++;
+	if ((TacHasVar(m_b, TAC_VAR_DUST) || TacHasVar(m_b, TAC_VAR_VEIL)) && pulse8) {
+		float span = inCut ? 5.2f : 9.5f;
+		float y = focus.y + m_rng.F(0.2f, 1.6f);
+		Burst(v3(camx + m_rng.F(-span, span), y, camz + m_rng.F(-span, span)), 3, 1.55f, 0.068f, 0.85f, 0.86f, 0.74f, 0.48f, 0, 1, 0.15f, 1.7f, 0.25f);
+	}
+	if (TacHasVar(m_b, TAC_VAR_SCAR) && pulse8) {
+		float span = inCut ? 4.2f : 11.f;
+		float sx = camx + m_rng.F(-span, span), sz = camz + m_rng.F(-span, span);
+		float sy = focus.y + 0.08f;
+		if (!inCut && Map::In((int)sx, (int)sz) && m_b.map.At((int)sx, (int)sz).t != T_VOID)
+			sy = m_b.map.WalkY((int)sx, (int)sz, 0) + 0.08f;
+		Burst(v3(sx, sy, sz), 2, 0.65f, 0.048f, 0.85f, 1.f, 0.44f, 0.12f, 5, 1, -0.95f, 0.7f, 1.2f);
+	}
+	if (TacHasVar(m_b, TAC_VAR_BLESS) && pulse8) {
+		float span = inCut ? 4.0f : 11.f;
+		float sx = camx + m_rng.F(-span, span), sz = camz + m_rng.F(-span, span);
+		float sy = focus.y + 0.35f;
+		if (!inCut && Map::In((int)sx, (int)sz) && m_b.map.At((int)sx, (int)sz).t != T_VOID)
+			sy = m_b.map.WalkY((int)sx, (int)sz, 0) + 0.35f;
+		Burst(v3(sx, sy, sz), 2, 0.32f, 0.055f, 1.25f, 1.f, 0.94f, 0.68f, 2, 1, -0.45f, 0.f, 0.5f);
+	}
+	if (TacHasVar(m_b, TAC_VAR_FROST) && pulse8) {
+		float span = inCut ? 4.2f : 10.5f;
+		float sx = camx + m_rng.F(-span, span), sz = camz + m_rng.F(-span, span);
+		float sy = focus.y + m_rng.F(0.3f, 1.8f);
+		if (!inCut && Map::In((int)sx, (int)sz) && m_b.map.At((int)sx, (int)sz).t != T_VOID)
+			sy = m_b.map.WalkY((int)sx, (int)sz, 0) + m_rng.F(0.25f, 1.6f);
+		Burst(v3(sx, sy, sz), 2, 0.38f, 0.046f, 1.05f, 0.82f, 0.95f, 1.f, 7, 1, 0.35f, 0.f, -0.2f);
+	}
+	if (TacHasVar(m_b, TAC_VAR_GRAV) && pulse8) {
+		float span = inCut ? 4.0f : 10.f;
+		float sx = camx + m_rng.F(-span, span), sz = camz + m_rng.F(-span, span);
+		float sy = focus.y + 2.4f;
+		if (!inCut && Map::In((int)sx, (int)sz) && m_b.map.At((int)sx, (int)sz).t != T_VOID)
+			sy = m_b.map.WalkY((int)sx, (int)sz, 0) + 2.4f;
+		Burst(v3(sx, sy, sz), 2, 0.45f, 0.042f, 0.52f, 0.56f, 0.62f, 1.f, 0, 1, 16.f, 1.6f, -1.5f);
+	}
+	if (TacHasVar(m_b, TAC_VAR_RECOIL) && pulse8) {
+		float span = inCut ? 4.0f : 10.f;
+		float sx = camx + m_rng.F(-span, span), sz = camz + m_rng.F(-span, span);
+		float sy = focus.y + m_rng.F(0.25f, 1.4f);
+		if (!inCut && Map::In((int)sx, (int)sz) && m_b.map.At((int)sx, (int)sz).t != T_VOID)
+			sy = m_b.map.WalkY((int)sx, (int)sz, 0) + m_rng.F(0.25f, 1.4f);
+		Burst(v3(sx, sy, sz), 2, 0.22f, 0.045f, 1.15f, 1.f, 0.90f, 0.64f, 1, 1, -0.08f, 0.f, 0.1f);
+	}
+	if ((TacHasVar(m_b, TAC_VAR_RAID) || TacHasVar(m_b, TAC_VAR_AMBUSH)) && pulse8) {
+		float span = inCut ? 4.2f : 11.f;
+		float sx = camx + m_rng.F(-span, span), sz = camz + m_rng.F(-span, span);
+		float sy = focus.y + 0.25f;
+		if (!inCut && Map::In((int)sx, (int)sz) && m_b.map.At((int)sx, (int)sz).t != T_VOID)
+			sy = m_b.map.WalkY((int)sx, (int)sz, 0) + 0.25f;
+		Burst(v3(sx, sy, sz), 2, 0.45f, 0.055f, 0.95f, 0.44f, 0.56f, 0.92f, 0, 1, -0.25f, 0.8f, 0.2f);
+	}
+	if ((TacHasVar(m_b, TAC_VAR_FALL) || (m_b.stampede && !TacHasVar(m_b, TAC_VAR_FLOOD))) && !inCut && pulse8) {
+		// 崩壊・スタンピード予兆: 外縁の崩れ際から小石と砂煙が噴き上がる
+		int line = max(0, m_b.stampedeLine);
+		int pickSide = tick8 & 3;
+		int ex = (pickSide < 2) ? (pickSide == 0 ? line : (MAPN - 1 - line)) : m_rng.Range(line, max(line, MAPN - 1 - line));
+		int ez = (pickSide >= 2) ? (pickSide == 2 ? line : (MAPN - 1 - line)) : m_rng.Range(line, max(line, MAPN - 1 - line));
+		if (Map::In(ex, ez) && m_b.map.At(ex, ez).t != T_VOID) {
+			float ey = m_b.map.WalkY(ex, ez, 0);
+			Burst(v3(ex + 0.5f, ey + 0.12f, ez + 0.5f), 4, 1.35f, 0.065f, 0.72f, 0.88f, 0.62f, 0.36f, 0, 0, 7.5f, 0.3f, 1.1f);
 		}
 	}
-	if (TacHasVar(m_b, TAC_VAR_DUST) || TacHasVar(m_b, TAC_VAR_VEIL)) {
-		if (((int)(m_fieldClock * 8.f) & 1) == 0) {
-			float y = m_camTarget.y + 1.2f;
-			Burst(v3(camx + m_rng.F(-8.f, 8.f), y, camz + m_rng.F(-8.f, 8.f)), 3, 1.4f, 0.07f, 0.8f, 0.78f, 0.68f, 0.46f, 0, 1, 0.2f, 1.6f, 0.3f);
-		}
+	if (TacHasVar(m_b, TAC_VAR_FAULT) && m_faultPulse > 0.08f && pulse8) {
+		float span = inCut ? 3.8f : 9.f;
+		Burst(v3(camx + m_rng.F(-span, span), focus.y + 0.12f, camz + m_rng.F(-span, span)),
+			5, 1.8f, 0.06f, 0.65f, 0.92f, 0.74f, 0.48f, 0, 0, 8.5f, 0.5f, 1.2f);
 	}
-	if (TacHasVar(m_b, TAC_VAR_SCAR) && ((int)(m_fieldClock * 6.f) & 1) == 0) {
-		float sx = camx + m_rng.F(-10.f, 10.f), sz = camz + m_rng.F(-10.f, 10.f);
-		int ix = (int)sx, iz = (int)sz;
-		if (Map::In(ix, iz) && m_b.map.At(ix, iz).t != T_VOID) {
-			float sy = m_b.map.WalkY(ix, iz, 0) + 0.08f;
-			Burst(v3(sx, sy, sz), 2, 0.6f, 0.045f, 0.75f, 1.f, 0.45f, 0.14f, 0, 1, -0.8f, 0.6f, 1.1f);
-		}
-	} else if (TacHasVar(m_b, TAC_VAR_BLESS) && ((int)(m_fieldClock * 5.f) & 1) == 0) {
-		float sx = camx + m_rng.F(-10.f, 10.f), sz = camz + m_rng.F(-10.f, 10.f);
-		int ix = (int)sx, iz = (int)sz;
-		if (Map::In(ix, iz) && m_b.map.At(ix, iz).t != T_VOID) {
-			float sy = m_b.map.WalkY(ix, iz, 0) + 2.4f;
-			Burst(v3(sx, sy, sz), 2, 0.35f, 0.055f, 1.1f, 1.f, 0.94f, 0.68f, 2, 1, 0.45f, 0.f, -0.2f);
-		}
+	if ((TacHasVar(m_b, TAC_VAR_SWEEP) || TacHasVar(m_b, TAC_VAR_REMNANT)) && pulse8) {
+		float span = inCut ? 4.0f : 11.f;
+		float sx = camx + m_rng.F(-span, span), sz = camz + m_rng.F(-span, span);
+		float sy = focus.y + 0.18f;
+		if (!inCut && Map::In((int)sx, (int)sz) && m_b.map.At((int)sx, (int)sz).t != T_VOID)
+			sy = m_b.map.WalkY((int)sx, (int)sz, 0) + 0.18f;
+		Burst(v3(sx, sy, sz), 1, 0.5f, 0.042f, 1.0f, 1.f, 0.66f, 0.28f, 0, 1, -0.55f, 0.5f, 0.8f);
 	}
-	if ((m_fieldClock - floorf(m_fieldClock)) > 0.08f) return;
+	if (inCut || (m_fieldClock - floorf(m_fieldClock)) > 0.08f) return;
 	unsigned char wn[256];
 	unsigned char ax0[256], az0[256], ax1[256], az1[256];
 	memset(wn, 0, sizeof(wn));
@@ -2452,13 +2543,15 @@ void Game::TickField(float dt)
 	}
 }
 
-// 螺旋の一番高い床。味方の手番4回でここまで水を上げる。
+// 盤面の一番高い床。螺旋の味方手番4回満水と通常マップ満水の水位基準に使う。
 static int FloodCeiling(const Map& m)
 {
 	static DWORD seed = 0xFFFFFFFFu;
 	static int theme = -1;
+	static int spir = -1;
 	static int cap = 1;
-	if (seed == m.seed && theme == (int)m.theme && cap > 0) return cap;
+	int spNow = MapIsSpiral(m) ? 1 : 0;
+	if (seed == m.seed && theme == (int)m.theme && spir == spNow && cap > 0) return cap;
 	int mx = 1;
 	for (int z = 0; z < MAPN; z++) for (int x = 0; x < MAPN; x++) {
 		const Cell& c = m.At(x, z);
@@ -2472,8 +2565,21 @@ static int FloodCeiling(const Map& m)
 	}
 	seed = m.seed;
 	theme = (int)m.theme;
+	spir = spNow;
 	cap = mx;
 	return cap;
+}
+float TacFloodSurfaceY(const Battle& b)
+{
+	if (!TacHasVar(b, TAC_VAR_FLOOD) || b.stampedeLine <= 0) return 0.f;
+	const int ceilH = FloodCeiling(b.map);
+	if (!MapIsSpiral(b.map)) {
+		float topY = TacHToY(ceilH) + 3.05f;
+		return topY < 4.6f ? 4.6f : topY;
+	}
+	if (b.stampedeLine >= ceilH)
+		return TacHToY(ceilH) + 2.65f;
+	return TacHToY(b.stampedeLine) + 0.52f;
 }
 static int FloodStep(int cap)
 {
@@ -8200,6 +8306,10 @@ void Game::UpdateCamera(float dt)
 	if (m_phase == PH_MOVING || m_phase == PH_E_MOVE || m_phase == PH_E_SHOW) camPace = TacPaceTime(m_save);
 	else if (m_phase == PH_ACTION) camPace = m_seqCut ? TacCutTime(m_save) : TacPaceTime(m_save);
 	if (camPace < 0.05f) camPace = 0.05f;
+	if (m_demo == 2 && m_phase != PH_INTRO) {
+		m_camYawGoal += dt * 0.052f;
+		m_camPitch = Lerpf(m_camPitch, 0.52f + 0.06f * sinf(m_time * 0.16f), Clampf(dt * 1.4f, 0.f, 1.f));
+	}
 	float k = (m_phase == PH_INTRO) ? 1.f : Clampf(dt * 4.5f * sp / camPace, 0, 1);
 	m_camTarget = Lerp(m_camTarget, focus, k);
 	m_camYaw = AngLerp(m_camYaw, m_camYawGoal, Clampf(dt * 6.f * sp / camPace, 0, 1));
@@ -8403,9 +8513,10 @@ void Game::DrawBattle3D()
 		battleFov = Lerpf(.62f, .55f, cu);
 	}
 	SetupCamera(battleTarget, m_camYaw, m_camPitch, battleDist, battleFov);
-	if (TacHasVar(m_b, TAC_VAR_FLOOD) && m_b.stampedeLine > 0 && MapIsSpiral(m_b.map))
-		m_r.SetFloodPlane(TacHToY(m_b.stampedeLine) + 0.22f, 1);
-	else m_r.SetFloodPlane(0.f, 0);
+	const BOOL floodOn = TacHasVar(m_b, TAC_VAR_FLOOD) && m_b.stampedeLine > 0;
+	const float floodSurfY = floodOn ? TacFloodSurfaceY(m_b) : 0.f;
+	if (floodOn) m_r.SetFloodPlane(floodSurfY, 1, 1.f);
+	else m_r.SetFloodPlane(0.f, 0, 0.f);
 	m_r.SetFieldGrade(TacHasVar(m_b, TAC_VAR_GRAV) ? 1.f : 0.f, TacHasVar(m_b, TAC_VAR_RECOIL) ? 1.f : 0.f, Clampf(m_faultPulse, 0.f, 1.f), TacHasVar(m_b, TAC_VAR_FROST) ? 0.7f : 0.f);
 	V3 camDir = v3(sinf(m_camYaw) * cosf(m_camPitch), sinf(m_camPitch), cosf(m_camYaw) * cosf(m_camPitch));
 	V3 camFwd = v3(-camDir.x, -camDir.y, -camDir.z);
@@ -8631,8 +8742,9 @@ void Game::DrawBattle3D()
 	}
 	{
 		V3 look = m_camTarget + v3(0, .4f, 0);
-		// 奈落だけを見ているときは、床も水面も反射をサンプルしない。それ以外は毎フレーム更新してフレーム時間の揺れを無くす。
-		if (seeGround && m_r.BeginReflectPass(m_camTarget.y, look)) {
+		float refY = (floodOn && m_eye.y > floodSurfY + 0.25f) ? floodSurfY : m_camTarget.y;
+		// 奈落だけを見ているときは、床も水面も反射をサンプルしない。水没時は海面全体を映す。
+		if ((seeGround || floodOn) && m_r.BeginReflectPass(refY, look)) {
 			m_r.DrawTerrain();
 			m_r.DrawSky(e.skyTop, e.skyBot, 0, 0);
 			m_r.DrawWater();
@@ -8915,6 +9027,7 @@ void Game::DrawBattle3D()
 			dp.dissolve = (u.team == TEAM_PLAYER) ? 0.f : u.dissolve;
 			dp.flash = u.flash;
 			dp.rim = u.team == TEAM_PLAYER ? .35f : .45f;
+			if (floodOn && u.py < floodSurfY - 0.1f) dp.rim += .24f;
 			if (TacHasVar(m_b, TAC_VAR_RAGE) && u.team == TEAM_ENEMY && u.alive) {
 				float p = 0.5f + 0.5f * sinf(m_time * 6.f + (float)i);
 				dp.tint = RGBA8(255, (int)(58 + 48 * p), 32);
@@ -9284,184 +9397,220 @@ void Game::DrawSpecialStage3D()
 	m_floodV.clear();
 	m_fxRib.clear();
 	const Map& m = m_b.map;
-	int inCut = (m_seqCut && m_cutStage >= 1 && m_cutStage <= 3);
-	float cx = inCut ? m_cutAnchor.x : m_camTarget.x;
-	float cz = inCut ? m_cutAnchor.z : m_camTarget.z;
+	const int inCut = (m_seqCut && m_cutStage >= 1 && m_cutStage <= 3);
+	const M4 invScene = inCut ? MInverse(CutSceneXform()) : MIdent();
+	const float cx = inCut ? m_cutAnchor.x : m_camTarget.x;
+	const float cz = inCut ? m_cutAnchor.z : m_camTarget.z;
 	float maxR = min(40.f, m_camDist * 1.75f + 14.f);
-	if (inCut && maxR < 28.f) maxR = 28.f;
-	float maxR2 = maxR * maxR;
+	if (inCut && maxR < 30.f) maxR = 30.f;
+	const float maxR2 = maxR * maxR;
+	auto unitMapPos = [&](int ui) -> V3 {
+		if (inCut && CutFind(ui, NULL, NULL))
+			return MXformPt(invScene, ActorPos(ui));
+		return v3(m_b.u[ui].px, m_b.u[ui].py, m_b.u[ui].pz);
+	};
+	auto unitStagePos = [&](int ui) -> V3 {
+		if (inCut && CutFind(ui, NULL, NULL))
+			return ActorPos(ui);
+		return v3(m_b.u[ui].px, m_b.u[ui].py, m_b.u[ui].pz);
+	};
 
-	// 1) 水没ステージ (TAC_VAR_FLOOD): 水面は水位が変わるまで同じなので、一度 GPU に置いて描く。
+	// 1) 水没ステージ (TAC_VAR_FLOOD): 盤面全体を沈め、さらに水平線の彼方まで連続する大海原メッシュを GPU に保持して描く。
 	if (TacHasVar(m_b, TAC_VAR_FLOOD) && m_b.stampedeLine > 0) {
-		BOOL spiral = MapIsSpiral(m);
-		unsigned key = m_b.map.seed ^ ((unsigned)m_b.stampedeLine * 0x9E3779B9u) ^ (spiral ? 0x85EBCA6Bu : 0u);
+		const BOOL spiral = MapIsSpiral(m);
+		const float wy = TacFloodSurfaceY(m_b);
+		unsigned key = m_b.map.seed ^ ((unsigned)m_b.stampedeLine * 0x9E3779B9u) ^ (spiral ? 0x85EBCA6Bu : 0x27D4EB2Fu);
 		for (int z = 0; z < MAPN; z++) for (int x = 0; x < MAPN; x++) {
 			const Cell& c = m.At(x, z);
 			key = key * 16777619u ^ (unsigned)c.t ^ ((unsigned)c.h << 8) ^ ((unsigned)c.nLay << 24);
 		}
 		if (!m_r.FloodMeshReady(key)) {
-			DWORD surfCol = RGBA8(135, 195, 235, 225);
-			DWORD fallCol = RGBA8(150, 215, 250, 195);
+			// α=132 は盤面上の透き通る戦術水面、α=255 は奈落・外洋の水平線へ続く深い海原（PSWater で滑らかに遷移）
+			const DWORD clearCol = RGBA8(135, 195, 235, 132);
+			const DWORD edgeCol = RGBA8(130, 190, 232, 232);
+			const DWORD oceanCol = RGBA8(126, 186, 230, 255);
 			m_floodV.clear();
-			static const int ndx[4] = { 0, 0, -1, 1 }, ndz[4] = { -1, 1, 0, 0 };
-			auto pushSheet = [&](float x0, float x1, float z0, float z1, float wy) {
-				PushWaterQuad(m_floodV, v3(x0, wy, z0), v3(x0, wy, z1), v3(x1, wy, z1), v3(x1, wy, z0),
-					v3(0, 1, 0), x0 * 0.25f, z0 * 0.25f, x1 * 0.25f, z1 * 0.25f, surfCol);
-			};
-			auto pushSkirt = [&](int d, float x0, float x1, float z0, float z1, float wy, float lowY) {
-				V3 a, b;
-				if (d == 0) { a = v3(x0, wy, z0); b = v3(x1, wy, z0); }
-				else if (d == 1) { a = v3(x1, wy, z1); b = v3(x0, wy, z1); }
-				else if (d == 2) { a = v3(x0, wy, z1); b = v3(x0, wy, z0); }
-				else { a = v3(x1, wy, z0); b = v3(x1, wy, z1); }
-				V3 nrm = v3((float)ndx[d], 0.05f, (float)ndz[d]);
-				PushWaterQuad(m_floodV, a, v3(a.x, lowY, a.z), v3(b.x, lowY, b.z), b, nrm, 0.f, 0.f, 1.f, 1.f, fallCol);
-			};
-			for (int z = 0; z < MAPN; z++) for (int x = 0; x < MAPN; x++) {
-				const Cell& c = m.At(x, z);
-				float x0 = (float)x, x1 = (float)(x + 1), z0 = (float)z, z1 = (float)(z + 1);
-				if (!spiral) {
-					if (c.t == T_VOID || c.t == T_CHASM) continue;
-					if (!TacFloodWet(m_b, x, z, 0)) continue;
-					float wy = m.WalkY(x, z, 0) + 0.16f;
-					pushSheet(x0, x1, z0, z1, wy);
-					for (int d = 0; d < 4; d++) {
-						int nx = x + ndx[d], nz = z + ndz[d];
-						BOOL drop = !Map::In(nx, nz) || m.At(nx, nz).t == T_VOID || m.At(nx, nz).t == T_CHASM;
-						float lowY = -9.5f;
-						if (!drop) {
-							float ny = m.WalkY(nx, nz, 0) + 0.16f;
-							if (wy - ny > 0.45f) { drop = TRUE; lowY = ny; }
-						}
-						if (drop) pushSkirt(d, x0, x1, z0, z1, wy, lowY);
-					}
-					continue;
+			auto pushSea = [&](float x0, float x1, float z0, float z1, DWORD c00, DWORD c01, DWORD c11, DWORD c10) {
+				V3 p00 = v3(x0, wy, z0), p01 = v3(x0, wy, z1), p11 = v3(x1, wy, z1), p10 = v3(x1, wy, z0);
+				float u0 = x0 * 0.22f, v0 = z0 * 0.22f, u1 = x1 * 0.22f, v1 = z1 * 0.22f;
+				VtxS vt[6];
+				const V3 vp[6] = { p00, p01, p11, p00, p11, p10 };
+				const float uu[6] = { u0, u0, u1, u0, u1, u1 };
+				const float vv[6] = { v0, v1, v1, v0, v1, v0 };
+				const DWORD cc[6] = { c00, c01, c11, c00, c11, c10 };
+				for (int k = 0; k < 6; k++) {
+					vt[k].p[0] = vp[k].x; vt[k].p[1] = vp[k].y; vt[k].p[2] = vp[k].z;
+					vt[k].n[0] = 0.f; vt[k].n[1] = 1.f; vt[k].n[2] = 0.f;
+					vt[k].uv[0] = uu[k]; vt[k].uv[1] = vv[k];
+					vt[k].c = cc[k];
+					m_floodV.push_back(vt[k]);
 				}
-				// 螺旋は水位が一番上でも、見ている床は下の階。その階の足元に水面を置く。
-				int nLay = CellLayN(c);
-				for (int L = 0; L < nLay; L++) {
-					int tr = LayerTr(c, L);
-					if (tr == T_VOID || tr == T_CHASM) continue;
-					int h = LayerHt(c, L);
-					if (h > m_b.stampedeLine) continue;
-					float wy = m.WalkY(x, z, L) + 0.16f;
-					pushSheet(x0, x1, z0, z1, wy);
-					for (int d = 0; d < 4; d++) {
-						int nx = x + ndx[d], nz = z + ndz[d];
-						BOOL covered = FALSE;
-						float lowY = wy - 1.15f;
-						if (Map::In(nx, nz)) {
-							const Cell& nb = m.At(nx, nz);
-							int nn = CellLayN(nb);
-							for (int NL = 0; NL < nn; NL++) {
-								int ntr = LayerTr(nb, NL);
-								if (ntr == T_VOID || ntr == T_CHASM) continue;
-								int nh = LayerHt(nb, NL);
-								if (nh > m_b.stampedeLine) continue;
-								if (abs(nh - h) <= 3) { covered = TRUE; break; }
-								float ny = m.WalkY(nx, nz, NL) + 0.16f;
-								if (ny < wy && ny > lowY) lowY = ny;
-							}
-						}
-						if (!covered) pushSkirt(d, x0, x1, z0, z1, wy, lowY);
-					}
+			};
+			auto cellClear = [&](int gx, int gz) -> DWORD {
+				if (!Map::In(gx, gz)) return oceanCol;
+				const Cell& c = m.At(gx, gz);
+				if (c.t == T_VOID || c.t == T_CHASM) return edgeCol;
+				return clearCol;
+			};
+			for (int z = 0; z < MAPN; z += 2) {
+				for (int x = 0; x < MAPN; x += 2) {
+					float x0 = (float)x, x1 = (float)(x + 2), z0 = (float)z, z1 = (float)(z + 2);
+					DWORD c00 = cellClear(x, z);
+					DWORD c01 = cellClear(x, min(MAPN - 1, z + 1));
+					DWORD c11 = cellClear(min(MAPN - 1, x + 1), min(MAPN - 1, z + 1));
+					DWORD c10 = cellClear(min(MAPN - 1, x + 1), z);
+					pushSea(x0, x1, z0, z1, c00, c01, c11, c10);
+				}
+			}
+			// 盤面の外側から水平線の向こう(-680..+744m)まで隙間なく広がる同心リング海原
+			static const float ringIn[4] = { 0.f, -24.f, -96.f, -280.f };
+			static const float ringOut[4] = { 24.f, 96.f, 280.f, 680.f };
+			static const int ringSub[4] = { 16, 12, 8, 6 };
+			for (int r = 0; r < 4; r++) {
+				float ia = ringIn[r] <= 0.f ? ringIn[r] : -ringIn[r];
+				(void)ia;
+				float ax0 = (r == 0) ? 0.f : -ringOut[r - 1];
+				float ax1 = (r == 0) ? (float)MAPN : ((float)MAPN + ringOut[r - 1]);
+				float bx0 = -ringOut[r];
+				float bx1 = (float)MAPN + ringOut[r];
+				int sub = ringSub[r];
+				DWORD inC = (r == 0) ? edgeCol : oceanCol;
+				// 北帯(bx0..ax0) と 南帯(ax1..bx1)
+				for (int s = 0; s < sub; s++) {
+					float u0 = (float)s / (float)sub, u1 = (float)(s + 1) / (float)sub;
+					float sx0 = bx0 + (bx1 - bx0) * u0, sx1 = bx0 + (bx1 - bx0) * u1;
+					DWORD nIn0 = (sx0 >= 0.f && sx0 <= (float)MAPN) ? inC : oceanCol;
+					DWORD nIn1 = (sx1 >= 0.f && sx1 <= (float)MAPN) ? inC : oceanCol;
+					pushSea(sx0, sx1, bx0, ax0, oceanCol, nIn0, nIn1, oceanCol);
+					pushSea(sx0, sx1, ax1, bx1, nIn0, oceanCol, oceanCol, nIn1);
+				}
+				// 西帯(bx0..ax0, z in ax0..ax1) と 東帯(ax1..bx1, z in ax0..ax1)
+				for (int s = 0; s < sub; s++) {
+					float v0 = (float)s / (float)sub, v1 = (float)(s + 1) / (float)sub;
+					float sz0 = ax0 + (ax1 - ax0) * v0, sz1 = ax0 + (ax1 - ax0) * v1;
+					pushSea(bx0, ax0, sz0, sz1, oceanCol, oceanCol, inC, inC);
+					pushSea(ax1, bx1, sz0, sz1, inC, inC, oceanCol, oceanCol);
 				}
 			}
 			m_r.UploadFloodMesh(key, m_floodV.data(), (int)m_floodV.size());
 			m_floodV.clear();
 		}
 		m_r.DrawFloodMesh(RGBA8(52, 138, 205));
+		// 水中に差し込む揺らめく光のカーテン（視界を遮らない淡いコースティクス筋）
+		for (int b = 0; b < 8; b++) {
+			float bx = cx + sinf(b * 2.399f + m_time * 0.08f) * 8.5f;
+			float bz = cz + cosf(b * 1.732f - m_time * 0.06f) * 8.5f;
+			float botY = Map::In((int)bx, (int)bz) ? m.WalkY((int)bx, (int)bz, 0) : (wy - 3.2f);
+			if (botY >= wy - 0.5f) continue;
+			float w = 0.45f + 0.14f * sinf(m_time * 1.5f + (float)b);
+			PushRibQuad(m_fxRib, v3(bx - w, botY + 0.08f, bz), v3(bx + w, botY + 0.08f, bz),
+				v3(bx - w * 1.4f + 0.5f, wy - 0.05f, bz - 0.3f), v3(bx + w * 1.4f + 0.5f, wy - 0.05f, bz - 0.3f),
+				0.42f, 0.86f, 1.f, 0.04f, 0.14f);
+		}
 	} else m_r.DropFloodMesh();
 
-	// 2) 津波ステージ (TAC_VAR_WAVE): 戦場を横断する巨大な3D津波ウォール＋白波クレスト
+	// 2) 津波ステージ (TAC_VAR_WAVE): 水平線の端から端まで迫り上がるカール構造の大津波ウォール＋白波泡シート
 	if (m_wave > 0.f) {
 		float prog = Clampf((1.65f - m_wave) / 1.65f, 0.f, 1.f);
-		float front = -8.f + prog * (MAPN + 16.f);
-		float wallH = 1.85f + m_waveH * 0.42f;
-		float baseY = (m_seqCut && m_cutStage >= 1 && m_cutStage <= 3) ? m_cutAnchor.y : (m_camTarget.y - 1.2f);
+		float front = -12.f + prog * (MAPN + 24.f);
+		float wallH = 2.35f + m_waveH * 0.46f;
+		float baseY = inCut ? m_cutAnchor.y : (m_camTarget.y - 1.2f);
 		if (MapIsSpiral(m)) baseY = min(baseY, TacHToY(max(0, m_waveH - 2)));
-		DWORD waveCol = RGBA8(95, 195, 255, 235);
-		DWORD backCol = RGBA8(65, 145, 220, 210);
+		DWORD waveCol = RGBA8(95, 198, 255, 238);
+		DWORD lipCol = RGBA8(168, 232, 255, 245);
+		DWORD backCol = RGBA8(56, 138, 214, 216);
 		int dir = m_waveDir & 3;
-		for (int s = -2; s < MAPN + 2; s += 2) {
-			float s0 = (float)s, s1 = (float)(s + 2);
-			float curl0 = sinf(s0 * 0.25f + m_time * 6.f) * 0.35f;
-			float curl1 = sinf(s1 * 0.25f + m_time * 6.f) * 0.35f;
-			auto mkPt = [&](float lat, float along, float y) -> V3 {
-				if (dir == 0) return v3(along, y, lat);
-				if (dir == 1) return v3(MAPN - along, y, lat);
-				if (dir == 2) return v3(lat, y, along);
-				return v3(lat, y, MAPN - along);
-			};
-			V3 fBot0 = mkPt(s0, front + 1.4f + curl0, baseY);
-			V3 fBot1 = mkPt(s1, front + 1.4f + curl1, baseY);
-			V3 crest0 = mkPt(s0, front + curl0, baseY + wallH);
-			V3 crest1 = mkPt(s1, front + curl1, baseY + wallH);
-			V3 tail0 = mkPt(s0, front - 5.5f, baseY + wallH * 0.28f);
-			V3 tail1 = mkPt(s1, front - 5.5f, baseY + wallH * 0.28f);
-			V3 fNrm = (dir == 0) ? v3(1, 0.2f, 0) : (dir == 1 ? v3(-1, 0.2f, 0) : (dir == 2 ? v3(0, 0.2f, 1) : v3(0, 0.2f, -1)));
-			PushWaterQuad(m_floodV, crest0, fBot0, fBot1, crest1, fNrm, 0.f, 0.f, 1.f, 1.f, waveCol);
-			PushWaterQuad(m_floodV, tail0, crest0, crest1, tail1, v3(0, 1, 0), s0 * 0.2f, 0.f, s1 * 0.2f, 1.f, backCol);
-			PushRibQuad(m_fxRib, crest0 - v3(0, 0.15f, 0), crest0 + v3(0, 0.28f, 0), crest1 - v3(0, 0.15f, 0), crest1 + v3(0, 0.28f, 0),
-				0.92f, 0.98f, 1.f, 0.82f, 0.82f);
+		auto mkPt = [&](float lat, float along, float y) -> V3 {
+			if (dir == 0) return v3(along, y, lat);
+			if (dir == 1) return v3(MAPN - along, y, lat);
+			if (dir == 2) return v3(lat, y, along);
+			return v3(lat, y, MAPN - along);
+		};
+		V3 fNrm = (dir == 0) ? v3(1, 0.25f, 0) : (dir == 1 ? v3(-1, 0.25f, 0) : (dir == 2 ? v3(0, 0.25f, 1) : v3(0, 0.25f, -1)));
+		for (int s = -88; s < MAPN + 88; s += 4) {
+			float s0 = (float)s, s1 = (float)(s + 4);
+			float c0 = sinf(s0 * 0.22f + m_time * 6.4f) * 0.42f;
+			float c1 = sinf(s1 * 0.22f + m_time * 6.4f) * 0.42f;
+			V3 fBot0 = mkPt(s0, front + 1.9f + c0, baseY);
+			V3 fBot1 = mkPt(s1, front + 1.9f + c1, baseY);
+			V3 belly0 = mkPt(s0, front + 0.55f + c0, baseY + wallH * 0.62f);
+			V3 belly1 = mkPt(s1, front + 0.55f + c1, baseY + wallH * 0.62f);
+			V3 crest0 = mkPt(s0, front + 1.25f + c0, baseY + wallH);
+			V3 crest1 = mkPt(s1, front + 1.25f + c1, baseY + wallH);
+			V3 tail0 = mkPt(s0, front - 8.5f, baseY + wallH * 0.22f);
+			V3 tail1 = mkPt(s1, front - 8.5f, baseY + wallH * 0.22f);
+			PushWaterQuad(m_floodV, belly0, fBot0, fBot1, belly1, fNrm, 0.f, 0.f, 1.f, 0.6f, waveCol);
+			PushWaterQuad(m_floodV, crest0, belly0, belly1, crest1, fNrm, 0.f, 0.6f, 1.f, 1.f, lipCol);
+			PushWaterQuad(m_floodV, tail0, crest0, crest1, tail1, v3(0, 1, 0), s0 * 0.18f, 0.f, s1 * 0.18f, 1.f, backCol);
+			PushRibQuad(m_fxRib, crest0 - v3(0, 0.22f, 0), crest0 + v3(0, 0.36f, 0), crest1 - v3(0, 0.22f, 0), crest1 + v3(0, 0.36f, 0),
+				0.94f, 0.99f, 1.f, 0.85f, 0.85f);
 		}
 	}
-
-	if (!m_floodV.empty())
+	if (!m_floodV.empty()) {
 		m_r.DrawWaterTris(m_floodV.data(), (int)m_floodV.size(), RGBA8(52, 138, 205));
-	if (TacHasVar(m_b, TAC_VAR_FROST)) {
 		m_floodV.clear();
+	}
+
+	// 3) 凍土ステージ (TAC_VAR_FROST): 結晶氷床シート＋氷面を這う冷気ミスト帯
+	if (TacHasVar(m_b, TAC_VAR_FROST)) {
 		int sheets = 0;
 		DWORD iceCol = RGBA8(236, 248, 255, 220);
-		for (int z = 0; z < MAPN && sheets < 480; z++) for (int x = 0; x < MAPN && sheets < 480; x++) {
+		for (int z = 0; z < MAPN && sheets < 640; z++) for (int x = 0; x < MAPN && sheets < 640; x++) {
 			if (!TacFrostAt(x, z)) continue;
 			const Cell& c = m.At(x, z);
 			int nL = CellLayN(c);
 			int drawn = 0;
 			float x0 = (float)x, x1 = (float)x + 1.f, z0 = (float)z, z1 = (float)z + 1.f;
-			for (int L = 0; L < nL && drawn < 3 && sheets < 480; L++) {
+			for (int L = 0; L < nL && drawn < 3 && sheets < 640; L++) {
 				int tr = LayerTr(c, L);
 				if (tr == T_VOID || tr == T_CHASM || tr == T_LAVA) continue;
-				float y = m.WalkY(x, z, L) + 0.07f;
+				float y = m.WalkY(x, z, L) + 0.065f;
 				PushWaterQuad(m_floodV, v3(x0, y, z0), v3(x0, y, z1), v3(x1, y, z1), v3(x1, y, z0),
 					v3(0, 1, 0), x0 * 0.5f, z0 * 0.5f, x1 * 0.5f, z1 * 0.5f, iceCol);
+				if (((x * 7 + z * 13) & 7) == 0 && ((x - cx) * (x - cx) + (z - cz) * (z - cz) <= maxR2)) {
+					float drift = sinf(m_time * 1.1f + x * 0.7f + z * 0.5f) * 0.35f;
+					PushRibQuad(m_fxRib, v3(x0 - 0.2f + drift, y + 0.03f, z0 + 0.5f), v3(x0 - 0.2f + drift, y + 0.34f, z0 + 0.5f),
+						v3(x1 + 0.2f + drift, y + 0.03f, z0 + 0.5f), v3(x1 + 0.2f + drift, y + 0.34f, z0 + 0.5f),
+						0.84f, 0.94f, 1.f, 0.18f, 0.04f);
+				}
 				drawn++;
 				sheets++;
 			}
 		}
-		if (!m_floodV.empty())
+		if (!m_floodV.empty()) {
 			m_r.DrawWaterTris(m_floodV.data(), (int)m_floodV.size(), iceCol);
-		m_floodV.clear();
+			m_floodV.clear();
+		}
 	}
 
-	// 3) 砂塵ステージ (TAC_VAR_DUST): 味方視界(4マス)外周を渦巻く立体砂嵐カーテン
+	// 4) 砂塵ステージ (TAC_VAR_DUST): 味方視界(4マス)外周を渦巻く多層砂嵐ウォール（視界内はクリアに保ち見やすさ両立）
 	if (TacHasVar(m_b, TAC_VAR_DUST)) {
 		for (int i = 0; i < m_b.nUnits; i++) {
 			const Unit& u = m_b.u[i];
 			if (!u.alive || u.team != TEAM_PLAYER) continue;
-			float ux = u.px, uz = u.pz, uy = u.py;
-			if ((ux - cx) * (ux - cx) + (uz - cz) * (uz - cz) > maxR2) continue;
-			for (int b = 0; b < 3; b++) {
-				float baseA = m_time * (0.95f + b * 0.25f) + i * 1.7f + b * 2.094f;
+			V3 up = unitMapPos(i);
+			if ((up.x - cx) * (up.x - cx) + (up.z - cz) * (up.z - cz) > maxR2) continue;
+			for (int b = 0; b < 4; b++) {
+				float baseA = m_time * (0.95f + b * 0.24f) + i * 1.7f + b * 1.5708f;
 				V3 prev0 = v3(0, 0, 0), prev1 = v3(0, 0, 0);
 				float prevAl = 0.f;
-				for (int k = 0; k <= 10; k++) {
-					float t = k / 10.f;
-					float ang = baseA + t * 2.2f;
-					float rad = 4.55f + b * 0.55f + sinf(ang * 3.f + m_time * 2.f) * 0.25f;
-					float wx = ux + cosf(ang) * rad, wz = uz + sinf(ang) * rad;
-					float wy = Map::In((int)wx, (int)wz) ? m.WalkY((int)wx, (int)wz, 0) : uy;
-					V3 p0 = v3(wx, wy + 0.05f, wz);
-					V3 p1 = v3(wx, wy + 1.65f + b * 0.35f, wz);
-					float al = sinf(t * 3.14159f) * 0.26f;
-					if (k > 0) PushRibQuad(m_fxRib, prev0, prev1, p0, p1, 0.86f, 0.72f, 0.46f, prevAl, al);
+				for (int k = 0; k <= 12; k++) {
+					float t = k / 12.f;
+					float ang = baseA + t * 2.35f;
+					float rad = 4.65f + b * 0.52f + sinf(ang * 3.f + m_time * 2.2f) * 0.28f;
+					float wx = up.x + cosf(ang) * rad, wz = up.z + sinf(ang) * rad;
+					float wy = Map::In((int)wx, (int)wz) ? m.WalkY((int)wx, (int)wz, 0) : up.y;
+					V3 p0 = v3(wx, wy + 0.04f, wz);
+					V3 p1 = v3(wx, wy + 1.75f + b * 0.38f, wz);
+					float al = sinf(t * 3.14159f) * 0.24f;
+					if (k > 0) PushRibQuad(m_fxRib, prev0, prev1, p0, p1, 0.88f, 0.73f, 0.46f, prevAl, al);
 					prev0 = p0; prev1 = p1; prevAl = al;
 				}
 			}
 		}
 	}
 
-	// 4) 幻覚ステージ (TAC_VAR_VEIL): 浸食境界に沿って煌めく黄金蜃気楼リボン
+	// 5) 幻覚ステージ (TAC_VAR_VEIL): 浸食境界に沿って揺らめく黄金蜃気楼カーテン
 	if (TacHasVar(m_b, TAC_VAR_VEIL)) {
 		for (int z = 1; z < MAPN - 1; z++) for (int x = 1; x < MAPN - 1; x++) {
 			if (!VeilShows(x, z)) continue;
@@ -9471,60 +9620,178 @@ void Game::DrawSpecialStage3D()
 			if (!border) continue;
 			float py = m.WalkY(x, z, 0);
 			float wv = 0.5f + 0.5f * sinf(m_time * 3.8f + x * 0.9f + z * 1.1f);
-			PushRibQuad(m_fxRib, v3(x + 0.1f, py + 0.04f, pz), v3(x + 0.1f, py + 0.75f + wv * 0.45f, pz),
-				v3(x + 0.9f, py + 0.04f, pz), v3(x + 0.9f, py + 0.75f + wv * 0.45f, pz),
-				1.f, 0.82f, 0.42f, 0.34f, 0.08f);
+			PushRibQuad(m_fxRib, v3(x + 0.08f, py + 0.04f, pz), v3(x + 0.08f, py + 0.88f + wv * 0.52f, pz),
+				v3(x + 0.92f, py + 0.04f, pz), v3(x + 0.92f, py + 0.88f + wv * 0.52f, pz),
+				1.f, 0.84f, 0.44f, 0.36f, 0.06f);
 		}
 	}
 
-	// 5) 憤怒(RAGE) / 包囲(RING) / 濃霧(MIST) / 爪痕(SCAR) / 祝福(BLESS) の空間演出
-	if (TacHasVar(m_b, TAC_VAR_RAGE) || TacHasVar(m_b, TAC_VAR_RING)) {
+	// 6) 憤怒(RAGE) / 包囲(RING) / ボス(BOSS) / 双頭(TWIN) — 複合マップでも排他せずすべて同時描画・カットシーン対応
+	if (TacHasVar(m_b, TAC_VAR_RAGE) || TacHasVar(m_b, TAC_VAR_RING) || TacHasVar(m_b, TAC_VAR_BOSS) || TacHasVar(m_b, TAC_VAR_TWIN)) {
 		DrawParams bdp = {};
-		bdp.noTess = 1; bdp.twoSided = 1; bdp.mode = 9.f; bdp.emissive = 1.3f;
+		bdp.noTess = 1; bdp.twoSided = 1; bdp.mode = 9.f; bdp.emissive = 1.35f;
+		int twinBoss[4], nTwin = 0;
 		for (int i = 0; i < m_b.nUnits; i++) {
 			const Unit& u = m_b.u[i];
 			if (!u.alive || u.team != TEAM_ENEMY) continue;
-			if (TacHasVar(m_b, TAC_VAR_RING) && !u.boss) continue;
-			if ((u.px - cx) * (u.px - cx) + (u.pz - cz) * (u.pz - cz) > maxR2) continue;
+			if (inCut && !CutFind(i, NULL, NULL)) continue;
+			V3 mp = unitMapPos(i);
+			if (!inCut && ((mp.x - cx) * (mp.x - cx) + (mp.z - cz) * (mp.z - cz) > maxR2)) continue;
 			float spn = (float)max(1, UnitSpan(u));
+			float uh = m_act[i].height > 0.4f ? m_act[i].height : 1.3f;
 			if (TacHasVar(m_b, TAC_VAR_RAGE)) {
 				for (int s = 0; s < 3; s++) {
 					float a = m_time * 5.2f + i * 1.3f + s * 2.094f;
-					float r = 0.36f * spn;
-					V3 b0 = v3(u.px + cosf(a - 0.18f) * r, u.py + 0.05f, u.pz + sinf(a - 0.18f) * r);
-					V3 b1 = v3(u.px + cosf(a + 0.18f) * r, u.py + 0.05f, u.pz + sinf(a + 0.18f) * r);
-					V3 t0 = v3(u.px + cosf(a + 0.35f) * r * 0.65f, u.py + m_act[i].height * 0.95f, u.pz + sinf(a + 0.35f) * r * 0.65f);
-					PushRibQuad(m_fxRib, b0, b1, t0, t0 + v3(0, 0.08f, 0), 1.f, 0.22f, 0.08f, 0.52f, 0.f);
+					float r = 0.38f * spn;
+					V3 b0 = v3(mp.x + cosf(a - 0.18f) * r, mp.y + 0.05f, mp.z + sinf(a - 0.18f) * r);
+					V3 b1 = v3(mp.x + cosf(a + 0.18f) * r, mp.y + 0.05f, mp.z + sinf(a + 0.18f) * r);
+					V3 t0 = v3(mp.x + cosf(a + 0.35f) * r * 0.65f, mp.y + uh * 0.95f, mp.z + sinf(a + 0.35f) * r * 0.65f);
+					PushRibQuad(m_fxRib, b0, b1, t0, t0 + v3(0, 0.08f, 0), 1.f, 0.24f, 0.08f, 0.50f, 0.f);
 				}
-			} else if (m_lib.ring.vb) {
-				float pulse = 0.55f * spn + 0.06f * sinf(m_time * 4.f + i);
-				bdp.tint = RGBA8(255, 165, 55, 195);
-				m_r.DrawStatic(m_lib.ring, MMul(MMul(MScale(pulse, 0.04f, pulse), MRotY(m_time * 2.2f + i)), MTrans(u.px, u.py + 0.05f, u.pz)), bdp);
+			}
+			if (u.boss && m_lib.ring.vb && (TacHasVar(m_b, TAC_VAR_RING) || TacHasVar(m_b, TAC_VAR_BOSS) || TacHasVar(m_b, TAC_VAR_TWIN))) {
+				V3 stp = unitStagePos(i);
+				float pulse = 0.62f * spn + 0.07f * sinf(m_time * 4.f + (float)i);
+				bdp.tint = TacHasVar(m_b, TAC_VAR_TWIN) ? RGBA8(220, 120, 255, 200) : RGBA8(255, 172, 60, 195);
+				m_r.DrawStatic(m_lib.ring, MMul(MMul(MScale(pulse, 0.04f, pulse), MRotY(m_time * 2.2f + (float)i)), MTrans(stp.x, stp.y + 0.05f, stp.z)), bdp);
+				if (TacHasVar(m_b, TAC_VAR_TWIN) && nTwin < 4) twinBoss[nTwin++] = i;
 			}
 		}
-	} else if (TacHasVar(m_b, TAC_VAR_MIST)) {
-		for (int b = 0; b < 14; b++) {
-			float bx = cx + sinf(b * 2.399f + m_time * 0.12f) * 11.f;
-			float bz = cz + cosf(b * 1.732f + m_time * 0.09f) * 11.f;
-			int ix = (int)bx, iz = (int)bz;
-			if (!Map::In(ix, iz) || m.At(ix, iz).t == T_VOID) continue;
-			float by = m.WalkY(ix, iz, 0) + 0.22f;
-			V3 d = v3(cosf(b * 1.1f) * 2.4f, 0.f, sinf(b * 1.1f) * 2.4f);
-			PushRibQuad(m_fxRib, v3(bx, by, bz) - d, v3(bx, by + 0.55f, bz) - d, v3(bx, by, bz) + d, v3(bx, by + 0.55f, bz) + d,
-				0.78f, 0.86f, 0.94f, 0.16f, 0.16f);
+		// 双頭(TWIN): 生存する双頭ボス同士を結ぶ共鳴アーク
+		if (TacHasVar(m_b, TAC_VAR_TWIN) && nTwin >= 2) {
+			V3 pA = unitMapPos(twinBoss[0]) + v3(0, 0.85f, 0);
+			V3 pB = unitMapPos(twinBoss[1]) + v3(0, 0.85f, 0);
+			if (Len(pB - pA) < 36.f) {
+				V3 prev = pA;
+				for (int s = 1; s <= 10; s++) {
+					float u01 = s / 10.f;
+					float arc = sinf(u01 * 3.14159f) * (0.65f + 0.18f * sinf(m_time * 4.5f));
+					V3 cur = Lerp(pA, pB, u01) + v3(0, arc, 0);
+					PushRibQuad(m_fxRib, prev - v3(0, 0.05f, 0), prev + v3(0, 0.05f, 0), cur - v3(0, 0.05f, 0), cur + v3(0, 0.05f, 0),
+						0.86f, 0.48f, 1.f, 0.34f, 0.34f);
+					prev = cur;
+				}
+			}
 		}
-	} else if (TacHasVar(m_b, TAC_VAR_BLESS)) {
-		for (int b = 0; b < 10; b++) {
+	}
+
+	// 7) 霧海(MIST): 谷間や外周を流れる多層雲海バンク（注視点・操作キャラ周囲は自動で晴らして視認性を確保）
+	if (TacHasVar(m_b, TAC_VAR_MIST)) {
+		for (int b = 0; b < 24; b++) {
+			float rad = 5.5f + (b % 4) * 3.4f;
+			float ang = b * 2.39996f + m_time * (0.055f + (b & 1) * 0.025f);
+			float bx = cx + cosf(ang) * rad;
+			float bz = cz + sinf(ang) * rad;
+			int ix = (int)bx, iz = (int)bz;
+			float by = (Map::In(ix, iz) && m.At(ix, iz).t != T_VOID) ? (m.WalkY(ix, iz, 0) + 0.18f) : (m_camTarget.y - 0.6f);
+			float clearNear = Clampf((rad - 4.2f) / 4.5f, 0.05f, 1.f);
+			V3 d = v3(-sinf(ang) * 2.9f, 0.f, cosf(ang) * 2.9f);
+			float hBand = 0.48f + (b % 3) * 0.22f;
+			float al = 0.15f * clearNear;
+			PushRibQuad(m_fxRib, v3(bx, by, bz) - d, v3(bx, by + hBand, bz) - d, v3(bx, by, bz) + d, v3(bx, by + hBand, bz) + d,
+				0.80f, 0.88f, 0.96f, al, al * 0.25f);
+		}
+	}
+
+	// 8) 祝福(BLESS): 天空から降り注ぐ聖域の光の柱
+	if (TacHasVar(m_b, TAC_VAR_BLESS)) {
+		for (int b = 0; b < 12; b++) {
 			float bx = fmodf(b * 13.7f + 9.f, (float)(MAPN - 8)) + 4.f;
 			float bz = fmodf(b * 19.3f + 7.f, (float)(MAPN - 8)) + 4.f;
+			if (inCut) { bx = cx + sinf(b * 1.9f) * 4.8f; bz = cz + cosf(b * 1.9f) * 4.8f; }
 			if ((bx - cx) * (bx - cx) + (bz - cz) * (bz - cz) > maxR2) continue;
 			int ix = (int)bx, iz = (int)bz;
-			if (!Map::In(ix, iz) || m.At(ix, iz).t == T_VOID) continue;
-			float by = m.WalkY(ix, iz, 0);
-			float w = 0.42f + 0.12f * sinf(m_time * 1.8f + b);
+			if (!inCut && (!Map::In(ix, iz) || m.At(ix, iz).t == T_VOID)) continue;
+			float by = Map::In(ix, iz) ? m.WalkY(ix, iz, 0) : m_cutAnchor.y;
+			float w = 0.44f + 0.12f * sinf(m_time * 1.8f + (float)b);
 			PushRibQuad(m_fxRib, v3(bx - w, by + 0.05f, bz), v3(bx + w, by + 0.05f, bz),
-				v3(bx - w * 1.8f + 0.9f, by + 6.5f, bz - 0.5f), v3(bx + w * 1.8f + 0.9f, by + 6.5f, bz - 0.5f),
+				v3(bx - w * 1.8f + 0.9f, by + 6.8f, bz - 0.5f), v3(bx + w * 1.8f + 0.9f, by + 6.8f, bz - 0.5f),
 				1.f, 0.96f, 0.76f, 0.20f, 0.f);
+		}
+	}
+
+	// 9) 爪痕(SCAR) / 断層(FAULT) / 崩壊(FALL・スタンピード) / 宝庫(VAULT) / 夜襲・伏兵(RAID・AMBUSH) / 高重力(GRAV) / 低反発(RECOIL)
+	if (TacHasVar(m_b, TAC_VAR_SCAR)) {
+		for (int b = 0; b < 14; b++) {
+			float bx = cx + sinf(b * 2.1f + 0.7f) * (3.5f + (b % 4) * 2.6f);
+			float bz = cz + cosf(b * 2.7f + 1.3f) * (3.5f + (b % 4) * 2.6f);
+			int ix = (int)bx, iz = (int)bz;
+			if (!Map::In(ix, iz) || m.At(ix, iz).t == T_VOID) continue;
+			float by = m.WalkY(ix, iz, 0) + 0.04f;
+			float glow = 0.55f + 0.45f * sinf(m_time * 2.8f + (float)b);
+			V3 dir = v3(cosf(b * 1.3f) * 0.75f, 0.f, sinf(b * 1.3f) * 0.75f);
+			V3 nrm = v3(-sinf(b * 1.3f) * 0.06f, 0.f, cosf(b * 1.3f) * 0.06f);
+			PushRibQuad(m_fxRib, v3(bx, by, bz) - dir - nrm, v3(bx, by, bz) - dir + nrm,
+				v3(bx, by, bz) + dir - nrm, v3(bx, by, bz) + dir + nrm,
+				1.f, 0.36f, 0.08f, 0.42f * glow, 0.42f * glow);
+		}
+	}
+	if (TacHasVar(m_b, TAC_VAR_VAULT)) {
+		for (int z = 0; z < MAPN; z++) for (int x = 0; x < MAPN; x++) {
+			if (m.At(x, z).gimm != GM_CHEST) continue;
+			float px = x + 0.5f, pz = z + 0.5f;
+			if ((px - cx) * (px - cx) + (pz - cz) * (pz - cz) > maxR2) continue;
+			float py = m.WalkY(x, z, 0);
+			float w = 0.24f + 0.06f * sinf(m_time * 3.2f + (float)(x + z));
+			PushRibQuad(m_fxRib, v3(px - w, py + 0.06f, pz), v3(px + w, py + 0.06f, pz),
+				v3(px - w * 0.5f, py + 2.4f, pz), v3(px + w * 0.5f, py + 2.4f, pz),
+				1.f, 0.88f, 0.36f, 0.32f, 0.f);
+		}
+	}
+	if ((TacHasVar(m_b, TAC_VAR_FALL) || (m_b.stampede && !TacHasVar(m_b, TAC_VAR_FLOOD))) && !MapIsSpiral(m)) {
+		// 次に崩落する外周ラインを赤橙の地割れ予兆ラインで可視化（見やすさ＆臨場感）
+		int line = Clampi(m_b.stampedeLine, 0, MAPN / 2 - 2);
+		float pulse = 0.5f + 0.5f * sinf(m_time * 5.5f);
+		for (int s = line; s <= MAPN - 1 - line; s += 2) {
+			int coords[4][2] = { { s, line }, { s, MAPN - 1 - line }, { line, s }, { MAPN - 1 - line, s } };
+			for (int k = 0; k < 4; k++) {
+				int gx = coords[k][0], gz = coords[k][1];
+				if (!Map::In(gx, gz) || m.At(gx, gz).t == T_VOID) continue;
+				float px = gx + 0.5f, pz = gz + 0.5f;
+				if ((px - cx) * (px - cx) + (pz - cz) * (pz - cz) > maxR2) continue;
+				float py = m.WalkY(gx, gz, 0) + 0.04f;
+				PushRibQuad(m_fxRib, v3(gx + 0.1f, py, pz), v3(gx + 0.1f, py + 0.38f + pulse * 0.25f, pz),
+					v3(gx + 0.9f, py, pz), v3(gx + 0.9f, py + 0.38f + pulse * 0.25f, pz),
+					1.f, 0.38f, 0.12f, 0.36f * pulse + 0.10f, 0.f);
+			}
+		}
+	}
+	if (TacHasVar(m_b, TAC_VAR_GRAV)) {
+		for (int b = 0; b < 16; b++) {
+			float bx = cx + sinf(b * 2.399f) * (2.5f + (b % 5) * 2.2f);
+			float bz = cz + cosf(b * 1.913f) * (2.5f + (b % 5) * 2.2f);
+			float fall = fmodf(m_time * 2.6f + b * 0.37f, 1.f);
+			float baseY = Map::In((int)bx, (int)bz) ? m.WalkY((int)bx, (int)bz, 0) : m_camTarget.y;
+			float yTop = baseY + 3.2f - fall * 2.6f;
+			PushRibQuad(m_fxRib, v3(bx - 0.025f, max(baseY + 0.05f, yTop - 0.85f), bz), v3(bx + 0.025f, max(baseY + 0.05f, yTop - 0.85f), bz),
+				v3(bx - 0.025f, yTop, bz), v3(bx + 0.025f, yTop, bz),
+				0.52f, 0.58f, 1.f, 0.26f * (1.f - fall), 0.f);
+		}
+	}
+	if (TacHasVar(m_b, TAC_VAR_RECOIL)) {
+		for (int b = 0; b < 10; b++) {
+			float bx = cx + cosf(b * 2.199f + m_time * 0.15f) * (3.2f + (b % 4) * 2.4f);
+			float bz = cz + sinf(b * 1.618f + m_time * 0.12f) * (3.2f + (b % 4) * 2.4f);
+			int ix = (int)bx, iz = (int)bz;
+			if (!Map::In(ix, iz) || m.At(ix, iz).t == T_VOID) continue;
+			float by = m.WalkY(ix, iz, 0) + 0.06f + 0.14f * (0.5f + 0.5f * sinf(m_time * 2.2f + (float)b));
+			PushRibQuad(m_fxRib, v3(bx - 0.32f, by, bz), v3(bx - 0.32f, by + 0.05f, bz),
+				v3(bx + 0.32f, by, bz), v3(bx + 0.32f, by + 0.05f, bz),
+				1.f, 0.90f, 0.62f, 0.22f, 0.22f);
+		}
+	}
+	if (TacHasVar(m_b, TAC_VAR_RAID) || TacHasVar(m_b, TAC_VAR_AMBUSH)) {
+		for (int b = 0; b < 12; b++) {
+			float ang = b * 2.094f + m_time * 0.14f;
+			float rad = 4.5f + (b % 3) * 3.0f;
+			float bx = cx + cosf(ang) * rad, bz = cz + sinf(ang) * rad;
+			int ix = (int)bx, iz = (int)bz;
+			if (!Map::In(ix, iz) || m.At(ix, iz).t == T_VOID) continue;
+			float by = m.WalkY(ix, iz, 0) + 0.08f;
+			V3 d = v3(-sinf(ang) * 1.6f, 0.f, cosf(ang) * 1.6f);
+			PushRibQuad(m_fxRib, v3(bx, by, bz) - d, v3(bx, by + 0.36f, bz) - d,
+				v3(bx, by, bz) + d, v3(bx, by + 0.36f, bz) + d,
+				0.36f, 0.44f, 0.78f, 0.16f, 0.02f);
 		}
 	}
 
@@ -10804,6 +11071,11 @@ void Game::DrawCutIn3D()
 			}
 		}
 	}
+	// カットシーン視認性保護: 段差や低アングルでレンズが床下へ潜り込んで前景が塞がるのを防ぐ
+	{
+		float floorRef = min(m_cutPosA.y, (m_cutD >= 0) ? m_cutPosD.y : m_cutPosA.y);
+		if (eye.y < floorRef + 0.24f) eye.y = floorRef + 0.24f;
+	}
 	M4 view = MLookAtLH(eye, look, v3(0, 1, 0));
 	float cutFov = 0.75f;
 	if (!m_fairyGhost) {
@@ -10811,15 +11083,16 @@ void Game::DrawCutIn3D()
 		float stageTight = (m_cutStage == 1) ? -0.04f : ((m_cutStage == 2) ? -0.02f : 0.02f);
 		cutFov = Clampf(0.75f + stageTight - hitPulse * 0.065f - min(m_shake, 1.f) * 0.02f, 0.64f, 0.80f);
 	}
-	M4 proj = MPerspLH(cutFov, (float)m_w / max(1, m_h), .05f, 220.f);
+	M4 proj = MPerspLH(cutFov, (float)m_w / max(1, m_h), .05f, 680.f);
 	m_r.SetCamera(view, proj, eye, m_time);
 	// 敵が立つ +X へ、マップ上の相手の方向を回す。床は戦闘地点の高さ。
 	M4 scene = CutSceneXform();
 	m_r.SetSceneShift(scene);
-	// 視点も地形も戦闘地点を原点にずらしてある。水面の高さだけ同じだけ下げる。
-	if (TacHasVar(m_b, TAC_VAR_FLOOD) && m_b.stampedeLine > 0 && MapIsSpiral(m_b.map))
-		m_r.SetFloodPlane(TacHToY(m_b.stampedeLine) + 0.22f - m_cutAnchor.y, 1);
-	else m_r.SetFloodPlane(0.f, 0);
+	// 視点も地形も戦闘地点を原点にずらしてある。通常マップ・螺旋マップともに水面の高さだけ同じだけ下げる。
+	const BOOL cutFloodOn = TacHasVar(m_b, TAC_VAR_FLOOD) && m_b.stampedeLine > 0;
+	const float cutFloodY = cutFloodOn ? (TacFloodSurfaceY(m_b) - m_cutAnchor.y) : 0.f;
+	if (cutFloodOn) m_r.SetFloodPlane(cutFloodY, 1, 1.f);
+	else m_r.SetFloodPlane(0.f, 0, 0.f);
 	m_r.SetFieldGrade(TacHasVar(m_b, TAC_VAR_GRAV) ? 1.f : 0.f, TacHasVar(m_b, TAC_VAR_RECOIL) ? 1.f : 0.f, Clampf(m_faultPulse, 0.f, 1.f), TacHasVar(m_b, TAC_VAR_FROST) ? 0.7f : 0.f);
 	float sightXz[32];
 	int sightN = 0;
@@ -10849,12 +11122,12 @@ void Game::DrawCutIn3D()
 	if (m_cutA >= 0 && m_cutA < m_b.nUnits) cutFadeY = m_b.u[m_cutA].py;
 	else if (fadeAbove >= 0 && Map::In(fadeX, fadeZ)) cutFadeY = m_b.map.WalkY(fadeX, fadeZ, fadeAbove);
 	m_r.SetFadeAbove(fadeAbove, fadeX, fadeZ, cutFadeY);
-	float fogNear = 18.f, fogFar = 96.f;
-	if (max(m_cutAllyN, m_cutFoeN) > 6) { fogNear = 22.f; fogFar = 110.f; }
+	float fogNear = 20.f, fogFar = cutFloodOn ? 220.f : 150.f;
+	if (max(m_cutAllyN, m_cutFoeN) > 6) { fogNear = 24.f; fogFar = max(fogFar, 170.f); }
 	{
 		float camD = Len(eye - look);
-		if (fogNear < camD + 6.f) fogNear = camD + 6.f;
-		if (fogFar < fogNear + 48.f) fogFar = fogNear + 48.f;
+		if (fogNear < camD + 10.f) fogNear = camD + 10.f;
+		if (fogFar < fogNear + 90.f) fogFar = fogNear + 90.f;
 	}
 	m_r.SetFog(fogNear, fogFar, 0.18f, e.fog);
 	float amb = e.amb;
@@ -10947,7 +11220,8 @@ void Game::DrawCutIn3D()
 		ActorDraw(m_r, m_lib, m_sumAct, sumWorld(), dp, m_time);
 	}
 	m_r.EndInstBatch();
-	if (m_r.BeginReflectPass(0.f, look)) {
+	float cutRefY = (cutFloodOn && eye.y > cutFloodY + 0.25f) ? cutFloodY : 0.f;
+	if (m_r.BeginReflectPass(cutRefY, look)) {
 		m_r.DrawTerrain();
 		m_r.DrawSky(e.skyTop, e.skyBot, 0, 0);
 		m_r.DrawWater();
@@ -11009,7 +11283,7 @@ void Game::DrawCutIn3D()
 		dp.outline = .014f;
 		dp.flash = u.flash;
 		dp.dissolve = (u.team == TEAM_PLAYER) ? 0.f : u.dissolve;
-		dp.rim = .82f;
+		dp.rim = cutFloodOn ? 1.06f : .82f;
 		ActorDraw(m_r, m_lib, m_act[ids[k]], cutWorld(ids[k]), dp, m_time);
 	}
 	if (m_sumOn && !m_sumHide) {
@@ -14399,9 +14673,10 @@ void Game::DrawCutInUi()
 			const Unit& u = m_b.u[ui];
 			float w = U(280);
 			float bx = align ? x - w : x;
-			wchar_t nm[64], sub[96], lv[32];
+			wchar_t nm[64], sub[96], lv[32], expLine[128] = L"";
 			UnitTitle(u, nm, 64);
-			unsigned __int64 tlv = CharTrueLv(u.ch);
+			unsigned __int64 tlv; int showExp = 0, showNeed = 1, leftExp = 0;
+			CharExpView(u.ch, tlv, showExp, showNeed, leftExp);
 			swprintf_s(lv, L"%s%s", TT(TX_MISC_LV), TacNumU64(tlv));
 			const wchar_t* job = UnitClassOrRaceLabel(u);
 			if (!job) job = L"";
@@ -14409,26 +14684,44 @@ void Game::DrawCutInUi()
 			AppendUnitBuffsText(u, btag, _countof(btag));
 			if (btag[0]) swprintf_s(sub, L"%s  %s  %s", job, lv, btag);
 			else swprintf_s(sub, L"%s  %s", job, lv);
+			BOOL showExpRow = (u.team == TEAM_PLAYER);
+			if (showExpRow)
+				swprintf_s(expLine, L"%s %s/%s  %s%s", TT(TX_MISC_EXP), TacNum(showExp), TacNum(showNeed), TT(TX_EXP_LEFT), TacNum(leftExp));
 			DWORD fc = u.team == TEAM_PLAYER ? RGBA8(110, 170, 255) : FoeInk(u);
-			float nameFs = U(14);
+			float nameFs = U(13.5f);
 			float subFs = U(11);
-			float bh = U(6);
-			float gap = U(1);
-			float need = nameFs + subFs + bh + gap * 2.f;
+			float bh = U(5.5f);
+			float expFs = showExpRow ? U(10.5f) : 0.f;
+			float ebh = showExpRow ? U(3.5f) : 0.f;
+			float gap = U(1.5f);
+			float need = nameFs + subFs + bh + gap * 2.f + (showExpRow ? (expFs + ebh + gap * 2.f) : 0.f);
 			if (row + 0.5f < need && need > 1.f) {
 				float s = row / need;
 				nameFs *= s;
 				subFs *= s;
 				bh *= s;
+				expFs *= s;
+				ebh *= s;
 				gap *= s;
 			}
 			if (bh < 1.f) bh = 1.f;
+			if (showExpRow && ebh < 1.f) ebh = 1.f;
 			float tx = align ? bx + w : bx;
 			int al = align ? 2 : 0;
-			m_r.HudText(nm, tx, y, FitTextPx(nm, w, nameFs, 1), fc, al, 1);
-			m_r.HudText(sub, tx, y + nameFs + gap, FitTextPx(sub, w, subFs, 0), RGBA8(255, 228, 170), al, 0);
+			float cy = y;
+			m_r.HudText(nm, tx, cy, FitTextPx(nm, w, nameFs, 1), fc, al, 1);
+			cy += nameFs + gap;
+			m_r.HudText(sub, tx, cy, FitTextPx(sub, w, subFs, 0), RGBA8(255, 228, 170), al, 0);
+			cy += subFs + gap;
 			float frac = u.hpShow / max(1, u.ch.stat[S_HP]);
-			Bar(bx, y + nameFs + gap + subFs + gap, w, bh, frac, HpFillCol(u, frac), HpBackCol(u));
+			Bar(bx, cy, w, bh, frac, HpFillCol(u, frac), HpBackCol(u));
+			if (showExpRow) {
+				cy += bh + gap;
+				m_r.HudText(expLine, tx, cy, FitTextPx(expLine, w, expFs, 0), RGBA8(180, 232, 255), al, 0);
+				cy += expFs + gap;
+				float ef = (showNeed <= 0) ? 1.f : Clampf((float)showExp / (float)showNeed, 0.f, 1.f);
+				Bar(bx, cy, w, ebh, ef, RGBA8(110, 210, 255), RGBA8(22, 34, 54));
+			}
 		};
 		auto col = [&](const int* id, int n, int align) {
 			if (n < 1) return;
@@ -14436,7 +14729,10 @@ void Game::DrawCutInUi()
 			float bot = (float)m_h - bar - U(4);
 			float avail = max(U(12.f), bot - top);
 			float row = avail / (float)n;
-			if (row > U(38)) row = U(38);
+			BOOL hasPlayer = FALSE;
+			for (int i = 0; i < n; i++) if (id[i] >= 0 && id[i] < m_b.nUnits && m_b.u[id[i]].team == TEAM_PLAYER) { hasPlayer = TRUE; break; }
+			float rowCap = hasPlayer ? U(54) : U(38);
+			if (row > rowCap) row = rowCap;
 			float y0 = top + (avail - n * row) * .5f;
 			for (int i = 0; i < n; i++)
 				hpBox(id[i], align ? (float)m_w - U(16) : U(16), align, y0 + i * row, row);
@@ -14554,15 +14850,13 @@ void Game::DrawCutInUi()
 			V3 head = ActorPos(ui) + v3(0, hh + 0.18f, 0);
 			float sx, sy;
 			if (!m_r.ProjectToScreen(head, sx, sy)) { sx = cx; sy = cy - U(28); }
-			wchar_t nm[64], sub[96], exp[128], lv[32];
+			wchar_t nm[64], sub[96], lv[32];
 			UnitTitle(u, nm, 64);
-			unsigned __int64 tlv; int showExp, showNeed, leftExp;
-			CharExpView(u.ch, tlv, showExp, showNeed, leftExp);
+			unsigned __int64 tlv = CharTrueLv(u.ch);
 			swprintf_s(lv, L"%s%s", TT(TX_MISC_LV), TacNumU64(tlv));
 			const wchar_t* job = UnitClassOrRaceLabel(u);
 			if (!job) job = L"";
 			swprintf_s(sub, L"%s  %s", job, lv);
-			swprintf_s(exp, L"%s %s/%s  %s%s", TT(TX_MISC_EXP), TacNum(showExp), TacNum(showNeed), TT(TX_EXP_LEFT), TacNum(leftExp));
 			float labelW = min(U(360.f), max(U(120.f), (float)m_w * 0.52f));
 			float half = labelW * 0.5f;
 			float edge = U(8);
@@ -14573,8 +14867,7 @@ void Game::DrawCutInUi()
 			if (sx > x1) sx = x1;
 			float line1 = U(16);
 			float line2 = U(13);
-			float line3 = U(12);
-			float block = line1 + line2 + line3 + U(2);
+			float block = line1 + line2 + U(2);
 			float y0 = playT + U(2);
 			float y1 = playB - block - U(2);
 			if (y1 < y0) y0 = y1 = (playT + playB - block) * 0.5f;
@@ -14585,7 +14878,6 @@ void Game::DrawCutInUi()
 			DWORD nc = u.team == TEAM_PLAYER ? RGBA8(186, 220, 255) : FoeInk(u);
 			m_r.HudText(nm, sx, sy, FitTextPx(nm, labelW, line1, 1), nc, 1, 1, 1);
 			m_r.HudText(sub, sx, sy + line1, FitTextPx(sub, labelW, line2, 1), RGBA8(255, 228, 170), 1, 0, 1);
-			m_r.HudText(exp, sx, sy + line1 + line2, FitTextPx(exp, labelW, line3, 0), RGBA8(180, 230, 255), 1, 0, 1);
 		};
 		for (int i = 0; i < m_cutAllyN; i++) cutTag(m_cutAlly[i]);
 		for (int i = 0; i < m_cutFoeN; i++) cutTag(m_cutFoe[i]);

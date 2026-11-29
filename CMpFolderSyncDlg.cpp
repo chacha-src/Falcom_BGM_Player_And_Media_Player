@@ -50,7 +50,7 @@ BOOL CMpFolderSyncDlg::IsAudioExt(const CString& path)
 	e = e.Mid(dot);
 	return e == _T(".ogg") || e == _T(".mp3") || e == _T(".wav") || e == _T(".flac")
 		|| e == _T(".m4a") || e == _T(".aac") || e == _T(".wma") || e == _T(".opus")
-		|| e == _T(".qull3");
+		|| e == _T(".qull3") || e == _T(".qull3h") || e == _T(".hires");
 }
 
 void CMpFolderSyncDlg::CollectAudioFiles(const CString& folder, std::vector<CString>& out)

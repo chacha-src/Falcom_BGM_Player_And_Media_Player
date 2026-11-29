@@ -2373,6 +2373,8 @@
 #define IDR_TAC_DETAIL                  4891
 #define IDR_CSO_TAC_PSUI                4892
 #define ID_MP_OMAKETACTICS              33770
+#define ID_MP_TAC_BGM_OGG               33781
+#define ID_MP_TAC_BGM_HIRES             33782
 #define IDD_SASAMI_AUTO_ARRANGE         4900
 #define IDC_SAA_STYLE                   4901
 #define IDC_SAA_DRUM                    4902

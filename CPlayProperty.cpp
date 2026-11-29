@@ -224,7 +224,7 @@ static int PpBuiltinDecoderExt(const CString& ext)
 {
 	return ext == _T(".mp3") || ext == _T(".mp2") || ext == _T(".mp1") || ext == _T(".rmp")
 		|| ext == _T(".ogg") || ext == _T(".oga") || ext == _T(".opus") || ext == _T(".qull3")
-		|| ext == _T(".flac") || ext == _T(".fla") || ext == _T(".qull3h")
+		|| ext == _T(".flac") || ext == _T(".fla") || ext == _T(".qull3h") || ext == _T(".hires")
 		|| ext == _T(".wav") || ext == _T(".wave")
 		|| ext == _T(".dsf") || ext == _T(".dff") || ext == _T(".wsd");
 }

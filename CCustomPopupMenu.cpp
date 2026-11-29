@@ -466,14 +466,17 @@ namespace {
 		if (s_reg) return;
 		WNDCLASS wc;
 		ZeroMemory(&wc, sizeof(wc));
-		wc.style = CS_DBLCLKS | CS_SAVEBITS | CS_DROPSHADOW;
+		/* CS_SAVEBITS は閉じるとき下の画面を BitBlt で戻す。
+		   FM/MIDI の DXGI 面が下にあると、項目クリックの破棄でその復元が
+		   Present と入れ子になり UI だけ戻らなくなる。無効領域は通常の WM_PAINT に任せる。 */
+		wc.style = CS_DBLCLKS | CS_DROPSHADOW;
 		wc.lpfnWndProc = AfxWndProc;
 		wc.hInstance = AfxGetInstanceHandle();
 		wc.hCursor = ::LoadCursor(NULL, IDC_ARROW);
 		wc.lpszClassName = L"CCustomPopupMenuClass";
 		AfxRegisterClass(&wc);
 		// 行チップ飛行は透明余白が大きい。DROPSHADOWが右端黒バーになるので無し
-		wc.style = CS_DBLCLKS | CS_SAVEBITS;
+		wc.style = CS_DBLCLKS;
 		wc.lpszClassName = L"CCustomPopupMenuChipClass";
 		AfxRegisterClass(&wc);
 		s_reg = TRUE;
@@ -5229,11 +5232,6 @@ void CCustomPopupMenu::RunModalLoop()
 	};
 
 	while (!m_done) {
-		// DXGI WaitForVBlank は再生 ULW と取り合うとスレッドが止まり、
-		// 出現アニメが途中で凍る。ここは短い MsgWait + Pulse にする。
-		PulseVsyncFrame();
-		/* 出現アニメを先に進めたあと、裏のモニタと ♡ も止まれない */
-		OggPumpAbsVisuals();
 		/* 右クリック元がキャプチャを持ったままだと移動もクリックもメニューに届かない。
 		   メニュー子のドラッグ中は残す。 */
 		{
@@ -5252,6 +5250,17 @@ void CCustomPopupMenu::RunModalLoop()
 			if (!dispatchOne(msg))
 				break;
 		}
+		/* 項目クリックはここで m_done。このあと FM/MIDI を同期描画すると
+		   DXGI GetDC/Present が未処理のクリックと入れ子になり、
+		   モニタだけ動き続けて UI が戻らない。 */
+		if (m_done)
+			break;
+		// DXGI WaitForVBlank は再生 ULW と取り合うとスレッドが止まり、
+		// 出現アニメが途中で凍る。ここは短い MsgWait + Pulse にする。
+		PulseVsyncFrame();
+		/* 出現アニメを先に進めたあと、裏のモニタと ♡ も止まれない。
+		   同期 UPDATENOW は追跡中は出さない（OggAbsVisualBody）。 */
+		OggPumpAbsVisuals();
 		/* 投稿 tick が残っていても、カーソル下の行をホバーする（サブを開く）。 */
 		if (!m_done) {
 			HWND cap = ::GetCapture();

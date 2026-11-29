@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "OmakeTacticsGame.h"
 #include "OmakeTacticsAudio.h"
+#include "UpdateCheck.h"
 extern void OmakeTacticsPumpInput();
 #include <afxdlgs.h>
 #include <math.h>
@@ -45,7 +46,7 @@ enum {
 	ID_SORTIE_START = 160, ID_SORTIE_MID, ID_SORTIE_AUTO, ID_SORTIE_CANCEL,
 	ID_CDX_JOB = 164, ID_CDX_SORT,
 	ID_CDX_FAM = 168, ID_CDX_SHAPE0 = 1720, ID_CDX_EL0 = 1730, ID_CDX_JP0 = 1740, ID_CDX_JPREV = 1750, ID_CDX_JNEXT,
-	ID_OPT_BGM = 190, ID_OPT_SE, ID_OPT_CAM, ID_MON_TAB,
+	ID_OPT_QUAL = 189, ID_OPT_BGM = 190, ID_OPT_SE, ID_OPT_CAM, ID_MON_TAB,
 	ID_MON_FIND = 1760, ID_MON_CLEAR, ID_MON_LVPREV, ID_MON_LVNEXT, ID_MON_SEEN,
 	ID_BASE_SHOP = 210, ID_SHOP_CLOSE, ID_SHOP_BUY0 = 220, ID_SHOP_SELL0 = 250,
 	ID_SHOP_PREV = 270, ID_SHOP_NEXT, ID_SHOP_LINE0 = 272, ID_SHOP_KIND0 = 278,
@@ -810,6 +811,10 @@ float Game::DrawSoundOpts(float x, float y, float w, float k, int* tip, float* t
 	mark(ID_OPT_CAM, TX_BSH_CAM, y);
 	if (int d = Sel(ID_OPT_CAM, x, y, w, rh, TT(TX_SET_CAM), TT(camTx[c])))
 		m_save.camSpeed = (c + d + 3) % 3;
+	y += step;
+	mark(ID_OPT_QUAL, TX_BSH_QUAL, y);
+	if (Sel(ID_OPT_QUAL, x, y, w, rh, TT(TX_SET_QUAL), TT(savedata.tacBgmHires ? TX_QUAL_HI : TX_QUAL_OGG)))
+		TacBgmQualitySet(savedata.tacBgmHires ? 0 : 1);
 	return y + step;
 }
 
@@ -1785,13 +1790,77 @@ void Game::SyncBgm()
 	TacBgmTempo(1.f);
 }
 
+float TacFloodSurfaceY(const Battle& b);
+
+static V3 GameHourLightDir(V3 base, int hr)
+{
+	V3 d = base;
+	if (hr == HR_DAWN) d = v3(base.x * 1.25f + 0.35f, max(0.32f, base.y * 0.50f), base.z * 0.9f);
+	else if (hr == HR_MORNING) d = v3(base.x * 1.1f + 0.12f, max(0.55f, base.y * 0.82f), base.z);
+	else if (hr == HR_DUSK) d = v3(-base.x * 1.25f - 0.35f, max(0.28f, base.y * 0.44f), base.z * 0.85f);
+	else if (hr == HR_NIGHT || hr == HR_DEEP || hr == HR_STAR || hr == HR_MOON)
+		d = v3(-base.x * 0.72f, max(0.58f, base.y * 0.86f), -base.z * 0.65f + 0.25f);
+	else if (hr == HR_ECLIPSE) d = v3(base.x * 0.55f, max(0.68f, base.y * 0.95f), base.z * 0.65f);
+	return Norm(d);
+}
+
+static V3 PickScenicStageSpot(const Map& m)
+{
+	static DWORD s_seed = 0;
+	static int s_theme = -999, s_px = -999, s_pz = -999;
+	static V3 s_cached = { 32.5f, 0.f, 32.5f };
+	int px0 = Clampi(m.pStartX[0], 4, MAPN - 5);
+	int pz0 = Clampi(m.pStartZ[0], 4, MAPN - 5);
+	if (s_seed == m.seed && s_theme == m.theme && s_px == px0 && s_pz == pz0)
+		return s_cached;
+	int bestX = px0, bestZ = pz0;
+	float bestScore = -1e9f;
+	for (int dz = -6; dz <= 6; dz++) {
+		for (int dx = -6; dx <= 6; dx++) {
+			int x = px0 + dx, z = pz0 + dz;
+			if (x < 4 || x >= MAPN - 4 || z < 4 || z >= MAPN - 4) continue;
+			const Cell& c = m.At(x, z);
+			if (c.t == T_VOID || c.t == T_CHASM || c.t == T_LAVA) continue;
+			if (TerrainInfo(c.t).costFoot >= 99 && c.t != T_WATER) continue;
+			float y = m.StandY(x, z);
+			float sc = 100.f - (float)(dx * dx + dz * dz) * 0.85f;
+			if (c.t == T_FOREST) sc -= 35.f;
+			else if (c.t == T_WATER && m.theme != TH_SEABED && m.theme != TH_FALLS && m.theme != TH_SWAMP) sc -= 12.f;
+			else if (c.t == T_ROAD || c.t == T_PLAIN || c.t == T_RUINS || c.t == T_SNOW || c.t == T_SAND) sc += 14.f;
+			if (CellLayN(c) > 1) sc -= 18.f;
+			// カメラ手前側(-Z / +Z)と周囲に壁や樹木が被らない見通しの良い地点を選ぶ
+			for (int k = 1; k <= 4; k++) {
+				for (int sgn = -1; sgn <= 1; sgn += 2) {
+					int cz = z + sgn * k;
+					if (!Map::In(x, cz)) continue;
+					const Cell& fc = m.At(x, cz);
+					if (fc.t == T_FOREST) sc -= (k <= 2) ? 16.f : 6.f;
+					float fy = m.TopY(x, cz);
+					if (fy > y + 0.55f) sc -= (fy - y) * (k <= 2 ? 18.f : 8.f);
+				}
+			}
+			for (int nz = -1; nz <= 1; nz++) for (int nx = -1; nx <= 1; nx++) {
+				if (!nx && !nz) continue;
+				const Cell& nc = m.At(x + nx, z + nz);
+				if (nc.t == T_FOREST) sc -= 6.f;
+				float ny = m.TopY(x + nx, z + nz);
+				if (fabsf(ny - y) > 0.6f) sc -= fabsf(ny - y) * 5.f;
+			}
+			if (sc > bestScore) { bestScore = sc; bestX = x; bestZ = z; }
+		}
+	}
+	s_seed = m.seed; s_theme = m.theme; s_px = px0; s_pz = pz0;
+	s_cached = v3(bestX + 0.5f, m.StandY(bestX, bestZ), bestZ + 0.5f);
+	return s_cached;
+}
+
 void Game::SetupCamera(V3 target, float yaw, float pitch, float dist, float fov)
 {
 	V3 dir = v3(sinf(yaw) * cosf(pitch), sinf(pitch), cosf(yaw) * cosf(pitch));
 	V3 eye = target + dir * dist;
 	m_eye = eye;
 	M4 view = MLookAtLH(eye, target, v3(0, 1, 0));
-	M4 proj = MPerspLH(fov, (float)m_w / max(1, m_h), .1f, max(480.f, dist * 5.f));
+	M4 proj = MPerspLH(fov, (float)m_w / max(1, m_h), .1f, max(860.f, dist * 6.f));
 	m_r.SetCamera(view, proj, eye, m_time);
 }
 
@@ -1823,9 +1892,15 @@ void Game::RenderFrame()
 		skyWx = TacWx(m_b.weather);
 		skyHr = TacHour(m_b.weather);
 	} else if (m_screen == SC_CREATE) {
+		int st = Clampi(m_save.stageSel, 1, TAC_STAGE_ABS);
+		if (!m_showBuilt || m_showStage != st) BuildShowcase();
+		HomeSky(skyWx, skyHr);
+		if (!m_previewRain && (skyWx == WX_RAIN || skyWx == WX_STORM || skyWx == WX_FOG || skyWx == WX_SAND))
+			skyWx = WX_CLEAR;
 		if (m_previewRain) skyWx = WX_RAIN;
 		if (m_previewNight) skyHr = HR_NIGHT;
-	} else if (m_screen == SC_BASE) {
+		else if (skyHr == HR_NIGHT || skyHr == HR_DEEP || skyHr == HR_STAR || skyHr == HR_MOON) skyHr = HR_MORNING;
+	} else if (m_screen == SC_BASE || m_screen == SC_PARTY || m_screen == SC_EVOLVE || m_screen == SC_RESULT) {
 		HomeSky(skyWx, skyHr);
 	}
 	m_r.SetSky(skyWx, skyHr);
@@ -1837,7 +1912,7 @@ void Game::RenderFrame()
 		float hit01 = (m_hitScreenT > 0.f && m_hitScreenMax > 0.01f) ? Clampf(m_hitScreenT / m_hitScreenMax, 0.f, 1.f) : 0.f;
 		float quake01 = (m_quakeT > 0.f) ? Clampf(m_quakeMag, 0.f, 1.f) : 0.f;
 		BOOL inCut = (m_screen == SC_BATTLE && m_seqCut && m_cutStage >= 1 && m_cutStage <= 3);
-		BOOL hasMarks = (m_screen == SC_BATTLE) || ((m_screen == SC_BASE || m_screen == SC_PARTY || m_screen == SC_EVOLVE || m_screen == SC_RESULT) && m_showBuilt);
+		BOOL hasMarks = (m_screen == SC_BATTLE) || ((m_screen == SC_BASE || m_screen == SC_PARTY || m_screen == SC_EVOLVE || m_screen == SC_RESULT || m_screen == SC_CREATE) && m_showBuilt);
 		if (hasMarks) SyncGroundMarks(m_screen != SC_BATTLE, m_renderDt);
 		m_r.SetScreenFx(crit01, fairy01, Clampf(m_wxFlash, 0.f, 1.f), quake01, m_wetGlobal, inCut, hasMarks, hit01);
 	}
@@ -3609,9 +3684,10 @@ BOOL Game::RenderActorPortrait(int slot, Actor& a, DWORD bg0, DWORD bg1, int fit
 		float h = a.height > 0.25f ? a.height : 1.2f;
 		if (posed) posedR = cr * fabsf(a.scale) * hs;
 		// 測った半径が身長と合うときだけ使う。バインドの数センチや、髪の倍率前の頭だと足しか映らない。
-		if (posed && posedR > h * 0.22f && posedR < h * 1.8f) {
+		// 翼の広いドラゴン等は半径が身長の 2〜5 倍になるため上限を広げて中心を見失わないようにする。
+		if (posed && posedR > h * 0.20f && posedR < h * 6.0f) {
 			look = MXformPt(world, v3(cx * hs, cy * hs, cz * hs));
-			rad = posedR * 1.08f;
+			rad = min(posedR * 1.08f, h * 3.5f);
 			body = TRUE;
 		} else {
 			look = v3(0, midY, 0);
@@ -3628,6 +3704,10 @@ BOOL Game::RenderActorPortrait(int slot, Actor& a, DWORD bg0, DWORD bg1, int fit
 		float ht = a.htScale > 0.05f ? a.htScale : 1.f;
 		look.x *= ht; look.y *= ht; look.z *= ht;
 		chest.x *= ht; chest.y *= ht; chest.z *= ht;
+		if (!isfinite(look.x) || !isfinite(look.y) || !isfinite(look.z) || !isfinite(chest.y)) {
+			look = v3(0, a.height * 0.85f, 0);
+			chest = v3(0, a.height * 0.65f, 0);
+		}
 		look.y = Lerpf(look.y, chest.y, a.wings > 0 ? .12f : .06f);
 		d = (a.height / ht) * (a.wings > 0 ? .46f : .34f);
 		eye = look + v3(d * .06f, d * .02f, -d);
@@ -3640,6 +3720,11 @@ BOOL Game::RenderActorPortrait(int slot, Actor& a, DWORD bg0, DWORD bg1, int fit
 		look.y = Lerpf(look.y, a.height * .55f, .5f);
 		d = a.height * 1.35f;
 		eye = look + v3(d * .3f, d * .12f, -d);
+	}
+	if (!isfinite(look.x) || !isfinite(look.y) || !isfinite(look.z) || !isfinite(eye.x) || !isfinite(eye.y) || !isfinite(eye.z) || !isfinite(d) || d < 0.1f) {
+		look = v3(0, midY, 0);
+		d = max(0.6f, a.height * 0.9f);
+		eye = look + v3(d * .06f, d * .02f, -d);
 	}
 	view = MLookAtLH(eye, look, v3(0, 1, 0));
 	float zn = d * 0.04f;
@@ -3659,7 +3744,8 @@ BOOL Game::RenderActorPortrait(int slot, Actor& a, DWORD bg0, DWORD bg1, int fit
 	}
 	m_r.BeginMainPass();
 	BOOL drew = ActorDraw(m_r, m_lib, a, world, dp, m_time);
-	m_r.PortraitFeatherDraw(slot);
+	if (drew) m_r.PortraitFeatherDraw(slot);
+	else m_r.PortraitHoldClear(slot);
 	m_r.EndPortrait();
 	if (drew && a.proc == 3 && a.poseValid && a.model >= 0 && a.model < (int)m_r.models.size()) {
 		const char* nm = m_r.models[a.model].name;
@@ -3868,11 +3954,19 @@ void Game::RenderPortraits()
 	// 一部だけ変わるときは、変わらない枠の絵を写して残し、変わった枠だけ描く。
 	// 全員が変わるときは写さず、その面を消してから描く。前の HUD がまだ読んでいる面を待たない。
 	if (due > 0 && held == due) return;
-	const BOOL keepOld = (nWant > 8) || held > 0;
+	BOOL anyReady = FALSE;
+	for (int s = 0; s < Renderer::PORTRAIT_N; s++) {
+		if (m_portraitWant[s] > 0 && m_portraitKey[s] == m_portraitWant[s]) { anyReady = TRUE; break; }
+	}
+	const BOOL keepOld = (nWant > 8) || held > 0 || anyReady;
 	m_r.SetPortraitPreserve(keepOld ? TRUE : FALSE);
 	auto paintSlot = [&](int s, int want) {
 		OmakeTacticsPumpInput();
-		if (!paint(s, want)) return;
+		if (!paint(s, want)) {
+			m_portraitKey[s] = -1;
+			m_r.PortraitHoldClear(s);
+			return;
+		}
 		m_portraitKey[s] = want;
 	};
 	// 動いている先頭枠が毎フレーム予算を使うと、未描画の枠が一生空のままになる。
@@ -4226,6 +4320,11 @@ void Game::UpdateDebris(float dt)
 			}
 		}
 		float px0 = d.x, pz0 = d.z, py0 = d.y;
+		const BOOL floodActive = (m_screen == SC_BATTLE && TacHasVar(m_b, TAC_VAR_FLOOD) && m_b.stampedeLine > 0);
+		const float floodY = floodActive ? (cutView ? (TacFloodSurfaceY(m_b) - m_cutAnchor.y) : TacFloodSurfaceY(m_b)) : -9999.f;
+		const BOOL submerged = (floodActive && d.y < floodY) || (haveMap && gm.theme == TH_SEABED);
+		const BOOL hiGrav = (m_screen == SC_BATTLE && TacHasVar(m_b, TAC_VAR_GRAV));
+		const BOOL recoilOn = (m_screen == SC_BATTLE && TacHasVar(m_b, TAC_VAR_RECOIL));
 		{
 			const TacClimate& clim = TacClimateRead();
 			float couple = 0.1f;
@@ -4233,6 +4332,7 @@ void Game::UpdateDebris(float dt)
 			else if (d.kind == 2) couple = 0.25f;
 			else if (d.kind == 3) couple = 0.15f;
 			if (d.wind) couple = (d.kind == 0) ? 0.9f : 1.3f;
+			if (submerged) couple *= 0.22f;
 			float rel = couple * dt;
 			if (rel > 0.42f) rel = 0.42f;
 			d.vx += (clim.windX - d.vx) * rel;
@@ -4242,20 +4342,35 @@ void Game::UpdateDebris(float dt)
 				grav = (d.kind == 2) ? 1.5f : 3.2f;
 				d.vy += clim.lift * 0.22f * dt;
 			}
+			if (haveMap && gm.theme == TH_ORBIT) grav *= 0.42f;
+			else if (haveMap && gm.theme == TH_HEAVEN) grav *= 0.78f;
+			if (hiGrav) grav *= 1.85f;
+			if (submerged) {
+				grav *= 0.28f;
+				d.vx += sinf(m_time * 1.45f + d.z * 0.35f) * 0.65f * dt;
+				d.vz += cosf(m_time * 1.18f + d.x * 0.35f) * 0.55f * dt;
+			}
 			d.vy -= grav * dt;
 		}
-		float drag = expf(-0.45f * dt);
+		float drag = expf(-(submerged ? 2.85f : 0.45f) * dt);
 		d.vx *= drag; d.vz *= drag;
+		if (submerged) d.vy *= expf(-1.65f * dt);
 		d.x += d.vx * dt;
 		d.y += d.vy * dt;
 		d.z += d.vz * dt;
+		if (floodActive && !cutView && py0 >= floodY && d.y < floodY && d.vy < -0.5f) {
+			int s = m_ripHead % TAC_RIPN;
+			m_rip[s][0] = d.x; m_rip[s][1] = m_time; m_rip[s][2] = d.z; m_rip[s][3] = 0.72f;
+			m_ripHead++;
+		}
 		d.rx += d.srx * dt;
 		d.ry += d.sry * dt;
 		d.rz += d.srz * dt;
 		if (cutView) {
 			if (d.y <= 0.04f && d.vy < 0.f) {
 				d.y = 0.04f;
-				d.vy = fabsf(d.vy) * (d.kind == 1 ? 0.35f : 0.48f);
+				float rest = (d.kind == 1 ? 0.35f : 0.48f) * (recoilOn ? 1.32f : 1.f);
+				d.vy = fabsf(d.vy) * rest;
 				d.vx *= 0.62f; d.vz *= 0.62f;
 				d.srx *= 0.6f; d.sry *= 0.6f; d.srz *= 0.6f;
 				if (d.vy < 0.45f) { d.vy = 0.f; d.srx = d.sry = d.srz = 0.f; }
@@ -4295,7 +4410,7 @@ void Game::UpdateDebris(float dt)
 						if (d.bounces < 2 && (fabsf(d.vx) + fabsf(d.vz)) > 0.4f)
 							StampGroundDrag(px0, pz0, d.x, d.z, 0.22f, 0.55f, 0, home);
 						d.bounces++;
-						d.vy = fabsf(d.vy) * (d.kind == 1 ? 0.32f : 0.46f);
+						d.vy = fabsf(d.vy) * (d.kind == 1 ? 0.32f : 0.46f) * (recoilOn ? 1.32f : 1.f);
 						d.vx *= 0.58f; d.vz *= 0.58f;
 						d.srx *= 0.55f; d.sry *= 0.55f; d.srz *= 0.55f;
 						if (d.vy < 0.4f || d.bounces > 3) { d.vy = 0.f; d.vx *= 0.2f; d.vz *= 0.2f; d.srx = d.sry = d.srz = 0.f; }
@@ -4395,13 +4510,20 @@ void Game::TickClimate(float dt)
 		hour = TacHour(m_b.weather);
 		theme = m_b.map.theme;
 		seed = m_b.map.seed ? m_b.map.seed : 1;
-	} else if ((m_screen == SC_BASE || m_screen == SC_RESULT) && m_showBuilt) {
+	} else if ((m_screen == SC_BASE || m_screen == SC_RESULT || m_screen == SC_PARTY || m_screen == SC_EVOLVE) && m_showBuilt) {
 		HomeSky(wx, hour);
 		theme = m_showMap.theme;
 		seed = m_showMap.seed ? m_showMap.seed : (m_mapSeed ? m_mapSeed : 1);
 	} else if (m_screen == SC_CREATE) {
+		if (m_showBuilt) {
+			HomeSky(wx, hour);
+			theme = m_showMap.theme;
+			seed = m_showMap.seed ? m_showMap.seed : 17;
+		} else seed = 17;
+		if (!m_previewRain && (wx == WX_RAIN || wx == WX_STORM || wx == WX_FOG || wx == WX_SAND)) wx = WX_CLEAR;
 		if (m_previewRain) wx = WX_RAIN;
-		seed = 17;
+		if (m_previewNight) hour = HR_NIGHT;
+		else if (hour == HR_NIGHT || hour == HR_DEEP || hour == HR_STAR || hour == HR_MOON) hour = HR_MORNING;
 	}
 	TacClimateTick(dt, m_time, wx, hour, theme, seed);
 }
@@ -4409,7 +4531,9 @@ void Game::TickClimate(float dt)
 void Game::TickAeolian(float dt)
 {
 	if (dt <= 0.f) return;
-	const BOOL mapOn = (m_screen == SC_BATTLE) || ((m_screen == SC_BASE || m_screen == SC_RESULT) && m_showBuilt);
+	const BOOL mapOn = (m_screen == SC_BATTLE)
+		|| ((m_screen == SC_BASE || m_screen == SC_RESULT || m_screen == SC_PARTY || m_screen == SC_EVOLVE) && m_showBuilt)
+		|| (m_screen == SC_CREATE && m_showBuilt && (m_previewWind || m_previewRain));
 	if (!mapOn) return;
 	if (m_screen == SC_BATTLE && m_seqCut && m_cutStage >= 1 && m_cutStage <= 3) return;
 	const TacClimate& c = TacClimateRead();
@@ -4659,14 +4783,16 @@ void Game::UpdateParticles(float dt)
 		int airTh = 0;
 		if (m_screen == SC_BATTLE) airTh = Clampi(m_b.map.theme, 0, TH_COUNT - 1);
 		else airTh = Clampi(m_showMap.theme, 0, TH_COUNT - 1);
-		WindField(m_time, m_camTarget.x, m_camTarget.z, wwx, wwz, wlift, airTh);
-		if (sVX > 1e8f) { sVX = m_camTarget.x + 5.f; sVZ = m_camTarget.z; }
+		V3 airFocus = (m_screen == SC_CREATE && m_showBuilt) ? PickScenicStageSpot(m_showMap) : m_camTarget;
+		WindField(m_time, airFocus.x, airFocus.z, wwx, wwz, wlift, airTh);
+		if (sVX > 1e8f) { sVX = airFocus.x + 5.f; sVZ = airFocus.z; }
 		sVX += wwx * dt * 0.18f;
 		sVZ += wwz * dt * 0.18f;
-		float vdx = sVX - m_camTarget.x, vdz = sVZ - m_camTarget.z;
+		float vdx = sVX - airFocus.x, vdz = sVZ - airFocus.z;
 		float vd = sqrtf(vdx * vdx + vdz * vdz);
-		if (vd > 16.f) { sVX = m_camTarget.x + vdx / vd * 7.f; sVZ = m_camTarget.z + vdz / vd * 7.f; }
-		BOOL mapView = m_screen == SC_BATTLE || ((m_screen == SC_BASE || m_screen == SC_RESULT) && m_showBuilt);
+		if (vd > 16.f) { sVX = airFocus.x + vdx / vd * 7.f; sVZ = airFocus.z + vdz / vd * 7.f; }
+		BOOL mapView = m_screen == SC_BATTLE
+			|| ((m_screen == SC_BASE || m_screen == SC_RESULT || m_screen == SC_PARTY || m_screen == SC_EVOLVE || m_screen == SC_CREATE) && m_showBuilt);
 		if (mapView && m_parts.size() < 3400) {
 			static float airAcc = 0.f;
 			const Map& map = (m_screen == SC_BATTLE) ? m_b.map : m_showMap;
@@ -4693,15 +4819,15 @@ void Game::UpdateParticles(float dt)
 					m_parts.push_back(q);
 					amb++;
 				};
-				V3 camF = m_camTarget - m_eye;
+				V3 camF = airFocus - m_eye;
 				float camFl = Len(camF);
 				camF = camFl > 0.2f ? camF * (1.f / camFl) : v3(0, 0, 1);
 				auto onLand = [&](float rad, float y0, float y1, V3& out) -> BOOL {
 					for (int t = 0; t < 6; t++) {
 						float ang = m_rng.F(0.f, 6.2831853f);
 						float rr = m_rng.F(3.2f, rad);
-						float x = m_camTarget.x + cosf(ang) * rr;
-						float z = m_camTarget.z + sinf(ang) * rr;
+						float x = airFocus.x + cosf(ang) * rr;
+						float z = airFocus.z + sinf(ang) * rr;
 						int ix = (int)floorf(x), iz = (int)floorf(z);
 						if (!Map::In(ix, iz)) continue;
 						const Cell& c = map.At(ix, iz);
@@ -4828,7 +4954,7 @@ void Game::UpdateParticles(float dt)
 					}
 				} else if (burst < 0.18f) gustLatched = 0;
 				{
-					int cx = (int)floorf(m_camTarget.x), cz = (int)floorf(m_camTarget.z);
+					int cx = (int)floorf(airFocus.x), cz = (int)floorf(airFocus.z);
 					int extra = 0;
 					for (int dz = -8; dz <= 8 && extra < 6; dz += 4) for (int dx = -8; dx <= 8 && extra < 6; dx += 4) {
 						int x = cx + dx, z = cz + dz;
@@ -5213,9 +5339,34 @@ void Game::UpdateParticles(float dt)
 			p.v.y += air.y * 4.2f * dt;
 		}
 		V3 prev = p.p;
-		p.v.y -= p.grav * dt;
-		p.v = p.v * expf(-p.drag * dt);
+		float effGrav = p.grav;
+		float effDrag = p.drag;
+		const BOOL inCutPt = (m_screen == SC_BATTLE && m_seqCut && m_cutStage >= 1 && m_cutStage <= 3);
+		const BOOL floodPt = (m_screen == SC_BATTLE && TacHasVar(m_b, TAC_VAR_FLOOD) && m_b.stampedeLine > 0 && p.p.y > -20.f);
+		const float floodYPt = floodPt ? (inCutPt ? (TacFloodSurfaceY(m_b) - m_cutAnchor.y) : TacFloodSurfaceY(m_b)) : -9999.f;
+		const BOOL subPt = (floodPt && p.p.y < floodYPt) || (airTh == TH_SEABED && p.p.y > -20.f);
+		if (airTh == TH_ORBIT && effGrav > 0.f && p.p.y > -20.f) effGrav *= 0.45f;
+		if (m_screen == SC_BATTLE && TacHasVar(m_b, TAC_VAR_GRAV) && effGrav > 0.f && p.p.y > -20.f) effGrav *= 1.75f;
+		if (subPt) {
+			if (effGrav > 0.f) effGrav *= 0.28f;
+			effDrag += 2.35f;
+			p.v.x += sinf(m_time * 1.6f + p.p.z * 0.45f + p.p.y * 0.7f) * 0.85f * dt;
+			p.v.z += cosf(m_time * 1.35f + p.p.x * 0.45f - p.p.y * 0.6f) * 0.75f * dt;
+		}
+		p.v.y -= effGrav * dt;
+		p.v = p.v * expf(-effDrag * dt);
 		p.p = p.p + p.v * dt;
+		// 上昇気泡が水没水面に達したら弾けて水面波紋を残す
+		if (floodPt && p.shape == 1 && p.grav < -0.2f && prev.y < floodYPt - 0.02f && p.p.y >= floodYPt - 0.02f) {
+			if (!inCutPt) {
+				int s = m_ripHead % TAC_RIPN;
+				m_rip[s][0] = p.p.x; m_rip[s][1] = m_time; m_rip[s][2] = p.p.z; m_rip[s][3] = 0.28f;
+				m_ripHead++;
+			}
+			m_parts[i] = m_parts.back();
+			m_parts.pop_back();
+			continue;
+		}
 		if (p.wxHit == 8 && (m_screen == SC_BATTLE || m_showBuilt)) {
 			const Map& gm = (m_screen == SC_BATTLE) ? m_b.map : m_showMap;
 			int ix = (int)floorf(p.p.x), iz = (int)floorf(p.p.z);
@@ -5381,32 +5532,31 @@ void Game::UpdateParticles(float dt)
 	if (m_r.WxGpuReady()) {
 		int wxG = WX_CLEAR;
 		if (m_screen == SC_BATTLE) wxG = TacWx(m_b.weather);
-		else if ((m_screen == SC_BASE || m_screen == SC_RESULT) && m_showBuilt) {
+		else if ((m_screen == SC_BASE || m_screen == SC_RESULT || m_screen == SC_PARTY || m_screen == SC_EVOLVE) && m_showBuilt) {
 			int hw = 0, hh = 0;
 			HomeSky(hw, hh);
 			wxG = hw;
-		} else if (m_screen == SC_CREATE && m_previewRain) wxG = WX_RAIN;
+		} else if (m_screen == SC_CREATE && m_showBuilt) {
+			int hw = 0, hh = 0;
+			HomeSky(hw, hh);
+			if (!m_previewRain && (hw == WX_RAIN || hw == WX_STORM || hw == WX_FOG || hw == WX_SAND)) hw = WX_CLEAR;
+			if (m_previewRain) hw = WX_RAIN;
+			wxG = hw;
+		}
 		static float hgt[MAPN * MAPN];
 		static int s_hgtMode = -1, s_hgtStage = -1;
 		static DWORD s_hgtSeed = 0;
-		static float s_hgtGy = -99999.f;
 		if (m_screen == SC_BATTLE) {
 			if (s_hgtMode != 1 || s_hgtStage != m_b.stage || s_hgtSeed != m_b.map.seed || m_wxMesh) {
 				for (int z = 0; z < MAPN; z++) for (int x = 0; x < MAPN; x++)
 					hgt[z * MAPN + x] = m_b.map.StandY(x, z);
 				s_hgtMode = 1; s_hgtStage = m_b.stage; s_hgtSeed = m_b.map.seed;
 			}
-		} else if (m_screen == SC_BASE && m_showBuilt) {
+		} else if ((m_screen == SC_BASE || m_screen == SC_RESULT || m_screen == SC_PARTY || m_screen == SC_EVOLVE || m_screen == SC_CREATE) && m_showBuilt) {
 			if (s_hgtMode != 2 || s_hgtStage != m_showStage || s_hgtSeed != m_showMap.seed) {
 				for (int z = 0; z < MAPN; z++) for (int x = 0; x < MAPN; x++)
 					hgt[z * MAPN + x] = m_showMap.StandY(x, z);
 				s_hgtMode = 2; s_hgtStage = m_showStage; s_hgtSeed = m_showMap.seed;
-			}
-		} else if (m_screen == SC_CREATE && m_previewRain) {
-			float gy = -50.f + m_preview.hover;
-			if (s_hgtMode != 3 || fabsf(gy - s_hgtGy) > 1e-4f) {
-				for (int i = 0; i < MAPN * MAPN; i++) hgt[i] = gy;
-				s_hgtMode = 3; s_hgtGy = gy;
 			}
 		} else if (s_hgtMode != 0) {
 			memset(hgt, 0, sizeof(hgt));
@@ -5480,32 +5630,38 @@ void Game::UpdateParticles(float dt)
 				if (!m_r.InView(ap + v3(0, (ht > 0.3f ? ht : 0.8f) * 0.6f, 0), 2.2f)) continue;
 				pushBody(battleMem[i], ap, ht, i, &m_b.map);
 			}
-		} else if ((m_screen == SC_BASE || m_screen == SC_RESULT) && m_showBuilt) {
-			int n = m_showN;
-			if (n > MAX_PARTY) n = MAX_PARTY;
-			for (int i = 0; i < n && nAct < Renderer::WX_GPU_ACT; i++) {
-				float ht = m_showAct[i].height;
-				V3 ap = m_showPos[i];
-				if (!m_r.InView(ap + v3(0, (ht > 0.3f ? ht : 0.8f) * 0.6f, 0), 2.2f)) continue;
-				pushBody(homeMem[i], ap, ht, i + 40, &m_showMap);
+		} else if ((m_screen == SC_BASE || m_screen == SC_RESULT || m_screen == SC_PARTY || m_screen == SC_EVOLVE) && m_showBuilt) {
+			if (m_screen == SC_BASE && m_codex == 4 && m_monShown >= 0 && nAct < Renderer::WX_GPU_ACT) {
+				V3 mp = PickScenicStageSpot(m_showMap) + v3(0.f, m_monAct.hover, 0.f);
+				pushBody(prevMem, mp, m_monAct.height, 4, &m_showMap);
+			} else {
+				int n = m_showN;
+				if (n > MAX_PARTY) n = MAX_PARTY;
+				for (int i = 0; i < n && nAct < Renderer::WX_GPU_ACT; i++) {
+					float ht = m_showAct[i].height;
+					V3 ap = m_showPos[i];
+					if (!m_r.InView(ap + v3(0, (ht > 0.3f ? ht : 0.8f) * 0.6f, 0), 2.2f)) continue;
+					pushBody(homeMem[i], ap, ht, i + 40, &m_showMap);
+				}
 			}
-		} else if (m_screen == SC_CREATE && m_previewRain && nAct < Renderer::WX_GPU_ACT) {
+		} else if (m_screen == SC_CREATE && m_showBuilt && wxG != WX_CLEAR && nAct < Renderer::WX_GPU_ACT) {
 			float ht = m_preview.height;
-			V3 ap = v3(0.f, -50.f + m_preview.hover, 0.f);
-			pushBody(prevMem, ap, ht, 3, NULL);
+			V3 ap = PickScenicStageSpot(m_showMap) + v3(0.f, m_preview.hover, 0.f);
+			pushBody(prevMem, ap, ht, 3, &m_showMap);
 		}
 		V3 eye = m_eye;
 		V3 look = m_camTarget;
-		if (m_screen == SC_CREATE && m_previewRain) {
+		if (m_screen == SC_CREATE && m_showBuilt && wxG != WX_CLEAR) {
+			V3 pos = PickScenicStageSpot(m_showMap);
 			float htS = m_preview.htScale > 0.05f ? m_preview.htScale : 1.f;
 			float h = m_preview.height / htS + m_preview.hover;
-			look = v3(0.f, -50.f + h * .52f, 0.f) + m_previewPan;
+			look = pos + v3(0.f, h * .52f, 0.f) + m_previewPan;
 			float dist = h * 2.9f * m_previewZoom;
 			float pitch = Clampf(m_previewPitch, -1.05f, 1.15f);
 			V3 dir = v3(sinf(PI) * cosf(pitch), sinf(pitch), cosf(PI) * cosf(pitch));
 			eye = look + dir * dist;
 			V3 right = Norm(Cross(v3(0, 1, 0), dir * -1.f));
-			V3 shift = right * (-dist * .14f);
+			V3 shift = right * (-dist * .16f);
 			eye = eye + shift;
 			look = look + shift;
 		}
@@ -6931,9 +7087,12 @@ void Game::UpdateBase(float dt)
 		}
 	}
 	if (m_screen == SC_CREATE) {
+		int st = Clampi(m_save.stageSel, 1, TAC_STAGE_ABS);
+		if (!m_showBuilt || m_showStage != st) BuildShowcase();
 		ActorUpdate(m_preview, dt);
 		Actor& pv = m_preview;
-		V3 pvPos = v3(0.f, -50.f + pv.hover, 0.f);
+		V3 pvBase = m_showBuilt ? PickScenicStageSpot(m_showMap) : v3(32.5f, 0.f, 32.5f);
+		V3 pvPos = pvBase + v3(0.f, pv.hover, 0.f);
 		if (pv.wings > 0 && m_previewWing && !m_previewGround && pv.clip == CL_DEATH && pv.t < 4.f) {
 			if (pv.wingTear < 0.03f) {
 				ShedFeathers(pv, pvPos, m_previewYaw, TRUE);
@@ -6970,7 +7129,7 @@ void Game::UpdateBase(float dt)
 			pv.wingPh += dt * sp;
 			float now = sinf(pv.wingPh);
 			if (WingDownbeat(prev, now))
-				ShedFeathers(pv, v3(0.f, -50.f + pv.hover, 0.f), m_previewYaw, pv.flap > 0.5f);
+				ShedFeathers(pv, pvPos, m_previewYaw, pv.flap > 0.5f);
 		}
 		AdvancePreviewMot();
 	}
@@ -6983,6 +7142,9 @@ void Game::DrawShowcase3D()
 	if (m_screen == SC_BASE && m_codex == 4) { DrawMonStage(); return; }
 	m_r.SetTheme(m_showMap.theme);
 	m_r.SetStageId(m_showStage);
+	m_r.SetSceneShift(MIdent());
+	m_r.SetFloodPlane(0.f, 0, 0.f);
+	m_r.SetFieldGrade(0.f, 0.f, 0.f, 0.f);
 	if (m_screen != SC_BATTLE && m_screen != SC_RESULT) {
 		int st = Clampi(m_save.stageSel, 1, TAC_STAGE_ABS);
 		if (!m_showBuilt || m_showStage != st) BuildShowcase();
@@ -7039,13 +7201,13 @@ void Game::DrawShowcase3D()
 		else
 			m_r.SetFog(m_camDist * 1.6f, m_camDist * 5.5f, .3f, e.fog);
 	}
-	if (m_screen == SC_BASE) {
-		int wx, hr;
-		HomeSky(wx, hr);
-		if (hr == HR_NIGHT || hr == HR_MOON || hr == HR_STAR) e.amb *= 0.92f;
-		else if (hr == HR_DEEP) e.amb *= 0.88f;
-		else if (hr == HR_ECLIPSE) e.amb *= 0.94f;
-		else if (hr == HR_DUSK || hr == HR_DAWN) e.amb *= 0.97f;
+	int shWx = WX_CLEAR, shHr = HR_NOON;
+	HomeSky(shWx, shHr);
+	if (m_screen == SC_BASE || m_screen == SC_PARTY || m_screen == SC_EVOLVE || m_screen == SC_RESULT) {
+		if (shHr == HR_NIGHT || shHr == HR_MOON || shHr == HR_STAR) e.amb *= 0.92f;
+		else if (shHr == HR_DEEP) e.amb *= 0.88f;
+		else if (shHr == HR_ECLIPSE) e.amb *= 0.94f;
+		else if (shHr == HR_DUSK || shHr == HR_DAWN) e.amb *= 0.97f;
 		float sightXz[MAX_PARTY * 2];
 		int sightN = 0;
 		int sn = m_showN;
@@ -7061,10 +7223,22 @@ void Game::DrawShowcase3D()
 			sightXz[1] = target.z;
 			sightN = 1;
 		}
-		m_r.SetSight(sightXz, sightN, (float)TacSightTiles(TacPackSky(wx, hr)));
+		m_r.SetSight(sightXz, sightN, (float)TacSightTiles(TacPackSky(shWx, shHr)));
+		static float s_homeRipT = 0.f;
+		if (m_time - s_homeRipT > 0.72f) {
+			s_homeRipT = m_time;
+			for (int i = 0; i < sn; i++) {
+				int ux = (int)floorf(m_showPos[i].x), uz = (int)floorf(m_showPos[i].z);
+				if (Map::In(ux, uz) && m_showMap.At(ux, uz).t == T_WATER && m_showAct[i].hover <= 0.08f) {
+					int s = m_ripHead % TAC_RIPN;
+					m_rip[s][0] = m_showPos[i].x; m_rip[s][1] = m_time; m_rip[s][2] = m_showPos[i].z; m_rip[s][3] = 0.35f;
+					m_ripHead++;
+				}
+			}
+		}
 	}
 	m_r.SetAmbient(e.ambSky, e.ambGnd, e.amb, e.hard);
-	m_r.SetLight(e.light, target, 22.f);
+	m_r.SetLight(GameHourLightDir(e.light, shHr), target, 22.f);
 	if (m_screen == SC_BASE && m_mapLook) {
 		int lx = Clampi((int)floorf(target.x), 0, MAPN - 1);
 		int lz = Clampi((int)floorf(target.z), 0, MAPN - 1);
@@ -7117,7 +7291,9 @@ void Game::DrawShowcase3D()
 		ActorDraw(m_r, m_lib, a, showW[i], dp, m_time);
 	}
 	m_r.EndInstBatch();
-	if (m_screen == SC_BASE && m_r.BeginReflectPass(target.y, target + v3(0, .4f, 0))) {
+	float refPlaneY = (m_screen == SC_BASE && m_mapLook) ? (c.y + m_camPan.y) : c.y;
+	if ((m_screen == SC_BASE || m_screen == SC_PARTY || m_screen == SC_EVOLVE || m_screen == SC_RESULT)
+		&& m_r.BeginReflectPass(refPlaneY, target)) {
 		m_r.DrawTerrain();
 		m_r.DrawSky(e.skyTop, e.skyBot, 0, 0);
 		m_r.DrawWater();
@@ -7135,7 +7311,7 @@ void Game::DrawShowcase3D()
 	m_r.BeginMainPass();
 	m_r.DrawTerrain();
 	m_r.DrawSky(e.skyTop, e.skyBot, 0, 0);
-	if (m_screen == SC_BASE) m_r.SetLiquidRipples(&m_rip[0][0], TAC_RIPN);
+	m_r.SetLiquidRipples(&m_rip[0][0], TAC_RIPN);
 	m_r.DrawWater();
 	m_r.DrawTerrainGhost();
 	m_r.BeginInstBatch();
@@ -7145,18 +7321,15 @@ void Game::DrawShowcase3D()
 		if (!a.poseValid || a.poseFrame != m_r.m_frame) ActorPose(a, m_lib, m_r);
 		DrawParams d = dp;
 		d.outline = .014f;
+		d.rim = .38f;
 		ActorDraw(m_r, m_lib, a, showW[i], d, m_time);
 	}
 	m_r.EndInstBatch();
-	if (m_screen == SC_BATTLE || m_screen == SC_BASE || m_screen == SC_RESULT) {
+	if (m_screen == SC_BATTLE || m_screen == SC_BASE || m_screen == SC_PARTY || m_screen == SC_EVOLVE || m_screen == SC_RESULT) {
 		DrawDebris();
 		m_r.DrawParticles(m_parts.data(), m_parts.size());
-	}
-	if (m_screen == SC_BASE) {
 		DrawGust();
-		int wx, hr;
-		HomeSky(wx, hr);
-		if (wx != WX_CLEAR) m_r.DrawWxGpu();
+		if (shWx != WX_CLEAR) m_r.DrawWxGpu();
 	}
 }
 
@@ -7656,44 +7829,102 @@ void Game::DrawMonStage()
 	if (!m_showBuilt || m_showStage != st) BuildShowcase();
 	m_r.SetTheme(m_showMap.theme);
 	m_r.SetStageId(m_showStage);
+	m_r.SetSceneShift(MIdent());
+	m_r.SetFloodPlane(0.f, 0, 0.f);
+	m_r.SetFieldGrade(0.f, 0.f, 0.f, 0.f);
 	EnsureMonPreview();
 	Env e;
 	ThemeEnv(m_showMap.theme, e);
-	int px = m_showMap.pStartX[0], pz = m_showMap.pStartZ[0];
-	V3 c = v3(px + .5f, m_showMap.StandY(px, pz), pz + .5f);
+	int monWx = WX_CLEAR, monHr = HR_NOON;
+	HomeSky(monWx, monHr);
+	if (monHr == HR_NIGHT || monHr == HR_MOON || monHr == HR_STAR) e.amb *= 0.94f;
+	else if (monHr == HR_DEEP) e.amb *= 0.90f;
+	else if (monHr == HR_ECLIPSE) e.amb *= 0.95f;
+	V3 c = PickScenicStageSpot(m_showMap);
 	float ht = m_monShown >= 0 ? m_monAct.height : 1.7f;
 	if (ht < 0.4f) ht = 0.4f;
-	V3 target = c + v3(0, ht * .42f, 0);
-	float dist = Clampf(ht * 3.2f, 5.2f, 16.f);
-	if (m_zoomHold) dist = m_camDist;
-	SetupCamera(target, m_showYaw * 0.15f + m_camYaw, m_camPitch > 0.15f ? m_camPitch : 0.55f, dist, .7f);
-	m_r.SetFog(dist * 1.6f, dist * 5.5f, .3f, e.fog);
-	m_r.SetAmbient(e.ambSky, e.ambGnd, e.amb, e.hard);
-	m_r.SetLight(e.light, c, 18.f);
+	float hover = (m_monShown >= 0) ? m_monAct.hover : 0.f;
+	V3 target = c + v3(0, hover + ht * .46f, 0);
+	float dist = Clampf(ht * 3.05f, 4.8f, 28.f);
+	if (m_zoomHold) dist = Clampf(m_camDist, 3.2f, 34.f);
+	float yaw = m_showYaw * 0.12f + m_camYaw;
+	float pitch = Clampf(m_camPitch, 0.16f, 1.18f);
+	// 左側の敵一覧UIパネルと被らないよう、画面右側のオープンスペース中央へ自然にフレーミングする
+	V3 dir = v3(sinf(yaw) * cosf(pitch), sinf(pitch), cosf(yaw) * cosf(pitch));
+	V3 right = Cross(v3(0, 1, 0), dir * -1.f);
+	if (Len(right) < 0.01f) right = v3(1, 0, 0);
+	else right = Norm(right);
+	V3 shift = right * (-dist * 0.19f);
+	V3 eye = target + dir * dist + shift;
+	if (eye.y < c.y + 0.34f) eye.y = c.y + 0.34f;
+	V3 look = target + shift;
+	m_eye = eye;
+	m_camTarget = c;
+	M4 view = MLookAtLH(eye, look, v3(0, 1, 0));
+	M4 proj = MPerspLH(.64f, (float)m_w / max(1, m_h), .1f, max(860.f, dist * 6.f));
+	m_r.SetCamera(view, proj, eye, m_time);
+	V3 camFwd = Norm(look - eye);
+	m_r.SetCamFwd(camFwd.x, camFwd.y, camFwd.z);
+	m_r.SetCoverGhost(c.x, c.y, c.z, c.x, c.y, c.z, 1, max(3.6f, ht * 1.6f), c.y, 1);
+	float sightXz[2] = { c.x, c.z };
+	m_r.SetSight(sightXz, 1, 48.f);
+	m_r.SetFog(max(18.f, dist * 1.8f), max(96.f, dist * 6.5f), .26f, e.fog);
+	m_r.SetAmbient(e.ambSky, e.ambGnd, max(e.amb, .42f), e.hard);
+	m_r.SetLight(GameHourLightDir(e.light, monHr), c, max(18.f, ht * 4.5f));
 	m_r.SetFadeAbove(-1);
+	static float s_monRipT = 0.f;
+	if (m_monShown >= 0 && m_time - s_monRipT > 0.65f) {
+		s_monRipT = m_time;
+		int mx = (int)floorf(c.x), mz = (int)floorf(c.z);
+		if (Map::In(mx, mz) && m_showMap.At(mx, mz).t == T_WATER && hover <= 0.1f) {
+			int s = m_ripHead % TAC_RIPN;
+			m_rip[s][0] = c.x; m_rip[s][1] = m_time; m_rip[s][2] = c.z; m_rip[s][3] = Clampf(ht * 0.28f, 0.32f, 0.92f);
+			m_ripHead++;
+		}
+	}
+	DrawParams dp;
+	V3 pos = c + v3(0, hover, 0);
+	M4 monW = MIdent();
+	if (m_monShown >= 0) {
+		ActorPose(m_monAct, m_lib, m_r);
+		monW = ActorWorld(m_monAct, pos, m_monYaw);
+	}
 	m_r.BeginShadowPass();
 	m_r.DrawTerrain();
-	DrawParams dp;
-	V3 pos = c;
 	m_r.BeginInstBatch();
-	if (m_monShown >= 0) {
-		pos.y += m_monAct.hover;
-		ActorPose(m_monAct, m_lib, m_r);
-		ActorDraw(m_r, m_lib, m_monAct, ActorWorld(m_monAct, pos, m_monYaw), dp, m_time);
-	}
+	if (m_monShown >= 0) ActorDraw(m_r, m_lib, m_monAct, monW, dp, m_time);
 	m_r.EndInstBatch();
+	if (m_r.BeginReflectPass(c.y, target)) {
+		m_r.DrawTerrain();
+		m_r.DrawSky(e.skyTop, e.skyBot, 0, 0);
+		m_r.DrawWater();
+		m_r.BeginInstBatch();
+		if (m_monShown >= 0) {
+			DrawParams rd = dp;
+			rd.rim = .38f;
+			ActorDraw(m_r, m_lib, m_monAct, monW, rd, m_time);
+		}
+		m_r.EndInstBatch();
+		m_r.EndReflectPass();
+	}
 	m_r.BeginMainPass();
 	m_r.DrawTerrain();
 	m_r.DrawSky(e.skyTop, e.skyBot, 0, 0);
+	m_r.SetLiquidRipples(&m_rip[0][0], TAC_RIPN);
 	m_r.DrawWater();
 	m_r.DrawTerrainGhost();
 	m_r.BeginInstBatch();
 	if (m_monShown >= 0) {
 		DrawParams d = dp;
 		d.outline = .014f;
-		ActorDraw(m_r, m_lib, m_monAct, ActorWorld(m_monAct, pos, m_monYaw), d, m_time);
+		d.rim = .52f;
+		ActorDraw(m_r, m_lib, m_monAct, monW, d, m_time);
 	}
 	m_r.EndInstBatch();
+	DrawDebris();
+	m_r.DrawParticles(m_parts.data(), m_parts.size());
+	DrawGust();
+	if (monWx != WX_CLEAR) m_r.DrawWxGpu();
 }
 
 void Game::DrawMonCodex()
@@ -7823,8 +8054,8 @@ void Game::DrawMonCodex()
 	m_r.HudText(pg, x + w * .5f, navY + navH * .5f, U(13), RGBA8(210, 214, 224), 1, 1);
 	float sy = navY + navH + U(10);
 	float col = (w - U(36)) * .5f;
-	if (n > 0 && MonsterKnown(ids[m_monSel], m_save.stageCleared)) {
-		int id = ids[m_monSel];
+	if (n > 0 && MonsterKnown(m_monSel, m_save.stageCleared)) {
+		int id = m_monSel;
 		const MonsterDef& md = MonsterInfo(id);
 		int lv = 1, stt[S_COUNT];
 		MonsterPreview(id, &lv, stt);
@@ -7882,10 +8113,10 @@ void Game::DrawMonCodex()
 		L"Sürükleyerek döndürün. Sağ veya Q/E ile bakın.");
 	float hintX = x + w + ((float)m_w - (x + w)) * .5f;
 	m_r.HudText(hint, hintX, U(28), U(13), RGBA8(230, 232, 238), 1, 0);
-	if (n > 0 && MonsterKnown(ids[m_monSel], m_save.stageCleared) && m_monShown == ids[m_monSel]) {
+	if (n > 0 && MonsterKnown(m_monSel, m_save.stageCleared) && m_monShown == m_monSel) {
 		int style = 0;
 		BOOL fly = FALSE;
-		MonPreviewIn(ids[m_monSel], m_monAct, style, fly);
+		MonPreviewIn(m_monSel, m_monAct, style, fly);
 		float rightW = (float)m_w - (x + w);
 		float by = (float)m_h - U(84);
 		int hit = DrawMotRow(ID_MON_MOT0, hintX, by, rightW - U(24), m_monMot, PreviewAlt(style));
@@ -10827,7 +11058,7 @@ void Game::DrawBaseUi()
 	}
 	by += bh + Ku(12);
 	if (m_baseOpt) {
-		const int nOpt = 13;
+		const int nOpt = 14;
 		float room = helpY - 8.f - by;
 		if (room < 8.f) room = 8.f;
 		float rowH = room / (float)nOpt;
@@ -11392,7 +11623,14 @@ void Game::RefreshPreview()
 
 void Game::DrawCreate3D()
 {
-	V3 pos = v3(0, -50.f, 0);
+	int st = Clampi(m_save.stageSel, 1, TAC_STAGE_ABS);
+	if (!m_showBuilt || m_showStage != st) BuildShowcase();
+	m_r.SetTheme(m_showMap.theme);
+	m_r.SetStageId(m_showStage);
+	m_r.SetSceneShift(MIdent());
+	m_r.SetFloodPlane(0.f, 0, 0.f);
+	m_r.SetFieldGrade(0.f, 0.f, 0.f, 0.f);
+	V3 pos = PickScenicStageSpot(m_showMap);
 	Actor& a = m_preview;
 	float ht = a.htScale > 0.05f ? a.htScale : 1.f;
 	float h = a.height / ht + a.hover;
@@ -11403,48 +11641,101 @@ void Game::DrawCreate3D()
 	float pitch = Clampf(m_previewPitch, -1.05f, 1.15f);
 	V3 dir = v3(sinf(yaw) * cosf(pitch), sinf(pitch), cosf(yaw) * cosf(pitch));
 	V3 eye = look + dir * dist;
-	V3 right = Norm(Cross(v3(0, 1, 0), dir * -1.f));
-	V3 shift = right * (-dist * .14f);
-	M4 view = MLookAtLH(eye + shift, look + shift, v3(0, 1, 0));
-	M4 proj = MPerspLH(.55f, (float)m_w / max(1, m_h), .05f, 60.f);
-	m_r.SetCamera(view, proj, eye, m_time);
+	V3 right = Cross(v3(0, 1, 0), dir * -1.f);
+	if (Len(right) < 0.01f) right = v3(1, 0, 0);
+	else right = Norm(right);
+	V3 shift = right * (-dist * .16f);
+	V3 camEye = eye + shift;
+	V3 camLook = look + shift;
+	if (camEye.y < pos.y + 0.16f) camEye.y = pos.y + 0.16f;
+	m_eye = camEye;
+	m_camTarget = pos;
+	M4 view = MLookAtLH(camEye, camLook, v3(0, 1, 0));
+	M4 proj = MPerspLH(.55f, (float)m_w / max(1, m_h), .05f, 820.f);
+	m_r.SetCamera(view, proj, camEye, m_time);
+	V3 camFwd = Norm(camLook - camEye);
+	m_r.SetCamFwd(camFwd.x, camFwd.y, camFwd.z);
+	m_r.SetCoverGhost(pos.x, pos.y, pos.z, pos.x, pos.y, pos.z, 1, 4.4f, pos.y, 1);
+	m_r.SetFadeAbove(-1);
+	float sightXz[2] = { pos.x, pos.z };
+	m_r.SetSight(sightXz, 1, 56.f);
 	m_r.SetStageWind(m_previewWind ? TRUE : FALSE);
-	m_r.SetTheme(-1);
-	m_r.SetFog(500.f, 1000.f, 0, RGBA8(0, 0, 0));
+	Env e;
+	ThemeEnv(m_showMap.theme, e);
+	int pvWx = WX_CLEAR, pvHr = HR_NOON;
+	HomeSky(pvWx, pvHr);
+	if (!m_previewRain && (pvWx == WX_RAIN || pvWx == WX_STORM || pvWx == WX_FOG || pvWx == WX_SAND)) pvWx = WX_CLEAR;
+	if (m_previewRain) pvWx = WX_RAIN;
+	if (m_previewNight) pvHr = HR_NIGHT;
+	else if (pvHr == HR_NIGHT || pvHr == HR_DEEP || pvHr == HR_STAR || pvHr == HR_MOON) pvHr = HR_MORNING;
+	m_r.SetFog(max(22.f, dist * 3.8f), max(120.f, dist * 16.f), .24f, e.fog);
+	auto mixCol = [](DWORD aC, DWORD bC, float k) -> DWORD {
+		int ar = aC & 255, ag = (aC >> 8) & 255, ab = (aC >> 16) & 255;
+		int br = bC & 255, bg = (bC >> 8) & 255, bb = (bC >> 16) & 255;
+		return RGBA8((int)(ar + (br - ar) * k), (int)(ag + (bg - ag) * k), (int)(ab + (bb - ab) * k));
+	};
 	if (m_previewNight) {
-		m_r.SetAmbient(RGBA8(86, 108, 158), RGBA8(36, 42, 68), .32f, .34f);
-		m_r.SetLight(Norm(v3(.22f, .74f, -.36f)), look, 4.5f);
+		m_r.SetAmbient(mixCol(e.ambSky, RGBA8(96, 118, 168), 0.45f), mixCol(e.ambGnd, RGBA8(42, 48, 76), 0.45f), max(e.amb * 0.85f, .36f), .38f);
+		m_r.SetLight(Norm(Lerp(GameHourLightDir(e.light, HR_NIGHT), Norm(v3(.22f, .74f, -.36f)), 0.55f)), pos, 14.f);
 	} else {
-		m_r.SetAmbient(RGBA8(210, 196, 182), RGBA8(150, 118, 96), .60f, .55f);
-		m_r.SetLight(Norm(v3(.42f, .86f, -.42f)), look, 4.5f);
+		m_r.SetAmbient(mixCol(e.ambSky, RGBA8(214, 202, 190), 0.42f), mixCol(e.ambGnd, RGBA8(152, 122, 100), 0.42f), max(e.amb, .58f), .54f);
+		m_r.SetLight(Norm(Lerp(GameHourLightDir(e.light, pvHr), Norm(v3(.40f, .86f, -.42f)), 0.52f)), pos, 14.f);
+	}
+	static float s_pvRipT = 0.f;
+	if (m_time - s_pvRipT > 0.68f) {
+		s_pvRipT = m_time;
+		int px = (int)floorf(pos.x), pz = (int)floorf(pos.z);
+		if (Map::In(px, pz) && m_showMap.At(px, pz).t == T_WATER && a.hover <= 0.08f) {
+			int s = m_ripHead % TAC_RIPN;
+			m_rip[s][0] = pos.x; m_rip[s][1] = m_time; m_rip[s][2] = pos.z; m_rip[s][3] = 0.36f;
+			m_ripHead++;
+		}
 	}
 	m_r.SetShadowEnabled(TRUE);
 	ActorPose(a, m_lib, m_r);
 	M4 aw = ActorWorld(a, pos + v3(0, a.hover, 0), PI + m_previewYaw);
 	DrawParams dp;
 	dp.outline = .01f;
-	dp.rim = .55f;
+	dp.rim = .56f;
 	m_r.BeginShadowPass();
+	m_r.DrawTerrain();
 	m_r.BeginInstBatch();
 	ActorDraw(m_r, m_lib, a, aw, dp, m_time);
 	m_r.EndInstBatch();
-	m_r.BeginMainPass();
-	if (m_previewNight) m_r.DrawSky(RGBA8(6, 10, 28), RGBA8(16, 24, 52), 0, 0);
-	else m_r.DrawSky(RGBA8(22, 28, 48), RGBA8(58, 64, 88), 0, 0);
-	m_r.BeginInstBatch();
-	ActorDraw(m_r, m_lib, a, aw, dp, m_time);
-	m_r.EndInstBatch();
-	{
-		Particle feather[96];
-		int nf = 0;
-		for (size_t i = 0; i < m_parts.size() && nf < 96; i++) {
-			const Particle& q = m_parts[i];
-			if (q.life <= 0.f || q.shape != 8 || q.p.y > -20.f) continue;
-			feather[nf++] = q;
-		}
-		if (nf > 0) m_r.DrawParticles(feather, nf);
+	if (m_r.BeginReflectPass(pos.y, camLook)) {
+		m_r.DrawTerrain();
+		m_r.DrawSky(e.skyTop, e.skyBot, 0, 0);
+		m_r.DrawWater();
+		m_r.BeginInstBatch();
+		DrawParams rd = dp;
+		rd.rim = .38f;
+		ActorDraw(m_r, m_lib, a, aw, rd, m_time);
+		m_r.EndInstBatch();
+		m_r.EndReflectPass();
 	}
-	if (m_previewRain) m_r.DrawWxGpu();
+	m_r.BeginMainPass();
+	m_r.DrawTerrain();
+	m_r.DrawSky(e.skyTop, e.skyBot, 0, 0);
+	m_r.SetLiquidRipples(&m_rip[0][0], TAC_RIPN);
+	m_r.DrawWater();
+	m_r.DrawTerrainGhost();
+	m_r.BeginInstBatch();
+	ActorDraw(m_r, m_lib, a, aw, dp, m_time);
+	m_r.EndInstBatch();
+	DrawDebris();
+	{
+		// ポートレート用の y < -20 羽根だけ除外し、地上落下羽根と17テーマ環境粒子を描く
+		static Particle pvParts[3600];
+		int np = 0;
+		for (size_t i = 0; i < m_parts.size() && np < 3600; i++) {
+			const Particle& q = m_parts[i];
+			if (q.life <= 0.f || q.p.y < -20.f) continue;
+			pvParts[np++] = q;
+		}
+		if (np > 0) m_r.DrawParticles(pvParts, np);
+	}
+	DrawGust();
+	if (pvWx != WX_CLEAR) m_r.DrawWxGpu();
 	m_r.SetStageWind(TRUE);
 	m_r.SetPreviewPost(TRUE);
 }

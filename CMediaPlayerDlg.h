@@ -701,6 +701,9 @@ protected:
 	afx_msg void OnBotOmake();
 	afx_msg void OnBotShortCfg();
 	afx_msg void OnBotRairaX();
+	void ShowRairaXMenu(CPoint screenPt);
+	afx_msg void OnMpTacBgmOgg();
+	afx_msg void OnMpTacBgmHires();
 	afx_msg void OnBotSasami();
 	void EnsureBotToolsFlags();
 	void AddBotVisChecks(class CCustomPopupMenu* menu);

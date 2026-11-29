@@ -1414,7 +1414,7 @@ static void KeepLargestMask(BYTE mask[MAPN][MAPN])
 	}
 }
 
-static int StampShape(Map& m, int stage, Rng& r, int& pax, int& paz)
+static int StampShape(Map& m, int stage, Rng& r, int& pax, int& paz, int* outEx = NULL, int* outEz = NULL)
 {
 	int span = MapSpan(stage);
 	// 盤いっぱいに広げると四角に見える。縁の空白が形になる大きさで止める。
@@ -1468,6 +1468,20 @@ static int StampShape(Map& m, int stage, Rng& r, int& pax, int& paz)
 		if (sc < bestS) { bestS = sc; bx = x; bz = z; }
 	}
 	pax = bx; paz = bz;
+	if (outEx && outEz) {
+		int bestFar = -1, ex = bx, ez = bz;
+		for (int z = 2; z < MAPN - 2; z++) for (int x = 2; x < MAPN - 2; x++) {
+			if (!mask[z][x]) continue;
+			int nbr = 0;
+			for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++)
+				if (Map::In(x + dx, z + dz) && mask[z + dz][x + dx]) nbr++;
+			if (nbr < 10) continue;
+			int d2 = (x - bx) * (x - bx) + (z - bz) * (z - bz);
+			int sc = d2 * 8 + nbr;
+			if (sc > bestFar) { bestFar = sc; ex = x; ez = z; }
+		}
+		*outEx = ex; *outEz = ez;
+	}
 	return span;
 }
 
@@ -3137,10 +3151,10 @@ static void GenerateMapBody(Map& m, int stage, DWORD seed, int theme)
 		}
 	}
 
-	// 5) 地図の外形を切ってから、太い側に味方拠点
+	// 5) 地図の外形を切ってから、太い側に味方拠点、最遠端に敵本陣
 	pax = MAPN / 2; paz = MAPN / 2;
-	span = StampShape(m, stage, r, pax, paz);
 	eax = pax; eaz = paz;
+	span = StampShape(m, stage, r, pax, paz, &eax, &eaz);
 	for (int pass = 0; pass < 2; pass++) {
 		int ax = pass ? eax : pax, az = pass ? eaz : paz;
 		int hh = max(1, (int)m.c[az][ax].h);
@@ -3260,9 +3274,40 @@ static void GenerateMapBody(Map& m, int stage, DWORD seed, int theme)
 				}
 			}
 		}
+		auto geom10P = [&](int x, int z) -> int {
+			int bestD2 = (x - pax) * (x - pax) + (z - paz) * (z - paz);
+			for (int p = 0; p < m.nP && p < MAX_PARTY; p++) {
+				int dx = x - m.pStartX[p], dz = z - m.pStartZ[p];
+				int d2 = dx * dx + dz * dz;
+				if (d2 < bestD2) bestD2 = d2;
+			}
+			return (int)(sqrtf((float)bestD2) * 10.f + 0.5f);
+		};
 		auto pathDistP = [&](int x, int z) -> int {
-			if (Map::In(x, z) && stepFromP[z][x] >= 0) return (int)stepFromP[z][x];
-			return Dist(x, z, pax, paz);
+			if (vertical == 1 || vertical == 2) {
+				if (Map::In(x, z) && stepFromP[z][x] >= 0) return (int)stepFromP[z][x];
+				return Dist(x, z, pax, paz);
+			}
+			int g10 = geom10P(x, z);
+			int gd = (g10 + 5) / 10;
+			int wd = Dist(x, z, pax, paz);
+			if (Map::In(x, z) && stepFromP[z][x] >= 0) {
+				int capW = gd * 2 + 10;
+				wd = min((int)stepFromP[z][x], capW);
+			}
+			return (gd * 2 + wd) / 3;
+		};
+		auto bossGoalScore = [&](int x, int z) -> int {
+			int g10 = geom10P(x, z);
+			int ht = CellStandH(m, x, z, homeH);
+			if (vertical == 1 || vertical == 2) {
+				int sp = (Map::In(x, z) && stepFromP[z][x] >= 0) ? (int)stepFromP[z][x] : -1;
+				if (sp < 0) return -999999 + g10;
+				int endD = Dist(x, z, spiralEndX, spiralEndZ);
+				return sp * 20 - endD * 8 + abs(ht - homeH) * 4 + g10 / 2;
+			}
+			int wd = pathDistP(x, z);
+			return g10 * 5 + wd * 8;
 		};
 		auto pairDist = [&](int x1, int z1, int x2, int z2) -> int {
 			int d = Dist(x1, z1, x2, z2);
@@ -3274,17 +3319,20 @@ static void GenerateMapBody(Map& m, int stage, DWORD seed, int theme)
 			return d;
 		};
 		int order[MAPN * MAPN];
-		int nc = 0;
+		int nc = 0, maxProg = 14;
 		for (int z = 3; z < MAPN - 3; z++) for (int x = 3; x < MAPN - 3; x++) {
 			int t = m.c[z][x].t;
 			if (t == T_VOID || t == T_WATER || t == T_LAVA || t == T_CHASM) continue;
-			if (vertical == 2 && stepFromP[z][x] < 0) continue;
+			if ((vertical == 1 || vertical == 2) && stepFromP[z][x] < 0) continue;
 			if (vertical == 2 && CellHasStairStep(m, x, z)) continue;
-			if (pathDistP(x, z) < 5) continue;
+			int pd = pathDistP(x, z);
+			if (pd < 5) continue;
+			if (!vertical && geom10P(x, z) < 50) continue;
 			int ht = CellStandH(m, x, z, homeH);
 			int nearXZ = (vertical == 2) ? 5 : 10;
 			if (max(abs(x - pax), abs(z - paz)) <= nearXZ && abs(ht - homeH) > 5) continue;
 			order[nc++] = z * MAPN + x;
+			if (pd > maxProg) maxProg = pd;
 		}
 		int budget = MAX_ENEMY;
 		int maxGrp = 2, lo = 3, hi = 3;
@@ -3317,9 +3365,16 @@ static void GenerateMapBody(Map& m, int stage, DWORD seed, int theme)
 		memset(tried, 0, sizeof(tried));
 		int guardPick = 0;
 		int guardCap = stage >= 200 ? 200 : 80;
+		int nearProg = min(8, max(5, maxProg / 4));
+		int spanSlots = min(maxGrp, max(2, budget / max(1, lo)));
 		while (m.nGrp < maxGrp && m.nGrp < MAX_GROUPS && budget >= 3 && guardPick < guardCap) {
 			guardPick++;
-			int target = 6 + m.nGrp * max(5, span / 3);
+			int target;
+			if (spanSlots <= 1) target = maxProg;
+			else if (m.nGrp < spanSlots)
+				target = nearProg + (maxProg - nearProg) * m.nGrp / (spanSlots - 1);
+			else
+				target = nearProg + ((m.nGrp * 37) % max(1, maxProg - nearProg + 1));
 			int bestI = -1, bestS = 999999;
 			for (int i = 0; i < nc; i++) {
 				int x = order[i] % MAPN, z = order[i] / MAPN;
@@ -3375,10 +3430,10 @@ static void GenerateMapBody(Map& m, int stage, DWORD seed, int theme)
 			budget -= g.n;
 		}
 		if (m.nGrp <= 0) {
-			int bestI = -1, bestD = -1;
+			int bestI = -1, bestD = -9999999;
 			for (int i = 0; i < nc; i++) {
 				int x = order[i] % MAPN, z = order[i] / MAPN;
-				int d = pathDistP(x, z);
+				int d = bossGoalScore(x, z);
 				if (d > bestD) { bestD = d; bestI = i; }
 			}
 			if (bestI < 0) {
@@ -3389,7 +3444,7 @@ static void GenerateMapBody(Map& m, int stage, DWORD seed, int theme)
 					int ht = CellStandH(m, x, z, homeH);
 					int nearXZ = (vertical == 2) ? 14 : 10;
 					if (max(abs(x - pax), abs(z - paz)) <= nearXZ && abs(ht - homeH) > 5) continue;
-					int d = Dist(x, z, pax, paz);
+					int d = bossGoalScore(x, z);
 					if (d > bestD) { bestD = d; bestI = -(z * MAPN + x + 1); }
 				}
 			}
@@ -3414,8 +3469,8 @@ static void GenerateMapBody(Map& m, int stage, DWORD seed, int theme)
 				m.nGrp = 1;
 			}
 		}
-		// 最寄りが遠すぎるときは、味方の近くに 1 拠点を寄せる
-		int nearest = -1, nd = 99999;
+		// 最寄りの敵拠点を先頭(m.grp[0])へ置く
+		int nearest = -1, nd = 999999;
 		for (int g = 0; g < m.nGrp; g++) {
 			int d = pathDistP(m.grp[g].ax, m.grp[g].az);
 			if (d < nd) { nd = d; nearest = g; }
@@ -3426,58 +3481,71 @@ static void GenerateMapBody(Map& m, int stage, DWORD seed, int theme)
 			m.grp[nearest] = tmp;
 		}
 		if (m.nGrp > 0) {
-			int farI = 0, fd = -1;
-			for (int gi = 0; gi < m.nGrp; gi++) {
-				int d = pathDistP(m.grp[gi].ax, m.grp[gi].az);
-				if (d > fd) { fd = d; farI = gi; }
+			for (int gi = 0; gi < m.nGrp; gi++) m.grp[gi].boss = 0;
+			int farI = (m.nGrp > 1) ? 1 : 0;
+			int fd = bossGoalScore(m.grp[farI].ax, m.grp[farI].az);
+			for (int gi = (m.nGrp > 1 ? 1 : 0); gi < m.nGrp; gi++) {
+				int sc = bossGoalScore(m.grp[gi].ax, m.grp[gi].az);
+				if (sc > fd) { fd = sc; farI = gi; }
 			}
-			int minBoss = max(14, span / 3);
-			if (fd < minBoss) {
-				int bx = m.grp[farI].ax, bz = m.grp[farI].az, best = fd;
-				for (int z = 3; z < MAPN - 3; z++) for (int x = 3; x < MAPN - 3; x++) {
-					int t = m.c[z][x].t;
-					if (t == T_VOID || t == T_WATER || t == T_LAVA || t == T_CHASM) continue;
-					if (vertical == 2 && stepFromP[z][x] < 0) continue;
-					if (vertical == 2 && max(abs(x - pax), abs(z - paz)) <= 14) continue;
-					int d = pathDistP(x, z);
-					if (d > best) { best = d; bx = x; bz = z; }
+			// マップ全体でさらに遠い有効地点があれば、ボス拠点を最遠地点へ移す
+			int bx = m.grp[farI].ax, bz = m.grp[farI].az, best = fd;
+			for (int z = 3; z < MAPN - 3; z++) for (int x = 3; x < MAPN - 3; x++) {
+				int t = m.c[z][x].t;
+				if (t == T_VOID || t == T_WATER || t == T_LAVA || t == T_CHASM) continue;
+				if ((vertical == 1 || vertical == 2) && stepFromP[z][x] < 0) continue;
+				if (vertical == 2 && CellHasStairStep(m, x, z)) continue;
+				if (vertical == 2 && max(abs(x - pax), abs(z - paz)) <= 10 && abs(CellStandH(m, x, z, homeH) - homeH) <= 5) continue;
+				bool crowded = false;
+				for (int gi = 0; gi < m.nGrp; gi++) {
+					if (gi == farI) continue;
+					if (pairDist(x, z, m.grp[gi].ax, m.grp[gi].az) < 4) { crowded = true; break; }
 				}
-				if (best > fd + 3) {
-					MapGroup& g = m.grp[farI];
-					short ox[GRP_CAP], oz[GRP_CAP];
-					int on = g.n;
-					for (int k = 0; k < on && k < GRP_CAP; k++) { ox[k] = g.x[k]; oz[k] = g.z[k]; taken[oz[k]][ox[k]] = 0; }
-					int xs[GRP_CAP], zs[GRP_CAP];
-					int depH = homeH;
-					if (vertical == 2 && Map::In(bx, bz)) depH = LayerHt(m.c[bz][bx], topLayAt[bz][bx]);
-					PickDeploy(m, bx, bz, xs, zs, on, 1, taken, depH);
-					int nn = 0;
-					for (int k = 0; k < on && nn < GRP_CAP; k++) {
-						if (!Map::In(xs[k], zs[k]) || taken[zs[k]][xs[k]]) continue;
-						taken[zs[k]][xs[k]] = 1;
-						g.x[nn] = (short)xs[k];
-						g.z[nn] = (short)zs[k];
-						nn++;
+				if (crowded) continue;
+				int sc = bossGoalScore(x, z);
+				if (sc > best) { best = sc; bx = x; bz = z; }
+			}
+			if (best > fd + 20) {
+				MapGroup& g = m.grp[farI];
+				short ox[GRP_CAP], oz[GRP_CAP];
+				int on = g.n;
+				for (int k = 0; k < on && k < GRP_CAP; k++) { ox[k] = g.x[k]; oz[k] = g.z[k]; taken[oz[k]][ox[k]] = 0; }
+				if (vertical != 2) {
+					int hh = max(1, (int)m.c[bz][bx].h);
+					if (m.c[bz][bx].t == T_MOUNTAIN) hh = max(1, hh - 2);
+					if (m.c[bz][bx].t == T_CHASM) hh = 2;
+					for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++) {
+						int nx = bx + dx, nz = bz + dz;
+						if (!Map::In(nx, nz)) continue;
+						Cell& c = m.c[nz][nx];
+						if (c.t == T_WATER || c.t == T_LAVA || c.t == T_VOID || c.t == T_CHASM) continue;
+						c.t = (BYTE)(tp.ground == T_SAND ? T_SAND : (tp.ground == T_SNOW ? T_SNOW : T_PLAIN));
+						if (!vertical)
+							c.h = (BYTE)Clampi(max(abs(dx), abs(dz)) < 2 ? hh : (hh + c.h) / 2, 1, MAXH);
 					}
-					int minN = (vertical == 2) ? 1 : 3;
-					if (nn >= minN) { g.n = nn; g.ax = (short)bx; g.az = (short)bz; }
-					else {
-						for (int k = 0; k < nn; k++) taken[g.z[k]][g.x[k]] = 0;
-						g.n = on;
-						for (int k = 0; k < on && k < GRP_CAP; k++) { g.x[k] = ox[k]; g.z[k] = oz[k]; taken[oz[k]][ox[k]] = 1; }
-					}
+				}
+				int xs[GRP_CAP], zs[GRP_CAP];
+				int depH = homeH;
+				if (vertical == 2 && Map::In(bx, bz)) depH = LayerHt(m.c[bz][bx], topLayAt[bz][bx]);
+				PickDeploy(m, bx, bz, xs, zs, on, 1, taken, depH);
+				int nn = 0;
+				for (int k = 0; k < on && nn < GRP_CAP; k++) {
+					if (!Map::In(xs[k], zs[k]) || taken[zs[k]][xs[k]]) continue;
+					if (nn > 0 && xs[k] == g.x[0] && zs[k] == g.z[0]) continue;
+					taken[zs[k]][xs[k]] = 1;
+					g.x[nn] = (short)xs[k];
+					g.z[nn] = (short)zs[k];
+					nn++;
+				}
+				int minN = (vertical == 2) ? 1 : min(on, 2);
+				if (nn >= minN) { g.n = nn; g.ax = (short)bx; g.az = (short)bz; }
+				else {
+					for (int k = 0; k < nn; k++) taken[g.z[k]][g.x[k]] = 0;
+					g.n = on;
+					for (int k = 0; k < on && k < GRP_CAP; k++) { g.x[k] = ox[k]; g.z[k] = oz[k]; taken[oz[k]][ox[k]] = 1; }
 				}
 			}
 			m.grp[farI].boss = 1;
-			if (vertical == 1) {
-				for (int gi = 0; gi < m.nGrp; gi++) m.grp[gi].boss = 0;
-				int bestG = 0, bd = 99999;
-				for (int gi = 0; gi < m.nGrp; gi++) {
-					int d = Dist(m.grp[gi].ax, m.grp[gi].az, spiralEndX, spiralEndZ);
-					if (d < bd) { bd = d; bestG = gi; }
-				}
-				m.grp[bestG].boss = 1;
-			}
 		}
 		m.nE = 0;
 		for (int g = 0; g < m.nGrp && m.nE < 10; g++) {
@@ -12024,6 +12092,232 @@ static void EnsureFootRoutes(Battle& b)
 	}
 }
 
+// 全地形・橋・階段が確定した後に、味方から本当に一番遠い到達可能地点へボスを配置する。
+static void EnsureBossFarthest(Battle& b)
+{
+	if (TacHasVar(b, TAC_VAR_SWEEP) || TacHasVar(b, TAC_VAR_RING)) return;
+	int pIdx[MAX_PARTY], nP = 0;
+	for (int i = 0; i < b.nUnits && nP < MAX_PARTY; i++) {
+		if (b.u[i].alive && b.u[i].team == TEAM_PLAYER && Map::In(b.u[i].x, b.u[i].z))
+			pIdx[nP++] = i;
+	}
+	if (nP <= 0) return;
+	int bossIdx[16], nBoss = 0;
+	for (int i = 0; i < b.nUnits && nBoss < 16; i++) {
+		if (b.u[i].alive && b.u[i].team == TEAM_ENEMY && b.u[i].boss)
+			bossIdx[nBoss++] = i;
+	}
+	if (nBoss <= 0) return;
+
+	FloodHomeFoot(b);
+	int spiral = MapIsSpiral(b.map);
+	const Unit& p0 = b.u[pIdx[0]];
+	int p0L = (p0.deck >= 0 && p0.deck < LAY_N && LayerOn(b.map.At(p0.x, p0.z), p0.deck)) ? p0.deck : 0;
+	int hP = LayerHt(b.map.At(p0.x, p0.z), p0L);
+
+	int maxWalk = 0, maxMinD2 = 1;
+	for (int z = 1; z < MAPN - 1; z++) for (int x = 1; x < MAPN - 1; x++) {
+		const Cell& c = b.map.At(x, z);
+		int nL = CellLayN(c);
+		for (int L = 0; L < nL; L++) {
+			int w = WalkStepsAt(x, z, L);
+			if (w < 0 || w >= 30000) continue;
+			if (TerrainInfo(LayerTr(c, L)).costFoot >= 99) continue;
+			if (w > maxWalk) maxWalk = w;
+			int md2 = 9999999;
+			for (int p = 0; p < nP; p++) {
+				int dx = x - b.u[pIdx[p]].x, dz = z - b.u[pIdx[p]].z;
+				int d2 = dx * dx + dz * dz;
+				if (d2 < md2) md2 = d2;
+			}
+			if (md2 > maxMinD2) maxMinD2 = md2;
+		}
+	}
+	int isCoil = (spiral || (maxWalk >= 75 && maxWalk * maxWalk > maxMinD2 * 5)) ? 1 : 0;
+
+	auto posScore = [&](int ax, int az, int L, int sp, int doneBoss) -> int {
+		if (!Map::In(ax, az) || !Map::In(ax + sp - 1, az + sp - 1)) return -9999999;
+		const Cell& c0 = b.map.At(ax, az);
+		int baseL = LayerOn(c0, L) ? L : MatchDeckAt(c0, LayerHt(c0, 0), L);
+		int refH = LayerHt(c0, baseL);
+		int walkD = 30000;
+		int minD2 = 9999999;
+		for (int dz = 0; dz < sp; dz++) for (int dx = 0; dx < sp; dx++) {
+			int cx = ax + dx, cz = az + dz;
+			const Cell& cc = b.map.At(cx, cz);
+			int useL = (dx == 0 && dz == 0) ? baseL : MatchDeckAt(cc, refH, baseL);
+			if (TerrainInfo(LayerTr(cc, useL)).costFoot >= 99) return -9999999;
+			int w = WalkStepsAt(cx, cz, useL);
+			if (w >= 0 && w < walkD) walkD = w;
+			for (int p = 0; p < nP; p++) {
+				int px = cx - b.u[pIdx[p]].x, pz = cz - b.u[pIdx[p]].z;
+				int d2 = px * px + pz * pz;
+				if (d2 < minD2) minD2 = d2;
+			}
+		}
+		if (walkD < 0 || walkD >= 30000) return -9999999;
+		if (!isCoil && minD2 < 25) return -9999999;
+		int pen = 0;
+		for (int k = 0; k < doneBoss; k++) {
+			const Unit& ob = b.u[bossIdx[k]];
+			if (!Map::In(ob.x, ob.z)) continue;
+			int bd = Dist(ax, az, ob.x, ob.z);
+			if (bd < 6) pen -= (6 - bd) * 700;
+		}
+		int eucl10 = (int)(sqrtf((float)minD2) * 10.f + 0.5f);
+		int dh = abs(refH - hP);
+		if (isCoil) {
+			if (eucl10 <= 100 && dh <= 5) pen -= 2500;
+			return walkD * 20 + dh * 8 + eucl10 * 2 + pen;
+		}
+		int capW = (eucl10 * 2) / 10 + 16;
+		int effW = min(walkD, capW);
+		return eucl10 * 5 + effW * 8 + pen;
+	};
+
+	int movedAny = 0;
+	for (int bk = 0; bk < nBoss; bk++) {
+		int bi = bossIdx[bk];
+		Unit& bu = b.u[bi];
+		int sp = max(1, UnitSpan(bu));
+		float bodyY = (bu.monster >= 0) ? (MonsterBodyY(MonsterInfo(bu.monster)) * 1.15f) : 1.8f;
+		int curSc = OriginOnFoot(b, bi) ? posScore(bu.x, bu.z, bu.deck, sp, bk) : -9999999;
+
+		int bestSwapEi = -1, bestSwapSc = -9999999;
+		if (sp == 1) {
+			for (int ei = 0; ei < b.nUnits; ei++) {
+				const Unit& eu = b.u[ei];
+				if (!eu.alive || eu.team != TEAM_ENEMY || eu.boss) continue;
+				if (UnitSpan(eu) != 1 || !OriginOnFoot(b, ei)) continue;
+				int eL = (eu.deck >= 0 && eu.deck < LAY_N && LayerOn(b.map.At(eu.x, eu.z), eu.deck)) ? eu.deck : 0;
+				if (TerrainInfo(LayerTr(b.map.At(eu.x, eu.z), eL)).costFoot >= 99) continue;
+				if (!DeckFits(b.map, eu.x, eu.z, eL, 1, bodyY)) continue;
+				int sc = posScore(eu.x, eu.z, eL, 1, bk);
+				if (sc > bestSwapSc) { bestSwapSc = sc; bestSwapEi = ei; }
+			}
+		}
+
+		int ox = bu.x, oz = bu.z, oL = bu.deck;
+		bu.x = -1; bu.z = -1;
+		b.RebuildOcc();
+		int bestPadX = -1, bestPadZ = -1, bestPadL = 0, bestPadSc = -9999999;
+		for (int z = 1; z <= MAPN - sp - 1; z++) for (int x = 1; x <= MAPN - sp - 1; x++) {
+			const Cell& c = b.map.At(x, z);
+			int nL = CellLayN(c);
+			for (int L = 0; L < nL; L++) {
+				if (WalkStepsAt(x, z, L) < 0 || WalkStepsAt(x, z, L) >= 30000) continue;
+				if (TerrainInfo(LayerTr(c, L)).costFoot >= 99) continue;
+				int sc = posScore(x, z, L, sp, bk);
+				if (sc <= bestPadSc) continue;
+				if (!DeckFits(b.map, x, z, L, sp, bodyY)) continue;
+				if (sp == 1) {
+					bu.deck = L;
+					if (!FootFits(b, bi, x, z)) continue;
+				} else {
+					int refH = LayerHt(c, L);
+					int blocked = 0;
+					int dispIdx[25], dispX[25], dispZ[25], nDisp = 0;
+					for (int dz = 0; dz < sp && !blocked; dz++) for (int dx = 0; dx < sp && !blocked; dx++) {
+						const Cell& cc = b.map.At(x + dx, z + dz);
+						int uL = (dx == 0 && dz == 0) ? L : MatchDeckAt(cc, refH, L);
+						int occ = b.UnitAt(x + dx, z + dz, uL);
+						if (occ >= 0 && occ != bi) {
+							const Unit& ou = b.u[occ];
+							if (ou.team != TEAM_ENEMY || ou.boss || UnitSpan(ou) > 1) { blocked = 1; break; }
+							int seen = 0;
+							for (int d = 0; d < nDisp; d++) if (dispIdx[d] == occ) seen = 1;
+							if (!seen && nDisp < 25) {
+								dispIdx[nDisp] = occ;
+								dispX[nDisp] = b.u[occ].x;
+								dispZ[nDisp] = b.u[occ].z;
+								nDisp++;
+							}
+						}
+					}
+					if (blocked) continue;
+					if (nDisp > 0) {
+						for (int d = 0; d < nDisp; d++) { b.u[dispIdx[d]].x = -1; b.u[dispIdx[d]].z = -1; }
+						b.RebuildOcc();
+					}
+					bu.deck = L;
+					int ok = FootFits(b, bi, x, z) && SpanHasExit(b.map, x, z, L, sp) && SpanMeetsParty(b.map, x, z, L, sp);
+					if (nDisp > 0) {
+						for (int d = 0; d < nDisp; d++) { b.u[dispIdx[d]].x = dispX[d]; b.u[dispIdx[d]].z = dispZ[d]; }
+						b.RebuildOcc();
+					}
+					if (!ok) continue;
+				}
+				bestPadSc = sc;
+				bestPadX = x;
+				bestPadZ = z;
+				bestPadL = L;
+			}
+		}
+		bu.x = ox; bu.z = oz; bu.deck = oL;
+		b.RebuildOcc();
+
+		int topSc = max(bestSwapSc, bestPadSc);
+		if (topSc <= curSc + 35) continue;
+
+		if (sp == 1 && bestSwapEi >= 0 && bestSwapSc >= bestPadSc - 65) {
+			Unit& eu = b.u[bestSwapEi];
+			int tx = eu.x, tz = eu.z, tL = eu.deck, tGrp = eu.grp;
+			eu.x = ox; eu.z = oz; eu.deck = oL; eu.grp = bu.grp;
+			bu.x = tx; bu.z = tz; bu.deck = tL; bu.grp = tGrp;
+			bu.face = atan2f((float)(p0.x - bu.x), (float)(p0.z - bu.z));
+			if (Map::In(eu.x, eu.z))
+				eu.face = atan2f((float)(p0.x - eu.x), (float)(p0.z - eu.z));
+			b.RebuildOcc();
+			movedAny = 1;
+		} else if (bestPadX >= 0) {
+			int dispIdx[25], dispX[25], dispZ[25], dispL[25], nDisp = 0;
+			if (sp > 1) {
+				int refH = LayerHt(b.map.At(bestPadX, bestPadZ), bestPadL);
+				for (int dz = 0; dz < sp; dz++) for (int dx = 0; dx < sp; dx++) {
+					const Cell& cc = b.map.At(bestPadX + dx, bestPadZ + dz);
+					int uL = (dx == 0 && dz == 0) ? bestPadL : MatchDeckAt(cc, refH, bestPadL);
+					int occ = b.UnitAt(bestPadX + dx, bestPadZ + dz, uL);
+					if (occ >= 0 && occ != bi) {
+						int seen = 0;
+						for (int d = 0; d < nDisp; d++) if (dispIdx[d] == occ) seen = 1;
+						if (!seen && nDisp < 25) {
+							dispIdx[nDisp] = occ;
+							dispX[nDisp] = b.u[occ].x;
+							dispZ[nDisp] = b.u[occ].z;
+							dispL[nDisp] = b.u[occ].deck;
+							b.u[occ].x = -1;
+							b.u[occ].z = -1;
+							nDisp++;
+						}
+					}
+				}
+			}
+			bu.x = bestPadX;
+			bu.z = bestPadZ;
+			bu.deck = bestPadL;
+			bu.face = atan2f((float)(p0.x - bu.x), (float)(p0.z - bu.z));
+			b.RebuildOcc();
+			if (nDisp > 0) {
+				int refH = LayerHt(b.map.At(bestPadX, bestPadZ), bestPadL);
+				for (int d = 0; d < nDisp; d++) {
+					int di = dispIdx[d];
+					if (!PlaceFoot(b, di, bestPadX + sp / 2, bestPadZ + sp / 2, refH) &&
+						!(Map::In(ox, oz) && PlaceFoot(b, di, ox, oz))) {
+						b.u[di].x = dispX[d];
+						b.u[di].z = dispZ[d];
+						b.u[di].deck = dispL[d];
+					}
+					if (Map::In(b.u[di].x, b.u[di].z))
+						b.u[di].face = atan2f((float)(p0.x - b.u[di].x), (float)(p0.z - b.u[di].z));
+					b.RebuildOcc();
+				}
+			}
+			movedAny = 1;
+		}
+	}
+	if (movedAny) EnsureFootRoutes(b);
+}
+
 static unsigned char s_ice[MAPN][MAPN];
 void TacFrostReset() { memset(s_ice, 0, sizeof(s_ice)); }
 int TacFrostAt(int x, int z) { return Map::In(x, z) ? (int)s_ice[z][x] : 0; }
@@ -12342,13 +12636,25 @@ static void ApplySpecialRoster(Battle& b, Rng& r, int stage)
 				placeRing(cx + dx, cz + dz, 0);
 			}
 		}
+		FloodHomeFoot(b);
 		int bossOk = 0;
-		for (int rad = wall0 + 4; rad <= wall0 + 10 && !bossOk; rad++) {
-			for (int dz = -rad; dz <= rad && !bossOk; dz++) for (int dx = -rad; dx <= rad && !bossOk; dx++) {
-				if (max(abs(dx), abs(dz)) != rad) continue;
-				if (placeRing(cx + dx, cz + dz, 1)) bossOk = 1;
+		int maxRad = min(MAPN - 3 - cx, min(cx - 2, min(MAPN - 3 - cz, cz - 2)));
+		if (maxRad < wall0 + 10) maxRad = wall0 + 10;
+		for (int pass = 0; pass < 2 && !bossOk; pass++) {
+			for (int rad = maxRad; rad >= wall0 + 4 && !bossOk; rad--) {
+				for (int dz = -rad; dz <= rad && !bossOk; dz++) for (int dx = -rad; dx <= rad && !bossOk; dx++) {
+					if (max(abs(dx), abs(dz)) != rad) continue;
+					int gx = cx + dx, gz = cz + dz;
+					if (!Map::In(gx, gz)) continue;
+					if (pass == 0) {
+						int mL = MatchDeckAt(b.map.At(gx, gz), refH, 0);
+						if (WalkStepsAt(gx, gz, mL) < 0 || WalkStepsAt(gx, gz, mL) >= 30000) continue;
+					}
+					if (placeRing(gx, gz, 1)) bossOk = 1;
+				}
 			}
 		}
+		EnsureFootRoutes(b);
 	}
 	if (TacHasVar(b, TAC_VAR_WAVE)) {
 		b.stampedeLeft = 2;
@@ -12493,11 +12799,25 @@ void SetupBattle(Battle& b, int stage, DWORD seed, const CharData* party, const 
 			grp.n = (grp.boss && grp.n > 0) ? 1 : 0;
 		}
 	} else if (kind == TAC_VAR_TWIN) {
-		int bosses = 0, best = -1, bestN = 0;
+		int bosses = 0, bossG = -1, best = -1, bestSc = -9999999;
+		for (int g = 0; g < b.map.nGrp; g++) {
+			if (b.map.grp[g].boss && b.map.grp[g].n > 0) { bosses++; bossG = g; }
+		}
 		for (int g = 0; g < b.map.nGrp; g++) {
 			MapGroup& grp = b.map.grp[g];
-			if (grp.boss && grp.n > 0) bosses++;
-			else if (grp.n > bestN) { bestN = grp.n; best = g; }
+			if (grp.boss || grp.n <= 0) continue;
+			int minD2 = 9999999;
+			for (int p = 0; p < n; p++) {
+				int dx = grp.ax - b.u[p].x, dz = grp.az - b.u[p].z;
+				int d2 = dx * dx + dz * dz;
+				if (d2 < minD2) minD2 = d2;
+			}
+			int sc = (int)(sqrtf((float)minD2) * 20.f) + grp.n;
+			if (bossG >= 0) {
+				int sep = Dist(grp.ax, grp.az, b.map.grp[bossG].ax, b.map.grp[bossG].az);
+				if (sep < 5) sc -= (5 - sep) * 40;
+			}
+			if (sc > bestSc) { bestSc = sc; best = g; }
 		}
 		if (bosses >= 1 && best >= 0) b.map.grp[best].boss = 1;
 		else kind = TAC_VAR_NONE;
@@ -12858,6 +13178,7 @@ void SetupBattle(Battle& b, int stage, DWORD seed, const CharData* party, const 
 	AnchorSpiralUnits(b);
 	AnchorAllUnits(b);
 	EnsureFootRoutes(b);
+	EnsureBossFarthest(b);
 	if (TacHasVar(b, TAC_VAR_SCAR)) {
 		for (int i = 0; i < b.nUnits; i++) {
 			Unit& u = b.u[i];

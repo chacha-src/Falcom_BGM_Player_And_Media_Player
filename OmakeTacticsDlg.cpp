@@ -1726,6 +1726,7 @@ void COmakeTacticsDlg::PostNcDestroy()
 void OpenOmakeTacticsModeless(CWnd* p)
 {
 	(void)p;
+	if (IsUpdateBonusBusy()) return;
 	if (g_tac && g_tac->GetSafeHwnd()) {
 		if (g_tac->Destroying()) return;
 		if (g_tac->IsIconic()) g_tac->ShowWindow(SW_RESTORE);

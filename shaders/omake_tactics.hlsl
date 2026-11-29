@@ -53,7 +53,7 @@ float QRank() { return Wx.z; }
 float FloodCover(float worldY)
 {
 	if (Flood.y < 0.5) return 0.0;
-	return saturate((Flood.x - worldY) * 0.85);
+	return saturate((Flood.x - worldY) * 0.95);
 }
 float QLerp(float rank, float v0, float v1, float v2, float v3, float v4, float v5, float v6, float vHi)
 {
@@ -1056,10 +1056,47 @@ float3 FogAt(float3 col, float3 w)
 	float hotT = saturate((AirL.w - 28.0) / 14.0);
 	fogC = lerp(fogC, fogC * float3(0.90, 0.96, 1.08), coldT * 0.25);
 	fogC = lerp(fogC, fogC * float3(1.08, 0.96, 0.84), hotT * 0.25);
+	if (Flood.y > 0.5) {
+		float wSub = saturate((Flood.x - w.y + 0.15) * 0.85);
+		float camUnder = saturate(Flood.z);
+		float uMask = max(wSub * 0.65, camUnder);
+		if (uMask > 0.02) {
+			float3 seaFog = lerp(float3(0.06, 0.26, 0.44), float3(0.14, 0.48, 0.68), saturate(rd.y * 0.5 + 0.5)) * (0.58 + 0.42 * SunTint());
+			fogC = lerp(fogC, seaFog, uMask * 0.82);
+			float uDist = smoothstep(14.0, 95.0, d) * uMask * 0.62;
+			fg = saturate(max(fg, uDist));
+		}
+	}
 	col = lerp(col, fogC, fg * fg * 0.88);
 	float sh = SightAmt(w);
 	float3 dim = lerp(FogColor.rgb, float3(0.05, 0.06, 0.09), 0.82);
 	col = lerp(col, dim, sh * 0.84);
+	return col;
+}
+
+float3 ApplyFloodSubmerge(float3 col, float3 w, float3 n, float3 v, float isUnit)
+{
+	if (Flood.y < 0.5) return col;
+	float wlWave = sin(w.x * 3.8 + Eye.w * 2.4) * 0.028 + cos(w.z * 3.3 - Eye.w * 1.9) * 0.024;
+	float surfY = Flood.x + wlWave;
+	float wDepth = max(0.0, surfY - w.y);
+	float men = exp(-pow((w.y - surfY) * 14.0, 2.0)) * saturate(1.15 - abs(n.y) * 0.55);
+	col += float3(0.84, 0.95, 1.0) * men * (isUnit > 0.5 ? 0.46 : 0.38);
+	float sub = saturate(wDepth * 1.25);
+	if (sub > 0.01) {
+		float3 L = normalize(LightDir.xyz);
+		float2 cUV = w.xz * 0.82 - L.xz * (w.y * 0.36) + float2(Eye.w * 0.04, -Eye.w * 0.03);
+		float caus = CausAt(cUV, Eye.w * 1.06) * exp(-wDepth * 0.085) * saturate(n.y * 0.68 + 0.36);
+		float3 absorb = exp(-float3(0.24, 0.075, 0.022) * min(wDepth, 4.0));
+		col *= lerp(float3(1.0, 1.0, 1.0), absorb, sub * (isUnit > 0.5 ? 0.54 : 0.76));
+		col += float3(0.42, 0.86, 1.0) * SunTint() * caus * sub * (isUnit > 0.5 ? 0.30 : 0.44);
+		if (isUnit > 0.5) {
+			float fr = pow(1.0 - saturate(dot(n, v)), 2.0);
+			col += float3(0.56, 0.88, 1.0) * fr * sub * 0.48;
+		} else {
+			col = lerp(col, col + float3(0.04, 0.16, 0.26), sub * 0.28);
+		}
+	}
 	return col;
 }
 
@@ -1568,13 +1605,8 @@ GOut PSM(PSIn i)
 		}
 		[branch] if (runWx > 0.01)
 			col = RainSlide(col, albedo, n, v, i.w, sh, hair, skin);
-		float sub = FloodCover(i.w.y);
-		if (sub > 0.02) {
-			col *= lerp(float3(1.0, 1.0, 1.0), float3(0.55, 0.74, 0.9), sub * 0.7);
-			float fr = pow(1.0 - saturate(dot(n, v)), 2.1);
-			col += float3(0.62, 0.86, 1.0) * fr * sub * 0.42;
-		}
 	}
+	col = ApplyFloodSubmerge(col, i.w, n, v, 1.0);
 	col = FogAt(col, i.w);
 	[branch] if (Extra.x > 0.001) {
 		float nz = fbm2(i.w.xz * 7. + i.w.y * 5.);
@@ -1810,7 +1842,9 @@ void ApplyReflect(inout float3 col, float3 n, float3 v, float3 w, float rough, f
 GOut PSWater(PSIn i)
 {
 	float veilEdge = VeilClip(i.w);
-	BeginLiquidGhost(i.pos, i.w, i.n.y);
+	bool isFloodOcean = (Flood.y > 0.5 && i.n.y > 0.5 && abs(i.w.y - Flood.x) < 0.45);
+	if (!isFloodOcean) BeginLiquidGhost(i.pos, i.w, i.n.y);
+	else sGhost = 0.0;
 	if (ReflectInfo.z > 0.5 && ReflectInfo.z < 1.5 && i.n.y > 0.45) discard;
 	float3 v = normalize(Eye.xyz - i.w);
 	float4 tx = Tex.Sample(SL, i.uv);
@@ -1824,9 +1858,9 @@ GOut PSWater(PSIn i)
 	float thw = FogColor.a;
 	if (i.n.y < 0.35)
 		return FallSheet(i, thw, albedo, alpha);
-	float amp = WaveAmp(thw);
-	float2 flow = i.c.rg * 2.0 - 1.0;
-	float rush = saturate(i.c.b * 1.35);
+	float amp = WaveAmp(thw) * (isFloodOcean ? 1.35 : 1.0);
+	float2 flow = isFloodOcean ? float2(0.18, 0.07) : (i.c.rg * 2.0 - 1.0);
+	float rush = isFloodOcean ? 0.18 : saturate(i.c.b * 1.35);
 	float spd = lerp(0.45, 2.6, rush);
 	float2 xz = i.w.xz - flow * t * spd;
 	float h;
@@ -1840,6 +1874,23 @@ GOut PSWater(PSIn i)
 	{
 		float3 wnm = Photo.Sample(SL, float3(xz * 0.42 + float2(t * 0.03, t * 0.01), 35)).rgb * 2 - 1;
 		wn = normalize(wn + float3(wnm.x, 0, -wnm.y) * 0.55);
+	}
+	// 水中カメラから頭上の水面を見上げた場合: スネルの窓＋全反射の水中天井
+	if (isFloodOcean && Eye.y < Flood.x - 0.02) {
+		float3 wnU = -wn;
+		float ndvU = saturate(dot(wnU, v));
+		float snell = smoothstep(0.48, 0.72, ndvU);
+		float3 L = normalize(LightDir.xyz);
+		float3 sunW = SunTint();
+		float causU = CausAt(i.w.xz * 0.75, t * 1.1);
+		float3 skyWin = lerp(SkyAmb.rgb * 1.28, sunW * 1.45, pow(saturate(dot(-v, L)), 5.0) * 0.62);
+		skyWin += float3(0.62, 0.94, 1.0) * causU * 0.42;
+		float crestU = smoothstep(amp * 0.45, amp * 1.3, h);
+		float3 tirSea = lerp(float3(0.04, 0.22, 0.38), float3(0.18, 0.58, 0.82), saturate(causU * 0.55 + crestU * 0.45));
+		tirSea += sunW * pow(saturate(dot(wnU, normalize(-L + v))), 36.0) * 0.55;
+		float3 uCol = lerp(tirSea, skyWin, snell);
+		float uAlpha = lerp(0.86, 0.34, snell);
+		return Emit(float4(FogAt(uCol, i.w), uAlpha), i.w);
 	}
 	float ndv = saturate(dot(wn, v));
 	float fr = pow(1. - ndv, 4.);
@@ -1948,6 +1999,22 @@ GOut PSWater(PSIn i)
 		ice += float3(0.72, 0.88, 1.0) * sp * 1.15;
 		col = ice;
 		see = lerp(0.2, 0.62, crack);
+	}
+	if (isFloodOcean) {
+		// 盤面上(i.c.a < 0.75)は水中のキャラ・敵・マス目が鮮明に透ける屈折水面、外洋・奈落上(i.c.a -> 1)は水平線へ続く深い海原
+		float openSea = smoothstep(0.62, 0.96, i.c.a);
+		float camDist = length(Eye.xyz - i.w);
+		float farSea = smoothstep(42.0, 165.0, camDist);
+		float deepK = max(openSea, farSea);
+		float3 openCol = lerp(float3(0.05, 0.24, 0.42), float3(0.14, 0.50, 0.72), saturate(h / max(amp, 1e-3) * 0.5 + 0.5));
+		openCol = lerp(openCol, skyRef, fr * 0.74);
+		openCol += sunW * sp * 1.15 * specK + float3(0.90, 0.97, 1.0) * crest * 0.36;
+		col = lerp(col, openCol, deepK * 0.72);
+		float clearAlpha = lerp(0.24, 0.64, fr);
+		float oceanAlpha = lerp(0.88, 0.98, max(fr, farSea));
+		float outAlpha = lerp(clearAlpha, oceanAlpha, deepK);
+		col = lerp(col, float3(1.0, 0.84, 0.44), veilEdge * 0.85);
+		return Emit(float4(FogAt(col, i.w), outAlpha), i.w);
 	}
 	col = lerp(col, float3(1.0, 0.84, 0.44), veilEdge * 0.85);
 	return Emit(float4(GhostCol(FogAt(col, i.w)), FadeA(lerp(see, 0.78, fr) * alpha)), i.w);
@@ -2298,6 +2365,7 @@ void MapFinish(inout float3 col, float3 albedo, float3 nGeo, float3 nLit, float3
 	float fr = pow(1.0 - ndv, 3.0);
 	col += SkyAmb.rgb * fr * (0.05 + gloss * 0.1) * (0.45 + 0.55 * sh);
 	col *= lerp(0.86, 1.0, smoothstep(0.0, 0.28, ndv));
+	col = ApplyFloodSubmerge(col, w, nLit, v, 0.0);
 }
 
 // 引きずり跡・焦げ・踏み荒らし・凍結を全マップ・全画質へ反映する
@@ -3564,9 +3632,52 @@ void AbyssAndSky(inout float3 c, float3 rd, float ths, float t, float gust)
 	}
 	// 全17ステージ共通: 地平線のMie前方散乱グローと奈落最深部の空気遠近グラデーション
 	float sunMie = pow(saturate(dot(rd, normalize(LightDir.xyz))), 4.5);
-	c += SunTint() * sunMie * rim * 0.24;
+	c += SunTint() * sunMie * rim * (0.26 + 0.08 * gust);
 	float deepVoid = smoothstep(-0.08, -0.68, rd.y);
 	c = lerp(c, c * 0.72 + FogColor.rgb * 0.16, deepVoid * 0.42);
+	// 水没ステージ(Flood.y > 0.5): 奈落を消し、水平線の彼方まで切れ目なく続く大海原／水中空間を描く
+	[branch] if (Flood.y > 0.5) {
+		float3 L = normalize(LightDir.xyz);
+		float3 sunC = SunTint();
+		if (Eye.y >= Flood.x - 0.02) {
+			float seaMask = smoothstep(0.012, -0.018, rd.y);
+			if (seaMask > 0.001) {
+				float distSea = max(0.8, Eye.y - Flood.x) / max(-rd.y, 0.0022);
+				float2 seaP = Eye.xz + rd.xz * min(distSea, 2200.0);
+				float w1 = fbmSky(seaP * 0.055 - float2(t * 0.22, t * 0.08));
+				float w2 = vnoise(seaP * 0.16 + float2(-t * 0.34, t * 0.14));
+				float swell = saturate(w1 * 0.62 + w2 * 0.48);
+				float3 seaN = normalize(float3((w1 - 0.5) * 0.32, 1.0, (w2 - 0.5) * 0.32));
+				float fres = pow(1.0 - saturate(-rd.y), 4.0);
+				float3 baseSea = lerp(float3(0.04, 0.21, 0.38), float3(0.12, 0.48, 0.70), swell);
+				float3 skyRef = lerp(c, lerp(FogColor.rgb, SkyAmb.rgb, 0.72), 0.55);
+				float3 ocean = lerp(baseSea, skyRef, fres * 0.80);
+				float3 H = normalize(L - rd);
+				float glint = pow(saturate(dot(seaN, H)), 84.0) * (1.0 - smoothstep(900.0, 2200.0, distSea) * 0.55);
+				float glintWide = pow(saturate(dot(seaN, H)), 14.0);
+				float whitecap = smoothstep(0.68, 0.88, swell) * (1.0 - smoothstep(260.0, 1200.0, distSea));
+				ocean += sunC * (glint * 1.35 + glintWide * 0.16);
+				ocean += float3(0.90, 0.97, 1.0) * whitecap * 0.34;
+				float hzMist = exp(rd.y * 22.0);
+				ocean = lerp(ocean, lerp(c, FogColor.rgb + sunC * sunMie * 0.25, 0.55), hzMist * 0.68);
+				c = lerp(c, ocean, seaMask);
+			}
+		} else {
+			// 視点が水中: 水平線まで広がる深い海中ボリューム＋頭上のスネルの窓＋海中ゴッドレイ
+			float snellWin = smoothstep(0.42, 0.72, rd.y);
+			float shaft = pow(0.5 + 0.5 * sin(yaw * 11.0 + fbmSky(rd.xz * 2.8 + t * 0.08) * 2.6 - t * 0.24), 7.0);
+			float causSky = CausAt(skyXZ * 0.28 + float2(t * 0.09, -t * 0.06), t * 0.95);
+			float3 pelagic = lerp(float3(0.02, 0.12, 0.24), float3(0.08, 0.38, 0.58), saturate(rd.y * 0.75 + 0.48));
+			pelagic += float3(0.28, 0.80, 1.0) * sunC * shaft * saturate(rd.y + 0.55) * 0.36;
+			pelagic += float3(0.36, 0.88, 1.0) * causSky * saturate(rd.y * 1.4 + 0.15) * 0.34;
+			float3 overSky = lerp(c * float3(0.76, 0.94, 1.05), sunC * 1.25, pow(saturate(dot(rd, L)), 6.0) * 0.45);
+			overSky += float3(0.55, 0.92, 1.0) * causSky * 0.28;
+			float snellRim = exp(-pow((rd.y - 0.54) * 7.5, 2.0));
+			float3 uWorld = lerp(pelagic, overSky, snellWin * 0.86);
+			uWorld += float3(0.52, 0.90, 1.0) * snellRim * 0.26;
+			c = lerp(c, uWorld, saturate(Flood.z * 0.96 + 0.04));
+		}
+	}
 }
 
 GOut SkyPS(QOut i, float ths)
@@ -4327,37 +4438,61 @@ float4 PSGrade(QOut i) : SV_Target
 	{
 		float under = saturate(Flood.z);
 		if (under > 0.02) {
-			float2 wob = float2(sin(i.uv.y * 46.0 + gt * 1.6), cos(i.uv.x * 38.0 - gt * 1.25)) * (0.0035 * under);
+			float edge = saturate(length((i.uv - 0.5) * asp) * 1.28);
+			float centerKeep = lerp(0.35, 1.0, smoothstep(0.08, 0.45, edge));
+			float2 wob = float2(sin(i.uv.y * 34.0 + gt * 1.55), cos(i.uv.x * 28.0 - gt * 1.20)) * (0.0022 * under * centerKeep);
 			float3 bent = Tex.SampleLevel(SL, i.uv + wob, 0).rgb;
-			col = lerp(col, bent, under * 0.35);
-			float band = 0.5 + 0.5 * sin(i.uv.x * 34.0 + gt * 1.3) * sin(i.uv.y * 28.0 - gt * 0.9);
-			col = lerp(col, col * float3(0.42, 0.68, 0.9) + float3(0.03, 0.07, 0.12), under * 0.62);
-			col += float3(0.35, 0.62, 0.78) * band * under * 0.1;
-			float edge = saturate(length((i.uv - 0.5) * asp) * 1.35);
-			col *= lerp(1.0, 0.78, edge * under);
+			col = lerp(col, bent, under * 0.30);
+			float ray = pow(0.5 + 0.5 * sin((i.uv.x - i.uv.y * 0.28) * 16.0 - gt * 0.45), 6.0) * saturate(1.15 - i.uv.y * 1.1);
+			float2 mg = i.uv * float2(26.0, 15.0) + float2(sin(gt * 0.35) * 0.4, gt * 0.28);
+			float2 mc = floor(mg);
+			float mh = hash21(mc);
+			float mote = exp(-dot(frac(mg) - 0.5, frac(mg) - 0.5) * 20.0) * step(0.84, mh) * (0.5 + 0.5 * sin(gt * 3.2 + mh * 18.0));
+			col = lerp(col, col * float3(0.56, 0.84, 1.02) + float3(0.02, 0.07, 0.12), under * 0.42);
+			col += float3(0.38, 0.80, 0.98) * (ray * 0.11 + mote * 0.14) * under;
+			col *= lerp(1.0, 0.84, edge * edge * under);
+		} else if (Flood.y > 0.5 && zpix > 0.02 && zpix < 0.98) {
+			// カメラが水上でも、水没フィールド全体の空気感として微かな水面の照り返しを遠景へ添える
+			float seaGlow = smoothstep(0.32, 0.88, zpix) * 0.14;
+			col += float3(0.16, 0.46, 0.68) * seaGlow;
 		}
 	}
 	if (Field.x > 0.02) {
 		float g = saturate(Field.x);
-		float2 d = (i.uv - 0.5) * float2(1.0, 1.2);
-		col *= lerp(1.0, 0.7, g * saturate(length(d) * 1.15));
-		col = lerp(col, col * float3(0.72, 0.76, 0.84), g * 0.4);
+		float2 d = (i.uv - 0.5) * asp;
+		float radG = length(d);
+		float edgeG = smoothstep(0.18, 0.72, radG);
+		float2 pullUv = i.uv - float2(0.0, 0.0028 * g * edgeG * (0.6 + 0.4 * sin(gt * 2.6 + i.uv.x * 12.0)));
+		col = lerp(col, Tex.SampleLevel(SL, pullUv, 0).rgb, g * edgeG * 0.28);
+		float streakG = pow(0.5 + 0.5 * sin(i.uv.x * 96.0), 10.0) * frac(i.uv.y * 4.0 - gt * 1.4) * edgeG;
+		col *= lerp(1.0, 0.74, g * saturate(radG * 1.12));
+		col = lerp(col, col * float3(0.76, 0.80, 0.92), g * 0.34);
+		col += float3(0.46, 0.52, 0.88) * streakG * g * 0.12;
 	}
 	if (Field.y > 0.02) {
 		float r = saturate(Field.y);
-		float2 wob = float2(sin(i.uv.y * 90.0 + gt * 2.0), 0.0) * (0.0022 * r);
-		float3 loose = Tex.SampleLevel(SL, i.uv + wob, 0).rgb;
-		col = lerp(col, loose, r * 0.16);
-		col = lerp(col, col * float3(1.08, 1.02, 0.9), r * 0.35);
+		float2 d = (i.uv - 0.5) * asp;
+		float edgeR = smoothstep(0.16, 0.68, length(d));
+		float2 wob = float2(sin(i.uv.y * 64.0 + gt * 2.4), cos(i.uv.x * 48.0 - gt * 1.9)) * (0.0018 * r * edgeR);
+		float3 loose = float3(Tex.SampleLevel(SL, i.uv + wob, 0).r, col.g, Tex.SampleLevel(SL, i.uv - wob, 0).b);
+		col = lerp(col, loose, r * 0.28);
+		col = lerp(col, col * float3(1.06, 1.02, 0.92), r * 0.26);
 	}
 	if (Field.z > 0.02) {
 		float f = saturate(Field.z);
-		float tear = saturate(1.0 - abs(i.uv.y - (0.42 + 0.08 * sin(gt * 2.4))) * 46.0);
-		col = lerp(col, col * float3(0.45, 0.38, 0.3) + float3(0.22, 0.16, 0.1), tear * f * 0.85);
+		float yBand = 0.44 + 0.07 * sin(gt * 3.1);
+		float tear = saturate(1.0 - abs(i.uv.y - yBand) * 38.0);
+		float2 shearUv = i.uv + float2((i.uv.y > yBand ? 1.0 : -1.0) * 0.0055 * tear * f, 0.0);
+		col = lerp(col, Tex.SampleLevel(SL, shearUv, 0).rgb, tear * f * 0.55);
+		col = lerp(col, col * float3(0.52, 0.42, 0.32) + float3(0.28, 0.18, 0.08), tear * f * 0.75);
 	}
 	if (Field.w > 0.02) {
 		float k = saturate(Field.w);
-		col = lerp(col, col * float3(0.75, 0.88, 1.0) + float3(0.02, 0.04, 0.06), k * 0.22);
+		float2 d = (i.uv - 0.5) * asp;
+		float rimF = smoothstep(0.36, 0.84, length(d));
+		float rime = fbmSky(i.uv * 22.0) * rimF;
+		col = lerp(col, col * float3(0.80, 0.91, 1.02) + float3(0.02, 0.04, 0.07), k * 0.20);
+		col += float3(0.76, 0.90, 1.0) * smoothstep(0.35, 0.78, rime) * k * 0.18;
 	}
 	return float4(saturate(col), 1);
 }
@@ -4417,6 +4552,10 @@ float4 PSGradeTiny(QOut i) : SV_Target
 		float3 x = max(scene, 0.0) * 1.30;
 		float3 aces = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
 		scene = lerp(saturate(scene), saturate(aces), 0.58);
+	}
+	if (Flood.z > 0.02) {
+		float u = saturate(Flood.z);
+		scene = lerp(scene, scene * float3(0.56, 0.84, 1.02) + float3(0.02, 0.07, 0.12), u * 0.42);
 	}
 	if (Field.x > 0.02) scene *= lerp(1.0, 0.72, saturate(Field.x) * saturate(length(q) * 1.1));
 	if (Field.w > 0.02) scene = lerp(scene, scene * float3(0.75, 0.88, 1.0), saturate(Field.w) * 0.22);
