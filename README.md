@@ -3,14 +3,14 @@
 # oggYSEDbgm メディアプレイヤー「らいら」
 日本ファルコム (Nihon Falcom) BGMプレイヤー / 高機能メディアプレイヤー
 作曲「ささみ☆ミ」
-本格派タクティクスRPG「らいらX」
+タクティクス「らいらX-シクロネーションムートス-」
 
 **対応OS:** Windows 11 以降
 
 ## 概要
 このソフトは、イースシリーズや軌跡シリーズなどの日本ファルコム作品のBGMファイル（Ogg, WAV, mp3等）を、**ゲーム中と同様にループ付きで再生**できるプレイヤーです。
 また、DirectShowを使用した動画再生や、ハイレゾ音源（DSD/FLAC）の再生にも対応しています。
-同じウィンドウから、曲を作る「ささみ☆ミ」と、ターン制の「らいらX」も開けます。それぞれの流れは、この説明のうしろにまとめてあります。
+同じウィンドウから、曲を作る「ささみ☆ミ」と、ターン制の「らいらX-シクロネーションムートス-」も開けます。それぞれの流れは、この説明のうしろにまとめてあります。
 
 少し画面がグラフィカルになりました。
 多言語化しました。
@@ -167,7 +167,7 @@ LA を Windows の MIDI マッパーや MIDI 出力へ出すときだけ、**SC 
 
 **Soft3D の画**
 
-迷路と空中レースの窓位置、難易度、相手、テーマ、アイテムの種類、ズームは次回も残ります。迷路は歩行の揺れ、視野（55°／70°／90° を基準にホイールと合成）、地下の階数、進行の自動保存もあります。メッシュの密度は軽量〜緻密〜美麗、グラフィック品質は 1〜10 で、GPU に任せるか自分で固定するかを選べます。PCM の効果音はオフにもできます。
+迷路「ワンダリングロード」とスカイレーシング「シュリザングヴェルグ」の窓位置、難易度、相手、テーマ、アイテムの種類、ズームは次回も残ります。迷路は歩行の揺れ、視野（55°／70°／90° を基準にホイールと合成）、地下の階数、進行の自動保存もあります。メッシュの密度は軽量〜緻密〜美麗、グラフィック品質は 1〜10 で、GPU に任せるか自分で固定するかを選べます。PCM の効果音はオフにもできます。
 
 **ボイスチェンジャーのつまみ**
 
@@ -219,7 +219,9 @@ PC-98 の MIMPI / TMIDI 用 .wrd を、テキストと16色グラフィックで
 - 複数選択時はアーティスト／アルバムの一括編集
 
 ### タグ編集
-プレイリストの右クリック「タグ編集」から、タイトル／アーティスト／アルバムに加え、年・トラック・ジャンル・コメントやジャケットを編集してファイルへ書き込めます。複数選択時は空欄の項目は変えず、入力した項目だけ一括適用します。
+プレイリストの右クリック「タグ編集」から、タイトル／アーティスト／アルバムに加え、年・トラック・ジャンル・コメントやジャケットを編集してファイルへ書き込めます。複数選択時は空欄の項目は変えず、入力した項目だけ一括適用します。Ogg のジャケットは `METADATA_BLOCK_PICTURE` で埋め込めます。
+
+画面下の **タグ** からは、選択中の曲だけの編集と、プレイリストに依存しない **タグ一覧** を選べます。一覧はドロップで載り、複数行をまとめて書き換え、ファイル名も `%artist% - %title%` のようなパターンで変えられます。パターンは右クリックのメニューからプリセットを選び、追加・削除もできます。MP3 以外では kbps 欄は出しません。
 
 ### 音声書き出し（WAV / mp3 / FLAC）
 プレイリストの右クリック「音声書き出し」から、選択曲を **WAV / mp3 / FLAC** に書き出せます（タブで形式切替）。いったん PCM（WAV経路）へレンダリングしたあと、必要ならエンコードします。
@@ -428,9 +430,9 @@ avi, mpg, mp4, mkv などのDirectShow対応動画を再生可能です。Window
 - タグ書き込み（MP3 / FLAC / WAV / M4A / Ogg Vorbis）
 - kpi一覧の拡張子絞り込み
 - 拡張音量（主音量／EQマスターとは別系統）
-- Soft3D迷路（おまけ・下段ボタンから。地下階層・曲連動アイテムあり）
-- Soft3D空中レース（おまけ・下段の「レース」。光帯コース・AI対戦・テーマ地形）
-- 本格派タクティクス「らいらX」（下段「おまけ」またはツール。ターン制。キャラ作成・育成・店・錬金。流れはうしろの節）
+- 迷路「ワンダリングロード」（おまけ。地下階層・曲連動アイテムあり）
+- スカイレーシング「シュリザングヴェルグ」（おまけ。光帯コース・AI対戦・テーマ地形）
+- タクティクス「らいらX-シクロネーションムートス-」（下段またはツール。ターン制。キャラ作成・育成・店・錬金。流れはうしろの節）
 - VSTホスト（下段「VST」。パート配線・鍵盤演奏）と、.mid の再生（KPI優先／VST優先／VSTホストのプリセット。GS/XG は VST または SoundFont）
 - MIDIモニタ（SMF 32パート／GS・XG、FM側は OPNA。簡易3D）
 - WRD画面（PC-98 MIMPI の .wrd）、作曲「ささみ☆ミ」（テキスト／MIDI・FMスコア／ピアノロール。詳細はうしろの節）、CDプレイヤー（再生・取り込み・曲目検索・書き込み）
@@ -438,8 +440,21 @@ avi, mpg, mp4, mkv などのDirectShow対応動画を再生可能です。Window
 - ボイスチェンジャー、チューナー道場、騒音計、フォトフレーム
 - コマンドパレット、オフラインヘルプ（CHM／F1）
 
-## おまけ：Soft3D迷路
-メディアプレイヤー下段の **迷路** ボタンから開ける、DirectX11 の一人称迷路です。BGMを聴きながらの息抜き用で、本編の再生機能とは別枠のおまけです。
+## おまけの追加データ
+三つとも、選んだときにネットから `tacticsbgm` へ受け取ります。遊ばない人のところには置かれません。容量は 2026-11-30 時点の配布物を測った値です（1MB = 1024×1024）。
+
+| 内容 | ダウンロード | 展開後 |
+| :--- | ---: | ---: |
+| 迷路「ワンダリングロード」 `oggmeiro.oxz` | 80MB | 80MB |
+| スカイレーシング「シュリザングヴェルグ」 `oggrace.oxz` | 119MB | 128MB |
+| タクティクスの画像・モデル `oggtactics.oxz` | 170MB | 323MB |
+| タクティクスの曲（ogg） `tacticsbgm_ogg.oxz` | 45MB | 45MB |
+| タクティクスのハイレゾ `.Hires` `tacticsbgm_hires.oxz` | 419MB | 432MB |
+
+曲は ogg かハイレゾのどちらかです。ハイレゾを選ぶと、画像に加えて約 419MB を受け取ります。三つを全部、ハイレゾ込みで置くと、展開後はおおよそ 80+128+323+432 ≒ 963MB です。
+
+## おまけ：迷路「ワンダリングロード」
+メディアプレイヤー下段の **おまけ** から開ける、DirectX11 の一人称迷路です。BGMを聴きながらの息抜き用で、本編の再生機能とは別枠のおまけです。
 
 - **操作:** WASD／矢印で移動、Q・E（または ←→）で旋回。右クリックでサイズ再生成・ミニマップ・アイテム種類など。?ヘルプに Soft3D／説明の凡例表あり
 - **マップ:** 右上ミニマップ。SPACE／ホイールクリックで全体マップ切替（Escでも閉じる）。全体マップ中はホイールでズーム、ドラッグでスクロール、Shift+ホイール／←→で階層切替。未訪問は黒・訪問済みは薄い青
@@ -448,8 +463,8 @@ avi, mpg, mp4, mkv などのDirectShow対応動画を再生可能です。Window
 - **難易度:** 超簡単〜超難しい。難しいほど細い通路・階段が多く上下往復し、トラップも増えやすい
 - **見た目:** 地上は草木付きレンガ、地下は階ごとの壁・床・霧。進行は自動保存され、開き直すと続きから
 
-## おまけ：Soft3D空中レース
-メディアプレイヤー下段の **レース** ボタンから開ける、光の帯（パワーバンド）に沿って飛ぶレースです。BGMを聴きながらの息抜き用で、迷路と同じく本編とは別枠のおまけです。
+## おまけ：スカイレーシング「シュリザングヴェルグ」
+メディアプレイヤー下段の **おまけ** から開ける、光の帯（パワーバンド）に沿って飛ぶレースです。BGMを聴きながらの息抜き用で、迷路と同じく本編とは別枠のおまけです。
 
 - **操作:** マウスで機体の向き、左ボタン加速、右ボタンブレーキ、ホイールでズーム、中ボタンで後方確認。ゲームパッド（左スティック操舵、RT/A 加速、LT/B ブレーキ）にも対応。Yコンボで上下反転を覚えられます
 - **コース:** **生成** でデモ走行（俯瞰の下見）、**スタート** でカウント後に本戦。帯の上で推進力・中央の緑帯でHPが回復。帯外はショートカット向きですが推進力が尽きると戻されます
@@ -512,10 +527,14 @@ avi, mpg, mp4, mkv などのDirectShow対応動画を再生可能です。Window
 
 小節番号へ飛び、パートのミュートとソロもできます。鍵盤が無くても、画面の鍵盤で音を出せます。コードは、選んだ音から和音を置くか、記号から置けます。決まったリズムの型を、小節の数だけ置くこともできます。
 
-パートには効果を差し込めます。音色の対応表から、どの音を使うかを選べます。普通の MIDI ファイルへ書き出すこともできます。ドラム専用のパートにもできます。
+パートには効果を差し込めます。音色の対応表（トーンマップ）から、どの音を使うかを選べます。マップは GM / GM2 / LA / 55 / 88 / 88Pro / 8850 / XG / SD です。普通の MIDI ファイルへ書き出すこともできます。ドラム専用のパートにもできます。
+
+五線の出力は **未接続 / GS VST / XG VST / fm midi / MIDI Mapper** です。**fm midi** のとき、トーンマップのマスを押すと、本体に入っている GS / XG の WOPN でその場の 1 音が鳴ります。曲の再生とは別の出力なので、押しながら音色を聞けます。ボタンを離すと音は止まります。VST が載っているパートは、今までどおりその VST で試聴します。
 
 ### FMスコア
 FM のパート（最大10）と、波形を鳴らすパート（最大16）を、同じ五線で編集します。見出しをダブルクリックすると音色の画面が開き、つまみを回して鳴らし、よければ確定します。はじめから入っている音色も選べます。音色の番号は曲の中で自動的に付きます。
+
+音色画面の **トーンマップ** は、同じ対応表から音色を拾って 25 バイトの FM 音色に載せます。ここでもマスを押すとその場で鳴ります。**MML化** は、今の音色を `@VOICEHEX` と `@CV0` にしてクリップボードへコピーします。OK で譜面に残り、文字側へ戻すと `@VOICEHEX` の行になります。
 
 FM 側も、自動伴奏、ピアノロール、文字の窓へ戻せます。普通の MIDI ファイルへの書き出しもあります。
 
@@ -535,8 +554,8 @@ FM 側も、自動伴奏、ピアノロール、文字の窓へ戻せます。�
 
 らいらの MIDI モニタでは、再生中の FM 曲を、鍵盤と音源の状態として見られます。
 
-## 本格派タクティクス「らいらX」
-メディアプレイヤー下段の **おまけ**、またはツールの「おまけ」から開ける、ターン制の戦場です。迷路や空中レースと同じ枠なので、同時には開けません。どちらかを開くと、もう片方は閉じます。窓を出したまま、らいらで曲を流し続けられます。曲のテンポを変える球は出ません。
+## タクティクス「らいらX-シクロネーションムートス-」
+メディアプレイヤー下段の **おまけ**、またはツールの「おまけ」から開ける、ターン制の戦場です。迷路やスカイレーシングと同じ枠なので、同時には開けません。どちらかを開くと、もう片方は閉じます。窓を出したまま、らいらで曲を流し続けられます。曲のテンポを変える球は出ません。
 
 やることの流れは、拠点で仲間を整え、ステージへ出て、マス目の上で戦い、結果を持って拠点へ戻る、です。途中経過は自動で残り、進行は10本まで別々に持てます。
 
@@ -585,7 +604,7 @@ FM 側も、自動伴奏、ピアノロール、文字の窓へ戻せます。�
 伸び方はクラスごとに違います。転職すると土台と伸び方が組み直され、すでに覚えた技は残ります。
 
 ### 戦場
-高低差のあるマス目です。行動の順番は素早さで決まり、右上の **行動順** に並びます。素早いキャラは割り込んで、何度も動きます。青いマスが移動、赤いマスが攻撃です。敵の手番では、敵の移動範囲も出ます。
+高低差のあるマス目です。層が重なる地図では、層と層のあいだを階段でつなぎます。行動の順番は素早さで決まり、右上の **行動順** に並びます。素早いキャラは割り込んで、何度も動きます。青いマスが移動、赤いマスが攻撃です。敵の手番では、敵の移動範囲も出ます。
 
 - 移動したあと、攻撃、スキル、待機、道具、押し、を選びます。まだ行動する前なら、移動は戻せます。手順そのものも、一つ前へ戻せます
 - 扉のあるマスは開けて通路にできます。レバー、壊せる柵、宝箱、回復の床、力の床、ワープもあります。重なった道は **C** で階層を切り替え、坂から上の道へ進めます
@@ -662,7 +681,7 @@ Copyright (C) PrePrayerPower Soft
 # oggYSEDbgm Media Player "Raira"
 Nihon Falcom BGM Player / High-Performance Media Player
 Composer "Sasami☆Mi"
-Authentic tactics RPG "Raira X"
+Tactics "Raira X - Cyclonation Mootos -"
 
 
 **Compatible OS:** Windows 11 or later
@@ -670,7 +689,7 @@ Authentic tactics RPG "Raira X"
 ## Overview
 This software is a specialized media player designed to play background music (Ogg, WAV, mp3, etc.) from **Nihon Falcom** titles—such as the *Ys* and *Trails* series—with the **exact loop points used in-game**.
 Additionally, it supports high-resolution audio (DSD/FLAC) and video playback via DirectShow.
-The same window also opens the composer **Sasami☆Mi** and the turn-based tactics game **Raira X**. How each one flows is written after the player section.
+The same window also opens the composer **Sasami☆Mi** and the turn-based tactics game **Raira X - Cyclonation Mootos -**. How each one flows is written after the player section.
 
 The interface is now more graphical and supports multiple languages.
 **Supported Languages:**
@@ -1087,9 +1106,9 @@ Plays avi, mpg, mp4, mkv, and other DirectShow-compatible formats. On Windows Vi
 - Tag writing (MP3 / FLAC / WAV / M4A / Ogg Vorbis)
 - kpi list extension filter
 - Extended volume (separate from main volume / EQ master)
-- Soft3D maze (bonus; bottom-bar button; basements and track-linked items)
-- Soft3D aerial race (bonus; bottom-bar **Race**; light-band course, AI, themed terrain)
-- Authentic tactics **Raira X** (bottom-bar **Extras** or Tools; turn-based; create, train, shop, alchemy. The flow is in the later section)
+- Maze **Wandering Road** (bonus; basements and track-linked items)
+- Sky Racing **Shurizangvelg** (bonus; light-band course, AI, themed terrain)
+- Tactics **Raira X - Cyclonation Mootos -** (bottom-bar **Extras** or Tools; turn-based; create, train, shop, alchemy. The flow is in the later section)
 - VST host (bottom-bar **VST**; part routing and keyboard play) and .mid playback (Prefer KPI / Prefer VST / VST Host preset; GS/XG via VST or SoundFont)
 - MIDI monitor (SMF 32 parts / GS·XG; FM side is OPNA; simple 3D)
 - WRD screen (PC-98 MIMPI `.wrd`), composer **Sasami☆Mi** (text / MIDI·FM score / piano roll; details in the later section), CD player (play / rip / lookup / burn)
@@ -1097,8 +1116,21 @@ Plays avi, mpg, mp4, mkv, and other DirectShow-compatible formats. On Windows Vi
 - Voice changer, tuner dojo, sound meter, photo frame
 - Command palette, offline help (CHM / F1)
 
-## Extra: Soft3D Maze
-A first-person DirectX 11 maze opened from the media player’s bottom-bar **Maze** button. It’s a light distraction while BGM plays—separate from the core playback features.
+## Extra downloads
+The three games download into `tacticsbgm` the first time you open them. If you never open one, its files are not fetched. Sizes were measured from the packages on 2026-11-30 (1 MB = 1024×1024, rounded).
+
+| What | Download | Unpacked |
+| :--- | ---: | ---: |
+| Maze "Wandering Road" `oggmeiro.oxz` | 80 MB | 80 MB |
+| Sky Racing "Shurizangvelg" `oggrace.oxz` | 119 MB | 128 MB |
+| Tactics pictures and models `oggtactics.oxz` | 170 MB | 323 MB |
+| Tactics music (ogg) `tacticsbgm_ogg.oxz` | 45 MB | 45 MB |
+| Tactics hi-res `.Hires` `tacticsbgm_hires.oxz` | 419 MB | 432 MB |
+
+Music is either ogg or hi-res. All three with hi-res unpack to about 963 MB.
+
+## Extra: Maze "Wandering Road"
+A first-person DirectX 11 maze opened from **Extras** on the media player. It’s a light distraction while BGM plays—separate from the core playback features.
 
 - **Controls:** WASD / arrows to move, Q·E (or ←→) to turn. Right-click for regenerate size, minimap, item types, and more. The ? help includes a Soft3D / legend table
 - **Maps:** Top-right minimap. SPACE or middle-click toggles the full overview (Esc closes). While open: wheel zooms, drag scrolls, Shift+wheel / ←→ change floor. Unvisited=black, visited=light blue
@@ -1107,8 +1139,8 @@ A first-person DirectX 11 maze opened from the media player’s bottom-bar **Maz
 - **Difficulty:** Very easy–very hard. Harder maps use thinner corridors, more stairs that go up and down, and more traps
 - **Look:** The ground floor is brick with greenery; basements use that floor’s walls, floors, and fog. Progress autosaves and resumes when you reopen the maze
 
-## Extra: Soft3D Aerial Race
-An aerial race opened from the media player’s bottom-bar **Race** button. You fly along a ribbon of light (the power band) while BGM plays—same “bonus, not core playback” slot as the maze.
+## Extra: Sky Racing "Shurizangvelg"
+An aerial race opened from **Extras** on the media player. You fly along a ribbon of light (the power band) while BGM plays—same “bonus, not core playback” slot as the maze.
 
 - **Controls:** Mouse aims the craft, left button accelerates, right button brakes, wheel zooms, middle button looks back. Gamepads work too (left stick steer, RT/A accelerate, LT/B brake). The Y combo remembers invert-Y
 - **Course:** **Generate** runs a demo lap (overview recon); **Start** begins the race after a countdown. On the band you regenerate thrust; the inner green strip restores HP. Off-band is useful for shortcuts, but empty thrust snaps you back
@@ -1171,10 +1203,14 @@ Each part can be given an instrument you already have. Double-click a track head
 
 You can jump to a bar number, and mute or solo a part. Without a MIDI keyboard, the on-screen keyboard can play the notes. A chord can be placed from the note you chose, or from a chord symbol. A fixed rhythm pattern can be laid down for a chosen number of bars.
 
-Effects can be inserted on a part. A tone map picks which sound each part uses. You can also write a normal MIDI file. A part can be drums only.
+Effects can be inserted on a part. A tone map picks which sound each part uses (GM / GM2 / LA / 55 / 88 / 88Pro / 8850 / XG / SD). You can also write a normal MIDI file. A part can be drums only.
+
+Staff output is **none / GS VST / XG VST / fm midi / MIDI Mapper**. With **fm midi**, pressing a tone-map cell plays that one note through the GS or XG WOPN built into the program. That path is separate from song playback, so you can hear the voice while you hold the button. Releasing the button stops the note. A part that already has a VST still auditions through that VST.
 
 ### FM score
 Up to ten FM parts, and up to sixteen parts that play a waveform, share the same staff. Double-click a heading to open the voice window, turn the knobs, listen, and keep the sound if you like it. Built-in voices are there to start from. Voice numbers are assigned inside the song on their own.
+
+**Tone map** on the voice window loads a cell from the same map into a 25-byte FM voice, and pressing a cell plays it. **To MML** copies the current voice as `@VOICEHEX` and `@CV0` to the clipboard. OK keeps it on the staff; sending the song back to text writes the `@VOICEHEX` line.
 
 The FM side can use auto accompaniment and the piano roll, and can be sent back to the text window. It can also be written out as a normal MIDI file.
 
@@ -1194,8 +1230,8 @@ The save type follows what the song actually uses. A simple song stays in a form
 
 Raira’s MIDI monitor can watch a playing FM song as keys and voice state.
 
-## Authentic tactics "Raira X"
-A turn-based battlefield opened from **Extras** on the media player’s bottom row, or from Tools → Extras. It shares a slot with the maze and the aerial race, so only one of them can be open. Opening one closes the other. The window can stay up while Raira keeps playing. It does not drop orbs that change the track’s tempo.
+## Tactics "Raira X - Cyclonation Mootos -"
+A turn-based battlefield opened from **Extras** on the media player’s bottom row, or from Tools → Extras. It shares a slot with the maze and the sky race, so only one of them can be open. Opening one closes the other. The window can stay up while Raira keeps playing. It does not drop orbs that change the track’s tempo.
 
 The loop is: ready your party at the base, take a stage, fight on a grid, and bring the result back. Progress is kept automatically, and you can hold up to ten separate runs.
 
@@ -1244,7 +1280,7 @@ The status screen lines up these twenty.
 Growth differs by class. A class change rebuilds the base and the curve. Skills already learned stay.
 
 ### On the field
-The map is a grid with height. Turn order follows agility and is listed as **Turn Order** at the top right. A fast character can cut in and act more than once. Blue cells are movement, red cells are attack range. During an enemy turn, their movement range is shown too.
+The map is a grid with height. On a spiral map, stairs join one layer to the next. Turn order follows agility and is listed as **Turn Order** at the top right. A fast character can cut in and act more than once. Blue cells are movement, red cells are attack range. During an enemy turn, their movement range is shown too.
 
 - After moving, choose attack, skill, wait, item, or shove. You can take the move back before you act. The last step itself can also be undone
 - A door tile opens into a path. There are levers, fences you can break, chests, healing tiles, might tiles, and warps. **C** switches the layer of stacked paths, and a ramp climbs to the upper path
