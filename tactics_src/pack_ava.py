@@ -14,7 +14,7 @@ TACV
   u32 nAvatar
   per avatar: name[32], u32 gender, MESH (clothes), u32 nTri, u16 tri[nTri*3],
     u8 bodyKeep[(nBodyTri+7)/8]
-MESH: u32 nv, f32 emin[3], f32 emax[3], i16 pos[nv*3], i8 nrm[nv*4], u8 rgba[nv*4] (a: 255=dyeable cloth),
+MESH: u32 nv, f32 emin[3], f32 emax[3], i16 pos[nv*3], i8 nrm[nv*4], u8 rgba[nv*4] (a: 0=body, 255=opaque cloth, 1..254=sheer),
   u8 seg[nv*4], u8 w[nv*4], u32 hasBust, (if hasBust) i16 dmax[nv*3], i16 dmin[nv*3] (metres * 32767 / BSCALE)
 """
 import os, sys, struct
@@ -34,7 +34,7 @@ def q16(a, lo, hi):
     return np.clip(np.round((a - mid) / half * 32767), -32767, 32767).astype("<i2")
 
 
-def write_mesh(fo, pos, nrm, col, cloth, sj, sw, dmax=None, dmin=None):
+def write_mesh(fo, pos, nrm, col, cloth, sj, sw, dmax=None, dmin=None, alpha=None):
     nv = len(pos)
     assert nv <= 65535, nv
     lo = pos.min(0); hi = pos.max(0)
@@ -46,7 +46,12 @@ def write_mesh(fo, pos, nrm, col, cloth, sj, sw, dmax=None, dmin=None):
     fo.write(n4.tobytes())
     c4 = np.zeros((nv, 4), np.uint8)
     c4[:, :3] = np.clip(np.round(np.clip(col, 0, 1) * 255), 0, 255)
-    c4[:, 3] = np.where(cloth, 255, 0)
+    # 布の a は 255 が不透明、1..254 が透け。0 は素体（染めない）。
+    if alpha is None:
+        c4[:, 3] = np.where(cloth, 255, 0)
+    else:
+        a8 = np.clip(np.round(np.asarray(alpha, np.float64) * 255.0), 0, 255).astype(np.uint8)
+        c4[:, 3] = np.where(cloth, np.maximum(a8, 1), 0)
     fo.write(c4.tobytes())
     fo.write(np.ascontiguousarray(sj, np.uint8).tobytes())
     w8 = np.round(sw * 255).astype(np.int32)
@@ -170,17 +175,18 @@ def main():
             fo.write(gb.extra_tri.astype("<u2").tobytes())
             print("body", "F" if gb.female else "M", "v", len(gb.pos), "tri", len(gb.body_tri), "+", len(gb.extra_tri))
         men = list(M.AVATARS_M) + list(M.AVATARS_M_MORE)
-        women = list(M.AVATARS_F) + list(M.AVATARS_F_MORE)
+        women = list(M.AVATARS_F) + list(M.AVATARS_F_MORE) + list(M.AVATARS_F_HID)
         L = [(0, k, p) for k, p in men] + [(1, k, p) for k, p in women]
         fo.write(struct.pack("<I", len(L)))
         for g, key, parts in L:
             gb = gbs[g]
-            c = M.build_costume(gb, parts)
+            hid = len(key) == 3 and key[0] == "h" and key[1:].isdigit()
+            c = M.build_costume(gb, parts, sheer=hid)
             assert len(gb.pos) + len(c["pos"]) <= 65535, key
             sj, sw = M.seg_weights(c["W"], gb.names)
             fo.write(pm.pack_name(key, 32))
             fo.write(struct.pack("<I", g))
-            write_mesh(fo, c["pos"], c["nrm"], c["col"], np.ones(len(c["pos"]), bool), sj, sw, c.get("dmax"), c.get("dmin"))
+            write_mesh(fo, c["pos"], c["nrm"], c["col"], np.ones(len(c["pos"]), bool), sj, sw, c.get("dmax"), c.get("dmin"), c.get("a"))
             fo.write(struct.pack("<I", len(c["tri"])))
             fo.write(c["tri"].astype("<u2").tobytes())
             fo.write(np.packbits(c["body_keep"].astype(np.uint8), bitorder="little").tobytes())

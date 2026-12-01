@@ -41,6 +41,7 @@ public:
 	BOOL UploadDefaultIB(ID3D11Buffer** dst, UINT* nOut, const UINT* idx, UINT nIdx);
 	BOOL ResizeDx(int w, int h);
 	BOOL ResizeDxCore(int w, int h);
+	void ApplyPendingResize();
 	DWORD m_presentStall;
 	int m_dxFailStage; // InitDx 失敗段階（デバッグ用）
 	HRESULT m_dxFailHr;
@@ -50,6 +51,7 @@ public:
 	BOOL m_ready;
 	UINT m_scFlags;
 	int m_vw, m_vh;
+	volatile LONG m_wantW, m_wantH;
 
 	ID3D11Device* m_dev;
 	ID3D11DeviceContext* m_imm;
@@ -495,6 +497,8 @@ public:
 	afx_msg void OnGfxChanged();
 	afx_msg void OnTimer(UINT_PTR);
 	afx_msg void OnSize(UINT, int, int);
+	afx_msg void OnEnterSizeMove();
+	afx_msg void OnExitSizeMove();
 	afx_msg void OnShowWindow(BOOL bShow, UINT nStatus);
 	afx_msg void OnDestroy();
 	afx_msg LRESULT OnDxReinit(WPARAM, LPARAM);
@@ -659,6 +663,7 @@ public:
 	CPoint m_lastMouse;
 	DWORD m_lastTick;
 	int m_inTick;
+	int m_sizing;
 	int m_dxRecoverTries;
 	DWORD m_rng;
 	DWORD m_genSeed;

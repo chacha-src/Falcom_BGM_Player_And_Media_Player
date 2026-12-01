@@ -24,12 +24,14 @@ enum {
 	IDC_SAA_NBARS = 4958,
 	IDC_SAA_NREP = 4959,
 	IDC_SAA_NARR = 4960,
+	IDC_SAA_NDARR = 4969,
 	IDC_SAA_NFLOW = 4961,
 	IDC_SAA_NFORM = 4962,
 	IDC_SAA_NFORMVAL = 4963,
 	IDC_SAA_LNBARS = 4964,
 	IDC_SAA_LNREP = 4965,
 	IDC_SAA_LNARR = 4966,
+	IDC_SAA_LNDARR = 4970,
 	IDC_SAA_LNFLOW = 4967,
 	IDC_SAA_LNFORM = 4968,
 	IDC_SAA_TGT_BASE = 5000,   /* +ch (0..31) */
@@ -50,7 +52,7 @@ class CSecGraphCanvas : public CWnd
 public:
 	enum {
 		MAXN = 32, MAXE = 64,
-		CARD_W = 128, LOOP_W = 58, CARD_H = 44, PORT_R = 7,
+		CARD_W = 214, LOOP_W = 72, CARD_H = 74, PORT_R = 7,
 		PAL_W = 98, PAL_H = 30,
 		TOP_H = 30, BOT_H = 24, PAL_X = 8, WORK_X = 116
 	};
@@ -60,6 +62,7 @@ public:
 		int bars;     /* 1ループ小節数 (1..64) */
 		int repeat;   /* 繰り返し回数 (1..8) */
 		int arrange;  /* アレンジ A..P (0..15) */
+		int drumArr;  /* ドラム専用 D.Arr A..P (0..15) */
 		int form;     /* 形式 0(伴奏)..100(BGM) */
 		int melFlow;  /* 曲の運び ScMelFlow (0..7) */
 	};
@@ -136,12 +139,14 @@ public:
 				out[i].bars = 0;
 				out[i].repeat = 1;
 				out[i].arrange = 0;
+				out[i].drumArrange = 0;
 				out[i].form = 0;
 				out[i].melFlow = 0;
 			} else {
 				out[i].bars = (uint8_t)((nd.bars >= 1 && nd.bars <= 64) ? nd.bars : 16);
 				out[i].repeat = (uint8_t)((nd.repeat >= 1 && nd.repeat <= 8) ? nd.repeat : 1);
 				out[i].arrange = (uint8_t)(nd.arrange & 15);
+				out[i].drumArrange = (uint8_t)(nd.drumArr & 15);
 				out[i].form = (uint8_t)((nd.form >= 0 && nd.form <= 100) ? nd.form : 0);
 				out[i].melFlow = (uint8_t)((nd.melFlow >= 0 && nd.melFlow < SC_MF_COUNT) ? nd.melFlow : 0);
 			}
@@ -187,7 +192,7 @@ private:
 				CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, L"Yu Gothic UI");
 		}
 		if (!m_fontSmall.GetSafeHandle()) {
-			m_fontSmall.CreateFontW(-11, 0, 0, 0, FW_NORMAL, FALSE, FALSE, 0,
+			m_fontSmall.CreateFontW(-12, 0, 0, 0, FW_NORMAL, FALSE, FALSE, 0,
 				DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
 				CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, L"Yu Gothic UI");
 		}
@@ -209,24 +214,24 @@ private:
 		nd.repeat = 1;
 		nd.melFlow = SC_MF_STYLE;
 		switch (kind) {
-		case SC_SEC_INTRO: nd.bars = 8;  nd.arrange = 0;  nd.form = 0;  break; /* A: 標準（1小節目から厚く導入） */
-		case SC_SEC_BODY:  nd.bars = 16; nd.arrange = 0;  nd.form = 0;  break; /* A: 標準 */
-		case SC_SEC_INTER: nd.bars = 8;  nd.arrange = 7;  nd.form = 0;  break; /* H: ソロ/展開 */
-		case SC_SEC_END:   nd.bars = 4;  nd.arrange = 3;  nd.form = 0;  break; /* D: 堂々たるフィナーレ締め */
-		case SC_SEC_LOOP:  nd.bars = 0;  nd.arrange = 0;  nd.form = 0;  break; /* | ループ位相リセット */
-		default:           nd.bars = 16; nd.arrange = 0;  nd.form = 0;  break;
+		case SC_SEC_INTRO: nd.bars = 8;  nd.arrange = 0; nd.drumArr = 2;  nd.form = 0;  break; /* Arr A / D.Arr C リムで導入 */
+		case SC_SEC_BODY:  nd.bars = 16; nd.arrange = 0; nd.drumArr = 0;  nd.form = 0;  break; /* Arr A / D.Arr A 基本キット */
+		case SC_SEC_INTER: nd.bars = 8;  nd.arrange = 7; nd.drumArr = 8;  nd.form = 0;  break; /* Arr H / D.Arr I ライド */
+		case SC_SEC_END:   nd.bars = 4;  nd.arrange = 3; nd.drumArr = 10; nd.form = 0;  break; /* Arr D / D.Arr K キメ */
+		case SC_SEC_LOOP:  nd.bars = 0;  nd.arrange = 0; nd.drumArr = 0;  nd.form = 0;  break;
+		default:           nd.bars = 16; nd.arrange = 0; nd.drumArr = 0;  nd.form = 0;  break;
 		}
 	}
 
 	void SeedDefault() {
 		/* 既定 = イントロ(8,A) → 本体(16,A) → 間奏(8,H) → 本体(16,D) → エンディング(4,D) */
-		struct DefItem { int kind, bars, arr, form; };
+		struct DefItem { int kind, bars, arr, darr, form; };
 		static const DefItem seq[] = {
-			{ SC_SEC_INTRO, 8,  0, 0 },
-			{ SC_SEC_BODY,  16, 0, 0 },
-			{ SC_SEC_INTER, 8,  7, 0 },
-			{ SC_SEC_BODY,  16, 3, 0 },
-			{ SC_SEC_END,   4,  3, 0 }
+			{ SC_SEC_INTRO, 8,  0, 2,  0 },
+			{ SC_SEC_BODY,  16, 0, 0,  0 },
+			{ SC_SEC_INTER, 8,  7, 8,  0 },
+			{ SC_SEC_BODY,  16, 3, 5,  0 },
+			{ SC_SEC_END,   4,  3, 10, 0 }
 		};
 		m_nNode = 0; m_nEdge = 0;
 		for (int i = 0; i < (int)(sizeof(seq) / sizeof(seq[0])); i++) {
@@ -234,6 +239,7 @@ private:
 			FillNodeDefaults(nd, seq[i].kind);
 			nd.bars = seq[i].bars;
 			nd.arrange = seq[i].arr;
+			nd.drumArr = seq[i].darr;
 			nd.form = seq[i].form;
 			nd.x = WORK_X + 14 + (i % 3) * (CARD_W + 42);
 			nd.y = TOP_H + 22 + (i / 3) * (CARD_H + 34);
@@ -388,24 +394,31 @@ void CSecGraphCanvas::DrawCard(CDC& dc, const CRect& r, const SgNode* nd, int pa
 		dc.DrawText(L"頭戻し", -1, &r2, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 		if (of2) dc.SelectObject(of2);
 	} else {
-		/* 上段: セクション名 + Arr:A..P */
-		wchar_t line1[64], line2[64];
+		/* 3段。セクション名 / Arr と D.Arr / 小節と BGM。詰めずにそのまま置く。 */
+		wchar_t line1[64], line2[64], line3[64];
 		wchar_t arrCh = (wchar_t)(L'A' + (nd->arrange & 15));
-		swprintf_s(line1, L"%s  Arr:%c", KindName(kind), arrCh);
+		wchar_t dch = (wchar_t)(L'A' + (nd->drumArr & 15));
+		swprintf_s(line1, L"%s", KindName(kind));
+		swprintf_s(line2, L"Arr:%c    D.Arr:%c", arrCh, dch);
 		if (nd->repeat > 1)
-			swprintf_s(line2, L"%d小節×%d  BGM:%d", nd->bars, nd->repeat, nd->form);
+			swprintf_s(line3, L"%d小節×%d    BGM:%d", nd->bars, nd->repeat, nd->form);
 		else
-			swprintf_s(line2, L"%d小節  BGM:%d", nd->bars, nd->form);
-		CRect r1(r.left + 6, r.top + 4, r.right - 8, r.top + 23);
-		CRect r2(r.left + 6, r.top + 23, r.right - 8, r.bottom - 3);
+			swprintf_s(line3, L"%d小節    BGM:%d", nd->bars, nd->form);
+		CRect r1(r.left + 8, r.top + 3, r.right - 10, r.top + 26);
+		CRect r2(r.left + 8, r.top + 26, r.right - 10, r.top + 48);
+		CRect r3(r.left + 8, r.top + 48, r.right - 10, r.bottom - 4);
 		CFont* of1 = m_fontBold.GetSafeHandle() ? dc.SelectObject(&m_fontBold) : NULL;
 		dc.SetTextColor(RGB(255, 255, 255));
-		dc.DrawText(line1, -1, &r1, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+		dc.DrawText(line1, -1, &r1, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 		if (of1) dc.SelectObject(of1);
-		CFont* of2 = m_fontSmall.GetSafeHandle() ? dc.SelectObject(&m_fontSmall) : NULL;
-		dc.SetTextColor(RGB(235, 240, 250));
-		dc.DrawText(line2, -1, &r2, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+		CFont* of2 = m_fontUi.GetSafeHandle() ? dc.SelectObject(&m_fontUi) : NULL;
+		dc.SetTextColor(RGB(255, 236, 170));
+		dc.DrawText(line2, -1, &r2, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 		if (of2) dc.SelectObject(of2);
+		CFont* of3 = m_fontSmall.GetSafeHandle() ? dc.SelectObject(&m_fontSmall) : NULL;
+		dc.SetTextColor(RGB(235, 240, 250));
+		dc.DrawText(line3, -1, &r3, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+		if (of3) dc.SelectObject(of3);
 	}
 
 	if (isStart) {
@@ -547,7 +560,8 @@ void CSecGraphCanvas::OnPaint()
 			} else {
 				totBars += nd.bars * nd.repeat;
 				wchar_t part[48];
-				swprintf_s(part, L"%s(%d,%c)", KindName(nd.kind), nd.bars * nd.repeat, (wchar_t)(L'A' + (nd.arrange & 15)));
+				swprintf_s(part, L"%s(%d,%c,D:%c)", KindName(nd.kind), nd.bars * nd.repeat,
+					(wchar_t)(L'A' + (nd.arrange & 15)), (wchar_t)(L'A' + (nd.drumArr & 15)));
 				prevTxt += part;
 			}
 		}
@@ -713,8 +727,8 @@ protected:
 	/* 中央: GDI自由構成グラフ + 選択ノード個別設定インスペクタ */
 	CCustomStatic m_secOrderLbl;
 	CSecGraphCanvas m_secGraph;
-	CCustomStatic m_nodeHdrLbl, m_nBarsLbl, m_nRepLbl, m_nArrLbl, m_nFlowLbl, m_nFormLbl, m_nFormVal;
-	CCustomComboBox m_nBars, m_nRep, m_nArr, m_nFlow;
+	CCustomStatic m_nodeHdrLbl, m_nBarsLbl, m_nRepLbl, m_nArrLbl, m_nDArrLbl, m_nFlowLbl, m_nFormLbl, m_nFormVal;
+	CCustomComboBox m_nBars, m_nRep, m_nArr, m_nDArr, m_nFlow;
 	CCustomSliderCtrl m_nForm;
 
 	/* 下部: 足し方 + 通常パート + ドラムパート + ステータス */
@@ -738,6 +752,7 @@ BEGIN_MESSAGE_MAP(CSasamiAutoArrangeDlg, CCustomBlurDialogExBase)
 	ON_CBN_SELCHANGE(IDC_SAA_NBARS, OnNodePropChanged)
 	ON_CBN_SELCHANGE(IDC_SAA_NREP, OnNodePropChanged)
 	ON_CBN_SELCHANGE(IDC_SAA_NARR, OnNodePropChanged)
+	ON_CBN_SELCHANGE(IDC_SAA_NDARR, OnNodePropChanged)
 	ON_CBN_SELCHANGE(IDC_SAA_NFLOW, OnNodePropChanged)
 	ON_WM_HSCROLL()
 	ON_BN_CLICKED(IDOK, OnOK)
@@ -889,7 +904,20 @@ void CSasamiAutoArrangeDlg::RefillNodeArrange()
 	}
 	if (keep >= SC_ARRANGE_COUNT) keep = 0;
 	m_nArr.SetCurSel(keep);
-	m_nArr.SetDroppedWidth(440);
+	m_nArr.SetDroppedWidth(520);
+	if (m_nDArr.GetSafeHwnd()) {
+		int keepD = m_nDArr.GetCurSel();
+		if (keepD < 0) keepD = 0;
+		m_nDArr.ResetContent();
+		for (int p = 0; p < SC_ARRANGE_COUNT; p++) {
+			wchar_t cap[128];
+			ScAutoDrumArrangeCaption(st, p, cap, 128);
+			m_nDArr.AddString(cap);
+		}
+		if (keepD >= SC_ARRANGE_COUNT) keepD = 0;
+		m_nDArr.SetCurSel(keepD);
+		m_nDArr.SetDroppedWidth(560);
+	}
 	if (m_groupLbl.GetSafeHwnd())
 		m_groupLbl.SetWindowText(ScAutoStyleGroupName(st));
 }
@@ -920,6 +948,7 @@ void CSasamiAutoArrangeDlg::SyncInspectorFromNode()
 	if (m_nBars.GetSafeHwnd()) m_nBars.EnableWindow(en);
 	if (m_nRep.GetSafeHwnd()) m_nRep.EnableWindow(en);
 	if (m_nArr.GetSafeHwnd()) m_nArr.EnableWindow(en);
+	if (m_nDArr.GetSafeHwnd()) m_nDArr.EnableWindow(en);
 	if (m_nFlow.GetSafeHwnd()) m_nFlow.EnableWindow(en);
 	if (m_nForm.GetSafeHwnd()) m_nForm.EnableWindow(en);
 
@@ -943,6 +972,7 @@ void CSasamiAutoArrangeDlg::SyncInspectorFromNode()
 		if (m_nBars.GetSafeHwnd()) m_nBars.SetCurSel(bi);
 		if (m_nRep.GetSafeHwnd()) m_nRep.SetCurSel(max(0, min(7, nd->repeat - 1)));
 		if (m_nArr.GetSafeHwnd()) m_nArr.SetCurSel(nd->arrange & 15);
+		if (m_nDArr.GetSafeHwnd()) m_nDArr.SetCurSel(nd->drumArr & 15);
 		if (m_nFlow.GetSafeHwnd()) m_nFlow.SetCurSel(max(0, min(SC_MF_COUNT - 1, nd->melFlow)));
 		if (m_nForm.GetSafeHwnd()) m_nForm.SetPos(max(0, min(100, nd->form)));
 		UpdateNodeFormCaption();
@@ -962,6 +992,8 @@ void CSasamiAutoArrangeDlg::SyncNodeFromInspector()
 	nd->repeat = (ri >= 0 && ri < 8) ? (ri + 1) : 1;
 	int ai = m_nArr.GetSafeHwnd() ? m_nArr.GetCurSel() : 0;
 	if (ai >= 0 && ai < SC_ARRANGE_COUNT) nd->arrange = ai;
+	int di = m_nDArr.GetSafeHwnd() ? m_nDArr.GetCurSel() : 0;
+	if (di >= 0 && di < SC_ARRANGE_COUNT) nd->drumArr = di;
 	int fi = m_nFlow.GetSafeHwnd() ? m_nFlow.GetCurSel() : 0;
 	if (fi >= 0 && fi < SC_MF_COUNT) nd->melFlow = fi;
 	int fm = m_nForm.GetSafeHwnd() ? m_nForm.GetPos() : 0;
@@ -1104,6 +1136,7 @@ BOOL CSasamiAutoArrangeDlg::OnInitDialog()
 	m_nBarsLbl.Create(LL14(L"小節数", L"Bars", L"Mesures", L"Battute", L"Compases", L"마디 수", L"小节数", L"موازير", L"Такты", L"Takte", L"Compassos", L"Maten", L"Takty", L"Ölçü"), stStyle, z, this, IDC_SAA_LNBARS);
 	m_nRepLbl.Create(LL14(L"回数", L"Repeat", L"Rép.", L"Rip.", L"Veces", L"횟수", L"次数", L"تكرار", L"Повтор", L"Wdh.", L"Vezes", L"Herh.", L"Powt.", L"Tekrar"), stStyle, z, this, IDC_SAA_LNREP);
 	m_nArrLbl.Create(LL14(L"アレンジ（A〜P）", L"Arrange (A–P)", L"Arrangement", L"Arrangiamento", L"Arreglo", L"어레인지", L"编曲(A–P)", L"التوزيع", L"Аранжировка", L"Arrangement", L"Arranjo", L"Arrangement", L"Aranżacja", L"Düzenleme"), stStyle, z, this, IDC_SAA_LNARR);
+	m_nDArrLbl.Create(LL14(L"ドラムアレンジ（D.Arr A〜P）", L"Drum arrange (D.Arr A–P)", L"Batterie (D.Arr A–P)", L"Batteria (D.Arr A–P)", L"Batería (D.Arr A–P)", L"드럼 어레인지 (D.Arr A–P)", L"鼓组编曲 (D.Arr A–P)", L"توزيع الطبل", L"Ударные (D.Arr A–P)", L"Drum-Arrangement (D.Arr A–P)", L"Bateria (D.Arr A–P)", L"Drums (D.Arr A–P)", L"Perkusja (D.Arr A–P)", L"Davul düzeni (D.Arr A–P)"), stStyle, z, this, IDC_SAA_LNDARR);
 	m_nFlowLbl.Create(LL14(L"曲の運び（8パターン）", L"Melody Flow (8)", L"Allure (8)", L"Andamento (8)", L"Flujo (8)", L"곡의 흐름 (8)", L"曲子走向 (8)", L"سير اللحن (8)", L"Ход мелодии (8)", L"Melodieverlauf (8)", L"Fluxo (8)", L"Melodieverloop (8)", L"Przebieg (8)", L"Melodi akışı (8)"), stStyle, z, this, IDC_SAA_LNFLOW);
 	m_nFormLbl.Create(LL14(L"形式 伴奏⇔BGM", L"Backing ⇔ BGM", L"Accomp. ⇔ BGM", L"Acc. ⇔ BGM", L"Acomp. ⇔ BGM", L"형식 반주⇔BGM", L"形式 伴奏⇔BGM", L"مرافقة ⇔ BGM", L"Акк. ⇔ BGM", L"Begl. ⇔ BGM", L"Acomp. ⇔ BGM", L"Begel. ⇔ BGM", L"Akomp. ⇔ BGM", L"Eşlik ⇔ BGM"), stStyle, z, this, IDC_SAA_LNFORM);
 	m_nFormVal.Create(L"", WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | SS_RIGHT | SS_ENDELLIPSIS, z, this, IDC_SAA_NFORMVAL);
@@ -1111,11 +1144,13 @@ BOOL CSasamiAutoArrangeDlg::OnInitDialog()
 	m_nBars.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST, CRect(0, 0, 10, 24), this, IDC_SAA_NBARS);
 	m_nRep.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST, CRect(0, 0, 10, 24), this, IDC_SAA_NREP);
 	m_nArr.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST, CRect(0, 0, 10, 24), this, IDC_SAA_NARR);
+	m_nDArr.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST, CRect(0, 0, 10, 24), this, IDC_SAA_NDARR);
 	m_nFlow.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST, CRect(0, 0, 10, 24), this, IDC_SAA_NFLOW);
 	m_nForm.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_TABSTOP | TBS_HORZ | TBS_NOTICKS, CRect(0, 0, 10, 26), this, IDC_SAA_NFORM);
 	m_nBars.SetAeroMode(FALSE);
 	m_nRep.SetAeroMode(FALSE);
 	m_nArr.SetAeroMode(FALSE);
+	m_nDArr.SetAeroMode(FALSE);
 	m_nFlow.SetAeroMode(FALSE);
 	m_nForm.SetAeroMode(FALSE);
 	m_nForm.SetMode(2);
@@ -1164,8 +1199,8 @@ BOOL CSasamiAutoArrangeDlg::OnInitDialog()
 		L"Hedef partiler (1–32 = kanallar)"),
 		stStyle, z, this, IDC_SAA_LTARGET);
 	m_drumLbl.Create(LL14(
-		L"ドラムを出すチャンネル（1〜32。複数可。GM なら 10 が定番）",
-		L"Drum output channels (1–32, multi. GM default is 10)",
+		L"ドラムを出すチャンネル（10=ドラム0のキット、11=ドラム1。11はトライアングル／クラベス／コンガ）",
+		L"Drum channels (10 = kit 0, 11 = kit 1 triangle/clave/conga)",
 		L"Canaux batterie (1–32, multi. GM = 10)",
 		L"Canali batteria (1–32, multi. GM = 10)",
 		L"Canales de batería (1–32, multi. GM = 10)",
@@ -1193,8 +1228,8 @@ BOOL CSasamiAutoArrangeDlg::OnInitDialog()
 	}
 
 	m_hint.Create(LL14(
-		L"本体(A)→本体(P)は滑らかに連続接続。「| ループ」を挟むと進行・旋律が先頭へ完全一致（例: 本体A→本体P→|→本体A→本体P）。\nエンディング→イントロなど自由な繋ぎ方もターンアラウンド＆フィルで無音を避けて綺麗に繋ぎます。",
-		L"Body(A)→Body(P) flows seamlessly; insert '| Loop' to reset phase cleanly (e.g. BodyA→BodyP→|→BodyA→BodyP).\nEnding→Intro and any free order bridge smoothly with turnaround fills.",
+		L"Arr は伴奏、D.Arr はドラム専用です。同じスタイルでも A〜P でキック2本・スネア2本・シンバルの使い方が変わります。\nch10 はドラム0、ch11 はドラム1（トライアングル、クラベス、コンガ、アゴゴ）です。",
+		L"Arr is the backing. D.Arr is the drum part, A–P, with two kicks, two snares and the full cymbal set.\nChannel 10 is drum kit 0. Channel 11 is drum kit 1 (triangle, claves, congas, agogo).",
 		L"Chaque carte a ses propres réglages (mesures, arrangement A–P, BGM, allure).",
 		L"Ogni carta ha le proprie impostazioni (battute, arrangiamento A–P, BGM, andamento).",
 		L"Cada tarjeta tiene sus propios ajustes (compases, arreglo A–P, BGM, flujo).",
@@ -1226,8 +1261,8 @@ BOOL CSasamiAutoArrangeDlg::OnInitDialog()
 	CWnd* kids[] = {
 		&m_styleLbl, &m_groupLbl, &m_style, &m_modeOver, &m_modeRw,
 		&m_secOrderLbl, &m_secGraph,
-		&m_nodeHdrLbl, &m_nBarsLbl, &m_nRepLbl, &m_nArrLbl, &m_nFlowLbl, &m_nFormLbl, &m_nFormVal,
-		&m_nBars, &m_nRep, &m_nArr, &m_nFlow, &m_nForm,
+		&m_nodeHdrLbl, &m_nBarsLbl, &m_nRepLbl, &m_nArrLbl, &m_nDArrLbl, &m_nFlowLbl, &m_nFormLbl, &m_nFormVal,
+		&m_nBars, &m_nRep, &m_nArr, &m_nDArr, &m_nFlow, &m_nForm,
 		&m_pitchLbl, &m_pitch, &m_targetLbl, &m_drumLbl, &m_hint, &m_status,
 		&m_preview, &m_ok, &m_cancel
 	};
@@ -1244,7 +1279,7 @@ BOOL CSasamiAutoArrangeDlg::OnInitDialog()
 		s.SetSolidFill(TRUE, COLOR_DIALOG_BG);
 	};
 	prepLbl(m_styleLbl); prepLbl(m_groupLbl); prepLbl(m_secOrderLbl);
-	prepLbl(m_nodeHdrLbl); prepLbl(m_nBarsLbl); prepLbl(m_nRepLbl); prepLbl(m_nArrLbl);
+	prepLbl(m_nodeHdrLbl); prepLbl(m_nBarsLbl); prepLbl(m_nRepLbl); prepLbl(m_nArrLbl); prepLbl(m_nDArrLbl);
 	prepLbl(m_nFlowLbl); prepLbl(m_nFormLbl); prepLbl(m_nFormVal);
 	prepLbl(m_pitchLbl); prepLbl(m_targetLbl); prepLbl(m_drumLbl);
 	prepLbl(m_hint); prepLbl(m_status);
@@ -1264,19 +1299,19 @@ BOOL CSasamiAutoArrangeDlg::OnInitDialog()
 	{
 		const int nCh = NumCh();
 		const int grows = (nCh + 7) / 8;
-		int h = 880 + grows * 46;
-		if (h < 920) h = 920;
-		if (h > 1060) h = 1060;
+		int h = 1040 + grows * 46;
+		if (h < 1080) h = 1080;
+		if (h > 1280) h = 1280;
 		RECT work = {};
 		if (SystemParametersInfo(SPI_GETWORKAREA, 0, &work, 0)) {
 			int maxH = (work.bottom - work.top) - 24;
 			int maxW = (work.right - work.left) - 24;
 			if (maxH > 480 && h > maxH) h = maxH;
-			int w = 740;
+			int w = 1080;
 			if (maxW > 400 && w > maxW) w = maxW;
 			SetWindowPos(NULL, 0, 0, w, h, SWP_NOMOVE | SWP_NOZORDER);
 		} else {
-			SetWindowPos(NULL, 0, 0, 740, h, SWP_NOMOVE | SWP_NOZORDER);
+			SetWindowPos(NULL, 0, 0, 1080, h, SWP_NOMOVE | SWP_NOZORDER);
 		}
 	}
 	LayoutChrome();
@@ -1332,42 +1367,64 @@ void CSasamiAutoArrangeDlg::LayoutChrome()
 	m_modeRw.MoveWindow(x + col, y, col, 22);
 	y += 28;
 
-	/* 3. 構成順GDI拡張ノードグラフ */
+	/* グラフより下の段数。アレンジと D.Arr、曲の運び・形式・メロディ足し方は各1段。 */
+	const int inspectorH = (labH + 3) + (labH + 2 + comboH + 6) + (labH + 2 + 26 + 8);
+	const int gridsH = (labH + 4 + grows * 22 + 8) * 2;
+	const int hintBlock = 42 + 4 + 40;
+	const int belowGraph = 8 + inspectorH + gridsH + hintBlock;
+	int graphH = (footerTop - 8) - y - (labH + 2) - belowGraph;
+	if (graphH < 320) graphH = 320;
+
+	/* 3. 構成順GDI拡張ノードグラフ。空いた高さはここへ返す。 */
 	m_secOrderLbl.MoveWindow(x, y, w, labH);
 	y += labH + 2;
-	const int graphH = 276;
 	if (m_secGraph.GetSafeHwnd()) m_secGraph.MoveWindow(x, y, w, graphH);
 	y += graphH + 8;
 
-	/* 3b. 選択ノード個別設定インスペクタ（2行） */
+	/* 3b. 小節・回数は短く、残りをアレンジとドラムアレンジで左右に分ける。 */
 	m_nodeHdrLbl.MoveWindow(x, y, w, labH);
 	y += labH + 3;
-	const int wBars = 104, wRep = 86;
-	const int wArr = max(140, w - wBars - wRep - 16);
+	const int gapC = 10;
+	const int wBars = 132;
+	const int wRep = 88;
+	int rest = w - wBars - wRep - gapC * 3;
+	if (rest < 160) rest = 160;
+	const int wArr = rest * 42 / 100;
+	const int wDArr = rest - wArr;
+	const int xRep = x + wBars + gapC;
+	const int xArr = xRep + wRep + gapC;
+	const int xDArr = xArr + wArr + gapC;
 	m_nBarsLbl.MoveWindow(x, y, wBars, labH);
-	m_nRepLbl.MoveWindow(x + wBars + 8, y, wRep, labH);
-	m_nArrLbl.MoveWindow(x + wBars + wRep + 16, y, wArr, labH);
+	m_nRepLbl.MoveWindow(xRep, y, wRep, labH);
+	m_nArrLbl.MoveWindow(xArr, y, wArr, labH);
+	m_nDArrLbl.MoveWindow(xDArr, y, wDArr, labH);
 	y += labH + 2;
 	placeCombo(m_nBars, x, y, wBars);
-	placeCombo(m_nRep, x + wBars + 8, y, wRep);
-	placeCombo(m_nArr, x + wBars + wRep + 16, y, wArr);
+	placeCombo(m_nRep, xRep, y, wRep);
+	placeCombo(m_nArr, xArr, y, wArr);
+	placeCombo(m_nDArr, xDArr, y, wDArr);
+	if (m_nArr.GetSafeHwnd()) m_nArr.SetDroppedWidth(520);
+	if (m_nDArr.GetSafeHwnd()) m_nDArr.SetDroppedWidth(640);
 	y += comboH + 6;
 
-	const int wFlow = (w - 12) * 44 / 100;
-	const int wForm = w - wFlow - 12;
+	/* 曲の運び・形式・メロディへの足し方は1段。閉じた表示は短いので横に置く。 */
+	const int gapF = 12;
+	const int wFlow = (w - gapF * 2) * 30 / 100;
+	const int wPitch = (w - gapF * 2) * 34 / 100;
+	const int wForm = w - wFlow - wPitch - gapF * 2;
+	const int xForm = x + wFlow + gapF;
+	const int xPitch = xForm + wForm + gapF;
 	m_nFlowLbl.MoveWindow(x, y, wFlow, labH);
-	m_nFormLbl.MoveWindow(x + wFlow + 12, y, wForm / 2, labH);
-	m_nFormVal.MoveWindow(x + wFlow + 12 + wForm / 2, y, wForm - wForm / 2, labH);
+	m_nFormLbl.MoveWindow(xForm, y, wForm / 2, labH);
+	m_nFormVal.MoveWindow(xForm + wForm / 2, y, wForm - wForm / 2, labH);
+	m_pitchLbl.MoveWindow(xPitch, y, wPitch, labH);
 	y += labH + 2;
 	placeCombo(m_nFlow, x, y, wFlow);
-	if (m_nForm.GetSafeHwnd()) m_nForm.MoveWindow(x + wFlow + 12, y, wForm, 26);
-	y += 32;
-
-	/* 4. メロディへの足し方 */
-	m_pitchLbl.MoveWindow(x, y, w, labH);
-	y += labH + 2;
-	placeCombo(m_pitch, x, y, w);
-	y += comboH + 10;
+	if (m_nFlow.GetSafeHwnd()) m_nFlow.SetDroppedWidth(360);
+	if (m_nForm.GetSafeHwnd()) m_nForm.MoveWindow(xForm, y, wForm, 26);
+	placeCombo(m_pitch, xPitch, y, wPitch);
+	if (m_pitch.GetSafeHwnd()) m_pitch.SetDroppedWidth(420);
+	y += 26 + 8;
 
 	/* 5. 通常パート格子 */
 	m_targetLbl.MoveWindow(x, y, w, labH);
@@ -1412,7 +1469,7 @@ void CSasamiAutoArrangeDlg::LayoutChrome()
 	m_cancel.MoveWindow(bx + (bw + gap) * 2, by, bw, bh);
 	raise(m_preview); raise(m_ok); raise(m_cancel);
 	raise(m_styleLbl); raise(m_groupLbl); raise(m_secOrderLbl);
-	raise(m_nodeHdrLbl); raise(m_nBarsLbl); raise(m_nRepLbl); raise(m_nArrLbl);
+	raise(m_nodeHdrLbl); raise(m_nBarsLbl); raise(m_nRepLbl); raise(m_nArrLbl); raise(m_nDArrLbl);
 	raise(m_nFlowLbl); raise(m_nFormLbl); raise(m_nFormVal);
 	raise(m_pitchLbl); raise(m_targetLbl); raise(m_drumLbl);
 	ScStaffForceOpaqueKids(this);

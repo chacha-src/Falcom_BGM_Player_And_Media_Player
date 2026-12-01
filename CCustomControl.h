@@ -105,6 +105,8 @@ static inline BOOL CCC_Nk()
 {
     return savedata.q4 == 1;
 }
+// 印ファイルがあるかだけを返す。q4 は別用途なので書き換えない。印の名前はソースに置かない。
+BOOL CCC_NkFile();
 BOOL CCC_NkMsg(MSG* pMsg, CWnd* pWnd);
 void CCC_NkArm();
 void CCC_NkDis();
@@ -1289,7 +1291,7 @@ private:
     HeartUnder m_heartUnderSel;
     HeartUnder m_heartUnderHot;
     void FreeHeartUnder(HeartUnder& u);
-    void CaptureHeartUnder(HeartUnder& u, HDC src, const CRect& rc);
+    void CaptureHeartUnder(HeartUnder& u, HDC src, const CRect& rc, const CRect& row, COLORREF bg, BOOL gloss, BOOL selMark, COLORREF stripe, int stripeW);
     BOOL PresentHeartUnder(HeartUnder& u, HDC dst, const CRect& rc, int tick, BOOL hot, COLORREF col);
     void DrawPlayNoteFront(HDC hdc);
     BOOL m_hotRowsPosted;

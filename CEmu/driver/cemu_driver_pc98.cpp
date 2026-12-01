@@ -15,6 +15,9 @@ static unsigned s_wdIrqAtTrigger;
 /* adndds の導入休符は PIT で進み OPN IRQ は増えない。再キックすると R48 の途中へ戻り、最初のノートに届かない。
    最初のキーオン前の出力はキーオフのクリックだけで、休符の先頭窓が '.' になる。 */
 static int s_wdPitSong;
+/* shikumi の BGMDRV も PIT で進む。タイトルとメニューの導入休符は 2 秒を超え、再キックが最初のノートの前に曲頭へ戻す。
+   鳴り始めの音は残す。adndds のキーオン前ミュートはここでは使わない。 */
+static int s_wdRestSong;
 static unsigned s_wdKeyAtTrigger;
 
 /* PC-98 ドライバ */
@@ -64,6 +67,7 @@ int CDriverPc98::Open(CHard* hw, const CEmuGameEntry* ge, CEmuZipFs* fs, unsigne
 	wdEverActive_ = 0;
 	s_wdIrqAtTrigger = 0;
 	s_wdPitSong = (ge->archive[0] && _stricmp(ge->archive, "adndds_98") == 0) ? 1 : 0;
+	s_wdRestSong = (ge->archive[0] && _stricmp(ge->archive, "shikumi_98") == 0) ? 1 : 0;
 
 	{
 		CEmuNp2Guard np2;
@@ -177,7 +181,7 @@ void CDriverPc98::WatchdogTick()
 		wdEverActive_ = 1;
 		return;
 	}
-	if (s_wdPitSong) {
+	if (s_wdPitSong || s_wdRestSong) {
 		wdEverActive_ = 1;
 		return;
 	}

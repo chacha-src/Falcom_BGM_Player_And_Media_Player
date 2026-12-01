@@ -28198,10 +28198,51 @@ static int g_bannerIncremental = 0;
 static int g_bannerForceDraw = 0;
 static int g_bannerReady = 0;
 static int g_bannerUndoEpoch = 0;
+static int g_speanaBarsOnBlack = 0;
+
+/* 差分提示用。全面合成のフレームは full=1 で矩形を積まない。
+   積んだ矩形の外は前フレームの画素のままなので、変えた画素は必ず入れる。 */
+static RECT g_bdirty[24];
+static int g_bdirtyN = 0;
+static int g_bdirtyFull = 1;
+
+static void BannerDirtyReset(int full)
+{
+	g_bdirtyN = 0;
+	g_bdirtyFull = full ? 1 : 0;
+}
+
+static void BannerDirtyFull()
+{
+	g_bdirtyFull = 1;
+}
+
+static void BannerDirtyAddPx(int x, int y, int w, int h)
+{
+	if (g_bdirtyFull || w <= 0 || h <= 0) return;
+	const int srcW = MDCP + 5;
+	const int srcH = (81 + 16) * 4;
+	if (x < 0) { w += x; x = 0; }
+	if (y < 0) { h += y; y = 0; }
+	if (w <= 0 || h <= 0 || x >= srcW || y >= srcH) return;
+	if (x + w > srcW) w = srcW - x;
+	if (y + h > srcH) h = srcH - y;
+	if (g_bdirtyN >= 24) {
+		g_bdirtyFull = 1;
+		return;
+	}
+	RECT& r = g_bdirty[g_bdirtyN++];
+	r.left = x;
+	r.top = y;
+	r.right = x + w;
+	r.bottom = y + h;
+}
+
 struct BannerGlyph;
 static void BannerGlyphBeginFrame();
 static BannerGlyph* BannerGlyphPeek(const CString& key, COLORREF rgb, HFONT font, int x, int y);
-static void BannerGlyphBlit(HDC dst, int dx, int dy, const BannerGlyph& g, DWORD rop);
+static void BannerGlyphBlit(HDC dst, int dx, int dy, const BannerGlyph& g, DWORD rop, int dirty = 0);
+static void BannerGlyphMark(const BannerGlyph& g, int dx, int dy);
 
 void COgg_RequestStoppedBanner()
 {
@@ -28251,6 +28292,9 @@ static void BannerBlitScrollValue(CDC& dst, CDC& src, int valueX_px, int viewW_p
 	/* 前フレームと同じビットを XOR し直すと、その行だけ消えて下の行は残る。 */
 	if (g_bannerIncremental) {
 		for (int i = 0; i < slot->n; ++i)
+			BannerDirtyAddPx(slot->dx[i], slot->dy[i], slot->w[i], slot->h[i]);
+		BannerDirtyAddPx(valueX_px, y_px, visW, blitH_px);
+		for (int i = 0; i < slot->n; ++i)
 			BannerBlitGlyphs(dst, src, slot->dx[i], slot->dy[i], slot->w[i], slot->h[i], slot->sx[i], slot->sy[i]);
 	}
 	slot->n = 0;
@@ -28265,6 +28309,7 @@ static void BannerBlitScrollValue(CDC& dst, CDC& src, int valueX_px, int viewW_p
 
 	if (si_px > viewW_px) {
 		g_bannerMarqueeLive = 1;
+		BannerDirtyAddPx(valueX_px, y_px, visW, blitH_px);
 		if (mcnt_scroll < 0)
 			mcnt_scroll = 0;
 		if (si_px > 0) {
@@ -28323,6 +28368,7 @@ static void BannerDrawCorrMeter(CDC& dst)
 	const COLORREF bg = RGB(28, 32, 44);
 	const COLORREF edgeHi = RGB(90, 100, 120);
 	const COLORREF edgeLo = RGB(40, 45, 60);
+	BannerDirtyAddPx(x, 0, srcW - x, srcH);
 	dst.FillSolidRect(x, yPhi, mw, mh, bg);
 	dst.FillSolidRect(x, yLr, mw, mh, bg);
 	dst.Draw3dRect(x, yPhi, mw, mh, edgeHi, edgeLo);
@@ -29189,13 +29235,15 @@ void COggDlg::timerp()
 			mode, modesub, plf, playf, g_mpSideJacket, jx,
 			(LPCTSTR)filen, (LPCTSTR)fnn, (LPCTSTR)stitle, (LPCTSTR)tagname, (LPCTSTR)tagalbum,
 			(int)(m_jacketFocus * 1000.0), savedata.pro_corr_meter, loopcnt);
-		g_bannerIncremental = (g_bannerReady && !barsLive && sig == s_bannerSig) ? 1 : 0;
-		if (!g_bannerIncremental) {
+		const bool layoutSame = g_bannerReady && !videoLive && !soft3dBanner && sig == s_bannerSig;
+		g_bannerIncremental = (layoutSame && !barsLive) ? 1 : 0;
+		BannerDirtyReset(layoutSame ? 0 : 1);
+		if (!layoutSame) {
 			++g_bannerUndoEpoch;
 			s_bannerSig = sig;
 			s_bannerPrevTime.Empty();
 			s_bannerPrevG.Empty();
-			g_bannerReady = barsLive ? 0 : 1;
+			g_bannerReady = (videoLive || soft3dBanner) ? 0 : 1;
 		}
 	}
 	// バナー実寸のみクリア(旧 3000x2000 はビットマップ外まで塗り GDI を食う)
@@ -29244,8 +29292,10 @@ void COggDlg::timerp()
 		extern BOOL MpSsVizIsOpen();
 		extern CMediaPlayerDlg* mp;
 		const bool soft3dBanner = (mp && ::IsWindow(mp->GetSafeHwnd()) && mp->IsBannerSoft3D());
-		if ((m_supe.GetCheck() == TRUE || MpSsVizIsOpen()) && plf == 1 && (wav || ogg || m_dsb))
+		if ((m_supe.GetCheck() == TRUE || MpSsVizIsOpen()) && plf == 1 && (wav || ogg || m_dsb)) {
+			g_speanaBarsOnBlack = (jx != -1 && !img.IsNull() && !g_mpSideJacket) ? 0 : 1;
 			Speana(TRUE);
+		}
 		if (soft3dBanner && plf == 1 && (wav || ogg || m_dsb))
 			Speana(FALSE, TRUE);
 	}
@@ -29518,16 +29568,22 @@ void COggDlg::timerp()
 	if (ta > 59 && ta1 > 59) {
 		s.Format(_T("time:%2d:%02d:%02d/%2d:%02d:%02d"), ta1 / 60, (ta1 % 60), tb1, ta / 60, (ta % 60), tb);
 	}
-	if (g_bannerIncremental && s != s_bannerPrevTime && !s_bannerPrevTime.IsEmpty()) {
+	if (s != s_bannerPrevTime && !s_bannerPrevTime.IsEmpty()) {
 		const double factor = 1.0 - (0.7 * m_jacketFocus);
 		const BYTE ch = (BYTE)(255.0 * factor);
 		const COLORREF trgb = RGB(ch, ch, ch);
-		if (BannerGlyph* old = BannerGlyphPeek(s_bannerPrevTime, trgb, (HFONT)hFont, 4, 32))
-			BannerGlyphBlit(dc.GetSafeHdc(), 4, 32 * 4, *old, SRCINVERT);
-		else
+		if (BannerGlyph* old = BannerGlyphPeek(s_bannerPrevTime, trgb, (HFONT)hFont, 4, 32)) {
+			if (g_bannerIncremental)
+				BannerGlyphBlit(dc.GetSafeHdc(), 4, 32 * 4, *old, SRCINVERT, 1);
+			else
+				BannerGlyphMark(*old, 4, 32 * 4);
+		}
+		else {
 			g_bannerReady = 0;
+			BannerDirtyFull();
+		}
 	}
-	g_bannerForceDraw = (g_bannerIncremental && s != s_bannerPrevTime) ? 1 : 0;
+	g_bannerForceDraw = (s != s_bannerPrevTime) ? 1 : 0;
 	moji(s, 1, 32, 0xffffff);
 	g_bannerForceDraw = 0;
 	s_bannerPrevTime = s;
@@ -29793,16 +29849,22 @@ void COggDlg::timerp()
 			s.Format(LL14(L"Loop数:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"Boucle:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"Bucle:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"循环:%3d G:%3d:%02d.%02d", L"حلقة:%3d G:%3d:%02d.%02d", L"Петля:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"Pętla:%3d G:%3d:%02d.%02d", L"Döngü:%3d G:%3d:%02d.%02d"), loopcnt, tag, tbg, tcg);
 		else
 			s.Format(LL14(L"Loop数:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"Boucle:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"Bucle:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"循环:%3d G:%3d:%02d %02d", L"حلقة:%3d G:%3d:%02d %02d", L"Петля:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"Pętla:%3d G:%3d:%02d %02d", L"Döngü:%3d G:%3d:%02d %02d"), loopcnt, tag, tbg, tcg);
-		if (g_bannerIncremental && s != s_bannerPrevG && !s_bannerPrevG.IsEmpty()) {
+		if (s != s_bannerPrevG && !s_bannerPrevG.IsEmpty()) {
 			const double factor = 1.0 - (0.7 * m_jacketFocus);
 			const BYTE ch = (BYTE)(239.0 * factor);
 			const COLORREF trgb = RGB(ch, ch, ch);
-			if (BannerGlyph* old = BannerGlyphPeek(s_bannerPrevG, trgb, (HFONT)hFont, 4, 80))
-				BannerGlyphBlit(dc.GetSafeHdc(), 4, 80 * 4, *old, SRCINVERT);
-			else
+			if (BannerGlyph* old = BannerGlyphPeek(s_bannerPrevG, trgb, (HFONT)hFont, 4, 80)) {
+				if (g_bannerIncremental)
+					BannerGlyphBlit(dc.GetSafeHdc(), 4, 80 * 4, *old, SRCINVERT, 1);
+				else
+					BannerGlyphMark(*old, 4, 80 * 4);
+			}
+			else {
 				g_bannerReady = 0;
+				BannerDirtyFull();
+			}
 		}
-		g_bannerForceDraw = (g_bannerIncremental && s != s_bannerPrevG) ? 1 : 0;
+		g_bannerForceDraw = (s != s_bannerPrevG) ? 1 : 0;
 		moji(s, 1, 80, 0xefefef);
 		g_bannerForceDraw = 0;
 		s_bannerPrevG = s;
@@ -29910,10 +29972,57 @@ void COggDlg::timerp()
 			// 合成が落ちる（視覚的に 30fps も出ない）。合成直後にバナーだけ出す。
 			// ジャケ無しプレースホルダは Soft3D/2D アニメなので帯と同時に出す。
 			ms2 = 0;
-			/* バナーとジャケを一つの外接矩形にすると、間の曲情報まで毎フレ描き直す。 */
-			if (!mp->m_bannerRect.IsRectEmpty())
-				mp->RedrawWindow(&mp->m_bannerRect, NULL,
-					RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE);
+			/* バナーとジャケを一つの外接矩形にすると、間の曲情報まで毎フレ描き直す。
+			   全面合成は帯全体。差分フレームは変えたソース矩形だけ（伸縮の位相は帯のメモリ側で維持）。 */
+			if (!mp->m_bannerRect.IsRectEmpty()) {
+				const CRect& br = mp->m_bannerRect;
+				if (g_bdirtyFull || !g_bannerIncremental) {
+					mp->RedrawWindow(&br, NULL,
+						RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE);
+				}
+				else if (g_bdirtyN > 0) {
+					const int srcW = MDCP + 5;
+					const int srcH = (81 + 16) * 4;
+					const int dw = br.Width();
+					const int dh = br.Height();
+					HRGN acc = NULL;
+					if (dw > 0 && dh > 0 && srcW > 0 && srcH > 0)
+						acc = ::CreateRectRgn(0, 0, 0, 0);
+					int any = 0;
+					if (acc) {
+						for (int i = 0; i < g_bdirtyN; ++i) {
+							const RECT& s = g_bdirty[i];
+							int x0 = (int)((long long)s.left * dw / srcW);
+							int y0 = (int)((long long)s.top * dh / srcH);
+							int x1 = (int)(((long long)s.right * dw + srcW - 1) / srcW);
+							int y1 = (int)(((long long)s.bottom * dh + srcH - 1) / srcH);
+							if (x0 < 0) x0 = 0;
+							if (y0 < 0) y0 = 0;
+							if (x1 > dw) x1 = dw;
+							if (y1 > dh) y1 = dh;
+							if (x1 <= x0 || y1 <= y0) continue;
+							RECT scr;
+							scr.left = br.left + x0;
+							scr.top = br.top + y0;
+							scr.right = br.left + x1;
+							scr.bottom = br.top + y1;
+							HRGN rr = ::CreateRectRgnIndirect(&scr);
+							::CombineRgn(acc, acc, rr, RGN_OR);
+							::DeleteObject(rr);
+							any = 1;
+						}
+					}
+					if (any) {
+						CRgn wrap;
+						wrap.Attach(acc);
+						acc = NULL;
+						mp->RedrawWindow(NULL, &wrap, RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE);
+					}
+					else
+						mp->RedrawWindow(&br, NULL, RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE);
+					if (acc) ::DeleteObject(acc);
+				}
+			}
 			if (mp->JacketShowsPlaceholder() && !mp->m_jacketRect.IsRectEmpty())
 				mp->RedrawWindow(&mp->m_jacketRect, NULL,
 					RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE);
@@ -34536,6 +34645,168 @@ static void SpeanaBarGeom(int& leftPx, int& barWMono, int& barWSt, int& gapSt)
 	}
 }
 
+/* バーの FillSolidRect は1フレで数百回カーネルに入る。矩形・色・重ね順はそのまま、
+   メモリ上に書いてから不透明画素だけ AlphaBlend する。隙間(α=0)は下地を残すので
+   ジャケの上でも FillSolidRect と同じ画素になる。枠を超えたら従来の Fill に戻す。 */
+struct SpeanaFill {
+	int x, y, w, h;
+	COLORREF c;
+};
+static const int kSpeanaFillMax = 640;
+static SpeanaFill g_speanaFill[kSpeanaFillMax];
+static int g_speanaFillN = 0;
+static int g_speanaFillOverflow = 0;
+
+static int g_speanaFillDirect = 0;
+static SpeanaFill g_speanaPrev[kSpeanaFillMax];
+static int g_speanaPrevN = 0;
+
+static void SpeanaCommitBarDirty(int n)
+{
+	if (!g_bdirtyFull) {
+		for (int i = 0; i < g_speanaPrevN; ++i) {
+			const SpeanaFill& f = g_speanaPrev[i];
+			BannerDirtyAddPx(f.x, f.y, f.w, f.h);
+		}
+		for (int i = 0; i < n; ++i) {
+			const SpeanaFill& f = g_speanaFill[i];
+			BannerDirtyAddPx(f.x, f.y, f.w, f.h);
+		}
+	}
+	g_speanaPrevN = n;
+	if (n > 0)
+		memcpy(g_speanaPrev, g_speanaFill, sizeof(SpeanaFill) * (size_t)n);
+}
+
+static void SpeanaQueueRect(CDC& dc, int x, int y, int w, int h, COLORREF c)
+{
+	if (w <= 0 || h <= 0) return;
+	if (g_speanaFillDirect) {
+		dc.FillSolidRect(x, y, w, h, c);
+		return;
+	}
+	if (g_speanaFillN >= kSpeanaFillMax) {
+		for (int i = 0; i < g_speanaFillN; ++i) {
+			const SpeanaFill& f = g_speanaFill[i];
+			dc.FillSolidRect(f.x, f.y, f.w, f.h, f.c);
+		}
+		g_speanaFillN = 0;
+		g_speanaFillDirect = 1;
+		dc.FillSolidRect(x, y, w, h, c);
+		return;
+	}
+	SpeanaFill& f = g_speanaFill[g_speanaFillN++];
+	f.x = x; f.y = y; f.w = w; f.h = h; f.c = c;
+}
+
+static void SpeanaFlushQueued(CDC& dc)
+{
+	const int n = g_speanaFillN;
+	const int direct = g_speanaFillDirect;
+	g_speanaFillN = 0;
+	g_speanaFillOverflow = 0;
+	g_speanaFillDirect = 0;
+	if (direct) {
+		BannerDirtyFull();
+		g_speanaPrevN = 0;
+		return;
+	}
+	SpeanaCommitBarDirty(n);
+	if (n <= 0) return;
+
+	const int BW = 2000, BH = 1000;
+	long long area = 0;
+	int bx0 = BW, by0 = BH, bx1 = 0, by1 = 0;
+	for (int i = 0; i < n; ++i) {
+		int x = g_speanaFill[i].x, y = g_speanaFill[i].y;
+		int w = g_speanaFill[i].w, h = g_speanaFill[i].h;
+		if (x < 0) { w += x; x = 0; }
+		if (y < 0) { h += y; y = 0; }
+		if (x >= BW || y >= BH || w <= 0 || h <= 0) continue;
+		if (x + w > BW) w = BW - x;
+		if (y + h > BH) h = BH - y;
+		area += (long long)w * h;
+		if (x < bx0) bx0 = x;
+		if (y < by0) by0 = y;
+		if (x + w > bx1) bx1 = x + w;
+		if (y + h > by1) by1 = y + h;
+	}
+	const long long bbox = (bx1 > bx0 && by1 > by0) ? (long long)(bx1 - bx0) * (by1 - by0) : 0;
+	/* まばらなバーは従来の FillSolidRect。密で下地が黒のときだけ1枚で写す。 */
+	if (!g_speanaBarsOnBlack || bbox <= 0 || area * 4 < bbox) {
+		for (int i = 0; i < n; ++i) {
+			const SpeanaFill& f = g_speanaFill[i];
+			dc.FillSolidRect(f.x, f.y, f.w, f.h, f.c);
+		}
+		return;
+	}
+	struct Dib {
+		HDC mem;
+		HBITMAP dib;
+		UINT32* bits;
+	};
+	static Dib s;
+	if (!s.dib) {
+		BITMAPINFO bi;
+		ZeroMemory(&bi, sizeof(bi));
+		bi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+		bi.bmiHeader.biWidth = BW;
+		bi.bmiHeader.biHeight = -BH;
+		bi.bmiHeader.biPlanes = 1;
+		bi.bmiHeader.biBitCount = 32;
+		bi.bmiHeader.biCompression = BI_RGB;
+		void* bits = NULL;
+		HDC screen = ::GetDC(NULL);
+		s.mem = ::CreateCompatibleDC(screen);
+		s.dib = ::CreateDIBSection(screen, &bi, DIB_RGB_COLORS, &bits, NULL, 0);
+		::ReleaseDC(NULL, screen);
+		s.bits = (UINT32*)bits;
+		if (!s.mem || !s.dib || !s.bits) {
+			for (int i = 0; i < n; ++i) {
+				const SpeanaFill& f = g_speanaFill[i];
+				dc.FillSolidRect(f.x, f.y, f.w, f.h, f.c);
+			}
+			return;
+		}
+		::SelectObject(s.mem, s.dib);
+	}
+
+	int x0 = BW, y0 = BH, x1 = 0, y1 = 0;
+	for (int i = 0; i < n; ++i) {
+		int x = g_speanaFill[i].x, y = g_speanaFill[i].y;
+		int w = g_speanaFill[i].w, h = g_speanaFill[i].h;
+		if (x < 0) { w += x; x = 0; }
+		if (y < 0) { h += y; y = 0; }
+		if (x >= BW || y >= BH) continue;
+		if (x + w > BW) w = BW - x;
+		if (y + h > BH) h = BH - y;
+		if (w <= 0 || h <= 0) continue;
+		if (x < x0) x0 = x;
+		if (y < y0) y0 = y;
+		if (x + w > x1) x1 = x + w;
+		if (y + h > y1) y1 = y + h;
+	}
+	if (x1 <= x0 || y1 <= y0) return;
+	for (int row = y0; row < y1; ++row)
+		memset(s.bits + (size_t)row * BW + x0, 0, (size_t)(x1 - x0) * sizeof(UINT32));
+	for (int i = 0; i < n; ++i) {
+		int x = g_speanaFill[i].x, y = g_speanaFill[i].y;
+		int w = g_speanaFill[i].w, h = g_speanaFill[i].h;
+		if (x < 0) { w += x; x = 0; }
+		if (y < 0) { h += y; y = 0; }
+		if (x >= BW || y >= BH) continue;
+		if (x + w > BW) w = BW - x;
+		if (y + h > BH) h = BH - y;
+		if (w <= 0 || h <= 0) continue;
+		const UINT32 pix = (UINT32)g_speanaFill[i].c | 0xFF000000u;
+		for (int row = 0; row < h; ++row) {
+			UINT32* p = s.bits + (size_t)(y + row) * BW + x;
+			for (int col = 0; col < w; ++col) p[col] = pix;
+		}
+	}
+	::BitBlt(dc.GetSafeHdc(), bx0, by0, bx1 - bx0, by1 - by0, s.mem, bx0, by0, SRCCOPY);
+}
+
 inline void SpeanaDrawBar(CDC& dc, int x, int bar_w, int idx, int d)
 {
 	if (idx >= 0 && idx < 400)
@@ -34552,18 +34823,18 @@ inline void SpeanaDrawBar(CDC& dc, int x, int bar_w, int idx, int d)
 		const int hPeak = (spelv[idx] + 1) * 2;
 		const int hNow = (d + 1) * 2;
 		if (hPeak > 0)
-			dc.FillSolidRect(x, midY - hPeak, bar_w, hPeak * 2, RGB(0, 100, 0));
+			SpeanaQueueRect(dc, x, midY - hPeak, bar_w, hPeak * 2, RGB(0, 100, 0));
 		if (hNow > 0)
-			dc.FillSolidRect(x, midY - hNow, bar_w, hNow * 2, RGB(0, 255, 0));
-		dc.FillSolidRect(x, midY - hPeak, bar_w, 2, RGB(255, 255, 0));
-		dc.FillSolidRect(x, midY + hPeak - 2, bar_w, 2, RGB(255, 255, 0));
+			SpeanaQueueRect(dc, x, midY - hNow, bar_w, hNow * 2, RGB(0, 255, 0));
+		SpeanaQueueRect(dc, x, midY - hPeak, bar_w, 2, RGB(255, 255, 0));
+		SpeanaQueueRect(dc, x, midY + hPeak - 2, bar_w, 2, RGB(255, 255, 0));
 		return;
 	}
 
 	// 通常バー（不透明。XOR はテキスト側）
-	dc.FillSolidRect(x, (96 - spelv[idx]) * 4, bar_w, (spelv[idx] + 1) * 4, RGB(0, 128, 0));
-	dc.FillSolidRect(x, (96 - d) * 4, bar_w, (d + 1) * 4, RGB(0, 255, 0));
-	dc.FillSolidRect(x, (96 - spelv[idx]) * 4, bar_w, 4, RGB(255, 255, 0));
+	SpeanaQueueRect(dc, x, (96 - spelv[idx]) * 4, bar_w, (spelv[idx] + 1) * 4, RGB(0, 128, 0));
+	SpeanaQueueRect(dc, x, (96 - d) * 4, bar_w, (d + 1) * 4, RGB(0, 255, 0));
+	SpeanaQueueRect(dc, x, (96 - spelv[idx]) * 4, bar_w, 4, RGB(255, 255, 0));
 }
 } // namespace
 
@@ -35466,7 +35737,7 @@ void COggDlg::Speana(BOOL bPaintBars, BOOL bFillLevels)
 			speanaFftStereo = 1;
 			speanaFftValid = 1;
 			if (g_speanaDrawEnable)
-				dc.FillSolidRect(spLeft + 88 * barWs, 20, gapS, 368, RGB(0, 255, 255));
+				SpeanaQueueRect(dc, spLeft + 88 * barWs, 20, gapS, 368, RGB(0, 255, 255));
 		}
 	}
 
@@ -35526,9 +35797,10 @@ void COggDlg::Speana(BOOL bPaintBars, BOOL bFillLevels)
 			DrawDetected(s_detL, 100, false);
 			DrawDetected(s_detR, 200, true);
 			if (g_speanaDrawEnable)
-				dc.FillSolidRect(spLeft + 88 * barWs, 20, gapS, 368, RGB(0, 255, 255));
+				SpeanaQueueRect(dc, spLeft + 88 * barWs, 20, gapS, 368, RGB(0, 255, 255));
 		}
 	}
+	SpeanaFlushQueued(dc);
 	g_speanaDrawEnable = prevDrawEnable;
 }
 
@@ -35654,12 +35926,19 @@ static int BannerGlyphPickSlot(HFONT font, int x, int y)
 	return 0;
 }
 
-static void BannerGlyphBlit(HDC dst, int dx, int dy, const BannerGlyph& g, DWORD rop)
+static void BannerGlyphBlit(HDC dst, int dx, int dy, const BannerGlyph& g, DWORD rop, int dirty)
 {
 	if (!g_bannerGlyphDc || !g.bmp || !dst) return;
 	HGDIOBJ old = ::SelectObject(g_bannerGlyphDc, g.bmp);
 	::BitBlt(dst, dx, dy, g.bw, g.bh, g_bannerGlyphDc, 0, 0, rop);
 	::SelectObject(g_bannerGlyphDc, old);
+	if (dirty)
+		BannerDirtyAddPx(dx, dy, g.bw, g.bh);
+}
+
+static void BannerGlyphMark(const BannerGlyph& g, int dx, int dy)
+{
+	BannerDirtyAddPx(dx, dy, g.bw, g.bh);
 }
 
 static void BannerGlyphStore(HDC src, int bw, int bh, const CString& key, COLORREF rgb, HFONT font, int x, int y, int textCx)
@@ -35709,8 +35988,9 @@ int COggDlg::mojiPx(const CString& s, int x_px, int y, COLORREF rgb)
 
 	if (BannerGlyph* hit = BannerGlyphFind(s, rgb, (HFONT)hFont, x_px, y)) {
 		SelectObject(dc, fo);
-		if (Ms2DrawDue(ms2) && !(g_bannerIncremental && !g_bannerForceDraw))
-			BannerGlyphBlit(dc.GetSafeHdc(), x_px, y * 4, *hit, SRCINVERT);
+		if (Ms2DrawDue(ms2) && !(g_bannerIncremental && !g_bannerForceDraw)) {
+			BannerGlyphBlit(dc.GetSafeHdc(), x_px, y * 4, *hit, SRCINVERT, g_bannerForceDraw ? 1 : 0);
+		}
 		return hit->textCx;
 	}
 	GetTextExtentPoint32(dc, s, s.GetLength(), &szinfo);
@@ -35730,6 +36010,8 @@ int COggDlg::mojiPx(const CString& s, int x_px, int y, COLORREF rgb)
 	SelectObject(dcsub, fo);
 	BannerGlyphStore(dcsub.GetSafeHdc(), tw, th, s, rgb, (HFONT)hFont, x_px, y, szinfo.cx);
 	dc.BitBlt(x_px, y * 4, tw, th, &dcsub, 0, 0, SRCINVERT);
+	if (g_bannerForceDraw)
+		BannerDirtyAddPx(x_px, y * 4, tw, th);
 	return szinfo.cx;
 }
 

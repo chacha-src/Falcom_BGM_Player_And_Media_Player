@@ -937,6 +937,9 @@ static unsigned sScspPcmEnd = 0;
 /* 高半面を選ぶが波形は 8MB で終わる未掲載セットだけ折り返す。
    vf2/motoraid/daytona/zerogun も同じラッチで、余白の 0 が掲載済みの音なので折り返さない。 */
 static int sScspMirrorHigh = 0;
+/* Model 3 は SCSP が 2 つ。2 枚目の波形 RAM とレジスタ窓が無いと起動チェックで止まる。 */
+static int sModel3Dual = 0;
+static uint8_t* sModel3Ram2 = 0;
 
 /* 3 つのサンプル窓内の 68000 番地を波形 ROM オフセットへ。窓外なら 0xffffffff */
 unsigned CHardAc::Sega2ASampleOffset(unsigned addr) const
@@ -964,6 +967,12 @@ unsigned CHardAc::Sega2ASampleOffset(unsigned addr) const
 unsigned CHardAc::Sega2ARead16(unsigned addr)
 {
 	addr &= 0xfffffeu;
+	if (sModel3Dual && sModel3Ram2 && addr >= 0x200000u && addr <= 0x27fffeu) {
+		const unsigned o = addr - 0x200000u;
+		return (unsigned)(((uint16_t)sModel3Ram2[o + 1] << 8) | sModel3Ram2[o]);
+	}
+	if (sModel3Dual && addr >= 0x300000u && addr <= 0x300ffeu)
+		addr = kScspRegBase + (addr - 0x300000u);
 	if (addr < 0x080000u) {
 		uint8_t* ram = CEmuChipScspRam();
 		if (!ram) return 0xffff;
@@ -986,6 +995,10 @@ unsigned CHardAc::Sega2ARead16(unsigned addr)
 /* バス読込 */
 unsigned CHardAc::Sega2ARead8(unsigned addr)
 {
+	if (sModel3Dual && sModel3Ram2 && addr >= 0x200000u && addr <= 0x27ffffu)
+		return sModel3Ram2[(addr - 0x200000u) ^ 1u];
+	if (sModel3Dual && addr >= 0x300000u && addr <= 0x300fffu)
+		addr = kScspRegBase + (addr - 0x300000u);
 	if (addr < 0x080000u) {
 		uint8_t* ram = CEmuChipScspRam();
 		return ram ? ram[addr ^ 1u] : 0xff;
@@ -1011,6 +1024,14 @@ unsigned CHardAc::Sega2ARead8(unsigned addr)
 void CHardAc::Sega2AWrite16(unsigned addr, uint16_t v)
 {
 	addr &= 0xfffffeu;
+	if (sModel3Dual && sModel3Ram2 && addr >= 0x200000u && addr <= 0x27fffeu) {
+		const unsigned o = addr - 0x200000u;
+		sModel3Ram2[o] = (uint8_t)v;
+		sModel3Ram2[o + 1] = (uint8_t)(v >> 8);
+		return;
+	}
+	if (sModel3Dual && addr >= 0x300000u && addr <= 0x300ffeu)
+		addr = kScspRegBase + (addr - 0x300000u);
 	if (addr < 0x080000u) {
 		uint8_t* ram = CEmuChipScspRam();
 		if (!ram) return;
@@ -1032,6 +1053,12 @@ void CHardAc::Sega2AWrite16(unsigned addr, uint16_t v)
 /* バス書込 */
 void CHardAc::Sega2AWrite8(unsigned addr, uint8_t v)
 {
+	if (sModel3Dual && sModel3Ram2 && addr >= 0x200000u && addr <= 0x27ffffu) {
+		sModel3Ram2[(addr - 0x200000u) ^ 1u] = v;
+		return;
+	}
+	if (sModel3Dual && addr >= 0x300000u && addr <= 0x300fffu)
+		addr = kScspRegBase + (addr - 0x300000u);
 	if (addr < 0x080000u) {
 		uint8_t* ram = CEmuChipScspRam();
 		if (ram) ram[addr ^ 1u] = v;
@@ -1084,6 +1111,22 @@ int CHardAc::LoadRomsSegaScsp(CEmuZipFs* fs, const CEmuGameEntry* ge)
 	scspSampleBank_ = 0;
 	sScspPcmEnd = 0;
 	sScspMirrorHigh = 0;
+	sModel3Dual = 0;
+	if (sModel3Ram2) { free(sModel3Ram2); sModel3Ram2 = 0; }
+	CEmuChipScspSetRam(0);
+	if (ge->archive && (_stricmp(ge->archive, "von2") == 0
+		|| _stricmp(ge->archive, "lemans24") == 0
+		|| _stricmp(ge->archive, "dirtdvls") == 0
+		|| _stricmp(ge->archive, "magtruck") == 0)) {
+		sModel3Dual = 1;
+		sModel3Ram2 = (uint8_t*)calloc(1, 0x80000u);
+		/* Le Mans 24 は 2 枚目の RAM に波形を置き、スロットもそちらを指す。
+		   Dirt Devils と Magical Truck も窓を足すとキーは入るが 1 枚目は無音。 */
+		if (_stricmp(ge->archive, "lemans24") == 0
+			|| _stricmp(ge->archive, "dirtdvls") == 0
+			|| _stricmp(ge->archive, "magtruck") == 0)
+			CEmuChipScspSetRam(sModel3Ram2);
+	}
 	if (ge->archive && (_stricmp(ge->archive, "waverunr") == 0
 		|| _stricmp(ge->archive, "hotd") == 0
 		|| _stricmp(ge->archive, "dynamcop") == 0

@@ -20,6 +20,36 @@ static uint8_t g_x68MidiBuf[CEMU_X68_MIDI_CAP];
 
 static unsigned g_x68MidiOff[16];
 
+/* PMD356 の糊は trap #0 を $43FF0540 に置く。そこは 4MB の外なので、この糊のときだけページを裏打ちする。 */
+static int s_pmdTrapPage;
+static uint8_t s_pmdTrap[0x1000];
+
+static int Pmd356Glue(const uint8_t* rom)
+{
+	if (!rom) return 0;
+	if (rom[0x4f4] != 0x41 || rom[0x4f5] != 0xf9) return 0;
+	if (rom[0x4f6] != 0x43 || rom[0x4f7] != 0xff || rom[0x4f8] != 0x05 || rom[0x4f9] != 0x40)
+		return 0;
+	if (rom[0x50a] != 0x4e || rom[0x50b] != 0xb9) return 0;
+	if (rom[0x50c] != 0x00 || rom[0x50d] != 0x01 || rom[0x50e] != 0x00 || rom[0x50f] != 0x00)
+		return 0;
+	return 1;
+}
+
+/* trap #0 の本体は PMD の $1106A（d0 で曲処理を分ける）。糊が指す $43FF0540 からそこへ飛ぶ。 */
+static void PlantPmd356Trap(const uint8_t* rom)
+{
+	s_pmdTrapPage = 0;
+	memset(s_pmdTrap, 0, sizeof(s_pmdTrap));
+	if (!Pmd356Glue(rom)) return;
+	static const uint8_t kStub[] = {
+		0x4E, 0xF9, 0x00, 0x01, 0x10, 0x6A
+	};
+	if (0x540u + sizeof(kStub) > sizeof(s_pmdTrap)) return;
+	memcpy(s_pmdTrap + 0x540u, kStub, sizeof(kStub));
+	s_pmdTrapPage = 1;
+}
+
 /* X68MidiReset の実装 */
 static void X68MidiReset()
 {
@@ -275,6 +305,8 @@ const uint8_t* CHardX68k::HighPtr(unsigned addr24) const
 uint8_t CHardX68k::Read8(unsigned addr)
 {
 	addr &= 0xffffffu;
+	if (s_pmdTrapPage && addr >= 0x43FF0000u && addr < 0x43FF1000u)
+		return s_pmdTrap[addr - 0x43FF0000u];
 	if (addr < (unsigned)kRomBytes)
 		return rom_[addr];
 	if (addr >= (unsigned)kHeapBase && addr < (unsigned)kHeapBase + (unsigned)kHeapBytes)
@@ -371,6 +403,10 @@ uint32_t CHardX68k::Read32(unsigned addr)
 void CHardX68k::Write8(unsigned addr, uint8_t data)
 {
 	addr &= 0xffffffu;
+	if (s_pmdTrapPage && addr >= 0x43FF0000u && addr < 0x43FF1000u) {
+		s_pmdTrap[addr - 0x43FF0000u] = data;
+		return;
+	}
 	if (addr < (unsigned)kRomBytes) {
 		rom_[addr] = data;
 		return;
@@ -1517,6 +1553,7 @@ void CHardX68k::BootIplFf0b86()
 int CHardX68k::LoadRoms(CEmuZipFs* fs, const CEmuGameEntry* ge, unsigned titleCode)
 {
 	(void)titleCode;
+	s_pmdTrapPage = 0;
 	if (!fs || !ge) return 0;
 	memset(rom_, 0, sizeof(rom_));
 	memset(ram_, 0, sizeof(ram_));
@@ -1623,7 +1660,11 @@ int CHardX68k::LoadRoms(CEmuZipFs* fs, const CEmuGameEntry* ge, unsigned titleCo
 		loaded += extra;
 	}
 
-	if (!loaded) return 0;
+	if (!loaded) {
+		PlantPmd356Trap(NULL);
+		return 0;
+	}
+	PlantPmd356Trap(rom_);
 	CEmuX68kFixOpmdrvBinInit(rom_, 0x100000u);
 	CEmuX68kFixAliceOpmScan(rom_, 0x100000u);
 	CEmuX68kFixReinfInPlace(rom_, 0x100000u);

@@ -18,6 +18,7 @@ static volatile LONG s_dxState = 0; // 0=none 1=initing 2=ready
 static volatile LONG s_run = 0;
 static volatile LONG s_dxReinit = 0;
 static volatile LONG s_deferPresent = 0;
+static volatile LONG s_sizeMove = 0;
 static CWinThread* s_thr = NULL;
 
 static void Soft3DDxEnsureCs()
@@ -55,6 +56,16 @@ void Soft3DDeferPresent(int on)
 int Soft3DPresentShouldSkip()
 {
 	return InterlockedCompareExchange(&s_deferPresent, 0, 0) != 0 ? 1 : 0;
+}
+
+void Soft3DNoteSizeMove(int on)
+{
+	InterlockedExchange(&s_sizeMove, on ? 1 : 0);
+}
+
+int Soft3DInSizeMove()
+{
+	return InterlockedCompareExchange(&s_sizeMove, 0, 0) != 0 ? 1 : 0;
 }
 
 int Soft3DLoopStopping()

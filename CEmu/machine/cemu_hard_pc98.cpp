@@ -1972,6 +1972,13 @@ int CHardPc98::Init(const CEmuGameEntry* ge, int sampleRate)
 			if (_stricmp(ge->rom[i].type, "shell") == 0
 				&& _strnicmp(raw, "P86DRV", 6) == 0)
 				opnaMode = 1;
+			/* KOEI FMOPNA は A460 の Sound ID 上位ニブルが 4 でないと常駐せず、
+			   A468 の FIFO ビットが立ったままだと割り込みの中で回る。 */
+			if (_stricmp(ge->rom[i].type, "shell") == 0
+				&& _strnicmp(raw, "FMOPNA", 6) == 0) {
+				opnaMode = 1;
+				s_pmd86Board = 1;
+			}
 		}
 	}
 	/* SOUND ORCHESTRA は 26K クローンなので OPN 側は YM2203 のまま。基板を成すのは 0x18C/0x18E 対を共有する追加 OPL。 */
@@ -5530,8 +5537,43 @@ int CHardPc98::LoadRoms(CEmuZipFs* fs, const CEmuGameEntry* ge, unsigned titleCo
 			if (0x90000u + nMi > 0x200000u) nMi = 0x200000u - 0x90000u;
 			memcpy(mem + 0x90000, d, nMi);
 			wolfMiSeg_ = 0x9000;
+		} else if (ge->archive[0] && _stricmp(ge->archive, "apros98") == 0
+			&& fs->zipPath[0]) {
+			/* 同じ 000_BOOT の緋王伝は、糊が INT 4C を入れてから MD 音色でシーケンスする。
+			   apros の糊はその導入を飛ばし、曲ファイルも音色を同梱しない。 */
+			wchar_t sib[CEMU_ZIP_PATH];
+			wcsncpy(sib, fs->zipPath, CEMU_ZIP_PATH - 1);
+			sib[CEMU_ZIP_PATH - 1] = 0;
+			wchar_t* slash = wcsrchr(sib, L'\\');
+			if (!slash) slash = wcsrchr(sib, L'/');
+			unsigned nMi = 0;
+			unsigned char* buf = NULL;
+			if (slash && (size_t)(slash - sib) + 16 < CEMU_ZIP_PATH) {
+				wcscpy(slash + 1, L"hioden98.zip");
+				unsigned nGlue = 0;
+				unsigned char glue[192];
+				if (CEmuZipFsExtractOne(sib, "hioden98.bin", glue, sizeof(glue), &nGlue)
+					&& nGlue >= 120 && nGlue <= sizeof(glue))
+					memcpy(mem + 0xF000, glue, nGlue);
+				buf = (unsigned char*)malloc(8192);
+				if (buf && !CEmuZipFsExtractOne(sib, "080_MD00", buf, 8192, &nMi))
+					nMi = 0;
+			}
+			if (buf && nMi >= 16 && buf[0] == 'M' && buf[1] == 'F' && buf[13] == 0x28) {
+				memcpy(mem + 0x90000, buf, nMi);
+				wolfMiSeg_ = 0x9000;
+			} else {
+				static const uint8_t kMinMf[] = {
+					'M', 'F', 0x01, 0x00, 0x20, 0x00, 0x00, 0x00,
+					0x18, 0x00, 0x00, 0x00, 0x00, 0x28, 0x00, 0x00
+				};
+				memcpy(mem + 0x90000, kMinMf, sizeof(kMinMf));
+				wolfMiSeg_ = 0x9000;
+			}
+			free(buf);
+			WolfReplantGlueInt7f(mem);
 		} else {
-			/* apros は曲だけ同梱 — INT4C AH=00／バンク init が偽でない音色ブロックを持つよう最小 MF ヘッダを植える。 */
+			/* 音色ファイルが無い 000_BOOT。空 MF でバンク初期化だけ通す。 */
 			static const uint8_t kMinMf[] = {
 				'M', 'F', 0x01, 0x00, 0x20, 0x00, 0x00, 0x00,
 				0x18, 0x00, 0x00, 0x00, 0x00, 0x28, 0x00, 0x00
@@ -10201,6 +10243,10 @@ int CHardPc98::BootDos(CEmuZipFs* fs, const CEmuGameEntry* ge, unsigned titleCod
 	np2_setextsize(0);
 	np2_set_v30(0);
 	i286c_pc98_i386(0);
+	/* PC-9821 は 386。BGMSEQ は popf で NT が残ることを見て常駐する。286 のマスクだと AL=7 で終了する。 */
+	if (ge->platform && (_stricmp(ge->platform, "pc9821") == 0
+		|| _stricmp(ge->platform, "pc9821dos") == 0))
+		i286c_pc98_i386(1);
 	memset(mem, 0, 0xA0000);
 
 	dos_.Reset();

@@ -26,6 +26,9 @@
 </ul>
 <h2>The player is x64. 32-bit plug-ins use ogghost32</h2>
 <p>The player is x64. The other bitness (32-bit KPI and VST plug-ins, plus Winamp / XMPlay / AIMP input plug-ins) is hosted by the x86 IPC (project KpiHost32, file <code>ogghost32.exe</code>). Place it next to the executable. 64-bit plug-ins load in the player itself. <a href="vst.htm">Playing instruments with the VST host</a> uses the same split. The short version is also on <a href="datasheet.htm">Support datasheet</a>.</p>
+<h2>kbsasami (Sasami☆Mi)</h2>
+<p>Sasami songs play through the <code>kbsasami</code> KPI. FM (.fpy / .fpy2) uses the FM side of the <a href="midi-monitor.htm">FM/MIDI monitor</a>; MIDI (.mpy / .mpw2 / .mpsmv) uses the MIDI side. Tone data (<code>programs.txt</code> and <code>xg.wopn</code> / <code>gs.wopn</code>) lives next to the plug-in. If the kpi is there but the wopn files are missing, startup fills them in.</p>
+<p>How to write a song is <a href="sasami-composer.htm">Composer Sasami☆Mi</a>. The save type is <a href="sasami-files.htm">Which file you get</a>.</p>
 <h2>Plug-ins that need extra setup</h2>
 <ul>
 <li><b>KPI ver5 parameters</b> — detailed settings for the newer plug-in type.</li>
@@ -39,7 +42,7 @@
 <div class="note"><span class="label">Please note</span>
 <p>kpi plug-ins are third-party software and some simply will not work. When one does not, try a different plug-in for the same format.</p>
 </div>
-<div class="related"><span class="label">See also</span><ul><li><a href="formats.htm">Supported formats and titles</a></li><li><a href="vst.htm">Playing instruments with the VST host</a></li><li><a href="export.htm">Audio export (WAV / mp3 / FLAC)</a></li><li><a href="render.htm">Rendering settings</a></li><li><a href="tips.htm">Small things worth knowing</a></li></ul></div>
+<div class="related"><span class="label">See also</span><ul><li><a href="formats.htm">Supported formats and titles</a></li><li><a href="vst.htm">Playing instruments with the VST host</a></li><li><a href="export.htm">Audio export (WAV / mp3 / FLAC)</a></li><li><a href="render.htm">Rendering settings</a></li><li><a href="tips.htm">Small things worth knowing</a></li><li><a href="sasami-composer.htm">Composer Sasami☆Mi</a></li><li><a href="midi-monitor.htm">FM/MIDI monitor</a></li></ul></div>
 
 <div class="botnav">
 <span class="prev">&#171; Back: <a href="mirror.htm">Sending sound to a second device</a></span>

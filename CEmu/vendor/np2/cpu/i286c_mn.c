@@ -30,6 +30,13 @@
 
 int g_pc98I386Prefix = 0;
 static UINT16 s_pc98Rhi[8];
+static UINT16 s_pc98Fs;
+static UINT16 s_pc98Gs;
+static UINT32 s_pc98SegOv;
+static int s_pc98SegOn;
+static UINT16 s_pc98LastOff;
+static UINT16 pc98_flags16(void);
+static void pc98_setflags(UINT flag);
 
 void CPUCALL i286c_pc98_i386(int on) {
 
@@ -38,6 +45,8 @@ void CPUCALL i286c_pc98_i386(int on) {
 	g_pc98I386Prefix = on ? 1 : 0;
 	for (i = 0; i < 8; i++)
 		s_pc98Rhi[i] = 0;
+	s_pc98Fs = 0;
+	s_pc98Gs = 0;
 }
 
 static UINT16* pc98_r16(unsigned n) {
@@ -63,6 +72,20 @@ static void pc98_w32(unsigned n, UINT32 v) {
 
 	*pc98_r16(n) = (UINT16)v;
 	s_pc98Rhi[n & 7] = (UINT16)(v >> 16);
+}
+
+static void pc98_w8(unsigned rm, UINT8 v) {
+
+	switch (rm & 7) {
+	case 0: I286_AL = v; break;
+	case 1: I286_CL = v; break;
+	case 2: I286_DL = v; break;
+	case 3: I286_BL = v; break;
+	case 4: I286_AH = v; break;
+	case 5: I286_CH = v; break;
+	case 6: I286_DH = v; break;
+	default: I286_BH = v; break;
+	}
 }
 
 static UINT8 pc98_r8(unsigned rm) {
@@ -120,6 +143,34 @@ static void pc98_logic32(UINT32 v, int cf) {
 		I286_FLAGL |= C_FLAG;
 }
 
+static void pc98_logic8(UINT32 v, int cf) {
+
+	v &= 0xff;
+	I286_OV = 0;
+	I286_FLAGL &= (UINT8)~(S_FLAG | Z_FLAG | A_FLAG | C_FLAG | P_FLAG);
+	I286_FLAGL |= (UINT8)(BYTESZPF(v) & P_FLAG);
+	if (v & 0x80)
+		I286_FLAGL |= S_FLAG;
+	if (!v)
+		I286_FLAGL |= Z_FLAG;
+	if (cf)
+		I286_FLAGL |= C_FLAG;
+}
+
+static void pc98_logic16(UINT32 v, int cf) {
+
+	v &= 0xffff;
+	I286_OV = 0;
+	I286_FLAGL &= (UINT8)~(S_FLAG | Z_FLAG | A_FLAG | C_FLAG | P_FLAG);
+	I286_FLAGL |= (UINT8)(BYTESZPF(v & 0xff) & P_FLAG);
+	if (v & 0x8000)
+		I286_FLAGL |= S_FLAG;
+	if (!v)
+		I286_FLAGL |= Z_FLAG;
+	if (cf)
+		I286_FLAGL |= C_FLAG;
+}
+
 /* 16-bit EA. 2 = register, 1 = memory, 0 = not used. */
 static int pc98_ea16(UINT32* lin, UINT* modrm) {
 
@@ -147,22 +198,29 @@ static int pc98_ea16(UINT32* lin, UINT* modrm) {
 	}
 	off = disp;
 	seg = DS_FIX;
+	if (s_pc98SegOn)
+		seg = s_pc98SegOv;
 	switch (rm) {
 	case 0: off = (UINT16)(off + I286_BX + I286_SI); break;
 	case 1: off = (UINT16)(off + I286_BX + I286_DI); break;
-	case 2: off = (UINT16)(off + I286_BP + I286_SI); seg = SS_FIX; break;
-	case 3: off = (UINT16)(off + I286_BP + I286_DI); seg = SS_FIX; break;
+	case 2: off = (UINT16)(off + I286_BP + I286_SI);
+		if (!s_pc98SegOn) seg = SS_FIX; break;
+	case 3: off = (UINT16)(off + I286_BP + I286_DI);
+		if (!s_pc98SegOn) seg = SS_FIX; break;
 	case 4: off = (UINT16)(off + I286_SI); break;
 	case 5: off = (UINT16)(off + I286_DI); break;
 	case 6:
 		if (mod != 0) {
 			off = (UINT16)(off + I286_BP);
-			seg = SS_FIX;
+			if (!s_pc98SegOn)
+				seg = SS_FIX;
 		}
 		break;
 	default: off = (UINT16)(off + I286_BX); break;
 	}
 	*lin = seg + off;
+	s_pc98LastOff = off;
+	s_pc98SegOn = 0;
 	return 1;
 }
 
@@ -223,7 +281,29 @@ static int pc98_ea32(UINT32* lin, UINT* modrm) {
 		else if (mod == 2)
 			ea += pc98_pc32();
 	}
+	if (s_pc98SegOn)
+		seg = s_pc98SegOv;
 	*lin = seg + (UINT16)ea;
+	s_pc98SegOn = 0;
+	return 1;
+}
+
+/* 2 = レジスタ, 1 = メモリ。 */
+static int pc98_ea32x(UINT32* lin, UINT* modrm) {
+
+	UINT m;
+	UINT16 ip;
+
+	ip = I286_IP;
+	GET_PCBYTE(m);
+	if ((m >> 6) == 3) {
+		*modrm = m;
+		s_pc98SegOn = 0;
+		return 2;
+	}
+	I286_IP = ip;
+	if (!pc98_ea32(lin, modrm))
+		return 0;
 	return 1;
 }
 
@@ -253,7 +333,18 @@ static int pc98_op66(void) {
 	int cf;
 
 	ip0 = I286_IP;
-	GET_PCBYTE(op);
+	s_pc98SegOn = 0;
+	for (;;) {
+		GET_PCBYTE(op);
+		if (op == 0x26) { s_pc98SegOv = ES_BASE; s_pc98SegOn = 1; continue; }
+		if (op == 0x2E) { s_pc98SegOv = CS_BASE; s_pc98SegOn = 1; continue; }
+		if (op == 0x36) { s_pc98SegOv = SS_BASE; s_pc98SegOn = 1; continue; }
+		if (op == 0x64) { s_pc98SegOv = (UINT32)s_pc98Fs << 4; s_pc98SegOn = 1; continue; }
+		if (op == 0x65) { s_pc98SegOv = (UINT32)s_pc98Gs << 4; s_pc98SegOn = 1; continue; }
+		if (op == 0x66 || op == 0x67)
+			continue;
+		break;
+	}
 	if (op == 0x24 || op == 0x80 || op == 0x82 || op == 0xC0
 		|| op == 0xF6 || op == 0xFE) {
 		I286_IP = ip0;
@@ -292,6 +383,134 @@ static int pc98_op66(void) {
 	if (op >= 0x58 && op <= 0x5F) {
 		pc98_w32(op - 0x58, pc98_pop32());
 		I286_WORKCLOCK(4);
+		return 1;
+	}
+	/* BGMSEQ の CPU 判定: pushfd / popfd / or eax,imm / test eax,imm。
+	   EFLAGS の上位は捨てるので AC（bit18）は立たず、386 のまま戻る。 */
+	if (op == 0x9C) {
+		pc98_push32(pc98_flags16());
+		I286_WORKCLOCK(3);
+		return 1;
+	}
+	if (op == 0x9D) {
+		pc98_setflags(pc98_pop32());
+		I286_WORKCLOCK(5);
+		return 1;
+	}
+	if (op == 0x0D) {
+		v = pc98_r32(0) | pc98_pc32();
+		pc98_w32(0, v);
+		pc98_logic32(v, 0);
+		I286_WORKCLOCK(3);
+		return 1;
+	}
+	if (op == 0xA9) {
+		v = pc98_r32(0) & pc98_pc32();
+		pc98_logic32(v, 0);
+		I286_WORKCLOCK(3);
+		return 1;
+	}
+	if (op == 0x3D) {
+		v = pc98_r32(0) - pc98_pc32();
+		pc98_logic32(v, 0);
+		I286_WORKCLOCK(3);
+		return 1;
+	}
+	if (op >= 0xB8 && op <= 0xBF) {
+		pc98_w32(op - 0xB8, pc98_pc32());
+		I286_WORKCLOCK(2);
+		return 1;
+	}
+	if (op == 0x81) {
+		UINT32 imm;
+		UINT32 rhs;
+		UINT knd;
+		ea = pc98_ea16(&lin, &modrm);
+		knd = (modrm >> 3) & 7;
+		imm = pc98_pc32();
+		if (ea == 2)
+			rhs = pc98_r32(modrm & 7);
+		else if (ea == 1)
+			rhs = pc98_rd32(lin);
+		else
+			return 0;
+		if (knd == 7)
+			pc98_logic32(rhs - imm, 0);
+		else if (knd == 0) {
+			v = rhs + imm;
+			pc98_logic32(v, 0);
+			if (ea == 2) pc98_w32(modrm & 7, v);
+		}
+		else
+			return 0;
+		I286_WORKCLOCK(3);
+		return 1;
+	}
+	if (op == 0x8D) {
+		ea = pc98_ea16(&lin, &modrm);
+		if (ea != 1)
+			return 0;
+		pc98_w32((modrm >> 3) & 7, s_pc98LastOff);
+		I286_WORKCLOCK(3);
+		return 1;
+	}
+	if (op == 0x33 || op == 0x31 || op == 0x0B || op == 0x09
+		|| op == 0x03 || op == 0x2B || op == 0x29 || op == 0x23
+		|| op == 0x21 || op == 0x3B || op == 0x39 || op == 0x89) {
+		UINT32 rhs;
+		int store;
+
+		ea = pc98_ea16(&lin, &modrm);
+		reg = (modrm >> 3) & 7;
+		if (ea == 2)
+			rhs = pc98_r32(modrm & 7);
+		else if (ea == 1)
+			rhs = pc98_rd32(lin);
+		else
+			return 0;
+		store = (op != 0x3B && op != 0x39);
+		if (op == 0x89) {
+			if (ea == 2)
+				pc98_w32(modrm & 7, pc98_r32(reg));
+			else {
+				v = pc98_r32(reg);
+				i286_memorywrite(lin, (REG8)v);
+				i286_memorywrite(lin + 1, (REG8)(v >> 8));
+				i286_memorywrite(lin + 2, (REG8)(v >> 16));
+				i286_memorywrite(lin + 3, (REG8)(v >> 24));
+			}
+		}
+		else if (op == 0x31 || op == 0x33)
+			v = pc98_r32(reg) ^ rhs;
+		else if (op == 0x09 || op == 0x0B)
+			v = pc98_r32(reg) | rhs;
+		else if (op == 0x21 || op == 0x23)
+			v = pc98_r32(reg) & rhs;
+		else if (op == 0x03)
+			v = pc98_r32(reg) + rhs;
+		else if (op == 0x01)
+			v = rhs + pc98_r32(reg);
+		else if (op == 0x2B || op == 0x3B)
+			v = pc98_r32(reg) - rhs;
+		else
+			v = rhs - pc98_r32(reg);
+		if (op != 0x89)
+			pc98_logic32(v, 0);
+		if (store && op != 0x89) {
+			if (op == 0x31 || op == 0x29 || op == 0x09 || op == 0x21 || op == 0x01) {
+				if (ea == 2)
+					pc98_w32(modrm & 7, v);
+				else {
+					i286_memorywrite(lin, (REG8)v);
+					i286_memorywrite(lin + 1, (REG8)(v >> 8));
+					i286_memorywrite(lin + 2, (REG8)(v >> 16));
+					i286_memorywrite(lin + 3, (REG8)(v >> 24));
+				}
+			}
+			else
+				pc98_w32(reg, v);
+		}
+		I286_WORKCLOCK(3);
 		return 1;
 	}
 	if (op == 0x0F) {
@@ -365,8 +584,149 @@ static int pc98_op66(void) {
 		I286_WORKCLOCK(3);
 		return 1;
 	}
+	if (op == 0x06) { pc98_push32(I286_ES); return 1; }
+	if (op == 0x0E) { pc98_push32(I286_CS); return 1; }
+	if (op == 0x16) { pc98_push32(I286_SS); return 1; }
+	if (op == 0x1E) { pc98_push32(I286_DS); return 1; }
+	if (op == 0x07) {
+		I286_ES = (UINT16)pc98_pop32();
+		ES_BASE = SEGSELECT(I286_ES);
+		return 1;
+	}
+	if (op == 0x17) {
+		I286_SS = (UINT16)pc98_pop32();
+		SS_BASE = SEGSELECT(I286_SS);
+		SS_FIX = SS_BASE;
+		return 1;
+	}
+	if (op == 0x1F) {
+		I286_DS = (UINT16)pc98_pop32();
+		DS_BASE = SEGSELECT(I286_DS);
+		DS_FIX = DS_BASE;
+		return 1;
+	}
+	if (op >= 0x50 && op <= 0x57) {
+		pc98_push32(pc98_r32(op - 0x50));
+		I286_WORKCLOCK(2);
+		return 1;
+	}
+	if (op >= 0x58 && op <= 0x5F) {
+		pc98_w32(op - 0x58, pc98_pop32());
+		I286_WORKCLOCK(2);
+		return 1;
+	}
+	if (op == 0xA1 || op == 0xA3) {
+		UINT16 disp;
+		GET_PCWORD(disp);
+		lin = (s_pc98SegOn ? s_pc98SegOv : DS_FIX) + disp;
+		s_pc98SegOn = 0;
+		if (op == 0xA1)
+			pc98_w32(0, pc98_rd32(lin));
+		else {
+			v = pc98_r32(0);
+			i286_memorywrite(lin, (REG8)v);
+			i286_memorywrite(lin + 1, (REG8)(v >> 8));
+			i286_memorywrite(lin + 2, (REG8)(v >> 16));
+			i286_memorywrite(lin + 3, (REG8)(v >> 24));
+		}
+		I286_WORKCLOCK(3);
+		return 1;
+	}
+	if (op == 0x83) {
+		UINT8 ib;
+		UINT32 imm;
+		UINT32 rhs;
+		ea = pc98_ea16(&lin, &modrm);
+		kind = (modrm >> 3) & 7;
+		GET_PCBYTE(ib);
+		imm = (UINT32)(SINT32)(SINT8)ib;
+		if (ea == 2)
+			rhs = pc98_r32(modrm & 7);
+		else if (ea == 1)
+			rhs = pc98_rd32(lin);
+		else {
+			I286_IP = ip0;
+			return 0;
+		}
+		cf = (I286_FLAGL & C_FLAG) != 0;
+		if (kind == 0 || kind == 2) {
+			UINT32 add = imm + ((kind == 2 && cf) ? 1u : 0u);
+			v = rhs + add;
+			cf = (v < rhs) || (add && v == rhs);
+		}
+		else if (kind == 1) {
+			v = rhs | imm;
+			cf = 0;
+		}
+		else if (kind == 4) {
+			v = rhs & imm;
+			cf = 0;
+		}
+		else if (kind == 6) {
+			v = rhs ^ imm;
+			cf = 0;
+		}
+		else if (kind == 5 || kind == 7 || kind == 3) {
+			UINT32 sub = imm + ((kind == 3 && cf) ? 1u : 0u);
+			v = rhs - sub;
+			cf = sub > rhs;
+		}
+		else {
+			I286_IP = ip0;
+			return 0;
+		}
+		pc98_logic32(v, cf);
+		if (kind != 7) {
+			if (ea == 2)
+				pc98_w32(modrm & 7, v);
+			else {
+				i286_memorywrite(lin, (REG8)v);
+				i286_memorywrite(lin + 1, (REG8)(v >> 8));
+				i286_memorywrite(lin + 2, (REG8)(v >> 16));
+				i286_memorywrite(lin + 3, (REG8)(v >> 24));
+			}
+		}
+		I286_WORKCLOCK(3);
+		return 1;
+	}
 	I286_IP = ip0;
 	return 0;
+}
+
+static int pc98_no_ea(UINT op) {
+
+	switch (op) {
+	case 0x04: case 0x05: case 0x06: case 0x07:
+	case 0x0C: case 0x0D: case 0x0E:
+	case 0x14: case 0x15: case 0x16: case 0x17:
+	case 0x1C: case 0x1D: case 0x1E: case 0x1F:
+	case 0x24: case 0x25: case 0x27:
+	case 0x2C: case 0x2D: case 0x2F:
+	case 0x34: case 0x35: case 0x37:
+	case 0x3C: case 0x3D: case 0x3F:
+	case 0x68: case 0x6A:
+	case 0x90: case 0x91: case 0x92: case 0x93:
+	case 0x94: case 0x95: case 0x96: case 0x97:
+	case 0x98: case 0x99: case 0x9B: case 0x9C: case 0x9D: case 0x9E: case 0x9F:
+	case 0xA8: case 0xA9:
+	case 0xC2: case 0xC3: case 0xCA: case 0xCB:
+	case 0xCC: case 0xCD: case 0xCE: case 0xCF:
+	case 0xE0: case 0xE1: case 0xE2: case 0xE3:
+	case 0xE4: case 0xE5: case 0xE6: case 0xE7:
+	case 0xE8: case 0xE9: case 0xEB:
+	case 0xEC: case 0xED: case 0xEE: case 0xEF:
+	case 0xF4: case 0xF5:
+	case 0xF8: case 0xF9: case 0xFA: case 0xFB: case 0xFC: case 0xFD:
+		return 1;
+	default:
+		if (op >= 0x40 && op <= 0x5F)
+			return 1;
+		if (op >= 0x70 && op <= 0x7F)
+			return 1;
+		if (op >= 0xB0 && op <= 0xBF)
+			return 1;
+		return 0;
+	}
 }
 
 static int pc98_op67(void) {
@@ -377,10 +737,376 @@ static int pc98_op67(void) {
 	UINT kind;
 	UINT32 lin;
 	UINT16 t;
+	int saw66;
 
 	ip0 = I286_IP;
-	GET_PCBYTE(op);
+	saw66 = 0;
+	s_pc98SegOn = 0;
+	for (;;) {
+		GET_PCBYTE(op);
+		if (op == 0x26) { s_pc98SegOv = ES_BASE; s_pc98SegOn = 1; continue; }
+		if (op == 0x2E) { s_pc98SegOv = CS_BASE; s_pc98SegOn = 1; continue; }
+		if (op == 0x36) { s_pc98SegOv = SS_BASE; s_pc98SegOn = 1; continue; }
+		if (op == 0x64) { s_pc98SegOv = (UINT32)s_pc98Fs << 4; s_pc98SegOn = 1; continue; }
+		if (op == 0x65) { s_pc98SegOv = (UINT32)s_pc98Gs << 4; s_pc98SegOn = 1; continue; }
+		if (op == 0x66) { saw66 = 1; continue; }
+		if (op == 0x67)
+			continue;
+		break;
+	}
+	if (saw66) {
+		if (op == 0x8B || op == 0x89) {
+			if (!pc98_ea32(&lin, &modrm)) {
+				I286_IP = ip0;
+				return 0;
+			}
+			if (op == 0x8B)
+				pc98_w32((modrm >> 3) & 7, pc98_rd32(lin));
+			else {
+				UINT32 s = pc98_r32((modrm >> 3) & 7);
+				i286_memorywrite(lin, (REG8)s);
+				i286_memorywrite(lin + 1, (REG8)(s >> 8));
+				i286_memorywrite(lin + 2, (REG8)(s >> 16));
+				i286_memorywrite(lin + 3, (REG8)(s >> 24));
+			}
+			I286_WORKCLOCK(5);
+			return 1;
+		}
+		I286_IP = ip0;
+		return 0;
+	}
+	if (op == 0xC7) {
+		UINT16 imm;
+		if (!pc98_ea32(&lin, &modrm)) {
+			I286_IP = ip0;
+			return 0;
+		}
+		GET_PCWORD(imm);
+		i286_memorywrite_w(lin, imm);
+		I286_WORKCLOCK(5);
+		return 1;
+	}
+	if (op == 0x8E) {
+		unsigned sreg;
+		UINT16 tmp;
+		UINT32 base;
+		UINT16 ipm = I286_IP;
+		GET_PCBYTE(modrm);
+		if ((modrm >> 6) == 3)
+			tmp = *pc98_r16(modrm & 7);
+		else {
+			I286_IP = ipm;
+			if (!pc98_ea32(&lin, &modrm)) {
+				I286_IP = ip0;
+				return 0;
+			}
+			tmp = i286_memoryread_w(lin);
+		}
+		sreg = (modrm >> 3) & 7;
+		base = SEGSELECT(tmp);
+		if (sreg == 4)
+			s_pc98Fs = tmp;
+		else if (sreg == 5)
+			s_pc98Gs = tmp;
+		else if (sreg == 0) {
+			I286_ES = tmp;
+			ES_BASE = base;
+		}
+		else if (sreg == 2) {
+			I286_SS = tmp;
+			SS_BASE = base;
+			SS_FIX = base;
+		}
+		else if (sreg == 3) {
+			I286_DS = tmp;
+			DS_BASE = base;
+			DS_FIX = base;
+		}
+		else {
+			I286_IP = ip0;
+			return 0;
+		}
+		I286_WORKCLOCK(5);
+		return 1;
+	}
+	if (op == 0x8C) {
+		unsigned sreg;
+		UINT16 sv;
+		if (!pc98_ea32(&lin, &modrm)) {
+			I286_IP = ip0;
+			return 0;
+		}
+		sreg = (modrm >> 3) & 7;
+		if (sreg == 4)
+			sv = s_pc98Fs;
+		else if (sreg == 5)
+			sv = s_pc98Gs;
+		else
+			sv = *SEGMENTPTR(sreg & 3);
+		i286_memorywrite_w(lin, sv);
+		I286_WORKCLOCK(3);
+		return 1;
+	}
+	if (op == 0x88 || op == 0x89) {
+		if (!pc98_ea32(&lin, &modrm)) {
+			I286_IP = ip0;
+			return 0;
+		}
+		if (op == 0x88)
+			i286_memorywrite(lin, pc98_r8((modrm >> 3) & 7));
+		else
+			i286_memorywrite_w(lin, *pc98_r16((modrm >> 3) & 7));
+		I286_WORKCLOCK(5);
+		return 1;
+	}
+	if (op == 0x8A) {
+		UINT8 b;
+		if (!pc98_ea32(&lin, &modrm)) {
+			I286_IP = ip0;
+			return 0;
+		}
+		b = i286_memoryread(lin);
+		pc98_w8((modrm >> 3) & 7, b);
+		I286_WORKCLOCK(5);
+		return 1;
+	}
+	if (op == 0xD0) {
+		UINT8 b;
+		UINT k;
+		if (!pc98_ea32(&lin, &modrm)) {
+			I286_IP = ip0;
+			return 0;
+		}
+		k = (modrm >> 3) & 7;
+		b = i286_memoryread(lin);
+		if (k == 1) {
+			UINT8 c = (UINT8)(b & 1);
+			b = (UINT8)((b >> 1) | (c << 7));
+			pc98_logic32(b, c);
+		}
+		else {
+			I286_IP = ip0;
+			return 0;
+		}
+		i286_memorywrite(lin, b);
+		I286_WORKCLOCK(5);
+		return 1;
+	}
+	if (op == 0x01 || op == 0x38 || op == 0x3A || op == 0x87
+		|| op == 0x80 || op == 0x83 || op == 0xC6
+		|| op == 0xF6 || op == 0xF7 || op == 0x0F) {
+		int ea;
+		UINT reg;
+		if (op == 0x0F) {
+			UINT ext;
+			GET_PCBYTE(ext);
+			ea = pc98_ea32x(&lin, &modrm);
+			if (!ea) {
+				I286_IP = ip0;
+				return 0;
+			}
+			reg = (modrm >> 3) & 7;
+			if (ext == 0xB6 || ext == 0xB7) {
+				UINT32 val = (ea == 2)
+					? ((ext == 0xB6) ? pc98_r8(modrm & 7) : *pc98_r16(modrm & 7))
+					: ((ext == 0xB6) ? i286_memoryread(lin) : i286_memoryread_w(lin));
+				pc98_w32(reg, val);
+				I286_WORKCLOCK(3);
+				return 1;
+			}
+			if (ext == 0xA3 || ext == 0xAB || ext == 0xB3) {
+				INT16 bit = (INT16)*pc98_r16(reg);
+				UINT bn = (UINT)(bit & 15);
+				UINT16 w;
+				UINT32 addr = lin;
+				if (ea == 2)
+					w = *pc98_r16(modrm & 7);
+				else {
+					addr = lin + (UINT32)((bit >> 4) * 2);
+					w = i286_memoryread_w(addr);
+				}
+				if ((w >> bn) & 1)
+					I286_FLAGL |= C_FLAG;
+				else
+					I286_FLAGL &= (UINT8)~C_FLAG;
+				if (ext == 0xAB)
+					w = (UINT16)(w | (UINT16)(1u << bn));
+				else if (ext == 0xB3)
+					w = (UINT16)(w & (UINT16)~(1u << bn));
+				if (ext != 0xA3) {
+					if (ea == 2)
+						*pc98_r16(modrm & 7) = w;
+					else
+						i286_memorywrite_w(addr, w);
+				}
+				I286_WORKCLOCK(6);
+				return 1;
+			}
+			I286_IP = ip0;
+			return 0;
+		}
+		ea = pc98_ea32x(&lin, &modrm);
+		if (!ea) {
+			I286_IP = ip0;
+			return 0;
+		}
+		reg = (modrm >> 3) & 7;
+		if (op == 0xC6) {
+			UINT8 imm;
+			GET_PCBYTE(imm);
+			if (ea == 2)
+				pc98_w8(modrm & 7, imm);
+			else
+				i286_memorywrite(lin, imm);
+			I286_WORKCLOCK(3);
+			return 1;
+		}
+		if (op == 0x87) {
+			UINT16 rv = *pc98_r16(reg);
+			UINT16 mv = (ea == 2) ? *pc98_r16(modrm & 7) : i286_memoryread_w(lin);
+			*pc98_r16(reg) = mv;
+			if (ea == 2)
+				*pc98_r16(modrm & 7) = rv;
+			else
+				i286_memorywrite_w(lin, rv);
+			I286_WORKCLOCK(5);
+			return 1;
+		}
+		if (op == 0x01) {
+			UINT16 dst = (ea == 2) ? *pc98_r16(modrm & 7) : i286_memoryread_w(lin);
+			UINT16 src = *pc98_r16(reg);
+			UINT32 sum = (UINT32)dst + src;
+			pc98_logic16((UINT16)sum, sum > 0xFFFF);
+			I286_OV = ((~((UINT16)(dst ^ src)) & (dst ^ (UINT16)sum)) & 0x8000) ? 1 : 0;
+			if (ea == 2)
+				*pc98_r16(modrm & 7) = (UINT16)sum;
+			else
+				i286_memorywrite_w(lin, (UINT16)sum);
+			I286_WORKCLOCK(7);
+			return 1;
+		}
+		if (op == 0x38 || op == 0x3A) {
+			UINT8 dst;
+			UINT8 src;
+			UINT32 dif;
+			if (op == 0x38) {
+				dst = (ea == 2) ? pc98_r8(modrm & 7) : i286_memoryread(lin);
+				src = pc98_r8(reg);
+			}
+			else {
+				dst = pc98_r8(reg);
+				src = (ea == 2) ? pc98_r8(modrm & 7) : i286_memoryread(lin);
+			}
+			dif = (UINT32)dst - src;
+			pc98_logic8((UINT8)dif, src > dst);
+			I286_OV = (((dst ^ src) & (dst ^ (UINT8)dif)) & 0x80) ? 1 : 0;
+			I286_WORKCLOCK(5);
+			return 1;
+		}
+		if (op == 0x80 || op == 0x83) {
+			UINT8 ib;
+			UINT16 dst;
+			UINT16 src;
+			UINT32 r;
+			int cmp;
+			GET_PCBYTE(ib);
+			src = (op == 0x80) ? ib : (UINT16)(SINT16)(SINT8)ib;
+			dst = (op == 0x80)
+				? ((ea == 2) ? pc98_r8(modrm & 7) : i286_memoryread(lin))
+				: ((ea == 2) ? *pc98_r16(modrm & 7) : i286_memoryread_w(lin));
+			cmp = (reg == 7);
+			if (reg == 0)
+				r = (UINT32)dst + src;
+			else if (reg == 1)
+				r = dst | src;
+			else if (reg == 4)
+				r = dst & src;
+			else if (reg == 5 || reg == 7)
+				r = (UINT32)dst - src;
+			else if (reg == 6)
+				r = dst ^ src;
+			else {
+				I286_IP = ip0;
+				return 0;
+			}
+			if (op == 0x80) {
+				int c = (reg == 0) ? (r > 0xFF) : ((reg == 5 || reg == 7) ? (src > dst) : 0);
+				pc98_logic8((UINT8)r, c);
+			}
+			else {
+				int c = (reg == 0) ? (r > 0xFFFF) : ((reg == 5 || reg == 7) ? (src > dst) : 0);
+				pc98_logic16((UINT16)r, c);
+			}
+			if (!cmp) {
+				if (op == 0x80) {
+					if (ea == 2)
+						pc98_w8(modrm & 7, (UINT8)r);
+					else
+						i286_memorywrite(lin, (UINT8)r);
+				}
+				else if (ea == 2)
+					*pc98_r16(modrm & 7) = (UINT16)r;
+				else
+					i286_memorywrite_w(lin, (UINT16)r);
+			}
+			I286_WORKCLOCK(7);
+			return 1;
+		}
+		if (op == 0xF6) {
+			UINT8 src = (ea == 2) ? pc98_r8(modrm & 7) : i286_memoryread(lin);
+			if (reg == 0) {
+				UINT8 imm;
+				GET_PCBYTE(imm);
+				pc98_logic8((UINT8)(src & imm), 0);
+			}
+			else if (reg == 4 || reg == 5) {
+				UINT16 prod = (UINT16)((UINT16)I286_AL * src);
+				if (reg == 5 && (src & 0x80))
+					prod = (UINT16)((SINT16)(SINT8)I286_AL * (SINT16)(SINT8)src);
+				I286_AX = prod;
+				pc98_logic8(I286_AL, I286_AH != 0);
+				I286_OV = I286_AH ? 1 : 0;
+			}
+			else if (reg == 6 || reg == 7) {
+				if (!src) {
+					INT_NUM(0, I286_IP);
+					return 1;
+				}
+				if (reg == 6) {
+					UINT16 ax = I286_AX;
+					I286_AL = (UINT8)(ax / src);
+					I286_AH = (UINT8)(ax % src);
+				}
+				else {
+					INT16 ax = (INT16)I286_AX;
+					INT16 s = (INT16)(SINT8)src;
+					I286_AL = (UINT8)(ax / s);
+					I286_AH = (UINT8)(ax % s);
+				}
+			}
+			else {
+				I286_IP = ip0;
+				return 0;
+			}
+			I286_WORKCLOCK(10);
+			return 1;
+		}
+		if (op == 0xF7 && reg == 0) {
+			UINT16 imm;
+			UINT16 src = (ea == 2) ? *pc98_r16(modrm & 7) : i286_memoryread_w(lin);
+			GET_PCWORD(imm);
+			pc98_logic16((UINT16)(src & imm), 0);
+			I286_WORKCLOCK(5);
+			return 1;
+		}
+		I286_IP = ip0;
+		return 0;
+	}
 	if (op != 0x8B && op != 0xFF) {
+		if (pc98_no_ea(op)) {
+			i286op[op]();
+			return 1;
+		}
 		I286_IP = ip0;
 		return 0;
 	}
@@ -395,6 +1121,25 @@ static int pc98_op67(void) {
 	}
 	kind = (modrm >> 3) & 7;
 	t = i286_memoryread_w(lin);
+	if (kind == 0 || kind == 1) {
+		UINT16 r = (kind == 0) ? (UINT16)(t + 1) : (UINT16)(t - 1);
+		int cf = (I286_FLAGL & C_FLAG) != 0;
+		pc98_logic16(r, cf);
+		I286_OV = (kind == 0) ? (t == 0x7FFF) : (t == 0x8000);
+		i286_memorywrite_w(lin, r);
+		I286_WORKCLOCK(7);
+		return 1;
+	}
+	if (kind == 3) {
+		UINT16 ncs = i286_memoryread_w(lin + 2);
+		REGPUSH0(I286_CS)
+		REGPUSH0(I286_IP)
+		I286_CS = ncs;
+		CS_BASE = SEGSELECT(ncs);
+		I286_IP = t;
+		I286_WORKCLOCK(17);
+		return 1;
+	}
 	if (kind == 2) {
 		REGPUSH0(I286_IP)
 		I286_IP = t;
@@ -440,16 +1185,130 @@ int pc98_op0f_386(UINT op) {
 	UINT16 rel;
 	UINT32 lin;
 	UINT modrm;
+	UINT reg;
+	UINT32 v;
 	UINT8 src;
 	int ea;
 
 	if (!g_pc98I386Prefix)
 		return 0;
+	/* BGMSEQ / FMOPNA の関数入口。286 に FS/GS は無い。 */
+	if (op == 0xA0) {
+		REGPUSH0(s_pc98Fs)
+		I286_WORKCLOCK(3);
+		return 1;
+	}
+	if (op == 0xA1) {
+		REGPOP0(s_pc98Fs)
+		I286_WORKCLOCK(5);
+		return 1;
+	}
+	if (op == 0xA8) {
+		REGPUSH0(s_pc98Gs)
+		I286_WORKCLOCK(3);
+		return 1;
+	}
+	if (op == 0xA9) {
+		REGPOP0(s_pc98Gs)
+		I286_WORKCLOCK(5);
+		return 1;
+	}
 	if (op >= 0x80 && op <= 0x8F) {
 		GET_PCWORD(rel);
 		if (pc98_jcc(op))
 			I286_IP = (UINT16)(I286_IP + rel);
 		I286_WORKCLOCK(3);
+		return 1;
+	}
+	if (op == 0xB2) {
+		UINT16 w;
+		UINT16 s;
+		ea = pc98_ea16(&lin, &modrm);
+		if (ea != 1)
+			return 0;
+		w = i286_memoryread_w(lin);
+		s = i286_memoryread_w(lin + 2);
+		*pc98_r16((modrm >> 3) & 7) = w;
+		I286_SS = s;
+		SS_BASE = SEGSELECT(s);
+		SS_FIX = SS_BASE;
+		I286_WORKCLOCK(8);
+		return 1;
+	}
+	if (op == 0xB6 || op == 0xB7) {
+		ea = pc98_ea16(&lin, &modrm);
+		reg = (modrm >> 3) & 7;
+		if (ea == 2)
+			v = (op == 0xB6) ? pc98_r8(modrm & 7) : *pc98_r16(modrm & 7);
+		else if (ea == 1)
+			v = (op == 0xB6) ? i286_memoryread(lin) : i286_memoryread_w(lin);
+		else
+			return 0;
+		pc98_w32(reg, v);
+		I286_WORKCLOCK(3);
+		return 1;
+	}
+	if (op == 0xA3 || op == 0xAB || op == 0xB3 || op == 0xBB || op == 0xBA) {
+		INT16 bit;
+		UINT bn;
+		UINT16 w;
+		UINT32 addr;
+		UINT ext = op;
+		ea = pc98_ea16(&lin, &modrm);
+		if (!ea)
+			return 0;
+		reg = (modrm >> 3) & 7;
+		if (ext == 0xBA) {
+			UINT8 ib;
+			if (reg < 4)
+				return 0;
+			GET_PCBYTE(ib);
+			bit = (INT16)(ib & 15);
+		}
+		else
+			bit = (INT16)*pc98_r16(reg);
+		bn = (UINT)(bit & 15);
+		if (ea == 2)
+			w = *pc98_r16(modrm & 7);
+		else {
+			addr = lin + (UINT32)((bit >> 4) * 2);
+			if (ext == 0xBA)
+				addr = lin;
+			w = i286_memoryread_w(addr);
+		}
+		if ((w >> bn) & 1)
+			I286_FLAGL |= C_FLAG;
+		else
+			I286_FLAGL &= (UINT8)~C_FLAG;
+		if (ext == 0xAB || (ext == 0xBA && reg == 5))
+			w = (UINT16)(w | (UINT16)(1u << bn));
+		else if (ext == 0xB3 || (ext == 0xBA && reg == 6))
+			w = (UINT16)(w & (UINT16)~(1u << bn));
+		else if (ext == 0xBB || (ext == 0xBA && reg == 7))
+			w = (UINT16)(w ^ (UINT16)(1u << bn));
+		if (ext != 0xA3 && !(ext == 0xBA && reg == 4)) {
+			if (ea == 2)
+				*pc98_r16(modrm & 7) = w;
+			else
+				i286_memorywrite_w(addr, w);
+		}
+		I286_WORKCLOCK(6);
+		return 1;
+	}
+	if (op == 0xB4 || op == 0xB5) {
+		UINT16 w;
+		UINT16 s;
+		ea = pc98_ea16(&lin, &modrm);
+		if (ea != 1)
+			return 0;
+		w = i286_memoryread_w(lin);
+		s = i286_memoryread_w(lin + 2);
+		*pc98_r16((modrm >> 3) & 7) = w;
+		if (op == 0xB4)
+			s_pc98Fs = s;
+		else
+			s_pc98Gs = s;
+		I286_WORKCLOCK(8);
 		return 1;
 	}
 	if (op == 0xBE) {
@@ -1227,6 +2086,60 @@ I286FN _sub_ax_data16(void) {					// 2d: sub ax, DATA16
 	GET_PCWORD(src);
 	SUBWORD(res, I286_AX, src);
 	I286_AX = (UINT16)res;
+}
+
+I286FN _segprefix_fs(void) {					// 64: fs:
+
+	UINT32 base;
+
+	if (!g_pc98I386Prefix) {
+		INT_NUM(6, I286_IP - 1);
+		return;
+	}
+	base = (UINT32)s_pc98Fs << 4;
+	SS_FIX = base;
+	DS_FIX = base;
+	s_pc98SegOv = base;
+	s_pc98SegOn = 1;
+	I286_PREFIX++;
+	if (I286_PREFIX < MAX_PREFIX) {
+		UINT op;
+		GET_PCBYTE(op);
+		i286op[op]();
+		s_pc98SegOn = 0;
+		REMOVE_PREFIX
+		I286_PREFIX = 0;
+	}
+	else {
+		INT_NUM(6, I286_IP);
+	}
+}
+
+I286FN _segprefix_gs(void) {					// 65: gs:
+
+	UINT32 base;
+
+	if (!g_pc98I386Prefix) {
+		INT_NUM(6, I286_IP - 1);
+		return;
+	}
+	base = (UINT32)s_pc98Gs << 4;
+	SS_FIX = base;
+	DS_FIX = base;
+	s_pc98SegOv = base;
+	s_pc98SegOn = 1;
+	I286_PREFIX++;
+	if (I286_PREFIX < MAX_PREFIX) {
+		UINT op;
+		GET_PCBYTE(op);
+		i286op[op]();
+		s_pc98SegOn = 0;
+		REMOVE_PREFIX
+		I286_PREFIX = 0;
+	}
+	else {
+		INT_NUM(6, I286_IP);
+	}
 }
 
 I286FN _segprefix_cs(void) {					// 2e: cs:
@@ -2096,7 +3009,17 @@ I286FN _mov_ea_seg(void) {					// 8C:	mov		EA, segreg
 	UINT16	tmp;
 
 	GET_PCBYTE(op);
-	tmp = *SEGMENTPTR((op >> 3) & 3);
+	if (g_pc98I386Prefix) {
+		const unsigned sreg = (op >> 3) & 7;
+		if (sreg == 4)
+			tmp = s_pc98Fs;
+		else if (sreg == 5)
+			tmp = s_pc98Gs;
+		else
+			tmp = *SEGMENTPTR(sreg & 3);
+	}
+	else
+		tmp = *SEGMENTPTR((op >> 3) & 3);
 	if (op >= 0xc0) {
 		I286_WORKCLOCK(2);
 		*(REG16_B20(op)) = tmp;
@@ -2139,6 +3062,17 @@ I286FN _mov_seg_ea(void) {					// 8E:	mov		segrem, EA
 		tmp = i286_memoryread_w(CALC_EA(op));
 	}
 	base = SEGSELECT(tmp);
+	if (g_pc98I386Prefix) {
+		const unsigned sreg = (op >> 3) & 7;
+		if (sreg == 4) {
+			s_pc98Fs = (UINT16)tmp;
+			return;
+		}
+		if (sreg == 5) {
+			s_pc98Gs = (UINT16)tmp;
+			return;
+		}
+	}
 	switch(op & 0x18) {
 		case 0x00:			// es
 			I286_ES = (UINT16)tmp;
@@ -2272,9 +3206,34 @@ I286FN _wait(void) {						// 9B:	wait
 	I286_WORKCLOCK(2);
 }
 
+/* 9821 の実モード 386。NT/IOPL（bit12-14）を pushf/popf で往復させる。286 は 0x7ff のまま。 */
+static UINT16 pc98_flags16(void) {
+
+	UINT16 f;
+
+	f = REAL_FLAGREG;
+	if (g_pc98I386Prefix)
+		f = (UINT16)((f & 0x0fff) | (I286_FLAG & 0x7000));
+	return f;
+}
+
+static void pc98_setflags(UINT flag) {
+
+	UINT mask;
+
+	mask = g_pc98I386Prefix ? 0x7fffu : 0xfffu;
+	I286_OV = flag & O_FLAG;
+	I286_FLAG = flag & (mask ^ O_FLAG);
+#if defined(VAEG_FIX)
+	I286_TRAP = ((flag & 0x100) == 0x100);
+#else
+	I286_TRAP = ((flag & 0x300) == 0x300);
+#endif
+}
+
 I286FN _pushf(void) {						// 9C:	pushf
 
-	REGPUSH(REAL_FLAGREG, 3)
+	REGPUSH(pc98_flags16(), 3)
 }
 
 I286FN _popf(void) {						// 9D:	popf
@@ -2282,13 +3241,7 @@ I286FN _popf(void) {						// 9D:	popf
 	UINT	flag;
 
 	REGPOP0(flag)
-	I286_OV = flag & O_FLAG;
-	I286_FLAG = flag & (0xfff ^ O_FLAG);
-#if defined(VAEG_FIX)
-	I286_TRAP = ((flag & 0x100) == 0x100);
-#else
-	I286_TRAP = ((flag & 0x300) == 0x300);
-#endif
+	pc98_setflags(flag);
 	I286_WORKCLOCK(5);
 #if defined(INTR_FAST)
 	if ((I286_TRAP) || ((flag & I_FLAG) && (PICEXISTINTR))) {
@@ -3295,8 +4248,8 @@ const I286OP i286op[] = {
 			_popa,							// 61:	popa
 			_bound,							// 62:	bound
 			_arpl,							// 63:	arpl
-			_reserved,						// 64:	reserved
-			_reserved,						// 65:	reserved
+			_segprefix_fs,					// 64:	fs:
+			_segprefix_gs,					// 65:	gs:
 			_reserved,						// 66:	reserved
 			_reserved,						// 67:	reserved
 			_push_data16,					// 68:	push	DATA16
@@ -3641,8 +4594,8 @@ const I286OP i286op_repe[] = {
 			_popa,							// 61:	popa
 			_bound,							// 62:	bound
 			_arpl,							// 63:	arpl
-			_reserved,						// 64:	reserved
-			_reserved,						// 65:	reserved
+			_segprefix_fs,					// 64:	fs:
+			_segprefix_gs,					// 65:	gs:
 			_reserved,						// 66:	reserved
 			_reserved,						// 67:	reserved
 			_push_data16,					// 68:	push	DATA16
@@ -3986,8 +4939,8 @@ const I286OP i286op_repne[] = {
 			_popa,							// 61:	popa
 			_bound,							// 62:	bound
 			_arpl,							// 63:	arpl
-			_reserved,						// 64:	reserved
-			_reserved,						// 65:	reserved
+			_segprefix_fs,					// 64:	fs:
+			_segprefix_gs,					// 65:	gs:
 			_reserved,						// 66:	reserved
 			_reserved,						// 67:	reserved
 			_push_data16,					// 68:	push	DATA16

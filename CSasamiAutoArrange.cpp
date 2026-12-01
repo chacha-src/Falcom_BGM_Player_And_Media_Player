@@ -11,7 +11,16 @@ enum {
 };
 enum { SEC_BODY = 0, SEC_INTRO, SEC_BREAK, SEC_END };
 enum {
-	DV_KICK = 0, DV_SNARE, DV_HAT, DV_OHAT, DV_RIDE, DV_CRASH, DV_TOM, DV_CLAP, DV_RIM, DV_COUNT
+	DV_KICK = 0, DV_SNARE, DV_HAT, DV_OHAT, DV_RIDE, DV_CRASH, DV_TOM, DV_CLAP, DV_RIM,
+	DV_KICK2,   /* 35 Acoustic Bass Drum（ツーバス／スルド低音） */
+	DV_SNARE2,  /* 40 Electric Snare（二本目のスネア／ゴースト） */
+	DV_PEDAL,   /* 44 Pedal Hi-Hat */
+	DV_BELL,    /* 53 Ride Bell */
+	DV_SPLASH,  /* 55 Splash */
+	DV_CHINA,   /* 52 Chinese Cymbal */
+	DV_CRASH2,  /* 57 Crash Cymbal 2 */
+	DV_RIDE2,   /* 59 Ride Cymbal 2 */
+	DV_COUNT
 };
 
 struct StylePat {
@@ -50,6 +59,7 @@ struct BarInfo {
 	uint8_t nodeHasOpt;
 	uint8_t nodeIdx;
 	uint8_t nodeArr;
+	uint8_t nodeDrum; /* ドラム専用アレンジ D.Arr A..P */
 	uint8_t nodeForm;
 	uint8_t nodeFlow;
 	uint8_t nodeLoopBars;
@@ -191,6 +201,117 @@ const wchar_t* ScAutoStyleName(int style)
 	return StyleNm(style);
 }
 
+static int StyleFam(int style);
+
+enum {
+	FAM_16 = 0, FAM_8, FAM_METAL, FAM_REG, FAM_FLOOR, FAM_DNB, FAM_HOP,
+	FAM_FUNK, FAM_DISCO, FAM_BALLAD, FAM_WALTZ, FAM_BOSSA, FAM_SAMBA,
+	FAM_SHUF, FAM_JAZZ, FAM_BLUES, FAM_LATIN, FAM_SKA, FAM_TRAP,
+	FAM_MARCH, FAM_PAD, FAM_AFRO, FAM_TANGO, FAM_COUNT
+};
+
+/* ドラム譜面をスタイル族で分ける。キャプションと実パターンの両方で使う。 */
+static int DrumKind(int style)
+{
+	switch (StyleFam(style)) {
+	case FAM_8: return 1;
+	case FAM_METAL: return 2;
+	case FAM_JAZZ: return 3;
+	case FAM_BLUES: case FAM_SHUF: return 4;
+	case FAM_BOSSA: case FAM_SAMBA: case FAM_LATIN: case FAM_AFRO: case FAM_TANGO: return 5;
+	case FAM_REG: case FAM_SKA: return 6;
+	case FAM_FLOOR: case FAM_DNB: return 7;
+	case FAM_TRAP: return 8;
+	case FAM_BALLAD: case FAM_PAD: case FAM_WALTZ: case FAM_MARCH: return 9;
+	case FAM_FUNK: case FAM_DISCO: return 10;
+	case FAM_HOP: return 11;
+	default: return 0;
+	}
+}
+
+void ScAutoDrumArrangeCaption(int style, int pat, wchar_t* buf, int cch)
+{
+	static const wchar_t* k[12][16] = {
+		{ /* 0 16ビート／ポップ */
+			L"A（8分ハットの定番）", L"B（16分のダブルキック）", L"C（サイドスティック）", L"D（オープンハイハット）",
+			L"E（スネア38と40）", L"F（シンバル全種）", L"G（ハーフタイム）", L"H（16分クローズ全開）",
+			L"I（ライドとベル）", L"J（ゴーストスネア）", L"K（キメのスタック）", L"L（ブラシ寄りのリム）",
+			L"M（スプラッシュ高域）", L"N（フロアとチャイナ）", L"O（偶数タイト／奇数オープン）", L"P（付点のクラベス乗り）"
+		},
+		{ /* 1 ロック */
+			L"A（8ビート・バックビート）", L"B（8分ツーバス）", L"C（リムのタイト8）", L"D（オープンでの跳ね）",
+			L"E（スネアとエレクトロ）", L"F（クラッシュ1・2・チャイナ）", L"G（ハーフの抜き）", L"H（16分ハイハット疾走）",
+			L"I（ライドベルのドライブ）", L"J（ゴーストのポケット）", L"K（ジャッ・ジャーンのキメ）", L"L（ライド2のサステイン）",
+			L"M（スプラッシュの切れ）", L"N（チャイナとフロア）", L"O（Aメロ締め／サビ開放）", L"P（付点キックのうねり）"
+		},
+		{ /* 2 メタル */
+			L"A（4つ打ちツーバス）", L"B（16分ツインペダル）", L"C（ブラストを抜いたリム）", L"D（オープンとチャイナ）",
+			L"E（スネア連打と40）", L"F（クラッシュ重ね）", L"G（ブレイクハーフ）", L"H（バスドラム連打）",
+			L"I（ライドベル疾走）", L"J（キック先行ゴースト）", L"K（ストップ・キメ）", L"L（ライド持続）",
+			L"M（スプラッシュ連打）", L"N（チャイナの重撃）", L"O（リフタイト／サビ全開）", L"P（ポリリズム・キック）"
+		},
+		{ /* 3 ジャズ */
+			L"A（ライド・スウィング）", L"B（フェザー・キック）", L"C（クロススティック）", L"D（オープンライド）",
+			L"E（ブラシとスネア2）", L"F（ショット・シンバル）", L"G（2拍ハーフ）", L"H（8分ライド刻み）",
+			L"I（ベル・コンピング）", L"J（リムのゴースト）", L"K（ショットのキメ）", L"L（ブラシ・レガート）",
+			L"M（ライド2の高域）", L"N（フロアの重み）", L"O（トレーディング4）", L"P（アフロキューバンのベル）"
+		},
+		{ /* 4 ブルース／シャッフル */
+			L"A（シャッフル・ライド）", L"B（ブギのツーバス）", L"C（リム・シャッフル）", L"D（オープンの跳ね）",
+			L"E（スネアの追い打ち）", L"F（クラッシュの決め）", L"G（スローハーフ）", L"H（三連ハット）",
+			L"I（ライドベル）", L"J（ゴースト三連）", L"K（ストップタイム）", L"L（ブラシ・シャッフル）",
+			L"M（スプラッシュ）", L"N（フロア・シャッフル）", L"O（偶数控えめ／奇数押し）", L"P（付点のブギ）"
+		},
+		{ /* 5 ラテン */
+			L"A（クラーベとスルド）", L"B（スルド2本）", L"C（リム・クラーベ）", L"D（オープンのモントゥーノ）",
+			L"E（カシャとスネア2）", L"F（ベルとクラッシュ）", L"G（ハーフ・スルド）", L"H（16分のカシャ）",
+			L"I（ライドベル）", L"J（ゴースト・クラーベ）", L"K（ブレイクのキメ）", L"L（ブラシ・サンバ）",
+			L"M（スプラッシュ）", L"N（フロア・スルド）", L"O（偶数クラーベ／奇数オープン）", L"P（3-2ポリリズム）"
+		},
+		{ /* 6 レゲエ／スカ */
+			L"A（ワンドロップ）", L"B（ドロップの重ねバス）", L"C（リムのスキン）", L"D（オープンのスカ）",
+			L"E（スネアとリムの二刀）", L"F（ショット全部）", L"G（ハーフ・ドロップ）", L"H（16分スキン）",
+			L"I（ライドのワン）", L"J（ゴーストのポケット）", L"K（ショット・キメ）", L"L（ブラシ・ワン）",
+			L"M（スプラッシュの裏）", L"N（フロアのドロップ）", L"O（偶数ワン／奇数スカ）", L"P（付点のスキン）"
+		},
+		{ /* 7 EDM／フロア */
+			L"A（4つ打ち）", L"B（キック2の層）", L"C（リムのミニマル）", L"D（オープンの裏）",
+			L"E（クラップとスネア2）", L"F（クラッシュ・スタック）", L"G（ハーフのブレイク）", L"H（16分ハット）",
+			L"I（ライドの持続）", L"J（ゴースト・ハット）", L"K（ドロップのキメ）", L"L（ロング・ハット）",
+			L"M（スプラッシュ連打）", L"N（サブとチャイナ）", L"O（ブレイク／ドロップ）", L"P（ポリのキック）"
+		},
+		{ /* 8 トラップ */
+			L"A（ハーフの808）", L"B（ダブルの溜め）", L"C（リムのトラップ）", L"D（オープンの跳ね）",
+			L"E（スネアとクラップ）", L"F（クラッシュのドロップ）", L"G（さらにハーフ）", L"H（ハイハット連打）",
+			L"I（ライドの空間）", L"J（ゴースト連打）", L"K（ストップ）", L"L（ロングハット）",
+			L"M（スプラッシュ）", L"N（チャイナの重さ）", L"O（抜き／落とし）", L"P（三連ポリ）"
+		},
+		{ /* 9 バラード／オーケストラ */
+			L"A（四分のキック）", L"B（低いキックの重ね）", L"C（クロススティック）", L"D（オープンの余韻）",
+			L"E（弱いスネア2）", L"F（クラッシュは頭だけ）", L"G（白玉ハーフ）", L"H（8分の細いハット）",
+			L"I（ライドの余白）", L"J（ごく薄いゴースト）", L"K（終止のキメ）", L"L（ブラシ）",
+			L"M（高いスプラッシュ）", L"N（フロアの余韻）", L"O（小節ごとの呼吸）", L"P（付点のゆらぎ）"
+		},
+		{ /* 10 ファンク */
+			L"A（16分ファンク）", L"B（シンコペのバス2）", L"C（リムのポケット）", L"D（オープンの最後16）",
+			L"E（ゴーストとスネア2）", L"F（ショットのキメ）", L"G（ハーフの重さ）", L"H（16分全開）",
+			L"I（ライドベル）", L"J（ゴースト主体）", L"K（全員キメ）", L"L（ブラシ・ファンク）",
+			L"M（スプラッシュ）", L"N（フロアの押し）", L"O（問いと答え）", L"P（付点ファンク）"
+		},
+		{ /* 11 ヒップホップ */
+			L"A（ブームバップ）", L"B（キックの重ね）", L"C（リム）", L"D（オープン）",
+			L"E（スネアとクラップ）", L"F（クラッシュ頭）", L"G（ハーフ）", L"H（ハット8分）",
+			L"I（ライド）", L"J（ゴースト）", L"K（キメ）", L"L（ブラシ）",
+			L"M（スプラッシュ）", L"N（フロア）", L"O（偶数／奇数）", L"P（付点）"
+		}
+	};
+	if (!buf || cch < 2) return;
+	if (pat < 0) pat = 0;
+	int kind = DrumKind(style);
+	if (kind < 0 || kind > 11) kind = 0;
+	_snwprintf_s(buf, cch, _TRUNCATE, L"D.Arr %s", k[kind][pat & 15]);
+}
+
 static uint16_t Bits(const char* z)
 {
 	uint16_t m = 0;
@@ -219,13 +340,6 @@ static void Bass(uint8_t* b, const char* z)
 
 /* テーマごとの定番 A/B/C。MML のドラム格子（x=打点）とベース度数。
    16ビートなら 16ビートのまま形だけ変える。ランダムなゴーストは足さない。 */
-enum {
-	FAM_16 = 0, FAM_8, FAM_METAL, FAM_REG, FAM_FLOOR, FAM_DNB, FAM_HOP,
-	FAM_FUNK, FAM_DISCO, FAM_BALLAD, FAM_WALTZ, FAM_BOSSA, FAM_SAMBA,
-	FAM_SHUF, FAM_JAZZ, FAM_BLUES, FAM_LATIN, FAM_SKA, FAM_TRAP,
-	FAM_MARCH, FAM_PAD, FAM_AFRO, FAM_TANGO, FAM_COUNT
-};
-
 struct PatCell {
 	const char *k, *sd, *hh, *oh, *rd, *cp, *rm;
 	const char *bs, *ch;
@@ -1780,25 +1894,74 @@ static int GmDrum(int voice)
 {
 	switch (voice) {
 	case DV_KICK: return 36;
+	case DV_KICK2: return 35;
 	case DV_SNARE: return 38;
+	case DV_SNARE2: return 40;
 	case DV_CLAP: return 39;
 	case DV_HAT: return 42;
+	case DV_PEDAL: return 44;
 	case DV_OHAT: return 46;
 	case DV_RIDE: return 51;
+	case DV_RIDE2: return 59;
+	case DV_BELL: return 53;
 	case DV_CRASH: return 49;
+	case DV_CRASH2: return 57;
+	case DV_SPLASH: return 55;
+	case DV_CHINA: return 52;
 	case DV_TOM: return 47;
 	case DV_RIM: return 37;
 	default: return 42;
 	}
 }
 
+/* 表示 ch11（index 10）はドラム1。トライアングル、クラベス、コンガ、アゴゴへ割り当てる。 */
+static int Kit1Midi(int voice, int darr, int slot, int style)
+{
+	const int kind = DrumKind(style);
+	const int conga = (kind == 5 || darr == 1 || darr == 9);
+	const int clave = (kind == 5 || kind == 6 || darr == 2 || darr == 15);
+	const int metal = (kind == 2 || kind == 1);
+	switch (voice) {
+	case DV_KICK: return conga ? 64 : (metal ? 77 : 64);
+	case DV_KICK2: return conga ? 45 : 77;
+	case DV_SNARE: return conga ? 63 : (clave ? 75 : 60);
+	case DV_SNARE2: return conga ? 62 : 61;
+	case DV_RIM: return 75;
+	case DV_CLAP: return 54;
+	case DV_HAT:
+		if (clave && (slot & 2)) return 75;
+		if (kind == 6) return ((slot & 4) ? 56 : 70);
+		return ((slot & 2) ? 80 : 81);
+	case DV_OHAT: return (kind == 6) ? 56 : 81;
+	case DV_PEDAL: return 80;
+	case DV_RIDE: return ((slot % 4) == 0) ? 81 : 80;
+	case DV_RIDE2: return 80;
+	case DV_BELL: return (kind == 5 || darr == 15) ? 67 : ((kind == 6) ? 56 : 67);
+	case DV_CRASH: return 81;
+	case DV_CRASH2: return 68;
+	case DV_SPLASH: return 80;
+	case DV_CHINA: return (metal || darr == 13) ? 68 : 56;
+	case DV_TOM: return (slot & 4) ? 65 : 66;
+	default: return 81;
+	}
+}
+
+/* 表示番号。index 9 = ch10 = ドラム0、index 10 = ch11 = ドラム1。 */
+static int DrumKitOfChannel(int ch, int requested)
+{
+	if (ch == 9 || ch == 25) return 0;
+	if (ch == 10) return 1;
+	return requested ? 1 : 0;
+}
+
 static int FmPad(int voice)
 {
 	switch (voice) {
-	case DV_KICK: return 0;
-	case DV_SNARE: case DV_CLAP: return 1;
-	case DV_CRASH: case DV_OHAT: case DV_RIDE: return 2;
-	case DV_HAT: return 3;
+	case DV_KICK: case DV_KICK2: return 0;
+	case DV_SNARE: case DV_SNARE2: case DV_CLAP: return 1;
+	case DV_CRASH: case DV_CRASH2: case DV_SPLASH: case DV_CHINA:
+	case DV_OHAT: case DV_RIDE: case DV_RIDE2: case DV_BELL: return 2;
+	case DV_HAT: case DV_PEDAL: return 3;
 	case DV_TOM: return 4;
 	default: return 5;
 	}
@@ -1821,6 +1984,12 @@ static int DrumVel(int voice, int slot, int introSoft)
 	else if (voice == DV_OHAT || voice == DV_CRASH) vel = 108;
 	else if (voice == DV_SNARE || voice == DV_CLAP) vel = accent ? 118 : 98;
 	else if (voice == DV_KICK) vel = (slot == 0) ? 122 : (accent ? 108 : 90);
+	else if (voice == DV_KICK2) vel = accent ? 104 : 86;
+	else if (voice == DV_SNARE2) vel = accent ? 96 : 58;
+	else if (voice == DV_PEDAL) vel = accent ? 72 : 54;
+	else if (voice == DV_BELL || voice == DV_SPLASH) vel = accent ? 100 : 78;
+	else if (voice == DV_CHINA || voice == DV_CRASH2) vel = 114;
+	else if (voice == DV_RIDE2) vel = accent ? 96 : 74;
 	else if (voice == DV_RIM) vel = accent ? 80 : 64;
 	else vel = accent ? 100 : 78;
 	if (introSoft) vel -= 16;
@@ -1853,6 +2022,8 @@ static void PlaceDrumNote(Ctx* c, int ch, uint32_t tick, int midi, int vel, int 
 		else if (midi == 42 || midi == 44) voice = DV_HAT;
 		else if (midi == 36 || midi == 35) voice = DV_KICK;
 		else if (midi == 38 || midi == 40) voice = DV_SNARE;
+		else if (midi == 37 || midi == 75) voice = DV_RIM;
+		else if (midi == 81 || midi == 80 || midi == 67 || midi == 68 || midi == 56) voice = DV_RIDE;
 		else if (midi >= 41 && midi <= 50) voice = DV_TOM;
 		PlaceDrum(c, ch, tick, voice, vel, dur);
 		return;
@@ -6124,6 +6295,391 @@ static void PaintPulse(int style, int pat, int bar, int section, int div, int en
 	}
 }
 
+/* 伴奏アレンジ A〜P とは別の、ドラム専用 A〜P。
+   スタイルが描いたポケットは残し、キック2本・スネア2本・リム・オープン／ペダルハイハット・
+   クラッシュ1/2・ライド1/2・ベル・スプラッシュ・チャイナをアレンジごとに割り当てる。
+   ch11（ドラム1）へ出すときは同じ格子をトライアングル／クラベス／コンガへ読み替える。 */
+static void ApplyDrumArrange(int style, int darr, int bar, int section, int div, int ending, uint16_t* drm)
+{
+	if (!drm || div < 1) return;
+	if (div > 16) div = 16;
+	if (style < 0 || style >= SC_AS_COUNT) style = 0;
+	darr &= 15;
+	const int kind = DrumKind(style);
+	const int quiet = StyleQuiet(style);
+	const int waltz = (div == 12) || (kind == 9 && (style == SC_AS_WALTZ || style == SC_AS_SWING3 || style == SC_AS_POLKA));
+	uint16_t keep[DV_COUNT];
+	for (int v = 0; v < DV_COUNT; v++) keep[v] = drm[v];
+
+	auto slotOf = [&](int s16) -> int {
+		if (s16 < 0) return -1;
+		if (div >= 16) return (s16 < 16) ? s16 : -1;
+		int s = s16 * div / 16;
+		if (s >= div) s = div - 1;
+		return (s >= 0 && s < 16) ? s : -1;
+	};
+	auto add16 = [&](int voice, uint16_t m) {
+		if (voice < 0 || voice >= DV_COUNT) return;
+		for (int s = 0; s < 16; s++) if (m & (uint16_t)(1u << s)) {
+			int d = slotOf(s);
+			if (d >= 0) drm[voice] = (uint16_t)(drm[voice] | (uint16_t)(1u << d));
+		}
+	};
+	auto set16 = [&](int voice, uint16_t m) {
+		if (voice < 0 || voice >= DV_COUNT) return;
+		drm[voice] = 0;
+		add16(voice, m);
+	};
+
+	/* 16分格子。bit0=1拍目。2拍=0x0010、3拍=0x0100、4拍=0x1000、8分裏=0x4444、16分e=0x2222。 */
+	const uint16_t beat = 0x1111u;
+	const uint16_t and8 = 0x4444u;
+	const uint16_t e16 = 0x2222u;
+	const uint16_t a16 = 0x8888u;
+	const uint16_t quarters = 0x1111u;
+	const uint16_t back = 0x1010u;
+	const uint16_t clave32 = 0x1249u; /* 0,3,6,9,12 */
+	const uint16_t tumbao = 0x0449u;  /* 0,3,6,10 */
+
+	if (ending) {
+		add16(DV_CRASH, 0x0001u);
+		add16(DV_CRASH2, 0x0001u);
+		if (darr == 5 || darr == 13 || kind == 2 || kind == 1) add16(DV_CHINA, 0x0001u);
+		if (darr == 1 || darr == 7 || kind == 2) add16(DV_KICK2, 0x0001u);
+		if (darr == 12 || kind == 3 || kind == 4) add16(DV_SPLASH, 0x0001u);
+		if (kind == 3 || kind == 9) add16(DV_RIDE, 0x0001u);
+		else add16(DV_BELL, 0x0001u);
+		return;
+	}
+
+	switch (darr) {
+	case 0: /* A そのスタイルの基本キット＋ペダルと頭のクラッシュ1 */
+		if (kind == 3 || kind == 4) {
+			add16(DV_BELL, beat);
+			add16(DV_PEDAL, back);
+			if (!drm[DV_RIDE]) add16(DV_RIDE, 0x5555u);
+		} else if (kind == 6) {
+			add16(DV_OHAT, and8);
+			add16(DV_PEDAL, 0x0100u);
+		} else if (kind == 9) {
+			add16(DV_PEDAL, 0x0010u);
+			add16(DV_RIDE, 0x0001u);
+			if ((bar & 3) == 0 && !quiet) add16(DV_CRASH, 0x0001u);
+		} else if (kind == 5) {
+			add16(DV_BELL, clave32);
+			add16(DV_PEDAL, back);
+		} else if (kind == 2) {
+			add16(DV_KICK2, 0x1111u);
+			add16(DV_CRASH, 0x0001u);
+		} else {
+			add16(DV_PEDAL, back);
+			if ((bar & 3) == 0) add16(DV_CRASH, 0x0001u);
+		}
+		break;
+	case 1: /* B ダブルバス。族ごとに踏み方が違う */
+		if (kind == 2) {
+			add16(DV_KICK, 0x5555u);
+			add16(DV_KICK2, 0xAAAAu);
+		} else if (kind == 1) {
+			add16(DV_KICK2, 0x4444u);
+			add16(DV_KICK, beat);
+		} else if (kind == 6) {
+			set16(DV_KICK, 0x0100u);
+			add16(DV_KICK2, 0x0100u);
+			add16(DV_OHAT, and8);
+		} else if (kind == 3) {
+			add16(DV_KICK2, back);
+			add16(DV_PEDAL, back);
+		} else if (kind == 5) {
+			add16(DV_KICK2, tumbao);
+		} else if (kind == 9) {
+			add16(DV_KICK2, 0x0101u);
+		} else if (kind == 8) {
+			add16(DV_KICK2, 0x1001u);
+			add16(DV_KICK, 0x0100u);
+		} else if (kind == 7) {
+			add16(DV_KICK, beat);
+			add16(DV_KICK2, and8);
+		} else {
+			add16(DV_KICK2, e16);
+		}
+		break;
+	case 2: /* C リムショット主体。スネアは裏に残すか消す */
+		drm[DV_RIM] = (uint16_t)(drm[DV_RIM] | drm[DV_SNARE]);
+		if (kind == 3 || kind == 9 || kind == 4 || quiet) drm[DV_SNARE] = 0;
+		else drm[DV_SNARE] = (uint16_t)(drm[DV_SNARE] & back);
+		add16(DV_PEDAL, back);
+		drm[DV_OHAT] = 0;
+		if (kind == 5 || kind == 6) add16(DV_RIM, clave32);
+		if (kind == 2) { drm[DV_SNARE] = (uint16_t)(drm[DV_SNARE] & back); add16(DV_RIM, 0x4444u); }
+		break;
+	case 3: /* D オープンハイハット */
+		if (kind == 6) {
+			set16(DV_OHAT, and8);
+			set16(DV_KICK, 0x0100u);
+			add16(DV_RIM, and8);
+		} else if (kind == 3 || kind == 4) {
+			add16(DV_OHAT, 0x4444u);
+			add16(DV_RIDE2, 0x1111u);
+			add16(DV_PEDAL, back);
+		} else if (kind == 9) {
+			set16(DV_OHAT, back);
+			add16(DV_PEDAL, 0x0101u);
+			drm[DV_HAT] = (uint16_t)(drm[DV_HAT] & beat);
+		} else if (kind == 5) {
+			set16(DV_OHAT, 0x4444u);
+			add16(DV_BELL, clave32);
+		} else if (kind == 8) {
+			set16(DV_OHAT, 0xF000u);
+			add16(DV_HAT, 0x0FFFu);
+		} else {
+			set16(DV_OHAT, and8);
+			add16(DV_PEDAL, beat);
+		}
+		drm[DV_HAT] = (uint16_t)(drm[DV_HAT] & (uint16_t)~drm[DV_OHAT]);
+		break;
+	case 4: /* E スネア2本 */
+		if (kind == 2) {
+			add16(DV_SNARE, 0x1111u);
+			add16(DV_SNARE2, a16);
+		} else if (kind == 8 || kind == 11 || kind == 7) {
+			add16(DV_SNARE2, 0x1000u);
+			add16(DV_CLAP, back);
+			add16(DV_SNARE2, 0x0800u);
+		} else if (kind == 3 || kind == 9) {
+			add16(DV_SNARE2, back);
+			add16(DV_PEDAL, back);
+		} else if (kind == 5) {
+			add16(DV_SNARE2, 0x0840u);
+			add16(DV_RIM, clave32);
+		} else if (kind == 6) {
+			add16(DV_SNARE2, 0x0100u);
+			add16(DV_RIM, and8);
+		} else {
+			/* 2拍は38、4拍とゴーストは40 */
+			drm[DV_SNARE] = (uint16_t)(drm[DV_SNARE] & (uint16_t)~0x1000u);
+			add16(DV_SNARE, 0x0010u);
+			add16(DV_SNARE2, (uint16_t)(0x1000u | a16));
+		}
+		break;
+	case 5: /* F シンバルを全部使う */
+		add16(DV_CRASH, 0x0001u);
+		add16(DV_CRASH2, (kind == 9) ? 0x0001u : 0x0100u);
+		add16(DV_SPLASH, (quiet || kind == 9) ? 0x0010u : 0x0044u);
+		add16(DV_CHINA, (kind == 2 || kind == 1 || kind == 7) ? back : 0x1000u);
+		add16(DV_BELL, (kind == 5 || kind == 3) ? clave32 : beat);
+		add16(DV_RIDE, 0x5555u);
+		add16(DV_RIDE2, 0x0101u);
+		if (kind == 6) { set16(DV_OHAT, and8); drm[DV_HAT] = (uint16_t)(drm[DV_HAT] & (uint16_t)~drm[DV_OHAT]); }
+		if (kind == 9 && quiet) { drm[DV_CHINA] = 0; drm[DV_SPLASH] = (uint16_t)(drm[DV_SPLASH] & 0x0001u); }
+		break;
+	case 6: /* G ハーフタイム */
+		set16(DV_SNARE, 0);
+		set16(DV_CLAP, 0);
+		add16(quiet ? DV_RIM : DV_SNARE, 0x0100u);
+		add16(DV_TOM, 0x0010u);
+		add16(DV_KICK2, 0x0001u);
+		if (kind == 2 || kind == 1) add16(DV_CHINA, 0x0100u);
+		if (kind == 7 || kind == 8) add16(DV_CLAP, 0x0100u);
+		if (kind == 6) { set16(DV_KICK, 0x0100u); add16(DV_OHAT, and8); }
+		else drm[DV_KICK] = (uint16_t)(drm[DV_KICK] & 0x0111u);
+		drm[DV_HAT] = (uint16_t)(drm[DV_HAT] & quarters);
+		if (kind == 3 || kind == 4) { drm[DV_HAT] = 0; add16(DV_RIDE, 0x5555u); add16(DV_PEDAL, 0x0100u); }
+		break;
+	case 7: /* H 16分ハット全開、裏にオープン */
+		if (kind == 9 || waltz) {
+			set16(DV_HAT, 0x5555u);
+			add16(DV_PEDAL, back);
+		} else if (kind == 4) {
+			set16(DV_HAT, 0x7777u);
+			add16(DV_OHAT, 0x8888u);
+		} else if (kind == 8) {
+			set16(DV_HAT, 0xFFF0u);
+			set16(DV_OHAT, 0xC000u);
+		} else if (kind == 6) {
+			set16(DV_HAT, 0x5555u);
+			set16(DV_OHAT, and8);
+		} else if (kind == 3) {
+			set16(DV_RIDE, 0xFFFFu);
+			add16(DV_BELL, beat);
+			add16(DV_PEDAL, back);
+		} else {
+			set16(DV_HAT, 0xFFFFu);
+			set16(DV_OHAT, 0x4040u);
+			add16(DV_KICK, beat);
+			if (kind == 2) add16(DV_KICK2, 0xAAAAu);
+		}
+		drm[DV_HAT] = (uint16_t)(drm[DV_HAT] & (uint16_t)~drm[DV_OHAT]);
+		break;
+	case 8: /* I ライドとベル */
+		drm[DV_HAT] = (uint16_t)(drm[DV_HAT] & 0x0001u);
+		if (kind == 4 || waltz) set16(DV_RIDE, 0x7777u);
+		else if (kind == 3) set16(DV_RIDE, 0x5555u);
+		else set16(DV_RIDE, 0x5555u);
+		add16(DV_BELL, (kind == 5) ? clave32 : beat);
+		add16(DV_RIDE2, (bar & 1) ? 0x0100u : 0x0001u);
+		add16(DV_PEDAL, back);
+		if (kind == 2 || kind == 7) add16(DV_KICK, beat);
+		break;
+	case 9: /* J ゴースト */
+		if (kind == 9 || quiet) add16(DV_SNARE2, 0x0010u);
+		else if (kind == 4) add16(DV_SNARE2, 0x4924u);
+		else if (kind == 8) add16(DV_SNARE2, 0x0FF0u);
+		else add16(DV_SNARE2, (uint16_t)(a16 | e16));
+		add16(DV_RIM, 0x0080u);
+		if (kind != 3 && kind != 9) add16(DV_OHAT, 0x8000u);
+		if (kind == 10 || kind == 0) add16(DV_KICK2, 0x0840u);
+		if (kind == 5) add16(DV_RIM, clave32);
+		break;
+	case 10: /* K 全員でキメ */
+		set16(DV_HAT, 0);
+		set16(DV_OHAT, 0);
+		if (kind == 6) {
+			set16(DV_KICK, 0x0100u);
+			set16(DV_SNARE, 0x0100u);
+			set16(DV_CRASH, 0x0100u);
+			add16(DV_CHINA, 0x0100u);
+		} else if (kind == 3 || kind == 4 || waltz) {
+			set16(DV_KICK, 0x0101u);
+			set16(DV_SNARE, 0x0101u);
+			set16(DV_CRASH, 0x0001u);
+			set16(DV_RIDE, 0x0100u);
+		} else if (kind == 5) {
+			set16(DV_RIM, clave32);
+			set16(DV_BELL, clave32);
+			set16(DV_KICK, tumbao);
+			add16(DV_CRASH, 0x0001u);
+		} else if (kind == 9) {
+			set16(DV_KICK, 0x0001u);
+			set16(DV_SNARE, 0x0001u);
+			set16(DV_CRASH, 0x0001u);
+			add16(DV_RIDE, 0x0100u);
+		} else {
+			set16(DV_KICK, 0x1041u);  /* 0, 6, 12 */
+			set16(DV_SNARE, 0x1010u);
+			set16(DV_CRASH, 0x0041u);
+			add16(DV_CRASH2, 0x1000u);
+			if (kind == 2 || kind == 1) add16(DV_CHINA, 0x1000u);
+			if (kind == 2) add16(DV_KICK2, 0x1041u);
+		}
+		break;
+	case 11: /* L ブラシ／クロススティック */
+		drm[DV_RIM] = (uint16_t)(drm[DV_RIM] | drm[DV_SNARE]);
+		drm[DV_SNARE] = 0;
+		drm[DV_CRASH] = 0;
+		drm[DV_CHINA] = 0;
+		set16(DV_RIDE2, (kind == 4 || waltz) ? 0x7777u : 0x5555u);
+		add16(DV_PEDAL, quarters);
+		add16(DV_SNARE2, (quiet || kind == 9) ? back : 0x1110u);
+		if (kind == 6) { set16(DV_KICK, 0x0100u); add16(DV_RIM, and8); }
+		break;
+	case 12: /* M 高域シンバル */
+		add16(DV_SPLASH, (kind == 2) ? 0x1111u : 0x4545u);
+		add16(DV_CRASH2, 0x0101u);
+		add16(DV_BELL, and8);
+		if (kind != 9) set16(DV_OHAT, 0x4040u);
+		else add16(DV_OHAT, 0x0010u);
+		drm[DV_HAT] = (uint16_t)(drm[DV_HAT] & (uint16_t)~drm[DV_OHAT]);
+		drm[DV_CHINA] = 0;
+		break;
+	case 13: /* N チャイナとフロア、重いバス */
+		add16(DV_CHINA, (kind == 6) ? 0x0100u : back);
+		add16(DV_TOM, (kind == 5) ? tumbao : 0x4444u);
+		add16(DV_KICK2, (kind == 2) ? 0x5555u : ((kind == 9) ? 0x0001u : 0x0101u));
+		if (kind == 7 || kind == 8) add16(DV_KICK, beat);
+		drm[DV_HAT] = (uint16_t)(drm[DV_HAT] & 0x1111u);
+		if (kind == 3) { drm[DV_CHINA] = (uint16_t)(drm[DV_CHINA] & 0x0001u); add16(DV_RIDE, 0x5555u); }
+		break;
+	case 14: /* O 偶数小節は締め、奇数小節は開ける */
+		if ((bar & 1) == 0) {
+			drm[DV_RIM] = (uint16_t)(drm[DV_RIM] | drm[DV_SNARE]);
+			if (kind == 3 || kind == 9) drm[DV_SNARE] = 0;
+			drm[DV_OHAT] = 0;
+			drm[DV_SPLASH] = 0;
+			add16(DV_PEDAL, back);
+			if (kind == 6 || kind == 5) add16(DV_RIM, (kind == 5) ? clave32 : and8);
+		} else {
+			add16(DV_OHAT, (kind == 8) ? 0xF000u : and8);
+			add16(DV_SPLASH, 0x0100u);
+			add16(DV_SNARE2, back);
+			if (kind == 2 || kind == 1) add16(DV_CHINA, 0x1000u);
+			if (kind == 7) { add16(DV_KICK, beat); add16(DV_CLAP, back); }
+			drm[DV_HAT] = (uint16_t)(drm[DV_HAT] & (uint16_t)~drm[DV_OHAT]);
+		}
+		break;
+	default: /* P 付点とポリリズム */
+		if (kind == 5) {
+			add16(DV_RIM, clave32);
+			add16(DV_BELL, clave32);
+			add16(DV_KICK2, tumbao);
+		} else if (kind == 3) {
+			add16(DV_BELL, clave32);
+			add16(DV_RIDE, 0x4924u);
+			add16(DV_PEDAL, 0x0100u);
+		} else if (kind == 8) {
+			add16(DV_HAT, 0x4924u);
+			add16(DV_SNARE2, 0x1248u);
+			add16(DV_CLAP, 0x0100u);
+		} else if (kind == 2) {
+			add16(DV_KICK, 0x1111u);
+			add16(DV_KICK2, 0x4924u);
+			add16(DV_CHINA, 0x1000u);
+		} else if (kind == 6) {
+			add16(DV_OHAT, 0x4924u);
+			add16(DV_RIM, clave32);
+			set16(DV_KICK, 0x0100u);
+		} else if (waltz || kind == 9) {
+			add16(DV_RIDE, 0x4924u);
+			add16(DV_PEDAL, 0x0100u);
+			add16(DV_BELL, 0x0001u);
+		} else {
+			add16(DV_KICK, 0x1041u);
+			add16(DV_RIM, clave32);
+			add16(DV_BELL, clave32);
+			add16(DV_CLAP, 0x0924u);
+			add16(DV_RIDE, 0x5555u);
+		}
+		break;
+	}
+
+	/* イントロ前半はチャイナとスプラッシュを出し過ぎない。キメとフルシンバルは残す。 */
+	if (section == SEC_INTRO && s_secLen > 1 && s_secIdx + 1 < s_secLen && darr != 5 && darr != 10) {
+		if (s_secIdx * 2 < s_secLen) {
+			drm[DV_CHINA] = 0;
+			drm[DV_SPLASH] = (uint16_t)(drm[DV_SPLASH] & 0x0001u);
+			drm[DV_SNARE2] = (uint16_t)(drm[DV_SNARE2] & quarters);
+		}
+	}
+	/* 間奏の前半はライドかリムを足して、本体のコピーに聞こえないようにする。 */
+	if (section == SEC_BREAK && s_secLen > 2 && s_secIdx * 2 < s_secLen && darr != 10) {
+		if (kind == 3 || kind == 4 || kind == 9) add16(DV_RIDE, 0x5555u);
+		else if (kind == 5 || kind == 6) add16(DV_RIM, clave32);
+		else add16(DV_RIDE2, beat);
+	}
+
+	/* 本体のフィル領域はスタイル側のスネア／タム／キックを戻す。シンバルの個性は残す。 */
+	if (section == SEC_BODY) {
+		const BarPlan& plD = PlanOfBar(bar);
+		int q = (div >= 4) ? (div / 4) : 1;
+		int fillFrom = div;
+		if (plD.turn == 1) fillFrom = div - q;
+		else if (plD.turn >= 2) fillFrom = div / 2;
+		if (fillFrom < div) {
+			uint16_t hi = 0;
+			for (int s = fillFrom; s < div && s < 16; s++) hi = (uint16_t)(hi | (uint16_t)(1u << s));
+			for (int v = 0; v < DV_COUNT; v++) {
+				if (v == DV_CRASH || v == DV_CRASH2 || v == DV_SPLASH || v == DV_CHINA || v == DV_BELL || v == DV_RIDE2)
+					continue;
+				drm[v] = (uint16_t)((drm[v] & (uint16_t)~hi) | (keep[v] & hi));
+			}
+			if (!quiet && darr != 2 && darr != 11) add16(DV_CRASH2, (uint16_t)(1u << (div - 1 < 15 ? div - 1 : 15)));
+		}
+	}
+	if (drm[DV_OHAT]) drm[DV_HAT] = (uint16_t)(drm[DV_HAT] & (uint16_t)~drm[DV_OHAT]);
+	(void)keep;
+	(void)quarters;
+}
+
 static void PlaceExpr(Ctx* c, int ch, uint32_t tick, int val);
 
 static void ChordAt(const BarInfo* b, int st, int* pc, int* ty)
@@ -9095,14 +9651,573 @@ static int DrumHitVol(int style, int voice, int slot, int div, int introSoft)
 		v = power ? 124 : (StyleQuiet(style) ? 78 : 110);
 	else if (voice == DV_KICK)
 		v = (slot == 0 || power) ? 122 : 102;
-	else if (voice == DV_CRASH || voice == DV_OHAT)
+	else if (voice == DV_CRASH || voice == DV_OHAT || voice == DV_CRASH2 || voice == DV_CHINA)
 		v = 112;
+	else if (voice == DV_KICK2)
+		v = power ? 116 : 98;
+	else if (voice == DV_SNARE2)
+		v = 62;
+	else if (voice == DV_PEDAL)
+		v = 58;
+	else if (voice == DV_SPLASH || voice == DV_BELL || voice == DV_RIDE2)
+		v = 92;
 	else if (voice == DV_RIM)
 		v = 82;
 	if (introSoft) v -= 16;
 	if (v < 36) v = 36;
 	if (v > 127) v = 127;
 	return v;
+}
+
+/* 曲の運び。この小節で今書いたノートだけを組み替える。
+   形式0（伴奏のみ）でもドラム・ベース・コードが変わる。ユーザーが元から置いた音は触らない。 */
+static int FlowIsDrumCh(int ch, const int* drumChs, int nDrum, int isFm)
+{
+	if (isFm && ch == 6) return 1;
+	for (int i = 0; i < nDrum; i++)
+		if (drumChs && drumChs[i] == ch) return 1;
+	return 0;
+}
+
+static int FlowIsBassCh(int ch, const int* bassCh, int nBass)
+{
+	for (int i = 0; i < nBass; i++)
+		if (bassCh && bassCh[i] == ch) return 1;
+	return 0;
+}
+
+static int FlowClass(int midi)
+{
+	if (midi == 35 || midi == 36) return 1;
+	if (midi == 38 || midi == 39 || midi == 40) return 2;
+	if (midi == 42 || midi == 44 || midi == 46) return 3;
+	if (midi == 37) return 4;
+	if (midi == 49 || midi == 51 || midi == 52 || midi == 53 || midi == 55 || midi == 57 || midi == 59) return 6;
+	if (midi >= 41 && midi <= 50) return 5;
+	return 7;
+}
+
+static int FlowNearest(int midi, int rootPc, int type)
+{
+	if (rootPc < 0 || midi < 0) return midi;
+	int tones[4];
+	int n = ChordTones(rootPc, type, 0, tones, 4);
+	if (n < 1) return midi;
+	int best = midi, bestD = 99;
+	for (int oct = -3; oct <= 4; oct++) {
+		for (int i = 0; i < n; i++) {
+			int m = tones[i] + oct * 12;
+			if (m < 0 || m > 127) continue;
+			int d = m - midi;
+			if (d < 0) d = -d;
+			if (d < bestD) { bestD = d; best = m; }
+		}
+	}
+	return best;
+}
+
+static void FlowSetPitch(Ctx* c, ScEvent& e, int midi)
+{
+	if (!c || midi < 0) return;
+	if (midi > 127) midi = 127;
+	if (e.kind == SC_EV_NOTE) e.a = (uint8_t)midi;
+	else if (e.kind == SC_EV_FM_NOTE && !(c->isFm && e.ch == 6)) e.a = PackFm(midi);
+}
+
+static void FlowAddVel(ScEvent& e, int dv)
+{
+	if (e.kind != SC_EV_NOTE || dv == 0) return;
+	int v = (int)e.b + dv;
+	if (v < 28) v = 28;
+	if (v > 127) v = 127;
+	e.b = (uint8_t)v;
+}
+
+static void ApplySongFlow(Ctx* c, int fromIdx, const BarInfo* b, int flow, int pos, int span,
+	int div, const int* drumChs, int nDrum, const int* bassCh, int nBass)
+{
+	if (!c || !c->ev || !c->n || !b || b->len < 4) return;
+	if (flow <= SC_MF_STYLE || flow >= SC_MF_COUNT) return;
+	if (fromIdx < 0) fromIdx = 0;
+	if (fromIdx > *c->n) return;
+	if (div < 1) div = 4;
+	if (div > 16) div = 16;
+	if (span < 1) span = 1;
+	if (pos < 0) pos = 0;
+	if (pos >= span) pos = span - 1;
+
+	const uint32_t t0 = b->t0;
+	const uint32_t t1 = b->t0 + (uint32_t)b->len;
+	const uint32_t half = t0 + (uint32_t)b->len / 2;
+	const int q = (div >= 4) ? (div / 4) : 1;
+	const int prog = (span <= 1) ? (pos * 100) : (pos * 100 / (span - 1));
+
+	struct Hit {
+		int idx;
+		int ch;
+		int midi;
+		int drum;
+		int bass;
+		int cls;
+		int slot;
+		int dur;
+		uint32_t tick;
+	};
+	Hit hits[384];
+	int nHit = 0;
+	for (int i = fromIdx; i < *c->n && nHit < 384; i++) {
+		ScEvent& e = c->ev[i];
+		if (!IsNoteKind(e.kind)) continue;
+		if (e.tick < t0 || e.tick >= t1) continue;
+		Hit& h = hits[nHit++];
+		h.idx = i;
+		h.ch = (int)e.ch;
+		h.drum = FlowIsDrumCh(h.ch, drumChs, nDrum, c->isFm);
+		h.bass = (!h.drum && FlowIsBassCh(h.ch, bassCh, nBass)) ? 1 : 0;
+		h.midi = -1;
+		if (!c->isFm && e.kind == SC_EV_NOTE) h.midi = (int)e.a;
+		else if (!h.drum) h.midi = PitchOf(e, c->isFm);
+		h.cls = h.drum ? FlowClass(h.midi) : 0;
+		h.dur = e.dur ? (int)e.dur : 1;
+		h.tick = e.tick;
+		uint32_t rel = e.tick - t0;
+		int slot = (int)((uint64_t)rel * (uint64_t)div / (uint64_t)b->len);
+		if (slot < 0) slot = 0;
+		if (slot >= div) slot = div - 1;
+		h.slot = slot;
+	}
+	if (nHit < 1) return;
+
+	for (int i = 1; i < nHit; i++) {
+		Hit key = hits[i];
+		int j = i - 1;
+		while (j >= 0 && (hits[j].tick > key.tick || (hits[j].tick == key.tick && hits[j].ch > key.ch))) {
+			hits[j + 1] = hits[j];
+			j--;
+		}
+		hits[j + 1] = key;
+	}
+
+	uint8_t dead[384];
+	memset(dead, 0, sizeof(dead));
+	auto chordAt = [&](uint32_t tick, int* root, int* type) {
+		*root = b->root;
+		*type = b->type;
+		if (b->root2 >= 0 && tick >= half) {
+			*root = b->root2;
+			*type = b->type2;
+		}
+	};
+	auto onQ = [&](int slot) { return q > 0 && (slot % q) == 0; };
+	auto on8 = [&](int slot) {
+		int e8 = (q >= 2) ? (q / 2) : q;
+		if (e8 < 1) e8 = 1;
+		return (slot % e8) == 0;
+	};
+	auto isBack = [&](int slot) {
+		if (slot == q || slot == q * 3) return 1;
+		if (div >= 12 && div < 16 && slot == q * 2) return 1;
+		return 0;
+	};
+
+	struct Clone {
+		int ch, midi, vel, gate, dur, drum;
+		uint32_t tick;
+	};
+	Clone clones[192];
+	int nClone = 0;
+
+	if (flow == SC_MF_MINIMAL || (flow == SC_MF_CLIMB && prog < 42)) {
+		/* 拍のなかで一番大事な打点だけ残す。白玉はそのまま。レゲエの裏打ちは拍内の唯一の音なので残る。 */
+		uint32_t pWin[32][4];
+		uint8_t pPri[32][4];
+		uint32_t dWin[32][8][4];
+		uint8_t dPri[32][8][4];
+		memset(pWin, 0, sizeof(pWin));
+		memset(pPri, 0, sizeof(pPri));
+		memset(dWin, 0, sizeof(dWin));
+		memset(dPri, 0, sizeof(dPri));
+		for (int k = 0; k < nHit; k++) {
+			int beat = hits[k].slot / q;
+			if (beat < 0) beat = 0;
+			if (beat > 3) beat = 3;
+			int pri = onQ(hits[k].slot) ? 2 : 1;
+			if (hits[k].drum) {
+				int cls = hits[k].cls;
+				if (cls < 1 || cls > 7) cls = 7;
+				if (cls == 6 && beat != 0) { dead[k] = 1; continue; }
+				int ch = hits[k].ch;
+				if (ch < 0 || ch >= 32) continue;
+				if (pri > dPri[ch][cls][beat]) {
+					dPri[ch][cls][beat] = (uint8_t)pri;
+					dWin[ch][cls][beat] = hits[k].tick;
+				}
+			} else if (hits[k].dur < b->len / 2 && hits[k].ch >= 0 && hits[k].ch < 32) {
+				int ch = hits[k].ch;
+				if (pri > pPri[ch][beat]) {
+					pPri[ch][beat] = (uint8_t)pri;
+					pWin[ch][beat] = hits[k].tick;
+				}
+			}
+		}
+		for (int k = 0; k < nHit; k++) {
+			if (dead[k]) continue;
+			int beat = hits[k].slot / q;
+			if (beat < 0) beat = 0;
+			if (beat > 3) beat = 3;
+			if (hits[k].drum) {
+				int cls = hits[k].cls;
+				if (cls < 1 || cls > 7) cls = 7;
+				int ch = hits[k].ch;
+				if (ch >= 0 && ch < 32 && dPri[ch][cls][beat] && hits[k].tick != dWin[ch][cls][beat])
+					dead[k] = 1;
+			} else if (hits[k].dur < b->len / 2 && hits[k].ch >= 0 && hits[k].ch < 32) {
+				int ch = hits[k].ch;
+				if (pPri[ch][beat] && hits[k].tick != pWin[ch][beat])
+					dead[k] = 1;
+			}
+			if (!dead[k] && flow == SC_MF_MINIMAL && !onQ(hits[k].slot))
+				FlowAddVel(c->ev[hits[k].idx], -8);
+			if (!dead[k] && flow == SC_MF_CLIMB)
+				FlowAddVel(c->ev[hits[k].idx], (prog - 48) / 3);
+		}
+	} else if (flow == SC_MF_HOOK) {
+		int headN = 0;
+		for (int k = 0; k < nHit; k++) if (hits[k].tick < half) headN++;
+		if (headN < 1) headN = 0;
+		else for (int k = 0; k < nHit; k++) {
+			ScEvent& e = c->ev[hits[k].idx];
+			if (hits[k].tick >= half) {
+				dead[k] = 1;
+				continue;
+			}
+			if (hits[k].tick + (uint32_t)hits[k].dur > half) {
+				int nd = (int)(half - hits[k].tick);
+				if (nd < 2) nd = 2;
+				e.dur = (uint16_t)nd;
+				hits[k].dur = nd;
+			}
+			if (nClone < 192 && hits[k].cls != 6) {
+				Clone& cl = clones[nClone++];
+				cl.ch = hits[k].ch;
+				cl.midi = hits[k].midi;
+				cl.vel = (e.kind == SC_EV_NOTE) ? (int)e.b : 96;
+				cl.gate = (e.kind == SC_EV_NOTE) ? (int)e.c : 70;
+				cl.dur = hits[k].dur;
+				cl.drum = hits[k].drum;
+				cl.tick = hits[k].tick;
+			}
+		}
+	} else if (flow == SC_MF_CALLRESP) {
+		const int call = ((pos & 1) == 0);
+		int keepKick = -1, keepBass = -1;
+		for (int k = 0; k < nHit; k++) {
+			if (call) {
+				if (hits[k].tick < half || !hits[k].drum || hits[k].cls != 1) continue;
+				if (keepKick < 0 || hits[k].tick < hits[keepKick].tick) keepKick = k;
+			} else if (hits[k].tick < half) {
+				if (hits[k].drum && hits[k].cls == 1 && (keepKick < 0 || hits[k].tick < hits[keepKick].tick))
+					keepKick = k;
+				if (hits[k].bass && (keepBass < 0 || hits[k].tick < hits[keepBass].tick))
+					keepBass = k;
+			}
+		}
+		for (int k = 0; k < nHit; k++) {
+			ScEvent& e = c->ev[hits[k].idx];
+			if (call) {
+				if (hits[k].tick >= half && k != keepKick) dead[k] = 1;
+				else FlowAddVel(e, 8);
+				if (!dead[k] && hits[k].tick + (uint32_t)hits[k].dur > half && k != keepKick) {
+					int nd = (int)(half - hits[k].tick);
+					if (nd < 2) nd = 2;
+					e.dur = (uint16_t)nd;
+				}
+			} else if (hits[k].tick < half && k != keepKick && k != keepBass) {
+				dead[k] = 1;
+			} else if (!hits[k].drum && !hits[k].bass && hits[k].midi >= 0 && hits[k].tick >= half) {
+				int root, type;
+				chordAt(hits[k].tick, &root, &type);
+				int m = FlowNearest(hits[k].midi + 4, root, type);
+				if (m < 48) m += 12;
+				if (m > 96) m -= 12;
+				FlowSetPitch(c, e, m);
+				FlowAddVel(e, 6);
+			}
+		}
+	} else if (flow == SC_MF_LEAP) {
+		int ord[32];
+		int prevP[32];
+		memset(ord, 0, sizeof(ord));
+		for (int i = 0; i < 32; i++) prevP[i] = -1;
+		for (int k = 0; k < nHit; k++) {
+			if (hits[k].drum) {
+				if (hits[k].cls == 3 && !on8(hits[k].slot)) dead[k] = 1;
+				else if ((hits[k].cls == 5 || hits[k].cls == 7) && hits[k].slot < div - q) dead[k] = 1;
+				else if ((hits[k].cls == 1 || hits[k].cls == 2) && onQ(hits[k].slot)) {
+					ScEvent& e = c->ev[hits[k].idx];
+					if (e.kind == SC_EV_NOTE && e.b < 108) e.b = 108;
+				}
+				continue;
+			}
+			if (!onQ(hits[k].slot) && hits[k].dur < b->len / 6) {
+				dead[k] = 1;
+				continue;
+			}
+			int ch = hits[k].ch;
+			if (ch < 0 || ch >= 32 || hits[k].midi < 0) continue;
+			int o = ord[ch]++;
+			if (prevP[ch] >= 0 && (o & 1)) {
+				int jump = hits[k].bass ? (((o & 2) == 0) ? 12 : -12) : (((o & 2) == 0) ? 7 : -5);
+				int root, type;
+				chordAt(hits[k].tick, &root, &type);
+				int m = FlowNearest(prevP[ch] + jump, root, type);
+				if (hits[k].bass) {
+					while (m > 55) m -= 12;
+					while (m < 28) m += 12;
+				} else {
+					while (m > 96) m -= 12;
+					while (m < 52) m += 12;
+				}
+				FlowSetPitch(c, c->ev[hits[k].idx], m);
+				hits[k].midi = m;
+			}
+			prevP[ch] = hits[k].midi;
+		}
+		for (int k = 0; k < nHit; k++) {
+			if (dead[k] || hits[k].drum) continue;
+			uint32_t nxt = t1;
+			for (int j = k + 1; j < nHit; j++) {
+				if (dead[j] || hits[j].ch != hits[k].ch) continue;
+				if (hits[j].tick > hits[k].tick) { nxt = hits[j].tick; break; }
+			}
+			int room = (int)(nxt - hits[k].tick);
+			if (room > hits[k].dur && room < 65535) {
+				int cap = b->len / 2;
+				if (room > cap) room = cap;
+				if (room > hits[k].dur) c->ev[hits[k].idx].dur = (uint16_t)room;
+			}
+		}
+	} else if (flow == SC_MF_STEP) {
+		int lastP[32];
+		for (int i = 0; i < 32; i++) lastP[i] = -1;
+		for (int k = 0; k < nHit; k++) {
+			if (hits[k].drum) {
+				if (hits[k].cls == 5 || hits[k].cls == 4) dead[k] = 1;
+				else if (hits[k].cls == 2 && !isBack(hits[k].slot) && !onQ(hits[k].slot)) dead[k] = 1;
+				else if (hits[k].cls == 3 && !on8(hits[k].slot)) dead[k] = 1;
+				else if (hits[k].cls == 3 && c->ev[hits[k].idx].kind == SC_EV_NOTE)
+					c->ev[hits[k].idx].b = 78;
+				continue;
+			}
+			int ch = hits[k].ch;
+			if (ch < 0 || ch >= 32 || hits[k].midi < 0) continue;
+			int prev = lastP[ch];
+			if (prev >= 0) {
+				int root, type;
+				chordAt(hits[k].tick, &root, &type);
+				int m = hits[k].midi;
+				if (hits[k].bass && root >= 0) {
+					int goal = 36 + (root % 12);
+					while (goal < prev - 6) goal += 12;
+					while (goal > prev + 6) goal -= 12;
+					int dir = (goal > prev) ? 1 : (goal < prev ? -1 : 0);
+					int dist = goal - prev;
+					if (dist < 0) dist = -dist;
+					m = prev + dir * (dist > 2 ? 2 : dist);
+				} else {
+					int dlt = m - prev;
+					if (dlt > 2 || dlt < -2) {
+						int dir = (dlt > 0) ? 1 : -1;
+						int stepped = prev + dir * 2;
+						int snapped = FlowNearest(stepped, root, type);
+						int sd = snapped - stepped;
+						if (sd < 0) sd = -sd;
+						m = (sd <= 2) ? snapped : stepped;
+					}
+				}
+				if (m < 0) m = 0;
+				if (m > 127) m = 127;
+				if (m != hits[k].midi) {
+					FlowSetPitch(c, c->ev[hits[k].idx], m);
+					hits[k].midi = m;
+				}
+			}
+			lastP[ch] = hits[k].midi;
+		}
+	} else if (flow == SC_MF_CLIMB) {
+		for (int k = 0; k < nHit; k++) {
+			int ramp = (prog - 36) / 3 + hits[k].slot * 14 / div;
+			FlowAddVel(c->ev[hits[k].idx], ramp);
+			if (!hits[k].drum && hits[k].midi >= 0 && prog >= 70 && hits[k].slot >= div - q
+				&& hits[k].dur < b->len / 3 && !hits[k].bass) {
+				int root, type;
+				chordAt(hits[k].tick, &root, &type);
+				int m = FlowNearest(hits[k].midi + 7, root, type);
+				while (m > 98) m -= 12;
+				while (m < 60) m += 12;
+				FlowSetPitch(c, c->ev[hits[k].idx], m);
+			}
+		}
+	} else if (flow == SC_MF_ORNATE) {
+		int perCh[32];
+		memset(perCh, 0, sizeof(perCh));
+		int added = 0;
+		for (int k = 0; k + 1 < nHit && added < 12; k++) {
+			if (hits[k].drum || hits[k].midi < 0) continue;
+			if (hits[k].ch < 0 || hits[k].ch >= 32) continue;
+			if (perCh[hits[k].ch] >= 2) continue;
+			if (hits[k].dur >= b->len / 3) continue;
+			const Hit* nxt = 0;
+			for (int j = k + 1; j < nHit; j++) {
+				if (hits[j].ch != hits[k].ch || hits[j].drum) continue;
+				if (hits[j].tick > hits[k].tick) { nxt = &hits[j]; break; }
+			}
+			if (!nxt) continue;
+			uint32_t gap0 = hits[k].tick + (uint32_t)hits[k].dur;
+			if (nxt->tick <= gap0) continue;
+			uint32_t gap = nxt->tick - gap0;
+			if (gap < (uint32_t)(b->len / 8)) continue;
+			int each = (int)gap / 2;
+			int six = b->len / 16;
+			if (six < 2) six = 2;
+			if (each > six) each = six;
+			if (each < 2) continue;
+			int dir = (perCh[hits[k].ch] & 1) ? -1 : 2;
+			int m = hits[k].midi + dir;
+			if (m < 0) m = 0;
+			if (m > 127) m = 127;
+			int vel = 70;
+			if (c->ev[hits[k].idx].kind == SC_EV_NOTE) {
+				vel = (int)c->ev[hits[k].idx].b - 16;
+				if (vel < 42) vel = 42;
+			}
+			if (nClone < 192) {
+				Clone& cl = clones[nClone++];
+				cl.ch = hits[k].ch;
+				cl.midi = m;
+				cl.vel = vel;
+				cl.gate = 46;
+				cl.dur = each;
+				cl.drum = 0;
+				cl.tick = gap0;
+				perCh[hits[k].ch]++;
+				added++;
+			}
+		}
+	}
+
+	if (nHit > 0) {
+		int n = *c->n;
+		int w = fromIdx;
+		for (int i = fromIdx; i < n; i++) {
+			int drop = 0;
+			for (int k = 0; k < nHit; k++) {
+				if (hits[k].idx == i && dead[k]) { drop = 1; break; }
+			}
+			if (drop) continue;
+			if (w != i) c->ev[w] = c->ev[i];
+			w++;
+		}
+		*c->n = w;
+	}
+
+	const uint32_t shift = (uint32_t)b->len / 2;
+	for (int i = 0; i < nClone && !c->overflow; i++) {
+		uint32_t tk = clones[i].tick;
+		int dur = clones[i].dur;
+		int midi = clones[i].midi;
+		if (flow == SC_MF_HOOK) {
+			tk += shift;
+			if (tk >= t1 || midi < 0) continue;
+			if (tk + (uint32_t)dur > t1) dur = (int)(t1 - tk);
+			if (dur < 2) dur = 2;
+			if (!clones[i].drum && b->root2 >= 0)
+				midi = FlowNearest(midi, b->root2, b->type2);
+		}
+		if (tk >= t1 || midi < 0) continue;
+		PlaceNote(c, clones[i].ch, tk, midi, dur, clones[i].vel, clones[i].gate);
+	}
+
+	if (flow == SC_MF_CALLRESP && (pos & 1) == 0 && b->root >= 0 && !c->overflow) {
+		int bestCh = -1, bestN = 0;
+		int cntCh[32];
+		memset(cntCh, 0, sizeof(cntCh));
+		for (int k = 0; k < nHit; k++) {
+			if (hits[k].drum || hits[k].bass) continue;
+			if (hits[k].ch < 0 || hits[k].ch >= 32) continue;
+			cntCh[hits[k].ch]++;
+			if (cntCh[hits[k].ch] > bestN) { bestN = cntCh[hits[k].ch]; bestCh = hits[k].ch; }
+		}
+		if (bestCh >= 0) {
+			int m = FlowNearest(64, b->root2 >= 0 ? b->root2 : b->root, b->root2 >= 0 ? b->type2 : b->type);
+			int dur = b->len / (div > 0 ? div : 4);
+			if (dur < 2) dur = 2;
+			PlaceNote(c, bestCh, half, m, dur * (q > 0 ? q : 1), 104, 80);
+		}
+	}
+
+	if (flow == SC_MF_CLIMB && prog >= 58 && nDrum > 0 && drumChs && !c->overflow) {
+		int hatOn[16];
+		int anyHat = 0;
+		memset(hatOn, 0, sizeof(hatOn));
+		int nNow = *c->n;
+		for (int i = fromIdx; i < nNow; i++) {
+			ScEvent& e = c->ev[i];
+			if (!IsNoteKind(e.kind) || e.tick < t0 || e.tick >= t1) continue;
+			if (!FlowIsDrumCh((int)e.ch, drumChs, nDrum, c->isFm)) continue;
+			int midi = (!c->isFm && e.kind == SC_EV_NOTE) ? (int)e.a : -1;
+			if (FlowClass(midi) != 3) continue;
+			anyHat = 1;
+			int slot = (int)((uint64_t)(e.tick - t0) * (uint64_t)div / (uint64_t)b->len);
+			if (slot >= 0 && slot < 16) hatOn[slot] = 1;
+		}
+		int step = (q >= 2) ? (q / 2) : q;
+		if (step < 1) step = 1;
+		int added = 0;
+		if (anyHat) {
+			int slotDur = b->len / div;
+			if (slotDur < 2) slotDur = 2;
+			for (int slot = 0; slot < div && added < 8 && !c->overflow; slot += step) {
+				if (slot < 16 && hatOn[slot]) continue;
+				uint32_t tk = t0 + (uint32_t)((uint64_t)slot * (uint64_t)b->len / (uint64_t)div);
+				PlaceNote(c, drumChs[0], tk, 42, slotDur, 64 + prog / 8, 48);
+				added++;
+			}
+		}
+		if (prog >= 88 && !c->overflow) {
+			int slot = (div > q) ? (div - q) : 0;
+			uint32_t tk = t0 + (uint32_t)((uint64_t)slot * (uint64_t)b->len / (uint64_t)div);
+			PlaceNote(c, drumChs[0], tk, 49, b->len / 4, 116, 70);
+		}
+	}
+
+	if (flow == SC_MF_ORNATE && nDrum > 0 && drumChs && !c->isFm && !c->overflow) {
+		int hatOn[16];
+		int anyHat = 0;
+		memset(hatOn, 0, sizeof(hatOn));
+		int nNow = *c->n;
+		for (int i = fromIdx; i < nNow; i++) {
+			ScEvent& e = c->ev[i];
+			if (e.kind != SC_EV_NOTE || e.tick < t0 || e.tick >= t1) continue;
+			if (!FlowIsDrumCh((int)e.ch, drumChs, nDrum, 0)) continue;
+			if (FlowClass((int)e.a) != 3) continue;
+			anyHat = 1;
+			int slot = (int)((uint64_t)(e.tick - t0) * (uint64_t)div / (uint64_t)b->len);
+			if (slot >= 0 && slot < 16) hatOn[slot] = 1;
+		}
+		if (anyHat && div >= 8) {
+			int slotDur = b->len / div;
+			if (slotDur < 2) slotDur = 2;
+			int added = 0;
+			for (int slot = 1; slot + 1 < div && added < 4 && !c->overflow; slot++) {
+				if (slot >= 16 || hatOn[slot]) continue;
+				if (!hatOn[slot - 1] || !hatOn[slot + 1]) continue;
+				uint32_t tk = t0 + (uint32_t)((uint64_t)slot * (uint64_t)b->len / (uint64_t)div);
+				PlaceNote(c, drumChs[0], tk, 42, slotDur, 52, 40);
+				added++;
+			}
+		}
+	}
 }
 
 int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrangeOpt* opt, ScAutoArrangeResult* out)
@@ -9321,7 +10436,7 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 			for (int k = 0; k < nDrum; k++) if (drumChs[k] == dst) dup = 1;
 			if (!dup && nDrum < 32) {
 				drumChs[nDrum] = dst;
-				drumChSlot[nDrum] = (ch >= 0 && ch < 32 && opt->drumSlot[ch]) ? 1 : 0;
+				drumChSlot[nDrum] = (uint8_t)DrumKitOfChannel(dst, (ch >= 0 && ch < 32 && opt->drumSlot[ch]) ? 1 : 0);
 				nDrum++;
 			}
 			break;
@@ -9338,7 +10453,7 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 			for (int k = 0; k < nDrum; k++) if (drumChs[k] == dst) dup = 1;
 			if (dup) continue;
 			drumChs[nDrum] = dst;
-			drumChSlot[nDrum] = opt->drumSlot[ch] ? 1 : 0;
+			drumChSlot[nDrum] = (uint8_t)DrumKitOfChannel(dst, opt->drumSlot[ch] ? 1 : 0);
 			nDrum++;
 		}
 		const int keptMelody = melodyCh;
@@ -9722,6 +10837,7 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 				b.nodeHasOpt = 1;
 				b.nodeIdx = (uint8_t)ni;
 				b.nodeArr = (uint8_t)(nd.arrange & 15);
+				b.nodeDrum = (uint8_t)(nd.drumArrange & 15);
 				b.nodeForm = (nd.form <= 100) ? nd.form : 100;
 				b.nodeFlow = (nd.melFlow < SC_MF_COUNT) ? nd.melFlow : 0;
 				b.nodeLoopBars = (uint8_t)barsPerLoop;
@@ -10058,6 +11174,7 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 	const int nPrior = nEmit;
 	int activeNode = -1;
 	int curPat = patVar;
+	int curDrum = 0;
 	int curForm = form;
 	int curFlow = 0;
 	for (int bi = 0; bi < nBars && !ctx.overflow; bi++) {
@@ -10065,6 +11182,7 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 		if (b.nodeHasOpt && (int)b.nodeIdx != activeNode) {
 			activeNode = (int)b.nodeIdx;
 			curPat = (int)(b.nodeArr & 15);
+			curDrum = (int)(b.nodeDrum & 15);
 			curForm = (int)b.nodeForm;
 			curFlow = (int)b.nodeFlow;
 			int nLoop = (b.nodeLoopBars >= 4) ? (int)b.nodeLoopBars : s_loopBars;
@@ -10248,8 +11366,10 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 			s_secLen = (b.section == SEC_INTRO) ? (introN > 0 ? introN : 1) : (b.section == SEC_BREAK) ? (breakN > 0 ? breakN : 1) : 1;
 		/* エンディングの後ろに曲が続く場合、最終小節でも s_endRem=1 として白玉停止を防ぎターンアラウンド演奏させる */
 		s_endRem = (b.section == SEC_END) ? ((endFromEnd <= 0 && b.hasNextBar) ? 1 : endFromEnd) : 0;
+		const int barWrote = *evCount;
 		PaintPulse(opt->style, curPat, barAt, b.section, div,
 			finalEndBar ? 1 : 0, drm);
+		ApplyDrumArrange(opt->style, curDrum, barAt, b.section, div, finalEndBar ? 1 : 0, drm);
 		s_nextRootPc = (b.root >= 0) ? b.root : effTonic;
 		if (bi + 1 < nBars && bars[bi + 1].root >= 0)
 			s_nextRootPc = bars[bi + 1].root;
@@ -10260,8 +11380,11 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 				melodyCh, (genMel && curForm >= 1) ? 1 : 0);
 		if ((b.section != SEC_BREAK || s_secLen >= 3) && !ctx.overflow) {
 			int dDur = (b.len / div > 12) ? 12 : (b.len / div > 2 ? b.len / div : 4);
-			for (int di = 1; di < nDrum; di++)
+			for (int di = 1; di < nDrum; di++) {
+				/* ch11（ドラム1）は下の格子で同じ D.Arr をトライアングル系へ出す。ここはキット0の追加層だけ。 */
+				if (drumChSlot[di]) continue;
 				PaintDrummerLayer(&ctx, drumChs[di], di, opt->style, curPat, barAt, &b, div, drm, (b.section == SEC_INTRO && !last), dDur);
+			}
 		}
 		const int spun = 1;
 		for (int slot = 0; slot < div && !ctx.overflow; slot++) {
@@ -10306,11 +11429,13 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 				if (drumDur < 12) drumDur = 12;
 				if (drumDur > 24) drumDur = 24;
 			}
-			for (int di = 0; di < nDrum && di < 1; di++) {
+			for (int di = 0; di < nDrum; di++) {
+				const int kit1 = (!isFm && drumChSlot[di]) ? 1 : 0;
+				if (!kit1 && di != 0) continue;
 				for (int v = 0; v < DV_COUNT; v++) {
-					/* 複数シンバル・ハイハットの巧みな使い分け（Crash1/Crash2/Splash/China/Ride1/Ride2/RideBell/PedalHH） */
-					int drumMidi = GmDrum(v);
-					if (!isFm) {
+					/* ドラム専用アレンジがシンバルを声部で持っているときは、ここで潰さない。 */
+					int drumMidi = kit1 ? Kit1Midi(v, curDrum, slot, opt->style) : GmDrum(v);
+					if (!isFm && !kit1 && curDrum == 0) {
 						const BarPlan& plCym = PlanOfBar((b.section == SEC_BODY) ? barAt : 0);
 						const int famCym = StyleFam(opt->style);
 						const int qCym = (div >= 4) ? (div / 4) : 1;
@@ -10352,12 +11477,12 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 						&& !(b.section == SEC_END && endFromEnd <= 0))
 						ghostHat = 1;
 					int openInstead = 0;
-					if (styleHit && v == DV_HAT && drm[DV_OHAT] && !(drm[DV_OHAT] & bit)
+					if (!kit1 && curDrum == 0 && styleHit && v == DV_HAT && drm[DV_OHAT] && !(drm[DV_OHAT] & bit)
 						&& ((slot % 8) == 4 || (slot % 8) == 7) && !StyleQuiet(opt->style))
 						openInstead = 1;
 					const int hit = styleHit || ghostHat;
 					int nextHit = div;
-					if (di == 0) nextHit = NextBitN(drm[v], slot, div);
+					if (di == 0 || kit1) nextHit = NextBitN(drm[v], slot, div);
 					else {
 						for (int s = slot + 1; s < div && s < 16; s++)
 							if (DrummerOn(di, v, s, div, drm, patVar)) { nextHit = s; break; }
@@ -10430,7 +11555,10 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 						if (di > 0) dv -= 8;
 						if (dv < 36) dv = 36;
 						if (dv > 127) dv = 127;
-						if (openInstead)
+						if (kit1 || v == DV_KICK2 || v == DV_SNARE2 || v == DV_PEDAL || v == DV_BELL
+							|| v == DV_SPLASH || v == DV_CHINA || v == DV_CRASH2 || v == DV_RIDE2)
+							PlaceDrumNote(&ctx, drumChs[di], tick, drumMidi, dv, drumDur);
+						else if (openInstead)
 							PlaceDrumNote(&ctx, drumChs[di], tick, 46, dv > 121 ? 127 : dv + 6, drumDur);
 						else if (v == DV_TOM)
 							PlaceDrumNote(&ctx, drumChs[di], tick, TomMidi(nSlot > 1 ? (slot * 4 / nSlot) : 0), dv, drumDur);
@@ -10747,6 +11875,22 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 				WriteBgmLead(&ctx, melodyCh, &b, barAt, opt->style, patVar, form, echo);
 			}
 
+		}
+		{
+			int flowPos = barAt;
+			int flowSpan = (effSpan >= 1) ? effSpan : 1;
+			if (b.section == SEC_INTRO || b.section == SEC_BREAK) {
+				flowPos = secActive ? b.secLocal : ((b.section == SEC_INTRO) ? introAt : breakAt);
+				int blk = (secActive && secBlkLen > 0) ? secBlkLen : s_secLen;
+				flowSpan = (blk > 0) ? blk : 1;
+			} else if (b.section == SEC_END) {
+				int blk = (secActive && secBlkLen > 0) ? secBlkLen : s_secLen;
+				flowSpan = (blk > 0) ? blk : 1;
+				flowPos = flowSpan - 1 - endFromEnd;
+				if (flowPos < 0) flowPos = 0;
+			}
+			ApplySongFlow(&ctx, barWrote, &b, curFlow, flowPos, flowSpan, div,
+				drumChs, nDrum, bassCh, nBass);
 		}
 	}
 

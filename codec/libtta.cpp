@@ -229,12 +229,14 @@ const TTAint32 flt_set[3] = {10, 9, 10};
 #define READ_BUFFER(x, p, d, s) { \
 	if (d == 2) x = *(TTAint16 *)p << s; \
 	else if (d == 1) x = *p << s; \
+	else if (d == 3) x = ((TTAint32)((TTAuint8 *)p)[0] | ((TTAint32)((TTAuint8 *)p)[1] << 8) | ((TTAint32)((TTAuint8 *)p)[2] << 16)) << s; \
 	else x = *(TTAint32 *)p << s; \
 	p += d; }
 
 #define WRITE_BUFFER(x, p, d) { \
 	if (d == 2) *(TTAint16 *)p = 0xffff & *x; \
 	else if (d == 1) *p = 0xff & *x; \
+	else if (d == 3) { ((TTAuint8 *)p)[0] = (TTAuint8)(*x); ((TTAuint8 *)p)[1] = (TTAuint8)(*x >> 8); ((TTAuint8 *)p)[2] = (TTAuint8)(*x >> 16); } \
 	else *(TTAint32 *)p = *x; \
 	p += d; }
 #endif
@@ -1029,16 +1031,18 @@ void tta_encoder::process_stream(TTAuint8 *input, TTAuint32 in_bytes,
 	TTAint32 curr, next, temp;
 	TTAint32 res = 0;
 
-	if (!in_bytes) return;
+	if (in_bytes < depth) return;
 
 	READ_BUFFER(temp, ptr, depth, shift_bits);
 	next = temp >> shift_bits;
 
 	do {
 		curr = next;
-		if (ptr <= pend) {
+		if (ptr < pend) {
 			READ_BUFFER(temp, ptr, depth, shift_bits);
 			next = temp >> shift_bits;
+		} else {
+			ptr += depth;
 		}
 
 		// transform data
@@ -1086,16 +1090,18 @@ void tta_encoder::process_frame(TTAuint8 *input, TTAuint32 in_bytes) {
 	TTAint32 curr, next, temp;
 	TTAint32 res = 0;
 
-	if (!in_bytes) return;
+	if (in_bytes < depth) return;
 
 	READ_BUFFER(temp, ptr, depth, shift_bits);
 	next = temp >> shift_bits;
 
 	do {
 		curr = next;
-		if (ptr <= pend) {
+		if (ptr < pend) {
 			READ_BUFFER(temp, ptr, depth, shift_bits);
 			next = temp >> shift_bits;
+		} else {
+			ptr += depth;
 		}
 
 		// transform data

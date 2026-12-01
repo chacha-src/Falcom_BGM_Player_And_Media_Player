@@ -107,6 +107,7 @@ public:
 		TCHAR title[128];
 		BOOL isMp;   // MP画面レイヤ
 		BOOL hidden; // プレビュー/録画の映像から除外(音はシステム音側で可)
+		BOOL clientOnly; // キャプションと枠を除きクライアントだけ
 	};
 
 	struct ComposeSnap {
@@ -241,6 +242,8 @@ public:
 	afx_msg void OnBnClickedFxPreSave();
 	afx_msg void OnCbnSelchangeFxPre();
 	afx_msg void OnBnClickedCropFull();
+	afx_msg void OnBnClickedClientOnly();
+	afx_msg void OnBnClickedRegion();
 	afx_msg void OnLbnSelchangeLayer();
 	afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
 	afx_msg void OnTimer(UINT_PTR nIDEvent);
@@ -283,6 +286,8 @@ public:
 	CCustomComboBox m_loopDev;
 	CCustomCheckBox m_includeMp;
 	CCustomCheckBox m_showCursor;
+	CCustomCheckBox m_clientOnly;
+	CCustomStandardButton m_regionBtn;
 	CCustomCheckBox m_vcApply;
 	CCustomStandardButton m_vcOpen;
 	CCustomCheckBox m_live;
@@ -371,6 +376,8 @@ public:
 	BOOL m_stopping;
 	BOOL m_everStarted;
 	BOOL m_picking;
+	BOOL m_regionActive;
+	RECT m_regionRc;
 	CString m_outPath;
 	BOOL m_withAudio;
 	BOOL m_withMic;

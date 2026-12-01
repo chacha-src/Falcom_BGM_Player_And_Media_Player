@@ -22,8 +22,10 @@
 #include "ZpaqRun.h"
 #include "Soft3DTexRes.h"
 
-// 09a があれば優先。なければ 08g。各版は .oxz → .7z → .zip。展開は exe 内。
-static const TCHAR* UPDATE_URL_PRIMARY_ZST = _T("https://ppp.oohara.jp/download/oggYSEDbgm09a_uni_avx2_VC2026_v2.oxz"); //v1707までoxzがv1で、v1710以降がv2のため参照先を変える
+// 09a の oxz は v1 と v2 の Last-Modified が新しい方。無ければ 09a の 7z/zip、さらに 08g。展開は exe 内。
+// 出荷済みの旧 ogg は VC2026.oxz しか取れない。その更新で入った本版が、v2.oxz の方が新しければ次の起動でもう一段更新する。
+static const TCHAR* UPDATE_URL_PRIMARY_ZST = _T("https://ppp.oohara.jp/download/oggYSEDbgm09a_uni_avx2_VC2026_v2.oxz");
+static const TCHAR* UPDATE_URL_PRIMARY_ZST_V1 = _T("https://ppp.oohara.jp/download/oggYSEDbgm09a_uni_avx2_VC2026.oxz");
 static const TCHAR* UPDATE_URL_PRIMARY_7Z = _T("https://ppp.oohara.jp/download/oggYSEDbgm09a_uni_avx2_VC2026.7z");
 static const TCHAR* UPDATE_URL_PRIMARY = _T("https://ppp.oohara.jp/download/oggYSEDbgm09a_uni_avx2_VC2026.zip");
 static const TCHAR* UPDATE_URL_FALLBACK_ZST = _T("https://ppp.oohara.jp/download/oggYSEDbgm08g_uni_avx2_VC2026.oxz");
@@ -1143,17 +1145,27 @@ static const TCHAR* UpdateArchiveExt(const CString& url)
 	return _T(".zip");
 }
 
-// 利用可能な更新アーカイブ（09a.oxz → 09a.7z → 09a.zip → 08g の同じ順）。
+// 09a の v1.oxz と v2.oxz は Last-Modified を比べ、新しい方を返す（同時刻なら v2）。
+// どちらも無いときだけ 09a.7z → 09a.zip → 08g。
 static CString ResolveUpdateUrl(time_t* outModified)
 {
 	if (outModified)
 		*outModified = 0;
 
+	const time_t tV2 = HttpGetLastModified(UPDATE_URL_PRIMARY_ZST);
+	const time_t tV1 = HttpGetLastModified(UPDATE_URL_PRIMARY_ZST_V1);
+	if (tV1 != 0 || tV2 != 0) {
+		const int useV2 = (tV2 != 0 && tV2 >= tV1);
+		if (outModified)
+			*outModified = useV2 ? tV2 : tV1;
+		return useV2 ? CString(UPDATE_URL_PRIMARY_ZST) : CString(UPDATE_URL_PRIMARY_ZST_V1);
+	}
+
 	static const TCHAR* cands[] = {
-		UPDATE_URL_PRIMARY_ZST, UPDATE_URL_PRIMARY_7Z, UPDATE_URL_PRIMARY,
+		UPDATE_URL_PRIMARY_7Z, UPDATE_URL_PRIMARY,
 		UPDATE_URL_FALLBACK_ZST, UPDATE_URL_FALLBACK_7Z, UPDATE_URL_FALLBACK
 	};
-	for (int i = 0; i < 6; ++i) {
+	for (int i = 0; i < 5; ++i) {
 		const time_t t = HttpGetLastModified(cands[i]);
 		if (t != 0) {
 			if (outModified)

@@ -362,6 +362,8 @@ static int sAcPolynetw = 0;
 static int sAcMultiShort = 0;
 /* skisuprg: 0x06/07/09/0B は 8 秒、0x0D は 6 秒で止まるので 1 秒ごとに同じ 0x10xx を戻す。0x01 は 2 秒なので 0.25 秒。skytargt の 0x03/0A-0D も 1 秒。0 は無効。 */
 static int sAcSkiRepost = 0;
+/* waveshrk: 途中で音が動いていない短い曲だけ、2 秒ごとに同じ (曲, 1) を戻す。 */
+static int s_wsLoop = 0;
 /* scramble: ワンショットの長さに合わせてラッチを戻す。0 は無効。 */
 static int sAcScrRep = 0;
 /* arknoid2: 短い曲だけ DF80 リングへ同じコマンドを足す。0 は無効。 */
@@ -372,7 +374,6 @@ static int sAcMidRep = 0;
 static int sAcVindMix = 0;
 /* roadblst: 同じ JSA の YM2151 が 32767 に貼り付く。このアーカイブだけ半分。 */
 static int sAcRoadMix = 0;
-
 int CDriverAc::Open(CHard* hw, const CEmuGameEntry* ge, CEmuZipFs* fs, unsigned titleCode)
 {
 	sAcReplaySec = 0;
@@ -397,6 +398,7 @@ int CDriverAc::Open(CHard* hw, const CEmuGameEntry* ge, CEmuZipFs* fs, unsigned 
 	sAcPolynetw = 0;
 	sAcMultiShort = 0;
 	sAcSkiRepost = 0;
+	s_wsLoop = 0;
 	if (!hw || !ge || !fs) return 0;
 	hw_ = (CHardAc*)hw;
 	hostRate_ = hw_->SampleRate();
@@ -798,6 +800,30 @@ int CDriverAc::Open(CHard* hw, const CEmuGameEntry* ge, CEmuZipFs* fs, unsigned 
 				unsigned s = songCmd_;
 				if (s == 0x05u || s == 0x0au || s == 0x00u || s == 0x03u)
 					sAcSkiRepost = 1;
+			} else if (_stricmp(ar, "von2") == 0) {
+				/* 4〜8 秒で切れる曲だけ、1 秒ごとに同じ 0x10xx を戻す。 */
+				unsigned s = songCmd_;
+				if (s == 0x2au || s == 0x09u || s == 0x07u || s == 0x11u
+					|| s == 0x0au || s == 0x08u || s == 0x06u || s == 0x0bu
+					|| s == 0x0cu || s == 0x10u || s == 0x28u)
+					sAcSkiRepost = 1;
+			} else if (_stricmp(ar, "lemans24") == 0) {
+				unsigned s = songCmd_;
+				if (s == 0x0bu || s == 0x0cu)
+					sAcSkiRepost = 1;
+			} else if (_stricmp(ar, "dirtdvls") == 0) {
+				/* 01/02/08 は 6〜8 秒で止まる。同じ 0x10xx を 1 秒ごとに戻す。 */
+				unsigned s = songCmd_;
+				if (s == 0x01u || s == 0x02u || s == 0x08u)
+					sAcSkiRepost = 1;
+			} else if (_stricmp(ar, "magtruck") == 0) {
+				/* 尾で切れる曲は 1 秒、途中が止まる曲は 0.25 秒で同じ 0x10xx を戻す。 */
+				unsigned s = songCmd_;
+				if (s == 0x08u || s == 0x09u || s == 0x17u || s == 0x18u)
+					sAcSkiRepost = 1;
+				else if (s == 0x0au || s == 0x0eu || s == 0x12u || s == 0x13u
+					|| s == 0x16u)
+					sAcSkiRepost = 2;
 			}
 		}
 		if (_stricmp(ar, "fvipers") == 0) {
@@ -837,7 +863,7 @@ int CDriverAc::Open(CHard* hw, const CEmuGameEntry* ge, CEmuZipFs* fs, unsigned 
 			if (lo > 0x6fu) lo = 0x10u;
 			songCmdWord_ = (uint16_t)(lo << 8);
 			songCmd_ = (uint8_t)lo;
-		} else if (_stricmp(ar, "schamp") == 0 || _stricmp(ar, "manxtt") == 0) {
+		} else if (_stricmp(ar, "manxtt") == 0) {
 			/* 同じ範囲チェック。0x10 未満はグループへ上げ、範囲内のカタログはそのまま 2 バイト目。 */
 			unsigned lo = songCmd_ & 0x7fu;
 			if (lo < 0x10u) lo = 0x10u + lo;
@@ -3182,8 +3208,10 @@ int CDriverAc::Open(CHard* hw, const CEmuGameEntry* ge, CEmuZipFs* fs, unsigned 
 				/* 待ちループに入ってから (曲, 1) を置く。2 バイト目が 0 だと
 				   曲が始まらない。その後 22F bit5 と制御 bit0 でシーケンサを進める。
 				   後段の TryInject は (0, 曲) を足し、曲 7 は停止コマンドになる。 */
+				unsigned cmd = titleCode & 0xffu;
+				s_wsLoop = (ge && ge->archive && _stricmp(ge->archive, "waveshrk") == 0) ? 1 : 0;
 				Ms1RunCycles(cpuHz_ * 2);
-				hw_->Ms1Write8(0x103c00u, (uint8_t)titleCode);
+				hw_->Ms1Write8(0x103c00u, (uint8_t)cmd);
 				hw_->Ms1Write8(0x103c01u, 0x01u);
 				hw_->Ms1Write8(0x103c02u, 0);
 				hw_->Ms1Write8(0x103c03u, 0);
@@ -8265,6 +8293,48 @@ int CDriverAc::Ms1Render(int16_t* stereo, int frames)
 		if (gx) {
 			/* K054539×2: 各チップをフルスケール近く。2 本目は MixAdd で約 3/4 にし、tkmmpzdm が 1 本目を埋めずに聞こえるようにする。 */
 			if (hw_->PcmChip()) hw_->PcmChip()->MixAdd(p, n, 192);
+			if (s_wsLoop) {
+				const uint8_t c = songCmd_;
+				if (c == 0x04u || c == 0x08u || c == 0x0au || c == 0x0bu || c == 0x0cu) {
+					/* 先頭 2 秒はどれも音が動く。そこで同じ曲を入れ直す。
+					   ロゴは止めずに戻すと余韻のままなので、一度 0 を通す。 */
+					static uint8_t prev = 0;
+					static int acc = 0;
+					static int phase = 0;
+					static int hold = 0;
+					if (prev != c) { prev = c; acc = 0; phase = 0; hold = 0; }
+					if (c == 0x08u && phase == 1) {
+						hold += n;
+						if (hostRate_ > 0 && hold >= hostRate_ / 10) {
+							hw_->Ms1Write8(0x103c00u, c);
+							hw_->Ms1Write8(0x103c01u, 0x01u);
+							hw_->Ms1Write8(0x103c02u, 0);
+							hw_->Ms1Write8(0x103c03u, 0);
+							phase = 0;
+							hold = 0;
+							acc = 0;
+						}
+					} else {
+						acc += n;
+						if (hostRate_ > 0 && acc >= hostRate_ * 2) {
+							acc = 0;
+							if (c == 0x08u) {
+								/* 4 バイト全部 0 だと tst.l が落ちて止まらない。 */
+								hw_->Ms1Write8(0x103c00u, 0);
+								hw_->Ms1Write8(0x103c01u, 0);
+								hw_->Ms1Write8(0x103c02u, 0x01u);
+								hw_->Ms1Write8(0x103c03u, 0);
+								phase = 1;
+							} else {
+								hw_->Ms1Write8(0x103c00u, c);
+								hw_->Ms1Write8(0x103c01u, 0x01u);
+								hw_->Ms1Write8(0x103c02u, 0);
+								hw_->Ms1Write8(0x103c03u, 0);
+							}
+						}
+					}
+				}
+			}
 		} else if (hw_->board_ == CEMU_AC_BOARD_M68K_PCM) {
 			/* chip_ が唯一のボイス源。Render は既に p を埋めた */
 		} else {
@@ -8776,12 +8846,18 @@ int CDriverAc::DecoRender(int16_t* stereo, int frames)
 							quiet = 0;
 						}
 					}
-				} else if (pk > 180) {
+				} else if (pk > ((songCmd_ == 0x88u || songCmd_ == 0x8au
+					|| songCmd_ == 0x84u || songCmd_ == 0x90u) ? 400
+					: (songCmd_ == 0x81u ? 220 : 180))) {
 					heard = 1;
 					quiet = 0;
 				} else if (heard) {
 					quiet += n;
-					if (quiet > hostRate_ + hostRate_ / 2) {
+					const int soon = (songCmd_ == 0x88u || songCmd_ == 0x8au
+						|| songCmd_ == 0x81u || songCmd_ == 0x84u
+						|| songCmd_ == 0x90u);
+					const int limit = soon ? (hostRate_ / 4) : (hostRate_ + hostRate_ / 2);
+					if (quiet > limit) {
 						CEmuAcLabyRearm();
 						heard = 0;
 						quiet = 0;

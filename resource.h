@@ -1093,6 +1093,8 @@
 #define IDC_SC_SW                       3824
 #define IDC_SC_SH                       3825
 #define IDC_SC_CROP_FULL                3826
+#define IDC_SC_CLIENT                   5155
+#define IDC_SC_REGION                   5156
 #define IDC_SC_FXGRAPH                  3827
 #define IDC_SC_HELP                     3828
 #define IDC_ABOUT_PERF                  3829
@@ -2501,7 +2503,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        403
 #define _APS_NEXT_COMMAND_VALUE         33350
-#define _APS_NEXT_CONTROL_VALUE         5155
+#define _APS_NEXT_CONTROL_VALUE         5157
 #define _APS_NEXT_SYMED_VALUE           104
 #endif
 #endif

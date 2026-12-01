@@ -36,6 +36,7 @@ public:
 	void ReleaseDx();
 	BOOL ResizeDx(int w, int h);
 	BOOL ResizeDxCore(int w, int h);
+	void ApplyPendingResize();
 	DWORD m_presentStall;
 	BOOL EnsureSceneTargets(int w, int h);
 	void PresentFrame();
@@ -43,6 +44,7 @@ public:
 	BOOL m_ready;
 	UINT m_scFlags;
 	int m_vw, m_vh;
+	volatile LONG m_wantW, m_wantH;
 	int m_dxFailStage; // InitDx 失敗段階（デバッグ用）
 	HRESULT m_dxFailHr;
 
@@ -475,6 +477,8 @@ public:
 	afx_msg void OnGfxChanged();
 	afx_msg void OnTimer(UINT_PTR);
 	afx_msg void OnSize(UINT, int, int);
+	afx_msg void OnEnterSizeMove();
+	afx_msg void OnExitSizeMove();
 	afx_msg void OnShowWindow(BOOL bShow, UINT nStatus);
 	afx_msg void OnDestroy();
 	afx_msg LRESULT OnDxReinit(WPARAM, LPARAM);
@@ -583,6 +587,7 @@ public:
 	int m_basePitchPos;
 	DWORD m_lastTick;
 	int m_inTick;
+	int m_sizing;
 	int m_dxRecoverTries;
 	enum { S3M_OV_STAIR_MAX = 128 };
 	int m_ovStairN;

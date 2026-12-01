@@ -1095,7 +1095,7 @@ BEGIN_MESSAGE_MAP(CS3rView, CCustomStatic)
 END_MESSAGE_MAP()
 
 CS3rView::CS3rView()
-	: m_presentStall(0), m_ready(FALSE), m_scFlags(0), m_vw(0), m_vh(0), m_dev(NULL), m_imm(NULL), m_swap(NULL), m_bbRtv(NULL)
+	: m_presentStall(0), m_ready(FALSE), m_scFlags(0), m_vw(0), m_vh(0), m_wantW(0), m_wantH(0), m_dev(NULL), m_imm(NULL), m_swap(NULL), m_bbRtv(NULL)
 	, m_dsTex(NULL), m_dsv(NULL), m_dsSrv(NULL), m_sceneTex(NULL), m_sceneRtv(NULL), m_sceneSrv(NULL)
 	, m_postTex(NULL), m_postRtv(NULL), m_postSrv(NULL), m_shadowTex(NULL), m_shadowDsv(NULL), m_shadowSrv(NULL)
 	, m_rearTex(NULL), m_rearRtv(NULL), m_srvRear(NULL), m_rearDs(NULL), m_rearDsv(NULL)
@@ -1666,6 +1666,15 @@ BOOL CS3rView::ResizeDxCore(int w,int h)
 	m_ready=TRUE;
 	return TRUE;
 }
+void CS3rView::ApplyPendingResize()
+{
+	if (Soft3DInSizeMove()) return;
+	const int w = (int)InterlockedCompareExchange(&m_wantW, 0, 0);
+	const int h = (int)InterlockedCompareExchange(&m_wantH, 0, 0);
+	if (!m_swap || !m_dev || !m_imm || w < 1 || h < 1) return;
+	if (m_ready && m_bbRtv && w == m_vw && h == m_vh) return;
+	ResizeDxCore(w, h);
+}
 void CS3rView::NoteContextLost(HRESULT hr)
 {
 	if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET) {
@@ -1681,7 +1690,7 @@ void CS3rView::NoteContextLost(HRESULT hr)
 void CS3rView::PresentFrame()
 {
 	if (!m_swap || !m_ready) return;
-	if (Soft3DLoopStopping() || Soft3DPresentShouldSkip()) return;
+	if (Soft3DLoopStopping() || Soft3DPresentShouldSkip() || Soft3DInSizeMove()) return;
 	if (!IsWindowVisible()) return;
 #ifndef DXGI_PRESENT_DO_NOT_WAIT
 #define DXGI_PRESENT_DO_NOT_WAIT 0x00000008UL
@@ -1691,7 +1700,7 @@ void CS3rView::PresentFrame()
 		/* 表示前に積んだフリップは退役せず、クリックか移動まで画面が空のままになる */
 		const DWORD now = GetTickCount();
 		if (!m_presentStall) m_presentStall = now ? now : 1;
-		if (hr == DXGI_ERROR_WAS_STILL_DRAWING && now - m_presentStall > 150) {
+		if (hr == DXGI_ERROR_WAS_STILL_DRAWING && !Soft3DInSizeMove() && now - m_presentStall > 150) {
 			m_presentStall = now;
 			CRect rc;
 			GetClientRect(&rc);
@@ -2189,7 +2198,14 @@ BOOL CS3rView::UploadDefaultIB(ID3D11Buffer** dst, UINT* nOut, const UINT* idx, 
 	*nOut = nIdx;
 	return TRUE;
 }
-void CS3rView::OnSize(UINT nType,int cx,int cy){CCustomStatic::OnSize(nType,cx,cy);if(m_swap&&cx>0&&cy>0)ResizeDx(cx,cy);}
+void CS3rView::OnSize(UINT nType,int cx,int cy)
+{
+	CCustomStatic::OnSize(nType, cx, cy);
+	if (cx > 0 && cy > 0) {
+		InterlockedExchange(&m_wantW, cx);
+		InterlockedExchange(&m_wantH, cy);
+	}
+}
 void CS3rView::OnPaint(){CPaintDC dc(this);ValidateRect(NULL);}
 LRESULT CS3rView::OnPrintClient(WPARAM,LPARAM){return 0;}
 void CS3rView::OnDestroy(){ReleaseDx();CCustomStatic::OnDestroy();}
@@ -2237,6 +2253,8 @@ BEGIN_MESSAGE_MAP(CSoft3DRaceDlg, CCustomBlurDialogBase)
 	ON_CBN_SELCHANGE(IDC_S3R_GFX, OnGfxChanged)
 	ON_WM_TIMER()
 	ON_WM_SIZE()
+	ON_WM_ENTERSIZEMOVE()
+	ON_WM_EXITSIZEMOVE()
 	ON_WM_SHOWWINDOW()
 	ON_WM_CLOSE()
 	ON_WM_DESTROY()
@@ -2256,7 +2274,7 @@ CSoft3DRaceDlg::CSoft3DRaceDlg(CWnd* p)
 	, m_camYawOff(0), m_camPitchOff(0.22f), m_camZoom(1.f)
 	, m_camSx(0), m_camSy(0), m_camSz(0), m_camAx(0), m_camAy(0), m_camAz(0), m_camSmoothInit(0), m_camTunnelT(0), m_frameDt(1.f/60.f)
 	, m_lookback(0), m_accelHeld(0), m_brakeHeld(0), m_nitroBtnHeld(0), m_mouseLook(0)
-	, m_lastTick(0), m_inTick(0), m_dxRecoverTries(0), m_rng(1), m_genSeed(1), m_spaceToggleTick(0)
+	, m_lastTick(0), m_inTick(0), m_sizing(0), m_dxRecoverTries(0), m_rng(1), m_genSeed(1), m_spaceToggleTick(0)
 	, m_baseTempoPos(100), m_basePitchPos(200), m_anim(0), m_raceClock(0), m_playerSpdEma(0), m_playerAccel(0)
 	, m_wrongWay(0), m_overlayHold(0), m_sfxHitCool(0)
 	, m_clearBakeA(0), m_hudDirty(1), m_gaugeKmhQ(-1), m_gaugeRpmQ(-1), m_clearDirty(1), m_standDirty(1)
@@ -8713,6 +8731,7 @@ void CSoft3DRaceDlg::TickFrame()
 	};
 	if (!GetSafeHwnd()) { endTick(); return; }
 	if (Soft3DLoopStopping()) { endTick(); return; }
+	m_view.ApplyPendingResize();
 	if (!m_view.m_ready) {
 		if (!IsWindowVisible()) { endTick(); return; }
 		if (!Soft3DLoopStopping())
@@ -8847,7 +8866,26 @@ void CSoft3DRaceDlg::OnTimer(UINT_PTR id)
 void CSoft3DRaceDlg::OnSize(UINT nType, int cx, int cy)
 {
 	CCustomBlurDialogBase::OnSize(nType, cx, cy);
-	if (nType != SIZE_MINIMIZED) { LayoutAll(); PersistWindowRect(); }
+	if (nType == SIZE_MINIMIZED) return;
+	LayoutAll();
+	if (!m_sizing)
+		PersistWindowRect();
+}
+void CSoft3DRaceDlg::OnEnterSizeMove()
+{
+	m_sizing = 1;
+	Soft3DNoteSizeMove(1);
+	Soft3DDeferPresent(1);
+	CCustomBlurDialogBase::OnEnterSizeMove();
+}
+void CSoft3DRaceDlg::OnExitSizeMove()
+{
+	CCustomBlurDialogBase::OnExitSizeMove();
+	m_sizing = 0;
+	LayoutAll();
+	PersistWindowRect();
+	Soft3DNoteSizeMove(0);
+	Soft3DDeferPresent(0);
 }
 void CSoft3DRaceDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 {

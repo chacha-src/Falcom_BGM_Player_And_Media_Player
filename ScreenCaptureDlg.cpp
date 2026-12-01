@@ -26,7 +26,9 @@
 #include <math.h>
 #include <ShlObj.h>
 #include <mmsystem.h>
+#include <dwmapi.h>
 
+#pragma comment(lib, "dwmapi.lib")
 #pragma comment(lib, "Ole32.lib")
 #pragma comment(lib, "mfplat.lib")
 #pragma comment(lib, "mfreadwrite.lib")
@@ -466,6 +468,96 @@ static BOOL ScCaptureWindowFromScreen(HWND hwnd, ScFrameBuf& fb, int dstW, int d
 	return TRUE;
 }
 
+// 影を含まない可視フレーム。WGC の切り出し原点はこちら。
+static BOOL ScWindowFrameRect(HWND hwnd, RECT& out)
+{
+	if (!hwnd || !::IsWindow(hwnd)) return FALSE;
+	RECT frame = {};
+	if (SUCCEEDED(::DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, &frame, sizeof(frame)))
+		&& frame.right > frame.left + 1 && frame.bottom > frame.top + 1) {
+		out = frame;
+		return TRUE;
+	}
+	return ::GetWindowRect(hwnd, &out) ? TRUE : FALSE;
+}
+
+// キャプションと枠を除いたクライアントを、可視フレーム原点の切り出しにする。
+static BOOL ScClientCropOfWindow(HWND hwnd, int& sx, int& sy, int& sw, int& sh)
+{
+	RECT frame = {};
+	if (!ScWindowFrameRect(hwnd, frame)) return FALSE;
+	RECT cr = {};
+	if (!::GetClientRect(hwnd, &cr)) return FALSE;
+	POINT org = {};
+	if (!::ClientToScreen(hwnd, &org)) return FALSE;
+	sx = org.x - frame.left;
+	sy = org.y - frame.top;
+	sw = cr.right - cr.left;
+	sh = cr.bottom - cr.top;
+	if (sx < 0) { sw += sx; sx = 0; }
+	if (sy < 0) { sh += sy; sy = 0; }
+	const int fw = frame.right - frame.left;
+	const int fh = frame.bottom - frame.top;
+	if (sx + sw > fw) sw = fw - sx;
+	if (sy + sh > fh) sh = fh - sy;
+	return sw >= 8 && sh >= 8;
+}
+
+static BOOL ScApplyClientCrop(CScreenCaptureDlg::Layer& L)
+{
+	int sx = 0, sy = 0, sw = 0, sh = 0;
+	if (!ScClientCropOfWindow(L.hwnd, sx, sy, sw, sh))
+		return FALSE;
+	if (L.w > 2 && sw > 2) {
+		const int nh = (int)(((__int64)L.w * sh) / sw);
+		if (nh > 2)
+			L.h = nh;
+	}
+	L.srcX = sx;
+	L.srcY = sy;
+	L.srcW = sw;
+	L.srcH = sh;
+	L.clientOnly = TRUE;
+	return TRUE;
+}
+
+static void ScRestoreWindowAspect(CScreenCaptureDlg::Layer& L)
+{
+	RECT wr = {};
+	if (L.hwnd && ::GetWindowRect(L.hwnd, &wr)) {
+		const int ww = wr.right - wr.left;
+		const int wh = wr.bottom - wr.top;
+		if (L.w > 2 && ww > 2 && wh > 2) {
+			const int nh = (int)(((__int64)L.w * wh) / ww);
+			if (nh > 2)
+				L.h = nh;
+		}
+	}
+	L.srcX = L.srcY = L.srcW = L.srcH = 0;
+	L.clientOnly = FALSE;
+}
+
+static void ScLayerContentSize(const CScreenCaptureDlg::Layer& L, int& nw, int& nh)
+{
+	nw = L.w;
+	nh = L.h;
+	if (L.clientOnly) {
+		int sx = 0, sy = 0, sw = 0, sh = 0;
+		if (ScClientCropOfWindow(L.hwnd, sx, sy, sw, sh)) {
+			nw = sw;
+			nh = sh;
+			return;
+		}
+	}
+	if (L.hwnd && ::IsWindow(L.hwnd)) {
+		RECT wr = {};
+		if (::GetWindowRect(L.hwnd, &wr)) {
+			nw = wr.right - wr.left;
+			nh = wr.bottom - wr.top;
+		}
+	}
+}
+
 // dst サイズへウィンドウキャプチャ
 // 1) WGC（前面UI/遮蔽に依存しない・OBS同系統）
 // 2) 画面 StretchBlt（完全に見えているとき）
@@ -483,6 +575,10 @@ static BOOL ScCaptureWindowScaled(HWND hwnd, ScFrameBuf& fb, int dstW, int dstH,
 	const int ww = wr.right - wr.left;
 	const int wh = wr.bottom - wr.top;
 	if (ww < 2 || wh < 2 || dstW < 2 || dstH < 2) return FALSE;
+	RECT frame = wr;
+	ScWindowFrameRect(hwnd, frame);
+	const int fw = frame.right - frame.left;
+	const int fh = frame.bottom - frame.top;
 	dstW &= ~1; dstH &= ~1;
 	if (!fb.bits || fb.w != dstW || fb.h != dstH) {
 		if (!ScFrameAlloc(fb, dstW, dstH))
@@ -493,8 +589,8 @@ static BOOL ScCaptureWindowScaled(HWND hwnd, ScFrameBuf& fb, int dstW, int dstH,
 	if (useCrop) {
 		if (cropX < 0) cropX = 0;
 		if (cropY < 0) cropY = 0;
-		if (cropX + cropW > ww) cropW = ww - cropX;
-		if (cropY + cropH > wh) cropH = wh - cropY;
+		if (cropX + cropW > fw) cropW = fw - cropX;
+		if (cropY + cropH > fh) cropH = fh - cropY;
 		if (cropW < 2 || cropH < 2) useCrop = FALSE;
 	}
 
@@ -525,8 +621,8 @@ static BOOL ScCaptureWindowScaled(HWND hwnd, ScFrameBuf& fb, int dstW, int dstH,
 		HDC screen = ::GetDC(NULL);
 		BOOL ok = FALSE;
 		if (screen) {
-			const int sx = wr.left + (useCrop ? cropX : 0);
-			const int sy = wr.top + (useCrop ? cropY : 0);
+			const int sx = useCrop ? (frame.left + cropX) : wr.left;
+			const int sy = useCrop ? (frame.top + cropY) : wr.top;
 			const int sw = useCrop ? cropW : ww;
 			const int sh = useCrop ? cropH : wh;
 			ok = ::StretchBlt(fb.hdc, 0, 0, dstW, dstH, screen, sx, sy, sw, sh, SRCCOPY);
@@ -561,8 +657,10 @@ static BOOL ScCaptureWindowScaled(HWND hwnd, ScFrameBuf& fb, int dstW, int dstH,
 	}
 
 	if (useCrop) {
+		const int bx = (frame.left - wr.left) + cropX;
+		const int by = (frame.top - wr.top) + cropY;
 		return ::StretchBlt(fb.hdc, 0, 0, fb.w, fb.h,
-			s_scNativeBuf.hdc, cropX, cropY, cropW, cropH, SRCCOPY);
+			s_scNativeBuf.hdc, bx, by, cropW, cropH, SRCCOPY);
 	}
 	if (fb.w == s_scNativeBuf.w && fb.h == s_scNativeBuf.h)
 		return ::BitBlt(fb.hdc, 0, 0, fb.w, fb.h, s_scNativeBuf.hdc, 0, 0, SRCCOPY);
@@ -648,7 +746,17 @@ static BOOL ScCaptureMonitorRectGdi(const RECT& mr, ScFrameBuf& out)
 static BOOL ScCaptureMonitorFast(HMONITOR mon, const RECT& mr, ScFrameBuf& out, BOOL forceGdi)
 {
 	if (out.w < 2 || out.h < 2) return FALSE;
-	if (!forceGdi && mon && ScWgcCaptureMonitorBgra(mon, out.bits, out.w, out.h, out.stride))
+	BOOL partial = TRUE;
+	if (mon) {
+		MONITORINFO mi = {};
+		mi.cbSize = sizeof(mi);
+		if (::GetMonitorInfo(mon, &mi)) {
+			partial = mi.rcMonitor.left != mr.left || mi.rcMonitor.top != mr.top
+				|| mi.rcMonitor.right != mr.right || mi.rcMonitor.bottom != mr.bottom;
+		}
+	}
+	// モニタ全面の WGC は部分矩形を無視して画面全体を縮める。範囲指定は GDI。
+	if (!forceGdi && !partial && mon && ScWgcCaptureMonitorBgra(mon, out.bits, out.w, out.h, out.stride))
 		return TRUE;
 	return ScCaptureMonitorRectGdi(mr, out);
 }
@@ -700,19 +808,19 @@ static BOOL ScTryMapCursorOntoLayer(HWND hwnd, int lx, int ly, int lw, int lh,
 {
 	if (!hwnd || !::IsWindow(hwnd) || lw < 1 || lh < 1 || !outCx || !outCy || !outSx || !outSy)
 		return FALSE;
-	RECT wr = {};
-	if (!::GetWindowRect(hwnd, &wr))
+	RECT frame = {};
+	if (!ScWindowFrameRect(hwnd, frame))
 		return FALSE;
-	const int ww = wr.right - wr.left;
-	const int wh = wr.bottom - wr.top;
+	const int ww = frame.right - frame.left;
+	const int wh = frame.bottom - frame.top;
 	if (ww < 1 || wh < 1) return FALSE;
 	const int cx0 = (srcW > 0) ? srcX : 0;
 	const int cy0 = (srcH > 0) ? srcY : 0;
 	const int cw = (srcW > 0) ? srcW : ww;
 	const int ch = (srcH > 0) ? srcH : wh;
 	if (cw < 1 || ch < 1) return FALSE;
-	const int left = wr.left + cx0;
-	const int top = wr.top + cy0;
+	const int left = frame.left + cx0;
+	const int top = frame.top + cy0;
 	const int right = left + cw;
 	const int bottom = top + ch;
 	if (pt.x < left || pt.x >= right || pt.y < top || pt.y >= bottom)
@@ -2826,6 +2934,7 @@ CScreenCaptureDlg::CScreenCaptureDlg(CWnd* pParent)
 	, m_stopping(FALSE)
 	, m_everStarted(FALSE)
 	, m_picking(FALSE)
+	, m_regionActive(FALSE)
 	, m_peakMic(0)
 	, m_peakSys(0)
 	, m_peakMix(0)
@@ -2846,6 +2955,7 @@ CScreenCaptureDlg::CScreenCaptureDlg(CWnd* pParent)
 	memset(m_availHwnd, 0, sizeof(m_availHwnd));
 	memset(m_layers, 0, sizeof(m_layers));
 	memset(&m_recSnap, 0, sizeof(m_recSnap));
+	memset(&m_regionRc, 0, sizeof(m_regionRc));
 }
 
 CScreenCaptureDlg::~CScreenCaptureDlg()
@@ -2920,6 +3030,8 @@ void CScreenCaptureDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_SC_METER_MIX, m_meterMix);
 	DDX_Control(pDX, IDC_SC_INCMP, m_includeMp);
 	DDX_Control(pDX, IDC_SC_CURSOR, m_showCursor);
+	DDX_Control(pDX, IDC_SC_CLIENT, m_clientOnly);
+	DDX_Control(pDX, IDC_SC_REGION, m_regionBtn);
 	DDX_Control(pDX, IDC_SC_LIVE, m_live);
 	DDX_Control(pDX, IDC_SC_LIVE_CFG, m_liveCfg);
 	DDX_Control(pDX, IDC_SC_PICK, m_pick);
@@ -2991,6 +3103,8 @@ BEGIN_MESSAGE_MAP(CScreenCaptureDlg, CCustomBlurDialogBase)
 	ON_BN_CLICKED(IDC_SC_FXPRE_SAVE, OnBnClickedFxPreSave)
 	ON_CBN_SELCHANGE(IDC_SC_FXPRE, OnCbnSelchangeFxPre)
 	ON_BN_CLICKED(IDC_SC_CROP_FULL, OnBnClickedCropFull)
+	ON_BN_CLICKED(IDC_SC_CLIENT, OnBnClickedClientOnly)
+	ON_BN_CLICKED(IDC_SC_REGION, OnBnClickedRegion)
 	ON_LBN_SELCHANGE(IDC_SC_LAYER, OnLbnSelchangeLayer)
 	ON_WM_LBUTTONDOWN()
 	ON_WM_TIMER()
@@ -3240,13 +3354,7 @@ void CScreenCaptureDlg::FitLayerIntoCanvas(Layer& L, int cw, int ch) const
 	if (cw < 2) cw = 2;
 	if (ch < 2) ch = 2;
 	int nw = L.w, nh = L.h;
-	if (L.hwnd && ::IsWindow(L.hwnd)) {
-		RECT wr = {};
-		if (::GetWindowRect(L.hwnd, &wr)) {
-			nw = wr.right - wr.left;
-			nh = wr.bottom - wr.top;
-		}
-	}
+	ScLayerContentSize(L, nw, nh);
 	if (nw < 2) nw = 2;
 	if (nh < 2) nh = 2;
 	// キャンバスに収まるよう縮小（拡大はしない）
@@ -3327,7 +3435,14 @@ void CScreenCaptureDlg::BuildComposeSnap(ComposeSnap& out) const
 
 	RECT monRc = {};
 	HMONITOR mon = NULL;
-	if (mode == SC_MODE_MONITOR)
+	if (m_regionActive
+		&& m_regionRc.right > m_regionRc.left + 8
+		&& m_regionRc.bottom > m_regionRc.top + 8) {
+		mode = SC_MODE_PRIMARY;
+		out.mode = mode;
+		monRc = m_regionRc;
+		mon = ::MonitorFromRect(&monRc, MONITOR_DEFAULTTONEAREST);
+	} else if (mode == SC_MODE_MONITOR)
 		ResolveSelectedMonitorRect(monIdx, monRc, &mon);
 	else if (mode == SC_MODE_PRIMARY)
 		ResolveSelectedMonitorRect(-1, monRc, &mon);
@@ -3357,6 +3472,15 @@ void CScreenCaptureDlg::BuildComposeSnap(ComposeSnap& out) const
 			if (!m_layers[i].hwnd || !::IsWindow(m_layers[i].hwnd)) continue;
 			if (ScIsExcludedHwnd(m_layers[i].hwnd, out.excludeHwnd)) continue;
 			Layer L = m_layers[i];
+			if (L.clientOnly) {
+				int sx = 0, sy = 0, sw = 0, sh = 0;
+				if (ScClientCropOfWindow(L.hwnd, sx, sy, sw, sh)) {
+					L.srcX = sx;
+					L.srcY = sy;
+					L.srcW = sw;
+					L.srcH = sh;
+				}
+			}
 			// キャンバス外にはみ出す配置は収まるよう縮小（録画見切れ防止）
 			if (L.w > out.canvasW || L.h > out.canvasH
 				|| L.x < 0 || L.y < 0
@@ -4702,6 +4826,8 @@ void CScreenCaptureDlg::SyncGeoEditsFromSel()
 	s.Format(L"%d", m_layers[sel].srcY); m_editSY.SetWindowText(s);
 	s.Format(L"%d", m_layers[sel].srcW); m_editSW.SetWindowText(s);
 	s.Format(L"%d", m_layers[sel].srcH); m_editSH.SetWindowText(s);
+	if (m_clientOnly.GetSafeHwnd())
+		m_clientOnly.SetCheck(m_layers[sel].clientOnly ? BST_CHECKED : BST_UNCHECKED);
 }
 
 void CScreenCaptureDlg::ApplyGeoEditsToSel()
@@ -4728,6 +4854,10 @@ void CScreenCaptureDlg::ApplyGeoEditsToSel()
 	if (m_layers[sel].srcY < 0) m_layers[sel].srcY = 0;
 	if (m_layers[sel].srcW < 0) m_layers[sel].srcW = 0;
 	if (m_layers[sel].srcH < 0) m_layers[sel].srcH = 0;
+	// 数値の切り出しは手動。中身だけ再計算で上書きしない。
+	m_layers[sel].clientOnly = FALSE;
+	if (m_clientOnly.GetSafeHwnd())
+		m_clientOnly.SetCheck(BST_UNCHECKED);
 	RefreshLayerList();
 	m_layer.SetCurSel(sel);
 	UpdatePreview();
@@ -4741,6 +4871,13 @@ void CScreenCaptureDlg::AddLayerHwnd(HWND hwnd, BOOL isMp)
 	for (int i = 0; i < m_layerCnt; ++i) {
 		if (m_layers[i].hwnd == hwnd) {
 			if (isMp) m_layers[i].isMp = TRUE;
+			if (!isMp && m_clientOnly.GetSafeHwnd() && m_clientOnly.GetCheck() == BST_CHECKED) {
+				if (ScApplyClientCrop(m_layers[i])) {
+					int cw = 0, ch = 0;
+					ResolveCanvasSize(cw, ch);
+					ClampLayerToCanvas(m_layers[i], cw, ch);
+				}
+			}
 			m_layer.SetCurSel(i);
 			SyncGeoEditsFromSel();
 			UpdatePreview();
@@ -4773,6 +4910,12 @@ void CScreenCaptureDlg::AddLayerHwnd(HWND hwnd, BOOL isMp)
 		int cw = 0, ch = 0;
 		ResolveCanvasSize(cw, ch);
 		FitLayerIntoCanvas(L, cw, ch);
+		if (m_clientOnly.GetSafeHwnd() && m_clientOnly.GetCheck() == BST_CHECKED) {
+			if (ScApplyClientCrop(L))
+				ClampLayerToCanvas(L, cw, ch);
+			else if (m_clientOnly.GetSafeHwnd())
+				m_clientOnly.SetCheck(BST_UNCHECKED);
+		}
 	}
 	::GetWindowText(hwnd, L.title, _countof(L.title) - 1);
 	if (!L.title[0])
@@ -4977,10 +5120,8 @@ void CScreenCaptureDlg::FitSelected(int scalePercent)
 	if (sel < 0 || sel >= m_layerCnt) return;
 	Layer& L = m_layers[sel];
 	if (!L.hwnd || !IsWindow(L.hwnd)) return;
-	RECT wr = {};
-	::GetWindowRect(L.hwnd, &wr);
-	const int nw = wr.right - wr.left;
-	const int nh = wr.bottom - wr.top;
+	int nw = 0, nh = 0;
+	ScLayerContentSize(L, nw, nh);
 	int cw = 0, ch = 0;
 	ResolveCanvasSize(cw, ch);
 	if (scalePercent <= 0) {
@@ -5543,6 +5684,7 @@ BOOL CScreenCaptureDlg::OnInitDialog()
 	m_mic.SetAeroMode(FALSE);
 	m_includeMp.SetAeroMode(FALSE);
 	m_showCursor.SetAeroMode(FALSE);
+	m_clientOnly.SetAeroMode(FALSE);
 	m_live.SetAeroMode(FALSE);
 	if (m_liveCfg.GetSafeHwnd()) m_liveCfg.SetAeroMode(FALSE);
 	m_fps.SetAeroMode(FALSE);
@@ -5580,6 +5722,12 @@ BOOL CScreenCaptureDlg::OnInitDialog()
 		L"Wycinek sx sy sw sh", L"Kırp sx sy sw sh"));
 	m_cropFull.SetWindowText(LL14(L"切出解除", L"Full", L"Plein", L"Intero", L"Completo", L"전체", L"整窗", L"كامل",
 		L"Весь", L"Ganz", L"Inteiro", L"Volledig", L"Całość", L"Tam"));
+	m_clientOnly.SetWindowText(LL14(L"中身だけ", L"Content only", L"Contenu seul", L"Solo contenuto",
+		L"Solo contenido", L"내용만", L"仅内容", L"المحتوى فقط",
+		L"Только содержимое", L"Nur Inhalt", L"Só conteúdo", L"Alleen inhoud",
+		L"Tylko treść", L"Yalnızca içerik"));
+	m_regionBtn.SetWindowText(LL14(L"矩形", L"Region", L"Zone", L"Area", L"Región", L"영역", L"区域", L"منطقة",
+		L"Область", L"Bereich", L"Região", L"Gebied", L"Obszar", L"Bölge"));
 	m_pathLabel.SetWindowText(LL14(L"保存先", L"Save path", L"Chemin", L"Percorso", L"Ruta", L"저장 위치", L"保存路径", L"المسار",
 		L"Путь", L"Pfad", L"Caminho", L"Pad", L"Ścieżka", L"Yol"));
 	m_audio.SetWindowText(LL14(L"システム音", L"System audio", L"Son système", L"Audio sistema", L"Audio sistema", L"시스템 소리", L"系统声音", L"صوت النظام",
@@ -5835,6 +5983,36 @@ BOOL CScreenCaptureDlg::OnInitDialog()
 			L"Wis uitsnede van laag (heel venster)",
 			L"Wyczyść wycinek warstwy (całe okno)",
 			L"Katman kırpmasını kaldır (tüm pencere)"));
+		m_tooltip.AddTool(&m_clientOnly, LL14(
+			L"選択ウィンドウのキャプションと枠を除き、中身だけをプレビューと録画に載せます",
+			L"Drop the caption and borders; preview and recording show the window content only",
+			L"Sans titre ni bordure: aperçu et enregistrement du contenu seul",
+			L"Senza titolo e bordi: anteprima e registrazione del solo contenuto",
+			L"Sin título ni bordes: vista y grabación solo del contenido",
+			L"제목 표시줄과 테두리를 빼고 내용만 미리보기/녹화",
+			L"去掉标题栏和边框，预览和录制只保留窗口内容",
+			L"بدون شريط العنوان والإطار: المعاينة والتسجيل للمحتوى فقط",
+			L"Без заголовка и рамки: в превью и записи только содержимое",
+			L"Ohne Titelleiste und Rahmen: nur der Fensterinhalt",
+			L"Sem título e moldura: prévia e gravação só do conteúdo",
+			L"Zonder titelbalk en kader: alleen de inhoud",
+			L"Bez paska tytułu i ramek: tylko treść okna",
+			L"Başlık ve çerçeve olmadan: yalnızca pencere içeriği"));
+		m_tooltip.AddTool(&m_regionBtn, LL14(
+			L"画面をドラッグして矩形を選び、その範囲だけをキャプチャします（Escで取消）",
+			L"Drag on the screen to capture only that rectangle (Esc cancels)",
+			L"Glissez sur l'écran pour ne capturer que ce rectangle (Échap annule)",
+			L"Trascina sullo schermo per catturare solo quel rettangolo (Esc annulla)",
+			L"Arrastre en la pantalla para capturar solo ese rectángulo (Esc cancela)",
+			L"화면을 드래그해 사각형만 캡처합니다 (Esc 취소)",
+			L"在画面上拖拽，只捕获该矩形（Esc 取消）",
+			L"اسحب على الشاشة لالتقاط ذلك المستطيل فقط (Esc للإلغاء)",
+			L"Протяните по экрану, чтобы снять только прямоугольник (Esc — отмена)",
+			L"Auf dem Bildschirm ziehen, nur dieses Rechteck aufnehmen (Esc bricht ab)",
+			L"Arraste no ecrã para capturar só esse retângulo (Esc cancela)",
+			L"Sleep over het scherm om alleen die rechthoek op te nemen (Esc annuleert)",
+			L"Przeciągnij po ekranie, aby nagrać tylko prostokąt (Esc anuluje)",
+			L"Ekranda sürükleyip yalnızca o dikdörtgeni yakalayın (Esc iptal)"));
 		m_tooltip.AddTool(&m_audio, LL14(
 			L"PCの再生音(ループバック)を録画に載せます。MPの曲もここに含まれます",
 			L"Include PC playback (loopback). MP audio is included here",
@@ -6089,6 +6267,7 @@ void CScreenCaptureDlg::OnLButtonDown(UINT nFlags, CPoint point)
 
 void CScreenCaptureDlg::OnCbnSelchangeMode()
 {
+	m_regionActive = FALSE;
 	EnableComposeUi(IsWindowComposeMode());
 	if (m_layerCnt > 0)
 		FitAllLayersIntoCanvas();
@@ -6167,13 +6346,308 @@ void CScreenCaptureDlg::OnBnClickedCropFull()
 	if (m_uiLocked) return;
 	const int sel = m_layer.GetCurSel();
 	if (sel < 0 || sel >= m_layerCnt) return;
-	m_layers[sel].srcX = 0;
-	m_layers[sel].srcY = 0;
-	m_layers[sel].srcW = 0;
-	m_layers[sel].srcH = 0;
+	m_layers[sel].clientOnly = FALSE;
+	ScRestoreWindowAspect(m_layers[sel]);
+	int cw = 0, ch = 0;
+	ResolveCanvasSize(cw, ch);
+	ClampLayerToCanvas(m_layers[sel], cw, ch);
 	SyncGeoEditsFromSel();
 	RefreshLayerList();
 	m_layer.SetCurSel(sel);
+	UpdatePreview(TRUE);
+}
+
+struct ScRegionPickState {
+	BOOL dragging;
+	BOOL done;
+	BOOL ok;
+	POINT a;
+	POINT b;
+	const wchar_t* hint;
+};
+
+static ScRegionPickState* g_scRegionPick = NULL;
+
+static RECT ScRegionNorm(POINT a, POINT b)
+{
+	RECT r;
+	r.left = min(a.x, b.x);
+	r.top = min(a.y, b.y);
+	r.right = max(a.x, b.x);
+	r.bottom = max(a.y, b.y);
+	return r;
+}
+
+static LRESULT CALLBACK ScRegionWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
+{
+	ScRegionPickState* st = g_scRegionPick;
+	switch (msg) {
+	case WM_ERASEBKGND:
+		return 1;
+	case WM_LBUTTONDOWN:
+		if (st) {
+			POINT pt = { (short)LOWORD(lp), (short)HIWORD(lp) };
+			::ClientToScreen(hwnd, &pt);
+			st->a = st->b = pt;
+			st->dragging = TRUE;
+			::SetCapture(hwnd);
+			::InvalidateRect(hwnd, NULL, FALSE);
+		}
+		return 0;
+	case WM_MOUSEMOVE:
+		if (st && st->dragging) {
+			POINT pt = { (short)LOWORD(lp), (short)HIWORD(lp) };
+			::ClientToScreen(hwnd, &pt);
+			st->b = pt;
+			::InvalidateRect(hwnd, NULL, FALSE);
+		}
+		return 0;
+	case WM_LBUTTONUP:
+		if (st && st->dragging) {
+			POINT pt = { (short)LOWORD(lp), (short)HIWORD(lp) };
+			::ClientToScreen(hwnd, &pt);
+			st->b = pt;
+			st->dragging = FALSE;
+			::ReleaseCapture();
+			const RECT r = ScRegionNorm(st->a, st->b);
+			if (r.right - r.left >= 16 && r.bottom - r.top >= 16) {
+				st->ok = TRUE;
+				st->done = TRUE;
+			} else {
+				::InvalidateRect(hwnd, NULL, FALSE);
+			}
+		}
+		return 0;
+	case WM_KEYDOWN:
+		if (wp == VK_ESCAPE && st) {
+			st->ok = FALSE;
+			st->done = TRUE;
+		}
+		return 0;
+	case WM_PAINT: {
+		PAINTSTRUCT ps;
+		HDC hdc = ::BeginPaint(hwnd, &ps);
+		RECT cr = {};
+		::GetClientRect(hwnd, &cr);
+		HBRUSH dim = ::CreateSolidBrush(RGB(16, 20, 28));
+		::FillRect(hdc, &cr, dim);
+		::DeleteObject(dim);
+		if (st && (st->dragging || st->ok)) {
+			RECT r = ScRegionNorm(st->a, st->b);
+			POINT o = {};
+			::ClientToScreen(hwnd, &o);
+			::OffsetRect(&r, -o.x, -o.y);
+			HPEN pen = ::CreatePen(PS_SOLID, 2, RGB(255, 196, 64));
+			HGDIOBJ oldP = ::SelectObject(hdc, pen);
+			HGDIOBJ oldB = ::SelectObject(hdc, ::GetStockObject(HOLLOW_BRUSH));
+			::Rectangle(hdc, r.left, r.top, r.right, r.bottom);
+			::SelectObject(hdc, oldP);
+			::SelectObject(hdc, oldB);
+			::DeleteObject(pen);
+		}
+		if (st && st->hint) {
+			::SetBkMode(hdc, TRANSPARENT);
+			::SetTextColor(hdc, RGB(255, 220, 140));
+			RECT tr = cr;
+			tr.left += 16;
+			tr.top += 16;
+			::DrawTextW(hdc, st->hint, -1, &tr, DT_LEFT | DT_TOP | DT_NOPREFIX | DT_SINGLELINE);
+		}
+		::EndPaint(hwnd, &ps);
+		return 0;
+	}
+	default:
+		break;
+	}
+	return ::DefWindowProc(hwnd, msg, wp, lp);
+}
+
+static BOOL ScPickScreenRegion(CWnd* owner, RECT& out, const wchar_t* hint)
+{
+	if (!owner) return FALSE;
+	static ATOM s_atom = 0;
+	if (!s_atom) {
+		WNDCLASS wc = {};
+		wc.lpfnWndProc = ScRegionWndProc;
+		wc.hInstance = AfxGetInstanceHandle();
+		wc.lpszClassName = L"OggScRegionPick";
+		wc.hCursor = ::LoadCursor(NULL, IDC_CROSS);
+		s_atom = ::RegisterClass(&wc);
+		if (!s_atom) return FALSE;
+	}
+	const int x = ::GetSystemMetrics(SM_XVIRTUALSCREEN);
+	const int y = ::GetSystemMetrics(SM_YVIRTUALSCREEN);
+	const int w = ::GetSystemMetrics(SM_CXVIRTUALSCREEN);
+	const int h = ::GetSystemMetrics(SM_CYVIRTUALSCREEN);
+	if (w < 16 || h < 16) return FALSE;
+
+	ScRegionPickState st = {};
+	st.hint = hint;
+	g_scRegionPick = &st;
+	owner->ShowWindow(SW_HIDE);
+	HWND hw = ::CreateWindowEx(
+		WS_EX_TOPMOST | WS_EX_LAYERED | WS_EX_TOOLWINDOW,
+		L"OggScRegionPick", L"", WS_POPUP,
+		x, y, w, h, NULL, NULL, AfxGetInstanceHandle(), NULL);
+	if (!hw) {
+		g_scRegionPick = NULL;
+		owner->ShowWindow(SW_SHOW);
+		return FALSE;
+	}
+	::SetLayeredWindowAttributes(hw, 0, 96, LWA_ALPHA);
+	::ShowWindow(hw, SW_SHOW);
+	::SetForegroundWindow(hw);
+	::SetFocus(hw);
+
+	MSG msg;
+	while (!st.done) {
+		const BOOL gm = ::GetMessage(&msg, NULL, 0, 0);
+		if (gm == 0) {
+			::PostQuitMessage(0);
+			break;
+		}
+		if (gm < 0) break;
+		::TranslateMessage(&msg);
+		::DispatchMessage(&msg);
+	}
+	if (::GetCapture() == hw)
+		::ReleaseCapture();
+	::DestroyWindow(hw);
+	g_scRegionPick = NULL;
+	owner->ShowWindow(SW_SHOW);
+	owner->SetForegroundWindow();
+	if (!st.ok) return FALSE;
+	out = ScRegionNorm(st.a, st.b);
+	return out.right > out.left + 8 && out.bottom > out.top + 8;
+}
+
+void CScreenCaptureDlg::OnBnClickedClientOnly()
+{
+	if (m_uiLocked) {
+		SyncGeoEditsFromSel();
+		return;
+	}
+	const BOOL on = (m_clientOnly.GetCheck() == BST_CHECKED);
+	const int sel = m_layer.GetCurSel();
+	if (sel < 0 || sel >= m_layerCnt)
+		return;
+	if (!on) {
+		ScRestoreWindowAspect(m_layers[sel]);
+	} else if (!ScApplyClientCrop(m_layers[sel])) {
+		m_layers[sel].clientOnly = FALSE;
+		m_clientOnly.SetCheck(BST_UNCHECKED);
+		m_status.SetWindowText(LL14(
+			L"クライアント領域を取得できません。",
+			L"Could not read the window content area.",
+			L"Impossible de lire la zone de contenu.",
+			L"Impossibile leggere l'area contenuto.",
+			L"No se pudo leer el área de contenido.",
+			L"내용 영역을 읽지 못했습니다.",
+			L"无法取得窗口内容区域。",
+			L"تعذر قراءة منطقة المحتوى.",
+			L"Не удалось прочитать область содержимого.",
+			L"Inhaltsbereich nicht lesbar.",
+			L"Não foi possível ler a área de conteúdo.",
+			L"Inhoudsgebied niet leesbaar.",
+			L"Nie można odczytać obszaru treści.",
+			L"İçerik alanı okunamadı."));
+		return;
+	}
+	int cw = 0, ch = 0;
+	ResolveCanvasSize(cw, ch);
+	ClampLayerToCanvas(m_layers[sel], cw, ch);
+	SyncGeoEditsFromSel();
+	RefreshLayerList();
+	m_layer.SetCurSel(sel);
+	UpdatePreview(TRUE);
+}
+
+void CScreenCaptureDlg::OnBnClickedRegion()
+{
+	if (m_uiLocked) return;
+	if (m_picking) {
+		m_picking = FALSE;
+		ReleaseCapture();
+	}
+	KillTimer(SC_TIMER_PREV);
+	RECT rc = {};
+	const BOOL ok = ScPickScreenRegion(this, rc, LL14(
+		L"ドラッグで範囲を選択   Escで取消",
+		L"Drag to select a region    Esc to cancel",
+		L"Glissez pour la zone    Échap pour annuler",
+		L"Trascina per l'area    Esc per annullare",
+		L"Arrastre para el área    Esc para cancelar",
+		L"드래그로 영역 선택    Esc 취소",
+		L"拖拽选择范围    Esc 取消",
+		L"اسحب لتحديد المنطقة    Esc للإلغاء",
+		L"Протяните область    Esc — отмена",
+		L"Ziehen für den Bereich    Esc bricht ab",
+		L"Arraste a região    Esc cancela",
+		L"Sleep voor het gebied    Esc annuleert",
+		L"Przeciągnij obszar    Esc anuluje",
+		L"Bölge için sürükleyin    Esc iptal"));
+	ApplyPreviewTimer();
+	if (!ok) {
+		if (m_regionActive) {
+			CString st;
+			st.Format(LL14(
+				L"範囲 %d x %d",
+				L"Region %d x %d",
+				L"Zone %d x %d",
+				L"Area %d x %d",
+				L"Región %d x %d",
+				L"영역 %d x %d",
+				L"区域 %d x %d",
+				L"منطقة %d x %d",
+				L"Область %d x %d",
+				L"Bereich %d x %d",
+				L"Região %d x %d",
+				L"Gebied %d x %d",
+				L"Obszar %d x %d",
+				L"Bölge %d x %d"),
+				m_regionRc.right - m_regionRc.left, m_regionRc.bottom - m_regionRc.top);
+			m_status.SetWindowText(st);
+		} else {
+			m_status.SetWindowText(LL14(
+				L"範囲選択を取り消しました。",
+				L"Region selection cancelled.",
+				L"Sélection de zone annulée.",
+				L"Selezione area annullata.",
+				L"Selección de región cancelada.",
+				L"영역 선택을 취소했습니다.",
+				L"已取消区域选择。",
+				L"أُلغي تحديد المنطقة.",
+				L"Выбор области отменён.",
+				L"Bereichsauswahl abgebrochen.",
+				L"Seleção de região cancelada.",
+				L"Gebiedskeuze geannuleerd.",
+				L"Anulowano wybór obszaru.",
+				L"Bölge seçimi iptal edildi."));
+		}
+		UpdatePreview(TRUE);
+		return;
+	}
+	m_regionRc = rc;
+	m_regionActive = TRUE;
+	m_mode.SetCurSel(SavedModeToComboSel(SC_MODE_PRIMARY, 0));
+	CString st;
+	st.Format(LL14(
+		L"範囲 %d x %d",
+		L"Region %d x %d",
+		L"Zone %d x %d",
+		L"Area %d x %d",
+		L"Región %d x %d",
+		L"영역 %d x %d",
+		L"区域 %d x %d",
+		L"منطقة %d x %d",
+		L"Область %d x %d",
+		L"Bereich %d x %d",
+		L"Região %d x %d",
+		L"Gebied %d x %d",
+		L"Obszar %d x %d",
+		L"Bölge %d x %d"),
+		rc.right - rc.left, rc.bottom - rc.top);
+	m_status.SetWindowText(st);
 	UpdatePreview(TRUE);
 }
 

@@ -1024,7 +1024,7 @@ BEGIN_MESSAGE_MAP(CS3mView, CCustomStatic)
 END_MESSAGE_MAP()
 
 CS3mView::CS3mView()
-	: m_presentStall(0), m_ready(FALSE), m_scFlags(0), m_vw(0), m_vh(0), m_dxFailStage(0), m_dxFailHr(S_OK)
+	: m_presentStall(0), m_ready(FALSE), m_scFlags(0), m_vw(0), m_vh(0), m_wantW(0), m_wantH(0), m_dxFailStage(0), m_dxFailHr(S_OK)
 	, m_mirrorSize(384), m_mirrorUseN(18), m_casStrength(0.7f), m_gfxSsr(2), m_gfxDof(2), m_aniso(16), m_shadowSize(1024)
 	, m_dev(NULL), m_imm(NULL), m_swap(NULL), m_bbRtv(NULL)
 	, m_dsTex(NULL), m_dsv(NULL), m_dsSrv(NULL), m_sceneTex(NULL), m_sceneRtv(NULL), m_sceneSrv(NULL)
@@ -1745,6 +1745,16 @@ BOOL CS3mView::ResizeDxCore(int w,int h)
 	return TRUE;
 }
 
+void CS3mView::ApplyPendingResize()
+{
+	if (Soft3DInSizeMove()) return;
+	const int w = (int)InterlockedCompareExchange(&m_wantW, 0, 0);
+	const int h = (int)InterlockedCompareExchange(&m_wantH, 0, 0);
+	if (!m_swap || !m_dev || !m_imm || w < 1 || h < 1) return;
+	if (m_ready && m_bbRtv && w == m_vw && h == m_vh) return;
+	ResizeDxCore(w, h);
+}
+
 void CS3mView::NoteContextLost(HRESULT hr)
 {
 	if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET) {
@@ -1760,7 +1770,7 @@ void CS3mView::NoteContextLost(HRESULT hr)
 void CS3mView::PresentFrame()
 {
 	if (!m_swap || !m_ready) return;
-	if (Soft3DLoopStopping() || Soft3DPresentShouldSkip()) return;
+	if (Soft3DLoopStopping() || Soft3DPresentShouldSkip() || Soft3DInSizeMove()) return;
 	if (!IsWindowVisible()) return;
 #ifndef DXGI_PRESENT_DO_NOT_WAIT
 #define DXGI_PRESENT_DO_NOT_WAIT 0x00000008UL
@@ -1770,7 +1780,7 @@ void CS3mView::PresentFrame()
 		/* 表示前に積んだフリップは退役せず、クリックか移動まで画面が空のままになる */
 		const DWORD now = GetTickCount();
 		if (!m_presentStall) m_presentStall = now ? now : 1;
-		if (hr == DXGI_ERROR_WAS_STILL_DRAWING && now - m_presentStall > 150) {
+		if (hr == DXGI_ERROR_WAS_STILL_DRAWING && !Soft3DInSizeMove() && now - m_presentStall > 150) {
 			m_presentStall = now;
 			CRect rc;
 			GetClientRect(&rc);
@@ -2004,7 +2014,10 @@ int CS3mView::HitMoveDir(CPoint pt) const
 void CS3mView::OnSize(UINT nType, int cx, int cy)
 {
 	CCustomStatic::OnSize(nType, cx, cy);
-	if(m_swap&&cx>0&&cy>0)ResizeDx(cx,cy);
+	if (cx > 0 && cy > 0) {
+		InterlockedExchange(&m_wantW, cx);
+		InterlockedExchange(&m_wantH, cy);
+	}
 }
 
 void CS3mView::OnPaint()
@@ -2221,7 +2234,7 @@ CSoft3DMazeDlg::CSoft3DMazeDlg(CWnd* p)
 	, m_doorPendTx(0), m_doorPendTz(0), m_doorPendMx(0), m_doorPendMz(0), m_doorHasPend(0), m_doorThinX(0)
 	, m_navCount(0), m_navWaiting(0)
 	, m_baseTempoPos(200), m_basePitchPos(200)
-	, m_lastTick(0), m_inTick(0), m_dxRecoverTries(0), m_ovStairN(0), m_rng(GetTickCount()), m_genSeed(GetTickCount())
+	, m_lastTick(0), m_inTick(0), m_sizing(0), m_dxRecoverTries(0), m_ovStairN(0), m_rng(GetTickCount()), m_genSeed(GetTickCount())
 	, m_lastAutosave(0), m_runDirty(0), m_mapBakeDirty(1), m_mapToggle(0)
 	, m_overviewFloorHeld(0)
 	, m_mapPanX(0.f), m_mapPanY(0.f), m_mapPanDrag(0)
@@ -2279,6 +2292,8 @@ BEGIN_MESSAGE_MAP(CSoft3DMazeDlg, CCustomBlurDialogBase)
 	ON_CBN_SELCHANGE(IDC_S3M_GFX, OnGfxChanged)
 	ON_WM_TIMER()
 	ON_WM_SIZE()
+	ON_WM_ENTERSIZEMOVE()
+	ON_WM_EXITSIZEMOVE()
 	ON_WM_SHOWWINDOW()
 	ON_WM_DESTROY()
 	ON_MESSAGE(WM_S3_DX_REINIT, OnDxReinit)
@@ -9040,6 +9055,7 @@ void CSoft3DMazeDlg::TickFrame()
 	};
 	if (!GetSafeHwnd()) { endTick(); return; }
 	if (Soft3DLoopStopping()) { endTick(); return; }
+	m_view.ApplyPendingResize();
 	if (!m_view.m_ready) {
 		if (GetSafeHwnd() && !IsWindowVisible()) { endTick(); return; }
 		if (!Soft3DLoopStopping())
@@ -9099,10 +9115,28 @@ void CSoft3DMazeDlg::OnTimer(UINT_PTR id)
 void CSoft3DMazeDlg::OnSize(UINT nType, int cx, int cy)
 {
 	CCustomBlurDialogBase::OnSize(nType, cx, cy);
-	if (nType != SIZE_MINIMIZED) {
-		LayoutAll();
+	if (nType == SIZE_MINIMIZED) return;
+	LayoutAll();
+	if (!m_sizing)
 		PersistWindowRect();
-	}
+}
+
+void CSoft3DMazeDlg::OnEnterSizeMove()
+{
+	m_sizing = 1;
+	Soft3DNoteSizeMove(1);
+	Soft3DDeferPresent(1);
+	CCustomBlurDialogBase::OnEnterSizeMove();
+}
+
+void CSoft3DMazeDlg::OnExitSizeMove()
+{
+	CCustomBlurDialogBase::OnExitSizeMove();
+	m_sizing = 0;
+	LayoutAll();
+	PersistWindowRect();
+	Soft3DNoteSizeMove(0);
+	Soft3DDeferPresent(0);
 }
 
 void CSoft3DMazeDlg::OnShowWindow(BOOL bShow, UINT nStatus)

@@ -4098,6 +4098,36 @@ static void CCC_NkPh(DWORD t, double& nP0, double& nP1, double& nP2);
 static void CCC_NkVb(CDC* pDC, int cx, int cy, int sz, double t, double nP1, double nP0, double nP2, BOOL bAeroTrans);
 static void CCC_NkFl(CDC* pDC, const CRect& rc, double nP0, double nP1, double nP2, BOOL bAeroTrans);
 
+// 直線αの FB を下地 DIB へ載せる。GdiAlphaBlend は α=0 を黒で潰すことがあり、
+// ホバー行の♡矩形だけ背景が別色になる。
+static void SoftCompositeStraight(const GdiSoftFB::Framebuffer& fb, UINT32* dst, int dstW, int dstH, int dx, int dy, BYTE constA)
+{
+    if (!fb.color || !dst || dstW <= 0 || dstH <= 0 || fb.w <= 0 || fb.h <= 0) return;
+    for (int y = 0; y < fb.h; ++y) {
+        const int yy = dy + y;
+        if ((unsigned)yy >= (unsigned)dstH) continue;
+        const DWORD* src = fb.color + (size_t)y * (size_t)fb.w;
+        UINT32* out = dst + (size_t)yy * (size_t)dstW;
+        for (int x = 0; x < fb.w; ++x) {
+            const int xx = dx + x;
+            if ((unsigned)xx >= (unsigned)dstW) continue;
+            const DWORD sp = src[x];
+            const int sa = (int)GdiSoftFB::A(sp) * (int)constA / 255;
+            if (sa <= 0) continue;
+            if (sa >= 255) {
+                out[xx] = (sp & 0x00FFFFFFu) | 0xFF000000u;
+                continue;
+            }
+            const UINT32 dp = out[xx];
+            const int inv = 255 - sa;
+            const int r = ((int)GdiSoftFB::R(sp) * sa + (int)((dp >> 16) & 255) * inv) / 255;
+            const int g = ((int)GdiSoftFB::G(sp) * sa + (int)((dp >> 8) & 255) * inv) / 255;
+            const int b = ((int)GdiSoftFB::B(sp) * sa + (int)(dp & 255) * inv) / 255;
+            out[xx] = 0xFF000000u | ((UINT32)r << 16) | ((UINT32)g << 8) | (UINT32)b;
+        }
+    }
+}
+
 // Soft2D/3D の非プレマルチ画素をプレマルチへ直し PresentAlpha。
 // UI スレッド専用。s_uiSoftBusy と対で再入禁止。
 static void SoftPremultPresent(GdiSoftFB::Framebuffer& fb, HDC dst, int dx, int dy, int w, int h, BYTE constA)
@@ -4373,9 +4403,12 @@ static void SoftSpinThemeMark(GdiSoft3D::Context& cx, int id, COLORREF c, COLORR
     }
 }
 
-static void DrawSoftJkHeart(CDC* pDC, const CRect& rc, int animTick, BOOL hot, COLORREF col)
+static void DrawSoftJkHeart(CDC* pDC, const CRect& rc, int animTick, BOOL hot, COLORREF col,
+    UINT32* underBits = nullptr, int underW = 0, int underH = 0)
 {
-    if (!pDC || s_uiSoftBusy) return;
+    if (s_uiSoftBusy) return;
+    const BOOL toBits = (underBits && underW > 0 && underH > 0);
+    if (!pDC && !toBits) return;
     if (rc.Width() < 10 || rc.Height() < 10) return;
     if (rc.Width() > 40 || rc.Height() > 40) return;
     ++s_uiSoftBusy;
@@ -4408,10 +4441,17 @@ static void DrawSoftJkHeart(CDC* pDC, const CRect& rc, int animTick, BOOL hot, C
             const COLORREF body = col ? col : RGB(255, 110, 175);
             cx.DrawSphere(0.f, 0.38f, 0.05f, 0.20f, tip, 9, 7);
             cx.DrawNeonBox(-0.11f, 0.11f, 0.28f, -0.28f, 0.28f, body, -0.42f);
-            SoftPremultPresent(cx.fb, pDC->GetSafeHdc(),
-                rc.left + (int)(3 * nP1), rc.top + (int)(-2 * nP1), w, h,
-                hot ? (BYTE)240 : (BYTE)215);
-            CCC_NkFl(pDC, rc, nP0, nP1, nP2, FALSE);
+            {
+                const int dx = rc.left + (int)(3 * nP1);
+                const int dy = rc.top + (int)(-2 * nP1);
+                const BYTE ca = hot ? (BYTE)240 : (BYTE)215;
+                if (toBits)
+                    SoftCompositeStraight(cx.fb, underBits, underW, underH, dx, dy, ca);
+                else
+                    SoftPremultPresent(cx.fb, pDC->GetSafeHdc(), dx, dy, w, h, ca);
+            }
+            if (pDC)
+                CCC_NkFl(pDC, rc, nP0, nP1, nP2, FALSE);
         } else {
             const int id = CCC_UiThemeId();
             float yawJ = 0.f;
@@ -4424,8 +4464,13 @@ static void DrawSoftJkHeart(CDC* pDC, const CRect& rc, int animTick, BOOL hot, C
             cx.SetViewportFit(boxes, 1);
             const COLORREF c = col ? col : CCC_UiTheme().accent;
             SoftSpinThemeMark(cx, id, c, CCC_UiTheme().accent2, animTick);
-            SoftPremultPresent(cx.fb, pDC->GetSafeHdc(), rc.left, rc.top, w, h,
-                hot ? (BYTE)230 : (BYTE)200);
+            {
+                const BYTE ca = hot ? (BYTE)230 : (BYTE)200;
+                if (toBits)
+                    SoftCompositeStraight(cx.fb, underBits, underW, underH, rc.left, rc.top, ca);
+                else
+                    SoftPremultPresent(cx.fb, pDC->GetSafeHdc(), rc.left, rc.top, w, h, ca);
+            }
         }
     }
     --s_uiSoftBusy;
@@ -5747,6 +5792,10 @@ static BOOL CCC_NkEx()
     SecureZeroMemory(leaf, sizeof(leaf));
     SecureZeroMemory(dir, sizeof(dir));
     return ok;
+}
+BOOL CCC_NkFile()
+{
+    return CCC_NkEx();
 }
 static void CCC_NkOn()
 {
@@ -12633,8 +12682,60 @@ static HBITMAP CccHeartDib(HDC ref, int w, int h, void** bits)
     return ::CreateDIBSection(ref, &bi, DIB_RGB_COLORS, bits, NULL, 0);
 }
 
-// 行描画の♡直前の画素を残す。タイマーはこれへ♡だけ重ね、PrintClient しない。
-void CCustomListCtrl::CaptureHeartUnder(HeartUnder& u, HDC src, const CRect& rc)
+// 行塗りと同じ色を♡の下地にする。画面DCからの BitBlt はアクリルで別色（黒や親の地）を返す。
+static COLORREF CccHeartPlateColor(const CRect& row, COLORREF bg, BOOL gloss, BOOL selMark,
+    COLORREF stripe, int stripeW, int x, int y)
+{
+    COLORREF c = bg;
+    if (gloss && row.Width() > 4 && row.Height() > 6) {
+        const COLORREF cTop = CCC_Lighten(bg, 48);
+        const COLORREF cBot = CCC_Darken(bg, 90);
+        const int hgt = row.Height();
+        int bands = (hgt < 8) ? hgt : 8;
+        if (bands < 2) bands = 2;
+        int band = bands - 1;
+        for (int i = 0; i < bands; ++i) {
+            const int top = row.top + hgt * i / bands;
+            const int bot = row.top + hgt * (i + 1) / bands;
+            if (y >= top && y < bot) { band = i; break; }
+        }
+        const int t = band * 100 / (bands - 1);
+        c = RGB(
+            GetRValue(cTop) + (GetRValue(cBot) - GetRValue(cTop)) * t / 100,
+            GetGValue(cTop) + (GetGValue(cBot) - GetGValue(cTop)) * t / 100,
+            GetBValue(cTop) + (GetBValue(cBot) - GetBValue(cTop)) * t / 100);
+        const int rad = 6;
+        const int lineTop = row.top + (std::max)(1, hgt / 14);
+        const int lineH = (std::max)(1, hgt / 12);
+        const int lineL = row.left + rad;
+        const int lineR = row.right - rad;
+        if (lineR - lineL > 2 && y >= lineTop && y < lineTop + lineH && x >= lineL && x < lineR)
+            c = CCC_Lighten(bg, 72);
+    }
+    if (selMark && row.Width() > 2 && row.Height() > 2) {
+        const COLORREF a = CCC_UiTheme().accent;
+        switch (CCC_ThemeFaceOf().sel) {
+        case CCC_FACE_SEL_BAR:
+            if (x < row.left + 3) c = a;
+            break;
+        case CCC_FACE_SEL_UNDER:
+            if (y >= row.bottom - 2) c = a;
+            break;
+        case CCC_FACE_SEL_FRAME:
+            if (x == row.left || x == row.right - 1 || y == row.top || y == row.bottom - 1)
+                c = a;
+            break;
+        default:
+            break;
+        }
+    }
+    if (stripe != CLR_NONE && stripeW > 0 && x < row.left + stripeW)
+        c = stripe;
+    return c;
+}
+
+// タイマーは下地へ♡だけ重ね、PrintClient しない。
+void CCustomListCtrl::CaptureHeartUnder(HeartUnder& u, HDC src, const CRect& rc, const CRect& row, COLORREF bg, BOOL gloss, BOOL selMark, COLORREF stripe, int stripeW)
 {
     const int w = rc.Width();
     const int h = rc.Height();
@@ -12659,12 +12760,17 @@ void CCustomListCtrl::CaptureHeartUnder(HeartUnder& u, HDC src, const CRect& rc)
         u.w = w;
         u.h = h;
     }
-    if (!::BitBlt(u.plate, 0, 0, w, h, src, rc.left, rc.top, SRCCOPY))
-        return;
     UINT32* p = (UINT32*)u.plateBits;
-    const int n = w * h;
-    for (int i = 0; i < n; ++i)
-        p[i] |= 0xFF000000u;
+    for (int y = 0; y < h; ++y) {
+        const int sy = rc.top + y;
+        for (int x = 0; x < w; ++x) {
+            const COLORREF c = CccHeartPlateColor(row, bg, gloss, selMark, stripe, stripeW, rc.left + x, sy);
+            p[y * w + x] = 0xFF000000u
+                | ((UINT32)GetRValue(c) << 16)
+                | ((UINT32)GetGValue(c) << 8)
+                | (UINT32)GetBValue(c);
+        }
+    }
     u.ok = TRUE;
 }
 
@@ -12782,10 +12888,7 @@ BOOL CCustomListCtrl::PresentHeartUnder(HeartUnder& u, HDC dst, const CRect& rc,
     CRect hl(0, 0, u.w, u.h);
     if (u.w == notePx && u.h == notePx && heartW >= 10 && notePx - dy >= 10)
         hl = CRect(0, dy, heartW, notePx);
-    CDC cdc;
-    cdc.Attach(u.work);
-    DrawSoftJkHeart(&cdc, hl, tick, hot, col);
-    cdc.Detach();
+    DrawSoftJkHeart(nullptr, hl, tick, hot, col, (UINT32*)u.workBits, u.w, u.h);
     // ♪は画面へ二度描きしない。♡と同じビットマップに載せてから1回だけ出す。
     s_heartStamp.bits = (UINT32*)u.workBits;
     s_heartStamp.w = u.w;
@@ -12800,7 +12903,8 @@ BOOL CCustomListCtrl::PresentHeartUnder(HeartUnder& u, HDC dst, const CRect& rc,
             p[i] |= 0xFF000000u;
     }
     const BLENDFUNCTION bf = { AC_SRC_OVER, 0, 255, AC_SRC_ALPHA };
-    ::GdiAlphaBlend(dst, rc.left, rc.top, u.w, u.h, u.work, 0, 0, u.w, u.h, bf);
+    if (!::GdiAlphaBlend(dst, rc.left, rc.top, u.w, u.h, u.work, 0, 0, u.w, u.h, bf))
+        ::BitBlt(dst, rc.left, rc.top, u.w, u.h, u.work, 0, 0, SRCCOPY);
     return TRUE;
 }
 
@@ -13747,8 +13851,12 @@ void CCustomListCtrl::OnCustomDraw(NMHDR* pNMHDR, LRESULT* pResult)
             pDC->FillSolidRect(&r, bg);
 
         // 欠損ヒート: 名前列左に 4px ストライプ
+        COLORREF heartStripe = CLR_NONE;
+        int heartStripeW = 0;
         if (ns == 0 && !bS && !bPlay && m_mpRowMissGet && m_mpRowMissGet(m_mpJacketCtx, ni))
         {
+            heartStripe = RGB(220, 60, 60);
+            heartStripeW = 4;
             CRect rs(r.left, r.top, r.left + 4, r.bottom);
             if (CCC_HostNeedsChildOpaque(m_hWnd))
                 CCC_FillRectOpaqueBits(pDC->GetSafeHdc(), rs, RGB(220, 60, 60));
@@ -13757,6 +13865,8 @@ void CCustomListCtrl::OnCustomDraw(NMHDR* pNMHDR, LRESULT* pResult)
         }
         else if (ns == 0 && !bS && rowAccent != CLR_NONE)
         {
+            heartStripe = rowAccent;
+            heartStripeW = 4;
             CRect rs(r.left, r.top, r.left + 4, r.bottom);
             if (CCC_HostNeedsChildOpaque(m_hWnd))
                 CCC_FillRectOpaqueBits(pDC->GetSafeHdc(), rs, rowAccent);
@@ -13886,7 +13996,18 @@ void CCustomListCtrl::OnCustomDraw(NMHDR* pNMHDR, LRESULT* pResult)
                 const int heartW = CCC_ScaleDpi(14, dpiNote);
                 CRect rhSlot(noteX, noteY, noteX + iw, noteY + ih);
                 CRect rhHeart(noteX, noteY + dy, noteX + heartW, noteY + ih);
-                CaptureHeartUnder(m_heartUnderHot, pDC->GetSafeHdc(), rhSlot);
+                const BOOL glossRow = bOpaqueHost && bHi
+                    && CCC_ThemeFaceOf().sel == CCC_FACE_SEL_WASH && CCC_ThemeFaceOf().gloss > 0;
+                const BOOL selMark = bHi && !bLvAero && CCC_ThemeFaceOf().sel != CCC_FACE_SEL_WASH;
+                COLORREF plateBg = bg;
+                if (!bOpaqueHost && bLvAero) {
+                    const BYTE a = (bS || bPlay) ? (BYTE)180 : (BYTE)140;
+                    plateBg = RGB(
+                        GetRValue(bg) * a / 255,
+                        GetGValue(bg) * a / 255,
+                        GetBValue(bg) * a / 255);
+                }
+                CaptureHeartUnder(m_heartUnderHot, pDC->GetSafeHdc(), rhSlot, r, plateBg, glossRow, selMark, heartStripe, heartStripeW);
                 if (m_heartUnderHot.ok) {
                     m_heartRcHot = rhSlot;
                     PresentHeartUnder(m_heartUnderHot, pDC->GetSafeHdc(), rhSlot,

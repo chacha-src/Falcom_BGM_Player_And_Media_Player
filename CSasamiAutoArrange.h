@@ -83,16 +83,18 @@ enum ScAutoStyle : int {
 	SC_AS_COUNT
 };
 
-/* 曲の運び（ノードごとに指定可能な8パターン） */
+/* 曲の運び（ノードごとに指定可能な8パターン）。
+   生成メロディだけでなく、そのノードのドラム・ベース・コード・上モノ全部に効く。
+   形式が「伴奏のみ」でも差が聞こえる。 */
 enum ScMelFlow : int {
-	SC_MF_STYLE = 0,  /* スタイル標準 */
-	SC_MF_STEP,       /* なめらか順次歌唱（隣音中心・歌いやすい） */
-	SC_MF_HOOK,       /* フック反復・キャッチー（2小節モチーフ反復） */
-	SC_MF_LEAP,       /* ドラマチック跳躍（5度/オクターブ＆ロングトーン） */
-	SC_MF_CLIMB,      /* 上昇ビルド・高揚（後半へ階段状に駆け上がる） */
-	SC_MF_CALLRESP,   /* コール＆レスポンス（問いかけと応答の掛け合い） */
-	SC_MF_ORNATE,     /* 16分装飾・技巧（細かい経過音とターン） */
-	SC_MF_MINIMAL,    /* 余白ミニマル・引き算（音数を絞った洗練空間） */
+	SC_MF_STYLE = 0,  /* スタイル標準（運びを足さない） */
+	SC_MF_STEP,       /* なめらか順次（ベースは歩行、跳躍を隣音へ） */
+	SC_MF_HOOK,       /* フック反復（小節の前半を後半でもう一度） */
+	SC_MF_LEAP,       /* ドラマチック跳躍（余白を開けて5度・オクターブ） */
+	SC_MF_CLIMB,      /* 上昇ビルド（ノード頭は薄く、後ろほど厚く高く） */
+	SC_MF_CALLRESP,   /* コール＆レスポンス（偶数小節が問い、奇数小節が答え） */
+	SC_MF_ORNATE,     /* 16分装飾（隙間に経過音、ハットを細かく） */
+	SC_MF_MINIMAL,    /* 余白ミニマル（拍頭だけ残して引き算） */
 	SC_MF_COUNT
 };
 
@@ -157,6 +159,7 @@ struct ScSecNodeOpt {
 	uint8_t arrange;  /* アレンジ A..P (0..15) */
 	uint8_t form;     /* 形式 0(伴奏)..100(BGM) */
 	uint8_t melFlow;  /* 曲の運び ScMelFlow (0..7) */
+	uint8_t drumArrange; /* ドラム専用アレンジ D.Arr A..P (0..15)。伴奏アレンジとは独立 */
 };
 
 struct ScAutoArrangeOpt {
@@ -237,6 +240,8 @@ void ScAutoStyleProgDesc(int style, int variation, int keySig, wchar_t* buf, int
 int ScAutoStyleVariationCount(int style);
 /* 「アレンジA（標準）」のように、スタイルごとの注釈つき名前。 */
 void ScAutoArrangeCaption(int style, int pat, wchar_t* buf, int cch);
+/* 「D.Arr A（8分ハットの定番）」のように、スタイルごとのドラムアレンジ名。 */
+void ScAutoDrumArrangeCaption(int style, int pat, wchar_t* buf, int cch);
 /* 曲の運び（ScMelFlow 0..7）の表示名。 */
 const wchar_t* ScAutoMelFlowName(int flow);
 int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax,

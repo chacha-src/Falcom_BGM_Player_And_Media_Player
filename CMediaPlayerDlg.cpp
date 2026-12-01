@@ -5803,6 +5803,35 @@ void CMediaPlayerDlg::OnGetMinMaxInfo(MINMAXINFO* lpMMI)
 	CCustomBlurDialogExBase::OnGetMinMaxInfo(lpMMI);
 }
 
+// クリップが帯の一部だけのとき、画面へ出す矩形を集める。不明なら -1（全面提示）。
+static int CollectBannerClip(HDC hdc, const CRect& banner, RECT* out, int cap)
+{
+	if (!hdc || !out || cap <= 0 || banner.IsRectEmpty()) return -1;
+	HRGN rgn = ::CreateRectRgn(0, 0, 0, 0);
+	if (!rgn) return -1;
+	const int kind = ::GetClipRgn(hdc, rgn);
+	if (kind != 1) {
+		::DeleteObject(rgn);
+		return -1;
+	}
+	alignas(16) BYTE buf[8192];
+	const DWORD got = ::GetRegionData(rgn, sizeof(buf), (RGNDATA*)buf);
+	::DeleteObject(rgn);
+	if (got == 0) return -1;
+	RGNDATA* data = (RGNDATA*)buf;
+	if (data->rdh.nCount > 64) return -1;
+	RECT* rs = (RECT*)data->Buffer;
+	int n = 0;
+	for (DWORD i = 0; i < data->rdh.nCount; ++i) {
+		RECT h;
+		if (!::IntersectRect(&h, &rs[i], (const RECT*)&banner)) continue;
+		if (h.right <= h.left || h.bottom <= h.top) continue;
+		if (n >= cap) return -1;
+		out[n++] = h;
+	}
+	return n;
+}
+
 // og のオフスクリーン合成面(スペアナ+ジャケ+時間)を帯に描画(同一UIスレッドなので安全)
 void CMediaPlayerDlg::BlitVisualizer(CDC* pDC)
 {
@@ -5827,8 +5856,32 @@ void CMediaPlayerDlg::BlitVisualizer(CDC* pDC)
 	::SetStretchBltMode(m_memBanner.GetSafeHdc(), oldMode);
 	// φ/LR は og GDI バナー側で右上予約帯に描画済み（二重描画・高域隠れ防止）
 
+	RECT parts[32];
+	const int nPart = CollectBannerClip(pDC->GetSafeHdc(), m_bannerRect, parts, 32);
+	const bool fullClip = (nPart < 0) || (nPart == 1
+		&& parts[0].left <= m_bannerRect.left && parts[0].top <= m_bannerRect.top
+		&& parts[0].right >= m_bannerRect.right && parts[0].bottom >= m_bannerRect.bottom);
+
 #if CCUSTOM_AERO_SUPPORT
-	if (savedata.aero == 1 && CCC_IsWin11()) {
+	if (savedata.aero == 1 && CCC_IsWin11() && !fullClip && nPart > 0) {
+		static CCC_ChromaBlitCache s_part;
+		bool ok = s_part.Ensure(pDC->m_hDC, dw, dh) ? true : false;
+		for (int i = 0; ok && i < nPart; ++i) {
+			const int sx = parts[i].left - m_bannerRect.left;
+			const int sy = parts[i].top - m_bannerRect.top;
+			const int sw = parts[i].right - parts[i].left;
+			const int sh = parts[i].bottom - parts[i].top;
+			if (sw <= 0 || sh <= 0) continue;
+			if (!s_part.UpdateRect(m_memBanner.GetSafeHdc(), sx, sy, sx, sy, sw, sh, RGB(0, 0, 0))
+				|| !s_part.BlitAt(pDC->m_hDC, parts[i].left, parts[i].top, sw, sh, sx, sy))
+				ok = false;
+		}
+		if (!ok) {
+			CCC_BlitStretchNF(pDC->m_hDC, m_bannerRect.left, m_bannerRect.top, dw, dh,
+				m_memBanner.GetSafeHdc(), 0, 0, dw, dh, RGB(0, 0, 0));
+		}
+	}
+	else if (savedata.aero == 1 && CCC_IsWin11()) {
 		// 黒透過＋非黒(メーター含む)は不透明。1回の NF Blit で完結
 		CCC_BlitStretchNF(pDC->m_hDC, m_bannerRect.left, m_bannerRect.top, dw, dh,
 			m_memBanner.GetSafeHdc(), 0, 0, dw, dh, RGB(0, 0, 0));
@@ -6764,8 +6817,20 @@ static void MpJakBrandText(CDC& dc, int w, int h, const CCC_UiThemePal& th)
 	lstrcpyn(lf.lfFaceName, _T("Yu Gothic UI"), LF_FACESIZE);
 	lf.lfQuality = CLEARTYPE_QUALITY;
 	lf.lfWeight = FW_SEMIBOLD;
-	CFont fSml; lf.lfHeight = -hsml; fSml.CreateFontIndirect(&lf);
-	CFont fBig; lf.lfHeight = -hbig; lf.lfWeight = FW_BOLD; fBig.CreateFontIndirect(&lf);
+	struct HeldFont { int h; int weight; CFont font; int live; };
+	static HeldFont sSml, sBig;
+	auto hold = [&](HeldFont& slot, int hh, int weight) {
+		if (slot.live && slot.h == hh && slot.weight == weight) return;
+		slot.font.DeleteObject();
+		LOGFONT f = lf;
+		f.lfHeight = -hh;
+		f.lfWeight = weight;
+		slot.live = slot.font.CreateFontIndirect(&f) ? 1 : 0;
+		slot.h = hh;
+		slot.weight = weight;
+	};
+	hold(sSml, hsml, FW_SEMIBOLD);
+	hold(sBig, hbig, FW_BOLD);
 	const int totalH = hsml + hbig + max(1, h / 40);
 	int y0 = (h - totalH) / 2; if (y0 < 0) y0 = 0;
 	dc.SetBkMode(TRANSPARENT);
@@ -6784,8 +6849,8 @@ static void MpJakBrandText(CDC& dc, int w, int h, const CCC_UiThemePal& th)
 		dc.DrawText(s, -1, &rt, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 		dc.SelectObject(of);
 	};
-	outlined(fSml, y0, hsml, _T("Media Player"), sml);
-	outlined(fBig, y0 + hsml + max(1, h / 40), hbig,
+	outlined(sSml.font, y0, hsml, _T("Media Player"), sml);
+	outlined(sBig.font, y0 + hsml + max(1, h / 40), hbig,
 		LL14(L"らいら", L"Raira", L"Raira", L"Raira", L"Raira", L"라이라", L"莱拉", L"رايرا", L"Райра", L"Raira", L"Raira", L"Raira", L"Raira", L"Raira"),
 		ink);
 }

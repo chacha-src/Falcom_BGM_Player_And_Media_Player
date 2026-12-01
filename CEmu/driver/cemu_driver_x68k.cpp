@@ -674,7 +674,10 @@ static unsigned driverDoOpmdrv2Poll(CHardX68k* hw)
 		if (hw->Read16(a) == 0x41f9u && hw->Read32(a + 2u) == 0x43ff0540u)
 			hasLea = 1;
 	}
-	return (poll && hasLea) ? poll : 0;
+	/* PMD356 の糊も $496 に $E00000 待ちと $4F4 の lea $43FF0540 を持つ。
+	   そこへ飛ばすと jsr $10000 の常駐初期化を飛ばして trap #0 が空になる。
+	   D.O. の poll は $8AE 以降。 */
+	return (poll >= 0x800u && hasLea) ? poll : 0;
 }
 
 /* driverDoOpmdrv2 の実装 */
@@ -1362,6 +1365,24 @@ void CDriverX68k::CallUserSubroutine(unsigned hook)
 void CDriverX68k::ServiceSoftTimers(int cycles)
 {
 	if (!hw_ || cycles <= 0 || softTimerBusy_) return;
+	/* PMD356 は OPM Timer B の ISR（$10FA0）で曲を進める。
+	   初期化が置く $11D6D のまま呼ぶとシーケンサが PCM の中へ飛ぶ。曲本体が指されてから。 */
+	if (hw_->Read16(0x4f4u) == 0x41f9u && hw_->Read32(0x4f6u) == 0x43ff0540u
+		&& hw_->Read16(0x50au) == 0x4eb9u && hw_->Read32(0x50cu) == 0x00010000u
+		&& hw_->Read16(0x10fa0u) == 0x48e7u) {
+		const unsigned songPtr = hw_->Read32(0x11342u);
+		if (songPtr >= 0x40000u && songPtr < 0x400000u) {
+			static int s_pmd356Acc;
+			const int periodCy = cpuHz_ / 62;
+			if (periodCy > 0) {
+				s_pmd356Acc += cycles;
+				while (s_pmd356Acc >= periodCy) {
+					s_pmd356Acc -= periodCy;
+					CallUserHook(0x10FA0u);
+				}
+			}
+		}
+	}
 	/* TIMERDST ($6B): d1.hb=単位（1..7 µs スケール）、d1.b=カウント（0→256） */
 	const unsigned timerHook = hw_->Read32(CEMU_X68K_DOS_DATA + 0x10u) & 0xffffffu;
 	if (timerHook) {

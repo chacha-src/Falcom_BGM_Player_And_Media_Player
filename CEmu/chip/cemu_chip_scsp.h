@@ -14,6 +14,8 @@ void CEmuChipScspDestroy(CChip* c);
    addr^1。SCSP未生成なら NULL。 */
 uint8_t* CEmuChipScspRam();
 unsigned CEmuChipScspRamSize();
+/* NULL で共有 RAM に戻す。Model 3 の 2 枚目は別バッファを波形空間にする。 */
+void CEmuChipScspSetRam(uint8_t* ram);
 
 /* Model 2/3 の 0x100000 レジスタ窓 — ワードインデックス（バイトオフセットではない）。 */
 unsigned CEmuChipScspReadReg(CChip* c, unsigned wordIndex);

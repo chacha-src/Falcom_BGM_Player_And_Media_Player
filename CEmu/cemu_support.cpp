@@ -88,7 +88,7 @@
                   + _k2_syn2_report.txt
                   + _k2_ac48_plays.txt
                   + _k2_crush15_report.txt
-   Archives probed: 5085, supported: 4806; MSX +replcart_msx/shiryo_msx/msxfan_msx (_k2_x1msx8full_0.txt _k2_x1msx8fan_0.txt) + x1alba (_k2_x1msx8alba_0.txt)
+   Archives probed: 5085, supported: 4821; (94.808%) MSX +replcart_msx/shiryo_msx/msxfan_msx (_k2_x1msx8full_0.txt _k2_x1msx8fan_0.txt) + x1alba (_k2_x1msx8alba_0.txt)
                   + _k2_ac2s86_report.txt (genpeitd/rthunder/skykiddx/wndrmomo Sys86)
                   + _k2_ac2wsgo_report.txt (pacland/skykid/drgnbstr wsg63701)
                   + bosco wsgz80 (0289 BGM via $8A14 + $0139 id)
@@ -196,7 +196,18 @@
                   + arcus268snd (X68k timer irq leaves the decompressor window alone; IPL / Ten Years After 1 / Ten Years After 2 stay audible for 8s)
                   + adndds_98 (PC-98 intro rest is not rewound, and the key-off click stays out of the first window; DSTUNE1 / DSTUNE3 / DSTUNE5 stay audible for 8s)
                   + guwange (Cave YMZ280B; blank 93C46 reaches the driver, song goes to $9212E, BGM 0A loops, 12/12)
+                  + madshark (Allumer X1-010; Round Clear gets an envelope so the volume row leaves zero, Unused 2/3 loop, Unused 4 skips its quiet lead-in, 12/12)
+                  + waveshrk (Konami GX K054539; short cues restart from their own score, 13/13)
+                  + labyrunr (Deco HD6309 YM2203; Stage Clear and Start Demo keep their own scores for 16s, 18/18)
+                  + dirtdvls (Model 3 SCSP; BGM 01/02/08 restart from their own score, 12/12)
+                  + magtruck (Model 3 SCSP; nine short cues restart from their own score, 29/29)
                   + eveppz8_98 (PC-98 PMDPPZ sees the 86 board; Main Noon / Main Night / Amagi stay audible for 8s)
+                  + nouden68snd (X68k PMD356 trap reaches the driver and the timer keeps the song moving; LOAD / MENU / BGM1 stay audible for 8s)
+                  + nouten368snd (X68k PMD356 timer waits until the song is armed; LOAD / MENU / BGM1 stay audible for 8s)
+                  + shikumi_98 (PC-98 BGMDRV intro rest is not rewound; title / menu / BGM01 stay audible for 8s)
+                  + apros98 (PC-98 Wolfteam glue now runs the hioden INT 4C setup with that MD bank; MSC001-003 stay audible for 8s)
+                  + san5_98 (PC-9821 answers the 386 flag test and the FMOPNA shell sees the 86 board; OPN and OPNA picks stay audible for 8s)
+                  + teitok3_98 (same KOEI stack; OPN and OPNA picks stay audible for 8s)
                   + _k2_f3arc_plays.txt (f3: arkretrn, bubblem, bublbob2, cbombers, cleopatr, dangcurv, dariusg, dendego, dendego2, dungeonm, elvactr, gekiridn, groundfx, gunbustr, gunlock, kaiserkn, landgear, landmakr, pbobble2o, pbobble3, popnpop, puchicar, pwrgoal, quizhuhu, scfinals, sidebs, sidebs2, spcinv95, superchs, tcobra2, trstar, twinqix, undrfire) */
 
 #include "StdAfx.h"
@@ -429,6 +440,7 @@ static const char* const kSupported[] = {
 	"appare98",
 	"applec2_98",
 	"applec_98",
+	"apros98",
 	"aquajack",
 	"aquajet",
 	"aquales68snd",
@@ -675,6 +687,7 @@ static const char* const kSupported[] = {
 	"breakers",
 	"breakrev",
 	"bretlais68snd",
+	"brival",
 	"brix2_at",
 	"brix_at",
 	"brkthru",
@@ -1144,6 +1157,7 @@ static const char* const kSupported[] = {
 	"dires_98",
 	"dires_msx",
 	"dirtdash",
+	"dirtdvls",
 	"dirtfoxj",
 	"disco",
 	"diskng1_msx",
@@ -1686,6 +1700,7 @@ static const char* const kSupported[] = {
 	"g2snd",
 	"g3goku98",
 	"g8868snd",
+	"ga2",
 	"gaia88",
 	"gaia_msx",
 	"gairock2_98",
@@ -2419,6 +2434,7 @@ static const char* const kSupported[] = {
 	"l-est_98",
 	"l7impact_98",
 	"labyr_msx",
+	"labyrunr",
 	"lagsnd",
 	"lahero_at",
 	"laidi1_21",
@@ -2473,6 +2489,7 @@ static const char* const kSupported[] = {
 	"legion",
 	"lem68snd",
 	"lem95_at",
+	"lemans24",
 	"lemmings2_at",
 	"lemmings3d_at",
 	"lemmings_at",
@@ -2631,6 +2648,7 @@ static const char* const kSupported[] = {
 	"mador_98",
 	"madp_98",
 	"madp_at",
+	"madshark",
 	"madstk68snd",
 	"maelstrom_at",
 	"magdrop3",
@@ -2647,6 +2665,7 @@ static const char* const kSupported[] = {
 	"magmax",
 	"mags68snd",
 	"magtr_msx",
+	"magtruck",
 	"mahabara_98",
 	"mahoudai68snd",
 	"mahretsu",
@@ -3072,6 +3091,8 @@ static const char* const kSupported[] = {
 	"nostal68snd",
 	"nostal98",
 	"nou_98",
+	"nouden68snd",
+	"nouten368snd",
 	"nova_98",
 	"nps268snd",
 	"nps68snd",
@@ -3731,6 +3752,7 @@ static const char* const kSupported[] = {
 	"san4_98",
 	"san4_at",
 	"san4pk98",
+	"san5_98",
 	"san_msx",
 	"sanei_98",
 	"sanei_at",
@@ -3907,6 +3929,7 @@ static const char* const kSupported[] = {
 	"shdancer",
 	"shikinjo",
 	"shikinjo_98",
+	"shikumi_98",
 	"shinc_98",
 	"shinjuku_98",
 	"shinobi",
@@ -4288,6 +4311,7 @@ static const char* const kSupported[] = {
 	"tehkanwc",
 	"teitok2_98",
 	"teitok2_at",
+	"teitok3_98",
 	"teitok68snd",
 	"teitok98",
 	"teitoku",
@@ -4631,6 +4655,7 @@ static const char* const kSupported[] = {
 	"volfied",
 	"volfied_at",
 	"von",
+	"von2",
 	"votoms_98",
 	"vr_date_98",
 	"vsav",
@@ -4671,6 +4696,7 @@ static const char* const kSupported[] = {
 	"waterski",
 	"waver_98",
 	"waverunr",
+	"waveshrk",
 	"waxworks_at",
 	"wb3",
 	"wbml",

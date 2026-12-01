@@ -1087,6 +1087,18 @@
 		</OBJECT>
 	<LI> <OBJECT type="text/sitemap">
 		<param name="Name" value="kbsasami">
+		<param name="Name" value="日本語: KPIプラグインで対応形式をふやす">
+		<param name="Local" value="ja\kpi.htm">
+		<param name="Name" value="日本語: どのファイルになるか">
+		<param name="Local" value="ja\sasami-files.htm">
+		<param name="Name" value="日本語: FM/MIDIモニタ">
+		<param name="Local" value="ja\midi-monitor.htm">
+		<param name="Name" value="English: Adding formats with KPI plug-ins">
+		<param name="Local" value="en\kpi.htm">
+		<param name="Name" value="English: Which file you get">
+		<param name="Local" value="en\sasami-files.htm">
+		<param name="Name" value="English: FM/MIDI monitor">
+		<param name="Local" value="en\midi-monitor.htm">
 		<param name="Name" value="日本語: SASAMI .fpy コマンド（全部）">
 		<param name="Local" value="ja\sasami-fpy.htm">
 		<param name="Name" value="English: SASAMI .fpy commands (complete)">
@@ -1095,10 +1107,6 @@
 		<param name="Local" value="ja\sasami-mpy.htm">
 		<param name="Name" value="English: SASAMI .mpy commands (complete)">
 		<param name="Local" value="en\sasami-mpy.htm">
-		<param name="Name" value="日本語: KPIプラグインで対応形式をふやす">
-		<param name="Local" value="ja\kpi.htm">
-		<param name="Name" value="English: Adding formats with KPI plug-ins">
-		<param name="Local" value="en\kpi.htm">
 		</OBJECT>
 	<LI> <OBJECT type="text/sitemap">
 		<param name="Name" value="Kill">
@@ -1677,6 +1685,17 @@
 		<param name="Local" value="en\vst.htm">
 		<param name="Name" value="English: Playing .mid through a VST">
 		<param name="Local" value="en\vst-midi.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="oggtactics">
+		<param name="Name" value="日本語: 音と見た目">
+		<param name="Local" value="ja\tactics-sound.htm">
+		<param name="Name" value="日本語: おまけのお遊び">
+		<param name="Local" value="ja\games.htm">
+		<param name="Name" value="English: Sound and picture">
+		<param name="Local" value="en\tactics-sound.htm">
+		<param name="Name" value="English: The bonus games">
+		<param name="Local" value="en\games.htm">
 		</OBJECT>
 	<LI> <OBJECT type="text/sitemap">
 		<param name="Name" value="oggYSEDbgm">
@@ -2470,10 +2489,14 @@
 		</OBJECT>
 	<LI> <OBJECT type="text/sitemap">
 		<param name="Name" value="tacticsbgm">
-		<param name="Name" value="日本語: 本格派タクティクス「らいらX」">
-		<param name="Local" value="ja\tactics.htm">
-		<param name="Name" value="English: Tactics Raira X">
-		<param name="Local" value="en\tactics.htm">
+		<param name="Name" value="日本語: 音と見た目">
+		<param name="Local" value="ja\tactics-sound.htm">
+		<param name="Name" value="日本語: おまけのお遊び">
+		<param name="Local" value="ja\games.htm">
+		<param name="Name" value="English: Sound and picture">
+		<param name="Local" value="en\tactics-sound.htm">
+		<param name="Name" value="English: The bonus games">
+		<param name="Local" value="en\games.htm">
 		</OBJECT>
 	<LI> <OBJECT type="text/sitemap">
 		<param name="Name" value="tacticsgamedanger">
@@ -2581,6 +2604,13 @@
 		<param name="Name" value="The voice changer">
 		<param name="Name" value="English: The voice changer">
 		<param name="Local" value="en\voice.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="tone map">
+		<param name="Name" value="English: MIDI score">
+		<param name="Local" value="en\sasami-midi-score.htm">
+		<param name="Name" value="English: FM score">
+		<param name="Local" value="en\sasami-fm.htm">
 		</OBJECT>
 	<LI> <OBJECT type="text/sitemap">
 		<param name="Name" value="Tools for shaping the sound">
@@ -3502,6 +3532,13 @@
 		<param name="Local" value="ja\datasheet.htm">
 		<param name="Name" value="日本語: 対応形式と対応タイトル">
 		<param name="Local" value="ja\formats.htm">
+		</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="トーンマップ">
+		<param name="Name" value="日本語: MIDIスコア">
+		<param name="Local" value="ja\sasami-midi-score.htm">
+		<param name="Name" value="日本語: FMスコア">
+		<param name="Local" value="ja\sasami-fm.htm">
 		</OBJECT>
 	<LI> <OBJECT type="text/sitemap">
 		<param name="Name" value="ナピシュテム">

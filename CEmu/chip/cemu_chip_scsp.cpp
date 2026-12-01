@@ -14,6 +14,20 @@ extern "C" {
 #include "../vendor/scsp/sat_hw.h"
 int CEmuScspSlotActive(int s);
 double CEmuScspSlotRate(int s);
+void SCSP_set_ram_base(int which, void *base);
+}
+
+static uint8_t* s_scspAlt = 0;
+
+static void CEmuScspApplyRam(void)
+{
+	SCSP_set_ram_base(0, s_scspAlt ? s_scspAlt : sat_ram);
+}
+
+void CEmuChipScspSetRam(uint8_t* ram)
+{
+	s_scspAlt = ram;
+	CEmuScspApplyRam();
 }
 
 enum { kScspSlots = 32, kScspBlock = 512, kScspRamBytes = 512 * 1024 };
@@ -103,6 +117,7 @@ public:
 			memset(bufL_, 0, sizeof(bufL_));
 			memset(bufR_, 0, sizeof(bufR_));
 			INT16* buf[2] = { bufL_, bufR_ };
+			CEmuScspApplyRam();
 			SCSP_Update(NULL, NULL, buf, n);
 			samples -= (uint64_t)n;
 		}
@@ -125,6 +140,7 @@ public:
 			memset(bufL_, 0, sizeof(bufL_));
 			memset(bufR_, 0, sizeof(bufR_));
 			INT16* buf[2] = { bufL_, bufR_ };
+			CEmuScspApplyRam();
 			SCSP_Update(NULL, NULL, buf, n);
 			/* ステレオMix: コア出力を既存バッファへ加算。 */
 			for (int i = 0; i < n; i++) {

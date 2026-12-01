@@ -397,6 +397,28 @@ def _zip_for(item):
     raise KeyError(item)
 
 
+def _png_drop_iccp(blob):
+    """iCCP の CRC が壊れた MakeHuman の png を、そのチャンクだけ外して読む。"""
+    sig = b"\x89PNG\r\n\x1a\n"
+    if not blob.startswith(sig):
+        return blob
+    out = bytearray(sig)
+    i = 8
+    n = len(blob)
+    while i + 12 <= n:
+        ln = int.from_bytes(blob[i:i + 4], "big")
+        typ = blob[i + 4:i + 8]
+        nxt = i + 12 + ln
+        if nxt > n:
+            break
+        if typ != b"iCCP":
+            out += blob[i:nxt]
+        i = nxt
+        if typ == b"IEND":
+            break
+    return bytes(out)
+
+
 def load_clo(item):
     z, n = _zip_for(item)
     low = {x.lower(): x for x in z.namelist()}
@@ -476,7 +498,12 @@ def load_clo(item):
     c.img = None
     if tex:
         from PIL import Image
-        im = Image.open(io.BytesIO(z.read(tex))).convert("RGBA")
+        blob = z.read(tex)
+        try:
+            im = Image.open(io.BytesIO(blob))
+        except Exception:
+            im = Image.open(io.BytesIO(_png_drop_iccp(blob)))
+        im = im.convert("RGBA")
         if max(im.size) > 1024:
             im = im.resize((im.size[0] * 1024 // max(im.size), im.size[1] * 1024 // max(im.size)))
         c.img = np.asarray(im, np.float64) / 255.0
@@ -623,6 +650,72 @@ AVATARS_F_MORE = [
     ("galwht", [("punkduck_sleeveless_crop_top", "white"), ("punkduck_black_mini_skirt", "white"), ("toigo_stiletto_booties", "white")]),
     ("tubewht", [("punkduck_tube_dress", "white"), ("toigo_stiletto_booties", "black")]),
     ("flapred", [("aethelraed_flapper_dress", (0.62, 0.12, 0.18)), ("toigo_ballet_flats", "black")]),
+]
+# 印があるときだけの女性枠。普段の 63 とは別一覧。CC0 / CC-BY。
+AVATARS_F_HID = [
+    ("h00", [('teddy', None)]),
+    ("h01", [('teddy', 'black')]),
+    ("h02", [('teddy', (0.72, 0.08, 0.12))]),
+    ("h03", [('babydoll', None), ('string2', None)]),
+    ("h04", [('babydoll', 'black'), ('string2', 'black')]),
+    ("h05", [('babydoll', (0.72, 0.08, 0.12)), ('string2', (0.72, 0.08, 0.12))]),
+    ("h06", [('transparent_bra', None), ('string2', None)]),
+    ("h07", [('transparent_bra', 'black'), ('string2', 'black')]),
+    ("h08", [('transparent_bra', (0.72, 0.08, 0.12)), ('string2', (0.72, 0.08, 0.12))]),
+    ("h09", [('lacetiebralet', None), ('strappylacethong', None)]),
+    ("h10", [('lacetiebralet', 'black'), ('strappylacethong', 'black')]),
+    ("h11", [('lacetiebralet', (0.72, 0.08, 0.12)), ('strappylacethong', (0.72, 0.08, 0.12))]),
+    ("h12", [('frenchbra', None), ('fr_thong', None), ('suspender_belt', None), ('fr_stockings', None)]),
+    ("h13", [('frenchbra', 'black'), ('fr_thong', 'black'), ('suspender_belt', 'black'), ('fr_stockings', 'black')]),
+    ("h14", [('frenchbra', (0.72, 0.08, 0.12)), ('fr_thong', (0.72, 0.08, 0.12)), ('suspender_belt', (0.72, 0.08, 0.12)), ('fr_stockings', (0.72, 0.08, 0.12))]),
+    ("h15", [('pushup_bra01', None), ('string5', None)]),
+    ("h16", [('pushup_bra01', 'black'), ('string5', 'black')]),
+    ("h17", [('pushup_bra01', (0.72, 0.08, 0.12)), ('string5', (0.72, 0.08, 0.12))]),
+    ("h18", [('brazbikinibra', None), ('brazbikinislip', None)]),
+    ("h19", [('brazbikinibra', 'black'), ('brazbikinislip', 'black')]),
+    ("h20", [('brazbikinibra', (0.72, 0.08, 0.12)), ('brazbikinislip', (0.72, 0.08, 0.12))]),
+    ("h21", [('thong_leotard', None)]),
+    ("h22", [('thong_leotard', 'black')]),
+    ("h23", [('thong_leotard', (0.72, 0.08, 0.12))]),
+    ("h24", [('spidertard.', None)]),
+    ("h25", [('spidertard.', 'black')]),
+    ("h26", [('spidertard.', (0.72, 0.08, 0.12))]),
+    ("h27", [('elv_tardstring1', None)]),
+    ("h28", [('elv_tardstring1', 'black')]),
+    ("h29", [('elv_tardstring1', (0.72, 0.08, 0.12))]),
+    ("h30", [('HoleyV', None)]),
+    ("h31", [('HoleyV', 'black')]),
+    ("h32", [('HoleyV', (0.72, 0.08, 0.12))]),
+    ("h33", [('holydress', None)]),
+    ("h34", [('holydress', 'black')]),
+    ("h35", [('holydress', (0.72, 0.08, 0.12))]),
+    ("h36", [('ladies_harness1', None), ('strappylacethong', None)]),
+    ("h37", [('ladies_harness1', 'black'), ('strappylacethong', 'black')]),
+    ("h38", [('ladies_harness1', (0.72, 0.08, 0.12)), ('strappylacethong', (0.72, 0.08, 0.12))]),
+    ("h39", [('mhbow_braelv1', None), ('mh_bowginch_elv1', None)]),
+    ("h40", [('mhbow_braelv1', 'black'), ('mh_bowginch_elv1', 'black')]),
+    ("h41", [('mhbow_braelv1', (0.72, 0.08, 0.12)), ('mh_bowginch_elv1', (0.72, 0.08, 0.12))]),
+    ("h42", [('fetish_athletictop1a', None), ('sportbottom2', None)]),
+    ("h43", [('fetish_athletictop1a', 'black'), ('sportbottom2', 'black')]),
+    ("h44", [('fetish_athletictop1a', (0.72, 0.08, 0.12)), ('sportbottom2', (0.72, 0.08, 0.12))]),
+    ("h45", [('lacetiebralet', None), ('scallopundies', None)]),
+    ("h46", [('lacetiebralet', 'black'), ('scallopundies', 'black')]),
+    ("h47", [('lacetiebralet', (0.72, 0.08, 0.12)), ('scallopundies', (0.72, 0.08, 0.12))]),
+    ("h48", [('frenchbra', None), ('string3', None)]),
+    ("h49", [('frenchbra', 'black'), ('string3', 'black')]),
+    ("h50", [('frenchbra', (0.72, 0.08, 0.12)), ('string3', (0.72, 0.08, 0.12))]),
+    ("h51", [('babydoll', None), ('strappylacethong', None)]),
+    ("h52", [('babydoll', 'black'), ('strappylacethong', 'black')]),
+    ("h53", [('babydoll', (0.72, 0.08, 0.12)), ('strappylacethong', (0.72, 0.08, 0.12))]),
+    ("h54", [('transparent_bra', None), ('fr_thong', None)]),
+    ("h55", [('transparent_bra', 'black'), ('fr_thong', 'black')]),
+    ("h56", [('transparent_bra', (0.72, 0.08, 0.12)), ('fr_thong', (0.72, 0.08, 0.12))]),
+    ("h57", [('ladies_harness1', None), ('string2', None)]),
+    ("h58", [('ladies_harness1', 'black'), ('string2', 'black')]),
+    ("h59", [('ladies_harness1', (0.72, 0.08, 0.12)), ('string2', (0.72, 0.08, 0.12))]),
+    ("h60", [('elvs_goddess_dress1', None)]),
+    ("h61", [('elvs_goddess_dress1', 'black')]),
+    ("h62", [('elvs_goddess_dress1', (0.72, 0.08, 0.12))]),
 ]
 AVATARS_M_MORE = [
     ("tuxred", [("toigo_suit_with_dinner_jacket", (0.55, 0.08, 0.12)), ("toigo_ankle_boots_male", "black")]),
@@ -809,19 +902,31 @@ def build_body(female):
     return gb
 
 
-def build_costume(gb, parts):
-    """clothes for one costume on the gender body. returns dict with canonical render-space arrays."""
-    P, N, C, T, W, DX, DN = [], [], [], [], [], [], []
+def _thin_cloth(name):
+    """股の紐・ガーター・ハーネス。押し出しを網全体へならすと股が膨らむ。"""
+    if re.search(r"leotard|tard", name, re.I):
+        return False
+    return re.search(r"thong|string\d|suspender|stocking|harness", name, re.I) is not None
+
+
+def build_costume(gb, parts, sheer=False):
+    """clothes for one costume on the gender body. returns dict with canonical render-space arrays.
+    sheer: 秘衣。布を透かし、下の肌は消さない。"""
+    P, N, C, opa, T, W, DX, DN = [], [], [], [], [], [], [], []
     dele = set()
     base = 0
     for item, how in parts:
         c = load_clo(item)
-        dele.update(int(x) for x in c.delete)
+        if not sheer:
+            dele.update(int(x) for x in c.delete)
         # 隠す頂点が書かれていない服は、布から 3.5cm 以内の素体を消す。開いたカーディガンは胸を残す。
-        if len(c.delete) == 0 and item in (
+        if not sheer and len(c.delete) == 0 and item in (
                 "saeko_sailor_top", "saeko_sailor_skirt", "mtknife_pleated_mini_skirt",
                 "elvs_pencil_skirt", "elvs_gored_midi_skirt",
                 "punkduck_black_mini_skirt", "punkduck_off-shoulder_long-sleeve_top", "janexx_old_female_sweater",
+                "HoleyV", "holydress", "fetish_athletictop1a", "sportbottom2",
+                "brazbikinibra", "brazbikinislip", "frenchbra", "pushup_bra01",
+                "mhbow_braelv1", "mh_bowginch_elv1", "scallopundies",
                 "namuhekam_male_polo_shirt", "elvs_male_athletic_tank1", "elvs_male_tankshirt1",
                 "toigo_stiletto_booties"):
             from scipy.spatial import cKDTree
@@ -835,9 +940,16 @@ def build_costume(gb, parts):
         # 完全に抜ける面だけ捨てる。頂点の平均で落とすと、縁の半透明が穴になって服が途切れる。
         a = rgba[:, 3]
         tr = tr[a[tr].max(1) > 0.15]
+        # 秘衣は布を 0.38 まで透かす。テクスチャがもっと薄い所（ストッキング）はそのまま。
+        # 普段着は今まで通り不透明。頂点アルファ 0 と 255 は染めの印で、透けには使わない。
+        if sheer:
+            aa = np.minimum(np.clip(a, 0.0, 1.0), 0.38)
+            aa = np.where(a > 0.15, np.maximum(aa, 0.16), aa)
+        else:
+            aa = np.ones(len(a), np.float64)
         w = (gb.Wm[c.ref] * c.w[:, :, None]).sum(1)
         w = w / np.maximum(w.sum(1, keepdims=True), 1e-9)
-        P.append(p); C.append(rgb); T.append(tr + base); W.append(w)
+        P.append(p); C.append(rgb); opa.append(aa); T.append(tr + base); W.append(w)
         if gb.female:
             DX.append(to_render(clo_positions(c, gb.vp), gb.ground) - p)
             DN.append(to_render(clo_positions(c, gb.vn), gb.ground) - p)
@@ -991,6 +1103,9 @@ def build_costume(gb, parts):
             a0, a1 = spans[pi]
             if a1 - a0 < 4:
                 continue
+            # 小さい股当ては、押し出した量を網でならすと中央がぶよぶよ膨らむ。肌の上に置いたままにする。
+            if _thin_cloth(parts[pi][0]):
+                continue
             tm = T[(T >= a0).all(1) & (T < a1).all(1)] - a0
             nv = a1 - a0
             # 下の面: 素体と、自分より内の層の部品
@@ -1066,7 +1181,7 @@ def build_costume(gb, parts):
             if os.environ.get("LAYER_LOG"):
                 print("  layer", parts[pi][0], "rank", rank[pi], "moved>1mm", int((np.linalg.norm(D, axis=1) > 0.001).sum()), "/", nv,
                       "max %.4f" % float(np.linalg.norm(D, axis=1).max()))
-    out = dict(pos=P, col=np.concatenate(C), tri=T, W=Wall, nrm=vnormals(P, T))
+    out = dict(pos=P, col=np.concatenate(C), a=np.concatenate(opa), tri=T, W=Wall, nrm=vnormals(P, T))
     if gb.female:
         out["dmax"] = np.concatenate(DX); out["dmin"] = np.concatenate(DN)
     dl = np.zeros(len(gb.v), bool)

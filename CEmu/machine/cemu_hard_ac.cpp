@@ -113,10 +113,14 @@ static int sGex = 0;
 static unsigned sX1SongPc = 0;
 static unsigned sX1SongMax = 0;
 
-/* gundamex は TMP68301。VBlank はオートベクタではなくベクタ 0x40。他は従来どおり。 */
+/* gundamex / myangel は TMP68301。VBlank はオートベクタではなくベクタ 0x40。他は従来どおり。 */
+static int sAngel = 0;
+static unsigned sAngelPc = 0;
+static unsigned sAngelMax = 0;
+static unsigned sAngelFlag = 0;
 static int GexIntAck(int /*level*/)
 {
-	if (sGex) return 0x40;
+	if (sGex || sAngel) return 0x40;
 	return M68K_INT_ACK_AUTOVECTOR;
 }
 static int sMsg = 0;
@@ -134,6 +138,10 @@ static uint8_t sGwA00[0x10];
 static uint8_t sGwB00[0x10];
 static int sGwOn = 0;
 static int sGwArm = 0;
+static int sUoArm = 0;
+/* Koro Koro Puzzle。IRQ1 ベクタは stop で、音は IRQ2。曲番号は $300032 の上位バイト。 */
+static int sKkOn = 0;
+static int sKkArm = 0;
 /* Uo Poko の 93C46。コマンドは 16bit 語の bit14 から 9bit、後ろ 6 クロックは詰め。DO は 900002 の bit11。 */
 static uint16_t sEeWord[64];
 static int sEeCs = 0;
@@ -1466,7 +1474,6 @@ static const CEmuAcAliasEntry kAcAliases[] = {
 	{ "metmqstr",   CEMU_AC_BOARD_TECMO16 },
 	{ "mazinger",   CEMU_AC_BOARD_TECMO16 },
 	{ "hotdogst",   CEMU_AC_BOARD_TECMO16 },
-	{ "dadandan",   CEMU_AC_BOARD_TECMO16 },
 	{ "pwrinst1",   CEMU_AC_BOARD_TECMO16 },
 	{ "pwrinst2",   CEMU_AC_BOARD_TECMO16 },
 	/* --- Kaneko / Tatsumi / その他 Z80 + YM + OKI --- */
@@ -1688,7 +1695,7 @@ static int CEmuAcIsKonamiK054539Sub(const char* sub)
 	if (!sub || !sub[0]) return 0;
 	static const char* const kSubs[] = {
 		"lethal", "gaiapolis", "martchmp", "premsocr", "prmrsocr",
-		"polycomm"
+		"polycomm", "dadandan"
 	};
 	for (unsigned i = 0; i < sizeof(kSubs) / sizeof(kSubs[0]); i++)
 		if (_stricmp(sub, kSubs[i]) == 0) return 1;
@@ -2796,6 +2803,10 @@ int CHardAc::Init(const CEmuGameEntry* ge, int sampleRate)
 	s_acGinganin = 0;
 	CEmuChipX1010MameWave(0);
 	sGex = 0;
+	sAngel = 0;
+	sAngelPc = 0;
+	sAngelMax = 0;
+	sAngelFlag = 0;
 	sX1SongPc = 0;
 	sX1SongMax = 0;
 	if (CEmuAcIsHopmappy(ge))
@@ -4417,6 +4428,8 @@ int CHardAc::Init(const CEmuGameEntry* ge, int sampleRate)
 			sBln = (sp->sub[0] && _stricmp(sp->sub, "blandia") == 0) ? 1 : 0;
 			sBlnPhase = 0;
 			sGex = (sp->sub[0] && _stricmp(sp->sub, "gundamex") == 0) ? 1 : 0;
+			sAngel = (sp->sub[0] && (_stricmp(sp->sub, "myangel") == 0
+				|| _stricmp(sp->sub, "myangel2") == 0)) ? 1 : 0;
 			sX1SongPc = 0;
 			sX1SongMax = 0;
 			if (sp->sub[0] && _stricmp(sp->sub, "daioh") == 0) {
@@ -4436,7 +4449,10 @@ int CHardAc::Init(const CEmuGameEntry* ge, int sampleRate)
 			}
 			sMsg = (sp->sub[0] && _stricmp(sp->sub, "msgundam") == 0) ? 1 : 0;
 			sGwOn = (sp->sub[0] && _stricmp(sp->sub, "guwange") == 0) ? 1 : 0;
+			sKkOn = (sp->sub[0] && _stricmp(sp->sub, "korokoro") == 0) ? 1 : 0;
 			sUoPhase = 0;
+			sUoArm = 0;
+			sKkArm = 0;
 			sUoCause = 0x0003u;
 			if (sGwOn) {
 				memset(sGw400, 0, sizeof(sGw400));
@@ -4482,7 +4498,8 @@ int CHardAc::Init(const CEmuGameEntry* ge, int sampleRate)
 			if (sp->kind == 2) {
 				/* Gaia と Theroes の YMZ は 16 MHz。他の Cave は 16.9344 MHz。 */
 				opmHz_ = sGaiaVramOn ? 16000000 : 16934400;
-				m68kVblankLevel_ = 1; /* INPUT_MERGER_ANY_HIGH を inputline 1 へ */
+				/* korokoro の IRQ1 と IRQ2 は STOP #$2700。実処理は IRQ3。 */
+				m68kVblankLevel_ = sKkOn ? 3 : 1;
 				chip_ = CEmuChipYmz280bCreate((uint32_t)opmHz_, sampleRate_);
 			} else {
 				opmHz_ = 16000000;
@@ -6170,11 +6187,106 @@ void CHardAc::M68kPcmTickVblank(int cycles)
 		} else {
 			sGwArm = 0;
 		}
+		/* Uo Poko の $78BA は Guwange と同じ YMZ 手続き。起動側は d0 = 08000500 | 曲。 */
+		if (sUoOn && soundCmdPending_ && ms1Ram_) {
+			if (++sUoArm > 90) {
+				CEmuM68kBusSetMs1(this);
+				const unsigned ret = (unsigned)m68k_get_reg(NULL, M68K_REG_PC) & 0xffffffu;
+				const unsigned sp = (unsigned)m68k_get_reg(NULL, M68K_REG_SP) & 0xffffffu;
+				const unsigned sr = (unsigned)m68k_get_reg(NULL, M68K_REG_SR) & 0xffffu;
+				const unsigned sp2 = (sp - 4u) & 0xffffffu;
+				if (m68kRamSize_ && sp2 >= m68kRamAddr_ && sp2 + 3u < m68kRamAddr_ + m68kRamSize_) {
+					const unsigned off = sp2 - m68kRamAddr_;
+					ms1Ram_[off] = (uint8_t)(ret >> 24);
+					ms1Ram_[off + 1] = (uint8_t)(ret >> 16);
+					ms1Ram_[off + 2] = (uint8_t)(ret >> 8);
+					ms1Ram_[off + 3] = (uint8_t)ret;
+					m68k_set_reg(M68K_REG_D0, 0x08000500u | (soundCmd_ & 0xffu));
+					m68k_set_reg(M68K_REG_SP, sp2);
+					m68k_set_reg(M68K_REG_SR, sr | 0x0700u);
+					m68k_set_reg(M68K_REG_PC, 0x78bau);
+					for (int n = 0; n < 40; n++) {
+						m68k_execute(5000);
+						if (((unsigned)m68k_get_reg(NULL, M68K_REG_PC) & 0xffffffu) == ret)
+							break;
+					}
+					m68k_set_reg(M68K_REG_SR, sr);
+					if (((unsigned)m68k_get_reg(NULL, M68K_REG_PC) & 0xffffffu) == ret)
+						soundCmdPending_ = 0;
+					else {
+						m68k_set_reg(M68K_REG_PC, ret);
+						m68k_set_reg(M68K_REG_SP, sp);
+					}
+				}
+			}
+		} else if (sUoOn) {
+			sUoArm = 0;
+		}
+		/* Koro Koro は $300032 の上位バイトを読んでから消す。起動の RAM 検査の後に一度だけ置く。 */
+		if (sKkOn && soundCmdPending_ && ms1Ram_ && m68kRamSize_ > 0x34u) {
+			if (++sKkArm > 45) {
+				ms1Ram_[0x32] = (uint8_t)soundCmd_;
+				ms1Ram_[0x33] = 0;
+				soundCmdPending_ = 0;
+			}
+		} else if (sKkOn) {
+			sKkArm = 0;
+		}
 		if (sGaiaVramOn && sGaiaCmd >= 0 && !sGaiaQueued && ms1Ram_) {
 			unsigned before = GaiaLoadW(ms1Ram_, 0xED32u);
 			GaiaQueue(ms1Ram_, (unsigned)sGaiaCmd);
 			if (GaiaLoadW(ms1Ram_, 0xED32u) != before)
 				sGaiaQueued = 1;
+		}
+		/* myangel は起動が $204000 を 1 にする。myangel2 は同じだが、届かないときは
+		   約 0.7 秒後に曲番号を積む。 */
+		static int sAngelWait = 0;
+		if (!(sAngelPc && soundCmdPending_))
+			sAngelWait = 0;
+		else if (ms1Ram_ && soundCmd_ >= 1u && soundCmd_ <= sAngelMax) {
+			const int flagged = m68kRamSize_ > sAngelFlag + 2u
+				&& ms1Ram_[sAngelFlag] == 0x00u
+				&& ms1Ram_[sAngelFlag + 1u] == 0x01u;
+			if (!flagged && sAngelWait++ < 40)
+				;
+			else {
+			CEmuM68kBusSetMs1(this);
+			const unsigned ret = (unsigned)m68k_get_reg(NULL, M68K_REG_PC) & 0xffffffu;
+			const unsigned sp = (unsigned)m68k_get_reg(NULL, M68K_REG_SP) & 0xffffffu;
+			const unsigned sr = (unsigned)m68k_get_reg(NULL, M68K_REG_SR) & 0xffffu;
+			const unsigned spArg = (sp - 8u) & 0xffffffu;
+			if (spArg >= m68kRamAddr_ && spArg + 7u < m68kRamAddr_ + m68kRamSize_) {
+				const unsigned off = spArg - m68kRamAddr_;
+				ms1Ram_[off] = (uint8_t)(ret >> 24);
+				ms1Ram_[off + 1] = (uint8_t)(ret >> 16);
+				ms1Ram_[off + 2] = (uint8_t)(ret >> 8);
+				ms1Ram_[off + 3] = (uint8_t)ret;
+				ms1Ram_[off + 4] = 0;
+				ms1Ram_[off + 5] = soundCmd_;
+				ms1Ram_[off + 6] = 0;
+				ms1Ram_[off + 7] = 0x0fu;
+				/* 起動がもう片方のフラグを立てると曲の読み込みを飛ばす。呼ぶ前に戻す。 */
+				if (m68kRamSize_ > sAngelFlag + 3u) {
+					ms1Ram_[sAngelFlag + 2u] = 0;
+					ms1Ram_[sAngelFlag + 3u] = 0;
+				}
+				m68k_set_reg(M68K_REG_SP, spArg);
+				m68k_set_reg(M68K_REG_SR, sr | 0x0700u);
+				m68k_set_reg(M68K_REG_PC, sAngelPc);
+				for (int n = 0; n < 80; n++) {
+					m68k_execute(8000);
+					if (((unsigned)m68k_get_reg(NULL, M68K_REG_PC) & 0xffffffu) == ret)
+						break;
+				}
+				m68k_set_reg(M68K_REG_SR, sr);
+				if (((unsigned)m68k_get_reg(NULL, M68K_REG_PC) & 0xffffffu) == ret)
+					soundCmdPending_ = 0;
+				else {
+					m68k_set_reg(M68K_REG_PC, ret);
+					m68k_set_reg(M68K_REG_SP, sp);
+				}
+			}
+		}
 		}
 	}
 }
@@ -15729,7 +15841,11 @@ static uint8_t sLbYmAddr[2] = { 0, 0 };
 static int s_lbRearm = 0;
 /* 0x85 だけ、IRQ がコマンド 0 を見て $4A76 を通るまでラッチを空にする。 */
 static unsigned long s_lbHoldUntil = 0;
-void CEmuAcLabyRearm(void) { s_lbRearm = 1; }
+/* 0x88 / 0x8A の再起動だけ、ROM の待ちループと RAM 検査を飛ばす。 */
+static int s_lbFast = 0;
+void CEmuAcLabyRearm(void) {
+	s_lbRearm = 1;
+}
 
 int CHardAc::LoadRomsDeco(CEmuZipFs* fs, const CEmuGameEntry* ge)
 {
@@ -15865,6 +15981,35 @@ int CHardAc::LoadRomsDeco(CEmuZipFs* fs, const CEmuGameEntry* ge)
 		sLbBank = 0;
 		sLbYmAddr[0] = 0;
 		sLbYmAddr[1] = 0;
+		/* 曲 4/10/11 は開始前に $4A76 で音を消す。その NMI が音量を落としたままなので、
+		   3 曲とも sta $1E21 / jmp $45AB に落とす。 */
+		if (region[0x14d8au] == 0x27u && region[0x14d8bu] == 0x0eu
+			&& region[0x14d8eu] == 0x27u && region[0x14d8fu] == 0x11u
+			&& region[0x14d92u] == 0x27u && region[0x14d93u] == 0x14u) {
+			region[0x14d8bu] = 0x08u;
+			region[0x14d8fu] = 0x04u;
+			region[0x14d93u] = 0x00u;
+		}
+		/* 08 00 は音色ポインタが空のまま $4B4F を呼ぶ。08 01 はフラグだけ立てて
+		   続く 0E の音色を使う。無音の 3 曲だけ。 */
+		{
+			static const unsigned kLb[] = {
+				0x16eccu, 0x16f01u, 0x16faeu, 0x16fc9u, 0x1706cu,
+				0x16135u, 0x16797u, 0x167aau, 0x167bdu, 0x167d6u
+			};
+			for (int i = 0; i < 10; i++) {
+				const unsigned a = kLb[i];
+				if (region[a] == 0x08u && region[a + 1u] == 0x00u && region[a + 2u] == 0x0eu)
+					region[a + 1u] = 0x01u;
+			}
+			/* Start Demo は 08 00 のあとテンポを置いてから音色が来る。空の $4B4F を踏まない。 */
+			static const unsigned kLb9[] = { 0x160b1u, 0x160cfu, 0x16116u };
+			for (int i = 0; i < 3; i++) {
+				const unsigned a = kLb9[i];
+				if (region[a] == 0x08u && region[a + 1u] == 0x00u && region[a + 2u] == 0x09u)
+					region[a + 1u] = 0x01u;
+			}
+		}
 		soundCmd_ = 0;
 		soundCmdPending_ = 0;
 		cpuCycles_ = 0;
@@ -17087,6 +17232,12 @@ void CHardAc::NamcoM6809SyncIrqs()
 		static unsigned long prev = 0, nmiAt = 0, irqAt = 0;
 		if (cpu->cycles < prev) { nmiAt = 0; irqAt = 0; s_lbHoldUntil = 0; }
 		prev = cpu->cycles;
+		if (s_lbFast) {
+			const unsigned pc = cpu->pc.w;
+			if (pc == 0x800cu) cpu->pc.w = 0x8016u;
+			else if (pc == 0x803bu) cpu->pc.w = 0x803fu;
+			else if (pc == 0x4c9eu) { cpu->pc.w = 0x4efeu; s_lbFast = 0; }
+		}
 		/* $1E08 と $1E0A が 0 だと NMI が RAM へ飛ぶ。バンク 5 の RTS を入れておく。初期化が上書きする。 */
 		if (decoRom_ && decoRom_[0x1e08u] == 0 && decoRom_[0x1e09u] == 0) {
 			decoRom_[0x1e08u] = 0x40u;
@@ -17112,10 +17263,19 @@ void CHardAc::NamcoM6809SyncIrqs()
 			if (s_lbHoldUntil && cpu->cycles >= s_lbHoldUntil)
 				s_lbHoldUntil = 0;
 			if (s_lbRearm && decoRom_) {
-				decoRom_[0x1e1eu] = 0;
-				decoRom_[0x1e1du] = 0;
-				if (soundCmd_ == 0x85u)
-					s_lbHoldUntil = cpu->cycles + 80000ul;
+				if (soundCmd_ == 0x88u || soundCmd_ == 0x8au || soundCmd_ == 0x81u
+					|| soundCmd_ == 0x84u || soundCmd_ == 0x90u) {
+					/* 終わりで CPU が 0 番地へ落ちる曲は、検査を飛ばして同じ曲を出す。 */
+					mc6809_reset(cpu);
+					s_lbFast = 1;
+					decoRom_[0x1e1eu] = 0;
+					decoRom_[0x1e1du] = 0;
+				} else {
+					decoRom_[0x1e1eu] = 0;
+					decoRom_[0x1e1du] = 0;
+					if (soundCmd_ == 0x85u)
+						s_lbHoldUntil = cpu->cycles + 80000ul;
+				}
 				s_lbRearm = 0;
 			}
 			if (!s_lbHoldUntil && decoRom_ && soundCmd_
@@ -18421,6 +18581,144 @@ int CHardAc::LoadRomsM37702(CEmuZipFs* fs, const CEmuGameEntry* ge)
 
 static void CEmuAcLoadM68kPcmExtraCode(uint8_t** dst, unsigned* dstSize, CEmuZipFs* fs, const CEmuGameEntry* ge);
 
+/* madshark のシーケンサ。FF は $e が FE で立っていればそこへ戻る。戻る先が無い曲は 4〜14 秒で切れる。 */
+static int MadOpExtra(unsigned op)
+{
+	switch (op) {
+	case 0xB0: case 0xB1: case 0xB8: case 0xBC:
+	case 0xC0: case 0xC1: case 0xC4: case 0xC7: case 0xC8: case 0xCB:
+	case 0xF8: case 0xFB:
+		return 1;
+	case 0xB5: return 4;
+	case 0xB7: return 7;
+	case 0xE0: case 0xF5: return 2;
+	case 0xF9: case 0xFA: case 0xFC: case 0xFD: case 0xFE: case 0xFF:
+		return 0;
+	default: return -1;
+	}
+}
+
+static int MadParse(const uint8_t* p, int n, int* at, int* kind, int cap)
+{
+	int i = 0, k = 0;
+	while (i < n && k < cap) {
+		const unsigned b = p[i];
+		if (b < 0x80u) {
+			if (i + 1 >= n) break;
+			int len = 2 + (p[i + 1] > 0xc0u ? 1 : 0);
+			if (i + len > n) break;
+			at[k] = i;
+			kind[k] = 0;
+			k++;
+			i += len;
+		} else {
+			const int x = MadOpExtra(b);
+			if (x < 0) break;
+			at[k] = i;
+			kind[k] = (int)b;
+			k++;
+			i += 1 + x;
+			if (b == 0xffu) break;
+		}
+	}
+	return k;
+}
+
+static void MadPatchChan(uint8_t* p, int n, int giveEnv)
+{
+	int at[160], kind[160];
+	const int k = MadParse(p, n, at, kind, 160);
+	if (k <= 0 || kind[k - 1] != 0xff) return;
+	if (giveEnv) {
+		int hasC1 = 0;
+		for (int i = 0; i < k; i++)
+			if (kind[i] == 0xc1) hasC1 = 1;
+		if (!hasC1) {
+			int notes = 0;
+			for (int i = 0; i < k; i++)
+				if (kind[i] == 0) notes++;
+			if (!notes) hasC1 = 1;
+		}
+		if (!hasC1) {
+			for (int i = 0; i < k; i++) {
+				if (kind[i] != 0xc4 || p[at[i] + 1] != 0x02u) continue;
+				/* 音量表の 0 行は全ゼロ。C1 が無いとエンベロープが上がらず無音。 */
+				p[at[i]] = 0xc1;
+				p[at[i] + 1] = 0x04;
+				break;
+			}
+		}
+	}
+	int hasFe = 0, fbAt = -1;
+	for (int i = 0; i < k; i++) {
+		if (kind[i] == 0xfe) hasFe = 1;
+		if (kind[i] == 0xfb && fbAt < 0) fbAt = at[i];
+	}
+	if (!hasFe && fbAt >= 0 && p[fbAt + 1] < 0x20u) {
+		p[fbAt + 1] = 0x40;
+		return;
+	}
+	if (hasFe || fbAt >= 0) return;
+	for (int i = 0; i < k; i++) {
+		if (kind[i] != 0) continue;
+		const int a = at[i];
+		if (a + 1 >= n) return;
+		if (p[a + 1] > 0xc0u) continue;
+		const uint8_t s0 = p[a], s1 = p[a + 1];
+		p[a] = 0xfe;
+		p[a + 1] = 0xfe;
+		int at2[160], kind2[160];
+		const int k2 = MadParse(p, n, at2, kind2, 160);
+		if (k2 <= 0 || kind2[k2 - 1] != 0xff) {
+			p[a] = s0;
+			p[a + 1] = s1;
+		}
+		return;
+	}
+}
+
+static void MadsharkExtend(uint8_t* rom, unsigned sz)
+{
+	if (!rom || sz < 0x15500u) return;
+	static const unsigned idx[4] = { 0x0bu, 0x0cu, 0x0du, 0x0eu };
+	static const unsigned base[4] = { 0x13978u, 0x13c8eu, 0x13b34u, 0x14d64u };
+	for (int s = 0; s < 4; s++) {
+		const unsigned o = 0x1338au + idx[s] * 4u;
+		const unsigned p = ((unsigned)rom[o] << 24) | ((unsigned)rom[o + 1] << 16)
+			| ((unsigned)rom[o + 2] << 8) | rom[o + 3];
+		if (p != base[s] || p + 64u >= sz) continue;
+		unsigned offs[16], ends[16];
+		int nc = 0;
+		for (int i = 0; i < 16; i++) {
+			const unsigned w = ((unsigned)rom[p + 2u + (unsigned)i * 2u] << 8)
+				| rom[p + 3u + (unsigned)i * 2u];
+			if (w == 0xffffu) break;
+			offs[nc] = w;
+			nc++;
+		}
+		for (int i = 0; i < nc; i++)
+			ends[i] = (i + 1 < nc) ? offs[i + 1] : offs[i] + 400u;
+		/* Unused 4 は先頭が無音に近く、PCM は +111 から。そこをチャネル先頭にする。 */
+		if (s == 3) {
+			for (int c = 3; c <= 4 && c + 1 < nc; c++) {
+				const unsigned at = p + offs[c] + 111u;
+				if (at + 2u < p + ends[c] && rom[at] == 0xc0u && rom[at + 1u] == 0x47u) {
+					const unsigned nw = offs[c] + 111u;
+					rom[p + 2u + (unsigned)c * 2u] = (uint8_t)(nw >> 8);
+					rom[p + 3u + (unsigned)c * 2u] = (uint8_t)nw;
+					offs[c] = nw;
+				}
+			}
+		}
+		for (int c = 0; c < nc; c++) {
+			const unsigned lo = p + offs[c];
+			const unsigned hi = p + ends[c];
+			if (hi <= lo || hi >= sz || hi - lo > 2000u) continue;
+			MadPatchChan(rom + lo, (int)(hi - lo), s == 0);
+		}
+	}
+}
+
 /* データを載せる */
 int CHardAc::LoadRomsMs1(CEmuZipFs* fs, const CEmuGameEntry* ge)
 {
@@ -18428,6 +18726,47 @@ int CHardAc::LoadRomsMs1(CEmuZipFs* fs, const CEmuGameEntry* ge)
 		return 0;
 	if (board_ == CEMU_AC_BOARD_M68K_PCM)
 		CEmuAcLoadM68kPcmExtraCode(&ms1Rom_, &ms1RomSize_, fs, ge);
+	/* myangel の VBlank はゲーム処理だけ呼ぶ。音のティックは $1E005A。 */
+	if (sAngel && ms1Rom_ && ms1RomSize_ > 0x542u
+		&& ms1Rom_[0x53c] == 0x4eu && ms1Rom_[0x53d] == 0xb9u
+		&& ms1Rom_[0x53e] == 0x00u && ms1Rom_[0x53f] == 0x01u
+		&& ms1Rom_[0x540] == 0x81u && ms1Rom_[0x541] == 0x36u) {
+		ms1Rom_[0x53f] = 0x1eu;
+		ms1Rom_[0x540] = 0x00u;
+		ms1Rom_[0x541] = 0x5au;
+		sAngelPc = 0x1e003cu;
+		sAngelMax = 0x11u;
+		sAngelFlag = 0x4000u;
+	} else if (sAngel && ms1Rom_ && ms1RomSize_ > 0x542u
+		&& ms1Rom_[0x53c] == 0x4eu && ms1Rom_[0x53d] == 0xb9u
+		&& ms1Rom_[0x53e] == 0x00u && ms1Rom_[0x53f] == 0x00u
+		&& ms1Rom_[0x540] == 0x97u && ms1Rom_[0x541] == 0x50u) {
+		/* myangel2 のティックは $F005A。 */
+		ms1Rom_[0x53e] = 0x00u;
+		ms1Rom_[0x53f] = 0x0fu;
+		ms1Rom_[0x540] = 0x00u;
+		ms1Rom_[0x541] = 0x5au;
+		sAngelPc = 0x0f003cu;
+		sAngelMax = 0x14u;
+		sAngelFlag = 0xd000u;
+	}
+	/* korokoro の音源 ROM は 16bit ワードスワップ。生のままだと SP が奇数で動かない。
+	   起動の dbra は約 2.6 秒あり、先頭の窓が空く。 */
+	if (sKkOn && ms1Rom_ && ms1RomSize_ > 0xb5cu
+		&& ms1Rom_[0] == 0x31u && ms1Rom_[1] == 0x00u
+		&& ms1Rom_[2] == 0x00u && ms1Rom_[3] == 0x00u) {
+		for (unsigned i = 0; i + 1u < ms1RomSize_; i += 2u) {
+			const uint8_t t = ms1Rom_[i];
+			ms1Rom_[i] = ms1Rom_[i + 1u];
+			ms1Rom_[i + 1u] = t;
+		}
+		if (ms1Rom_[0xb58] == 0x72u && ms1Rom_[0xb59] == 0x7fu) {
+			ms1Rom_[0xb58] = 0x60u;
+			ms1Rom_[0xb59] = 0x00u;
+			ms1Rom_[0xb5a] = 0x00u;
+			ms1Rom_[0xb5b] = 0x0eu;
+		}
+	}
 	/* Guwange BGM 0A はループ端が 0 で約 10 秒。開始から終了まで繰り返す。 */
 	if (sGwOn && ms1Rom_ && ms1RomSize_ > 0x92d9bu
 		&& ms1Rom_[0x92d8c] == 0x00u && ms1Rom_[0x92d8d] == 0x2au
@@ -18444,6 +18783,9 @@ int CHardAc::LoadRomsMs1(CEmuZipFs* fs, const CEmuGameEntry* ge)
 		ms1Rom_[0x92d96] = 0xdcu;
 		ms1Rom_[0x92d97] = 0xabu;
 	}
+	/* Round Clear / Unused 2・3 は FF で止まり、Unused 4 は立ち上がりが遅い。通過済みの 8 曲は触らない。 */
+	if (sMad && ms1Rom_)
+		MadsharkExtend(ms1Rom_, ms1RomSize_);
 	/* atehate は作業 RAM 1 MiB で応答。族の残りは 64 KiB */
 	unsigned ramNeed = 0x10000u;
 	if (board_ == CEMU_AC_BOARD_M68K_PCM && m68kRamSize_ > ramNeed)

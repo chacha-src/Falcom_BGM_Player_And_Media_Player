@@ -2337,6 +2337,8 @@ BEGIN
     EDITTEXT        IDC_SC_SW,196,532,45,14,ES_AUTOHSCROLL | ES_NUMBER
     EDITTEXT        IDC_SC_SH,244,532,45,14,ES_AUTOHSCROLL | ES_NUMBER
     PUSHBUTTON      "Full",IDC_SC_CROP_FULL,294,531,55,16
+    CONTROL         "Client",IDC_SC_CLIENT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,356,534,150,12
+    PUSHBUTTON      "Region",IDC_SC_REGION,512,531,70,16
     CONTROL         "Live",IDC_SC_LIVE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,552,90,10
     PUSHBUTTON      "Settings",IDC_SC_LIVE_CFG,100,549,70,16
     LTEXT           "Path",IDC_SC_PATH_L,7,574,40,10
@@ -3214,7 +3216,7 @@ END
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,9,1,1710
+ FILEVERSION 0,9,1,1715
  PRODUCTVERSION 1,0,0,1
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
@@ -3232,10 +3234,10 @@ BEGIN
         BEGIN
             VALUE "Comments", "Falcom BGM Player & Media Player raira"
             VALUE "CompanyName", "Pre Prayer Power Soft"
-            VALUE "FileDescription", "Falcom BGM Player & Media Player Ver 0.9a Rel.2026.11.30 v1710"
-            VALUE "FileVersion", "0.9.1.1710"
+            VALUE "FileDescription", "Falcom BGM Player & Media Player Ver 0.9a Rel.2026.12.01 v1715"
+            VALUE "FileVersion", "0.9.1.1715"
             VALUE "InternalName", "ogg YS/ED bgm"
-            VALUE "LegalCopyright", "Copyright (C) 2026.11.30"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.01"
             VALUE "LegalTrademarks", "Pre Prayer Power Soft"
             VALUE "OriginalFilename", "oggYSEDbgm_uni_avx2.exe"
             VALUE "ProductName", "Falcom BGM Player & Media Player raira"

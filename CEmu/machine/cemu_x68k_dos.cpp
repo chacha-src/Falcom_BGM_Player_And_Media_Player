@@ -487,16 +487,25 @@ static void emitDosImage(CHardX68k* hw, unsigned zmusicEntry, unsigned zmdBuf)
 		e.w16(0x203c); e.w32(0x03011f00u);     /* INTVCG $35: d1.w=vec → a1=ベクタ */
 		e.w16(0x4e73);
 
-		/* 命令 move.l (a0),a1 */
+		/* INTVCG $35 は C ABI `move.w #vec,-(sp)`。a1 はハンドラ。
+		   d0 は従来どおり 0。PMD356 の糊（$4F4 の lea $43FF0540）のときだけ
+		   d0 にハンドラ番地を返す。常駐判定が $1000000 以上を見る。 */
 		const unsigned tIntvcg = e.mark();
-		e.w16(0x3001);
-		e.w16(0x0240); e.w16(0x00ff);
-		e.w16(0x48c0);
-		e.w16(0xe580);
-		e.w16(0x2040);
-		e.w16(0x2250);                         /* MALLOC $48／$58／$88 — サイズは d0、argD0 に退避 */
-		e.w16(0x7000);
-		e.w16(0x4e73);
+		e.w16(0x322f); e.w16(0x0006);          /* move.w 6(sp),d1 */
+		e.w16(0x3001);                         /* move.w d1,d0 */
+		e.w16(0x0240); e.w16(0x00ff);          /* andi.w #$ff,d0 */
+		e.w16(0x48c0);                         /* ext.l d0 */
+		e.w16(0xe580);                         /* asl.l #2,d0 */
+		e.w16(0x2040);                         /* movea.l d0,a0 */
+		e.w16(0x2010);                         /* move.l (a0),d0 */
+		e.w16(0x2240);                         /* movea.l d0,a1 */
+		e.w16(0x0c78); e.w16(0x41f9); e.w16(0x04f4); /* cmpi.w #$41F9,$4F4.w */
+		e.w16(0x660a);                         /* bne.s zero */
+		e.w16(0x0cb8); e.w32(0x43ff0540u); e.w16(0x04f6); /* cmpi.l #$43FF0540,$4F6.w */
+		e.w16(0x6702);                         /* beq.s rte */
+		e.w16(0x7000);                         /* zero: moveq #0,d0 */
+		e.w16(0x4e73);                         /* rte */
+		/* MALLOC $48／$58／$88 — サイズは d0、argD0 に退避 */
 
 		/* 命令 move.l argD0,d0 */
 		auto emitMalloc = [&]() -> unsigned {

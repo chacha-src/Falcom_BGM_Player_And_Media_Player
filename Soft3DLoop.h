@@ -40,6 +40,8 @@ void Soft3DPostDxReinit(HWND hwnd);
 void Soft3DDxReinitAck();
 void Soft3DDeferPresent(int on);
 int Soft3DPresentShouldSkip();
+void Soft3DNoteSizeMove(int on);
+int Soft3DInSizeMove();
 int Soft3DLoopStopping();
 void Soft3DRaceReleaseJoypad();
 void Soft3DMazeReleaseJoypad();
