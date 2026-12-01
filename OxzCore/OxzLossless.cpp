@@ -68,7 +68,7 @@ static int CalmPcm(const uint8_t* p, size_t n, int* channels)
 {
 	const int16_t* s;
 	size_t samples, use, i;
-	long long amp = 0, mono = 0, ster = 0, pair = 0;
+	long long amp = 0, mono = 0, ster = 0, pair = 0, zero = 0;
 	if (n < 4096 || (n & 1)) return 0;
 	s = (const int16_t*)p;
 	samples = n / 2;
@@ -79,12 +79,15 @@ static int CalmPcm(const uint8_t* p, size_t n, int* channels)
 		int da = a < 0 ? -a : a;
 		amp += da;
 		mono += a > b ? a - b : b - a;
+		if (a == 0) zero++;
 	}
-	if (amp < 64ll * (long long)use && mono * 2 < (long long)use * 64) {
+	/* Near-silent PCM is rare in archives; avoid treating sparse binary as audio. */
+	if (amp < 256ll * (long long)use && mono * 2 < (long long)use * 64) {
+		if (zero * 4 >= (long long)use * 3) return 0;
 		*channels = 1;
 		return 1;
 	}
-	if (amp <= 0 || mono * 4 >= amp * 3) return 0;
+	if (amp <= 0 || mono * 5 >= amp * 4) return 0;
 	*channels = 1;
 	if ((n % 4) == 0 && use > 8) {
 		size_t m = use > 4000 ? 4000 : use;
@@ -138,7 +141,10 @@ static int DescribePcm(const uint8_t* p, size_t n, PcmView* v)
 	if (p[0] == 'P' && p[1] == 'K') return 0;
 	if (p[0] == 'B' && p[1] == 'M') return 0;
 	if (p[0] == 'O' && p[1] == 'X' && p[2] == 'Z') return 0;
+	if (p[0] == 'O' && p[1] == 'g' && p[2] == 'g' && p[3] == 'S') return 0;
+	if (p[0] == 'f' && p[1] == 'L' && p[2] == 'a' && p[3] == 'C') return 0;
 	if (p[0] == 0x37 && p[1] == 0x7A) return 0;
+	if (p[0] == 0x1F && p[1] == 0x8B) return 0;
 	if (LooksLikeText(p, n)) return 0;
 	{
 		size_t pcm = n & ~1u;
@@ -161,93 +167,12 @@ int OxzPcmMaybe(const uint8_t* p, size_t n)
 	return DescribePcm(p, n, &v);
 }
 
-static void ScoreFlacAlign(const uint8_t* p, size_t avail, long long* outAmp, long long* outMono, long long* outSter)
-{
-	long long amp = 0, m1 = 0, m2 = 0, s1 = 0, s2 = 0;
-	size_t totalSamples = avail / 2;
-	unsigned winCount = 4;
-	size_t winSamples = 256;
-	unsigned w;
-	if (totalSamples < 8) {
-		*outAmp = 0;
-		*outMono = 1;
-		*outSter = 1;
-		return;
-	}
-	if (totalSamples < winSamples * winCount) {
-		winCount = 1;
-		winSamples = totalSamples > 1024 ? 1024 : totalSamples;
-	}
-	for (w = 0; w < winCount; ++w) {
-		size_t start = (winCount == 1) ? 0 : ((totalSamples - winSamples) * (w + 1)) / (winCount + 1);
-		const uint8_t* sp = p + start * 2;
-		size_t i;
-		int16_t s[1024];
-		memcpy(s, sp, winSamples * 2);
-		for (i = 4; i < winSamples; ++i) {
-			int a = s[i];
-			int d1 = a - (int)s[i - 1];
-			int d2 = a - 2 * (int)s[i - 1] + (int)s[i - 2];
-			int q1 = a - (int)s[i - 2];
-			int q2 = a - 2 * (int)s[i - 2] + (int)s[i - 4];
-			amp += a < 0 ? -a : a;
-			m1 += d1 < 0 ? -d1 : d1;
-			m2 += d2 < 0 ? -d2 : d2;
-			s1 += q1 < 0 ? -q1 : q1;
-			s2 += q2 < 0 ? -q2 : q2;
-		}
-	}
-	*outAmp = amp;
-	*outMono = m1 < m2 ? m1 : m2;
-	*outSter = s1 < s2 ? s1 : s2;
-}
-
 static int DescribeFlacAny(const uint8_t* p, size_t n, int scout, PcmView* v)
 {
-	long long amp0 = 0, mono0 = 0, ster0 = 0;
-	long long bestRes, bestAmp;
-	size_t off = 0;
-	int ch = 1;
-	size_t pcm;
-	if (DescribePcm(p, n, v)) return 1;
-	memset(v, 0, sizeof(*v));
-	if (!p || n < 512 || n > 64u * 1024u * 1024u) return 0;
-	ScoreFlacAlign(p, n, &amp0, &mono0, &ster0);
-	bestAmp = amp0;
-	bestRes = mono0;
-	if (n >= 16 && ster0 * 10 < bestRes * 9) {
-		bestRes = ster0;
-		ch = 2;
-	}
-	if (n >= 520) {
-		long long amp1 = 0, mono1 = 0, ster1 = 0;
-		ScoreFlacAlign(p + 1, n - 1, &amp1, &mono1, &ster1);
-		if (amp1 > 0 && mono1 * 10 < bestRes * 9) {
-			bestRes = mono1;
-			bestAmp = amp1;
-			off = 1;
-			ch = 1;
-		}
-		if (n >= 20 && amp1 > 0 && ster1 * 10 < bestRes * 9) {
-			bestRes = ster1;
-			bestAmp = amp1;
-			off = 1;
-			ch = 2;
-		}
-	}
-	if (scout) {
-		if (bestAmp <= 0 || bestRes > bestAmp) return 0;
-	}
-	pcm = (n - off) & ~(size_t)(ch == 2 ? 3u : 1u);
-	if (pcm < (size_t)ch * 2u) return 0;
-	v->channels = ch;
-	v->kind = 0;
-	v->pcmOff = off;
-	v->pcmBytes = pcm;
-	v->prefix = off;
-	v->suffixOff = off + pcm;
-	v->suffix = n - off - pcm;
-	return 1;
+	(void)scout;
+	/* Only accept real PCM/WAV. The old residual-guess path misclassified large
+	   binaries and could hang or AV inside the FLAC encoder. */
+	return DescribePcm(p, n, v);
 }
 
 static int WrapAudio(int codec, const PcmView* v, const uint8_t* in, const std::vector<uint8_t>& body, size_t original, std::vector<uint8_t>& out)
@@ -403,6 +328,10 @@ int OxzFlacCompress(const uint8_t* in, size_t n, std::vector<uint8_t>& out)
 		unsigned total, i = 0;
 		const uint8_t* src;
 		FLAC__int32* dst32 = tf.tmp.data();
+		if (OxzEncodeCancelled()) {
+			FLAC__stream_encoder_finish(enc);
+			return 0;
+		}
 		if (count > 4096) count = 4096;
 		total = count * (unsigned)view.channels;
 		src = in + view.pcmOff + done * (size_t)view.channels * 2;
@@ -608,6 +537,7 @@ int OxzAlacCompress(const uint8_t* in, size_t n, std::vector<uint8_t>& out)
 		uint32_t take = leftSamples > 4096 ? 4096 : leftSamples;
 		int32_t bytes = (int32_t)(take * (uint32_t)view.channels * 2);
 		int32_t produced = bytes;
+		if (OxzEncodeCancelled()) return 0;
 		if (enc.Encode(inFmt, outFmt, (unsigned char*)pcm, frame.data(), &produced) != 0 || produced <= 0) return 0;
 		try {
 			P32(body, (uint32_t)produced);
@@ -716,6 +646,7 @@ static TTAint64 __stdcall TtaSeek(TTA_io_callback* io, TTAint64 off)
 static void __stdcall TtaPulse(TTAuint32, TTAuint32 fnum, TTAuint32 frames)
 {
 	if (frames) OxzPulseEncode(fnum, frames);
+	if (OxzEncodeCancelled()) throw tta::tta_exception(TTA_FILE_ERROR);
 }
 
 int OxzTtaCompress(const uint8_t* in, size_t n, std::vector<uint8_t>& out)
@@ -723,6 +654,7 @@ int OxzTtaCompress(const uint8_t* in, size_t n, std::vector<uint8_t>& out)
 	PcmView view;
 	TtaMem mem;
 	TTA_info info;
+	if (OxzEncodeCancelled()) return 0;
 	if (!DescribePcm(in, n, &view)) return 0;
 	if (view.pcmBytes > 0xFFFFFFFFu) return 0;
 	if (view.pcmBytes / 2 / (size_t)view.channels > 0xFFFFFFFFu) return 0;

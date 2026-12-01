@@ -109,7 +109,7 @@ void OxzEnsureParentA(const std::wstring& path)
 
 HANDLE OxzOpenReadA(const wchar_t* path)
 {
-	return CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+	return CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
 }
 
 int OxzReadExactA(HANDLE h, void* p, DWORD n)
@@ -2976,6 +2976,7 @@ int OxzWriteTar(const std::wstring& work, const std::wstring& archive, unsigned 
 	else if (wrap == 5) out.reset(new Lz4Out(archive.c_str()));
 	else out.reset(new FileOut(archive.c_str()));
 	for (size_t k = 0; k < files.size(); ++k) {
+		if (OxzCoreIsCancelled()) { out.reset(); DeleteFileW(archive.c_str()); if (!temp.empty()) DeleteFileW(temp.c_str()); return OXZ_CORE_CANCEL; }
 		unsigned char block[512];
 		std::string name = Utf8(files[k].rel);
 		unsigned sum;
@@ -3033,6 +3034,7 @@ int OxzWriteTar(const std::wstring& work, const std::wstring& archive, unsigned 
 			i++;
 			if (in == INVALID_HANDLE_VALUE) { out.reset(); DeleteFileW(archive.c_str()); if (!temp.empty()) DeleteFileW(temp.c_str()); err = OxzTxt(OS_OPEN_FAIL); return 2; }
 			while (left) {
+				if (OxzCoreIsCancelled()) { CloseHandle(in); out.reset(); DeleteFileW(archive.c_str()); if (!temp.empty()) DeleteFileW(temp.c_str()); return OXZ_CORE_CANCEL; }
 				DWORD want = left > sizeof(buf) ? (DWORD)sizeof(buf) : (DWORD)left;
 				DWORD g = 0;
 				if (!ReadFile(in, buf, want, &g, NULL) || g != want || !PutOut(*out, buf, g)) { CloseHandle(in); out.reset(); DeleteFileW(archive.c_str()); if (!temp.empty()) DeleteFileW(temp.c_str()); err = OxzTxt(OS_OPEN_FAIL); return 2; }

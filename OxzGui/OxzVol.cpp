@@ -155,7 +155,7 @@ const wchar_t* OxzSplitPreset(int index) { return (index >= 0 && index < OxzSpli
 
 static HANDLE OpenRead(const wchar_t* path)
 {
-	return CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+	return CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 }
 
 static int ReadAt(HANDLE h, uint64_t off, void* buf, DWORD n)
@@ -323,6 +323,7 @@ void OxzReleaseOxz(const std::wstring& path, int temp)
 static int CopySlice(HANDLE in, HANDLE out, unsigned long long n, uint8_t* buf, DWORD bufN)
 {
 	while (n) {
+		if (OxzCoreIsCancelled()) return 0;
 		DWORD want = n > bufN ? bufN : (DWORD)n;
 		DWORD got = 0;
 		if (!ReadFile(in, buf, want, &got, NULL) || got != want) return 0;

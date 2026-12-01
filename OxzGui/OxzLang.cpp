@@ -149,6 +149,8 @@ static const wchar_t* kTxt[OS_COUNT][14] = {
 	{ L"高圧縮 (9)", L"High (9)", L"Élevé (9)", L"Alto (9)", L"Alto (9)", L"고압축 (9)", L"高压缩 (9)", L"عالٍ (9)", L"Высокое (9)", L"Hoch (9)", L"Alto (9)", L"Hoog (9)", L"Wysoka (9)", L"Yüksek (9)" },
 	{ L"極限 (10)", L"Ultra (10)", L"Ultra (10)", L"Ultra (10)", L"Ultra (10)", L"극한 (10)", L"极限 (10)", L"فائق (10)", L"Ультра (10)", L"Ultra (10)", L"Ultra (10)", L"Ultra (10)", L"Ultra (10)", L"Ultra (10)" },
 	{ L"旧版互換 (v1 のみ)", L"Legacy v1 compatibility", L"Compatibilité v1", L"Compatibilità v1", L"Compatibilidad v1", L"구버전 호환 (v1)", L"旧版兼容 (仅 v1)", L"توافق الإصدار v1", L"Совместимость с v1", L"v1-Kompatibilität", L"Compatibilidade v1", L"v1-compatibiliteit", L"Zgodność z v1", L"Eski v1 uyumluluğu" },
+	{ L"中断しています...", L"Canceling...", L"Annulation...", L"Annullamento...", L"Cancelando...", L"중단하는 중...", L"正在取消...", L"جارٍ الإلغاء...", L"Отмена...", L"Wird abgebrochen...", L"Cancelando...", L"Annuleren...", L"Anulowanie...", L"İptal ediliyor..." },
+	{ L"新しいフォルダ", L"New folder", L"Nouveau dossier", L"Nuova cartella", L"Nueva carpeta", L"새 폴더", L"新建文件夹", L"مجلد جديد", L"Новая папка", L"Neuer Ordner", L"Nova pasta", L"Nieuwe map", L"Nowy folder", L"Yeni klasör" },
 };
 
 static const wchar_t* kName[14] = {

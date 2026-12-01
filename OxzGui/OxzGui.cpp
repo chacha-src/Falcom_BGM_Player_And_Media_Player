@@ -40,7 +40,7 @@ enum {
 	ID_LIST, ID_STATUS, ID_PROG, ID_TESTVIEW, ID_MAP,
 	ID_PROG_FILE, ID_LBL_ALL, ID_LBL_FILE, ID_PCT_ALL, ID_PCT_FILE,
 	ID_NAV_UP = 1080, ID_NAV_PATH, ID_SEARCH_LBL, ID_SEARCH_BOX, ID_SEARCH_CLR, ID_JOB_CANCEL, ID_FOCUS_SEARCH,
-	ID_COPY = 1301, ID_CUT, ID_PASTE, ID_SELECTALL, ID_REFRESH, ID_UP, ID_OPENSEL,
+	ID_COPY = 1301, ID_CUT, ID_PASTE, ID_SELECTALL, ID_REFRESH, ID_UP, ID_OPENSEL, ID_NEWFOLDER,
 	ID_CONV_OXZ = 1310, ID_CONV_ZIP, ID_CONV_TAR,
 	ID_SET_LANG = 1101, ID_SET_INSTALL, ID_SET_REMOVE, ID_SET_CLOSE, ID_SET_HELP, ID_SET_STAT,
 	ID_SET_LEVEL = 1107, ID_SET_LEVEL_LBL, ID_SET_LEVEL_VAL, ID_SET_LEVEL_HINT, ID_SET_PPMD,
@@ -107,6 +107,7 @@ static int gRenameRow = -1, gRenameClosing = 0;
 static WNDPROC gRenameOldProc = NULL;
 static void EndInlineRename(int commit);
 static void CommitRenameRow(int i, const wchar_t* neu);
+static std::wstring gRenamedRel;
 static HACCEL gAccel = NULL;
 static HFONT gFont;
 static HBRUSH gPink, gMint;
@@ -258,6 +259,8 @@ static LRESULT CALLBACK BtnProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 	} else if (msg == WM_LBUTTONUP) {
 		st->down = 0;
 		InvalidateRect(hwnd, NULL, FALSE);
+		if (hwnd == gBtnCancel && gBusy)
+			PostMessageW(gHwnd, WM_COMMAND, MAKEWPARAM(ID_JOB_CANCEL, BN_CLICKED), (LPARAM)hwnd);
 	} else if (msg == WM_NCDESTROY) {
 		WNDPROC old = st->old;
 		SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
@@ -1880,6 +1883,36 @@ static void OnAddFolder()
 	SetStatus(OxzTxt(OS_ADDED));
 }
 
+static void OnNewFolder()
+{
+	std::wstring base, name, full, rel;
+	const wchar_t* label;
+	int n = 2;
+	if (gBusy) return;
+	EnsureWork();
+	EnsureDiskRoot();
+	base = BrowseDir();
+	if (base.empty()) return;
+	if (!gBrowse.empty()) OxzEnsureParentA(base + L"\\x");
+	CreateDirectoryW(base.c_str(), NULL);
+	label = OxzTxt(OS_NEWFOLDER);
+	name = label;
+	full = base + L"\\" + name;
+	while (GetFileAttributesW(full.c_str()) != INVALID_FILE_ATTRIBUTES) {
+		wchar_t buf[512];
+		_snwprintf_s(buf, _TRUNCATE, L"%s (%d)", label, n++);
+		name = buf;
+		full = base + L"\\" + name;
+		if (n > 9999) return;
+	}
+	if (!CreateDirectoryW(full.c_str(), NULL)) return;
+	rel = gBrowse.empty() ? name : (gBrowse + L"\\" + name);
+	gRenamedRel = rel;
+	Refresh();
+	SetStatus(OxzTxt(OS_ADDED));
+	PostMessageW(gHwnd, WM_APP + 3, 0, 0);
+}
+
 static void OnDelete()
 {
 	if (gRenameEdit || ListView_GetEditControl(gList)) return;
@@ -2677,8 +2710,6 @@ static void OnJobDone()
 		OfferPendingUpdate();
 	}
 }
-
-static std::wstring gRenamedRel;
 
 static int ValidElemName(const wchar_t* s)
 {
@@ -3702,12 +3733,12 @@ static void ShowListMenu(int x, int y)
 		add[n].sep = 0;
 		n++;
 	}
-	UINT ids[] = { ID_COPY, ID_CUT, ID_PASTE, ID_SELECTALL, ID_ADDFILE, ID_ADDFOLDER, ID_DEL, ID_RENAME };
-	int strs[] = { OS_COPY, OS_CUT, OS_PASTE, OS_SELECTALL, OS_ADDFILE, OS_ADDFOLDER, OS_DEL, OS_RENAME };
-	for (int i = 0; i < 8 && n < 16; ++i) {
+	UINT ids[] = { ID_COPY, ID_CUT, ID_PASTE, ID_SELECTALL, ID_ADDFILE, ID_ADDFOLDER, ID_NEWFOLDER, ID_DEL, ID_RENAME };
+	int strs[] = { OS_COPY, OS_CUT, OS_PASTE, OS_SELECTALL, OS_ADDFILE, OS_ADDFOLDER, OS_NEWFOLDER, OS_DEL, OS_RENAME };
+	for (int i = 0; i < 9 && n < 18; ++i) {
 		add[n].id = ids[i];
 		add[n].text = OxzTxt(strs[i]);
-		add[n].sep = (ids[i] == ID_ADDFILE) ? 1 : 0;
+		add[n].sep = (ids[i] == ID_ADDFILE || ids[i] == ID_DEL) ? 1 : 0;
 		n++;
 	}
 	if (!gArchive.empty() && CanOpen(gArchive) && n + 3 <= 20) {
@@ -4205,6 +4236,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 		if (OxzLookCommand(LOWORD(wp))) { RefreshLook(); return 0; }
 		if (LOWORD(wp) == ID_JOB_CANCEL && gBusy) {
 			OxzCoreCancel();
+			SetStatus(OxzTxt(OS_CANCELLING));
 			if (gBtnCancel) EnableWindow(gBtnCancel, FALSE);
 			return 0;
 		}
@@ -4236,6 +4268,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 		case ID_NEW: OnNew(); break;
 		case ID_ADDFILE: OnAddFiles(); break;
 		case ID_ADDFOLDER: OnAddFolder(); break;
+		case ID_NEWFOLDER: OnNewFolder(); break;
 		case ID_DEL: OnDelete(); break;
 		case ID_RENAME: PostMessageW(hwnd, WM_APP + 3, 0, 0); break;
 		case ID_EXTRACT: OnExtract(); break;

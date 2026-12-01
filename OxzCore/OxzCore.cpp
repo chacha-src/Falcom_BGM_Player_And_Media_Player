@@ -286,7 +286,8 @@ static size_t ZstdCompressWatch(ZSTD_CCtx* c, void* dst, size_t dstCap, const vo
 
 static void BoostThread(std::thread& th)
 {
-	SetThreadPriority((HANDLE)th.native_handle(), THREAD_PRIORITY_ABOVE_NORMAL);
+	/* Keep worker threads at normal priority so UI message/timer/cancel processing is never starved under 100% CPU load. */
+	(void)th;
 }
 
 extern "C" int OxzLzma2Compress(const void* in, size_t inSize, void* out, size_t outCap, size_t* outSize, unsigned char* prop, size_t profile, int userLevel, void (*pulse)(void*, unsigned long long, unsigned long long), void* pulseUser);
@@ -401,13 +402,16 @@ static uint8_t* TlsScratch(size_t need)
 {
 	TlsBigBlocks& t = TlsPool();
 	if (!need) need = 1;
-	if (t.scratchCap < need) {
-		size_t want = need < 65536 ? 65536 : need;
+	if (need > (~(size_t)0) - 64u) return NULL;
+	size_t padded = need + 64u;
+	if (t.scratchCap < padded) {
+		size_t want = padded < 65536u ? 65536u : padded;
 		void* nb = realloc(t.scratch, want);
 		if (!nb) return NULL;
 		t.scratch = (uint8_t*)nb;
 		t.scratchCap = want;
 	}
+	memset(t.scratch + need, 0, 64u);
 	return t.scratch;
 }
 
@@ -415,14 +419,40 @@ static uint8_t* TlsFileBuf(size_t need)
 {
 	TlsBigBlocks& t = TlsPool();
 	if (!need) need = 1;
-	if (t.fileCap < need) {
-		size_t want = need < 65536 ? 65536 : need;
+	if (need > (~(size_t)0) - 64u) return NULL;
+	size_t padded = need + 64u;
+	if (t.fileCap < padded) {
+		size_t want = padded < 65536u ? 65536u : padded;
 		void* nb = realloc(t.fileBuf, want);
 		if (!nb) return NULL;
 		t.fileBuf = (uint8_t*)nb;
 		t.fileCap = want;
 	}
+	memset(t.fileBuf + need, 0, 64u);
 	return t.fileBuf;
+}
+
+static void TlsTrimLarge(void)
+{
+	TlsBigBlocks& t = TlsPool();
+	const size_t kKeepMax = 32u << 20;
+	if (t.scratchCap > kKeepMax) {
+		free(t.scratch);
+		t.scratch = NULL;
+		t.scratchCap = 0;
+	}
+	if (t.fileCap > kKeepMax) {
+		free(t.fileBuf);
+		t.fileBuf = NULL;
+		t.fileCap = 0;
+	}
+	for (int i = 0; i < TlsBigBlocks::kSlots; ++i) {
+		if (!t.used[i] && t.ptr[i] && t.cap[i] > kKeepMax) {
+			free(t.ptr[i]);
+			t.ptr[i] = NULL;
+			t.cap[i] = 0;
+		}
+	}
 }
 
 static ZSTD_CCtx* TlsZstdCCtx(void)
@@ -885,7 +915,17 @@ static uint64_t FileLen(HANDLE h)
 
 static HANDLE OpenRead(const wchar_t* path)
 {
-	return CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+	const DWORD share = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
+	const DWORD flags = FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN;
+	HANDLE h = CreateFileW(path, GENERIC_READ, share, NULL, OPEN_EXISTING, flags, NULL);
+	if (h == INVALID_HANDLE_VALUE) {
+		DWORD err = GetLastError();
+		if (err == ERROR_SHARING_VIOLATION || err == ERROR_LOCK_VIOLATION) {
+			Sleep(10);
+			h = CreateFileW(path, GENERIC_READ, share, NULL, OPEN_EXISTING, flags, NULL);
+		}
+	}
+	return h;
 }
 
 struct MappedView {
@@ -944,6 +984,13 @@ struct MappedView {
 		file = h;
 		ownFile = true;
 		return true;
+	}
+
+	/* True if the OS-mapped 4 KB page already provides >= minSlack zero-filled readable guard bytes past len */
+	bool HasTailSlack(size_t minSlack = 64u) const
+	{
+		size_t rem = (size_t)(len & 4095ull);
+		return rem != 0 && (4096u - rem) >= minSlack;
 	}
 };
 
@@ -1124,19 +1171,14 @@ static int TryZstdStream(const uint8_t* in, size_t n, std::vector<uint8_t>& out,
 	{
 		int workers = ownCtx ? ZstdArm(c, n, level, wlog) : 1;
 		size_t produced = 0;
-		const size_t slice = 4u << 20;
+		const size_t slice = 2u << 20;
 		ZSTD_CCtx_setPledgedSrcSize(c, n);
-		if (workers > 1) {
-			size_t got = ZstdCompressWatch(c, buf.data(), buf.size(), in, n);
-			if (ownCtx) ZSTD_freeCCtx(c);
-			if (ZSTD_isError(got)) return 0;
-			if (got == 0 || got >= n) return -1;
-			buf.resize(got);
-			out.swap(buf);
-			tZstdLdm = pass == 1;
-			return 1;
-		}
 		while (off <= n) {
+			if (gCancelFlag.load(std::memory_order_relaxed)) {
+				if (ownCtx) ZSTD_freeCCtx(c);
+				else ZSTD_CCtx_reset(c, ZSTD_reset_session_and_parameters);
+				return -1;
+			}
 			size_t chunk = 0;
 			ZSTD_inBuffer input;
 			int last, stepDone = 0, spins = 0;
@@ -1150,6 +1192,11 @@ static int TryZstdStream(const uint8_t* in, size_t n, std::vector<uint8_t>& out,
 			off += chunk;
 			last = off >= n;
 			while (!stepDone) {
+				if (gCancelFlag.load(std::memory_order_relaxed)) {
+					if (ownCtx) ZSTD_freeCCtx(c);
+					else ZSTD_CCtx_reset(c, ZSTD_reset_session_and_parameters);
+					return -1;
+				}
 				ZSTD_outBuffer output;
 				size_t inBefore, rem;
 				if (produced >= buf.size()) { if (ownCtx) ZSTD_freeCCtx(c); return 0; }
@@ -1176,7 +1223,7 @@ static int TryZstdStream(const uint8_t* in, size_t n, std::vector<uint8_t>& out,
 			if (last) break;
 		}
 		if (ownCtx) ZSTD_freeCCtx(c);
-		if (produced == 0 || produced >= n) return 0;
+		if (produced == 0 || produced >= n) return -1;
 		buf.resize(produced);
 		out.swap(buf);
 		tZstdLdm = pass == 1;
@@ -1881,7 +1928,8 @@ static void Publish(FilePulse* fp, int tenth, int finish)
 	if (finish == 3) {
 		if (tenth > 990) tenth = 990;
 		fp->tenth = tenth;
-	} else if (!finish && tenth > 0 && tenth < 1000 && p->lastTick && (DWORD)(now - p->lastTick) < 80) {
+	} else if (!finish && tenth > 0 && tenth < 1000 && p->lastTick && (DWORD)(now - p->lastTick) < 25 &&
+		!gCancelFlag.load(std::memory_order_relaxed)) {
 		if (tenth > fp->tenth) fp->tenth = tenth;
 		return;
 	}
@@ -1904,9 +1952,13 @@ static void Publish(FilePulse* fp, int tenth, int finish)
 		fp->tenth = tenth;
 	}
 	numer = p->bytesDone;
+	int shownTen = fp->tenth;
 	for (i = 0; i < p->active.size(); ++i) {
 		FilePulse* o = p->active[i];
-		if (o->tenth > 0 && o->tenth < 1000) numer += o->size * (uint64_t)o->tenth / 1000ull;
+		if (o->tenth > 0 && o->tenth < 1000) {
+			numer += o->size * (uint64_t)o->tenth / 1000ull;
+			if (finish != 1 && o->tenth > shownTen) shownTen = o->tenth;
+		}
 	}
 	if (p->bytesAll && numer > p->bytesAll) numer = p->bytesAll;
 	if (p->user) {
@@ -1914,14 +1966,14 @@ static void Publish(FilePulse* fp, int tenth, int finish)
 		if (w->magic == kPulseMagic) {
 			w->numer = numer;
 			w->denom = p->bytesAll ? p->bytesAll : 1;
-			w->fileTen = fp->tenth;
+			w->fileTen = shownTen;
 		}
 	}
 	display = p->filesDone;
 	if (finish != 1 && p->total && display < p->total) display++;
 	if (p->total && display > p->total) display = p->total;
 	if (!display) display = 1;
-	pct = finish == 1 ? 100 : fp->tenth / 10;
+	pct = finish == 1 ? 100 : shownTen / 10;
 	p->fn(fp->name, display, p->total ? p->total : 1, pct, p->user);
 }
 
@@ -2009,9 +2061,25 @@ static void ExecOneSurvey(Survey* job, const uint8_t* const* srcPtr, size_t n, F
 	std::vector<uint8_t> tmp;
 	uint8_t prop = 0;
 	const uint8_t* src;
+	EncPulseUser watch;
+	void (*prevFn)(void*, unsigned long long, unsigned long long) = NULL;
+	void* prevUser = NULL;
 	if (job->ok != 0) return;
+	if (gCancelFlag.load(std::memory_order_relaxed)) { job->ok = -1; return; }
 	src = srcPtr[job->flagIdx];
 	if (src) {
+		if (pulseFile && pulseStep) {
+			unsigned step = pulseStep->load(std::memory_order_relaxed);
+			int lo = (int)((unsigned long long)step * (unsigned)pulseCap * 10ull / (pulseJobs ? pulseJobs : 1));
+			if (lo > (int)(pulseCap * 10)) lo = (int)(pulseCap * 10);
+			if (lo > 980) lo = 980;
+			watch.fp = pulseFile;
+			watch.lo = lo;
+			prevFn = gEncHook.fn;
+			prevUser = gEncHook.user;
+			gEncHook.fn = OnEncodePulse;
+			gEncHook.user = &watch;
+		}
 		try {
 			if (OneCodec(src, n, job->method, job->zstdPass, tmp, &prop)) {
 				job->ok = 1;
@@ -2021,8 +2089,13 @@ static void ExecOneSurvey(Survey* job, const uint8_t* const* srcPtr, size_t n, F
 			}
 		} catch (...) {
 		}
+		if (pulseFile && pulseStep) {
+			gEncHook.fn = prevFn;
+			gEncHook.user = prevUser;
+		}
 	}
 	if (job->ok == 0) job->ok = -1;
+	if (gCancelFlag.load(std::memory_order_relaxed)) job->ok = -1;
 	if (pulseFile && pulseStep) {
 		unsigned step = pulseStep->fetch_add(1) + 1;
 		int ten = (int)((unsigned long long)step * (unsigned)pulseCap * 10ull / pulseJobs);
@@ -2349,7 +2422,7 @@ static Choice Search(const uint8_t* raw, size_t n, int isPe, FastAlt* alt)
 		}
 	}
 	probing = gLevelBytes > n + 4096;
-	if (!isPe && n >= 512 && ln <= 64ull * 1024ull * 1024ull && rawEntropy < 7.90) {
+	if (!isPe && n >= 4096 && ln <= 64ull * 1024ull * 1024ull && rawEntropy < 7.90 && OxzPcmMaybe(raw, n)) {
 		Survey s;
 		s.method = M_FLAC;
 		s.flags = 0;
@@ -2586,31 +2659,31 @@ static int TrySpecial(const uint8_t* raw, size_t n, Choice* best)
 	gEncHook.fn = OnEncodePulse;
 	gEncHook.user = &watch;
 	tPulseEmit = 1;
-	if (pcm) {
+	if (pcm && !gCancelFlag.load(std::memory_order_relaxed)) {
 		if (OxzFlacCompress(raw, n, packed)) any |= KeepSmaller(&got, M_FLAC, packed);
 		packed.clear();
-		if (OxzAlacCompress(raw, n, packed)) any |= KeepSmaller(&got, M_ALAC, packed);
+		if (!gCancelFlag.load(std::memory_order_relaxed) && OxzAlacCompress(raw, n, packed)) any |= KeepSmaller(&got, M_ALAC, packed);
 		packed.clear();
-		if (OxzTtaCompress(raw, n, packed)) any |= KeepSmaller(&got, M_TTA, packed);
+		if (!gCancelFlag.load(std::memory_order_relaxed) && OxzTtaCompress(raw, n, packed)) any |= KeepSmaller(&got, M_TTA, packed);
 		packed.clear();
 	}
-	if (pict2) {
+	if (pict2 && !gCancelFlag.load(std::memory_order_relaxed)) {
 		if (OxzPict2Compress(raw, n, packed)) any |= KeepSmaller(&got, M_PICT2, packed);
 		packed.clear();
 	}
-	if (pict) {
+	if (pict && !gCancelFlag.load(std::memory_order_relaxed)) {
 		if (OxzPictCompress(raw, n, packed)) any |= KeepSmaller(&got, M_PICT, packed);
 		packed.clear();
 	}
-	if (vid) {
+	if (vid && !gCancelFlag.load(std::memory_order_relaxed)) {
 		if (OxzVidCompress(raw, n, packed)) any |= KeepSmaller(&got, M_VID, packed);
 		packed.clear();
 	}
-	if (TryZstd(raw, n, packed, 0)) any |= KeepSmaller(&got, M_ZSTD, packed);
+	if (!gCancelFlag.load(std::memory_order_relaxed) && TryZstd(raw, n, packed, 0)) any |= KeepSmaller(&got, M_ZSTD, packed);
 	tPulseEmit = 0;
 	gEncHook.fn = NULL;
 	gEncHook.user = NULL;
-	if (!any || got.method == M_STORE || got.data.size() >= n) return 0;
+	if (gCancelFlag.load(std::memory_order_relaxed) || !any || got.method == M_STORE || got.data.size() >= n) return 0;
 	*best = got;
 	return 1;
 }
@@ -2618,8 +2691,14 @@ static int TrySpecial(const uint8_t* raw, size_t n, Choice* best)
 static Choice Pick(const uint8_t* raw, size_t n, int isPe)
 {
 	Choice best;
+	best.method = M_STORE;
+	best.flags = 0;
+	best.prop = 0;
+	best.zstdLdm = 0;
+	if (gCancelFlag.load(std::memory_order_relaxed)) return best;
 	gLevelBytes = n;
 	if (!isPe && n >= 4096 && TrySpecial(raw, n, &best)) return best;
+	if (gCancelFlag.load(std::memory_order_relaxed)) return best;
 	if (n <= kFullPick) return Search(raw, n, isPe, 0);
 	{
 		std::vector<uint8_t> sample;
@@ -2692,14 +2771,20 @@ static Choice Pick(const uint8_t* raw, size_t n, int isPe)
 			tScout = 1;
 			tZstdCeiling = 1;
 		}
+		if (gCancelFlag.load(std::memory_order_relaxed)) {
+			tScout = scoutSave;
+			tZstdCeiling = ceilSave;
+			tEmitLo = 0;
+			return best;
+		}
 		if (method != M_STORE && EmitMethod(raw, n, method, flags, ldm, &best))
 			got = 1;
-		else if (!cap && method != M_ZSTD && EmitMethod(raw, n, M_ZSTD, flags, 1, &best))
+		else if (!gCancelFlag.load(std::memory_order_relaxed) && !cap && method != M_ZSTD && EmitMethod(raw, n, M_ZSTD, flags, 1, &best))
 			got = 1;
 		tScout = scoutSave;
 		tZstdCeiling = ceilSave;
 		tEmitLo = 0;
-		if (got) return best;
+		if (got || gCancelFlag.load(std::memory_order_relaxed)) return best;
 		try { best.data.assign(raw, raw + n); } catch (...) {}
 	}
 	return best;
@@ -2813,13 +2898,26 @@ struct RawBuf {
 	RawBuf() : data(NULL), cap(0) {}
 	~RawBuf() { free(data); }
 	int ensure(size_t n) {
-		if (n <= cap) return 1;
-		size_t want = n < 65536 ? 65536 : n;
+		if (n > (~(size_t)0) - 64u) return 0;
+		size_t padded = n + 64u;
+		if (padded <= cap) {
+			memset(data + n, 0, 64u);
+			return 1;
+		}
+		size_t want = padded < 65536u ? 65536u : padded;
 		void* nb = realloc(data, want);
 		if (!nb) return 0;
 		data = (uint8_t*)nb;
 		cap = want;
+		memset(data + n, 0, 64u);
 		return 1;
+	}
+	void trimLarge() {
+		if (cap > (32u << 20)) {
+			free(data);
+			data = NULL;
+			cap = 0;
+		}
 	}
 };
 
@@ -3000,6 +3098,7 @@ static int CopyRangeBuf(HANDLE in, uint64_t off, uint64_t n, HANDLE out, std::ve
 		try { buf.resize(4u << 20); } catch (...) { return 0; }
 	}
 	while (n) {
+		if (gCancelFlag.load(std::memory_order_relaxed)) return 0;
 		DWORD chunk = n > buf.size() ? (DWORD)buf.size() : (DWORD)n;
 		DWORD rd = 0;
 		if (!ReadFile(in, buf.data(), chunk, &rd, NULL) || rd != chunk) return 0;
@@ -3054,25 +3153,55 @@ static void EnsureParents(const std::wstring& full)
 	}
 }
 
-static void Walk(const std::wstring& dir, const std::wstring& rel, std::vector<WorkItem>& out)
+struct WalkFilter {
+	std::wstring skipPathA;
+	std::wstring skipPathB;
+	OxzCoreProgFn prog;
+	void* progUser;
+	DWORD lastTick;
+	unsigned scanned;
+	WalkFilter() : prog(NULL), progUser(NULL), lastTick(0), scanned(0) {}
+};
+
+static int EndsWithI(const std::wstring& s, const wchar_t* suf)
 {
+	size_t sl = wcslen(suf);
+	return s.size() >= sl && _wcsicmp(s.c_str() + s.size() - sl, suf) == 0;
+}
+
+static void Walk(const std::wstring& dir, const std::wstring& rel, std::vector<WorkItem>& out, WalkFilter* wf = NULL)
+{
+	if (gCancelFlag.load(std::memory_order_relaxed)) return;
 	WIN32_FIND_DATAW fd;
 	HANDLE h = FindFirstFileW((dir + L"\\*").c_str(), &fd);
 	if (h == INVALID_HANDLE_VALUE) return;
 	do {
+		if (gCancelFlag.load(std::memory_order_relaxed)) break;
 		WorkItem it;
 		std::wstring name = fd.cFileName;
 		if (name == L"." || name == L"..") continue;
 		if (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) continue;
+		if (EndsWithI(name, L".oxz.building")) continue;
 		it.rel = rel.empty() ? name : rel + L"\\" + name;
 		it.disk = dir + L"\\" + name;
+		if (wf) {
+			if (!wf->skipPathA.empty() && SamePath(it.disk, wf->skipPathA)) continue;
+			if (!wf->skipPathB.empty() && SamePath(it.disk, wf->skipPathB)) continue;
+		}
 		it.isDir = (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? 1 : 0;
 		it.attr = fd.dwFileAttributes;
 		it.mtime = FtToU(fd.ftLastWriteTime);
 		it.size = it.isDir ? 0 : (((uint64_t)fd.nFileSizeHigh << 32) | fd.nFileSizeLow);
 		if (!RelOk(it.rel)) continue;
 		out.push_back(it);
-		if (it.isDir) Walk(it.disk, it.rel, out);
+		if (wf && wf->prog && (++wf->scanned & 127u) == 0) {
+			DWORD now = GetTickCount();
+			if (!wf->lastTick || (DWORD)(now - wf->lastTick) >= 60) {
+				wf->lastTick = now ? now : 1;
+				wf->prog(it.rel.c_str(), 0, 0, 0, wf->progUser);
+			}
+		}
+		if (it.isDir) Walk(it.disk, it.rel, out, wf);
 	} while (FindNextFileW(h, &fd));
 	FindClose(h);
 }
@@ -3085,23 +3214,45 @@ static std::string RelUtf8(const std::wstring& rel)
 	return ToUtf8(s);
 }
 
-static int LoadFileRaw(const std::wstring& path, uint64_t size, const uint8_t** outPtr)
+static const uint64_t kMaxInMemBytes = 128ull << 20;
+static const uint64_t kHeavyInMemBytes = 16ull << 20;
+
+static int IsTransientUnreadable(DWORD err)
+{
+	return err == ERROR_FILE_NOT_FOUND ||
+		err == ERROR_PATH_NOT_FOUND ||
+		err == ERROR_SHARING_VIOLATION ||
+		err == ERROR_LOCK_VIOLATION ||
+		err == ERROR_ACCESS_DENIED;
+}
+
+static int LoadFileRaw(const std::wstring& path, uint64_t size, const uint8_t** outPtr, DWORD* outWinErr = NULL)
 {
 	HANDLE h;
 	uint8_t* dst;
 	size_t got = 0;
 	const size_t step = 8u << 20;
+	if (outWinErr) *outWinErr = 0;
+	if (gCancelFlag.load(std::memory_order_relaxed)) return 0;
 	if (size != (uint64_t)(size_t)size) return 0;
 	dst = TlsFileBuf((size_t)size ? (size_t)size : 1);
 	if (!dst) return 0;
 	h = OpenRead(path.c_str());
-	if (h == INVALID_HANDLE_VALUE) return 0;
+	if (h == INVALID_HANDLE_VALUE) {
+		if (outWinErr) *outWinErr = GetLastError();
+		return 0;
+	}
 	while (got < (size_t)size) {
+		if (gCancelFlag.load(std::memory_order_relaxed)) { CloseHandle(h); return 0; }
 		size_t n = (size_t)size - got;
 		DWORD rd = 0;
 		int ten;
 		if (n > step) n = step;
-		if (!ReadFile(h, dst + got, (DWORD)n, &rd, NULL) || rd != (DWORD)n) { CloseHandle(h); return 0; }
+		if (!ReadFile(h, dst + got, (DWORD)n, &rd, NULL) || rd != (DWORD)n) {
+			if (outWinErr) *outWinErr = GetLastError();
+			CloseHandle(h);
+			return 0;
+		}
 		got += n;
 		if (tFilePulse && size) {
 			ten = (int)(got * 240ull / (size_t)size);
@@ -3110,15 +3261,18 @@ static int LoadFileRaw(const std::wstring& path, uint64_t size, const uint8_t** 
 		}
 	}
 	CloseHandle(h);
+	memset(dst + (size_t)size, 0, 64u);
 	*outPtr = dst;
 	return 1;
 }
 
-static int FillPicked(const std::wstring& path, uint64_t size, OutItem* it)
+static int FillPicked(const std::wstring& path, uint64_t size, OutItem* it, DWORD* outWinErr = NULL)
 {
 	const uint8_t* raw = NULL;
 	size_t n = (size_t)size;
 	Choice c;
+	if (outWinErr) *outWinErr = 0;
+	if (gCancelFlag.load(std::memory_order_relaxed)) return 0;
 	if (size == 0) {
 		it->crc = 0;
 		it->method = M_STORE;
@@ -3130,14 +3284,16 @@ static int FillPicked(const std::wstring& path, uint64_t size, OutItem* it)
 		it->op = OP_COMP;
 		return 1;
 	}
-	if (size != (uint64_t)n || size > (512ull << 20)) return 0;
+	if (size != (uint64_t)n || size > kMaxInMemBytes) return 0;
 	if (size >= 65536ull) {
 		MappedView mv;
-		if (mv.OpenPath(path.c_str()) && mv.len == size && mv.ptr) {
+		if (mv.OpenPath(path.c_str()) && mv.len == size && mv.ptr && mv.HasTailSlack(64u)) {
 			if (tFilePulse) Publish(tFilePulse, 200, 0);
 			c = Pick(mv.ptr, n, LooksPe(mv.ptr, n));
+			if (gCancelFlag.load(std::memory_order_relaxed)) return 0;
 			it->crc = CrcFinish(mv.ptr, n);
 			mv.Close();
+			if (c.method == M_STORE && c.data.size() != n) return 0;
 			it->method = (uint16_t)c.method;
 			it->flags = (uint16_t)c.flags;
 			it->prop = c.prop;
@@ -3148,8 +3304,10 @@ static int FillPicked(const std::wstring& path, uint64_t size, OutItem* it)
 			return 1;
 		}
 	}
-	if (!LoadFileRaw(path, size, &raw)) return 0;
+	if (!LoadFileRaw(path, size, &raw, outWinErr)) return 0;
 	c = Pick(raw, n, LooksPe(raw, n));
+	if (gCancelFlag.load(std::memory_order_relaxed)) return 0;
+	if (c.method == M_STORE && c.data.size() != n) return 0;
 	it->crc = n ? CrcFinish(raw, n) : 0;
 	it->method = (uint16_t)c.method;
 	it->flags = (uint16_t)c.flags;
@@ -3163,11 +3321,12 @@ static int FillPicked(const std::wstring& path, uint64_t size, OutItem* it)
 
 static int FileContentDigest(const std::wstring& path, uint64_t size, ContentKey* outKey, uint32_t* outCrc)
 {
-	if (size == 0 || size != (uint64_t)(size_t)size || size > (256ull << 20)) return 0;
+	if (gCancelFlag.load(std::memory_order_relaxed)) return 0;
+	if (size == 0 || size != (uint64_t)(size_t)size || size > kMaxInMemBytes) return 0;
 	size_t n = (size_t)size;
 	if (size >= 65536ull) {
 		MappedView mv;
-		if (mv.OpenPath(path.c_str()) && mv.len == size && mv.ptr) {
+		if (mv.OpenPath(path.c_str()) && mv.len == size && mv.ptr && mv.HasTailSlack(64u)) {
 			*outKey = HashBuffer128(mv.ptr, n);
 			*outCrc = CrcFinish(mv.ptr, n);
 			return 1;
@@ -3182,9 +3341,10 @@ static int FileContentDigest(const std::wstring& path, uint64_t size, ContentKey
 
 static int FilesByteEqual(const std::wstring& a, const std::wstring& b, uint64_t size)
 {
+	if (gCancelFlag.load(std::memory_order_relaxed)) return 0;
 	if (size == 0) return 1;
 	if (SamePath(a, b)) return 1;
-	if (size <= (256ull << 20)) {
+	if (size <= kMaxInMemBytes) {
 		MappedView ma, mb;
 		if (ma.OpenPath(a.c_str()) && mb.OpenPath(b.c_str()) && ma.len == size && mb.len == size && ma.ptr && mb.ptr)
 			return memcmp(ma.ptr, mb.ptr, (size_t)size) == 0;
@@ -3197,6 +3357,7 @@ static int FilesByteEqual(const std::wstring& a, const std::wstring& b, uint64_t
 	uint64_t left = size;
 	int eq = 1;
 	while (left > 0) {
+		if (gCancelFlag.load(std::memory_order_relaxed)) { eq = 0; break; }
 		DWORD chunk = left > (1u << 20) ? (1u << 20) : (DWORD)left;
 		DWORD ra = 0, rb = 0;
 		if (!ReadFile(ha, ba.data(), chunk, &ra, NULL) || ra != chunk ||
@@ -3218,6 +3379,8 @@ struct StreamProg {
 	const wchar_t* name;
 	uint64_t size;
 	unsigned long long baseNumer;
+	unsigned index;
+	unsigned total;
 	int useWeight;
 	DWORD tick;
 };
@@ -3233,7 +3396,7 @@ static void StreamNote(StreamProg* sp, uint64_t done, int finish)
 	if (!finish && ten > 999) ten = 999;
 	if (ten < 0) ten = 0;
 	now = GetTickCount();
-	if (!finish && ten > 0 && ten < 999 && sp->tick && (DWORD)(now - sp->tick) < 80) return;
+	if (!finish && ten > 0 && ten < 999 && sp->tick && (DWORD)(now - sp->tick) < 40) return;
 	sp->tick = now ? now : 1;
 	w = (PulseWeight*)sp->user;
 	if (sp->useWeight && w && w->magic == kPulseMagic) {
@@ -3242,7 +3405,7 @@ static void StreamNote(StreamProg* sp, uint64_t done, int finish)
 		w->numer = n;
 		w->fileTen = ten;
 	}
-	sp->fn(sp->name, 0, 0, finish ? 100 : ten / 10, sp->user);
+	sp->fn(sp->name, sp->index, sp->total, finish ? 100 : ten / 10, sp->user);
 }
 
 static void NoteZstd(ZSTD_CCtx* c, StreamProg* sp, uint64_t size, int finish)
@@ -3260,7 +3423,7 @@ static void NoteZstd(ZSTD_CCtx* c, StreamProg* sp, uint64_t size, int finish)
 	StreamNote(sp, done, 0);
 }
 
-static void ArmStream(StreamProg* sp, OxzCoreProgFn prog, void* user, const wchar_t* name, uint64_t size)
+static void ArmStream(StreamProg* sp, OxzCoreProgFn prog, void* user, const wchar_t* name, uint64_t size, unsigned index = 0, unsigned total = 0, uint64_t explicitBase = (uint64_t)-1)
 {
 	PulseWeight* w;
 	memset(sp, 0, sizeof(*sp));
@@ -3269,14 +3432,35 @@ static void ArmStream(StreamProg* sp, OxzCoreProgFn prog, void* user, const wcha
 	sp->user = user;
 	sp->name = name;
 	sp->size = size ? size : 1;
+	sp->index = index;
+	sp->total = total;
 	w = (PulseWeight*)user;
 	if (w && w->magic == kPulseMagic && w->denom) {
 		sp->useWeight = 1;
-		sp->baseNumer = w->numer;
+		sp->baseNumer = (explicitBase != (uint64_t)-1) ? explicitBase : w->numer;
 	}
 }
 
-static int StreamStore(HANDLE in, HANDLE out, uint64_t size, uint32_t* crc, StreamProg* sp)
+static int ProbeStreamIncompressible(HANDLE in, uint64_t size)
+{
+	if (size < (4ull << 20)) return 0;
+	const size_t kSlice = 16384u;
+	std::vector<uint8_t> sample(kSlice * 4u);
+	for (int s = 0; s < 4; ++s) {
+		uint64_t off = ((size - kSlice) * (unsigned)s) / 3u;
+		if (!ReadAt(in, off, sample.data() + (size_t)s * kSlice, kSlice)) return 0;
+	}
+	size_t bound = ZSTD_compressBound(sample.size());
+	std::vector<uint8_t> cbuf(bound);
+	size_t got = ZSTD_compress(cbuf.data(), bound, sample.data(), sample.size(), 1);
+	if (ZSTD_isError(got) || got == 0 || got + (sample.size() >> 7) >= sample.size()) {
+		if (BufEntropyBits(sample.data(), sample.size()) > 7.92)
+			return 1;
+	}
+	return 0;
+}
+
+static int StreamStore(HANDLE in, HANDLE out, uint64_t size, uint32_t* crc, StreamProg* sp, DWORD* outWinErr = NULL)
 {
 	std::vector<uint8_t> buf;
 	uint32_t c = 0xFFFFFFFFu;
@@ -3284,10 +3468,15 @@ static int StreamStore(HANDLE in, HANDLE out, uint64_t size, uint32_t* crc, Stre
 	uint64_t got = 0;
 	try { buf.resize(4u << 20); } catch (...) { return 0; }
 	if (!Seek(in, 0)) return 0;
+	StreamNote(sp, 0, 0);
 	while (left) {
+		if (gCancelFlag.load(std::memory_order_relaxed)) return 0;
 		DWORD chunk = left > buf.size() ? (DWORD)buf.size() : (DWORD)left;
 		DWORD rd = 0;
-		if (!ReadFile(in, buf.data(), chunk, &rd, NULL) || rd != chunk) return 0;
+		if (!ReadFile(in, buf.data(), chunk, &rd, NULL) || rd != chunk) {
+			if (outWinErr) *outWinErr = GetLastError();
+			return 0;
+		}
 		c = CrcBlock(buf.data(), rd, c);
 		if (!WriteAll(out, buf.data(), rd)) return 0;
 		left -= rd;
@@ -3298,20 +3487,40 @@ static int StreamStore(HANDLE in, HANDLE out, uint64_t size, uint32_t* crc, Stre
 	return 1;
 }
 
-static int StreamZstdOrStore(const std::wstring& path, uint64_t size, HANDLE out, uint64_t dataOff, OutItem* it, StreamProg* sp)
+static int StreamZstdOrStore(const std::wstring& path, uint64_t size, HANDLE out, uint64_t dataOff, OutItem* it, StreamProg* sp, DWORD* outWinErr = NULL)
 {
+	if (outWinErr) *outWinErr = 0;
+	if (gCancelFlag.load(std::memory_order_relaxed)) return 0;
 	HANDLE in = OpenRead(path.c_str());
 	ZSTD_CCtx* c;
 	std::vector<uint8_t> ibuf, obuf;
 	uint32_t crc = 0xFFFFFFFFu;
 	uint64_t left, produced = 0;
-	int level, ended = 0, ok = 0;
-	if (in == INVALID_HANDLE_VALUE) return 0;
+	int hi = 6, level, ended = 0, ok = 0;
+	if (in == INVALID_HANDLE_VALUE) {
+		if (outWinErr) *outWinErr = GetLastError();
+		return 0;
+	}
 	if (!Seek(out, dataOff)) { CloseHandle(in); return 0; }
-	level = 6;
-	if (size <= 8ull * 1024ull * 1024ull) level = 19;
-	else if (size <= 256ull * 1024ull * 1024ull) level = 12;
-	else if (size <= 1024ull * 1024ull * 1024ull) level = 9;
+	StreamNote(sp, 0, 0);
+	if (ProbeStreamIncompressible(in, size)) {
+		if (!Seek(out, dataOff) || !StreamStore(in, out, size, &crc, sp, outWinErr)) { CloseHandle(in); return 0; }
+		it->method = M_STORE;
+		it->flags = 0;
+		it->prop = 0;
+		it->crc = crc;
+		it->unpacked = size;
+		it->packed = size;
+		it->op = OP_STREAM;
+		StreamNote(sp, size, 1);
+		CloseHandle(in);
+		return 1;
+	}
+	if (!Seek(in, 0)) { CloseHandle(in); return 0; }
+	if (size <= 8ull * 1024ull * 1024ull) hi = 19;
+	else if (size <= 256ull * 1024ull * 1024ull) hi = 12;
+	else if (size <= 1024ull * 1024ull * 1024ull) hi = 9;
+	level = ZstdLevel(hi);
 	c = ZSTD_createCCtx();
 	if (!c) { CloseHandle(in); return 0; }
 	ZSTD_CCtx_setParameter(c, ZSTD_c_compressionLevel, level);
@@ -3330,13 +3539,18 @@ static int StreamZstdOrStore(const std::wstring& path, uint64_t size, HANDLE out
 		catch (...) { ZSTD_freeCCtx(c); CloseHandle(in); return 0; }
 		left = size;
 		while (!ended) {
+			if (gCancelFlag.load(std::memory_order_relaxed)) { ended = -2; break; }
 			size_t chunk = 0;
 			ZSTD_inBuffer input;
 			int last, spins = 0;
 			if (left) {
 				DWORD want = left > ibuf.size() ? (DWORD)ibuf.size() : (DWORD)left;
 				DWORD rd = 0;
-				if (!ReadFile(in, ibuf.data(), want, &rd, NULL) || rd != want) break;
+				if (!ReadFile(in, ibuf.data(), want, &rd, NULL) || rd != want) {
+					if (outWinErr) *outWinErr = GetLastError();
+					ended = -3;
+					break;
+				}
 				crc = CrcBlock(ibuf.data(), rd, crc);
 				left -= rd;
 				chunk = rd;
@@ -3346,6 +3560,7 @@ static int StreamZstdOrStore(const std::wstring& path, uint64_t size, HANDLE out
 			input.pos = 0;
 			last = left == 0;
 			for (;;) {
+				if (gCancelFlag.load(std::memory_order_relaxed)) { ended = -2; break; }
 				ZSTD_outBuffer output;
 				size_t rem;
 				size_t inBefore = input.pos;
@@ -3354,9 +3569,11 @@ static int StreamZstdOrStore(const std::wstring& path, uint64_t size, HANDLE out
 				output.pos = 0;
 				rem = ZSTD_compressStream2(c, &output, &input, last ? ZSTD_e_end : ZSTD_e_continue);
 				if (ZSTD_isError(rem)) { ended = -1; break; }
-				if (output.pos && !WriteAll(out, obuf.data(), output.pos)) { ended = -1; break; }
+				if (output.pos && !WriteAll(out, obuf.data(), output.pos)) { ended = -4; break; }
 				produced += output.pos;
 				NoteZstd(c, sp, size, 0);
+				/* Early abort if output clearly exceeds raw size on an incompressible stream */
+				if (produced > size + (8ull << 20)) { ended = -1; break; }
 				if (last) {
 					if (rem == 0) { ended = 1; break; }
 				} else if (input.pos == input.size) {
@@ -3373,6 +3590,10 @@ static int StreamZstdOrStore(const std::wstring& path, uint64_t size, HANDLE out
 		}
 	}
 	ZSTD_freeCCtx(c);
+	if (ended == -2 || ended == -3 || ended == -4 || gCancelFlag.load(std::memory_order_relaxed)) {
+		CloseHandle(in);
+		return 0;
+	}
 	crc ^= 0xFFFFFFFFu;
 	if (ended == 1 && produced > 0 && produced < size) {
 		it->method = M_ZSTD;
@@ -3386,7 +3607,7 @@ static int StreamZstdOrStore(const std::wstring& path, uint64_t size, HANDLE out
 		CloseHandle(in);
 		return 1;
 	}
-	if (!Seek(out, dataOff) || !StreamStore(in, out, size, &crc, sp)) { CloseHandle(in); return 0; }
+	if (!Seek(out, dataOff) || !StreamStore(in, out, size, &crc, sp, outWinErr)) { CloseHandle(in); return 0; }
 	if (!SetEndOfFile(out)) { CloseHandle(in); return 0; }
 	it->method = M_STORE;
 	it->flags = 0;
@@ -3577,6 +3798,14 @@ struct PreparedBatchItem {
 	PreparedBatchItem() : ready(0), leaderIdx(0), writtenOff(0) {}
 };
 
+struct BatchProgressCarry {
+	uint64_t totalAllBytes;
+	uint64_t doneBytes;
+	unsigned totalUnits;
+	unsigned doneUnits;
+	BatchProgressCarry() : totalAllBytes(0), doneBytes(0), totalUnits(0), doneUnits(0) {}
+};
+
 static int CompressBatchPrepared(
 	const std::vector<WorkItem>& items,
 	const std::vector<uint8_t>& mustFlags,
@@ -3585,10 +3814,13 @@ static int CompressBatchPrepared(
 	std::vector<PreparedBatchItem>& prepared,
 	int* outPulsed,
 	OxzCoreProgFn prog,
-	void* progUser)
+	void* progUser,
+	int allowSkipLocked,
+	BatchProgressCarry* outCarry)
 {
 	size_t i, N = items.size();
 	if (outPulsed) *outPulsed = 0;
+	if (outCarry) *outCarry = BatchProgressCarry();
 	try { prepared.assign(N, PreparedBatchItem()); }
 	catch (...) { return OXZ_CORE_ERR; }
 	if (gCancelFlag.load(std::memory_order_relaxed)) return OXZ_CORE_CANCEL;
@@ -3602,19 +3834,30 @@ static int CompressBatchPrepared(
 
 	/* 1. Exact content deduplication for duplicate-size candidate files */
 	std::vector<uint64_t> groupBytes(N, 0);
+	uint64_t totalAllBytes = 0;
 	{
 		std::unordered_map<uint64_t, uint32_t> sizeFreq;
 		sizeFreq.reserve(N);
 		for (i = 0; i < N; ++i) {
 			if (!mustFlags[i] || items[i].isDir) continue;
-			groupBytes[i] = items[i].size ? items[i].size : 1;
-			if (items[i].size > 0 && items[i].size <= (256ull << 20))
+			uint64_t wbytes = items[i].size ? items[i].size : 1;
+			groupBytes[i] = wbytes;
+			totalAllBytes += wbytes;
+			if (items[i].size > 0 && items[i].size <= kMaxInMemBytes)
 				sizeFreq[items[i].size]++;
+		}
+		if (prog && progUser && totalAllBytes > 0) {
+			PulseWeight* pw = (PulseWeight*)progUser;
+			if (pw->magic == kPulseMagic) {
+				pw->numer = 0;
+				pw->denom = totalAllBytes;
+				pw->fileTen = 0;
+			}
 		}
 		std::vector<size_t> hashJobs;
 		for (i = 0; i < N; ++i) {
 			if (!mustFlags[i] || items[i].isDir) continue;
-			if (items[i].size > 0 && items[i].size <= (256ull << 20)) {
+			if (items[i].size > 0 && items[i].size <= kMaxInMemBytes) {
 				auto fit = sizeFreq.find(items[i].size);
 				if (fit != sizeFreq.end() && fit->second >= 2)
 					hashJobs.push_back(i);
@@ -3623,11 +3866,19 @@ static int CompressBatchPrepared(
 		if (hashJobs.size() >= 2) {
 			struct HashSlot { ContentKey key; uint32_t crc; int ok; };
 			std::vector<HashSlot> slots(hashJobs.size(), { { 0, 0 }, 0, 0 });
+			std::mutex hprogMu;
+			DWORD lastHashTick = 0;
+			std::atomic<size_t> hashDone(0);
 			struct HashCtx {
 				const std::vector<WorkItem>* items;
 				const std::vector<size_t>* jobs;
 				std::vector<HashSlot>* slots;
-			} hctx = { &items, &hashJobs, &slots };
+				OxzCoreProgFn prog;
+				void* progUser;
+				std::mutex* mu;
+				DWORD* lastTick;
+				std::atomic<size_t>* done;
+			} hctx = { &items, &hashJobs, &slots, prog, progUser, &hprogMu, &lastHashTick, &hashDone };
 			CrcEnsure();
 			auto hstep = [](void* p, size_t idx) {
 				HashCtx* hc = (HashCtx*)p;
@@ -3635,6 +3886,16 @@ static int CompressBatchPrepared(
 				size_t wi = (*hc->jobs)[idx];
 				const WorkItem& w = (*hc->items)[wi];
 				(*hc->slots)[idx].ok = FileContentDigest(w.disk, w.size, &(*hc->slots)[idx].key, &(*hc->slots)[idx].crc);
+				size_t dn = hc->done->fetch_add(1, std::memory_order_relaxed) + 1;
+				if (hc->prog && (dn == hc->jobs->size() || (dn & 7u) == 0)) {
+					DWORD now = GetTickCount();
+					std::lock_guard<std::mutex> lk(*hc->mu);
+					if (!*hc->lastTick || (DWORD)(now - *hc->lastTick) >= 60) {
+						*hc->lastTick = now ? now : 1;
+						int pct = (int)(dn * 100ull / hc->jobs->size());
+						hc->prog(w.rel.c_str(), 0, 0, pct, hc->progUser);
+					}
+				}
 			};
 			if (poolCap > 1) workerPool.Run(hashJobs.size(), hstep, &hctx);
 			else for (i = 0; i < hashJobs.size(); ++i) hstep(&hctx, i);
@@ -3643,6 +3904,7 @@ static int CompressBatchPrepared(
 			std::unordered_map<ContentKey, std::vector<size_t>, ContentKeyHash> buckets;
 			buckets.reserve(hashJobs.size());
 			for (i = 0; i < hashJobs.size(); ++i) {
+				if (gCancelFlag.load(std::memory_order_relaxed)) return OXZ_CORE_CANCEL;
 				if (!slots[i].ok) continue;
 				size_t wi = hashJobs[i];
 				std::vector<size_t>& vec = buckets[slots[i].key];
@@ -3660,24 +3922,46 @@ static int CompressBatchPrepared(
 						break;
 					}
 				}
+				if (gCancelFlag.load(std::memory_order_relaxed)) return OXZ_CORE_CANCEL;
 				if (!matched) vec.push_back(i);
 			}
 		}
 	}
 
-	/* 2. Build LPT-ordered unique compression worklist */
+	/* 2. Build LPT-ordered unique compression worklist + count >128MB streamed units */
 	std::vector<size_t> uniqueJobs;
+	unsigned streamUnits = 0;
 	uniqueJobs.reserve(N);
 	for (i = 0; i < N; ++i) {
 		if (!mustFlags[i] || items[i].isDir) continue;
 		if (prepared[i].ready == 2) continue;
-		if (items[i].size > (512ull << 20)) continue; /* streamed later */
+		if (items[i].size > kMaxInMemBytes) {
+			streamUnits++;
+			continue; /* streamed sequentially with multi-threaded Zstd/Store right after batch */
+		}
 		uniqueJobs.push_back(i);
 	}
+
+	unsigned totalUnits = (unsigned)uniqueJobs.size() + streamUnits;
+	if (!totalUnits && totalAllBytes > 0) totalUnits = 1;
+	uint64_t batchDoneBytes = 0;
+	unsigned batchDoneUnits = 0;
+
 	if (!uniqueJobs.empty()) {
 		std::stable_sort(uniqueJobs.begin(), uniqueJobs.end(), [&](size_t a, size_t b) {
 			return items[a].size > items[b].size;
 		});
+
+		/* Split into heavy (>16 MB) and normal (<=16 MB) queues so at most 4 heavy files
+		   occupy RAM simultaneously while remaining worker threads steal normal files! */
+		std::vector<size_t> heavyJobs, normalJobs;
+		for (i = 0; i < uniqueJobs.size(); ++i) {
+			if (items[uniqueJobs[i]].size > kHeavyInMemBytes)
+				heavyJobs.push_back(uniqueJobs[i]);
+			else
+				normalJobs.push_back(uniqueJobs[i]);
+		}
+
 		SavePulse pulse;
 		struct PulseArm {
 			int on;
@@ -3687,8 +3971,9 @@ static int CompressBatchPrepared(
 		} arm;
 		pulse.fn = prog;
 		pulse.user = progUser;
-		pulse.total = (unsigned)uniqueJobs.size();
-		for (i = 0; i < uniqueJobs.size(); ++i) pulse.bytesAll += groupBytes[uniqueJobs[i]];
+		pulse.total = totalUnits ? totalUnits : (unsigned)uniqueJobs.size();
+		pulse.bytesAll = totalAllBytes;
+		for (i = 0; i < uniqueJobs.size(); ++i) batchDoneBytes += groupBytes[uniqueJobs[i]];
 		if (prog && pulse.total) { arm.arm(&pulse); if (outPulsed) *outPulsed = 1; }
 
 		std::mutex ioMu;
@@ -3696,61 +3981,149 @@ static int CompressBatchPrepared(
 		auto runPick = [&](size_t ix) {
 			if (gCancelFlag.load(std::memory_order_relaxed) || ioErr.load(std::memory_order_relaxed)) return;
 			PreparedBatchItem& pr = prepared[ix];
-			PulseGuard guard(items[ix].rel, groupBytes[ix]);
-			pr.it.rel = items[ix].rel;
-			pr.it.attr = items[ix].attr;
-			pr.it.mtime = items[ix].mtime;
-			int ok = 0;
-			try {
-				ok = FillPicked(items[ix].disk, items[ix].size, &pr.it);
-			} catch (...) { ok = 0; }
-			if (!ok || gCancelFlag.load(std::memory_order_relaxed)) {
-				pr.ready = -1;
-				guard.cancel();
-				return;
-			}
+			bool isHeavy = items[ix].size > kHeavyInMemBytes;
 			{
-				std::lock_guard<std::mutex> lk(ioMu);
-				if (ioErr.load(std::memory_order_relaxed)) { pr.ready = -1; return; }
-				uint64_t myOff = pos;
-				if (pr.it.packed > 0) {
-					if (!WriteAt(out, myOff, pr.it.payload.data(), pr.it.payload.size())) {
-						ioErr.store(1, std::memory_order_relaxed);
-						pr.ready = -1;
-						return;
-					}
-					pos += pr.it.packed;
+				PulseGuard guard(items[ix].rel, groupBytes[ix]);
+				pr.it.rel = items[ix].rel;
+				pr.it.attr = items[ix].attr;
+				pr.it.mtime = items[ix].mtime;
+				int ok = 0;
+				DWORD winErr = 0;
+				try {
+					ok = FillPicked(items[ix].disk, items[ix].size, &pr.it, &winErr);
+				} catch (...) { ok = 0; }
+				if (gCancelFlag.load(std::memory_order_relaxed)) {
+					pr.ready = -1;
+					guard.cancel();
+					if (isHeavy) TlsTrimLarge();
+					return;
 				}
-				pr.writtenOff = myOff;
-				pr.ready = 1;
+				if (!ok) {
+					if (allowSkipLocked && IsTransientUnreadable(winErr)) {
+						pr.ready = -2; /* live locked/vanished file: skip gracefully */
+					} else {
+						pr.ready = -1;
+						guard.cancel();
+					}
+					if (isHeavy) TlsTrimLarge();
+					return;
+				}
+				{
+					std::lock_guard<std::mutex> lk(ioMu);
+					if (ioErr.load(std::memory_order_relaxed)) { pr.ready = -1; guard.cancel(); if (isHeavy) TlsTrimLarge(); return; }
+					uint64_t myOff = pos;
+					if (pr.it.packed > 0) {
+						if (!WriteAt(out, myOff, pr.it.payload.data(), pr.it.payload.size())) {
+							ioErr.store(1, std::memory_order_relaxed);
+							pr.ready = -1;
+							guard.cancel();
+							if (isHeavy) TlsTrimLarge();
+							return;
+						}
+						pos += pr.it.packed;
+					}
+					pr.writtenOff = myOff;
+					pr.ready = 1;
+				}
+				std::vector<uint8_t>().swap(pr.it.payload);
 			}
-			std::vector<uint8_t>().swap(pr.it.payload);
+			if (isHeavy) TlsTrimLarge();
 		};
 
 		if (uniqueJobs.size() == 1 || poolCap <= 1) {
 			for (i = 0; i < uniqueJobs.size(); ++i) runPick(uniqueJobs[i]);
 		} else {
 			int outerHeavy = (uniqueJobs.size() > 3) ? 1 : 0;
-			struct BatchCtx {
-				const std::vector<size_t>* list;
+			const int kMaxHeavyInFlight = 4;
+			std::atomic<size_t> heavyCur(0);
+			std::atomic<size_t> normalCur(0);
+			std::atomic<int> heavyActive(0);
+			std::mutex heavyWaitMu;
+			std::condition_variable heavyWaitCv;
+
+			struct DualQueueCtx {
+				const std::vector<size_t>* heavy;
+				const std::vector<size_t>* normal;
+				std::atomic<size_t>* heavyCur;
+				std::atomic<size_t>* normalCur;
+				std::atomic<int>* heavyActive;
+				std::mutex* waitMu;
+				std::condition_variable* waitCv;
+				std::atomic<int>* ioErr;
 				const decltype(runPick)* fn;
 				int outerHeavy;
-			} bctx = { &uniqueJobs, &runPick, outerHeavy };
-			auto step = [](void* p, size_t idx) {
-				BatchCtx* bc = (BatchCtx*)p;
+				int maxHeavy;
+			} dq = { &heavyJobs, &normalJobs, &heavyCur, &normalCur, &heavyActive, &heavyWaitMu, &heavyWaitCv, &ioErr, &runPick, outerHeavy, kMaxHeavyInFlight };
+
+			auto workerLoop = [](void* p, size_t) {
+				DualQueueCtx* q = (DualQueueCtx*)p;
 				int prevPool = tInFilePool;
 				int prevInline = tRunInline;
-				tInFilePool = bc->outerHeavy;
+				tInFilePool = q->outerHeavy;
 				tRunInline = 1;
-				(*bc->fn)((*bc->list)[idx]);
+				for (;;) {
+					if (gCancelFlag.load(std::memory_order_relaxed) || q->ioErr->load(std::memory_order_relaxed)) break;
+					/* Try to claim a heavy job if under concurrency cap */
+					bool ranAny = false;
+					if (q->heavyCur->load(std::memory_order_relaxed) < q->heavy->size()) {
+						int curH = q->heavyActive->load(std::memory_order_relaxed);
+						while (curH < q->maxHeavy) {
+							if (q->heavyActive->compare_exchange_weak(curH, curH + 1, std::memory_order_acq_rel)) {
+								size_t hi = q->heavyCur->fetch_add(1, std::memory_order_relaxed);
+								if (hi < q->heavy->size()) {
+									(*q->fn)((*q->heavy)[hi]);
+									ranAny = true;
+								}
+								q->heavyActive->fetch_sub(1, std::memory_order_acq_rel);
+								q->waitCv->notify_all();
+								break;
+							}
+						}
+					}
+					if (ranAny) continue;
+
+					/* Otherwise immediately steal a normal (<=16 MB) job without blocking! */
+					size_t ni = q->normalCur->fetch_add(1, std::memory_order_relaxed);
+					if (ni < q->normal->size()) {
+						(*q->fn)((*q->normal)[ni]);
+						continue;
+					}
+
+					/* Normal queue exhausted: if heavy jobs remain, wait briefly for a heavy slot */
+					if (q->heavyCur->load(std::memory_order_relaxed) >= q->heavy->size()) break;
+					std::unique_lock<std::mutex> lk(*q->waitMu);
+					if (q->heavyCur->load(std::memory_order_relaxed) >= q->heavy->size() ||
+						gCancelFlag.load(std::memory_order_relaxed) ||
+						q->ioErr->load(std::memory_order_relaxed)) break;
+					if (q->heavyActive->load(std::memory_order_relaxed) >= q->maxHeavy)
+						q->waitCv->wait_for(lk, std::chrono::milliseconds(15));
+				}
 				tRunInline = prevInline;
 				tInFilePool = prevPool;
 			};
-			workerPool.Run(uniqueJobs.size(), step, &bctx);
+			unsigned launch = poolCap;
+			if ((size_t)launch > uniqueJobs.size()) launch = (unsigned)uniqueJobs.size();
+			workerPool.Run(launch, workerLoop, &dq);
 		}
 		if (gCancelFlag.load(std::memory_order_relaxed)) return OXZ_CORE_CANCEL;
 		if (ioErr.load(std::memory_order_relaxed)) return OXZ_CORE_ERR;
 		if (!Seek(out, pos)) return OXZ_CORE_ERR;
+		batchDoneUnits = (unsigned)uniqueJobs.size();
+	}
+
+	if (outCarry) {
+		outCarry->totalAllBytes = totalAllBytes;
+		outCarry->doneBytes = batchDoneBytes;
+		outCarry->totalUnits = totalUnits;
+		outCarry->doneUnits = batchDoneUnits;
+		if (prog && progUser && totalAllBytes > 0) {
+			PulseWeight* pw = (PulseWeight*)progUser;
+			if (pw->magic == kPulseMagic) {
+				pw->denom = totalAllBytes;
+				pw->numer = batchDoneBytes;
+			}
+		}
+		if (outPulsed && streamUnits > 0 && prog) *outPulsed = 1;
 	}
 
 	/* 3. Bind deduplicated followers to their leader's written payload */
@@ -3766,12 +4139,59 @@ static int CompressBatchPrepared(
 			prepared[i].it.packed = prepared[ld].it.packed;
 			prepared[i].writtenOff = prepared[ld].writtenOff;
 			prepared[i].ready = 1;
+		} else if (ld < N && prepared[ld].ready == -2) {
+			prepared[i].ready = -2;
 		} else {
 			prepared[i].ready = 0;
 		}
 	}
 	return OXZ_CORE_OK;
 }
+
+/* 実体エントリが v2 コーデック（method 19 以降、または BCJ/shuffle）を一つでも含むか */
+static int EntryUsesV2(uint16_t method, uint16_t flags)
+{
+	if (method == M_DIR || method == M_TOMB) return 0;
+	if (method > M_LZSS) return 1;
+	if (flags & (uint16_t)(F_BCJ86 | F_SHUF4 | F_SHUF2)) return 1;
+	return 0;
+}
+
+/* 既存 OXZPKG が v1 コーデックだけでできているとき 1。無い・読めない・v2 混在は 0。 */
+static int ArchiveIsV1Only(const wchar_t* path)
+{
+	HANDLE h;
+	std::vector<DirEnt> ents;
+	uint64_t bo = 0, bs = 0;
+	size_t i;
+	int ok;
+	if (!path || !path[0]) return 0;
+	h = OpenRead(path);
+	if (h == INVALID_HANDLE_VALUE) return 0;
+	ok = LoadDir(h, FileLen(h), ents, &bo, &bs);
+	CloseHandle(h);
+	if (!ok) return 0;
+	for (i = 0; i < ents.size(); ++i)
+		if (EntryUsesV2(ents[i].method, ents[i].flags)) return 0;
+	return 1;
+}
+
+/* 上書き・追加のあいだだけ gCompatV1 を立て、関数を出るときに戻す。GUI のチェックは変えない。 */
+struct V1CompatLock {
+	int prev;
+	int on;
+	V1CompatLock() : prev(0), on(0) {}
+	void Arm(const wchar_t* a, const wchar_t* b)
+	{
+		if (on) return;
+		if ((a && ArchiveIsV1Only(a)) || (b && b[0] && ArchiveIsV1Only(b))) {
+			prev = gCompatV1;
+			gCompatV1 = 1;
+			on = 1;
+		}
+	}
+	~V1CompatLock() { if (on) gCompatV1 = prev; }
+};
 
 extern "C" int OxzCoreSave(const wchar_t* workDir, const wchar_t* archive, unsigned long long* outBytes, OxzCoreProgFn prog, void* progUser)
 {
@@ -3791,12 +4211,23 @@ extern "C" int OxzCoreSave(const wchar_t* workDir, const wchar_t* archive, unsig
 	size_t i;
 	unsigned index = 0;
 	DWORD attr;
+	V1CompatLock v1lock;
 	if (outBytes) *outBytes = 0;
 	if (gCancelFlag.load(std::memory_order_relaxed)) return OXZ_CORE_CANCEL;
 	if (work.empty() || dest.empty()) return OXZ_CORE_ERR;
 	attr = GetFileAttributesW(work.c_str());
 	if (attr == INVALID_FILE_ATTRIBUTES || !(attr & FILE_ATTRIBUTE_DIRECTORY)) return OXZ_CORE_ERR;
-	Walk(work, L"", items);
+	v1lock.Arm(dest.c_str(), NULL);
+	building = dest + L".building";
+	{
+		WalkFilter wf;
+		wf.skipPathA = dest;
+		wf.skipPathB = building;
+		wf.prog = prog;
+		wf.progUser = progUser;
+		Walk(work, L"", items, &wf);
+	}
+	if (gCancelFlag.load(std::memory_order_relaxed)) return OXZ_CORE_CANCEL;
 	snapOk = SamePath(gSnap.work, work) && !gSnap.archive.empty();
 	if (items.empty() && !snapOk) return OXZ_CORE_EMPTY;
 	if (snapOk && (gSnap.kind == 1 || (gSnap.kind == 2 && gSnap.baseSize > 0))) {
@@ -3821,7 +4252,6 @@ extern "C" int OxzCoreSave(const wchar_t* workDir, const wchar_t* archive, unsig
 			if (!baseKept) { CloseHandle(baseFile); baseFile = INVALID_HANDLE_VALUE; }
 		}
 	}
-	building = dest + L".building";
 	DeleteFileW(building.c_str());
 	out = CreateFileW(building.c_str(), GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
 	if (out == INVALID_HANDLE_VALUE) {
@@ -3836,7 +4266,10 @@ extern "C" int OxzCoreSave(const wchar_t* workDir, const wchar_t* archive, unsig
 	if (baseKept) {
 		baseOff = 64;
 		baseSize = gSnap.baseSize;
-		if (!CopyRange(baseFile, gSnap.baseOff, baseSize, out)) goto fail;
+		if (!CopyRange(baseFile, gSnap.baseOff, baseSize, out)) {
+			if (gCancelFlag.load(std::memory_order_relaxed)) errCode = OXZ_CORE_CANCEL;
+			goto fail;
+		}
 		pos = 64 + baseSize;
 	}
 	if (baseFile != INVALID_HANDLE_VALUE) { CloseHandle(baseFile); baseFile = INVALID_HANDLE_VALUE; }
@@ -3873,18 +4306,25 @@ extern "C" int OxzCoreSave(const wchar_t* workDir, const wchar_t* archive, unsig
 		} snapClose(&snapSrc);
 
 		std::vector<uint8_t> mustFlags(items.size(), 0);
+		size_t fileCandidateCount = 0;
 		for (i = 0; i < items.size(); ++i) {
 			WorkItem& w = items[i];
 			SnapFile* sf = snapOk ? FindSnap(&gSnap, w.rel) : NULL;
 			if (w.isDir) continue;
+			fileCandidateCount++;
 			if (sf && !sf->dropped && sf->origin == ORIGIN_OVERLAY && !sf->isDir && sf->size == w.size && sf->mtime == w.mtime && MethodHasPayload(sf->method)) continue;
 			if (baseKept && sf && sf->origin == ORIGIN_BASE && !sf->isDir && sf->size == w.size && sf->mtime == w.mtime) continue;
 			mustFlags[i] = 1;
 		}
+		int allowSkipLocked = fileCandidateCount > 1 ? 1 : 0;
 		std::vector<PreparedBatchItem> prepared;
 		int pulsed = 0;
-		int brc = CompressBatchPrepared(items, mustFlags, out, pos, prepared, &pulsed, prog, progUser);
+		BatchProgressCarry carry;
+		int brc = CompressBatchPrepared(items, mustFlags, out, pos, prepared, &pulsed, prog, progUser, allowSkipLocked, &carry);
 		if (brc != OXZ_CORE_OK) { errCode = brc; goto fail; }
+
+		uint64_t streamBaseBytes = carry.doneBytes;
+		unsigned streamDoneUnits = carry.doneUnits;
 
 		for (i = 0; i < items.size(); ++i) {
 			if (gCancelFlag.load(std::memory_order_relaxed)) { errCode = OXZ_CORE_CANCEL; goto fail; }
@@ -3902,16 +4342,23 @@ extern "C" int OxzCoreSave(const wchar_t* workDir, const wchar_t* archive, unsig
 				if (src != INVALID_HANDLE_VALUE) {
 					if (sf->dataOff <= snapLen && sf->packed <= snapLen - sf->dataOff && Seek(out, pos))
 						copied = CopyRangeBuf(src, sf->dataOff, sf->packed, out, copyBuf);
+					if (gCancelFlag.load(std::memory_order_relaxed)) { errCode = OXZ_CORE_CANCEL; goto fail; }
 				}
 				if (!copied) {
 					OutItem it;
+					DWORD winErr = 0;
 					it.rel = w.rel;
 					it.attr = w.attr;
 					it.mtime = w.mtime;
-					if (!FillPicked(w.disk, w.size, &it)) {
+					if (!FillPicked(w.disk, w.size, &it, &winErr)) {
+						if (gCancelFlag.load(std::memory_order_relaxed)) { errCode = OXZ_CORE_CANCEL; goto fail; }
 						StreamProg sp;
-						ArmStream(&sp, prog, progUser, w.rel.c_str(), w.size);
-						if (!StreamZstdOrStore(w.disk, w.size, out, pos, &it, prog ? &sp : NULL)) goto fail;
+						ArmStream(&sp, prog, progUser, w.rel.c_str(), w.size, streamDoneUnits + 1, carry.totalUnits ? carry.totalUnits : total, streamBaseBytes);
+						if (!StreamZstdOrStore(w.disk, w.size, out, pos, &it, prog ? &sp : NULL, &winErr)) {
+							if (gCancelFlag.load(std::memory_order_relaxed)) { errCode = OXZ_CORE_CANCEL; goto fail; }
+							if (allowSkipLocked && IsTransientUnreadable(winErr)) { index++; continue; }
+							goto fail;
+						}
 					} else {
 						if (!Seek(out, pos) || (it.packed && !WriteAll(out, it.payload.data(), it.payload.size()))) goto fail;
 					}
@@ -3924,19 +4371,33 @@ extern "C" int OxzCoreSave(const wchar_t* workDir, const wchar_t* archive, unsig
 				count++;
 			} else if (baseKept && sf && sf->origin == ORIGIN_BASE && !sf->isDir && sf->size == w.size && sf->mtime == w.mtime) {
 				/* unchanged base entry */
+			} else if (i < prepared.size() && prepared[i].ready == -2) {
+				/* skipped transient locked/vanished live file */
 			} else if (i < prepared.size() && prepared[i].ready == 1) {
 				const OutItem& it = prepared[i].it;
 				PutEntry(dir, it.method, it.flags, it.prop, it.crc, w.attr, w.mtime, it.unpacked, it.packed, prepared[i].writtenOff, w.rel);
 				count++;
 			} else {
 				OutItem it;
+				DWORD winErr = 0;
 				it.rel = w.rel;
 				it.attr = w.attr;
 				it.mtime = w.mtime;
-				if (!FillPicked(w.disk, w.size, &it)) {
+				unsigned curUnit = streamDoneUnits + 1;
+				unsigned totUnit = carry.totalUnits ? carry.totalUnits : total;
+				if (!FillPicked(w.disk, w.size, &it, &winErr)) {
+					if (gCancelFlag.load(std::memory_order_relaxed)) { errCode = OXZ_CORE_CANCEL; goto fail; }
 					StreamProg sp;
-					ArmStream(&sp, prog, progUser, w.rel.c_str(), w.size);
-					if (!StreamZstdOrStore(w.disk, w.size, out, pos, &it, prog ? &sp : NULL)) goto fail;
+					ArmStream(&sp, prog, progUser, w.rel.c_str(), w.size, curUnit, totUnit, streamBaseBytes);
+					if (!StreamZstdOrStore(w.disk, w.size, out, pos, &it, prog ? &sp : NULL, &winErr)) {
+						if (gCancelFlag.load(std::memory_order_relaxed)) { errCode = OXZ_CORE_CANCEL; goto fail; }
+						streamBaseBytes += w.size ? w.size : 1;
+						streamDoneUnits++;
+						if (allowSkipLocked && IsTransientUnreadable(winErr)) { index++; continue; }
+						goto fail;
+					}
+					streamBaseBytes += w.size ? w.size : 1;
+					streamDoneUnits++;
 				} else {
 					if (!Seek(out, pos) || (it.packed && !WriteAll(out, it.payload.data(), it.payload.size()))) goto fail;
 				}
@@ -3965,6 +4426,7 @@ extern "C" int OxzCoreSave(const wchar_t* workDir, const wchar_t* archive, unsig
 					if (src != INVALID_HANDLE_VALUE) {
 						if (sf.dataOff <= snapLen && sf.packed <= snapLen - sf.dataOff && Seek(out, pos))
 							copied = CopyRangeBuf(src, sf.dataOff, sf.packed, out, copyBuf);
+						if (gCancelFlag.load(std::memory_order_relaxed)) { errCode = OXZ_CORE_CANCEL; goto fail; }
 					}
 					if (!copied) goto fail;
 					PutEntry(dir, sf.method, sf.flags, sf.prop, sf.crc, sf.attr, sf.mtime, sf.unpacked, sf.packed, pos, sf.rel);
@@ -4052,13 +4514,23 @@ extern "C" int OxzCoreSaveInputs(const OxzCoreInput* inputs, size_t inputCount,
 
 	std::wstring dest = FullPath(destArchive);
 	if (dest.empty()) return OXZ_CORE_ERR;
+	V1CompatLock v1lock;
+	v1lock.Arm(dest.c_str(), existingArchiveOrNull);
+	std::wstring building = dest + L".building";
 
 	/* Expand inputs directly from original disk paths (zero temp disk copy) */
 	std::vector<WorkItem> rawItems;
+	WalkFilter wf;
+	wf.skipPathA = dest;
+	wf.skipPathB = building;
+	wf.prog = prog;
+	wf.progUser = progUser;
 	for (size_t k = 0; k < inputCount; ++k) {
+		if (gCancelFlag.load(std::memory_order_relaxed)) return OXZ_CORE_CANCEL;
 		if (!inputs[k].disk || !inputs[k].disk[0]) return OXZ_CORE_ERR;
 		std::wstring fullDisk = FullPath(inputs[k].disk);
 		while (fullDisk.size() > 3 && fullDisk.back() == L'\\') fullDisk.pop_back();
+		if (SamePath(fullDisk, dest) || SamePath(fullDisk, building)) continue;
 		WIN32_FILE_ATTRIBUTE_DATA fad;
 		if (!GetFileAttributesExW(fullDisk.c_str(), GetFileExInfoStandard, &fad))
 			return OXZ_CORE_ERR;
@@ -4087,8 +4559,9 @@ extern "C" int OxzCoreSaveInputs(const OxzCoreInput* inputs, size_t inputCount,
 		rootIt.isDir = (fad.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? 1 : 0;
 		rootIt.size = rootIt.isDir ? 0 : (((uint64_t)fad.nFileSizeHigh << 32) | fad.nFileSizeLow);
 		rawItems.push_back(rootIt);
-		if (rootIt.isDir) Walk(fullDisk, baseRel, rawItems);
+		if (rootIt.isDir) Walk(fullDisk, baseRel, rawItems, &wf);
 	}
+	if (gCancelFlag.load(std::memory_order_relaxed)) return OXZ_CORE_CANCEL;
 
 	/* Deduplicate overlapping rel paths: later input wins, clearing file<->dir conflicts */
 	std::vector<WorkItem> items;
@@ -4176,7 +4649,6 @@ extern "C" int OxzCoreSaveInputs(const OxzCoreInput* inputs, size_t inputCount,
 		return OXZ_CORE_EMPTY;
 	}
 
-	std::wstring building = dest + L".building";
 	DeleteFileW(building.c_str());
 	HANDLE out = CreateFileW(building.c_str(), GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
 	if (out == INVALID_HANDLE_VALUE) {
@@ -4194,17 +4666,26 @@ extern "C" int OxzCoreSaveInputs(const OxzCoreInput* inputs, size_t inputCount,
 	}
 	{
 		std::vector<uint8_t> mustFlags(items.size(), 0);
-		for (size_t k = 0; k < items.size(); ++k)
-			if (!items[k].isDir) mustFlags[k] = 1;
+		size_t fileCandidateCount = 0;
+		for (size_t k = 0; k < items.size(); ++k) {
+			if (!items[k].isDir) {
+				mustFlags[k] = 1;
+				fileCandidateCount++;
+			}
+		}
+		int allowSkipLocked = (fileCandidateCount > 1 || items.size() > 1) ? 1 : 0;
 
 		std::vector<PreparedBatchItem> prepared;
 		int pulsed = 0;
-		int brc = CompressBatchPrepared(items, mustFlags, out, pos, prepared, &pulsed, prog, progUser);
+		BatchProgressCarry carry;
+		int brc = CompressBatchPrepared(items, mustFlags, out, pos, prepared, &pulsed, prog, progUser, allowSkipLocked, &carry);
 		if (brc != OXZ_CORE_OK) { errCode = brc; goto fail_in; }
 
 		unsigned total = (unsigned)(items.size() + keptEx.size());
 		if (!total) total = 1;
 		unsigned index = 0;
+		uint64_t streamBaseBytes = carry.doneBytes;
+		unsigned streamDoneUnits = carry.doneUnits;
 
 		for (size_t k = 0; k < items.size(); ++k) {
 			if (gCancelFlag.load(std::memory_order_relaxed)) { errCode = OXZ_CORE_CANCEL; goto fail_in; }
@@ -4215,19 +4696,33 @@ extern "C" int OxzCoreSaveInputs(const OxzCoreInput* inputs, size_t inputCount,
 			if (w.isDir) {
 				PutEntry(dir, M_DIR, 0, 0, 0, w.attr, w.mtime, 0, 0, 0, w.rel);
 				count++;
+			} else if (k < prepared.size() && prepared[k].ready == -2) {
+				/* skipped transient locked/vanished live file */
 			} else if (k < prepared.size() && prepared[k].ready == 1) {
 				const OutItem& it = prepared[k].it;
 				PutEntry(dir, it.method, it.flags, it.prop, it.crc, w.attr, w.mtime, it.unpacked, it.packed, prepared[k].writtenOff, w.rel);
 				count++;
 			} else {
 				OutItem it;
+				DWORD winErr = 0;
 				it.rel = w.rel;
 				it.attr = w.attr;
 				it.mtime = w.mtime;
-				if (!FillPicked(w.disk, w.size, &it)) {
+				unsigned curUnit = streamDoneUnits + 1;
+				unsigned totUnit = carry.totalUnits ? carry.totalUnits : total;
+				if (!FillPicked(w.disk, w.size, &it, &winErr)) {
+					if (gCancelFlag.load(std::memory_order_relaxed)) { errCode = OXZ_CORE_CANCEL; goto fail_in; }
 					StreamProg sp;
-					ArmStream(&sp, prog, progUser, w.rel.c_str(), w.size);
-					if (!StreamZstdOrStore(w.disk, w.size, out, pos, &it, prog ? &sp : NULL)) goto fail_in;
+					ArmStream(&sp, prog, progUser, w.rel.c_str(), w.size, curUnit, totUnit, streamBaseBytes);
+					if (!StreamZstdOrStore(w.disk, w.size, out, pos, &it, prog ? &sp : NULL, &winErr)) {
+						if (gCancelFlag.load(std::memory_order_relaxed)) { errCode = OXZ_CORE_CANCEL; goto fail_in; }
+						streamBaseBytes += w.size ? w.size : 1;
+						streamDoneUnits++;
+						if (allowSkipLocked && IsTransientUnreadable(winErr)) { index++; continue; }
+						goto fail_in;
+					}
+					streamBaseBytes += w.size ? w.size : 1;
+					streamDoneUnits++;
 				} else {
 					if (!Seek(out, pos) || (it.packed && !WriteAll(out, it.payload.data(), it.payload.size()))) goto fail_in;
 				}
@@ -4251,7 +4746,10 @@ extern "C" int OxzCoreSaveInputs(const OxzCoreInput* inputs, size_t inputCount,
 					count++;
 				} else {
 					if (de.dataOff > exLen || de.packed > exLen - de.dataOff || !Seek(out, pos)) goto fail_in;
-					if (!CopyRangeBuf(exH, de.dataOff, de.packed, out, copyBuf)) goto fail_in;
+					if (!CopyRangeBuf(exH, de.dataOff, de.packed, out, copyBuf)) {
+						if (gCancelFlag.load(std::memory_order_relaxed)) errCode = OXZ_CORE_CANCEL;
+						goto fail_in;
+					}
 					PutEntry(dir, de.method, de.flags, de.prop, de.crc, de.attr, de.mtime, de.unpacked, de.packed, pos, de.name);
 					pos += de.packed;
 					count++;
@@ -4260,6 +4758,7 @@ extern "C" int OxzCoreSaveInputs(const OxzCoreInput* inputs, size_t inputCount,
 			}
 		}
 	}
+	if (count == 0 && keptEx.empty()) goto fail_in;
 	if (exH != INVALID_HANDLE_VALUE) { CloseHandle(exH); exH = INVALID_HANDLE_VALUE; }
 	if (dir.size() > 0xFFFFFFFFull) goto fail_in;
 	if (!Seek(out, pos) || (!dir.empty() && !WriteAll(out, dir.data(), dir.size()))) goto fail_in;
@@ -4358,25 +4857,27 @@ static int StreamDecode(HANDLE arc, const DirEnt& e, const std::wstring& path)
 	if (!Seek(arc, e.dataOff)) { CloseHandle(out); return 0; }
 	if (e.method == M_STORE) {
 		while (left) {
+			if (gCancelFlag.load(std::memory_order_relaxed)) { CloseHandle(out); DeleteFileW(path.c_str()); return 0; }
 			DWORD chunk = left > ibuf.size() ? (DWORD)ibuf.size() : (DWORD)left;
 			DWORD rd = 0;
-			if (!ReadFile(arc, ibuf.data(), chunk, &rd, NULL) || rd != chunk) { CloseHandle(out); return 0; }
+			if (!ReadFile(arc, ibuf.data(), chunk, &rd, NULL) || rd != chunk) { CloseHandle(out); DeleteFileW(path.c_str()); return 0; }
 			crc = CrcBlock(ibuf.data(), rd, crc);
-			if (!WriteAll(out, ibuf.data(), rd)) { CloseHandle(out); return 0; }
+			if (!WriteAll(out, ibuf.data(), rd)) { CloseHandle(out); DeleteFileW(path.c_str()); return 0; }
 			left -= rd;
 			produced += rd;
 			PulseExtract(produced);
 		}
 	} else if (e.method == M_ZSTD) {
 		ZSTD_DCtx* d = TlsZstdDCtx();
-		if (!d) { CloseHandle(out); return 0; }
+		if (!d) { CloseHandle(out); DeleteFileW(path.c_str()); return 0; }
 		while (left || produced < e.unpacked) {
+			if (gCancelFlag.load(std::memory_order_relaxed)) { CloseHandle(out); DeleteFileW(path.c_str()); return 0; }
 			DWORD chunk = 0;
 			ZSTD_inBuffer input;
 			if (left) {
 				DWORD want = left > ibuf.size() ? (DWORD)ibuf.size() : (DWORD)left;
 				DWORD rd = 0;
-				if (!ReadFile(arc, ibuf.data(), want, &rd, NULL) || rd != want) { CloseHandle(out); return 0; }
+				if (!ReadFile(arc, ibuf.data(), want, &rd, NULL) || rd != want) { CloseHandle(out); DeleteFileW(path.c_str()); return 0; }
 				left -= rd;
 				chunk = rd;
 			}
@@ -4384,6 +4885,7 @@ static int StreamDecode(HANDLE arc, const DirEnt& e, const std::wstring& path)
 			input.size = chunk;
 			input.pos = 0;
 			for (;;) {
+				if (gCancelFlag.load(std::memory_order_relaxed)) { CloseHandle(out); DeleteFileW(path.c_str()); return 0; }
 				ZSTD_outBuffer output;
 				size_t rem;
 				size_t before = input.pos;
@@ -4391,21 +4893,21 @@ static int StreamDecode(HANDLE arc, const DirEnt& e, const std::wstring& path)
 				output.size = obuf.size();
 				output.pos = 0;
 				rem = ZSTD_decompressStream(d, &output, &input);
-				if (ZSTD_isError(rem)) { CloseHandle(out); return 0; }
+				if (ZSTD_isError(rem)) { CloseHandle(out); DeleteFileW(path.c_str()); return 0; }
 				if (output.pos) {
 					crc = CrcBlock(obuf.data(), output.pos, crc);
-					if (!WriteAll(out, obuf.data(), output.pos)) { CloseHandle(out); return 0; }
+					if (!WriteAll(out, obuf.data(), output.pos)) { CloseHandle(out); DeleteFileW(path.c_str()); return 0; }
 					produced += output.pos;
 					PulseExtract(produced);
 				}
 				if (rem == 0 && input.pos == input.size) break;
 				if (input.pos == input.size && output.pos == 0) {
-					if (left == 0) { CloseHandle(out); return 0; }
+					if (left == 0) { CloseHandle(out); DeleteFileW(path.c_str()); return 0; }
 					break;
 				}
-				if (input.pos == before && output.pos == 0) { CloseHandle(out); return 0; }
+				if (input.pos == before && output.pos == 0) { CloseHandle(out); DeleteFileW(path.c_str()); return 0; }
 			}
-			if (produced > e.unpacked) { CloseHandle(out); return 0; }
+			if (produced > e.unpacked) { CloseHandle(out); DeleteFileW(path.c_str()); return 0; }
 			if (left == 0) break;
 		}
 	} else {
@@ -4524,7 +5026,10 @@ extern "C" int OxzCoreExtract(const wchar_t* archive, const wchar_t* dest, OxzCo
 			size_t sl = job.full.find_last_of(L'\\');
 			if (sl != std::wstring::npos && sl > root.size()) addDirAncestors(job.full.substr(0, sl));
 
-			if (ents[i].unpacked > (512ull << 20) || ents[i].packed != (uint64_t)(size_t)ents[i].packed || ents[i].unpacked != (uint64_t)(size_t)ents[i].unpacked)
+			if ((ents[i].unpacked > kMaxInMemBytes && ents[i].flags == 0 && (ents[i].method == M_STORE || ents[i].method == M_ZSTD))
+				|| ents[i].unpacked > (512ull << 20)
+				|| ents[i].packed != (uint64_t)(size_t)ents[i].packed
+				|| ents[i].unpacked != (uint64_t)(size_t)ents[i].unpacked)
 				streamJobs.push_back(job);
 			else
 				memJobs.push_back(job);
@@ -4626,6 +5131,8 @@ extern "C" int OxzCoreExtract(const wchar_t* archive, const wchar_t* dest, OxzCo
 					tInFilePool = ec->outerHeavy;
 					if (!(*ec->fn)((*ec->list)[idx], tlPacked, tlPlain))
 						ec->fail->store(1, std::memory_order_relaxed);
+					tlPacked.trimLarge();
+					tlPlain.trimLarge();
 					tInFilePool = prevPool;
 				};
 				exPool.Run(memJobs.size(), step, &ectx);
@@ -4721,7 +5228,8 @@ extern "C" int OxzCoreVerify(const wchar_t* archive,
 		if (gCancelFlag.load(std::memory_order_relaxed)) return;
 		const DirEnt& ent = ents[ei];
 		int ok = 0;
-		if (ent.packed == (uint64_t)(size_t)ent.packed && ent.unpacked == (uint64_t)(size_t)ent.unpacked && ent.unpacked <= (1024ull << 20)) {
+		bool streamableLarge = (ent.unpacked > kMaxInMemBytes && ent.flags == 0 && (ent.method == M_STORE || ent.method == M_ZSTD));
+		if (!streamableLarge && ent.packed == (uint64_t)(size_t)ent.packed && ent.unpacked == (uint64_t)(size_t)ent.unpacked && ent.unpacked <= (512ull << 20)) {
 			size_t pk = (size_t)ent.packed;
 			size_t upk = (size_t)ent.unpacked;
 			const uint8_t* pkSrc = (const uint8_t*)"";
@@ -4738,14 +5246,17 @@ extern "C" int OxzCoreVerify(const wchar_t* archive,
 			if (havePk && (upk == 0 || plainBuf.ensure(upk))) {
 				ok = (DecodeToBuf(ent, pkSrc, upk ? plainBuf.data : (uint8_t*)"", upk) == 1) ? 1 : 0;
 			}
+			packedBuf.trimLarge();
+			plainBuf.trimLarge();
 		} else if (ent.flags == 0 && (ent.method == M_STORE || ent.method == M_ZSTD)) {
-			/* Stream CRC verify for >1GB entries in RAM without disk writes */
+			/* Stream CRC verify for >128MB entries in RAM without disk writes */
 			std::vector<uint8_t> ibuf(4u << 20), obuf(4u << 20);
 			uint32_t crc = 0xFFFFFFFFu;
 			uint64_t left = ent.packed, off = ent.dataOff, produced = 0;
 			int sok = 1;
 			if (ent.method == M_STORE) {
 				while (left > 0) {
+					if (gCancelFlag.load(std::memory_order_relaxed)) { sok = 0; break; }
 					DWORD chunk = left > ibuf.size() ? (DWORD)ibuf.size() : (DWORD)left;
 					if (!ReadAt(h, off, ibuf.data(), chunk)) { sok = 0; break; }
 					crc = CrcBlock(ibuf.data(), chunk, crc);
@@ -4755,6 +5266,7 @@ extern "C" int OxzCoreVerify(const wchar_t* archive,
 				ZSTD_DCtx* d = TlsZstdDCtx();
 				if (!d) sok = 0;
 				while (sok && (left > 0 || produced < ent.unpacked)) {
+					if (gCancelFlag.load(std::memory_order_relaxed)) { sok = 0; break; }
 					DWORD chunk = left > ibuf.size() ? (DWORD)ibuf.size() : (DWORD)left;
 					if (chunk > 0) {
 						if (!ReadAt(h, off, ibuf.data(), chunk)) { sok = 0; break; }
@@ -4762,6 +5274,7 @@ extern "C" int OxzCoreVerify(const wchar_t* archive,
 					}
 					ZSTD_inBuffer input = { ibuf.data(), chunk, 0 };
 					for (;;) {
+						if (gCancelFlag.load(std::memory_order_relaxed)) { sok = 0; break; }
 						ZSTD_outBuffer output = { obuf.data(), obuf.size(), 0 };
 						size_t before = input.pos;
 						size_t rem = ZSTD_decompressStream(d, &output, &input);
@@ -4775,6 +5288,7 @@ extern "C" int OxzCoreVerify(const wchar_t* archive,
 				}
 			}
 			crc ^= 0xFFFFFFFFu;
+			if (gCancelFlag.load(std::memory_order_relaxed)) return;
 			ok = (sok && produced == ent.unpacked && crc == ent.crc) ? 1 : 0;
 		}
 		if (!ok) anyBad.store(1, std::memory_order_relaxed);
@@ -4913,6 +5427,11 @@ extern "C" int OxzEncodeLevel(void)
 extern "C" int OxzEncodeScout(void)
 {
 	return tInSurvey || tScout;
+}
+
+extern "C" int OxzEncodeCancelled(void)
+{
+	return gCancelFlag.load(std::memory_order_relaxed);
 }
 
 extern "C" int OxzCoreDrop(const wchar_t* rel)
@@ -5401,14 +5920,17 @@ extern "C" int OxzSpeedSelfTest(void)
 			memcpy(gen.data() + 9 + i + 2, &sr, 2);
 		}
 		gen.back() = 0xA5;
+		/* Non-WAV binary must not be treated as PCM/FLAC (avoids hangs/AV on large trees). */
 		if (OxzPcmMaybe(gen.data(), gen.size())) code = 56;
-		else if (!OxzFlacCompress(gen.data(), gen.size(), packed) || !OxzFlacDecompress(packed.data(), packed.size(), back.data(), back.size()) || back != gen) code = 56;
+		else if (OxzFlacCompress(gen.data(), gen.size(), packed)) code = 56;
 		else {
 			gUserLevel = 6;
 			Choice picked = Pick(gen.data(), gen.size(), 0);
 			gUserLevel = 1;
-			if (picked.method != M_FLAC) code = 57;
-			else {
+			if (picked.method == M_FLAC || picked.method == M_ALAC || picked.method == M_TTA) code = 57;
+			else if (picked.method == M_STORE) {
+				if (picked.data.size() != gen.size()) code = 58;
+			} else {
 				DirEnt de;
 				memset(&de, 0, sizeof(de));
 				de.method = (uint16_t)picked.method;

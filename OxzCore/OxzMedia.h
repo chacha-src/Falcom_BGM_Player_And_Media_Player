@@ -7,6 +7,7 @@ extern "C" void OxzPulseEncode(unsigned long long done, unsigned long long span)
 extern "C" void OxzPulseDecode(unsigned long long produced);
 extern "C" int OxzEncodeLevel(void);
 extern "C" int OxzEncodeScout(void);
+extern "C" int OxzEncodeCancelled(void);
 
 int OxzPictMaybe(const uint8_t* p, size_t n);
 int OxzPict2Maybe(const uint8_t* p, size_t n);

@@ -949,6 +949,16 @@ static LRESULT CALLBACK GlassChild(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 		}
 		return r;
 	}
+	if (btn && (msg == WM_MOUSEMOVE || msg == WM_MOUSELEAVE
+		|| msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP || msg == WM_LBUTTONDBLCLK
+		|| msg == WM_ENABLE || msg == WM_SETTEXT || msg == BM_SETSTATE)) {
+		LRESULT r = CallWindowProcW(old, hwnd, msg, wp, lp);
+		if (!GetPropW(hwnd, kPostOp)) {
+			SetPropW(hwnd, kPostOp, (HANDLE)1);
+			PostMessageW(hwnd, OX_POST, 0, 0);
+		}
+		return r;
+	}
 	if (head && (msg == WM_MOUSEMOVE || msg == WM_MOUSELEAVE || msg == WM_MOUSEHOVER
 		|| msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP || msg == WM_LBUTTONDBLCLK
 		|| msg == WM_CAPTURECHANGED || msg == WM_TIMER)) {

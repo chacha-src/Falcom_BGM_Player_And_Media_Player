@@ -29,13 +29,17 @@ typedef struct {
 	unsigned long long span;
 } OxzLzProg;
 
+extern int __cdecl OxzCoreIsCancelled(void);
+
 static SRes OxzLzOnProg(ICompressProgressPtr p, UInt64 inSize, UInt64 outSize)
 {
 	OxzLzProg* w = (OxzLzProg*)(void*)p;
 	(void)outSize;
+	if (OxzCoreIsCancelled())
+		return SZ_ERROR_PROGRESS;
 	if (w->fn && w->span)
 		w->fn(w->user, (unsigned long long)inSize, w->span);
-	return SZ_OK;
+	return OxzCoreIsCancelled() ? SZ_ERROR_PROGRESS : SZ_OK;
 }
 
 extern void* OxzLzmaAlloc(ISzAllocPtr p, size_t size);
@@ -117,7 +121,7 @@ static int EncodeLzma2(const void* in, size_t inSize, void* out, size_t outCap, 
 		note.fn = pulse;
 		note.user = pulseUser;
 		note.span = (unsigned long long)inSize;
-		res = Lzma2Enc_Encode2(enc, NULL, (Byte*)out, &comp, NULL, (const Byte*)in, inSize, pulse ? &note.vt : NULL);
+		res = Lzma2Enc_Encode2(enc, NULL, (Byte*)out, &comp, NULL, (const Byte*)in, inSize, &note.vt);
 	}
 	Lzma2Enc_Destroy(enc);
 	if (res != SZ_OK || comp == 0) return 4;
