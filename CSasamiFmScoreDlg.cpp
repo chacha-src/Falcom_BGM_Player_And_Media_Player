@@ -1164,14 +1164,16 @@ void CSasamiFmScoreDlg::OnPaint()
 	CRect panel = m_bodyRc;
 	if (panel.Width() < 8 || panel.Height() < 8)
 		return;
+	const uint64_t bodyKey = ScStaffViewKey(&m_ui, m_doc.ev, m_doc.evCount,
+		panel.Width(), panel.Height(), m_curCh, 1);
+	HDC bodyMem = NULL;
+	const int bodyHit = ScViewCacheBegin(this, 0, dc.GetSafeHdc(), panel.Width(), panel.Height(), bodyKey, &bodyMem);
+	if (!bodyMem)
+		return;
+	if (!bodyHit) {
 	CDC mem;
-	mem.CreateCompatibleDC(&dc);
-	CBitmap bmp;
-	if (!bmp.CreateCompatibleBitmap(&dc, panel.Width(), panel.Height()))
-		return;
-	CBitmap* old = mem.SelectObject(&bmp);
-	if (!old)
-		return;
+	mem.Attach(bodyMem);
+	m_ui.paintOmitPlayhead = 1;
 	mem.FillSolidRect(0, 0, panel.Width(), panel.Height(), RGB(236, 240, 238));
 	CRect track = m_trackRc; track.OffsetRect(-panel.left, -panel.top);
 	CRect grid = m_gridRc; grid.OffsetRect(-panel.left, -panel.top);
@@ -1201,9 +1203,12 @@ void CSasamiFmScoreDlg::OnPaint()
 		mem.FillSolidRect(bodyRel.right - sbGutter, bodyRel.top, sbGutter, bodyRel.Height(), RGB(236, 240, 238));
 	ScStaffPaintScrollThumbs(mem, clientRel, bodyRel, viewRel, &m_ui, max(1, m_gridRc.Width()), max(1, m_gridRc.Height()),
 		m_doc.ev, m_doc.evCount);
-	CCC_BlitStretchOpaque(dc.GetSafeHdc(), panel.left, panel.top, panel.Width(), panel.Height(),
-		mem.GetSafeHdc(), 0, 0, panel.Width(), panel.Height());
-	mem.SelectObject(old);
+	mem.Detach();
+	m_ui.paintOmitPlayhead = 0;
+	ScViewCacheCommit(this, 0, bodyKey);
+	}
+	ScViewCacheBlit(this, 0, dc.GetSafeHdc(), panel.left, panel.top, panel.Width(), panel.Height());
+	ScStaffPaintTransportBar(dc, m_gridRc, &m_ui, m_doc.ev, m_doc.evCount);
 	if (m_ui.showRollSplit && m_rollRc.Width() > 8)
 		ScPianoRollPaint(dc, m_rollRc, &m_rollView, m_doc.ev, m_doc.evCount, &m_ui, m_curCh);
 	dc.SetBkMode(TRANSPARENT);
@@ -2853,7 +2858,11 @@ void CSasamiFmScoreDlg::PumpPreviewTick()
 {
 	if (!m_ui.previewActive && !ScStaffPreviewIsRunning()) return;
 	if (ScStaffSyncPreviewPlayhead(&m_ui, m_doc.tempoT)) {
+		const int sx = m_ui.scrollX;
+		const int sy = m_ui.scrollY;
 		ApplyFollowScroll();
+		if (m_ui.scrollX != sx || m_ui.scrollY != sy)
+			UpdateScrollBars();
 		InvalidateRect(m_bodyRc, FALSE);
 		if (m_ui.showRollSplit) InvalidateRect(m_rollRc, FALSE);
 	}
@@ -2867,8 +2876,11 @@ void CSasamiFmScoreDlg::OnTimer(UINT_PTR nIDEvent)
 {
 	if (nIDEvent == 1 || nIDEvent == kScFmPreviewTimer) {
 		if (ScStaffSyncPreviewPlayhead(&m_ui, m_doc.tempoT)) {
+			const int sx = m_ui.scrollX;
+			const int sy = m_ui.scrollY;
 			ApplyFollowScroll();
-			UpdateScrollBars();
+			if (m_ui.scrollX != sx || m_ui.scrollY != sy)
+				UpdateScrollBars();
 			InvalidateRect(m_bodyRc, FALSE);
 			if (m_ui.showRollSplit) InvalidateRect(m_rollRc, FALSE);
 		}
@@ -4243,9 +4255,13 @@ void CSasamiFmScoreDlg::ApplyFollowScroll()
 	const int pxBeat = m_ui.pxBeat > 0 ? m_ui.pxBeat : SC_PX_BEAT_DEFAULT;
 	const int margin = ScStaffClefMarginPx(&m_ui, m_doc.ev, m_doc.evCount);
 	const int x = (int)((m_ui.playheadTick * (uint32_t)pxBeat) / SC_PPQN) + margin;
-	if (m_ui.followMode == 1)
-		m_ui.scrollX = max(0, x - m_ui.followViewW / 2);
-	else if (m_ui.followMode == 2) {
+	if (m_ui.followMode == 1) {
+		const int view = m_ui.followViewW;
+		const int center = m_ui.scrollX + view / 2;
+		const int slack = view / 4;
+		if (x < center - slack || x > center + slack)
+			m_ui.scrollX = max(0, x - view / 2);
+	} else if (m_ui.followMode == 2) {
 		if (x < m_ui.scrollX + margin || x > m_ui.scrollX + m_ui.followViewW - 40)
 			m_ui.scrollX = max(0, x - 40);
 	}

@@ -4743,7 +4743,7 @@ static const EnvParams ENV_PRESETS[ENV_PRESET_COUNT] = {
 //  - 8ch Hadamard FDN + 16タップ L/R非対称初期反射 + 空間固有物理モデル
 //    (ピンポン山彦 / 平行壁フラッター / 定在波コム / +1octシマー /
 //     分数遅延ドップラー / 4段ステレオフェイザー / 空間共鳴＆材質モデル)
-//  - ゼロレイテンシ真のルックアヘッド・トゥルーピークリミッター (-0.20 dBTP)
+//  - ゼロレイテンシ・ルックアヘッドリミッター（±1.0 = 100% を超えたときだけ）
 //  - std::コンテナ / 再生中 new/delete/malloc/free 一切不使用
 // ============================================================
 
@@ -5005,9 +5005,9 @@ static void UpdateGraphicEq15(ChannelState* csArr, int numCh, const int eqVals[E
 //  クロスオーバー: Low < 220Hz / Mid 220〜3200Hz / High > 3200Hz
 //  Low 経路に 3200Hz 2次オールパスを挿入することで、
 //  Low' + Mid + High の合成特性は 20Hz〜20kHz で厳密に 0.000dB フラット。
-//  各帯域のピークが閾値以下のときはゲイン 1.000 (完全無加工・透明)。
-//  低域や高域を強くブーストしたとき、超過した帯域「だけ」をソフト圧縮し、
-//  他帯域の音量や全体ボリュームは一切下げない！
+//  各帯域の振幅が ±1.0 以下のときはゲイン 1.000 (完全無加工・透明)。
+//  低域や高域のブーストでその帯域だけが 100% を超えたとき、超過した帯域だけを戻し、
+//  他帯域の音量は下げない。波形全体が 100% を超える分は後段リミッターが受ける。
 // ============================================================
 static void MultibandReset(MultibandProtector* mb, int rate) {
 	if (rate < 8000) rate = 8000;
@@ -5037,26 +5037,16 @@ static void MultibandReset(MultibandProtector* mb, int rate) {
 	mb->relCoeff[2] = expf(-1.0f / (0.0400f * (float)rate));
 }
 
-// C1 連続ソフトニー保護ゲイン計算 (x <= thresh で厳密 1.0f, x→∞ で ceilVal へ漸近)
-static inline float CalcSoftBandGain(float envPeak, float thresh, float ceilVal) {
-	if (envPeak <= thresh) return 1.0f;
-	float span = ceilVal - thresh;
-	float arg = (envPeak - thresh) / span;
-	if (arg > 6.0f) arg = 6.0f;
-	float target = thresh + span * tanhf(arg);
-	return target / envPeak;
+// 帯域包絡が 100%（±1.0）以下ならゲイン 1。超えた帯域だけを 1.0 へ戻す。
+static inline float CalcSoftBandGain(float envPeak) {
+	if (!(envPeak > 1.0f)) return 1.0f;
+	return 1.0f / envPeak;
 }
 
-// ステレオ LR4 3バンド独立ヘッドルーム保護 (ステレオリンク + 動的ヘッドルーム配分)
-// 原理:
-//   通常レベル以下の他バンドはゲイン 1.000 で完全保護しつつ、
-//   合算ピークが天井(0.96)を超えそうなときは「突出してブーストされているバンドだけ」を
-//   残余ヘッドルームへ滑らかに収める。これにより後段の広帯域リミッターが動かず、
-//   低域や高域を+12dB上げても他バンドの音量が一切下がらない！
+// ステレオ LR4 3バンド独立ヘッドルーム保護 (ステレオリンク)
+// その帯域の振幅が ±1.0（100%）を超えたときだけ、その帯域を 1.0 へ戻す。
+// 100%以下の原音はゲイン 1.000。低域だけが割れるブーストでは中・高域は下げない。
 static void MultibandProcessStereo(MultibandProtector* mb, float* L, float* R, int n) {
-	static const float kBaseThresh[3] = { 0.66f, 0.72f, 0.60f };
-	static const float kBaseCeil[3]   = { 0.88f, 0.90f, 0.84f };
-
 	for (int i = 0; i < n; ++i) {
 		double xL = (double)L[i];
 		double xR = (double)R[i];
@@ -5088,21 +5078,11 @@ static void MultibandProcessStereo(MultibandProtector* mb, float* L, float* R, i
 			effP[b] = (p > mb->env[b]) ? (mb->env[b] * 0.45f + p * 0.55f) : mb->env[b];
 		}
 
-		// 各バンドの他バンド占有量から残余ヘッドルームを算出 (通常バンド <= 0.42 は一切下げない)
-		float sumEnv = mb->env[0] + mb->env[1] + mb->env[2];
+		// |低|+|中|+|高| は波形ピークより必ず大きく、100%未満の曲まで潰していた。
+		// その帯域自身が ±1.0 を超えたときだけ、その帯域を戻す。
 		float outL = 0.0f, outR = 0.0f;
 		for (int b = 0; b < 3; ++b) {
-			float ceilB   = kBaseCeil[b];
-			float threshB = kBaseThresh[b];
-			if (sumEnv > 0.96f && mb->env[b] > 0.44f) {
-				float otherEnv = sumEnv - mb->env[b];
-				float avail = ClampFloat(0.99f - otherEnv * 0.80f, 0.48f, ceilB);
-				if (avail < ceilB) {
-					ceilB = avail;
-					threshB = avail * 0.78f;
-				}
-			}
-			float g = CalcSoftBandGain(effP[b], threshB, ceilB);
+			float g = CalcSoftBandGain(effP[b]);
 			outL += bL[b] * g;
 			outR += bR[b] * g;
 		}
@@ -5114,8 +5094,6 @@ static void MultibandProcessStereo(MultibandProtector* mb, float* L, float* R, i
 // 1チャンネル LR4 3バンド独立ヘッドルーム保護 (モノラル / 多ch用)
 static void MultibandProcessMonoChannel(MultibandProtector* mb, int ch, float* buf, int n) {
 	if (ch < 0 || ch >= MAX_CH) return;
-	static const float kBaseThresh[3] = { 0.66f, 0.72f, 0.60f };
-	static const float kBaseCeil[3]   = { 0.88f, 0.90f, 0.84f };
 
 	for (int i = 0; i < n; ++i) {
 		double x = (double)buf[i];
@@ -5134,20 +5112,9 @@ static void MultibandProcessMonoChannel(MultibandProtector* mb, int ch, float* b
 			effP[b] = (p > mb->envCh[ch][b]) ? (mb->envCh[ch][b] * 0.45f + p * 0.55f) : mb->envCh[ch][b];
 		}
 
-		float sumEnv = mb->envCh[ch][0] + mb->envCh[ch][1] + mb->envCh[ch][2];
 		float out = 0.0f;
 		for (int b = 0; b < 3; ++b) {
-			float ceilB   = kBaseCeil[b];
-			float threshB = kBaseThresh[b];
-			if (sumEnv > 0.96f && mb->envCh[ch][b] > 0.44f) {
-				float otherEnv = sumEnv - mb->envCh[ch][b];
-				float avail = ClampFloat(0.99f - otherEnv * 0.80f, 0.48f, ceilB);
-				if (avail < ceilB) {
-					ceilB = avail;
-					threshB = avail * 0.78f;
-				}
-			}
-			float g = CalcSoftBandGain(effP[b], threshB, ceilB);
+			float g = CalcSoftBandGain(effP[b]);
 			out += bands[b] * g;
 		}
 		buf[i] = out;
@@ -5990,15 +5957,15 @@ static void EnvEngineProcessStereo(EnvEngineState* es, float* L, float* R, int n
 
 
 // ============================================================
-//  真のゼロレイテンシ・ルックアヘッド・トゥルーピーク・リミッター (-0.20 dBTP)
-//  - 4x Catmull-Rom 補間によるサンプル間トゥルーピーク (ISP) 検出
+//  ゼロレイテンシ・ルックアヘッドリミッター（サンプル振幅が ±1.0 を超えたときだけ）
+//  - 補間ピークは使わない。0 dBFS の原音は 100% 未満なので無加工。
 //  - O(N) 単調減少デック (固定配列、std::deque 不使用) による前方 2.0ms 最大ピーク走査
 //  - 後方走査でピークの 2.0ms 前から滑らかに降りる先読みアタック (クリック/割れゼロ)
 //  - 前方走査でブロック跨ぎ連続状態 + 4ms ホールド + プログラム依存デュアルリリース
 //    (瞬間ピークは 45ms でスッと戻りポンピングなし、持続大音量は 130ms で歪みゼロ)
 //  - 最終段に極薄ソフトニー安全確認 (ハードクリップ完全防止、サンプル遅延ゼロ)
 // ============================================================
-static const float kEqCeiling = 0.97723722f; // -0.20 dBTP
+static const float kEqCeiling = 1.0f; // 100% = 0 dBFS。これ以下は圧縮しない。
 
 struct EqCeilingState {
 	int   la;
@@ -6017,26 +5984,6 @@ static int* g_ceilDeque = NULL;
 static int g_ceilDequeCap = 0;
 static float* g_ceilAudio = NULL;
 static int g_ceilAudioCap = 0;
-
-static float EqCatmullPeak(float y0, float y1, float y2, float y3)
-{
-	float peak = fabsf(y1);
-	const float a2 = fabsf(y2);
-	if (a2 > peak) peak = a2;
-	for (int k = 1; k <= 3; ++k) {
-		const float t = 0.25f * (float)k;
-		const float t2 = t * t;
-		const float t3 = t2 * t;
-		const float v = 0.5f * (
-			(2.0f * y1) +
-			(-y0 + y2) * t +
-			(2.0f * y0 - 5.0f * y1 + 4.0f * y2 - y3) * t2 +
-			(-y0 + 3.0f * y1 - 3.0f * y2 + y3) * t3);
-		const float a = fabsf(v);
-		if (a > peak) peak = a;
-	}
-	return peak;
-}
 
 static float* EqCeilAlloc(float** slot, int* cap, int nFloats)
 {
@@ -6101,17 +6048,12 @@ static void EqCeilingReset(int bank, int rate)
 	EqCeilingPrepare(&g_ceil[bank], rate > 0 ? rate : 44100);
 }
 
-// ブロック末尾エッジ等で万一 kEqCeiling を僅かに超えた場合の滑らかな最終安全ニー
+// 100% 以下はそのまま。超えた残差だけを ±1.0 に収める（手前から潰さない）。
 static inline float EqCeilSafetySoftKnee(float x)
 {
-	const float a = fabsf(x);
-	if (a <= 0.960f) return x;
-	const float knee = 0.960f;
-	const float span = 0.985f - knee; // 0.025
-	float arg = (a - knee) / span;
-	if (arg > 6.0f) arg = 6.0f;
-	float y = knee + span * tanhf(arg);
-	return (x >= 0.0f) ? y : -y;
+	if (x > 1.0f) return 1.0f;
+	if (x < -1.0f) return -1.0f;
+	return x;
 }
 
 // peak[0..n-1] (4x Catmull-Rom 真のピーク) から、滑らかな先読みゲイン gainOut[0..n-1] を計算
@@ -6176,30 +6118,6 @@ static void EqCeilingFillGains(float* peak, float* winReq, float* gainOut, int* 
 	st->relHold = hold;
 }
 
-static void EqCeilingNotePeaks(float* peak, int n, int nCh, float* const* planar, const float* interleaved)
-{
-	for (int ch = 0; ch < nCh; ++ch) {
-		for (int i = 0; i < n - 1; ++i) {
-			const int i0 = (i > 0) ? (i - 1) : 0;
-			const int i3 = (i + 2 < n) ? (i + 2) : (n - 1);
-			float y0, y1, y2, y3;
-			if (planar) {
-				const float* p = planar[ch];
-				y0 = p[i0]; y1 = p[i]; y2 = p[i + 1]; y3 = p[i3];
-			}
-			else {
-				y0 = interleaved[(size_t)i0 * (size_t)nCh + (size_t)ch];
-				y1 = interleaved[(size_t)i * (size_t)nCh + (size_t)ch];
-				y2 = interleaved[(size_t)(i + 1) * (size_t)nCh + (size_t)ch];
-				y3 = interleaved[(size_t)i3 * (size_t)nCh + (size_t)ch];
-			}
-			const float seg = EqCatmullPeak(y0, y1, y2, y3);
-			if (seg > peak[i]) peak[i] = seg;
-			if (seg > peak[i + 1]) peak[i + 1] = seg;
-		}
-	}
-}
-
 static void EqCeilingApplyPlanar(float** ch, int nCh, int n, int rate)
 {
 	if (!ch || nCh < 1 || n <= 0 || rate <= 0) return;
@@ -6228,7 +6146,6 @@ static void EqCeilingApplyPlanar(float** ch, int nCh, int n, int rate)
 		}
 		peak[i] = p;
 	}
-	EqCeilingNotePeaks(peak, n, nCh, ch, NULL);
 	EqCeilingFillGains(peak, winReq, gain, dq, n, rate);
 	for (int i = 0; i < n; ++i) {
 		const float g = gain[i];
@@ -6266,7 +6183,6 @@ static void EqCeilingApplyInterleaved(float* frames, int nCh, int n, int rate)
 		}
 		peak[i] = p;
 	}
-	EqCeilingNotePeaks(peak, n, nCh, NULL, frames);
 	EqCeilingFillGains(peak, winReq, gain, dq, n, rate);
 	for (int i = 0; i < n; ++i) {
 		const float g = gain[i];
@@ -7635,6 +7551,21 @@ static void equaliserBankUnlocked(void* data, int len, BOOL reset) {
 							audio[(size_t)(start + k) * (size_t)nCh + 7] += wetAddR * 0.85f;
 						}
 					}
+				}
+			}
+
+			// 3.5 ラウドネス計測 / 位相相関メーター (FL/FR から算出)
+			if (tmpL && tmpR && nCh >= 2) {
+				for (int start = 0; start < numSamples; start += EQ_SAMPLE_CAP) {
+					int lenC = numSamples - start;
+					if (lenC > EQ_SAMPLE_CAP) lenC = EQ_SAMPLE_CAP;
+					for (int k = 0; k < lenC; ++k) {
+						tmpL[k] = audio[(size_t)(start + k) * (size_t)nCh + 0];
+						tmpR[k] = audio[(size_t)(start + k) * (size_t)nCh + 1];
+					}
+					ProAudio_LoudnessFeed(tmpL, tmpR, lenC, wavbitbackup);
+					if (savedata.pro_corr_meter)
+						ProAudio_CorrFeed(tmpL, tmpR, lenC);
 				}
 			}
 

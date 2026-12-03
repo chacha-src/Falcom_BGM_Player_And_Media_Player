@@ -167,6 +167,8 @@ void ScPianoRollGridRect(const ScPianoRollView* v, const CRect& rc, const ScStaf
 	if (outGridLeft) *outGridLeft = grid.left;
 }
 
+static void ScPianoRollPaintTransport(CDC& dc, const CRect& rc, ScPianoRollView* v, const ScStaffUi* u);
+
 static void ScPianoRollPaintInner(CDC& dc, const CRect& rc, ScPianoRollView* v,
 	const ScEvent* ev, int evCount, const ScStaffUi* u, int curPart)
 {
@@ -311,10 +313,23 @@ static void ScPianoRollPaintInner(CDC& dc, const CRect& rc, ScPianoRollView* v,
 			}
 		}
 	}
+	if (!u->paintOmitPlayhead)
+		ScPianoRollPaintTransport(dc, rc, v, u);
+}
+
+static void ScPianoRollPaintTransport(CDC& dc, const CRect& rc, ScPianoRollView* v, const ScStaffUi* u)
+{
+	if (!v || !u) return;
+	CRect keys, grid;
+	int gridLeft = 0;
+	ScPianoRollGridRect(v, rc, u, NULL, 0, &keys, &grid, &gridLeft);
+	CRect markLane;
+	ScPianoRollMarkRect(rc, &markLane);
+	const int pxBeat = v->pxBeat > 0 ? v->pxBeat : SC_PX_BEAT_DEFAULT;
+	const int scrollX = u->scrollX;
 	const int mx = gridLeft + ((int)u->markerTick * pxBeat) / SC_PPQN - scrollX;
-	if (mx >= grid.left && mx <= grid.right) {
+	if (mx >= grid.left && mx <= grid.right)
 		dc.FillSolidRect(mx, markLane.top, 2, markLane.Height() + grid.Height(), RGB(220, 60, 60));
-	}
 	if (u->previewActive) {
 		const double ph = u->playheadPos > 0.0 ? u->playheadPos : (double)u->playheadTick;
 		const int px = gridLeft + (int)(ph * (double)pxBeat / (double)SC_PPQN + 0.5) - scrollX;
@@ -327,27 +342,35 @@ void ScPianoRollPaint(CDC& dc, const CRect& rc, ScPianoRollView* v,
 	const ScEvent* ev, int evCount, const ScStaffUi* u, int curPart)
 {
 	if (!v || !u || rc.Width() < 8 || rc.Height() < 8) return;
-	CDC mem;
-	if (!mem.CreateCompatibleDC(&dc)) {
-		ScPianoRollPaintInner(dc, rc, v, ev, evCount, u, curPart);
-		return;
-	}
-	CBitmap bmp;
-	if (!bmp.CreateCompatibleBitmap(&dc, rc.Width(), rc.Height())) {
-		ScPianoRollPaintInner(dc, rc, v, ev, evCount, u, curPart);
-		return;
-	}
-	CBitmap* old = mem.SelectObject(&bmp);
-	if (!old) {
-		ScPianoRollPaintInner(dc, rc, v, ev, evCount, u, curPart);
-		return;
-	}
-	CRect local(0, 0, rc.Width(), rc.Height());
-	ScPianoRollPaintInner(mem, local, v, ev, evCount, u, curPart);
 	v->rc = rc;
-	CCC_BlitStretchOpaque(dc.GetSafeHdc(), rc.left, rc.top, rc.Width(), rc.Height(),
-		mem.GetSafeHdc(), 0, 0, rc.Width(), rc.Height());
-	mem.SelectObject(old);
+	v->pxBeat = u->pxBeat > 0 ? u->pxBeat : SC_PX_BEAT_DEFAULT;
+	ScPianoRollFit(v, max(1, rc.Height() - SC_ROLL_MARK_H));
+	uint64_t key = ScStaffViewKey(u, ev, evCount, rc.Width(), rc.Height(), curPart, u->isFmScore ? 1 : 0);
+	key ^= (uint64_t)(unsigned)v->scrollY * 0x9E3779B185EBCA87ull;
+	key ^= (uint64_t)(unsigned)v->noteTop << 17;
+	key ^= (uint64_t)(unsigned)v->rowH << 41;
+	key ^= (uint64_t)(unsigned)v->hoverNote << 7;
+	HDC memH = NULL;
+	const int hit = ScViewCacheBegin(v, 2, dc.GetSafeHdc(), rc.Width(), rc.Height(), key, &memH);
+	if (!memH) {
+		ScPianoRollPaintInner(dc, rc, v, ev, evCount, u, curPart);
+		return;
+	}
+	if (!hit) {
+		CDC mem;
+		mem.Attach(memH);
+		CRect local(0, 0, rc.Width(), rc.Height());
+		ScStaffUi* live = (ScStaffUi*)u;
+		const int prev = live->paintOmitPlayhead;
+		live->paintOmitPlayhead = 1;
+		ScPianoRollPaintInner(mem, local, v, ev, evCount, u, curPart);
+		live->paintOmitPlayhead = prev;
+		mem.Detach();
+		ScViewCacheCommit(v, 2, key);
+	}
+	v->rc = rc;
+	ScViewCacheBlit(v, 2, dc.GetSafeHdc(), rc.left, rc.top, rc.Width(), rc.Height());
+	ScPianoRollPaintTransport(dc, rc, v, u);
 }
 
 void ScPianoRollPaintSelectionMarquee(CDC& dc, CRect r)

@@ -76,7 +76,6 @@ namespace std{
         //ここまで
         */
 
-        notes.reserve(256);
         reset_all_parameters();
     }
     // チャンネルデストラクタ。
@@ -105,14 +104,14 @@ namespace std{
             if(u > 1) u = 1;
             double fromMul = frequency_multiplier * std::pow(2.0, static_cast<double>(portaFrom - portaKey) / 12.0);
             double now = fromMul + (frequency_multiplier - fromMul) * u;
-            for(std::vector<NOTE>::iterator i = notes.begin(); i != notes.end(); ++i){
+            for(NOTE* i = notes.begin(); i != notes.end(); ++i){
                 if(i->key == portaKey && i->status == NOTE::NOTEON)
                     i->note->set_frequency_multiplier(now);
             }
             portaLeft -= step;
         }
         int num_notes = 0;
-        std::vector<NOTE>::iterator i = notes.begin();
+        NOTE* i = notes.begin();
         while(i != notes.end()){
             class note* note = i->note;
             uint_least32_t panpot = note->get_panpot();
@@ -259,7 +258,7 @@ namespace std{
     // すべての音をノートオフする。
     void channel::all_note_off()
     {
-        for(std::vector<NOTE>::iterator i = notes.begin(); i != notes.end(); ++i){
+        for(NOTE* i = notes.begin(); i != notes.end(); ++i){
             if(i->status == NOTE::NOTEON){
                 i->status = NOTE::NOTEOFF;
                 i->note->note_off(64);
@@ -269,7 +268,7 @@ namespace std{
     // すべての音をサウンドオフする。
     void channel::all_sound_off()
     {
-        for(std::vector<NOTE>::iterator i = notes.begin(); i != notes.end(); ++i){
+        for(NOTE* i = notes.begin(); i != notes.end(); ++i){
             if(i->status != NOTE::SOUNDOFF){
                 i->status = NOTE::SOUNDOFF;
                 i->note->sound_off();
@@ -279,7 +278,7 @@ namespace std{
     // 即時消音。
     void channel::all_sound_off_immediately()
     {
-        for(std::vector<NOTE>::iterator i = notes.begin(); i != notes.end(); ++i){
+        for(NOTE* i = notes.begin(); i != notes.end(); ++i){
             delete i->note;
         }
         notes.clear();
@@ -817,7 +816,7 @@ namespace std{
         if(freq > 12.0) freq = 12.0;
         if(modulation_depth)
             depth += static_cast<double>(modulation_depth) * modulation_depth_range / (16383.0 * 128.0);
-        for(std::vector<NOTE>::iterator i = notes.begin(); i != notes.end(); ++i){
+        for(NOTE* i = notes.begin(); i != notes.end(); ++i){
             if(i->status != NOTE::NOTEON) continue;
             i->note->set_vibrato(depth, freq);
             i->note->apply_tone(c);
@@ -888,7 +887,7 @@ namespace std{
             if(p){
                 int assign = p->get_assign();
                 if(assign){
-                    for(std::vector<NOTE>::iterator i = notes.begin(); i != notes.end(); ++i){
+                    for(NOTE* i = notes.begin(); i != notes.end(); ++i){
                         if(i->note->get_assign() == assign){
                             i->note->sound_off();
                         }
@@ -907,7 +906,10 @@ namespace std{
                 if(pressure){
                     p->set_tremolo(pressure, tremolo_frequency);
                 }
-                notes.push_back(NOTE(p, note));
+                if(!notes.push_back(NOTE(p, note))){
+                    delete p;
+                    return;
+                }
                 update_fx_vibrato();
             }
         }
@@ -917,7 +919,7 @@ namespace std{
     {
         assert(note >= 0 && note < NUM_NOTES);
         assert(velocity >= 0 && velocity <= 127);
-        for(std::vector<NOTE>::iterator i = notes.begin(); i != notes.end(); ++i){
+        for(NOTE* i = notes.begin(); i != notes.end(); ++i){
             if(i->key == note && i->status == NOTE::NOTEON){
                 i->status = NOTE::NOTEOFF;
                 i->note->note_off(velocity);
@@ -929,7 +931,7 @@ namespace std{
     {
         assert(note >= 0 && note < NUM_NOTES);
         assert(value >= 0 && value <= 127);
-        for(std::vector<NOTE>::iterator i = notes.begin(); i != notes.end(); ++i){
+        for(NOTE* i = notes.begin(); i != notes.end(); ++i){
             if(i->key == note && i->status == NOTE::NOTEON){
                 i->note->set_tremolo(value, tremolo_frequency);
             }
@@ -941,7 +943,7 @@ namespace std{
         assert(value >= 0 && value <= 127);
         if(pressure != value){
             pressure = value;
-            for(std::vector<NOTE>::iterator i = notes.begin(); i != notes.end(); ++i){
+            for(NOTE* i = notes.begin(); i != notes.end(); ++i){
                 if(i->status == NOTE::NOTEON){
                     i->note->set_tremolo(value, tremolo_frequency);
                 }
@@ -1079,7 +1081,7 @@ namespace std{
             break;
         case 0x5C:
             tremDepth = value;
-            for(std::vector<NOTE>::iterator i = notes.begin(); i != notes.end(); ++i){
+            for(NOTE* i = notes.begin(); i != notes.end(); ++i){
                 if(i->status == NOTE::NOTEON)
                     i->note->set_tremolo(value, tremolo_frequency);
             }
@@ -1209,7 +1211,7 @@ namespace std{
     {
         if(damper != value){
             damper = value;
-            for(std::vector<NOTE>::iterator i = notes.begin(); i != notes.end(); ++i){
+            for(NOTE* i = notes.begin(); i != notes.end(); ++i){
                 i->note->set_damper(value);
             }
         }
@@ -1218,7 +1220,7 @@ namespace std{
     void channel::set_sostenute(int value)
     {
         sostenute = value;
-        for(std::vector<NOTE>::iterator i = notes.begin(); i != notes.end(); ++i){
+        for(NOTE* i = notes.begin(); i != notes.end(); ++i){
             i->note->set_sostenute(value);
         }
     }
@@ -1227,7 +1229,7 @@ namespace std{
     {
         if(freeze != value){
             freeze = value;
-            for(std::vector<NOTE>::iterator i = notes.begin(); i != notes.end(); ++i){
+            for(NOTE* i = notes.begin(); i != notes.end(); ++i){
                 i->note->set_freeze(value);
             }
         }
@@ -1279,7 +1281,7 @@ namespace std{
                                 + static_cast<double>(fineCents) / 1200.0);
         if(frequency_multiplier != value){
             frequency_multiplier = value;
-            for(std::vector<NOTE>::iterator i = notes.begin(); i != notes.end(); ++i){
+            for(NOTE* i = notes.begin(); i != notes.end(); ++i){
                 i->note->set_frequency_multiplier(value);
             }
         }

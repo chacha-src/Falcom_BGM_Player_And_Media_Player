@@ -5293,17 +5293,45 @@ void CMediaPlayerDlg::MirrorSeekVol()
 
 		// タスクバー進捗。og は非表示なのでこの MP 画面 HWND に設定。
 		// 再生=緑 / 一時停止=黄 / 読み込み=不定 / 停止=消す
+		// 状態またはパーミル(0..1000)が変化した時だけ送る（毎フレームCOM IPC連打を抑止）
 		if (ptl) {
 			extern int g_oggKpiLoading;
+			static HWND s_tbHwnd = nullptr;
+			static int s_tbState = -1;
+			static int s_tbPermille = -1;
+			if (s_tbHwnd != m_hWnd) {
+				s_tbHwnd = m_hWnd;
+				s_tbState = -1;
+				s_tbPermille = -1;
+			}
 			if (g_oggKpiLoading) {
-				ptl->SetProgressState(m_hWnd, TBPF_INDETERMINATE);
+				if (s_tbState != (int)TBPF_INDETERMINATE) {
+					ptl->SetProgressState(m_hWnd, TBPF_INDETERMINATE);
+					s_tbState = (int)TBPF_INDETERMINATE;
+					s_tbPermille = -1;
+				}
 			}
 			else if (plf && mx > mn) {
-				ptl->SetProgressState(m_hWnd, (ps == 1) ? TBPF_PAUSED : TBPF_NORMAL);
-				ptl->SetProgressValue(m_hWnd, (ULONGLONG)(psPos - mn), (ULONGLONG)(mx - mn));
+				const TBPFLAG wantState = (ps == 1) ? TBPF_PAUSED : TBPF_NORMAL;
+				const ULONGLONG cur = (ULONGLONG)(psPos - mn);
+				const ULONGLONG tot = (ULONGLONG)(mx - mn);
+				const int pm = (tot > 0) ? (int)((cur * 1000ULL) / tot) : 0;
+				if (s_tbState != (int)wantState) {
+					ptl->SetProgressState(m_hWnd, wantState);
+					s_tbState = (int)wantState;
+					s_tbPermille = -1;
+				}
+				if (s_tbPermille != pm) {
+					ptl->SetProgressValue(m_hWnd, cur, tot);
+					s_tbPermille = pm;
+				}
 			}
 			else {
-				ptl->SetProgressState(m_hWnd, TBPF_NOPROGRESS);
+				if (s_tbState != (int)TBPF_NOPROGRESS) {
+					ptl->SetProgressState(m_hWnd, TBPF_NOPROGRESS);
+					s_tbState = (int)TBPF_NOPROGRESS;
+					s_tbPermille = -1;
+				}
 			}
 		}
 	}
@@ -6206,7 +6234,7 @@ LRESULT CMediaPlayerDlg::OnInfoScrollTick(WPARAM, LPARAM)
 	if (m_iscActive && !m_infoPanelRect.IsRectEmpty()) {
 		m_iscActive = false;
 		RedrawWindow(&m_infoPanelRect, NULL,
-			RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE);
+			RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE | RDW_NOCHILDREN);
 	}
 	// DrawSidePanels が走らなくても次の vblank で再ポストできるように必ず解放する。
 	InterlockedExchange(&m_iscScrollPosted, 0);
@@ -6255,7 +6283,16 @@ void CMediaPlayerDlg::ResetInfoScroll()
 		m_iscRowOldBmp[i] = nullptr;
 		m_iscRowCacheW[i] = m_iscRowCacheH[i] = 0;
 		m_iscRowCacheText[i].Empty();
+		m_iscRowSrcText[i].Empty();
+		m_iscRowCacheTw[i] = 0;
+		m_iscRowCacheFont[i] = nullptr;
+		m_iscRowCacheFits[i] = -1;
 	}
+	m_infoStaticReady = false;
+	m_infoStaticSig.Empty();
+#if CCUSTOM_AERO_SUPPORT
+	m_infoChromaReady = false;
+#endif
 	m_iscActive = false;
 	InterlockedExchange(&m_iscScrollPosted, 0);
 }
@@ -6298,6 +6335,37 @@ bool CMediaPlayerDlg::DrawInfoScrollRow(CDC& mem, int tx, int y, int tw, int lin
 	if (text.IsEmpty() || tw <= 0 || lineH <= 0) return false;
 	if (rowIdx < 0 || rowIdx >= kInfoRows) return false;
 
+	const bool metaSame =
+		m_iscRowCacheFits[rowIdx] >= 0
+		&& m_iscRowCacheTw[rowIdx] == tw
+		&& m_iscRowCacheH[rowIdx] == lineH
+		&& m_iscRowCacheClr[rowIdx] == clr
+		&& m_iscRowCacheBg[rowIdx] == kBg
+		&& m_iscRowCacheFont[rowIdx] == font
+		&& m_iscRowSrcText[rowIdx] == text;
+
+	if (metaSame && m_iscRowCacheFits[rowIdx] == 1) {
+		m_isc[rowIdx] = 0;
+		m_iscW[rowIdx] = 0;
+		CFont* oldFont = mem.SelectObject(font);
+		mem.SetTextColor(clr);
+		CRect rr(tx, y, tx + tw, y + lineH);
+		mem.DrawText(text, &rr, DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
+		mem.SelectObject(oldFont);
+		return false;
+	}
+
+	if (metaSame && m_iscRowCacheFits[rowIdx] == 0
+		&& m_iscRowDC[rowIdx].GetSafeHdc() && m_iscW[rowIdx] > tw) {
+		const int fullW = m_iscW[rowIdx];
+		int off = m_isc[rowIdx] % fullW;
+		if (off < 0) off = 0;
+		mem.BitBlt(tx, y, tw, lineH, &m_iscRowDC[rowIdx], off, 0, SRCCOPY);
+		m_isc[rowIdx] += (scrollPx > 0) ? scrollPx : 0;
+		if (m_isc[rowIdx] >= fullW) m_isc[rowIdx] -= fullW;
+		return true;
+	}
+
 	CFont* oldFont = mem.SelectObject(font);
 	CSize szText = mem.GetTextExtent(text);
 	mem.SelectObject(oldFont);
@@ -6305,6 +6373,13 @@ bool CMediaPlayerDlg::DrawInfoScrollRow(CDC& mem, int tx, int y, int tw, int lin
 	if (szText.cx <= tw) {
 		m_isc[rowIdx]  = 0;
 		m_iscW[rowIdx] = 0;
+		m_iscRowSrcText[rowIdx] = text;
+		m_iscRowCacheTw[rowIdx] = tw;
+		m_iscRowCacheH[rowIdx] = lineH;
+		m_iscRowCacheClr[rowIdx] = clr;
+		m_iscRowCacheBg[rowIdx] = kBg;
+		m_iscRowCacheFont[rowIdx] = font;
+		m_iscRowCacheFits[rowIdx] = 1;
 		mem.SelectObject(font);
 		mem.SetTextColor(clr);
 		CRect rr(tx, y, tx + tw, y + lineH);
@@ -6410,6 +6485,10 @@ bool CMediaPlayerDlg::DrawInfoScrollRow(CDC& mem, int tx, int y, int tw, int lin
 		m_iscRowCacheBg[rowIdx] = kBg;
 		m_iscRowCacheText[rowIdx] = scrollText;
 	}
+	m_iscRowSrcText[rowIdx] = text;
+	m_iscRowCacheTw[rowIdx] = tw;
+	m_iscRowCacheFont[rowIdx] = font;
+	m_iscRowCacheFits[rowIdx] = 0;
 
 	CDC& wdc = m_iscRowDC[rowIdx];
 	if (!wdc.GetSafeHdc()) return false;
@@ -6417,11 +6496,7 @@ bool CMediaPlayerDlg::DrawInfoScrollRow(CDC& mem, int tx, int y, int tw, int lin
 	int off = m_isc[rowIdx] % szFull.cx;
 	if (off < 0) off = 0;
 
-	int saved = mem.SaveDC();
-	mem.IntersectClipRect(tx, y, tx + tw, y + lineH);
-	mem.BitBlt(tx - off, y, szFull.cx, lineH, &wdc, 0, 0, SRCCOPY);
-	mem.BitBlt(tx + szFull.cx - off, y, tw, lineH, &wdc, szFull.cx, 0, SRCCOPY);
-	mem.RestoreDC(saved);
+	mem.BitBlt(tx, y, tw, lineH, &wdc, off, 0, SRCCOPY);
 
 	m_isc[rowIdx] += (scrollPx > 0) ? scrollPx : 0;
 	if (m_isc[rowIdx] >= szFull.cx) m_isc[rowIdx] -= szFull.cx;
@@ -7124,9 +7199,6 @@ void CMediaPlayerDlg::DrawSidePanels(CDC* pDC)
 			}
 			if (memOk) {
 			CDC& mem = m_infoMemDC;
-			mem.FillSolidRect(0, 0, w, h, kBg);
-			mem.SetBkMode(TRANSPARENT);
-
 			const int pad = (int)(8 * hD2);
 			int tx = pad, tw = w - pad * 2;
 			if (tw < 1) tw = 1;
@@ -7160,20 +7232,43 @@ void CMediaPlayerDlg::DrawSidePanels(CDC* pDC)
 			if (!trackLine.IsEmpty()) totalH += lineH;
 			if (!techLine.IsEmpty())  totalH += techH;
 			int y = (h - totalH) / 2; if (y < 0) y = 0;
+
+			// 静的ベースの変化検出（変化なしなら静止行・罫線の再描画をスキップし、スクロール行だけ更新）
+			CString sig;
+			sig.Format(_T("%d|%d|%d|%u|%s\n%s\n%s\n%s\n%s"), w, h, pad, (unsigned)kBg,
+				(LPCTSTR)title, (LPCTSTR)artist, (LPCTSTR)album, (LPCTSTR)trackLine, (LPCTSTR)techLine);
+			const bool fullRebuild = (!m_infoStaticReady || m_infoStaticSig != sig);
+			if (fullRebuild) {
+				mem.FillSolidRect(0, 0, w, h, kBg);
+				m_infoStaticSig = sig;
+				m_infoStaticReady = true;
+#if CCUSTOM_AERO_SUPPORT
+				m_infoChromaReady = false;
+#endif
+			}
+			mem.SetBkMode(TRANSPARENT);
 			const int infoStep = InfoMarqueeScreenStep();
 
+			RECT dirtyBands[kInfoRows];
+			int dirtyBandN = 0;
+
 			// ---- タイトル行(スクロール対応) ----
-			CFont* of = mem.SelectObject(&m_fontTitle);
-			mem.SetBkMode(TRANSPARENT);
-			bool titleScrolled = DrawInfoScrollRow(mem, tx, y, tw, titleH,
-				title.IsEmpty() ? CString(_T("‐")) : title,
-				RGB(255, 255, 255), 0, kBg, &m_fontTitle, infoStep);
-			if (titleScrolled) m_iscActive = true;
+			const bool titleScrollCached = (!fullRebuild && m_iscRowCacheFits[0] == 0);
+			if (fullRebuild || titleScrollCached) {
+				bool titleScrolled = DrawInfoScrollRow(mem, tx, y, tw, titleH,
+					title.IsEmpty() ? CString(_T("‐")) : title,
+					RGB(255, 255, 255), 0, kBg, &m_fontTitle, infoStep);
+				if (titleScrolled) {
+					m_iscActive = true;
+					if (dirtyBandN < kInfoRows)
+						dirtyBands[dirtyBandN++] = { tx, y, tx + tw, y + titleH };
+				}
+			}
 			y += titleH;
-			mem.SelectObject(of);
 
 			// アクセント罫線（グリーン系でスペアナと調和）
-			mem.FillSolidRect(tx, y + ruleGap / 2, tw, max(1, (int)(1 * hD2 + 0.5)), RGB(0, 160, 0));
+			if (fullRebuild)
+				mem.FillSolidRect(tx, y + ruleGap / 2, tw, max(1, (int)(1 * hD2 + 0.5)), RGB(0, 160, 0));
 			y += ruleGap;
 
 			// ---- サブ行（アーティスト/アルバム/曲番号/技術情報、各スクロール対応） ----
@@ -7184,16 +7279,44 @@ void CMediaPlayerDlg::DrawSidePanels(CDC* pDC)
 			if (!trackLine.IsEmpty()) { items[n] = { trackLine, RGB(180, 180, 210), 3, lineH, &m_fontInfo }; n++; }
 			if (!techLine.IsEmpty())  { items[n] = { techLine,  RGB(130, 210, 230), 4, techH, &m_fontTech }; n++; }
 
-			mem.SetBkMode(TRANSPARENT);
 			for (int i = 0; i < n; i++) {
-				bool scrolled = DrawInfoScrollRow(mem, tx, y, tw, items[i].h,
-					items[i].s, items[i].c, items[i].idx, kBg, items[i].font, infoStep);
-				if (scrolled) m_iscActive = true;
+				const int idx = items[i].idx;
+				const bool rowScrollCached = (!fullRebuild && m_iscRowCacheFits[idx] == 0);
+				if (fullRebuild || rowScrollCached) {
+					bool scrolled = DrawInfoScrollRow(mem, tx, y, tw, items[i].h,
+						items[i].s, items[i].c, idx, kBg, items[i].font, infoStep);
+					if (scrolled) {
+						m_iscActive = true;
+						if (dirtyBandN < kInfoRows)
+							dirtyBands[dirtyBandN++] = { tx, y, tx + tw, y + items[i].h };
+					}
+				}
 				y += items[i].h;
 			}
 
-			if (aero)
+			if (aero) {
+#if CCUSTOM_AERO_SUPPORT
+				if (m_infoChromaCache.Ensure(pDC->m_hDC, w, h)) {
+					if (!m_infoChromaReady || fullRebuild) {
+						m_infoChromaCache.UpdateRect(mem.GetSafeHdc(), 0, 0, 0, 0, w, h, kBg);
+						m_infoChromaReady = true;
+					} else {
+						for (int bi = 0; bi < dirtyBandN; ++bi) {
+							const RECT& db = dirtyBands[bi];
+							const int bw = db.right - db.left;
+							const int bh = db.bottom - db.top;
+							if (bw > 0 && bh > 0 && db.left >= 0 && db.top >= 0 && db.right <= w && db.bottom <= h)
+								m_infoChromaCache.UpdateRect(mem.GetSafeHdc(), db.left, db.top, db.left, db.top, bw, bh, kBg);
+						}
+					}
+					m_infoChromaCache.BlitFull(pDC->m_hDC, m_infoPanelRect.left, m_infoPanelRect.top, w, h);
+				} else {
+					CCC_BlitStretchNF(pDC->m_hDC, m_infoPanelRect.left, m_infoPanelRect.top, w, h, mem.GetSafeHdc(), 0, 0, w, h, kBg);
+				}
+#else
 				CCC_BlitStretchNF(pDC->m_hDC, m_infoPanelRect.left, m_infoPanelRect.top, w, h, mem.GetSafeHdc(), 0, 0, w, h, kBg);
+#endif
+			}
 #if CCUSTOM_AERO_SUPPORT
 			else if (CCC_AcrylicCaption(m_hWnd) && CCC_IsWin11() && !CCC_IsAeroEnabled())
 				CCC_BlitStretchOpaque(pDC->m_hDC, m_infoPanelRect.left, m_infoPanelRect.top, w, h, mem.GetSafeHdc(), 0, 0, w, h);

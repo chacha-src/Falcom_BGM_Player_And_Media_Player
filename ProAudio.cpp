@@ -68,6 +68,7 @@ static int g_abActive = -1;
 static double g_corrSumLR = 0, g_corrSumLL = 0, g_corrSumRR = 0;
 static float  g_corrCached = 1.0f;
 static float  g_balCached = 0.0f;
+static volatile LONG g_corrCursorTick = 0;
 
 // ---- キュー(現在曲の作業コピー) ----
 static ProCue g_cues[PRO_CUE_MAX];
@@ -758,17 +759,22 @@ void ProAudio_CorrReset()
 	g_corrSumLR = g_corrSumLL = g_corrSumRR = 0;
 	g_corrCached = 1.0f;
 	g_balCached = 0.0f;
+	InterlockedExchange(&g_corrCursorTick, 0);
 }
 
-void ProAudio_CorrFeed(const float* L, const float* R, int frames)
+static void ProAudio_CorrAccum(const float* L, const float* R, int frames, double decay)
 {
 	if (!L || !R || frames <= 0) return;
-	const double decay = 0.9995; // 指数移動
 	for (int i = 0; i < frames; ++i) {
 		double l = L[i], r = R[i];
+		if (!isfinite(l) || !isfinite(r)) continue;
 		g_corrSumLR = g_corrSumLR * decay + l * r;
 		g_corrSumLL = g_corrSumLL * decay + l * l;
 		g_corrSumRR = g_corrSumRR * decay + r * r;
+	}
+	if (!isfinite(g_corrSumLR) || !isfinite(g_corrSumLL) || !isfinite(g_corrSumRR)) {
+		g_corrSumLR = g_corrSumLL = g_corrSumRR = 0;
+		return;
 	}
 	double d = sqrt(g_corrSumLL * g_corrSumRR);
 	if (d >= 1e-12) {
@@ -781,6 +787,47 @@ void ProAudio_CorrFeed(const float* L, const float* R, int frames)
 	double el = g_corrSumLL + 1e-12;
 	double er = g_corrSumRR + 1e-12;
 	g_balCached = (float)((er - el) / (er + el));
+}
+
+void ProAudio_CorrFeed(const float* L, const float* R, int frames)
+{
+	if (!L || !R || frames <= 0) return;
+	// 再生カーソル同期側が直近 250ms 以内に駆動していれば先読み側の上書きを避ける
+	const DWORD lastCur = (DWORD)InterlockedCompareExchange(&g_corrCursorTick, 0, 0);
+	if (lastCur != 0 && (DWORD)(GetTickCount() - lastCur) < 250u)
+		return;
+	ProAudio_CorrAccum(L, R, frames, 0.9995);
+}
+
+void ProAudio_CorrFeedPlayCursor(const void* interleaved, int frames, int sampleRate, int bits, int channels)
+{
+	if (!interleaved || frames <= 0 || channels < 2) return;
+	const int bps = bits / 8;
+	if (bps <= 0) return;
+	const int bpf = bps * channels;
+	if (bpf <= 0) return;
+	if (sampleRate < 8000) sampleRate = 44100;
+	// 45ms 時定数をサンプルレートに合わせる（44.1kHz で ~0.9995 相当）
+	const double decay = exp(-1.0 / (0.045 * (double)sampleRate));
+	const int CAP = 1024;
+	float L[1024], R[1024];
+	const unsigned char* p = (const unsigned char*)interleaved;
+	int done = 0;
+	while (done < frames) {
+		int n = frames - done;
+		if (n > CAP) n = CAP;
+		for (int i = 0; i < n; ++i) {
+			float l, r;
+			PcmInterleavedToFloat(p + (done + i) * bpf, bits, l, r, channels);
+			L[i] = l;
+			R[i] = r;
+		}
+		ProAudio_CorrAccum(L, R, n, decay);
+		done += n;
+	}
+	DWORD now = GetTickCount();
+	if (now == 0) now = 1;
+	InterlockedExchange(&g_corrCursorTick, (LONG)now);
 }
 
 float ProAudio_CorrValue() { return g_corrCached; }

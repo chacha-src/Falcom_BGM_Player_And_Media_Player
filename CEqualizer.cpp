@@ -544,6 +544,9 @@ BEGIN_MESSAGE_MAP(CEqualizer, CCustomBlurDialogExBase)
 	ON_WM_DESTROY()
 	ON_WM_CLOSE()
 	ON_WM_SIZE()
+	ON_WM_MOVE()
+	ON_WM_VSCROLL()
+	ON_WM_HSCROLL()
 	ON_WM_ACTIVATE()
 	ON_WM_ACTIVATEAPP()
 	ON_MESSAGE(CCC_MSG_REFRESH_CHILDREN, OnRefreshChildren)
@@ -656,6 +659,7 @@ void CEqualizer::SyncSlidersFromSavedata()
 // CEqualizer メッセージ ハンドラー
 BOOL CEqualizer::OnInitDialog()
 {
+	m_posReady = false;
 	CCustomBlurDialogExBase::OnInitDialog();
 
 	SetWindowText(LL14(L"イコライザー", L"Equalizer", L"Égaliseur", L"Equalizzatore", L"Ecualizador", L"이퀄라이저", L"均衡器", L"المعادل", L"Эквалайзер", L"Equalizer", L"Equalizador", L"Equalizer", L"Korektor", L"Ekolayzer"));
@@ -1157,6 +1161,7 @@ BOOL CEqualizer::OnInitDialog()
 		&& savedata.eqx > -30000 && savedata.eqx < 30000
 		&& savedata.eqy > -30000 && savedata.eqy < 30000)
 		SetWindowPos(&CWnd::wndTop, savedata.eqx, savedata.eqy, 0, 0, SWP_NOSIZE| SWP_NOZORDER| SWP_NOOWNERZORDER);
+	m_posReady = true;
 
 	m_cachedKeyLow.Empty();
 	m_cachedKeyMid.Empty();
@@ -1244,11 +1249,18 @@ void CEqualizer::OnCbnSelchangeCombo5()
 void CEqualizer::ApplyKeyCodesUi()
 {
 	extern int playf;
+	static const wchar_t kStoppedCode[] =
+		L"!@B  , !@C002525<!@C000000!@F-01 !@F+01!@C002525>!@C000000!@B";
+	if (playf == 0
+		&& m_cachedKeyLow == kStoppedCode
+		&& m_cachedKeyMid == kStoppedCode
+		&& m_cachedKeyHigh == kStoppedCode
+		&& m_cachedKeyAll == kStoppedCode) {
+		return;
+	}
 	CString keyLow, keyMid, keyHigh, keyAll;
 	if (playf == 0) {
-		keyLow = keyMid = keyHigh =
-			L"!@B  , !@C002525<!@C000000!@F-01 !@F+01!@C002525>!@C000000!@B";
-		keyAll = L"!@B  , !@C002525<!@C000000!@F-01 !@F+01!@C002525>!@C000000!@B";
+		keyLow = keyMid = keyHigh = keyAll = kStoppedCode;
 	}
 	else {
 		SnapshotEqKeyCodes(keyLow, keyMid, keyHigh, keyAll);
@@ -1322,6 +1334,15 @@ LRESULT CEqualizer::OnUiTick(WPARAM, LPARAM)
 
 void CEqualizer::OnDestroy()
 {
+	if (m_posReady && ::IsWindow(m_hWnd) && !IsIconic()) {
+		CRect rect;
+		GetWindowRect(rect);
+		if (rect.left > -30000 && rect.left < 30000 && rect.top > -30000 && rect.top < 30000) {
+			savedata.eqx = rect.left;
+			savedata.eqy = rect.top;
+		}
+	}
+	m_posReady = false;
 	m_tickPump.Stop();
 	UnregisterEqKeyUiHwnd(m_hWnd);
 	KillTimer(1);
@@ -1891,7 +1912,17 @@ void CEqualizer::OnTimer(UINT_PTR nIDEvent)
 			m_v14.SetWindowText(s);
 		}
 		mod = savedata.eqsoundeq;
+		m_slidersDirty = true;
 	}
+	// 操作中（スクロール通知・ドラッグ・フォーカス中）のみ25本のスライダーをポーリングする。
+	// 非操作時の毎50ms SendMessage(TBM_GETPOS)×25 と GetWindowRect を省く。
+	HWND hCap = ::GetCapture();
+	HWND hFoc = ::GetFocus();
+	const bool interactActive = m_slidersDirty
+		|| (hCap && (hCap == m_hWnd || ::IsChild(m_hWnd, hCap)))
+		|| (hFoc && ::IsChild(m_hWnd, hFoc));
+	if (interactActive) {
+		m_slidersDirty = false;
 	CString s;
 	int vol;
 	int flg = 0;
@@ -1980,18 +2011,38 @@ void CEqualizer::OnTimer(UINT_PTR nIDEvent)
 	if (vol > 100) vol = 100;
 	if (vol != savedata.surround) { s.Format(L"%d", vol); m_surroundVal.SetWindowText(s); }
 	savedata.surround = vol;
-
-
-	CRect rect;
-	GetWindowRect(rect);
-	savedata.eqx = rect.left;
-	savedata.eqy = rect.top;
+	}
 
 	extern int playf;
 	if (playf == 0)
 		ApplyKeyCodesUi();
 
 	CCustomBlurDialogExBase::OnTimer(nIDEvent);
+}
+
+void CEqualizer::OnMove(int x, int y)
+{
+	CCustomBlurDialogExBase::OnMove(x, y);
+	if (m_posReady && ::IsWindow(m_hWnd) && ::IsWindowVisible(m_hWnd) && !IsIconic()) {
+		CRect rect;
+		GetWindowRect(rect);
+		if (rect.left > -30000 && rect.left < 30000 && rect.top > -30000 && rect.top < 30000) {
+			savedata.eqx = rect.left;
+			savedata.eqy = rect.top;
+		}
+	}
+}
+
+void CEqualizer::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
+{
+	m_slidersDirty = true;
+	CCustomBlurDialogExBase::OnVScroll(nSBCode, nPos, pScrollBar);
+}
+
+void CEqualizer::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
+{
+	m_slidersDirty = true;
+	CCustomBlurDialogExBase::OnHScroll(nSBCode, nPos, pScrollBar);
 }
 
 void CEqualizer::OnBnClickedOk3()

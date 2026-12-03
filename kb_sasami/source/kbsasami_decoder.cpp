@@ -28,9 +28,11 @@ static const wchar_t KEY_VST_XG[] = L"vstfullpath_xg";
 static const wchar_t KEY_VST_GS_SF[] = L"vstsoundfont_gs";
 static const wchar_t KEY_VST_XG_SF[] = L"vstsoundfont_xg";
 
-/* fmmidi/ymfm の正規化が小さく、mpy/mpw2/rcp/mid が実聴で約 1/6。
-   raira=0（本家）はさらに /2 のうえ 1.5 倍下げる。 */
-static const double kFmMidiOutGain = 12.0;
+/* fmmidi の正規化が小さく、2026.09.30 は 6 倍で他形式と揃えて割れなかった。
+   2026.10.30 の 12 倍は頂点が 100% を超えて割れる。今の実聴の 2/3（8 倍）。
+   0.85 以下は無加工、超えた分だけ 1.0 へ寄せる。
+   raira=0（本家）はさらに /2 のうえ 1.5 倍（8 * 1/3 ≒ 2.67）。 */
+static const double kFmMidiOutGain = 6.0;
 
 static uint8_t s_fileBuf[SASAMI_MAX_FILE];
 
@@ -958,9 +960,16 @@ static DWORD FmPcmBytesPerFrame(int bits)
 static double FmClipUnit(double x, double gain)
 {
 	double v = x * gain;
-	if (v > 1.0) v = 1.0;
-	if (v < -1.0) v = -1.0;
-	return v;
+	double a = (v < 0.0) ? -v : v;
+	const double knee = 0.85;
+	if (a <= knee)
+		return v;
+	const double span = 1.0 - knee;
+	double t = (a - knee) / span;
+	if (t > 16.0) t = 16.0;
+	double y = knee + span * tanh(t);
+	if (y > 1.0) y = 1.0;
+	return (v < 0.0) ? -y : y;
 }
 
 static void FmWritePcm(BYTE* dst, const double* mix, DWORD frames, double gain, int bits)

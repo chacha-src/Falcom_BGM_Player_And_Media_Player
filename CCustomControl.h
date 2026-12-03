@@ -1017,6 +1017,7 @@ private:
     COLORREF m_clrSolidFill;
     // 同一内容の再描画はバックストアを出すだけ（親 Invalidate のたびに影付き文字を組み直さない）
     BOOL m_pixReady;
+    BOOL m_pixChromaReady;
     CString m_pixText;
     CRect m_pixRect;
     UINT m_pixDpi;
@@ -1196,6 +1197,9 @@ public:
         m_bAeroMode = b;
         if (GetSafeHwnd()) Invalidate();
     }
+    // 列幅がクライアントを超えるとき横スクロールを残す。既定は出さない
+    // （最終列を右端まで伸ばす一覧向け）。
+    BOOL m_horzScroll;
 
     virtual BOOL PreTranslateMessage(MSG* pMsg);
 
@@ -2402,5 +2406,10 @@ private:
     int* m_pMainLockSave = nullptr;     // savedata の追従フラグ。EnableMainWindowLock が渡す
     CToolTipCtrl m_capTip;              // キャプションボタン（min/max/close/pin/help）
 };
+
+// アクティブなクロームアニメタイマーを持つ子コントロールの登録・取得（毎フレームの EnumChildWindows 回避）
+void CCC_RegisterAnimTimerHwnd(HWND hWnd);
+void CCC_UnregisterAnimTimerHwnd(HWND hWnd);
+int CCC_SnapshotAnimTimerHwnds(HWND* out, int cap);
 
 #include "CCustomPopupMenu.h"

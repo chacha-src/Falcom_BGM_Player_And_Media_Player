@@ -4,8 +4,11 @@
 #include "ymfm_opn.h"
 
 #include <cmath>
+#include <cstddef>
 #include <cstdio>
 #include <cstring>
+#include <immintrin.h>
+#include <new>
 #include <vector>
 
 namespace ympool {
@@ -98,6 +101,7 @@ class YmNote : public note {
 public:
     YmNote(struct Ym2612Pool::Impl* pool, int slot, int gen, int velocity);
     ~YmNote();
+    void operator delete(void* p);
     bool synthesize(sample_t* buf, std::size_t samples, double rate, sample_t left, sample_t right);
     void note_off(int velocity);
     void sound_off();
@@ -143,7 +147,13 @@ struct Ym2612Pool::Impl {
     int oversample;
     int firOs;
     float fir[Slot::kDeciTaps];
-    std::vector<float> over;
+    /* 4倍までの間引き前。6ch × 8192 × 4 × L/R。再生のたびに resize しない。 */
+    enum { kOsMax = 4 };
+    enum { kOverFloats = 6 * Slot::kPcmFrames * kOsMax * 2 };
+    enum { kDeciFloats = (Slot::kDeciTaps - 1) + Slot::kPcmFrames * kOsMax };
+    float over[kOverFloats];
+    float deciL[kDeciFloats];
+    float deciR[kDeciFloats];
 
     Impl() : live(0), block_open(0), order(0), inited(false), raira(0), rate(44100),
              clockRate(44100), oversample(1), firOs(0)
@@ -555,6 +565,68 @@ struct Ym2612Pool::Impl {
         }
     }
 
+    static float Hsum8(__m256 v)
+    {
+        __m128 lo = _mm256_castps256_ps128(v);
+        __m128 hi = _mm256_extractf128_ps(v, 1);
+        __m128 s = _mm_add_ps(lo, hi);
+        s = _mm_hadd_ps(s, s);
+        s = _mm_hadd_ps(s, s);
+        return _mm_cvtss_f32(s);
+    }
+
+    /* 係数は従来の Kaiser 255 のまま。double の枝付き積和が発音数×サンプルで
+       再生期限を超えていたので、履歴を直線に並べて AVX2 で足す。
+       出力は元から float なので、積和も float。 */
+    void deci_kaiser(Slot& sl, const float* src, size_t n, int os)
+    {
+        const int nt = Slot::kDeciTaps;
+        const int hist = nt - 1;
+        const size_t ni = n * (size_t)os;
+        const size_t winN = (size_t)hist + ni;
+        if (winN > (size_t)kDeciFloats || ni > (size_t)Slot::kPcmFrames * (size_t)kOsMax)
+            return;
+        float* L = deciL;
+        float* R = deciR;
+        for (int j = 0; j < hist; j++) {
+            L[j] = sl.deci[j * 2];
+            R[j] = sl.deci[j * 2 + 1];
+        }
+        for (size_t s = 0; s < ni; s++) {
+            L[hist + s] = src[s * 2];
+            R[hist + s] = src[s * 2 + 1];
+        }
+        const float* f = fir;
+        for (size_t i = 0; i < n; i++) {
+            const float* Ls = L + (size_t)i * (size_t)os;
+            const float* Rs = R + (size_t)i * (size_t)os;
+            __m256 aL = _mm256_setzero_ps();
+            __m256 aR = _mm256_setzero_ps();
+            int t = 0;
+            for (; t + 8 <= nt; t += 8) {
+                const __m256 c = _mm256_loadu_ps(f + t);
+                aL = _mm256_fmadd_ps(c, _mm256_loadu_ps(Ls + t), aL);
+                aR = _mm256_fmadd_ps(c, _mm256_loadu_ps(Rs + t), aR);
+            }
+            float accL = Hsum8(aL);
+            float accR = Hsum8(aR);
+            for (; t < nt; t++) {
+                accL += Ls[t] * f[t];
+                accR += Rs[t] * f[t];
+            }
+            sl.pcm[i * 2] = accL;
+            sl.pcm[i * 2 + 1] = accR;
+        }
+        const int total = hist + (int)ni;
+        float tail[(Slot::kDeciTaps - 1) * 2];
+        for (int j = 0; j < hist; j++) {
+            const int srcI = total - hist + j;
+            tail[j * 2] = L[srcI];
+            tail[j * 2 + 1] = R[srcI];
+        }
+        std::memcpy(sl.deci, tail, sizeof(tail));
+    }
+
     void render(size_t n)
     {
         if (n > (size_t)Slot::kPcmFrames) n = (size_t)Slot::kPcmFrames;
@@ -597,11 +669,9 @@ struct Ym2612Pool::Impl {
             }
             return;
         }
-        const int nt = Slot::kDeciTaps;
-        const int hist = nt - 1;
         const size_t ni = n * (size_t)os;
-        if (over.size() < (size_t)6 * ni * 2)
-            over.resize((size_t)6 * ni * 2);
+        if (os > kOsMax || (size_t)6 * ni * 2 > (size_t)kOverFloats)
+            return;
         for (int c = 0; c < kChips; c++) {
             if (!mask[c] || !chips[c]) continue;
             for (size_t s = 0; s < ni; s++) {
@@ -616,7 +686,7 @@ struct Ym2612Pool::Impl {
             }
             for (int k = 0; k < nslot[c]; k++) {
                 Slot& sl = slots[slotOf[c][k]];
-                const float* src = over.data() + (size_t)k * ni * 2;
+                const float* src = over + (size_t)k * ni * 2;
                 if (!raira) {
                     const float inv = 1.0f / (float)os;
                     for (size_t i = 0; i < n; i++) {
@@ -631,43 +701,7 @@ struct Ym2612Pool::Impl {
                     }
                     continue;
                 }
-                for (size_t i = 0; i < n; i++) {
-                    double accL = 0, accR = 0;
-                    const int base = (int)i * os;
-                    for (int t = 0; t < nt; t++) {
-                        const int idx = base + t;
-                        float L, R;
-                        if (idx < hist) {
-                            L = sl.deci[idx * 2];
-                            R = sl.deci[idx * 2 + 1];
-                        } else {
-                            const int s = idx - hist;
-                            L = src[(size_t)s * 2];
-                            R = src[(size_t)s * 2 + 1];
-                        }
-                        accL += (double)L * (double)fir[t];
-                        accR += (double)R * (double)fir[t];
-                    }
-                    sl.pcm[i * 2] = (float)accL;
-                    sl.pcm[i * 2 + 1] = (float)accR;
-                }
-                const int total = hist + (int)ni;
-                float tail[(Slot::kDeciTaps - 1) * 2];
-                for (int j = 0; j < hist; j++) {
-                    const int srcI = total - hist + j;
-                    float L, R;
-                    if (srcI < hist) {
-                        L = sl.deci[srcI * 2];
-                        R = sl.deci[srcI * 2 + 1];
-                    } else {
-                        const int s = srcI - hist;
-                        L = src[(size_t)s * 2];
-                        R = src[(size_t)s * 2 + 1];
-                    }
-                    tail[j * 2] = L;
-                    tail[j * 2 + 1] = R;
-                }
-                std::memcpy(sl.deci, tail, sizeof(tail));
+                deci_kaiser(sl, src, n, os);
             }
         }
     }
@@ -710,6 +744,54 @@ struct Ym2612Pool::Impl {
 };
 
 namespace ympool {
+
+/* ノートオブジェクトは発音の開始と終了で new/delete していた。
+   スロット数より多く持つのは、同じ区間で盗られた古いノートが
+   次の synthesize まで残るため。ここを使い切る曲はない。 */
+enum { kYmNotePool = 4096 };
+struct YmNoteCell {
+    int index;
+    int used;
+    alignas(YmNote) unsigned char mem[sizeof(YmNote)];
+};
+static YmNoteCell g_ymCell[kYmNotePool];
+static int g_ymFree[kYmNotePool];
+static int g_ymFreeN = 0;
+static int g_ymPoolReady = 0;
+
+static void YmNotePoolInit()
+{
+    if (g_ymPoolReady) return;
+    g_ymPoolReady = 1;
+    g_ymFreeN = 0;
+    for (int i = kYmNotePool - 1; i >= 0; --i) {
+        g_ymCell[i].index = i;
+        g_ymCell[i].used = 0;
+        g_ymFree[g_ymFreeN++] = i;
+    }
+}
+
+static YmNote* YmNoteTake(Ym2612Pool::Impl* pool, int slot, int gen, int velocity)
+{
+    YmNotePoolInit();
+    if (g_ymFreeN <= 0) return 0;
+    const int i = g_ymFree[--g_ymFreeN];
+    g_ymCell[i].used = 1;
+    return new (g_ymCell[i].mem) YmNote(pool, slot, gen, velocity);
+}
+
+void YmNote::operator delete(void* p)
+{
+    if (!p) return;
+    unsigned char* raw = (unsigned char*)p;
+    YmNoteCell* c = (YmNoteCell*)(raw - offsetof(YmNoteCell, mem));
+    if (c->index < 0 || c->index >= kYmNotePool) return;
+    if (&g_ymCell[c->index] != c) return;
+    if (!c->used) return;
+    c->used = 0;
+    if (g_ymFreeN < kYmNotePool)
+        g_ymFree[g_ymFreeN++] = c->index;
+}
 
 YmNote::YmNote(Ym2612Pool::Impl* pool, int slot, int gen, int velocity)
     : note(0, 8192), pool(pool), slot(slot), gen(gen), velocity(velocity), force_end(false),
@@ -1070,7 +1152,11 @@ note* Ym2612Pool::note_on(int program, int key, int velocity, double freq_mul, c
     if (midi > 127) midi = 127;
     slot.midi = midi;
     impl->start_key(slot);
-    ympool::YmNote* nn = new ympool::YmNote(impl, s, slot.gen, velocity);
+    ympool::YmNote* nn = ympool::YmNoteTake(impl, s, slot.gen, velocity);
+    if (!nn) {
+        impl->drop(s);
+        return 0;
+    }
     if (es >= 0) {
         Slot& e = impl->slots[es];
         e.used = true;

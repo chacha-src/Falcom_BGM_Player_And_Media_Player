@@ -2,6 +2,7 @@
 #include "ogg.h"
 #include "CSasamiAutoArrange.h"
 #include "CCustomControl.h"
+#include "SaaGraphBook.h"
 #include <math.h>
 
 extern "C" int ScStaffPreviewIsRunning(void);
@@ -35,7 +36,12 @@ enum {
 	IDC_SAA_LNFLOW = 4967,
 	IDC_SAA_LNFORM = 4968,
 	IDC_SAA_TGT_BASE = 5000,   /* +ch (0..31) */
-	IDC_SAA_DRM_BASE = 5040    /* +ch (0..31) */
+	IDC_SAA_DRM_BASE = 5040,   /* +ch (0..31) */
+	IDC_SAA_GRAPH = 4971,
+	IDC_SAA_GRAPH_SAVE = 4972,
+	IDC_SAA_GRAPH_LOAD = 4973,
+	IDC_SAA_GRAPH_REN = 4974,
+	IDC_SAA_GRAPH_DEL = 4975
 };
 
 /* ============================================================================
@@ -44,8 +50,9 @@ enum {
    ・左パレット(イントロ/本体/間奏/エンディング)からドラッグ配置
    ・各ノードが個別に 小節数 / 回数 / アレンジA〜P / 形式(伴奏⇔BGM) / 曲の運び を保持
    ・カード右端の○から別カードへドラッグして曲線矢印で接続（右クリックで削除）
+   ・1本の矢印は直列。同じカードから複数本出ると、その先は同時にミックスされる
+   ・戻る線（本体→ループ→本体 など）は永久ループになるので繋がらない
    ・選択中ノードをゴールド枠で強調し、直下のインスペクタバーと双方向同期
-   ・BuildNodeSeq() が開始ノードから矢印順に ScSecNodeOpt 列を返す
    ============================================================================ */
 class CSecGraphCanvas : public CWnd
 {
@@ -88,6 +95,73 @@ public:
 	const SgNode* GetNode(int idx) const { return (idx >= 0 && idx < m_nNode) ? &m_node[idx] : NULL; }
 	SgNode* GetNodeMut(int idx) { return (idx >= 0 && idx < m_nNode) ? &m_node[idx] : NULL; }
 	int GetNodeCount() const { return m_nNode; }
+	void CaptureGraph(SaaGraphPreset* p) const {
+		if (!p) return;
+		memset(p, 0, sizeof(*p));
+		int n = m_nNode;
+		if (n < 0) n = 0;
+		if (n > SAA_GRAPH_NODES) n = SAA_GRAPH_NODES;
+		int e = m_nEdge;
+		if (e < 0) e = 0;
+		if (e > SAA_GRAPH_EDGES) e = SAA_GRAPH_EDGES;
+		p->nNode = n;
+		p->nEdge = e;
+		p->melVol = m_melVol ? 1 : 0;
+		p->melPitch = m_melPitch ? 1 : 0;
+		p->selected = GetSelectedIdx();
+		for (int i = 0; i < n; i++) {
+			const SgNode& nd = m_node[i];
+			p->node[i].kind = nd.kind;
+			p->node[i].x = nd.x;
+			p->node[i].y = nd.y;
+			p->node[i].bars = nd.bars;
+			p->node[i].repeat = nd.repeat;
+			p->node[i].arrange = nd.arrange;
+			p->node[i].drumArr = nd.drumArr;
+			p->node[i].form = nd.form;
+			p->node[i].melFlow = nd.melFlow;
+		}
+		for (int i = 0; i < e; i++) {
+			p->edge[i].a = m_edge[i].a;
+			p->edge[i].b = m_edge[i].b;
+		}
+	}
+	void ReplaceGraph(const SaaGraphPreset* p) {
+		if (!p) return;
+		int n = p->nNode;
+		if (n < 0) n = 0;
+		if (n > MAXN) n = MAXN;
+		int e = p->nEdge;
+		if (e < 0) e = 0;
+		if (e > MAXE) e = MAXE;
+		m_nNode = n;
+		m_nEdge = e;
+		for (int i = 0; i < n; i++) {
+			SgNode& nd = m_node[i];
+			nd.kind = p->node[i].kind;
+			nd.x = p->node[i].x;
+			nd.y = p->node[i].y;
+			nd.bars = p->node[i].bars;
+			nd.repeat = p->node[i].repeat;
+			nd.arrange = p->node[i].arrange;
+			nd.drumArr = p->node[i].drumArr;
+			nd.form = p->node[i].form;
+			nd.melFlow = p->node[i].melFlow;
+		}
+		for (int i = 0; i < e; i++) {
+			m_edge[i].a = p->edge[i].a;
+			m_edge[i].b = p->edge[i].b;
+		}
+		m_mode = 0;
+		m_active = -1;
+		m_hoverNode = -1;
+		m_melVol = p->melVol ? 1 : 0;
+		m_melPitch = p->melPitch ? 1 : 0;
+		m_selected = p->selected;
+		if (m_selected < 0 || m_selected >= m_nNode) m_selected = (m_nNode > 0) ? 0 : -1;
+		if (GetSafeHwnd()) Invalidate(FALSE);
+		NotifySelChanged();
+	}
 
 	void NotifySelChanged() {
 		if (GetSafeHwnd() && GetParent())
@@ -152,6 +226,314 @@ public:
 			}
 		}
 		return n;
+	}
+
+	/* 開始カード。入次数 0 のイントロ、無ければ入次数 0、それも無ければ一番左。 */
+	int FindStart() const {
+		if (m_nNode <= 0) return -1;
+		int indeg[MAXN];
+		for (int i = 0; i < m_nNode; i++) indeg[i] = 0;
+		for (int e = 0; e < m_nEdge; e++)
+			if (m_edge[e].b >= 0 && m_edge[e].b < m_nNode) indeg[m_edge[e].b]++;
+		for (int i = 0; i < m_nNode; i++)
+			if (m_node[i].kind == SC_SEC_INTRO && indeg[i] == 0) return i;
+		for (int i = 0; i < m_nNode; i++)
+			if (indeg[i] == 0) return i;
+		int start = 0;
+		for (int i = 1; i < m_nNode; i++)
+			if (m_node[i].x < m_node[start].x) start = i;
+		return start;
+	}
+	/* 線でつながった一番大きな塊を曲にする。塊の中の入次数0はすべてスタート。
+	   線の無いカードは別の曲なので混ぜない。戻りは代表のスタート。 */
+	int CollectReach(uint8_t* reach) const {
+		if (reach) for (int i = 0; i < MAXN; i++) reach[i] = 0;
+		if (m_nNode <= 0) return -1;
+		int indeg[MAXN];
+		for (int i = 0; i < MAXN; i++) indeg[i] = 0;
+		for (int e = 0; e < m_nEdge; e++)
+			if (m_edge[e].b >= 0 && m_edge[e].b < m_nNode) indeg[m_edge[e].b]++;
+		uint8_t seen[MAXN];
+		for (int i = 0; i < MAXN; i++) seen[i] = 0;
+		int bestN = 0, bestRoot = -1, bestIntro = 0, bestX = 0x7fffffff;
+		uint8_t best[MAXN];
+		for (int i = 0; i < MAXN; i++) best[i] = 0;
+		for (int seed = 0; seed < m_nNode; seed++) {
+			if (seen[seed]) continue;
+			uint8_t comp[MAXN];
+			for (int i = 0; i < MAXN; i++) comp[i] = 0;
+			int q[MAXN], qh = 0, qt = 0, cnt = 0;
+			q[qt++] = seed;
+			seen[seed] = 1;
+			comp[seed] = 1;
+			cnt = 1;
+			while (qh < qt) {
+				int c = q[qh++];
+				for (int e = 0; e < m_nEdge; e++) {
+					int o = -1;
+					if (m_edge[e].a == c) o = m_edge[e].b;
+					else if (m_edge[e].b == c) o = m_edge[e].a;
+					if (o < 0 || o >= m_nNode || seen[o]) continue;
+					seen[o] = 1;
+					comp[o] = 1;
+					q[qt++] = o;
+					cnt++;
+				}
+			}
+			int hasIntro = 0, left = 0x7fffffff, root = -1;
+			for (int i = 0; i < m_nNode; i++) {
+				if (!comp[i] || indeg[i] != 0) continue;
+				if (root < 0) root = i;
+				if (m_node[i].kind == SC_SEC_INTRO) hasIntro = 1;
+				if (m_node[i].x < left) left = m_node[i].x;
+			}
+			if (root < 0) root = seed;
+			int better = 0;
+			if (bestRoot < 0 || cnt > bestN) better = 1;
+			else if (cnt == bestN && hasIntro > bestIntro) better = 1;
+			else if (cnt == bestN && hasIntro == bestIntro && left < bestX) better = 1;
+			if (!better) continue;
+			bestN = cnt;
+			bestRoot = root;
+			bestIntro = hasIntro;
+			bestX = left;
+			for (int i = 0; i < MAXN; i++) best[i] = comp[i];
+		}
+		if (reach) for (int i = 0; i < MAXN; i++) reach[i] = best[i];
+		return bestRoot;
+	}
+	/* from から矢印を辿って goal に届く。 */
+	bool Reaches(int from, int goal) const {
+		if (from < 0 || goal < 0 || from >= m_nNode || goal >= m_nNode) return false;
+		if (from == goal) return true;
+		int q[MAXN], qh = 0, qt = 0;
+		uint8_t seen[MAXN];
+		for (int i = 0; i < MAXN; i++) seen[i] = 0;
+		q[qt++] = from;
+		seen[from] = 1;
+		while (qh < qt) {
+			int c = q[qh++];
+			for (int e = 0; e < m_nEdge; e++) {
+				if (m_edge[e].a != c) continue;
+				int d = m_edge[e].b;
+				if (d < 0 || d >= m_nNode || seen[d]) continue;
+				if (d == goal) return true;
+				seen[d] = 1;
+				q[qt++] = d;
+			}
+		}
+		return false;
+	}
+	/* a→b を足すと a に戻れるなら永久ループ。 */
+	bool WouldCycle(int a, int b) const {
+		if (a < 0 || b < 0 || a == b) return true;
+		int q[MAXN], qh = 0, qt = 0;
+		uint8_t seen[MAXN];
+		for (int i = 0; i < MAXN; i++) seen[i] = 0;
+		q[qt++] = b;
+		seen[b] = 1;
+		while (qh < qt) {
+			int c = q[qh++];
+			if (c == a) return true;
+			for (int e = 0; e < m_nEdge; e++) {
+				if (m_edge[e].a != c) continue;
+				int d = m_edge[e].b;
+				if (d < 0 || d >= m_nNode || seen[d]) continue;
+				if (d == a) return true;
+				seen[d] = 1;
+				q[qt++] = d;
+			}
+		}
+		return false;
+	}
+	/* 循環、近道（すでに下流へ届いている）、上流と下流を同じカードへ重ねる線は繋がない。
+	   並んだ枝が同じ次カードへ合流するのは許可する。 */
+	bool BadConnect(int a, int b) const {
+		if (WouldCycle(a, b)) return true;
+		if (Reaches(a, b)) return true;
+		for (int x = 0; x < m_nNode; x++) {
+			if (x == b) continue;
+			if (Reaches(b, x) && Reaches(a, x)) return true;
+		}
+		for (int e = 0; e < m_nEdge; e++) {
+			if (m_edge[e].b != b) continue;
+			int p = m_edge[e].a;
+			if (p < 0 || p >= m_nNode) continue;
+			if (Reaches(a, p) || Reaches(p, a)) return true;
+		}
+		return false;
+	}
+	/* 合流した枝の小節数を、その時点で一番長いものに揃える。あとから個別に変えてよい。 */
+	void AlignJoinBars(int target) {
+		if (target < 0 || target >= m_nNode) return;
+		int mx = 0, ps[MAXN], np = 0;
+		for (int e = 0; e < m_nEdge; e++) {
+			if (m_edge[e].b != target) continue;
+			int p = m_edge[e].a;
+			if (p < 0 || p >= m_nNode || m_node[p].kind == SC_SEC_LOOP) continue;
+			int bars = m_node[p].bars;
+			int rep = m_node[p].repeat;
+			if (bars < 1) bars = 1;
+			if (bars > 64) bars = 64;
+			if (rep < 1) rep = 1;
+			if (rep > 8) rep = 8;
+			int span = bars * rep;
+			if (np < MAXN) ps[np++] = p;
+			if (span > mx) mx = span;
+		}
+		if (np < 2 || mx < 1) return;
+		int changed = 0;
+		for (int i = 0; i < np; i++) {
+			int p = ps[i];
+			int bars = m_node[p].bars;
+			int rep = m_node[p].repeat;
+			if (bars < 1) bars = 1;
+			if (rep < 1) rep = 1;
+			if (bars * rep >= mx) continue;
+			if (mx <= 64) {
+				m_node[p].bars = mx;
+				m_node[p].repeat = 1;
+			} else {
+				int r = (mx + 63) / 64;
+				if (r < 1) r = 1;
+				if (r > 8) r = 8;
+				int b = (mx + r - 1) / r;
+				if (b > 64) b = 64;
+				if (b < 1) b = 1;
+				m_node[p].bars = b;
+				m_node[p].repeat = r;
+			}
+			changed = 1;
+		}
+		if (changed) NotifySelChanged();
+	}
+	int ExportGraph(ScSecNodeOpt* nodes, int maxN, ScSecLink* links, int maxL, int* nLink, uint8_t* reach) const {
+		int n = m_nNode;
+		if (n > maxN) n = maxN;
+		if (n < 0) n = 0;
+		for (int i = 0; i < n; i++) {
+			const SgNode& nd = m_node[i];
+			nodes[i].kind = (uint8_t)nd.kind;
+			if (nd.kind == SC_SEC_LOOP) {
+				nodes[i].bars = 0;
+				nodes[i].repeat = 1;
+				nodes[i].arrange = 0;
+				nodes[i].drumArrange = 0;
+				nodes[i].form = 0;
+				nodes[i].melFlow = 0;
+			} else {
+				nodes[i].bars = (uint8_t)((nd.bars >= 1 && nd.bars <= 64) ? nd.bars : 16);
+				nodes[i].repeat = (uint8_t)((nd.repeat >= 1 && nd.repeat <= 8) ? nd.repeat : 1);
+				nodes[i].arrange = (uint8_t)(nd.arrange & 15);
+				nodes[i].drumArrange = (uint8_t)(nd.drumArr & 15);
+				nodes[i].form = (uint8_t)((nd.form >= 0 && nd.form <= 100) ? nd.form : 0);
+				nodes[i].melFlow = (uint8_t)((nd.melFlow >= 0 && nd.melFlow < SC_MF_COUNT) ? nd.melFlow : 0);
+			}
+		}
+		int ln = 0;
+		if (links && maxL > 0) {
+			for (int e = 0; e < m_nEdge && ln < maxL; e++) {
+				if (m_edge[e].a < 0 || m_edge[e].b < 0 || m_edge[e].a >= n || m_edge[e].b >= n) continue;
+				links[ln].a = (uint8_t)m_edge[e].a;
+				links[ln].b = (uint8_t)m_edge[e].b;
+				ln++;
+			}
+		}
+		if (nLink) *nLink = ln;
+		if (reach) CollectReach(reach);
+		return n;
+	}
+	/* 下部の構成表示。同時に鳴る枝は [A+B] と書く。onPath は届くカード。 */
+	void DescribeOrder(CString& out, uint8_t* onPath) const {
+		uint8_t reach[MAXN];
+		for (int i = 0; i < MAXN; i++) reach[i] = 0;
+		int start = CollectReach(reach);
+		if (onPath) for (int i = 0; i < MAXN; i++) onPath[i] = reach[i] ? true : false;
+		if (start < 0) {
+			out = LL14(L"構成順: （左パレットからカードを配置してください）", L"Order: (drop cards from the left palette)", L"Ordre: (glissez des cartes)", L"Ordine: (trascina le carte)", L"Orden: (arrastra tarjetas)", L"순서: (왼쪽에서 카드를 배치)", L"顺序: （请从左侧放置卡片）", L"الترتيب: (اسحب البطاقات)", L"Порядок: (добавьте карточки)", L"Folge: (Karten platzieren)", L"Ordem: (arraste cartões)", L"Volgorde: (plaats kaarten)", L"Kolejność: (dodaj karty)", L"Sıra: (kart yerleştir)");
+			return;
+		}
+		int indegR[MAXN];
+		for (int i = 0; i < MAXN; i++) indegR[i] = 0;
+		for (int e = 0; e < m_nEdge; e++) {
+			int a = m_edge[e].a, b = m_edge[e].b;
+			if (a >= 0 && a < m_nNode && b >= 0 && b < m_nNode && reach[a] && reach[b]) indegR[b]++;
+		}
+		int topo[MAXN], nt = 0, dq[MAXN], ds = 0, de = 0;
+		for (int i = 0; i < m_nNode; i++)
+			if (reach[i] && indegR[i] == 0) dq[de++] = i;
+		while (ds < de && nt < MAXN) {
+			int c = dq[ds++];
+			topo[nt++] = c;
+			for (int e = 0; e < m_nEdge; e++) {
+				if (m_edge[e].a != c) continue;
+				int b = m_edge[e].b;
+				if (b < 0 || b >= m_nNode || !reach[b]) continue;
+				if (--indegR[b] == 0) dq[de++] = b;
+			}
+		}
+		int sb[MAXN], eb[MAXN];
+		for (int i = 0; i < MAXN; i++) sb[i] = eb[i] = -1;
+		for (int ti = 0; ti < nt; ti++) {
+			int n = topo[ti];
+			int st = 0, np = 0, parEnd = 0;
+			for (int e = 0; e < m_nEdge; e++) {
+				if (m_edge[e].b != n) continue;
+				int a = m_edge[e].a;
+				if (a < 0 || a >= m_nNode || !reach[a] || sb[a] < 0) continue;
+				np++;
+				if (eb[a] > parEnd) parEnd = eb[a];
+			}
+			if (np > 0) st = parEnd;
+			sb[n] = st;
+			int bars = (m_node[n].kind == SC_SEC_LOOP || m_node[n].kind == SC_SEC_NONE) ? 0
+				: (((m_node[n].bars >= 1 && m_node[n].bars <= 64) ? m_node[n].bars : 16)
+					* ((m_node[n].repeat >= 1 && m_node[n].repeat <= 8) ? m_node[n].repeat : 1));
+			eb[n] = st + bars;
+		}
+		int total = 0;
+		for (int i = 0; i < m_nNode; i++) if (eb[i] > total) total = eb[i];
+		out = LL14(L"構成: ", L"Form: ", L"Forme: ", L"Forma: ", L"Forma: ", L"구성: ", L"构成: ", L"التكوين: ", L"Форма: ", L"Form: ", L"Forma: ", L"Vorm: ", L"Układ: ", L"Biçim: ");
+		if (total <= 0) {
+			out += LL14(L"（小節なし）", L"(no bars)", L"(aucune)", L"(nessuna)", L"(ninguna)", L"(없음)", L"（无小节）", L"(لا مقاييس)", L"(нет)", L"(keine)", L"(nenhum)", L"(geen)", L"(brak)", L"(yok)");
+			return;
+		}
+		int prevN = -1;
+		int prevId[MAXN], nPrev = 0, run = 0;
+		auto flush = [&]() {
+			if (run <= 0 || nPrev <= 0) return;
+			if (prevN >= 0) out += L" → ";
+			if (nPrev > 1) out += L"[";
+			for (int k = 0; k < nPrev; k++) {
+				if (k > 0) out += L"+";
+				out += KindName(m_node[prevId[k]].kind);
+			}
+			if (nPrev > 1) out += L"]";
+			wchar_t num[16];
+			swprintf_s(num, L"(%d)", run);
+			out += num;
+			prevN++;
+		};
+		for (int g = 0; g < total; g++) {
+			int cur[MAXN], nc = 0;
+			for (int i = 0; i < m_nNode && nc < MAXN; i++)
+				if (sb[i] >= 0 && g >= sb[i] && g < eb[i]) cur[nc++] = i;
+			int same = (nc == nPrev);
+			if (same) {
+				for (int k = 0; k < nc; k++) if (cur[k] != prevId[k]) same = 0;
+			}
+			if (!same) {
+				flush();
+				nPrev = nc;
+				for (int k = 0; k < nc; k++) prevId[k] = cur[k];
+				run = (nc > 0) ? 1 : 0;
+			} else run++;
+		}
+		flush();
+		wchar_t tail[48];
+		const wchar_t* tailFmt = LL14(L"  [計%d小節]", L"  [%d bars]", L"  [%d mes.]", L"  [%d batt.]", L"  [%d comp.]", L"  [총 %d마디]", L"  [共%d小节]", L"  [%d]", L"  [%d т.]", L"  [%d Takte]", L"  [%d comp.]", L"  [%d maten]", L"  [%d takt.]", L"  [%d ölçü]");
+		swprintf_s(tail, tailFmt, total);
+		out += tail;
 	}
 
 protected:
@@ -224,9 +606,11 @@ private:
 	}
 
 	void SeedDefault() {
-		/* 既定 = イントロ(8,A) → 本体(16,A) → 間奏(8,H) → 本体(16,D) → エンディング(4,D) */
+		/* 既定 = ループ → イントロ(8) → 本体(16,A) → 間奏(8,H) → 本体(16,D) → エンディング(4,D)
+		   ループは頭へ戻す印なので先頭に置く。ここから何本に分けてもよい。 */
 		struct DefItem { int kind, bars, arr, darr, form; };
 		static const DefItem seq[] = {
+			{ SC_SEC_LOOP,  0,  0, 0,  0 },
 			{ SC_SEC_INTRO, 8,  0, 2,  0 },
 			{ SC_SEC_BODY,  16, 0, 0,  0 },
 			{ SC_SEC_INTER, 8,  7, 8,  0 },
@@ -246,7 +630,7 @@ private:
 			if (i > 0) { m_edge[m_nEdge].a = i - 1; m_edge[m_nEdge].b = i; m_nEdge++; }
 			m_nNode++;
 		}
-		m_selected = 1; /* 最初の本体を選択状態にしておく */
+		m_selected = 2; /* 最初の本体 */
 	}
 
 	CRect BtnRect(int idx, int cw) const {
@@ -319,8 +703,10 @@ private:
 	}
 	void AddEdge(int a, int b) {
 		if (a < 0 || b < 0 || a == b || m_nEdge >= MAXE) return;
+		if (BadConnect(a, b)) return;
 		for (int e = 0; e < m_nEdge; e++) if (m_edge[e].a == a && m_edge[e].b == b) return;
 		m_edge[m_nEdge].a = a; m_edge[m_nEdge].b = b; m_nEdge++;
+		AlignJoinBars(b);
 	}
 	void DrawCard(CDC& dc, const CRect& r, const SgNode* nd, int palKind, bool selected, bool hover, bool palette, bool isStart, bool onPath);
 	void DrawArrow(CDC& dc, CPoint a, CPoint b, COLORREF col);
@@ -523,52 +909,44 @@ void CSecGraphCanvas::OnPaint()
 	mem.MoveTo(0, rc.bottom - BOT_H); mem.LineTo(rc.Width(), rc.bottom - BOT_H);
 	mem.SelectObject(og);
 
-	/* 現在経路の判定（START バッジ & 経路ハイライト用） */
-	uint8_t seq[32]; int seqIdx[32];
-	int nSeq = BuildSeq(seq, 32, seqIdx);
-	bool onPath[MAXN]; for (int i = 0; i < MAXN; i++) onPath[i] = false;
-	for (int k = 0; k < nSeq; k++) if (seqIdx[k] >= 0 && seqIdx[k] < MAXN) onPath[seqIdx[k]] = true;
-	int startIdx = (nSeq > 0) ? seqIdx[0] : -1;
-
-	/* 矢印 */
+	/* 開始から届くカード。複数の出口はミックス、循環の先は経路に入れない。 */
+	uint8_t reach[MAXN];
+	bool onPath[MAXN];
+	CString prevTxt;
+	DescribeOrder(prevTxt, reach);
+	for (int i = 0; i < MAXN; i++) onPath[i] = reach[i] ? true : false;
+	int indeg[MAXN];
+	for (int i = 0; i < MAXN; i++) indeg[i] = 0;
 	for (int e = 0; e < m_nEdge; e++)
-		DrawArrow(mem, OutPort(m_edge[e].a), InPort(m_edge[e].b), RGB(205, 212, 228));
-	if (m_mode == 2 && m_active >= 0)
-		DrawArrow(mem, OutPort(m_active), m_mouse, RGB(255, 230, 120));
+		if (m_edge[e].b >= 0 && m_edge[e].b < MAXN) indeg[m_edge[e].b]++;
+	int outd[MAXN];
+	for (int i = 0; i < MAXN; i++) outd[i] = 0;
+	for (int e = 0; e < m_nEdge; e++)
+		if (m_edge[e].a >= 0 && m_edge[e].a < MAXN) outd[m_edge[e].a]++;
+
+	/* 矢印。複数本は琥珀色。経路外は暗い。戻そうとする線は赤。 */
+	for (int e = 0; e < m_nEdge; e++) {
+		int a = m_edge[e].a, b = m_edge[e].b;
+		bool live = (a >= 0 && a < MAXN && b >= 0 && b < MAXN && reach[a] && reach[b]);
+		COLORREF col = !live ? RGB(84, 90, 104) : (outd[a] > 1 ? RGB(255, 176, 84) : RGB(205, 212, 228));
+		DrawArrow(mem, OutPort(a), InPort(b), col);
+	}
+	if (m_mode == 2 && m_active >= 0) {
+		COLORREF dragCol = (m_hoverNode == -2) ? RGB(220, 72, 72) : RGB(255, 230, 120);
+		DrawArrow(mem, OutPort(m_active), m_mouse, dragCol);
+	}
 
 	/* カード */
 	for (int i = 0; i < m_nNode; i++) {
 		bool sel = (i == m_selected);
 		bool hov = (m_mode == 2 && m_hoverNode == i);
-		DrawCard(mem, NodeRect(i), &m_node[i], 0, sel, hov, false, (i == startIdx), onPath[i]);
+		int isRoot = (onPath[i] && indeg[i] == 0);
+		DrawCard(mem, NodeRect(i), &m_node[i], 0, sel, hov, false, isRoot ? true : false, onPath[i]);
 	}
 
 	/* 下部プレビューバー */
 	CRect botBar(0, rc.bottom - BOT_H + 1, rc.Width(), rc.bottom);
 	mem.FillSolidRect(&botBar, RGB(18, 20, 26));
-	CString prevTxt;
-	if (nSeq <= 0) {
-		prevTxt = LL14(L"構成順: （左パレットからカードを配置してください）", L"Order: (drop cards from the left palette)", L"Ordre: (glissez des cartes)", L"Ordine: (trascina le carte)", L"Orden: (arrastra tarjetas)", L"순서: (왼쪽에서 카드를 배치)", L"顺序: （请从左侧放置卡片）", L"الترتيب: (اسحب البطاقات)", L"Порядок: (добавьте карточки)", L"Folge: (Karten platzieren)", L"Ordem: (arraste cartões)", L"Volgorde: (plaats kaarten)", L"Kolejność: (dodaj karty)", L"Sıra: (kart yerleştir)");
-	} else {
-		prevTxt = LL14(L"構成順: ", L"Order: ", L"Ordre: ", L"Ordine: ", L"Orden: ", L"순서: ", L"顺序: ", L"الترتيب: ", L"Порядок: ", L"Folge: ", L"Ordem: ", L"Volgorde: ", L"Kolejność: ", L"Sıra: ");
-		int totBars = 0;
-		for (int k = 0; k < nSeq; k++) {
-			const SgNode& nd = m_node[seqIdx[k]];
-			if (k > 0) prevTxt += L" → ";
-			if (nd.kind == SC_SEC_LOOP) {
-				prevTxt += L"|";
-			} else {
-				totBars += nd.bars * nd.repeat;
-				wchar_t part[48];
-				swprintf_s(part, L"%s(%d,%c,D:%c)", KindName(nd.kind), nd.bars * nd.repeat,
-					(wchar_t)(L'A' + (nd.arrange & 15)), (wchar_t)(L'A' + (nd.drumArr & 15)));
-				prevTxt += part;
-			}
-		}
-		wchar_t tail[32];
-		swprintf_s(tail, L"  [計%d小節]", totBars);
-		prevTxt += tail;
-	}
 	mem.SetBkMode(TRANSPARENT);
 	mem.SetTextColor(RGB(215, 224, 240));
 	CRect btr = botBar; btr.left += 8; btr.right -= 8;
@@ -633,7 +1011,9 @@ void CSecGraphCanvas::OnMouseMove(UINT, CPoint p)
 	} else if (m_mode == 2) {
 		m_mouse = p;
 		int h = HitNode(p);
-		m_hoverNode = (h != m_active) ? h : -1;
+		if (h == m_active) h = -1;
+		else if (h >= 0 && BadConnect(m_active, h)) h = -2;
+		m_hoverNode = h;
 		Invalidate(FALSE);
 	}
 }
@@ -694,6 +1074,11 @@ protected:
 	afx_msg void OnNodePropChanged();
 	afx_msg void OnTgtChClicked(UINT nID);
 	afx_msg void OnDrmChClicked(UINT nID);
+	afx_msg void OnGraphPick();
+	afx_msg void OnGraphSave();
+	afx_msg void OnGraphLoad();
+	afx_msg void OnGraphRename();
+	afx_msg void OnGraphDelete();
 	DECLARE_MESSAGE_MAP()
 
 	void LayoutChrome();
@@ -709,6 +1094,14 @@ protected:
 	void SyncNodeFromInspector();
 	void UpdateNodeFormCaption();
 	int NumCh() const;
+	void Say(const wchar_t* s);
+	int ReadGraphBook(SaaGraphFile* book);
+	int WriteGraphBook(const SaaGraphFile* book);
+	int FindGraphName(const SaaGraphFile* book, const wchar_t* name) const;
+	void NormGraphName(wchar_t* dst, int cap, const wchar_t* src) const;
+	void CurrentGraphName(wchar_t* dst, int cap);
+	void DefaultGraphName(const SaaGraphFile* book, wchar_t* dst);
+	void RefillGraphCombo(const wchar_t* selectName);
 
 	const ScAutoArrangeHost* m_host;
 	ScEvent* m_snap;
@@ -736,6 +1129,9 @@ protected:
 	CCustomComboBox m_pitch;
 	CCustomCheckBox m_tgt[32], m_drm[32];
 	CCustomStandardButton m_preview, m_ok, m_cancel;
+	CCustomComboBox m_graph;
+	CCustomStandardButton m_graphSave, m_graphLoad, m_graphRen, m_graphDel;
+	wchar_t m_graphPick[SAA_GRAPH_NAME];
 };
 
 IMPLEMENT_DYNAMIC(CSasamiAutoArrangeDlg, CCustomBlurDialogExBase)
@@ -746,6 +1142,11 @@ BEGIN_MESSAGE_MAP(CSasamiAutoArrangeDlg, CCustomBlurDialogExBase)
 	ON_WM_ERASEBKGND()
 	ON_MESSAGE(WM_SAA_NODE_SEL, OnNodeSelected)
 	ON_BN_CLICKED(IDC_SAA_PREVIEW, OnPreview)
+	ON_BN_CLICKED(IDC_SAA_GRAPH_SAVE, OnGraphSave)
+	ON_BN_CLICKED(IDC_SAA_GRAPH_LOAD, OnGraphLoad)
+	ON_BN_CLICKED(IDC_SAA_GRAPH_REN, OnGraphRename)
+	ON_BN_CLICKED(IDC_SAA_GRAPH_DEL, OnGraphDelete)
+	ON_CBN_SELCHANGE(IDC_SAA_GRAPH, OnGraphPick)
 	ON_CONTROL_RANGE(BN_CLICKED, IDC_SAA_TGT_BASE, IDC_SAA_TGT_BASE + 31, OnTgtChClicked)
 	ON_CONTROL_RANGE(BN_CLICKED, IDC_SAA_DRM_BASE, IDC_SAA_DRM_BASE + 31, OnDrmChClicked)
 	ON_CBN_SELCHANGE(IDC_SAA_STYLE, OnStyleChanged)
@@ -768,6 +1169,7 @@ CSasamiAutoArrangeDlg::CSasamiAutoArrangeDlg(const ScAutoArrangeHost* host, CWnd
 	: CCustomBlurDialogExBase(IDD_SASAMI_AUTO_ARRANGE, parent)
 	, m_host(host), m_snap(NULL), m_snapN(0), m_keep(0), m_uiSnap(0), m_heard(0), m_syncingNode(0)
 {
+	m_graphPick[0] = 0;
 }
 
 int CSasamiAutoArrangeDlg::NumCh() const
@@ -776,6 +1178,278 @@ int CSasamiAutoArrangeDlg::NumCh() const
 	if (n < 1) n = 1;
 	if (n > 32) n = 32;
 	return n;
+}
+
+void CSasamiAutoArrangeDlg::Say(const wchar_t* s)
+{
+	if (m_status.GetSafeHwnd()) m_status.SetWindowText(s ? s : L"");
+}
+
+void CSasamiAutoArrangeDlg::NormGraphName(wchar_t* dst, int cap, const wchar_t* src) const
+{
+	if (!dst || cap < 2) return;
+	dst[0] = 0;
+	if (!src) return;
+	while (*src == L' ' || *src == L'\t') src++;
+	int n = 0;
+	while (src[n] && n < cap - 1) { dst[n] = src[n]; n++; }
+	while (n > 0 && (dst[n - 1] == L' ' || dst[n - 1] == L'\t')) n--;
+	dst[n] = 0;
+}
+
+int CSasamiAutoArrangeDlg::FindGraphName(const SaaGraphFile* book, const wchar_t* name) const
+{
+	if (!book || !name || !name[0]) return -1;
+	int n = book->count;
+	if (n < 0) n = 0;
+	if (n > SAA_GRAPH_MAX) n = SAA_GRAPH_MAX;
+	for (int i = 0; i < n; i++)
+		if (wcscmp(book->item[i].name, name) == 0) return i;
+	return -1;
+}
+
+void CSasamiAutoArrangeDlg::DefaultGraphName(const SaaGraphFile* book, wchar_t* dst)
+{
+	NormGraphName(dst, SAA_GRAPH_NAME, L"基本の構成");
+	if (FindGraphName(book, dst) < 0) return;
+	for (int i = 2; i < 100; i++) {
+		swprintf_s(dst, SAA_GRAPH_NAME, L"基本の構成 %d", i);
+		if (FindGraphName(book, dst) < 0) return;
+	}
+	dst[0] = 0;
+}
+
+void CSasamiAutoArrangeDlg::CurrentGraphName(wchar_t* dst, int cap)
+{
+	wchar_t raw[128];
+	raw[0] = 0;
+	if (m_graph.GetSafeHwnd()) m_graph.GetWindowText(raw, 128);
+	NormGraphName(dst, cap, raw);
+}
+
+int CSasamiAutoArrangeDlg::ReadGraphBook(SaaGraphFile* book)
+{
+	if (!book) return -1;
+	memset(book, 0, sizeof(*book));
+	book->magic = SAA_GRAPH_MAGIC;
+	book->version = SAA_GRAPH_VER;
+	CString path = DatArc_Path(SAA_GRAPH_LEAF);
+	if (path.IsEmpty()) return 0;
+	HANDLE h = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+	if (h == INVALID_HANDLE_VALUE) return 0;
+	BYTE buf[sizeof(SaaGraphFile)];
+	DWORD got = 0;
+	BOOL ok = ReadFile(h, buf, (DWORD)sizeof(buf), &got, NULL);
+	CloseHandle(h);
+	if (!ok || got < 16) return -1;
+	uint32_t magic = 0;
+	int32_t ver = 0, count = 0;
+	memcpy(&magic, buf, 4);
+	memcpy(&ver, buf + 4, 4);
+	memcpy(&count, buf + 8, 4);
+	if (magic != SAA_GRAPH_MAGIC || ver != SAA_GRAPH_VER) return -1;
+	if (count < 0 || count > SAA_GRAPH_MAX) return -1;
+	size_t need = 16 + (size_t)count * sizeof(SaaGraphPreset);
+	if ((size_t)got < need) return -1;
+	book->count = count;
+	if (count) memcpy(book->item, buf + 16, (size_t)count * sizeof(SaaGraphPreset));
+	for (int i = 0; i < count; i++) book->item[i].name[SAA_GRAPH_NAME - 1] = 0;
+	return 1;
+}
+
+int CSasamiAutoArrangeDlg::WriteGraphBook(const SaaGraphFile* book)
+{
+	if (!book) return -1;
+	CString path = DatArc_Path(SAA_GRAPH_LEAF);
+	if (path.IsEmpty()) return -1;
+	SaaGraphFile out;
+	memset(&out, 0, sizeof(out));
+	out.magic = SAA_GRAPH_MAGIC;
+	out.version = SAA_GRAPH_VER;
+	out.count = book->count;
+	if (out.count < 0) out.count = 0;
+	if (out.count > SAA_GRAPH_MAX) out.count = SAA_GRAPH_MAX;
+	if (out.count) memcpy(out.item, book->item, (size_t)out.count * sizeof(SaaGraphPreset));
+	for (int i = 0; i < out.count; i++) out.item[i].name[SAA_GRAPH_NAME - 1] = 0;
+	HANDLE h = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+	if (h == INVALID_HANDLE_VALUE) return -1;
+	DWORD wr = 0;
+	size_t nbytes = 16 + (size_t)out.count * sizeof(SaaGraphPreset);
+	BOOL ok = WriteFile(h, &out, (DWORD)nbytes, &wr, NULL);
+	CloseHandle(h);
+	if (!ok || wr != nbytes) return -1;
+	DatArc_InvalidateLeaf(SAA_GRAPH_LEAF);
+	if (!DatArc_Commit(SAA_GRAPH_LEAF)) return -1;
+	return 0;
+}
+
+void CSasamiAutoArrangeDlg::RefillGraphCombo(const wchar_t* selectName)
+{
+	if (!m_graph.GetSafeHwnd()) return;
+	SaaGraphFile book;
+	ReadGraphBook(&book);
+	m_graph.ResetContent();
+	int sel = -1;
+	int n = book.count;
+	if (n < 0) n = 0;
+	if (n > SAA_GRAPH_MAX) n = SAA_GRAPH_MAX;
+	for (int i = 0; i < n; i++) {
+		const wchar_t* nm = book.item[i].name[0] ? book.item[i].name : L"（無題）";
+		m_graph.AddString(nm);
+		if (selectName && selectName[0] && wcscmp(book.item[i].name, selectName) == 0) sel = i;
+	}
+	if (sel >= 0) {
+		m_graph.SetCurSel(sel);
+		wcsncpy_s(m_graphPick, book.item[sel].name, _TRUNCATE);
+	} else if (selectName && selectName[0]) {
+		m_graph.SetWindowText(selectName);
+		m_graph.SetCurSel(-1);
+		wcsncpy_s(m_graphPick, selectName, _TRUNCATE);
+	}
+	m_graph.SetDroppedWidth(360);
+}
+
+void CSasamiAutoArrangeDlg::OnGraphPick()
+{
+	if (!m_graph.GetSafeHwnd()) return;
+	int i = m_graph.GetCurSel();
+	if (i < 0) return;
+	CString s;
+	m_graph.GetLBText(i, s);
+	wcsncpy_s(m_graphPick, s, _TRUNCATE);
+}
+
+void CSasamiAutoArrangeDlg::OnGraphSave()
+{
+	SaaGraphFile book;
+	if (ReadGraphBook(&book) < 0) {
+		Say(LL14(L"構成の dat を読めませんでした。", L"Could not read the arrangement file.", L"Lecture impossible.", L"Lettura non riuscita.", L"No se pudo leer.", L"구성 파일을 읽지 못했습니다.", L"无法读取构成文件。", L"تعذر القراءة.", L"Не удалось прочитать.", L"Lesen fehlgeschlagen.", L"Não foi possível ler.", L"Lezen mislukt.", L"Nie można odczytać.", L"Okunamadı."));
+		return;
+	}
+	wchar_t name[SAA_GRAPH_NAME];
+	CurrentGraphName(name, SAA_GRAPH_NAME);
+	if (!name[0]) DefaultGraphName(&book, name);
+	if (!name[0]) {
+		Say(LL14(L"これ以上保存できません。", L"No room for another arrangement.", L"Plus de place.", L"Non c'è spazio.", L"No hay sitio.", L"더 저장할 수 없습니다.", L"不能再保存。", L"لا متسع.", L"Нет места.", L"Kein Platz mehr.", L"Sem espaço.", L"Geen ruimte.", L"Brak miejsca.", L"Yer kalmadı."));
+		return;
+	}
+	int at = FindGraphName(&book, name);
+	if (at < 0) {
+		if (book.count >= SAA_GRAPH_MAX) {
+			Say(LL14(L"保存は32件までです。", L"32 arrangements is the limit.", L"Limite : 32.", L"Limite: 32.", L"Límite: 32.", L"32개까지입니다.", L"最多 32 个。", L"الحد 32.", L"Предел: 32.", L"Grenze: 32.", L"Limite: 32.", L"Limiet: 32.", L"Limit: 32.", L"Sınır: 32."));
+			return;
+		}
+		at = book.count++;
+	}
+	memset(&book.item[at], 0, sizeof(book.item[at]));
+	wcsncpy_s(book.item[at].name, name, _TRUNCATE);
+	m_secGraph.CaptureGraph(&book.item[at]);
+	wcsncpy_s(book.item[at].name, name, _TRUNCATE);
+	if (WriteGraphBook(&book) != 0) {
+		Say(LL14(L"構成を保存できませんでした。", L"Could not save the arrangement.", L"Enregistrement impossible.", L"Salvataggio non riuscito.", L"No se pudo guardar.", L"저장하지 못했습니다.", L"无法保存构成。", L"تعذر الحفظ.", L"Не удалось сохранить.", L"Speichern fehlgeschlagen.", L"Não foi possível salvar.", L"Opslaan mislukt.", L"Nie można zapisać.", L"Kaydedilemedi."));
+		return;
+	}
+	RefillGraphCombo(name);
+	wchar_t msg[160];
+	swprintf_s(msg, LL14(L"「%s」を保存しました。", L"Saved \"%s\".", L"« %s » enregistré.", L"Salvato «%s».", L"Guardado «%s».", L"\"%s\" 을 저장했습니다.", L"已保存「%s」。", L"حُفظ %s.", L"Сохранено «%s».", L"„%s“ gespeichert.", L"\"%s\" salvo.", L"\"%s\" opgeslagen.", L"Zapisano „%s”.", L"\"%s\" kaydedildi."), name);
+	Say(msg);
+}
+
+void CSasamiAutoArrangeDlg::OnGraphLoad()
+{
+	wchar_t name[SAA_GRAPH_NAME];
+	CurrentGraphName(name, SAA_GRAPH_NAME);
+	if (!name[0]) {
+		Say(LL14(L"呼び出す名前を選んでください。", L"Choose an arrangement to load.", L"Choisissez un nom.", L"Scegli un nome.", L"Elige un nombre.", L"불러올 이름을 고르세요.", L"请选择要调用的名字。", L"اختر اسماً.", L"Выберите имя.", L"Namen wählen.", L"Escolha um nome.", L"Kies een naam.", L"Wybierz nazwę.", L"Bir ad seçin."));
+		return;
+	}
+	SaaGraphFile book;
+	if (ReadGraphBook(&book) < 0) {
+		Say(LL14(L"構成の dat を読めませんでした。", L"Could not read the arrangement file.", L"Lecture impossible.", L"Lettura non riuscita.", L"No se pudo leer.", L"구성 파일을 읽지 못했습니다.", L"无法读取构成文件。", L"تعذر القراءة.", L"Не удалось прочитать.", L"Lesen fehlgeschlagen.", L"Não foi possível ler.", L"Lezen mislukt.", L"Nie można odczytać.", L"Okunamadı."));
+		return;
+	}
+	int at = FindGraphName(&book, name);
+	if (at < 0) {
+		Say(LL14(L"その名前の構成はありません。", L"No arrangement has that name.", L"Nom introuvable.", L"Nome assente.", L"No existe ese nombre.", L"그 이름의 구성이 없습니다.", L"没有这个名字的构成。", L"الاسم غير موجود.", L"Такого имени нет.", L"Name nicht gefunden.", L"Nome não encontrado.", L"Naam niet gevonden.", L"Nie ma takiej nazwy.", L"Bu ad yok."));
+		return;
+	}
+	m_secGraph.ReplaceGraph(&book.item[at]);
+	wcsncpy_s(m_graphPick, name, _TRUNCATE);
+	wchar_t msg[160];
+	swprintf_s(msg, LL14(L"「%s」を呼び出しました。", L"Loaded \"%s\".", L"« %s » chargé.", L"Caricato «%s».", L"Cargado «%s».", L"\"%s\" 을 불러왔습니다.", L"已调用「%s」。", L"استُدعي %s.", L"Загружено «%s».", L"„%s“ geladen.", L"\"%s\" carregado.", L"\"%s\" geladen.", L"Wczytano „%s”.", L"\"%s\" çağrıldı."), name);
+	Say(msg);
+}
+
+void CSasamiAutoArrangeDlg::OnGraphRename()
+{
+	wchar_t neu[SAA_GRAPH_NAME];
+	CurrentGraphName(neu, SAA_GRAPH_NAME);
+	if (!m_graphPick[0]) {
+		Say(LL14(L"名前を変える構成を選んでください。", L"Choose an arrangement to rename.", L"Choisissez un nom.", L"Scegli un nome.", L"Elige un nombre.", L"이름을 바꿀 구성을 고르세요.", L"请选择要改名的构成。", L"اختر اسماً.", L"Выберите имя.", L"Namen wählen.", L"Escolha um nome.", L"Kies een naam.", L"Wybierz nazwę.", L"Bir ad seçin."));
+		return;
+	}
+	if (!neu[0] || wcscmp(neu, m_graphPick) == 0) {
+		Say(LL14(L"新しい名前を欄に書いてから、名前の変更を押してください。", L"Type the new name, then press Rename.", L"Écrivez le nouveau nom.", L"Scrivi il nuovo nome.", L"Escribe el nombre nuevo.", L"새 이름을 입력한 뒤 이름 변경을 누르세요.", L"先在栏里写下新名字。", L"اكتب الاسم الجديد.", L"Введите новое имя.", L"Neuen Namen eintippen.", L"Digite o novo nome.", L"Typ de nieuwe naam.", L"Wpisz nową nazwę.", L"Yeni adı yazın."));
+		return;
+	}
+	SaaGraphFile book;
+	if (ReadGraphBook(&book) < 0) {
+		Say(LL14(L"構成の dat を読めませんでした。", L"Could not read the arrangement file.", L"Lecture impossible.", L"Lettura non riuscita.", L"No se pudo leer.", L"구성 파일을 읽지 못했습니다.", L"无法读取构成文件。", L"تعذر القراءة.", L"Не удалось прочитать.", L"Lesen fehlgeschlagen.", L"Não foi possível ler.", L"Lezen mislukt.", L"Nie można odczytać.", L"Okunamadı."));
+		return;
+	}
+	int at = FindGraphName(&book, m_graphPick);
+	if (at < 0) {
+		Say(LL14(L"その名前の構成はありません。", L"No arrangement has that name.", L"Nom introuvable.", L"Nome assente.", L"No existe ese nombre.", L"그 이름의 구성이 없습니다.", L"没有这个名字的构成。", L"الاسم غير موجود.", L"Такого имени нет.", L"Name nicht gefunden.", L"Nome não encontrado.", L"Naam niet gevonden.", L"Nie ma takiej nazwy.", L"Bu ad yok."));
+		return;
+	}
+	if (FindGraphName(&book, neu) >= 0) {
+		Say(LL14(L"その名前はすでにあります。", L"That name is already used.", L"Nom déjà pris.", L"Nome già usato.", L"Ese nombre ya existe.", L"그 이름은 이미 있습니다.", L"这个名字已经有了。", L"الاسم مستخدم.", L"Имя занято.", L"Name ist vergeben.", L"Nome já usado.", L"Naam bestaat al.", L"Nazwa jest zajęta.", L"Bu ad var."));
+		return;
+	}
+	wcsncpy_s(book.item[at].name, neu, _TRUNCATE);
+	if (WriteGraphBook(&book) != 0) {
+		Say(LL14(L"名前を変更できませんでした。", L"Could not rename.", L"Renommage impossible.", L"Rinomina non riuscita.", L"No se pudo renombrar.", L"이름을 바꾸지 못했습니다.", L"无法改名。", L"تعذر تغيير الاسم.", L"Не удалось переименовать.", L"Umbenennen fehlgeschlagen.", L"Não foi possível renomear.", L"Hernoemen mislukt.", L"Nie można zmienić nazwy.", L"Ad değiştirilemedi."));
+		return;
+	}
+	RefillGraphCombo(neu);
+	wchar_t msg[160];
+	swprintf_s(msg, LL14(L"「%s」に名前を変えました。", L"Renamed to \"%s\".", L"Renommé en « %s ».", L"Rinominato «%s».", L"Renombrado a «%s».", L"\"%s\" 로 이름을 바꿨습니다.", L"已改名为「%s」。", L"أُعيدت التسمية إلى %s.", L"Переименовано в «%s».", L"Umbenannt in „%s“.", L"Renomeado para \"%s\".", L"Hernoemd naar \"%s\".", L"Zmieniono na „%s”.", L"Ad \"%s\" oldu."), neu);
+	Say(msg);
+}
+
+void CSasamiAutoArrangeDlg::OnGraphDelete()
+{
+	wchar_t name[SAA_GRAPH_NAME];
+	CurrentGraphName(name, SAA_GRAPH_NAME);
+	if (!name[0]) wcsncpy_s(name, m_graphPick, _TRUNCATE);
+	if (!name[0]) {
+		Say(LL14(L"削除する構成を選んでください。", L"Choose an arrangement to delete.", L"Choisissez un nom.", L"Scegli un nome.", L"Elige un nombre.", L"삭제할 구성을 고르세요.", L"请选择要删除的构成。", L"اختر اسماً.", L"Выберите имя.", L"Namen wählen.", L"Escolha um nome.", L"Kies een naam.", L"Wybierz nazwę.", L"Bir ad seçin."));
+		return;
+	}
+	SaaGraphFile book;
+	if (ReadGraphBook(&book) < 0) {
+		Say(LL14(L"構成の dat を読めませんでした。", L"Could not read the arrangement file.", L"Lecture impossible.", L"Lettura non riuscita.", L"No se pudo leer.", L"구성 파일을 읽지 못했습니다.", L"无法读取构成文件。", L"تعذر القراءة.", L"Не удалось прочитать.", L"Lesen fehlgeschlagen.", L"Não foi possível ler.", L"Lezen mislukt.", L"Nie można odczytać.", L"Okunamadı."));
+		return;
+	}
+	int at = FindGraphName(&book, name);
+	if (at < 0) {
+		Say(LL14(L"その名前の構成はありません。", L"No arrangement has that name.", L"Nom introuvable.", L"Nome assente.", L"No existe ese nombre.", L"그 이름의 구성이 없습니다.", L"没有这个名字的构成。", L"الاسم غير موجود.", L"Такого имени нет.", L"Name nicht gefunden.", L"Nome não encontrado.", L"Naam niet gevonden.", L"Nie ma takiej nazwy.", L"Bu ad yok."));
+		return;
+	}
+	for (int i = at; i + 1 < book.count; i++) book.item[i] = book.item[i + 1];
+	if (book.count > 0) book.count--;
+	memset(&book.item[book.count], 0, sizeof(book.item[0]));
+	if (WriteGraphBook(&book) != 0) {
+		Say(LL14(L"削除できませんでした。", L"Could not delete.", L"Suppression impossible.", L"Eliminazione non riuscita.", L"No se pudo borrar.", L"삭제하지 못했습니다.", L"无法删除。", L"تعذر الحذف.", L"Не удалось удалить.", L"Löschen fehlgeschlagen.", L"Não foi possível apagar.", L"Verwijderen mislukt.", L"Nie można usunąć.", L"Silinemedi."));
+		return;
+	}
+	m_graphPick[0] = 0;
+	const wchar_t* next = (book.count > 0) ? book.item[at < book.count ? at : book.count - 1].name : L"";
+	RefillGraphCombo(next);
+	if (!next[0] && m_graph.GetSafeHwnd()) m_graph.SetWindowText(L"");
+	wchar_t msg[160];
+	swprintf_s(msg, LL14(L"「%s」を削除しました。", L"Deleted \"%s\".", L"« %s » supprimé.", L"Eliminato «%s».", L"Borrado «%s».", L"\"%s\" 을 삭제했습니다.", L"已删除「%s」。", L"حُذف %s.", L"Удалено «%s».", L"„%s“ gelöscht.", L"\"%s\" apagado.", L"\"%s\" verwijderd.", L"Usunięto „%s”.", L"\"%s\" silindi."), name);
+	Say(msg);
 }
 
 CSasamiAutoArrangeDlg::~CSasamiAutoArrangeDlg()
@@ -804,13 +1478,18 @@ void CSasamiAutoArrangeDlg::ReadOpt(ScAutoArrangeOpt* o)
 	o->patVar = 0;
 	o->form = 0;
 
-	/* GDIノードグラフからノード個別設定列を読み出す */
+	/* GDIノードグラフ。矢印ごと渡し、届かないカードはジョブに数えない。 */
 	if (m_secGraph.GetSafeHwnd()) {
 		ScSecNodeOpt nodes[32];
-		int n = m_secGraph.BuildNodeSeq(nodes, 32);
+		ScSecLink links[64];
+		int nLink = 0;
+		uint8_t reach[32];
+		memset(reach, 0, sizeof(reach));
+		int n = m_secGraph.ExportGraph(nodes, 32, links, 64, &nLink, reach);
 		for (int i = 0; i < n; i++) {
 			o->secNodes[i] = nodes[i];
 			o->secSeq[i] = nodes[i].kind;
+			if (!reach[i]) continue;
 			if (nodes[i].kind == SC_SEC_INTRO) { o->jobs |= SC_AJ_INTRO; o->introBars = nodes[i].bars * nodes[i].repeat; }
 			else if (nodes[i].kind == SC_SEC_INTER) { o->jobs |= SC_AJ_BREAK; o->breakBars = nodes[i].bars * nodes[i].repeat; }
 			else if (nodes[i].kind == SC_SEC_END) { o->jobs |= SC_AJ_ENDING; o->endBars = nodes[i].bars * nodes[i].repeat; }
@@ -822,6 +1501,8 @@ void CSasamiAutoArrangeDlg::ReadOpt(ScAutoArrangeOpt* o)
 			}
 			if ((int)nodes[i].form > o->form) o->form = nodes[i].form;
 		}
+		for (int e = 0; e < nLink && e < 64; e++) o->secLinks[e] = links[e];
+		o->secLinkN = (uint8_t)nLink;
 		o->secNodeN = (uint8_t)n;
 		o->secSeqN = (uint8_t)n;
 	}
@@ -1049,10 +1730,14 @@ int CSasamiAutoArrangeDlg::ApplyNow(ScAutoArrangeResult* r)
 	if (had && r && err == SC_AE_OK) {
 		const int nCh = NumCh();
 		for (int ch = 0; ch < nCh && ch < 32; ch++) {
-			if (m_tgt[ch].GetSafeHwnd())
-				m_tgt[ch].SetCheck(((r->usedMask & (1u << ch)) && !(r->usedDrum & (1u << ch))) ? BST_CHECKED : BST_UNCHECKED);
-			if (m_drm[ch].GetSafeHwnd())
-				m_drm[ch].SetCheck((r->usedDrum & (1u << ch)) ? BST_CHECKED : BST_UNCHECKED);
+			const uint32_t bit = 1u << ch;
+			/* 今回鳴らなかった ch のチェックは残す。形式 0 の ch1 は旋律待ちで無音になる。 */
+			if ((r->usedDrum & bit) && m_drm[ch].GetSafeHwnd())
+				m_drm[ch].SetCheck(BST_CHECKED);
+			if ((r->usedMask & bit) && !(r->usedDrum & bit) && m_tgt[ch].GetSafeHwnd())
+				m_tgt[ch].SetCheck(BST_CHECKED);
+			if ((r->usedDrum & bit) && m_tgt[ch].GetSafeHwnd())
+				m_tgt[ch].SetCheck(BST_UNCHECKED);
 		}
 		SyncChExclusivity();
 	}
@@ -1251,9 +1936,24 @@ BOOL CSasamiAutoArrangeDlg::OnInitDialog()
 		WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON, z, this, IDOK);
 	m_cancel.Create(LL14(L"キャンセル", L"Cancel", L"Annuler", L"Annulla", L"Cancelar", L"취소", L"取消", L"إلغاء", L"Отмена", L"Abbrechen", L"Cancelar", L"Annuleren", L"Anuluj", L"Vazgeç"),
 		WS_CHILD | WS_VISIBLE | WS_TABSTOP, z, this, IDCANCEL);
+	m_graph.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWN | CBS_AUTOHSCROLL, CRect(0, 0, 10, 24), this, IDC_SAA_GRAPH);
+	m_graph.SetAeroMode(FALSE);
+	m_graphSave.Create(LL14(L"保存", L"Save", L"Enregistrer", L"Salva", L"Guardar", L"저장", L"保存", L"حفظ", L"Сохранить", L"Speichern", L"Salvar", L"Opslaan", L"Zapisz", L"Kaydet"),
+		WS_CHILD | WS_VISIBLE | WS_TABSTOP, z, this, IDC_SAA_GRAPH_SAVE);
+	m_graphLoad.Create(LL14(L"呼び出し", L"Load", L"Charger", L"Carica", L"Cargar", L"불러오기", L"调用", L"استدعاء", L"Загрузить", L"Laden", L"Carregar", L"Laden", L"Wczytaj", L"Çağır"),
+		WS_CHILD | WS_VISIBLE | WS_TABSTOP, z, this, IDC_SAA_GRAPH_LOAD);
+	m_graphRen.Create(LL14(L"名前の変更", L"Rename", L"Renommer", L"Rinomina", L"Renombrar", L"이름 변경", L"改名", L"تغيير الاسم", L"Переименовать", L"Umbenennen", L"Renomear", L"Hernoemen", L"Zmień nazwę", L"Adı değiştir"),
+		WS_CHILD | WS_VISIBLE | WS_TABSTOP, z, this, IDC_SAA_GRAPH_REN);
+	m_graphDel.Create(LL14(L"削除", L"Delete", L"Supprimer", L"Elimina", L"Borrar", L"삭제", L"删除", L"حذف", L"Удалить", L"Löschen", L"Apagar", L"Verwijderen", L"Usuń", L"Sil"),
+		WS_CHILD | WS_VISIBLE | WS_TABSTOP, z, this, IDC_SAA_GRAPH_DEL);
 	m_preview.SetFlat(TRUE);
 	m_ok.SetFlat(TRUE);
 	m_cancel.SetFlat(TRUE);
+	m_graphSave.SetFlat(TRUE);
+	m_graphLoad.SetFlat(TRUE);
+	m_graphRen.SetFlat(TRUE);
+	m_graphDel.SetFlat(TRUE);
+	RefillGraphCombo(L"");
 
 	RefillNodeArrange();
 
@@ -1264,6 +1964,7 @@ BOOL CSasamiAutoArrangeDlg::OnInitDialog()
 		&m_nodeHdrLbl, &m_nBarsLbl, &m_nRepLbl, &m_nArrLbl, &m_nDArrLbl, &m_nFlowLbl, &m_nFormLbl, &m_nFormVal,
 		&m_nBars, &m_nRep, &m_nArr, &m_nDArr, &m_nFlow, &m_nForm,
 		&m_pitchLbl, &m_pitch, &m_targetLbl, &m_drumLbl, &m_hint, &m_status,
+		&m_graph, &m_graphSave, &m_graphLoad, &m_graphRen, &m_graphDel,
 		&m_preview, &m_ok, &m_cancel
 	};
 	for (int i = 0; i < (int)(sizeof(kids) / sizeof(kids[0])); i++)
@@ -1334,7 +2035,7 @@ void CSasamiAutoArrangeDlg::LayoutChrome()
 	if (w < 120) return;
 	const int col = w / 2;
 	const int nCh = NumCh();
-	const int gcols = 8;
+	const int gcols = 16;
 	const int cellW = max(40, w / gcols);
 	const int grows = (nCh + gcols - 1) / gcols;
 	const int comboH = 24;
@@ -1467,6 +2168,28 @@ void CSasamiAutoArrangeDlg::LayoutChrome()
 	m_preview.MoveWindow(bx, by, bw, bh);
 	m_ok.MoveWindow(bx + bw + gap, by, bw, bh);
 	m_cancel.MoveWindow(bx + (bw + gap) * 2, by, bw, bh);
+	{
+		const int sep = 28;
+		const int gGap = 6;
+		const int wSave = 76, wLoad = 104, wRen = 156, wDel = 76;
+		const int btnRow = wSave + wLoad + wRen + wDel + gGap * 3;
+		const int rightLimit = bx - sep;
+		int comboW = rightLimit - x - 8 - btnRow;
+		if (comboW > 360) comboW = 360;
+		if (comboW < 200) comboW = 200;
+		int xBtn = x + comboW + 8;
+		if (xBtn + btnRow > rightLimit) {
+			comboW -= (xBtn + btnRow - rightLimit);
+			if (comboW < 160) comboW = 160;
+			xBtn = x + comboW + 8;
+		}
+		placeCombo(m_graph, x, by + (bh - comboH) / 2, comboW);
+		if (m_graphSave.GetSafeHwnd()) m_graphSave.MoveWindow(xBtn, by, wSave, bh);
+		if (m_graphLoad.GetSafeHwnd()) m_graphLoad.MoveWindow(xBtn + wSave + gGap, by, wLoad, bh);
+		if (m_graphRen.GetSafeHwnd()) m_graphRen.MoveWindow(xBtn + wSave + wLoad + gGap * 2, by, wRen, bh);
+		if (m_graphDel.GetSafeHwnd()) m_graphDel.MoveWindow(xBtn + wSave + wLoad + wRen + gGap * 3, by, wDel, bh);
+	}
+	raise(m_graph); raise(m_graphSave); raise(m_graphLoad); raise(m_graphRen); raise(m_graphDel);
 	raise(m_preview); raise(m_ok); raise(m_cancel);
 	raise(m_styleLbl); raise(m_groupLbl); raise(m_secOrderLbl);
 	raise(m_nodeHdrLbl); raise(m_nBarsLbl); raise(m_nRepLbl); raise(m_nArrLbl); raise(m_nDArrLbl);

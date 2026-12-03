@@ -143,6 +143,9 @@ public:
 	afx_msg void OnDestroy();
 	afx_msg void OnClose();
 	afx_msg void OnSize(UINT nType, int cx, int cy);
+	afx_msg void OnMove(int x, int y);
+	afx_msg void OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar);
+	afx_msg void OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar);
 	afx_msg void OnActivate(UINT nState, CWnd* pWndOther, BOOL bMinimized);
 	afx_msg void OnActivateApp(BOOL bActive, DWORD dwThreadID);
 	afx_msg LRESULT OnRefreshChildren(WPARAM wParam, LPARAM lParam);
@@ -163,5 +166,7 @@ public:
 	afx_msg void OnContextMenu(CWnd* pWnd, CPoint point);
 	afx_msg void OnSuggestEqFromKey();
 	afx_msg void OnToggleKeyEqAuto();
+	bool m_slidersDirty = true;
+	bool m_posReady = false;
 	UiTickPump m_tickPump;
 };

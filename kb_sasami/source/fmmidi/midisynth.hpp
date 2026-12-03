@@ -731,9 +731,35 @@
             enum STATUS{
                 NOTEON, NOTEOFF, SOUNDOFF
             }status;
+            NOTE():note(0),key(0),status(NOTEON){}
             NOTE(class note* p, int key_):note(p),key(key_),status(NOTEON){}
         };
-        std::vector<NOTE> notes;
+        /* チャンネルに積むノート。YM の同時発音は 258 までで、同じ拍に
+           重なったリリース分を足してもここを超えない。vector の確保は
+           ノートのたびにヒープへ出るので、最初からこの配列だけを使う。 */
+        enum { NOTE_CAP = 1024 };
+        struct NoteArr{
+            NOTE items[NOTE_CAP];
+            int n;
+            NoteArr():n(0){}
+            typedef NOTE* iterator;
+            iterator begin(){ return items; }
+            iterator end(){ return items + n; }
+            void clear(){ n = 0; }
+            bool push_back(const NOTE& x){
+                if(n >= NOTE_CAP) return false;
+                items[n++] = x;
+                return true;
+            }
+            iterator erase(iterator it){
+                int i = (int)(it - items);
+                if(i < 0 || i >= n) return items + n;
+                for(int k = i + 1; k < n; ++k) items[k - 1] = items[k];
+                --n;
+                return items + i;
+            }
+        };
+        NoteArr notes;
         note_factory* factory;
         int default_bank;
         int program;

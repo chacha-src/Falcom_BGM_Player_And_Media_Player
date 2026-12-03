@@ -524,7 +524,7 @@ static BOOL ScApplyClientCrop(CScreenCaptureDlg::Layer& L)
 static void ScRestoreWindowAspect(CScreenCaptureDlg::Layer& L)
 {
 	RECT wr = {};
-	if (L.hwnd && ::GetWindowRect(L.hwnd, &wr)) {
+	if (L.hwnd && ScWindowFrameRect(L.hwnd, wr)) {
 		const int ww = wr.right - wr.left;
 		const int wh = wr.bottom - wr.top;
 		if (L.w > 2 && ww > 2 && wh > 2) {
@@ -551,7 +551,8 @@ static void ScLayerContentSize(const CScreenCaptureDlg::Layer& L, int& nw, int& 
 	}
 	if (L.hwnd && ::IsWindow(L.hwnd)) {
 		RECT wr = {};
-		if (::GetWindowRect(L.hwnd, &wr)) {
+		// 影を含まない可視枠。GetWindowRect は下と横の影が非対称で、初回配置が歪む。
+		if (ScWindowFrameRect(L.hwnd, wr)) {
 			nw = wr.right - wr.left;
 			nh = wr.bottom - wr.top;
 		}
@@ -621,10 +622,10 @@ static BOOL ScCaptureWindowScaled(HWND hwnd, ScFrameBuf& fb, int dstW, int dstH,
 		HDC screen = ::GetDC(NULL);
 		BOOL ok = FALSE;
 		if (screen) {
-			const int sx = useCrop ? (frame.left + cropX) : wr.left;
-			const int sy = useCrop ? (frame.top + cropY) : wr.top;
-			const int sw = useCrop ? cropW : ww;
-			const int sh = useCrop ? cropH : wh;
+			const int sx = useCrop ? (frame.left + cropX) : frame.left;
+			const int sy = useCrop ? (frame.top + cropY) : frame.top;
+			const int sw = useCrop ? cropW : fw;
+			const int sh = useCrop ? cropH : fh;
 			ok = ::StretchBlt(fb.hdc, 0, 0, dstW, dstH, screen, sx, sy, sw, sh, SRCCOPY);
 			::ReleaseDC(NULL, screen);
 			if (ok && ScBufferMostlyBlack(fb)) ok = FALSE;
@@ -662,10 +663,16 @@ static BOOL ScCaptureWindowScaled(HWND hwnd, ScFrameBuf& fb, int dstW, int dstH,
 		return ::StretchBlt(fb.hdc, 0, 0, fb.w, fb.h,
 			s_scNativeBuf.hdc, bx, by, cropW, cropH, SRCCOPY);
 	}
-	if (fb.w == s_scNativeBuf.w && fb.h == s_scNativeBuf.h)
-		return ::BitBlt(fb.hdc, 0, 0, fb.w, fb.h, s_scNativeBuf.hdc, 0, 0, SRCCOPY);
-	return ::StretchBlt(fb.hdc, 0, 0, fb.w, fb.h,
-		s_scNativeBuf.hdc, 0, 0, s_scNativeBuf.w, s_scNativeBuf.h, SRCCOPY);
+	{
+		const int bx = frame.left - wr.left;
+		const int by = frame.top - wr.top;
+		const int bw = (fw > 1) ? fw : s_scNativeBuf.w;
+		const int bh = (fh > 1) ? fh : s_scNativeBuf.h;
+		if (bx == 0 && by == 0 && fb.w == bw && fb.h == bh)
+			return ::BitBlt(fb.hdc, 0, 0, fb.w, fb.h, s_scNativeBuf.hdc, 0, 0, SRCCOPY);
+		return ::StretchBlt(fb.hdc, 0, 0, fb.w, fb.h,
+			s_scNativeBuf.hdc, bx, by, bw, bh, SRCCOPY);
+	}
 }
 
 // キャンバスへウィンドウを描画（画面合成ではなく HWND ターゲット）
@@ -785,19 +792,25 @@ static void ScDrawCursorAt(HDC hdc, int dx, int dy, double sx, double sy, HCURSO
 }
 
 static void ScOverlayCursorOnFrame(HDC hdc, int canvasW, int canvasH,
-	int srcL, int srcT, int srcR, int srcB)
+	int srcL, int srcT, int srcR, int srcB, int dstX = 0, int dstY = 0, int dstW = 0, int dstH = 0)
 {
 	if (!hdc || canvasW < 2 || canvasH < 2 || srcR <= srcL || srcB <= srcT)
 		return;
+	if (dstW < 2 || dstH < 2) {
+		dstX = 0;
+		dstY = 0;
+		dstW = canvasW;
+		dstH = canvasH;
+	}
 	CURSORINFO ci = {};
 	ci.cbSize = sizeof(ci);
 	if (!::GetCursorInfo(&ci) || !(ci.flags & CURSOR_SHOWING) || !ci.hCursor)
 		return;
-	const double sx = (double)canvasW / (double)(srcR - srcL);
-	const double sy = (double)canvasH / (double)(srcB - srcT);
-	const int cx = (int)((ci.ptScreenPos.x - srcL) * sx + 0.5);
-	const int cy = (int)((ci.ptScreenPos.y - srcT) * sy + 0.5);
-	if (cx < -64 || cy < -64 || cx > canvasW + 64 || cy > canvasH + 64)
+	const double sx = (double)dstW / (double)(srcR - srcL);
+	const double sy = (double)dstH / (double)(srcB - srcT);
+	const int cx = dstX + (int)((ci.ptScreenPos.x - srcL) * sx + 0.5);
+	const int cy = dstY + (int)((ci.ptScreenPos.y - srcT) * sy + 0.5);
+	if (cx < dstX - 64 || cy < dstY - 64 || cx > dstX + dstW + 64 || cy > dstY + dstH + 64)
 		return;
 	ScDrawCursorAt(hdc, cx, cy, sx, sy, ci.hCursor);
 }
@@ -887,12 +900,46 @@ static BOOL ScComposeFrame(ScFrameBuf& out, const CScreenCaptureDlg::ComposeSnap
 		HMONITOR mon = snap.monHandle;
 		if (!mon)
 			mon = MonitorFromRect(&mr, MONITOR_DEFAULTTONEAREST);
-		// 全面キャプチャは上書きするので Clear 不要（1080p で数ms節約）
-		BOOL ok = ScCaptureMonitorFast(mon, mr, out, forceGdi);
+		const int mw = mr.right - mr.left;
+		const int mh = mr.bottom - mr.top;
+		int dw = cw, dh = ch, ox = 0, oy = 0;
+		if (mw > 1 && mh > 1) {
+			const __int64 h1 = ((__int64)cw * mh) / mw;
+			const __int64 w2 = ((__int64)ch * mw) / mh;
+			if (h1 <= ch) { dw = cw; dh = (int)h1; }
+			else { dw = (int)w2; dh = ch; }
+			dw &= ~1;
+			dh &= ~1;
+			if (dw < 2) dw = 2;
+			if (dh < 2) dh = 2;
+			if (cw - dw <= 2 && ch - dh <= 2) {
+				dw = cw;
+				dh = ch;
+			} else {
+				ox = ((cw - dw) / 2) & ~1;
+				oy = ((ch - dh) / 2) & ~1;
+				if (ox < 0) ox = 0;
+				if (oy < 0) oy = 0;
+			}
+		}
+		const BOOL fill = (ox == 0 && oy == 0 && dw == cw && dh == ch);
+		// 比率が同じ全面は WGC のまま。矩形や解像度プリセットで比率が違うときは
+		// 引き伸ばさず、余白つきで載せる。
+		BOOL ok = FALSE;
+		if (fill) {
+			ok = ScCaptureMonitorFast(mon, mr, out, forceGdi);
+		} else {
+			ScFrameClear(out, RGB(0, 0, 0));
+			HDC screen = ScGdiScreenDc();
+			if (screen) {
+				::SetStretchBltMode(out.hdc, COLORONCOLOR);
+				ok = ::StretchBlt(out.hdc, ox, oy, dw, dh, screen, mr.left, mr.top, mw, mh, SRCCOPY);
+			}
+		}
 		if (ok && snap.fxN > 0 && out.bits)
 			ScGpuApplyEffectChain(out.bits, out.w, out.h, out.stride, snap.fx, snap.fxN, snap.fxTime, snap.fxStr);
 		if (ok && snap.showCursor && out.hdc)
-			ScOverlayCursorOnFrame(out.hdc, out.w, out.h, mr.left, mr.top, mr.right, mr.bottom);
+			ScOverlayCursorOnFrame(out.hdc, out.w, out.h, mr.left, mr.top, mr.right, mr.bottom, ox, oy, dw, dh);
 		return ok;
 	}
 
@@ -3323,6 +3370,39 @@ void CScreenCaptureDlg::ResolveCanvasSize(int& outW, int& outH) const
 	if (preset == 3) { outW = 1600; outH = 900; return; }
 	if (preset == 4) { outW = 3840; outH = 2160; return; }
 
+	// 矩形を選んだ直後の自動解像度は、その矩形の比率のままにする。
+	if (m_regionActive
+		&& m_regionRc.right > m_regionRc.left + 8
+		&& m_regionRc.bottom > m_regionRc.top + 8) {
+		outW = m_regionRc.right - m_regionRc.left;
+		outH = m_regionRc.bottom - m_regionRc.top;
+		outW &= ~1;
+		outH &= ~1;
+		if (outW < 2) outW = 2;
+		if (outH < 2) outH = 2;
+		if (outW < 160 && outH < 160 && outW > 0 && outH > 0) {
+			if (outW >= outH) {
+				outH = (int)(((__int64)160 * outH) / outW);
+				outW = 160;
+			} else {
+				outW = (int)(((__int64)160 * outW) / outH);
+				outH = 160;
+			}
+			outW &= ~1;
+			outH &= ~1;
+		}
+		if (outW > 7680 || outH > 4320) {
+			double s = 1.0;
+			if (outW > 7680) s = 7680.0 / (double)outW;
+			if ((double)outH * s > 4320.0) s = 4320.0 / (double)outH;
+			outW = ((int)((double)outW * s)) & ~1;
+			outH = ((int)((double)outH * s)) & ~1;
+		}
+		if (outW < 2) outW = 2;
+		if (outH < 2) outH = 2;
+		return;
+	}
+
 	// 0=自動: 選択中のキャプチャ対象の実解像度（4K も維持。旧:常に1920へ縮小）
 	int monIdx = 0;
 	const int mode = ModeComboToSavedMode(m_mode.GetCurSel(), monIdx);
@@ -3357,21 +3437,24 @@ void CScreenCaptureDlg::FitLayerIntoCanvas(Layer& L, int cw, int ch) const
 	ScLayerContentSize(L, nw, nh);
 	if (nw < 2) nw = 2;
 	if (nh < 2) nh = 2;
-	// キャンバスに収まるよう縮小（拡大はしない）
-	if (nw > cw || nh > ch) {
-		const double sx = (double)cw / (double)nw;
-		const double sy = (double)ch / (double)nh;
-		const double s = (sx < sy) ? sx : sy;
-		L.w = (int)(nw * s);
-		L.h = (int)(nh * s);
-	} else {
-		L.w = nw;
-		L.h = nh;
+	// キャンバスに収まるよう縮小（拡大はしない）。片側だけ切ると比率が崩れる。
+	int w = nw;
+	int h = nh;
+	if (w > cw || h > ch) {
+		const __int64 h1 = ((__int64)cw * nh) / nw;
+		const __int64 w2 = ((__int64)ch * nw) / nh;
+		if (h1 <= ch) {
+			w = cw;
+			h = (int)h1;
+		} else {
+			w = (int)w2;
+			h = ch;
+		}
 	}
-	if (L.w < 2) L.w = 2;
-	if (L.h < 2) L.h = 2;
-	if (L.w > cw) L.w = cw;
-	if (L.h > ch) L.h = ch;
+	if (w < 2) w = 2;
+	if (h < 2) h = 2;
+	L.w = w;
+	L.h = h;
 	L.x = (cw - L.w) / 2;
 	L.y = (ch - L.h) / 2;
 	if (L.x < 0) L.x = 0;
@@ -3526,11 +3609,25 @@ void CScreenCaptureDlg::BuildComposeSnap(ComposeSnap& out) const
 		}
 		if (out.mpW < 2 && out.mpHwnd) {
 			RECT wr = {};
-			::GetWindowRect(out.mpHwnd, &wr);
-			out.mpW = (wr.right - wr.left) / 2;
-			out.mpH = (wr.bottom - wr.top) / 2;
-			if (out.mpW < 160) out.mpW = 320;
-			if (out.mpH < 120) out.mpH = 240;
+			int nw = 480, nh = 360;
+			if (ScWindowFrameRect(out.mpHwnd, wr)) {
+				nw = wr.right - wr.left;
+				nh = wr.bottom - wr.top;
+			}
+			if (nw < 2) nw = 2;
+			if (nh < 2) nh = 2;
+			int w = out.canvasW / 2;
+			int h = (int)(((__int64)w * nh) / nw);
+			if (w > out.canvasW || h > out.canvasH) {
+				const __int64 h1 = ((__int64)out.canvasW * nh) / nw;
+				const __int64 w2 = ((__int64)out.canvasH * nw) / nh;
+				if (h1 <= out.canvasH) { w = out.canvasW; h = (int)h1; }
+				else { w = (int)w2; h = out.canvasH; }
+			}
+			if (w < 2) w = 2;
+			if (h < 2) h = 2;
+			out.mpW = w;
+			out.mpH = h;
 			out.mpX = out.canvasW - out.mpW - 16;
 			out.mpY = out.canvasH - out.mpH - 16;
 			if (out.mpX < 0) out.mpX = 0;
@@ -4912,7 +5009,7 @@ void CScreenCaptureDlg::AddLayerHwnd(HWND hwnd, BOOL isMp)
 		FitLayerIntoCanvas(L, cw, ch);
 		if (m_clientOnly.GetSafeHwnd() && m_clientOnly.GetCheck() == BST_CHECKED) {
 			if (ScApplyClientCrop(L))
-				ClampLayerToCanvas(L, cw, ch);
+				FitLayerIntoCanvas(L, cw, ch);
 			else if (m_clientOnly.GetSafeHwnd())
 				m_clientOnly.SetCheck(BST_UNCHECKED);
 		}
@@ -4951,17 +5048,32 @@ void CScreenCaptureDlg::EnsureMpDefaultRect(Layer& L) const
 	ResolveCanvasSize(cw, ch);
 	RECT wr = {};
 	int nw = 480, nh = 360;
-	if (L.hwnd && ::IsWindow(L.hwnd) && ::GetWindowRect(L.hwnd, &wr)) {
+	if (L.hwnd && ::IsWindow(L.hwnd) && ScWindowFrameRect(L.hwnd, wr)) {
 		nw = wr.right - wr.left;
 		nh = wr.bottom - wr.top;
 	}
-	// キャンバス右下に 45% 程度で配置
-	L.w = (cw * 45) / 100;
-	L.h = (int)(((__int64)L.w * nh) / (nw > 0 ? nw : 1));
-	if (L.w < 160) L.w = 320;
-	if (L.h < 120) L.h = 240;
-	if (L.w > cw) L.w = cw;
-	if (L.h > ch) L.h = ch;
+	if (nw < 2) nw = 2;
+	if (nh < 2) nh = 2;
+	// キャンバス右下に 45% 幅。高さは元の比率。はみ出すときだけ両方を縮める。
+	int w = (cw * 45) / 100;
+	if (w < 2) w = 2;
+	int h = (int)(((__int64)w * nh) / nw);
+	if (h < 2) h = 2;
+	if (w > cw || h > ch) {
+		const __int64 h1 = ((__int64)cw * nh) / nw;
+		const __int64 w2 = ((__int64)ch * nw) / nh;
+		if (h1 <= ch) {
+			w = cw;
+			h = (int)h1;
+		} else {
+			w = (int)w2;
+			h = ch;
+		}
+	}
+	if (w < 2) w = 2;
+	if (h < 2) h = 2;
+	L.w = w;
+	L.h = h;
 	L.x = cw - L.w - 12;
 	L.y = ch - L.h - 12;
 	if (L.x < 0) L.x = 0;
@@ -5162,7 +5274,7 @@ void CScreenCaptureDlg::TileLayers()
 		Layer& L = m_layers[i];
 		RECT wr = {};
 		int nw = cellW, nh = cellH;
-		if (L.hwnd && IsWindow(L.hwnd) && ::GetWindowRect(L.hwnd, &wr)) {
+		if (L.hwnd && IsWindow(L.hwnd) && ScWindowFrameRect(L.hwnd, wr)) {
 			nw = wr.right - wr.left;
 			nh = wr.bottom - wr.top;
 		}
@@ -6350,7 +6462,7 @@ void CScreenCaptureDlg::OnBnClickedCropFull()
 	ScRestoreWindowAspect(m_layers[sel]);
 	int cw = 0, ch = 0;
 	ResolveCanvasSize(cw, ch);
-	ClampLayerToCanvas(m_layers[sel], cw, ch);
+	FitLayerIntoCanvas(m_layers[sel], cw, ch);
 	SyncGeoEditsFromSel();
 	RefreshLayerList();
 	m_layer.SetCurSel(sel);
@@ -6555,7 +6667,7 @@ void CScreenCaptureDlg::OnBnClickedClientOnly()
 	}
 	int cw = 0, ch = 0;
 	ResolveCanvasSize(cw, ch);
-	ClampLayerToCanvas(m_layers[sel], cw, ch);
+	FitLayerIntoCanvas(m_layers[sel], cw, ch);
 	SyncGeoEditsFromSel();
 	RefreshLayerList();
 	m_layer.SetCurSel(sel);

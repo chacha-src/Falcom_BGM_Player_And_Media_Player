@@ -14,6 +14,7 @@
 #include <imm.h>
 #include <wincodec.h>
 #include <zstd.h>
+#include <immintrin.h>
 
 #pragma comment(lib, "msimg32.lib")
 #pragma comment(lib, "psapi.lib")
@@ -33,6 +34,54 @@
 // SetAeroMode(FALSE) = ソリッド（不透明面）。ポップアップ配下は常に FALSE。
 // CCC_* はここに集約した描画ヘルパ。CCustom* は標準 Win32/MFC 控件のサブクラス。
 // ============================================================================
+
+// アクティブなクロームアニメタイマーを持つ子コントロールの登録表（UI スレッド専用）。
+// 毎 vblank の EnumChildWindows 全子総当たりを回避し、実タイマーあり HWND のみ回す。
+static HWND s_cccAnimTimerHwnds[256];
+static int s_cccAnimTimerCount = 0;
+
+void CCC_RegisterAnimTimerHwnd(HWND hWnd)
+{
+    if (!hWnd) return;
+    for (int i = 0; i < s_cccAnimTimerCount; ++i) {
+        if (s_cccAnimTimerHwnds[i] == hWnd) return;
+    }
+    for (int i = 0; i < s_cccAnimTimerCount; ++i) {
+        if (!::IsWindow(s_cccAnimTimerHwnds[i])) {
+            s_cccAnimTimerHwnds[i] = hWnd;
+            return;
+        }
+    }
+    if (s_cccAnimTimerCount < 256)
+        s_cccAnimTimerHwnds[s_cccAnimTimerCount++] = hWnd;
+}
+
+void CCC_UnregisterAnimTimerHwnd(HWND hWnd)
+{
+    if (!hWnd) return;
+    for (int i = 0; i < s_cccAnimTimerCount; ++i) {
+        if (s_cccAnimTimerHwnds[i] == hWnd) {
+            s_cccAnimTimerHwnds[i] = s_cccAnimTimerHwnds[--s_cccAnimTimerCount];
+            return;
+        }
+    }
+}
+
+int CCC_SnapshotAnimTimerHwnds(HWND* out, int cap)
+{
+    if (!out || cap <= 0) return 0;
+    int dst = 0;
+    int write = 0;
+    for (int i = 0; i < s_cccAnimTimerCount; ++i) {
+        HWND h = s_cccAnimTimerHwnds[i];
+        if (!h || !::IsWindow(h)) continue;
+        s_cccAnimTimerHwnds[write++] = h;
+        if (dst < cap)
+            out[dst++] = h;
+    }
+    s_cccAnimTimerCount = write;
+    return dst;
+}
 
 // Per-Monitor DPI。Win10+ は GetDpiForWindow、失敗時は LOGPIXELSX。未取得は 96。
 static UINT CCC_GetControlDpi(HWND hWnd)
@@ -499,10 +548,9 @@ static void CCC_FillRectOpaqueBits(HDC hdc, const RECT& rc, COLORREF clr)
                 UINT32* p = (UINT32*)pSlot->cache.pBits;
                 const int n = w * h;
                 int i = 0;
-#pragma loop(no_vector)
-                for (; i + 3 < n; i += 4) {
-                    p[i] = px; p[i + 1] = px; p[i + 2] = px; p[i + 3] = px;
-                }
+                const __m256i vpx = _mm256_set1_epi32((int)px);
+                for (; i + 8 <= n; i += 8)
+                    _mm256_storeu_si256(reinterpret_cast<__m256i*>(p + i), vpx);
                 for (; i < n; ++i)
                     p[i] = px;
                 pSlot->tag = clr;
@@ -604,18 +652,19 @@ static void CCC_AlphaFromChromaRect(void* pBits, int dibW, int dibH, const RECT&
 
     const UINT32 key = CCC_RgbMask(clrKey);
     const UINT32 opaque = 0xFF000000u;
+    const __m256i vMaskRgb = _mm256_set1_epi32(0x00FFFFFF);
+    const __m256i vKey     = _mm256_set1_epi32((int)key);
+    const __m256i vOpaque  = _mm256_set1_epi32((int)opaque);
     UINT32* base = (UINT32*)pBits;
     for (int y = y0; y < y1; ++y) {
-        UINT32* row = base + y * dibW + x0;
+        UINT32* row = base + (size_t)y * (size_t)dibW + x0;
         const int n = x1 - x0;
         int i = 0;
-        for (; i + 3 < n; i += 4) {
-            UINT32 p0 = row[i];     UINT32 p1 = row[i + 1];
-            UINT32 p2 = row[i + 2]; UINT32 p3 = row[i + 3];
-            row[i]     = ((p0 & 0x00FFFFFFu) == key) ? 0u : (p0 | opaque);
-            row[i + 1] = ((p1 & 0x00FFFFFFu) == key) ? 0u : (p1 | opaque);
-            row[i + 2] = ((p2 & 0x00FFFFFFu) == key) ? 0u : (p2 | opaque);
-            row[i + 3] = ((p3 & 0x00FFFFFFu) == key) ? 0u : (p3 | opaque);
+        for (; i + 8 <= n; i += 8) {
+            const __m256i v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(row + i));
+            const __m256i isKey = _mm256_cmpeq_epi32(_mm256_and_si256(v, vMaskRgb), vKey);
+            const __m256i out = _mm256_andnot_si256(isKey, _mm256_or_si256(v, vOpaque));
+            _mm256_storeu_si256(reinterpret_cast<__m256i*>(row + i), out);
         }
         for (; i < n; ++i) {
             const UINT32 p = row[i];
@@ -781,15 +830,19 @@ void CCC_ChromaBlitCache::MakeRectOpaque(int x, int y, int rw, int rh)
     if (rw > dibW - x) rw = dibW - x;
     if (rh > dibH - y) rh = dibH - y;
     UINT32* base = (UINT32*)pBits;
-    const __m128i mask = _mm_set1_epi32((int)0xFF000000);
+    const __m256i mask256 = _mm256_set1_epi32((int)0xFF000000);
+    const __m128i mask128 = _mm_set1_epi32((int)0xFF000000);
     for (int row = 0; row < rh; ++row) {
         UINT32* p = base + (size_t)(y + row) * (size_t)dibW + (size_t)x;
         int col = 0;
-        /* 非アラインの 16byte だけ。AVX2 の自動ベクトル化は行末を 32byte で読み、
-           確保サイズがページ境界ちょうど（1920x1080 など）だと AV になる。 */
+        /* col + 8 <= rw の範囲だけ 32byte 処理（行末のページ境界超過は起きない） */
+        for (; col + 8 <= rw; col += 8) {
+            const __m256i v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(p + col));
+            _mm256_storeu_si256(reinterpret_cast<__m256i*>(p + col), _mm256_or_si256(v, mask256));
+        }
         for (; col + 4 <= rw; col += 4) {
             const __m128i v = _mm_loadu_si128(reinterpret_cast<const __m128i*>(p + col));
-            _mm_storeu_si128(reinterpret_cast<__m128i*>(p + col), _mm_or_si128(v, mask));
+            _mm_storeu_si128(reinterpret_cast<__m128i*>(p + col), _mm_or_si128(v, mask128));
         }
         for (; col < rw; ++col)
             p[col] |= 0xFF000000u;
@@ -815,12 +868,16 @@ static BOOL CCC_WriteAlphaDib(HDC hdcDest, int dx, int dy, int w, int h,
         return FALSE;
     }
     const UINT32* src = (const UINT32*)bits;
-    for (int y = 0; y < h; ++y) {
-        UINT32* dst = reinterpret_cast<UINT32*>(
-            reinterpret_cast<BYTE*>(pPx) + (size_t)y * (size_t)rowLength * sizeof(RGBQUAD));
-        const UINT32* srow = src + ((size_t)sy + (size_t)y) * (size_t)stride + (size_t)sx;
-        for (int x = 0; x < w; ++x)
-            dst[x] = srow[x];
+    if (sx == 0 && w == stride && rowLength == stride) {
+        memcpy(pPx, src + (size_t)sy * (size_t)stride, (size_t)h * (size_t)stride * sizeof(UINT32));
+    } else {
+        const size_t rowBytes = (size_t)w * sizeof(UINT32);
+        for (int y = 0; y < h; ++y) {
+            UINT32* dst = reinterpret_cast<UINT32*>(
+                reinterpret_cast<BYTE*>(pPx) + (size_t)y * (size_t)rowLength * sizeof(RGBQUAD));
+            const UINT32* srow = src + ((size_t)sy + (size_t)y) * (size_t)stride + (size_t)sx;
+            memcpy(dst, srow, rowBytes);
+        }
     }
     ::EndBufferedPaint(hBP, TRUE);
     return TRUE;
@@ -8333,7 +8390,7 @@ CCustomStatic::CCustomStatic()
     m_backstoreW(0), m_backstoreH(0), m_segCount(0), m_strSegSource(_T("")),
     m_bAeroMode(FALSE), m_bNoParentInvalidate(FALSE),
     m_bSolidFill(FALSE), m_clrSolidFill(COLOR_DIALOG_BG),
-    m_pixReady(FALSE), m_pixDpi(0), m_pixWide(0), m_pixKeep(0), m_pixTheme(0),
+    m_pixReady(FALSE), m_pixChromaReady(FALSE), m_pixDpi(0), m_pixWide(0), m_pixKeep(0), m_pixTheme(0),
     m_pixTrans(FALSE), m_pixFill(0), m_pixGradEn(FALSE), m_pixGradS(0), m_pixGradE(0),
     m_pixGradDir(0), m_pixShEn(FALSE), m_pixSh(0), m_pixShDir(0), m_pixShDist(0), m_pixShBlur(0)
 {
@@ -8638,6 +8695,7 @@ void CCustomStatic::DrawClient(CDC& dc)
         m_backstoreW = rw;
         m_backstoreH = rh;
         m_pixReady = FALSE;
+        m_pixChromaReady = FALSE;
     }
     CBitmap* ob = memDC.SelectObject(&m_memBackstore);
 
@@ -8678,14 +8736,29 @@ void CCustomStatic::DrawClient(CDC& dc)
         && m_pixShBlur == m_nShadowBlur
         && memcmp(&m_pixFont, &lfKey, sizeof(LOGFONT)) == 0;
     if (pixSame) {
-        if (bTrans)
-            blitTrans(memDC.GetSafeHdc());
+        if (bTrans) {
+#if CCUSTOM_AERO_SUPPORT
+            if (m_pixChromaReady && CCC_UseTransPaint(m_hWnd, m_bAeroMode) && CCC_IsAeroEnabled() && CCC_IsWin11()
+                && m_chromaCache.hdcDib && m_chromaCache.dibW == rw && m_chromaCache.dibH == rh) {
+                m_chromaCache.BlitFull(dc.GetSafeHdc(), 0, 0, rw, rh);
+            } else
+#endif
+            {
+                blitTrans(memDC.GetSafeHdc());
+#if CCUSTOM_AERO_SUPPORT
+                if (CCC_UseTransPaint(m_hWnd, m_bAeroMode) && CCC_IsAeroEnabled() && CCC_IsWin11()
+                    && m_chromaCache.hdcDib && m_chromaCache.dibW == rw && m_chromaCache.dibH == rh)
+                    m_pixChromaReady = TRUE;
+#endif
+            }
+        }
         else
             dc.BitBlt(0, 0, rw, rh, &memDC, 0, 0, SRCCOPY);
         memDC.SelectObject(ob);
         memDC.DeleteDC();
         return;
     }
+    m_pixChromaReady = FALSE;
     if (CCC_Nk())
         m_pixReady = FALSE;
     auto rememberPix = [&]() {
@@ -8784,22 +8857,21 @@ void CCustomStatic::DrawClient(CDC& dc)
 
             for (int h = baseHeight; h >= kMinHeight; h--)
             {
-                LOGFONT lfTry = lfB;
-                lfTry.lfHeight = -h;
-                lfTry.lfWidth = 0;
-                CFont* pTry = CCC_GetPooledSegFont(lfTry);
-                if (!pTry) continue;
-                CFont* pOld = memDC.SelectObject(pTry);
-                TEXTMETRIC tm;
-                memDC.GetTextMetrics(&tm);
-                memDC.SelectObject(pOld);
-
                 CSize size = MeasureText(h, 0);
                 if (size.cx <= rectWithMargin.Width())
                 {
                     fitHeight = h;
                     szFit = size;
-                    baseWidth = tm.tmAveCharWidth;
+                    LOGFONT lfTry = lfB;
+                    lfTry.lfHeight = -h;
+                    lfTry.lfWidth = 0;
+                    if (CFont* pTry = CCC_GetPooledSegFont(lfTry)) {
+                        CFont* pOld = memDC.SelectObject(pTry);
+                        TEXTMETRIC tm;
+                        memDC.GetTextMetrics(&tm);
+                        memDC.SelectObject(pOld);
+                        baseWidth = tm.tmAveCharWidth;
+                    }
                     break;
                 }
             }
@@ -8832,15 +8904,21 @@ void CCustomStatic::DrawClient(CDC& dc)
                 const int maxWidth = startWidth * 3;
                 int bestW = 0;
                 CSize bestSz = szFinal;
-                for (int w = startWidth; w <= maxWidth; w++)
+                int lo = startWidth, hi = maxWidth;
+                while (lo <= hi)
                 {
-                    CSize sizeTry = MeasureText(finalHeight, w);
+                    const int mid = lo + (hi - lo) / 2;
+                    CSize sizeTry = MeasureText(finalHeight, mid);
                     if (sizeTry.cx <= fmtAvailW && sizeTry.cy <= rectWithMargin.Height())
                     {
-                        bestW = w;
+                        bestW = mid;
                         bestSz = sizeTry;
+                        lo = mid + 1;
                     }
-                    else break;
+                    else
+                    {
+                        hi = mid - 1;
+                    }
                 }
                 if (bestW > 0)
                 {
@@ -8926,16 +9004,22 @@ void CCustomStatic::DrawClient(CDC& dc)
                 const int maxWidth = baseWidth * 3;
                 int bestW = 0;
                 CSize bestSz = szFinal;
-                for (int w = baseWidth; w <= maxWidth; w++)
+                const int tryItalic = lfB.lfItalic ? (finalHeight / 2) : 0;
+                int lo = baseWidth, hi = maxWidth;
+                while (lo <= hi)
                 {
-                    CSize sizeTry = MeasureText(finalHeight, w);
-                    const int tryItalic = lfB.lfItalic ? (finalHeight / 2) : 0;
+                    const int mid = lo + (hi - lo) / 2;
+                    CSize sizeTry = MeasureText(finalHeight, mid);
                     if (sizeTry.cx + tryItalic <= availW && sizeTry.cy <= rectWithMargin.Height())
                     {
-                        bestW = w;
+                        bestW = mid;
                         bestSz = sizeTry;
+                        lo = mid + 1;
                     }
-                    else break;
+                    else
+                    {
+                        hi = mid - 1;
+                    }
                 }
                 if (bestW > 0)
                 {
@@ -9023,8 +9107,14 @@ void CCustomStatic::DrawClient(CDC& dc)
 
     CCC_NkBlit(&memDC, rect, bTrans);
 
-    if (bTrans)
+    if (bTrans) {
         blitTrans(memDC.GetSafeHdc());
+#if CCUSTOM_AERO_SUPPORT
+        if (!CCC_Nk() && CCC_UseTransPaint(m_hWnd, m_bAeroMode) && CCC_IsAeroEnabled() && CCC_IsWin11()
+            && m_chromaCache.hdcDib && m_chromaCache.dibW == rw && m_chromaCache.dibH == rh)
+            m_pixChromaReady = TRUE;
+#endif
+    }
     else
         CCC_NkBlt(dc.GetSafeHdc(), rw, rh, memDC.GetSafeHdc(), COLOR_DIALOG_BG);
 
@@ -10624,11 +10714,13 @@ LRESULT CCustomSliderCtrl::OnMouseMoveMsg(WPARAM w, LPARAM l)
         }
         m_shimmerFireMs = ::GetTickCount();
         SetTimer(kSliderShimmerTimerId, 40, NULL); // きらめき SparkleTick。LEAVE 後も残点がある間は止めない
+        CCC_RegisterAnimTimerHwnd(m_hWnd);
     } else {
         const DWORD now = ::GetTickCount();
         if (m_shimmerFireMs == 0 || (now - m_shimmerFireMs) > 120) {
             m_shimmerFireMs = now;
             SetTimer(kSliderShimmerTimerId, 40, NULL);
+            CCC_RegisterAnimTimerHwnd(m_hWnd);
         }
     }
 #if CCUSTOM_AERO_SUPPORT
@@ -12254,7 +12346,7 @@ void CCustomListCtrl::OnDropFiles(HDROP hDropInfo)
 // カスタムドローリスト。ホバー行と選択行の♡矩形だけタイマー再描画する。
 // リスト全体 Invalidate は再生中ピアノ提示を遅らせるので使わない。
 CCustomListCtrl::CCustomListCtrl()
-    : m_bAutoDelete(FALSE), m_nHotItem(-1), m_bAeroMode(FALSE)
+    : m_horzScroll(FALSE), m_bAutoDelete(FALSE), m_bAeroMode(FALSE), m_nHotItem(-1)
     , m_ptLBtnDown(0, 0), m_bTrackDragGate(FALSE), m_bLeaveTrack(FALSE)
     , m_playNoteItem(-1), m_playNoteImg(1)
     , m_heartTimerOn(FALSE)
@@ -13014,6 +13106,7 @@ void CCustomListCtrl::UpdateHotItem(int n)
     if (m_nHotItem == n) {
         if (n >= 0 && !m_heartTimerOn && GetSafeHwnd()) {
             SetTimer(kListSoftTimerId, kListHeartTimerMs, NULL);
+            CCC_RegisterAnimTimerHwnd(m_hWnd);
             m_heartTimerOn = TRUE;
         }
         return;
@@ -13530,7 +13623,9 @@ void CCustomListCtrl::OnPaint()
     Default(); // NM_CUSTOMDRAW。PrintClient は別経路（ここから送ると二重）
     CClientDC dc(this);
     FillEmptyBelowVisible(dc.GetSafeHdc());
-    ShowScrollBar(SB_HORZ, FALSE);
+    // タグ一覧など列が多いリストは横バーを残す。毎ペイントで消すとスクロールできない。
+    if (!m_horzScroll)
+        ShowScrollBar(SB_HORZ, FALSE);
     // ダブルバッファの blit が子エディットを塗り潰す。描き終わってから載せ直す。
     if (m_liveEdit.GetSafeHwnd() && m_liveEdit.IsWindowVisible())
         m_liveEdit.RedrawWindow(NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE);
@@ -13775,8 +13870,9 @@ void CCustomListCtrl::OnCustomDraw(NMHDR* pNMHDR, LRESULT* pResult)
         int nCols = pHdr ? pHdr->GetItemCount() : 0;
         CRect rcC;
         GetClientRect(&rcC);
-        // 最終列(アルバム/コメント)だけ右端まで伸ばし、後ろの余白をなくす
-        if (nCols > 0 && ns == nCols - 1 && r.right < rcC.right) r.right = rcC.right;
+        // 最終列(アルバム/コメント)だけ右端まで伸ばし、後ろの余白をなくす。
+        // 横スクロールありの一覧は列幅のまま（ヘッダとセルがずれない）。
+        if (!m_horzScroll && nCols > 0 && ns == nCols - 1 && r.right < rcC.right) r.right = rcC.right;
 
         UINT uColFmt = DT_LEFT;
         if (pHdr)
@@ -14015,6 +14111,7 @@ void CCustomListCtrl::OnCustomDraw(NMHDR* pNMHDR, LRESULT* pResult)
                     noteComposited = (m_playNoteItem == ni);
                     if (GetSafeHwnd() && !m_heartTimerOn) {
                         SetTimer(kListSoftTimerId, kListHeartTimerMs, NULL);
+                        CCC_RegisterAnimTimerHwnd(m_hWnd);
                         m_heartTimerOn = TRUE;
                     }
                 } else {
@@ -15093,8 +15190,10 @@ void CCustomTabCtrl::DrawTabItem(CDC* pDC, int nItem, CRect rc, BOOL bSelected, 
 	if (bSelected && !IsVertical() && CCC_ThemeFaceOf().gloss >= 6) {
 		if (rc.Width() >= 36 && rc.Height() >= 18) {
 			DrawSoftJkBackdrop(pDC, rc, (int)(::GetTickCount64() / 80), bHot);
-			if (GetSafeHwnd())
+			if (GetSafeHwnd()) {
 				SetTimer(kTabSoftTimerId, 220, NULL);
+				CCC_RegisterAnimTimerHwnd(m_hWnd);
+			}
 		}
 	} else if (bSelected && GetSafeHwnd()) {
 		KillTimer(kTabSoftTimerId);
@@ -15550,6 +15649,7 @@ void CCustomStandardButton::UpdateAnimTimer()
             m_bAnimRunning = TRUE;
             m_animFireMs = now;
             SetTimer(kButtonAnimTimerId, 33, NULL);
+            CCC_RegisterAnimTimerHwnd(m_hWnd);
         }
     } else if (m_bAnimRunning) {
         m_bAnimRunning = FALSE;
@@ -15566,8 +15666,10 @@ static void CCC_ButtonSoftTimerSync(HWND hWnd, BOOL bFlat)
 	if (!hWnd) return;
 	if (bFlat || CCC_IsCaptionChromeCtrl(hWnd) || CCC_ThemeFaceOf().gloss < 6)
 		::KillTimer(hWnd, kButtonSoftTimerId);
-	else
+	else {
 		::SetTimer(hWnd, kButtonSoftTimerId, 220, NULL);
+		CCC_RegisterAnimTimerHwnd(hWnd);
+	}
 }
 
 // kButtonSoftTimerId: 非 flat の ♡ / Soft を 220ms で回す。キャプション chrome は Kill。
@@ -16497,6 +16599,7 @@ void CCustomCheckBox::StartCheckBounce()
     // 8 フレームの減衰バウンス（28ms × 約 0.2 秒）。
     m_nBounce = 8;
     SetTimer(kCheckBounceTimerId, 28, NULL);
+    CCC_RegisterAnimTimerHwnd(m_hWnd);
     Invalidate();
 }
 
@@ -16633,6 +16736,7 @@ void CCustomCheckBox::OnMouseMove(UINT n, CPoint p)
         if (h) {
             m_hoverFireMs = ::GetTickCount();
             SetTimer(kCheckHoverTimerId, 50, NULL);
+            CCC_RegisterAnimTimerHwnd(m_hWnd);
         } else {
             m_hoverFireMs = 0;
             KillTimer(kCheckHoverTimerId);
@@ -16643,6 +16747,7 @@ void CCustomCheckBox::OnMouseMove(UINT n, CPoint p)
         if (m_hoverFireMs == 0 || (now - m_hoverFireMs) > 150) {
             m_hoverFireMs = now;
             SetTimer(kCheckHoverTimerId, 50, NULL);
+            CCC_RegisterAnimTimerHwnd(m_hWnd);
         }
     }
 }
@@ -18997,6 +19102,7 @@ void CCustomGroupBox::PreSubclassWindow()
     ModifyStyle(0, WS_CLIPSIBLINGS);
     if (CCC_ThemeFaceOf().gloss >= 6)
         SetTimer(kGroupSoftTimerId, 500, NULL);
+        CCC_RegisterAnimTimerHwnd(m_hWnd);
 }
 
 void CCustomGroupBox::OnRButtonUp(UINT nFlags, CPoint point)

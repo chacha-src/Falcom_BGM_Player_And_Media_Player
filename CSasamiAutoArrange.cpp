@@ -65,6 +65,7 @@ struct BarInfo {
 	uint8_t nodeLoopBars;
 	uint8_t loopReset;   /* 1=この小節先頭でループ位相/ボイスリードを先頭へリセット（| 直後や非本体明け） */
 	uint8_t hasNextBar;  /* 1=この小節の後ろにまだ曲（次のノード/小節）が続く */
+	uint8_t contNode;    /* 255=なし。直列で続く本体の親。ミックスの別層には使わない */
 };
 
 static int IsNoteKind(uint8_t k)
@@ -10465,8 +10466,8 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 			int role = opt->partRole[ch];
 			if (role == SC_PR_AUTO) {
 				if (notes[ch] <= 0 || notes[ch] >= 1000000) {
-					/* ch1 が空ならメロディ。ch2 以降の伴奏を見てから線を書く。 */
-					if (ch == 0 && !((opt->drumMask >> 0) & 1u)) {
+					/* 形式を上げた空の ch1 だけ旋律。形式 0 では他の空き ch と同じ伴奏。 */
+					if (ch == 0 && form >= 1 && !((opt->drumMask >> 0) & 1u)) {
 						pushRole(0, SC_PR_MELODY);
 						genMel = 1;
 						continue;
@@ -10517,16 +10518,16 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 	for (int ni = 0; ni < (int)opt->secNodeN && ni < 32; ni++) {
 		if ((int)opt->secNodes[ni].form > effFormAny) effFormAny = (int)opt->secNodes[ni].form;
 	}
-	if (effFormAny < 1 || userHadMelody) {
-		genMel = 0;
-		if (!userHadMelody && melodyCh >= 0 && melodyCh < 32 && notes[melodyCh] == 0)
-			melodyCh = -1;
-	} else if (melodyCh == 0 && ((opt->targetMask & 1u) != 0)) {
-		/* チェック済みの空 ch1 だけがメロディ。和音構成音で、他のパートには書かない。 */
+	/* 空の ch1 をチェックし、どれかのカードの形式が 1 以上のときだけ新しい旋律を書く。
+	   既に音が入っている ch1 はユーザーの線なので上書きしない。
+	   形式が全部 0 のときは ch1 も他のチェックと同じ伴奏役（上で割当済み）。 */
+	const int ch1Lead = (effFormAny >= 1 && melodyCh == 0
+		&& ((opt->targetMask & 1u) != 0) && notes[0] == 0);
+	if (ch1Lead)
 		genMel = 1;
-	} else {
+	else {
 		genMel = 0;
-		if (!userHadMelody && melodyCh >= 0 && melodyCh < 32 && notes[melodyCh] == 0)
+		if (melodyCh >= 0 && melodyCh < 32 && notes[melodyCh] == 0)
 			melodyCh = -1;
 	}
 
@@ -10780,73 +10781,171 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 		DetectKeyFromNotes(ev, *evCount, isFm, (melodyCh >= 0) ? melodyCh : chordSrc, opt->defKey, &effTonic, &effMinor);
 	}
 	if (secActive && hasSecNodes) {
-		/* v3 ノード個別設定（secNodes）＋「| ループ区切り (SC_SEC_LOOP)」対応:
-		   ・連続する本体カード（例: 本体(A)→本体(P)）は chainBodyBar を継続してシームレスに接続！
-		   ・「| ループ区切り」または非本体セクション（イントロ/間奏/エンディング）を挟むと
-		     chainBodyBar = 0, pendingReset = 1 に戻るため、
-		     「本体(A)→本体(P)→|→本体(A)→本体(P)」や「間奏→本体(A)→間奏→本体(A)」で
-		     先頭から100%完全に一致する！ */
+		/* 矢印グラフ。1本の先は直列。同じカードから複数本出ている子は同じ時刻にミックスし、
+		   短い枝が終わったあとも長い枝だけ続く。循環に入ったカードは鳴らさない。
+		   本体→本体は位相を継ぐ。| ループや間奏を挟むと位相を戻す。 */
+		const int nN = ((int)opt->secNodeN < 32) ? (int)opt->secNodeN : 32;
+		const int nE = ((int)opt->secLinkN < 64) ? (int)opt->secLinkN : 64;
+		int indeg[32];
+		memset(indeg, 0, sizeof(indeg));
+		for (int e = 0; e < nE; e++) {
+			int b = (int)opt->secLinks[e].b;
+			if (b >= 0 && b < nN) indeg[b]++;
+		}
+		/* 線でつながった一番大きな塊だけを曲にする。入次数0が複数なら、すべて頭から同時に鳴る。 */
+		uint8_t reach[32];
+		memset(reach, 0, sizeof(reach));
+		uint8_t seen[32];
+		memset(seen, 0, sizeof(seen));
+		int bestN = 0, bestIntro = 0, bestRoot = 99;
+		uint8_t best[32];
+		memset(best, 0, sizeof(best));
+		for (int seed = 0; seed < nN; seed++) {
+			if (seen[seed]) continue;
+			uint8_t comp[32];
+			memset(comp, 0, sizeof(comp));
+			int bfs[32], qh = 0, qt = 0, cnt = 0;
+			bfs[qt++] = seed;
+			seen[seed] = 1;
+			comp[seed] = 1;
+			cnt = 1;
+			while (qh < qt) {
+				int c = bfs[qh++];
+				for (int e = 0; e < nE; e++) {
+					int o = -1;
+					if ((int)opt->secLinks[e].a == c) o = (int)opt->secLinks[e].b;
+					else if ((int)opt->secLinks[e].b == c) o = (int)opt->secLinks[e].a;
+					if (o < 0 || o >= nN || seen[o]) continue;
+					seen[o] = 1;
+					comp[o] = 1;
+					bfs[qt++] = o;
+					cnt++;
+				}
+			}
+			int hasIntro = 0, root = 99;
+			for (int i = 0; i < nN; i++) {
+				if (!comp[i] || indeg[i] != 0) continue;
+				if (i < root) root = i;
+				if (opt->secNodes[i].kind == SC_SEC_INTRO) hasIntro = 1;
+			}
+			int better = (bestN == 0 || cnt > bestN || (cnt == bestN && hasIntro > bestIntro)
+				|| (cnt == bestN && hasIntro == bestIntro && root < bestRoot));
+			if (!better) continue;
+			bestN = cnt;
+			bestIntro = hasIntro;
+			bestRoot = root;
+			memcpy(best, comp, sizeof(best));
+		}
+		memcpy(reach, best, sizeof(reach));
+		int indegR[32];
+		memset(indegR, 0, sizeof(indegR));
+		for (int e = 0; e < nE; e++) {
+			int a = (int)opt->secLinks[e].a, b = (int)opt->secLinks[e].b;
+			if (a >= 0 && a < nN && b >= 0 && b < nN && reach[a] && reach[b]) indegR[b]++;
+		}
+		int topo[32], nt = 0;
+		int dq[32], ds = 0, de = 0;
+		for (int i = 0; i < nN; i++)
+			if (reach[i] && indegR[i] == 0) dq[de++] = i;
+		while (ds < de && nt < 32) {
+			int c = dq[ds++];
+			topo[nt++] = c;
+			for (int e = 0; e < nE; e++) {
+				if ((int)opt->secLinks[e].a != c) continue;
+				int b = (int)opt->secLinks[e].b;
+				if (b < 0 || b >= nN || !reach[b]) continue;
+				if (--indegR[b] == 0) dq[de++] = b;
+			}
+		}
+		int sb[32], eb[32], chainOf[32];
+		uint8_t contOf[32], resetOf[32];
+		for (int i = 0; i < 32; i++) {
+			sb[i] = eb[i] = -1;
+			chainOf[i] = 0;
+			contOf[i] = 255;
+			resetOf[i] = 1;
+		}
+		for (int ti = 0; ti < nt; ti++) {
+			int n = topo[ti];
+			int st = 0, np = 0, par = -1, parEnd = 0;
+			for (int e = 0; e < nE; e++) {
+				if ((int)opt->secLinks[e].b != n) continue;
+				int a = (int)opt->secLinks[e].a;
+				if (a < 0 || a >= nN || !reach[a] || sb[a] < 0) continue;
+				np++;
+				par = a;
+				if (eb[a] > parEnd) parEnd = eb[a];
+			}
+			if (np > 0) st = parEnd;
+			sb[n] = st;
+			const ScSecNodeOpt& nd = opt->secNodes[n];
+			int bars = (nd.bars >= 1 && nd.bars <= 64) ? (int)nd.bars : 16;
+			int rep = (nd.repeat >= 1 && nd.repeat <= 8) ? (int)nd.repeat : 1;
+			int len = (nd.kind == SC_SEC_LOOP || nd.kind == SC_SEC_NONE) ? 0 : bars * rep;
+			eb[n] = st + len;
+			if (nd.kind == SC_SEC_BODY && np == 1 && par >= 0 && opt->secNodes[par].kind == SC_SEC_BODY) {
+				int pb = (opt->secNodes[par].bars >= 1 && opt->secNodes[par].bars <= 64) ? (int)opt->secNodes[par].bars : 16;
+				chainOf[n] = chainOf[par] + pb;
+				contOf[n] = (uint8_t)par;
+				resetOf[n] = 0;
+			}
+		}
+		int total = 0;
+		for (int i = 0; i < nN; i++) if (eb[i] > total) total = eb[i];
+		if (total > 2048) total = 2048;
 		int prevR = -1, prevT = effMinor ? CH_MIN : CH_MAJ;
 		uint32_t t = 0;
-		int chainBodyBar = 0;
-		uint8_t pendingReset = 1;
-		for (int ni = 0; ni < (int)opt->secNodeN && ni < 32 && nBars < 2048; ni++) {
-			const ScSecNodeOpt& nd = opt->secNodes[ni];
-			if (nd.kind == SC_SEC_NONE) continue;
-			if (nd.kind == SC_SEC_LOOP) {
-				/* ループ区切りマーカー: 小節は消費せず位相とボイスリード基準を先頭へリセット */
-				chainBodyBar = 0;
-				pendingReset = 1;
-				continue;
-			}
-			int sec = (nd.kind == SC_SEC_INTRO) ? SEC_INTRO
-				: (nd.kind == SC_SEC_INTER) ? SEC_BREAK
-				: (nd.kind == SC_SEC_END) ? SEC_END : SEC_BODY;
-			if (sec != SEC_BODY) {
-				chainBodyBar = 0;
-				pendingReset = 1;
-			}
-			int barsPerLoop = (nd.bars >= 1 && nd.bars <= 64) ? (int)nd.bars : 16;
-			int rep = (nd.repeat >= 1 && nd.repeat <= 8) ? (int)nd.repeat : 1;
-			int totalBlk = barsPerLoop * rep;
-			int baseChain = chainBodyBar;
-			for (int j = 0; j < totalBlk && nBars < 2048; j++) {
-				int nM = defN, dM = defD;
-				ScStaffMeterAtTick(ev, *evCount, t, defN, defD, &nM, &dM);
-				int bl = ScStaffMeterTicksPerMeasure(nM, dM);
+		for (int g = 0; g < total && nBars < 2048; g++) {
+			int nM = defN, dM = defD;
+			ScStaffMeterAtTick(ev, *evCount, t, defN, defD, &nM, &dM);
+			int bl = ScStaffMeterTicksPerMeasure(nM, dM);
+			if (bl <= 0) break;
+			int act[32], na = 0;
+			for (int i = 0; i < nN && na < 32; i++)
+				if (sb[i] >= 0 && g >= sb[i] && g < eb[i]) act[na++] = i;
+			if (na < 1) { t += (uint32_t)bl; continue; }
+			int root = -1, type = CH_MAJ, root2 = -1, type2 = 0, voiced = 0;
+			AnalyzeChord(ev, *evCount, isFm, chordSrc, melodyCh, t, t + (uint32_t)bl, opt->defKey, effTonic, effMinor, prevR, prevT, &root, &type, &root2, &type2, &voiced);
+			uint16_t melMask = userHadMelody ? MelodyPcMaskIn(ev, *evCount, isFm, melodyCh, t, t + (uint32_t)(bl / 2)) : 0;
+			uint16_t melMask2 = userHadMelody ? MelodyPcMaskIn(ev, *evCount, isFm, melodyCh, t + (uint32_t)(bl / 2), t + (uint32_t)bl) : 0;
+			prevR = (root2 >= 0) ? root2 : root;
+			prevT = (root2 >= 0) ? type2 : type;
+			for (int ai = 0; ai < na && nBars < 2048; ai++) {
+				int n = act[ai];
+				const ScSecNodeOpt& nd = opt->secNodes[n];
+				int barsPerLoop = (nd.bars >= 1 && nd.bars <= 64) ? (int)nd.bars : 16;
+				int local = g - sb[n];
+				int sec = (nd.kind == SC_SEC_INTRO) ? SEC_INTRO
+					: (nd.kind == SC_SEC_INTER) ? SEC_BREAK
+					: (nd.kind == SC_SEC_END) ? SEC_END : SEC_BODY;
 				BarInfo& b = bars[nBars];
+				memset(&b, 0, sizeof(b));
 				b.t0 = t;
 				b.len = bl;
-				int voiced = 0;
-				AnalyzeChord(ev, *evCount, isFm, chordSrc, melodyCh, t, t + (uint32_t)bl, opt->defKey, effTonic, effMinor, prevR, prevT, &b.root, &b.type, &b.root2, &b.type2, &voiced);
+				b.root = root;
+				b.type = type;
+				b.root2 = root2;
+				b.type2 = type2;
 				b.voiced = voiced;
-				b.melMask = userHadMelody ? MelodyPcMaskIn(ev, *evCount, isFm, melodyCh, t, t + (uint32_t)(bl / 2)) : 0;
-				b.melMask2 = userHadMelody ? MelodyPcMaskIn(ev, *evCount, isFm, melodyCh, t + (uint32_t)(bl / 2), t + (uint32_t)bl) : 0;
-				prevR = (b.root2 >= 0) ? b.root2 : b.root; prevT = (b.root2 >= 0) ? b.type2 : b.type;
+				b.melMask = melMask;
+				b.melMask2 = melMask2;
 				b.section = sec;
-				b.secLocal = j % barsPerLoop;
+				b.secLocal = (barsPerLoop > 0) ? (local % barsPerLoop) : 0;
 				b.secBlk = barsPerLoop;
-				if (sec == SEC_BODY) {
-					b.bodyIdx = baseChain + (j % barsPerLoop);
-					b.loopReset = (j == 0 && pendingReset) || (j > 0 && (j % barsPerLoop) == 0) ? 1 : 0;
-					if (j == 0) pendingReset = 0;
-				} else {
-					b.bodyIdx = 0;
-					b.loopReset = (j == 0) ? 1 : 0;
-				}
+				b.bodyIdx = (sec == SEC_BODY) ? (chainOf[n] + b.secLocal) : 0;
+				b.loopReset = (local == 0 && resetOf[n]) || (local > 0 && barsPerLoop > 0 && (local % barsPerLoop) == 0) ? 1 : 0;
 				b.nodeHasOpt = 1;
-				b.nodeIdx = (uint8_t)ni;
+				b.nodeIdx = (uint8_t)n;
 				b.nodeArr = (uint8_t)(nd.arrange & 15);
 				b.nodeDrum = (uint8_t)(nd.drumArrange & 15);
 				b.nodeForm = (nd.form <= 100) ? nd.form : 100;
 				b.nodeFlow = (nd.melFlow < SC_MF_COUNT) ? nd.melFlow : 0;
 				b.nodeLoopBars = (uint8_t)barsPerLoop;
-				t += (uint32_t)bl;
+				b.contNode = contOf[n];
+				b.hasNextBar = (g + 1 < total) ? 1 : 0;
 				nBars++;
-				if (bl <= 0) break;
 			}
-			if (sec == SEC_BODY) chainBodyBar = baseChain + barsPerLoop;
-			else { chainBodyBar = 0; pendingReset = 1; }
+			t += (uint32_t)bl;
 		}
 	} else if (secActive) {
 		/* 従来 secSeq → ブロックへ畳み込み（各本体カードは 0 から始めて一致させる） */
@@ -10922,7 +11021,9 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 		}
 	}
 	if (nBars > 0) {
-		for (int i = 0; i < nBars; i++) bars[i].hasNextBar = (i + 1 < nBars) ? 1 : 0;
+		uint32_t maxT = 0;
+		for (int i = 0; i < nBars; i++) if (bars[i].t0 > maxT) maxT = bars[i].t0;
+		for (int i = 0; i < nBars; i++) bars[i].hasNextBar = (bars[i].t0 < maxT) ? 1 : 0;
 		int tonic = bars[0].root;
 		int tonicType = bars[0].type;
 		int src = -1;
@@ -10997,6 +11098,22 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 	/* ユーザー既存メロディ/コードがある小節は解析済み和声を絶対尊重し、プリセット進行で上書きしない */
 	const int effUseProg = (userHadMelody || chordSrc >= 0) ? 0 : useProg;
 	BuildSongPlan(bars, nBars, opt->style, patVar, variation, opt->defKey, effUseProg);
+	/* 同時に鳴る枝は同じ和音を共有する。エンディングだけの小節は終止進行のまま。 */
+	for (int i = 0; i < nBars; ) {
+		uint32_t tCol = bars[i].t0;
+		int j = i, lead = -1;
+		for (; j < nBars && bars[j].t0 == tCol; j++) {
+			if (lead < 0 && bars[j].section != SEC_END) lead = j;
+		}
+		if (lead < 0) lead = i;
+		for (int k = i; k < j; k++) {
+			bars[k].root = bars[lead].root;
+			bars[k].type = bars[lead].type;
+			bars[k].root2 = bars[lead].root2;
+			bars[k].type2 = bars[lead].type2;
+		}
+		i = j;
+	}
 	SetHeadTempo(&ctx, StyleBpm(opt->style), rewrite, opt->docTempoT);
 	{
 		const int stIdx = (opt->style >= 0 && opt->style < SC_AS_COUNT) ? opt->style : 0;
@@ -11177,8 +11294,45 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 	int curDrum = 0;
 	int curForm = form;
 	int curFlow = 0;
+	struct MixLead {
+		int prevMel, prevBass, prevArp, prevHarm, prevCnt, prevPad, prevCh, prevCol;
+	};
+	MixLead mixLead[32];
+	uint8_t mixUsed[32];
+	memset(mixUsed, 0, sizeof(mixUsed));
+	for (int i = 0; i < 32; i++)
+		mixLead[i].prevMel = mixLead[i].prevBass = mixLead[i].prevArp = mixLead[i].prevHarm =
+		mixLead[i].prevCnt = mixLead[i].prevPad = mixLead[i].prevCh = mixLead[i].prevCol = -1;
+	int mixHold = -1;
 	for (int bi = 0; bi < nBars && !ctx.overflow; bi++) {
 		const BarInfo& b = bars[bi];
+		if (b.nodeHasOpt && b.nodeIdx < 32 && (int)b.nodeIdx != mixHold) {
+			int ni = (int)b.nodeIdx;
+			if (mixUsed[ni]) {
+				s_song.prevMel = mixLead[ni].prevMel;
+				s_song.prevBass = mixLead[ni].prevBass;
+				s_song.prevArp = mixLead[ni].prevArp;
+				s_song.prevHarm = mixLead[ni].prevHarm;
+				s_song.prevCnt = mixLead[ni].prevCnt;
+				s_song.prevPad = mixLead[ni].prevPad;
+				s_song.prevCh = mixLead[ni].prevCh;
+				s_song.prevCol = mixLead[ni].prevCol;
+			} else {
+				s_song.prevMel = s_song.prevBass = s_song.prevArp = s_song.prevHarm = -1;
+				s_song.prevCnt = s_song.prevPad = s_song.prevCh = s_song.prevCol = -1;
+				if (!b.loopReset && b.contNode < 32 && mixUsed[b.contNode]) {
+					s_song.prevMel = mixLead[b.contNode].prevMel;
+					s_song.prevBass = mixLead[b.contNode].prevBass;
+					s_song.prevArp = mixLead[b.contNode].prevArp;
+					s_song.prevHarm = mixLead[b.contNode].prevHarm;
+					s_song.prevCnt = mixLead[b.contNode].prevCnt;
+					s_song.prevPad = mixLead[b.contNode].prevPad;
+					s_song.prevCh = mixLead[b.contNode].prevCh;
+					s_song.prevCol = mixLead[b.contNode].prevCol;
+				}
+			}
+			mixHold = ni;
+		}
 		if (b.nodeHasOpt && (int)b.nodeIdx != activeNode) {
 			activeNode = (int)b.nodeIdx;
 			curPat = (int)(b.nodeArr & 15);
@@ -11200,7 +11354,12 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 				s_song.prevBass = s_song.prevArp = s_song.prevHarm = s_song.prevCnt = s_song.prevPad = s_song.prevCh = s_song.prevCol = s_song.prevMel = -1;
 			}
 		}
-		int last = (bi + 1 >= nBars) || (bars[bi + 1].section != b.section) || (b.nodeHasOpt && bars[bi + 1].nodeIdx != b.nodeIdx);
+		int last = (bi + 1 >= nBars) || (bars[bi + 1].section != b.section);
+		if (b.nodeHasOpt) {
+			last = 1;
+			for (int j = bi + 1; j < nBars; j++)
+				if (bars[j].nodeHasOpt && bars[j].nodeIdx == b.nodeIdx) { last = 0; break; }
+		}
 		int div = st.div > 0 ? st.div : 16;
 		if (div > 16) div = 16;
 		uint16_t drm[DV_COUNT];
@@ -11371,8 +11530,9 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 			finalEndBar ? 1 : 0, drm);
 		ApplyDrumArrange(opt->style, curDrum, barAt, b.section, div, finalEndBar ? 1 : 0, drm);
 		s_nextRootPc = (b.root >= 0) ? b.root : effTonic;
-		if (bi + 1 < nBars && bars[bi + 1].root >= 0)
-			s_nextRootPc = bars[bi + 1].root;
+		for (int j = bi + 1; j < nBars; j++) {
+			if (bars[j].t0 > b.t0 && bars[j].root >= 0) { s_nextRootPc = bars[j].root; break; }
+		}
 		if (allowBar || curForm >= 1 || b.section == SEC_BREAK)
 			ComposeBar(&ctx, &b, (b.section == SEC_BODY) ? barAt : s_secIdx, curForm, effTonic,
 				nBass, bassCh, nChord, chordCh, nPad, padCh, nArp, arpCh,
@@ -11891,6 +12051,18 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 			}
 			ApplySongFlow(&ctx, barWrote, &b, curFlow, flowPos, flowSpan, div,
 				drumChs, nDrum, bassCh, nBass);
+		}
+		if (b.nodeHasOpt && b.nodeIdx < 32) {
+			MixLead& d = mixLead[b.nodeIdx];
+			d.prevMel = s_song.prevMel;
+			d.prevBass = s_song.prevBass;
+			d.prevArp = s_song.prevArp;
+			d.prevHarm = s_song.prevHarm;
+			d.prevCnt = s_song.prevCnt;
+			d.prevPad = s_song.prevPad;
+			d.prevCh = s_song.prevCh;
+			d.prevCol = s_song.prevCol;
+			mixUsed[b.nodeIdx] = 1;
 		}
 	}
 

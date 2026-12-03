@@ -4686,15 +4686,38 @@ void CPianoRoll::DrawHistoryGrid(CDC& dc, int width, int yFrom, int yTo) const
 {
     if (yFrom < 0) yFrom = 0;
     if (yFrom >= yTo) return;
-    // 毎フレーム CreatePen すると長時間で GDI が断片化し EQ 描画まで重くなる
+    // 鍵境界 X 配列を (width, lo, hi) でキャッシュし、127回の MoveTo/LineTo を 1回の PolyPolyline に集約
+    int lo = 0, hi = KEY_COUNT;
+    GetDisplayKeyRange(lo, hi);
+    static int s_cachedW = -1;
+    static int s_cachedLo = -1;
+    static int s_cachedHi = -1;
+    static int s_lineCount = 0;
+    static int s_xs[KEY_COUNT];
+    static DWORD s_counts[KEY_COUNT];
+    if (s_cachedW != width || s_cachedLo != lo || s_cachedHi != hi) {
+        s_cachedW = width;
+        s_cachedLo = lo;
+        s_cachedHi = hi;
+        s_lineCount = 0;
+        for (int i = 1; i < KEY_COUNT; ++i) {
+            int xL, xR; GetChromaticKeyRect(i, width, xL, xR);
+            if (xR <= xL) continue;   // 表示範囲外(88鍵表示時の下端など)
+            s_xs[s_lineCount] = xL;
+            s_counts[s_lineCount] = 2;
+            ++s_lineCount;
+        }
+    }
+    if (s_lineCount <= 0) return;
+    POINT pts[KEY_COUNT * 2];
+    for (int i = 0; i < s_lineCount; ++i) {
+        const int x = s_xs[i];
+        pts[i * 2].x = x;     pts[i * 2].y = yFrom;
+        pts[i * 2 + 1].x = x; pts[i * 2 + 1].y = yTo;
+    }
     HGDIOBJ oldPen = dc.SelectObject(::GetStockObject(DC_PEN));
     ::SetDCPenColor(dc.GetSafeHdc(), RGB(34, 34, 34));
-    for (int i = 1; i < KEY_COUNT; ++i) {
-        int xL, xR; GetChromaticKeyRect(i, width, xL, xR);
-        if (xR <= xL) continue;   // 表示範囲外(88鍵表示時の下端など)
-        dc.MoveTo(xL, yFrom);
-        dc.LineTo(xL, yTo);
-    }
+    ::PolyPolyline(dc.GetSafeHdc(), pts, s_counts, (DWORD)s_lineCount);
     dc.SelectObject(oldPen);
 }
 
@@ -6071,8 +6094,8 @@ void CPianoRoll::PresentFinalFrame(CDC& dc, int w, int h, int rollH, int keySect
         && (savedata.aero == 1 || CCC_AcrylicCaption(m_hWnd))) {
         BakeMainFollowOverlayIntoChroma(w, h, rollH, keySectionH);
         if (haveLegend) {
-            // 再合成前に凡例帯をロール下地へ戻す（Scroll 残骸・文字はみ出しの保険）
-            if (m_rollReady && m_rollDC.GetSafeHdc() && lgPanel.Width() > 0) {
+            // 再合成前に凡例帯をロール下地へ戻す（スクロールフレームは OnPaint 側で既にヒール済みなので重複スキップ）
+            if (m_presentScrollPx <= 0 && m_rollReady && m_rollDC.GetSafeHdc() && lgPanel.Width() > 0) {
                 CRect heal(lgPanel.left - 2, 0, lgPanel.right + 2, lgPanel.bottom + 2);
                 if (heal.left < 0) heal.left = 0;
                 if (heal.right > w) heal.right = w;
@@ -6091,16 +6114,10 @@ void CPianoRoll::PresentFinalFrame(CDC& dc, int w, int h, int rollH, int keySect
             }
             DrawExprLegend(dc, w, rollH, false);
             if (m_legendBgDC.GetSafeHdc() && lgPanel.Width() > 0 && lgPanel.Height() > 0) {
-                if (savedata.aero == 1) {
-                    m_chromaCache.UpdateRect(m_legendBgDC.GetSafeHdc(),
-                        0, 0, lgPanel.left, lgPanel.top,
-                        lgPanel.Width(), lgPanel.Height(), PIANO_CHROMA_KEY);
-                } else {
-                    m_chromaCache.UpdateOpaqueRect(m_legendBgDC.GetSafeHdc(),
-                        0, 0, lgPanel.left, lgPanel.top,
-                        lgPanel.Width(), lgPanel.Height());
-                }
-                m_chromaCache.MakeRectOpaque(lgPanel.left, lgPanel.top, lgPanel.Width(), lgPanel.Height());
+                // 凡例パネルは不透明プレート。UpdateRect のクロマ走査→直後の MakeRectOpaque 上書きを省く。
+                m_chromaCache.UpdateOpaqueRect(m_legendBgDC.GetSafeHdc(),
+                    0, 0, lgPanel.left, lgPanel.top,
+                    lgPanel.Width(), lgPanel.Height());
             }
         }
         const int yOff = CCC_GetCustomCaptionHeight(m_hWnd);

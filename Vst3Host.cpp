@@ -856,7 +856,10 @@ Vst3Inst* Vst3Open(const wchar_t* vst3PathOrDll)
 		(void**)&v->processor) != kResultOk || !v->processor) {
 		Vst3Fail(L"no IAudioProcessor"); Vst3Close(v); return NULL;
 	}
-	v->component->setIoMode(kSimple);
+	// kSimple は音源の入出力を 1:1 に畳む。TONEX などアンプ FX は非対応で、
+	// 呼ぶとバス状態が壊れてスキャン中に落ちる。音源だけに限る。
+	if (haveInstrument)
+		v->component->setIoMode(kSimple);
 	if (v->component->initialize(&v->host) != kResultOk) {
 		Vst3Fail(L"initialize"); Vst3Close(v); return NULL;
 	}
@@ -897,8 +900,8 @@ Vst3Inst* Vst3Open(const wchar_t* vst3PathOrDll)
 		}
 	}
 
-	const int32 audioIns = v->component->getBusCount(kAudio, kInput);
-	const int32 audioOuts = v->component->getBusCount(kAudio, kOutput);
+	int32 audioIns = v->component->getBusCount(kAudio, kInput);
+	int32 audioOuts = v->component->getBusCount(kAudio, kOutput);
 	if (audioOuts < 1) {
 		Vst3Fail(L"no audio out bus"); Vst3Close(v); return NULL;
 	}
@@ -907,8 +910,40 @@ Vst3Inst* Vst3Open(const wchar_t* vst3PathOrDll)
 	   song buffer (underrun) and left the kit silent. */
 	SpeakerArrangement inArr = SpeakerArr::kStereo;
 	SpeakerArrangement outArr = SpeakerArr::kStereo;
-	const int32 useIn = (audioIns > 0) ? 1 : 0;
-	v->processor->setBusArrangements(useIn ? &inArr : NULL, useIn, &outArr, 1);
+	int useIn = (audioIns > 0) ? 1 : 0;
+	if (haveInstrument) {
+		v->processor->setBusArrangements(useIn ? &inArr : NULL, useIn, &outArr, 1);
+	} else {
+		// エフェクトは宣言バス全部の配置を渡す。1本だけ渡すとサイドチェイン持ち
+		// （TONEX 等）が setBusArrangements 内で落ちる。
+		SpeakerArrangement inA[8];
+		SpeakerArrangement outA[8];
+		int nIn = (int)audioIns;
+		int nOut = (int)audioOuts;
+		if (nIn > 8) nIn = 8;
+		if (nIn < 0) nIn = 0;
+		if (nOut > 8) nOut = 8;
+		if (nOut < 1) nOut = 1;
+		for (int i = 0; i < nIn; ++i) {
+			BusInfo bi = {};
+			int ch = 2;
+			if (v->component->getBusInfo(kAudio, kInput, i, bi) == kResultOk && bi.channelCount == 1)
+				ch = 1;
+			inA[i] = (ch == 1) ? SpeakerArr::kMono : SpeakerArr::kStereo;
+		}
+		for (int i = 0; i < nOut; ++i) {
+			BusInfo bi = {};
+			int ch = 2;
+			if (v->component->getBusInfo(kAudio, kOutput, i, bi) == kResultOk && bi.channelCount == 1)
+				ch = 1;
+			outA[i] = (ch == 1) ? SpeakerArr::kMono : SpeakerArr::kStereo;
+		}
+		if (v->processor->setBusArrangements(nIn ? inA : NULL, nIn, outA, nOut) != kResultOk)
+			v->processor->setBusArrangements(useIn ? &inArr : NULL, useIn, &outArr, 1);
+		audioIns = v->component->getBusCount(kAudio, kInput);
+		audioOuts = v->component->getBusCount(kAudio, kOutput);
+		useIn = (audioIns > 0) ? 1 : 0;
+	}
 
 	BusInfo outInfo = {};
 	if (v->component->getBusInfo(kAudio, kOutput, 0, outInfo) != kResultOk) {

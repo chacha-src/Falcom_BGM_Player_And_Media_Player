@@ -437,6 +437,7 @@ BOOL CVoiceChangerDlg::OnInitDialog()
 	m_styleL.SetWindowText(L"FX");
 	m_monitor.SetWindowText(LL14(L"自分にもモニタ", L"Local monitor", L"Moniteur local", L"Monitor locale", L"Monitor local", L"로컬 모니터", L"本地监听", L"مراقبة محلية", L"Локальный монитор", L"Lokaler Monitor", L"Monitor local", L"Lokale monitor", L"Monitor lokalny", L"Yerel monitör"));
 	m_meterL.SetWindowText(L"Out");
+	m_status.SetKeepFontHeight(TRUE);
 	m_start.SetWindowText(LL14(L"開始", L"Start", L"Démarrer", L"Avvia", L"Iniciar", L"시작", L"开始", L"بدء", L"Старт", L"Start", L"Iniciar", L"Start", L"Start", L"Başlat"));
 	m_close.SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	m_status.SetWindowText(LL14(L"男→女／女→男の細かいプリセットから選んでください（JK・高低・年配・小中学生など）。", L"Pick a detailed Male↔Female preset (JK, high/low, mature, school ages).", L"Choisissez un preset Homme↔Femme détaillé.", L"Scegli un preset Uomo↔Donna dettagliato.", L"Elija un preset Hombre↔Mujer detallado.", L"남↔여 세부 프리셋을 고르세요.", L"请选择详细的男↔女预设。", L"اختر إعداد ذكر↔أنثى مفصّل.", L"Выберите подробный пресет М↔Ж.", L"Wählen Sie ein detailliertes Mann↔Frau-Preset.", L"Escolha um preset Homem↔Mulher detalhado.", L"Kies een gedetailleerd Man↔Vrouw-preset.", L"Wybierz szczegółowy preset M↔K.", L"Ayrıntılı Erkek↔Kadın önayarı seçin."));

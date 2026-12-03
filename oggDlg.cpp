@@ -6691,19 +6691,30 @@ static int OggDispatchHwndRange(HWND h, UINT lo, UINT hi, int maxN)
 	return n;
 }
 
-static BOOL CALLBACK OggChromeTimerEnumChild(HWND h, LPARAM)
+static BOOL CALLBACK OggChromeTimerEnumTop(HWND h, LPARAM)
 {
 	if (OggIsChromeAnimHwnd(h))
 		OggDispatchHwndTimers(h, 4);
 	return TRUE;
 }
 
-static BOOL CALLBACK OggChromeTimerEnumTop(HWND h, LPARAM)
+static void OggDispatchRegisteredAnimTimers()
 {
-	if (OggIsChromeAnimHwnd(h))
-		OggDispatchHwndTimers(h, 4);
-	::EnumChildWindows(h, OggChromeTimerEnumChild, 0);
-	return TRUE;
+	HWND hwnds[256];
+	const int n = CCC_SnapshotAnimTimerHwnds(hwnds, 256);
+	for (int i = 0; i < n; ++i) {
+		HWND h = hwnds[i];
+		if (h && ::IsWindow(h))
+			OggDispatchHwndTimers(h, 4);
+	}
+	POINT pt;
+	if (::GetCursorPos(&pt)) {
+		HWND under = ::WindowFromPoint(pt);
+		if (under && ::GetWindowThreadProcessId(under, NULL) == ::GetCurrentThreadId()
+			&& OggIsChromeAnimHwnd(under)) {
+			OggDispatchHwndTimers(under, 4);
+		}
+	}
 }
 
 /* クリック／キー／終了がキューに残っている。vsync の同期描画より先にメインループへ返す。 */
@@ -6855,6 +6866,7 @@ static void OggDispatchChromeMessages(int includeViz = 1)
 		return;
 
 	::EnumThreadWindows(GetCurrentThreadId(), OggChromeTimerEnumTop, 0);
+	OggDispatchRegisteredAnimTimers();
 	/* 再生 tick の前半ではマウス/終了だけ。EQ・ピアノ・アナライザは
 	   MP 画面と再生行のあと（timerp 戻り）に回す。 */
 	if (includeViz)
@@ -28343,10 +28355,13 @@ static void BannerBlitScrollValue(CDC& dst, CDC& src, int valueX_px, int viewW_p
 	}
 }
 
+static void OggSyncCorrFromPlayCursor();
+
 // メイン GDI バナー右端: φ / LR を上下に縦積み（スペアナのすぐ右・隙間あり）
 static void BannerDrawCorrMeter(CDC& dst)
 {
 	if (!savedata.pro_corr_meter) return;
+	OggSyncCorrFromPlayCursor();
 	const int srcW = MDCP + 5;
 	const int srcH = (81 + 16) * 4;
 	const int reserve = BannerCorrMeterReservePx();
@@ -30012,20 +30027,34 @@ void COggDlg::timerp()
 							any = 1;
 						}
 					}
+					const bool needPlaceholder = (mp->JacketShowsPlaceholder() && !mp->m_jacketRect.IsRectEmpty());
+					if (any && needPlaceholder) {
+						HRGN jr = ::CreateRectRgnIndirect(&mp->m_jacketRect);
+						::CombineRgn(acc, acc, jr, RGN_OR);
+						::DeleteObject(jr);
+					}
+					else if (!any && needPlaceholder) {
+						HRGN brRgn = ::CreateRectRgnIndirect(&br);
+						HRGN jr = ::CreateRectRgnIndirect(&mp->m_jacketRect);
+						::CombineRgn(acc, brRgn, jr, RGN_OR);
+						::DeleteObject(brRgn);
+						::DeleteObject(jr);
+						any = 1;
+					}
 					if (any) {
 						CRgn wrap;
 						wrap.Attach(acc);
 						acc = NULL;
-						mp->RedrawWindow(NULL, &wrap, RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE);
+						mp->RedrawWindow(NULL, &wrap, RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE | RDW_NOCHILDREN);
 					}
 					else
-						mp->RedrawWindow(&br, NULL, RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE);
+						mp->RedrawWindow(&br, NULL, RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE | RDW_NOCHILDREN);
 					if (acc) ::DeleteObject(acc);
 				}
 			}
-			if (mp->JacketShowsPlaceholder() && !mp->m_jacketRect.IsRectEmpty())
+			else if (mp->JacketShowsPlaceholder() && !mp->m_jacketRect.IsRectEmpty())
 				mp->RedrawWindow(&mp->m_jacketRect, NULL,
-					RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE);
+					RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE | RDW_NOCHILDREN);
 			/* 停止中は絵が変わるあいだだけ次フレームを出す。再生中は従来どおり毎 vblank。 */
 			if (plf == 0 && playf == 0) {
 				int live = g_bannerMarqueeLive;
@@ -34871,8 +34900,118 @@ void COggDlg::SyncPianoRollFast()
 	SyncPianoRollFromPlayCursor();
 }
 
+static ULONG s_corrSyncEndPos = 0;
+static BOOL  s_corrSyncValid = FALSE;
+
+static void OggSyncCorrFromPlayCursor()
+{
+	if (!savedata.pro_corr_meter) return;
+	if (playf == 0 || thn1 || plf != 1 || ps == 1 || !bufwav3 || !m_dsb) {
+		s_corrSyncValid = FALSE;
+		return;
+	}
+
+	double sampleRate;
+	int channels;
+	int bitDepth;
+	if (g_pcm_upscale_active && g_ds_pcm_ch >= 1 && g_ds_pcm_bits >= 8) {
+		sampleRate = (double)g_ds_pcm_rate;
+		channels = g_ds_pcm_ch;
+		bitDepth = g_ds_pcm_bits;
+	}
+	else {
+		sampleRate = (double)wavbit_sample_Hz;
+		channels = wavchannel;
+		bitDepth = wavsam_depth;
+	}
+	if (channels < 2) return;
+	if (sampleRate < 8000.0) sampleRate = 44100.0;
+	if (bitDepth != 8 && bitDepth != 16 && bitDepth != 24 && bitDepth != 32)
+		bitDepth = abs(bitDepth);
+	if (bitDepth != 8 && bitDepth != 16 && bitDepth != 24 && bitDepth != 32)
+		return;
+
+	const int bytesPerSample = (bitDepth / 8) < 1 ? 2 : (bitDepth / 8);
+	const int bytesPerFrame = bytesPerSample * channels;
+	const ULONG ringBytes = Bufwav3RingBytes();
+	if (bytesPerFrame <= 0 || ringBytes <= (ULONG)bytesPerFrame) return;
+
+	ULONG playCur = 0, writeCur = 0;
+	{
+		DsOpTryLock ds;
+		if (!ds || !m_dsb) return;
+		if (m_dsb->GetCurrentPosition(&playCur, &writeCur) != DS_OK)
+			return;
+	}
+
+	ULONG endPos = playCur - (playCur % (ULONG)bytesPerFrame);
+	if (endPos >= ringBytes) endPos %= ringBytes;
+
+	if (!s_corrSyncValid) {
+		// 初回は直近 ~20ms を読んで即座に正しい値へ追従させる
+		ULONG initAdv = (ULONG)((sampleRate * (double)bytesPerFrame) / 50.0);
+		initAdv -= (initAdv % (ULONG)bytesPerFrame);
+		if (initAdv > ringBytes / 4) initAdv = (ringBytes / 4) - ((ringBytes / 4) % (ULONG)bytesPerFrame);
+		s_corrSyncValid = TRUE;
+		s_corrSyncEndPos = endPos;
+		if (initAdv < (ULONG)bytesPerFrame) return;
+		enum { kCorrRawMax = 192000 };
+		static char corrRaw[kCorrRawMax];
+		if (initAdv > (ULONG)kCorrRawMax)
+			initAdv = (ULONG)kCorrRawMax - ((ULONG)kCorrRawMax % (ULONG)bytesPerFrame);
+		const ULONG startPos = (endPos + ringBytes - initAdv) % ringBytes;
+		const char* src = (const char*)bufwav3;
+		if (startPos + initAdv <= ringBytes)
+			memcpy(corrRaw, src + startPos, initAdv);
+		else {
+			const ULONG first = ringBytes - startPos;
+			memcpy(corrRaw, src + startPos, first);
+			memcpy(corrRaw + first, src, initAdv - first);
+		}
+		ProAudio_CorrFeedPlayCursor(corrRaw, (int)(initAdv / (ULONG)bytesPerFrame),
+			(int)(sampleRate + 0.5), bitDepth, channels);
+		return;
+	}
+
+	ULONG advance = (endPos + ringBytes - s_corrSyncEndPos) % ringBytes;
+	advance -= (advance % (ULONG)bytesPerFrame);
+	if (advance == 0) return;
+
+	const ULONG maxJump = (ULONG)((sampleRate * (double)bytesPerFrame) / 2.0);
+	if (advance > maxJump || advance > ringBytes / 4) {
+		s_corrSyncEndPos = endPos;
+		return;
+	}
+
+	const ULONG feedCap = (ULONG)((sampleRate * (double)bytesPerFrame) / 20.0);
+	if (feedCap >= (ULONG)bytesPerFrame && advance > feedCap) {
+		advance = feedCap - (feedCap % (ULONG)bytesPerFrame);
+		if (advance == 0) advance = (ULONG)bytesPerFrame;
+	}
+
+	enum { kCorrRawMax = 192000 };
+	static char corrRaw[kCorrRawMax];
+	if (advance > (ULONG)kCorrRawMax)
+		advance = (ULONG)kCorrRawMax - ((ULONG)kCorrRawMax % (ULONG)bytesPerFrame);
+	if (advance < (ULONG)bytesPerFrame) return;
+
+	const ULONG startPos = (endPos + ringBytes - advance) % ringBytes;
+	const char* src = (const char*)bufwav3;
+	if (startPos + advance <= ringBytes)
+		memcpy(corrRaw, src + startPos, advance);
+	else {
+		const ULONG first = ringBytes - startPos;
+		memcpy(corrRaw, src + startPos, first);
+		memcpy(corrRaw + first, src, advance - first);
+	}
+	s_corrSyncEndPos = endPos;
+	ProAudio_CorrFeedPlayCursor(corrRaw, (int)(advance / (ULONG)bytesPerFrame),
+		(int)(sampleRate + 0.5), bitDepth, channels);
+}
+
 void COggDlg::SyncAnalyzerFromPlayCursor()
 {
+	OggSyncCorrFromPlayCursor();
 	if (playf == 0 || thn1 || plf != 1) return;
 	if (ps == 1) return;
 	if (!::IsWindow(m_AnalyzerDlg->GetSafeHwnd())) return;

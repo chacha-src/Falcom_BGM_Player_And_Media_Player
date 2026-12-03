@@ -123,7 +123,7 @@ static BOOL DatArc_IsPackableLeaf(LPCTSTR leaf)
 	if (_tcsicmp(leaf, _T("oggYSEDbgmu.dat")) == 0) return TRUE;
 	if (_tcsicmp(leaf, _T("oggYSEDbgm.dat")) == 0) return TRUE;
 	if (_tcsicmp(leaf, _T("fmmon_geom.dat")) == 0) return TRUE;
-	if (_tcsnicmp(leaf, _T("oggYSEDbgmu_"), 12) == 0) return TRUE;
+	if (_tcsnicmp(leaf, _T("oggYSEDbgmu_"), 12) == 0) return TRUE; /* saa_graph.dat を含む */
 	if (_tcsnicmp(leaf, _T("oggYSEDbgm_"), 11) == 0) return TRUE;
 	if (_tcsnicmp(leaf, _T("playlistu"), 9) == 0) return TRUE;
 	if (_tcsnicmp(leaf, _T("playlist"), 8) == 0) {

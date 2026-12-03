@@ -325,6 +325,10 @@ public:
 	int      m_iscRowCacheW[kInfoRows];
 	int      m_iscRowCacheH[kInfoRows];
 	CString  m_iscRowCacheText[kInfoRows];
+	CString  m_iscRowSrcText[kInfoRows];
+	int      m_iscRowCacheTw[kInfoRows] = {};
+	CFont*   m_iscRowCacheFont[kInfoRows] = {};
+	signed char m_iscRowCacheFits[kInfoRows] = {}; // -1=未計測, 0=スクロール, 1=収まる
 	COLORREF m_iscRowCacheClr[kInfoRows];
 	COLORREF m_iscRowCacheBg[kInfoRows];
 	// 右曲情報パネル用オフスクリーン（毎フレーム CreateCompatible しない）
@@ -333,6 +337,12 @@ public:
 	CBitmap* m_infoMemOldBmp = nullptr;
 	int      m_infoMemW = 0;
 	int      m_infoMemH = 0;
+	CString  m_infoStaticSig;
+	bool     m_infoStaticReady = false;
+#if CCUSTOM_AERO_SUPPORT
+	CCC_ChromaBlitCache m_infoChromaCache;
+	bool     m_infoChromaReady = false;
+#endif
 	int  m_listHdrDragCol;   // 列幅ドラッグ中の列(-1=なし)。HDN_TRACK 追随用
 	int  m_lastToggleSupe;   // 押下トグル見た目の変化検出用(-1=未同期)
 	int  m_lastToggleSt;

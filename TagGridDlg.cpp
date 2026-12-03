@@ -506,30 +506,29 @@ BOOL CTagGridDlg::OnInitDialog()
 	m_lyrApply.SetWindowText(LL14(L"歌詞を選択へ", L"Lyrics to selection", L"Paroles vers la selection", L"Testo alla selezione", L"Letra a la seleccion", L"가사를 선택에", L"歌词写入所选", L"الكلمات إلى التحديد", L"Текст в выбор", L"Text in Auswahl", L"Letra na selecao", L"Tekst naar selectie", L"Tekst do zaznaczenia", L"Sozler secime"));
 	m_lyricsL.SetWindowText(LL14(L"歌詞", L"Lyrics", L"Paroles", L"Testo", L"Letra", L"가사", L"歌词", L"الكلمات", L"Текст", L"Text", L"Letra", L"Tekst", L"Tekst", L"Sozler"));
 	m_pat.SetWindowText(L"%artist% - %title%");
+	m_hint.SetKeepFontHeight(TRUE);
+	m_status.SetKeepFontHeight(TRUE);
 	m_hint.SetWindowText(LL14(
-		L"右クリックで追加、型、連番、ジャケット、保存。下の欄が今の型です。\n%title% 曲名   %artist% アーティスト   %album% アルバム   %albumartist% アルバムの人\n%track% 番号   %disc% ディスク   %year% 年   %genre% ジャンル   %composer% 作曲   %bpm% BPM",
-		L"Right-click to add, pick a pattern, number, set a cover, or save. The box below is the current pattern.\n%title% title   %artist% artist   %album% album   %albumartist% album artist\n%track% number   %disc% disc   %year% year   %genre% genre   %composer% composer   %bpm% BPM",
-		L"Clic droit : ajouter, modele, numero, pochette, enregistrer. La case est le modele actuel.\n%title% titre   %artist% artiste   %album% album   %albumartist% artiste album\n%track% numero   %disc% disque   %year% annee   %genre% genre   %composer% compositeur   %bpm% BPM",
-		L"Clic destro: aggiungi, modello, numero, copertina, salva. La casella e il modello attuale.\n%title% titolo   %artist% artista   %album% album   %albumartist% artista album\n%track% numero   %disc% disco   %year% anno   %genre% genere   %composer% compositore   %bpm% BPM",
-		L"Clic derecho: anadir, patron, numero, portada, guardar. La casilla es el patron actual.\n%title% titulo   %artist% artista   %album% album   %albumartist% artista album\n%track% numero   %disc% disco   %year% ano   %genre% genero   %composer% compositor   %bpm% BPM",
-		L"오른쪽 클릭으로 추가, 형식, 번호, 재킷, 저장. 아래 칸이 현재 형식입니다.\n%title% 곡명   %artist% 아티스트   %album% 앨범   %albumartist% 앨범 아티스트\n%track% 번호   %disc% 디스크   %year% 연도   %genre% 장르   %composer% 작곡   %bpm% BPM",
-		L"右键可以添加、选格式、编号、封面、保存。下面一栏是当前格式。\n%title% 曲名   %artist% 艺人   %album% 专辑   %albumartist% 专辑艺人\n%track% 编号   %disc% 碟   %year% 年   %genre% 流派   %composer% 作曲   %bpm% BPM",
-		L"النقرة اليمنى للإضافة والنمط والترقيم والغلاف والحفظ. المربع هو النمط الحالي.\n%title% العنوان   %artist% الفنان   %album% الألبوم   %albumartist% فنان الألبوم\n%track% الرقم   %disc% القرص   %year% السنة   %genre% النوع   %composer% الملحن   %bpm% BPM",
-		L"Правый щелчок: добавить, шаблон, номера, обложку, сохранить. Поле ниже — текущий шаблон.\n%title% название   %artist% артист   %album% альбом   %albumartist% артист альбома\n%track% номер   %disc% диск   %year% год   %genre% жанр   %composer% композитор   %bpm% BPM",
-		L"Rechtsklick: hinzufuegen, Muster, Nummer, Cover, speichern. Das Feld ist das aktuelle Muster.\n%title% Titel   %artist% Kuenstler   %album% Album   %albumartist% Albumkuenstler\n%track% Nummer   %disc% Disc   %year% Jahr   %genre% Genre   %composer% Komponist   %bpm% BPM",
-		L"Clique direito: adicionar, padrao, numero, capa, guardar. A caixa e o padrao atual.\n%title% titulo   %artist% artista   %album% album   %albumartist% artista do album\n%track% numero   %disc% disco   %year% ano   %genre% genero   %composer% compositor   %bpm% BPM",
-		L"Rechtsklikken: toevoegen, patroon, nummer, hoes, opslaan. Het vak is het huidige patroon.\n%title% titel   %artist% artiest   %album% album   %albumartist% albumartiest\n%track% nummer   %disc% schijf   %year% jaar   %genre% genre   %composer% componist   %bpm% BPM",
-		L"Prawy przycisk: dodaj, wzor, numer, okladke, zapisz. Pole ponizej to biezacy wzor.\n%title% tytul   %artist% artysta   %album% album   %albumartist% artysta albumu\n%track% numer   %disc% plyta   %year% rok   %genre% gatunek   %composer% kompozytor   %bpm% BPM",
-		L"Sag tik: ekle, kalip, numara, kapak, kaydet. Alttaki kutu simdiki kaliptir.\n%title% baslik   %artist% sanatci   %album% album   %albumartist% album sanatcisi\n%track% numara   %disc% disk   %year% yil   %genre% tur   %composer% besteci   %bpm% BPM"));
-	m_add.ShowWindow(SW_HIDE);
-	m_dir.ShowWindow(SW_HIDE);
-	m_name.ShowWindow(SW_HIDE);
-	m_num.ShowWindow(SW_HIDE);
+		L"「ファイル」「フォルダ」かドロップで曲を足す。型を書いて「名前へ」。番号は「連番」。書き込みは「保存」。右クリックで型の一覧とジャケット。下の欄が今の型です。\n%title% 曲名   %artist% アーティスト   %album% アルバム   %albumartist% アルバムの人\n%track% 番号   %disc% ディスク   %year% 年   %genre% ジャンル   %composer% 作曲   %bpm% BPM",
+		L"Add with Files, Folder, or a drop. Write a pattern, then To name. Number fills track numbers. Save writes tags. Right-click for patterns and cover. The box below is the current pattern.\n%title% title   %artist% artist   %album% album   %albumartist% album artist\n%track% number   %disc% disc   %year% year   %genre% genre   %composer% composer   %bpm% BPM",
+		L"Fichiers, Dossier ou un depot pour ajouter. Ecrivez le modele, puis Vers le nom. Numeroter remplit les pistes. Enregistrer ecrit les tags. Clic droit : modeles et pochette. La case est le modele actuel.\n%title% titre   %artist% artiste   %album% album   %albumartist% artiste album\n%track% numero   %disc% disque   %year% annee   %genre% genre   %composer% compositeur   %bpm% BPM",
+		L"File, Cartella o un rilascio per aggiungere. Scrivi il modello, poi Nel nome. Numera riempie le tracce. Salva scrive i tag. Clic destro: modelli e copertina. La casella e il modello attuale.\n%title% titolo   %artist% artista   %album% album   %albumartist% artista album\n%track% numero   %disc% disco   %year% anno   %genre% genere   %composer% compositore   %bpm% BPM",
+		L"Archivos, Carpeta o soltar para anadir. Escriba el patron y luego Al nombre. Numerar llena las pistas. Guardar escribe las etiquetas. Clic derecho: patrones y portada. La casilla es el patron actual.\n%title% titulo   %artist% artista   %album% album   %albumartist% artista album\n%track% numero   %disc% disco   %year% ano   %genre% genero   %composer% compositor   %bpm% BPM",
+		L"파일, 폴더 또는 드롭으로 추가. 형식을 쓰고 이름에. 번호는 트랙 번호. 저장은 태그를 씀. 오른쪽 클릭은 형식 목록과 재킷. 아래 칸이 현재 형식입니다.\n%title% 곡명   %artist% 아티스트   %album% 앨범   %albumartist% 앨범 아티스트\n%track% 번호   %disc% 디스크   %year% 연도   %genre% 장르   %composer% 작곡   %bpm% BPM",
+		L"用「文件」「文件夹」或拖入来添加。写下格式再按「写入名」。编号填写音轨号。保存写入标签。右键打开格式列表和封面。下面一栏是当前格式。\n%title% 曲名   %artist% 艺人   %album% 专辑   %albumartist% 专辑艺人\n%track% 编号   %disc% 碟   %year% 年   %genre% 流派   %composer% 作曲   %bpm% BPM",
+		L"أضف بالملفات أو المجلد أو الإفلات. اكتب النمط ثم إلى الاسم. ترقيم يملأ الأرقام. حفظ يكتب الوسوم. النقرة اليمنى للنمط والغلاف. المربع هو النمط الحالي.\n%title% العنوان   %artist% الفنان   %album% الألبوم   %albumartist% فنان الألبوم\n%track% الرقم   %disc% القرص   %year% السنة   %genre% النوع   %composer% الملحن   %bpm% BPM",
+		L"Файлы, Папка или перетаскивание добавляют. Напишите шаблон и нажмите В имя. Номера заполняют треки. Сохранить записывает теги. Правый щелчок — шаблоны и обложка. Поле ниже — текущий шаблон.\n%title% название   %artist% артист   %album% альбом   %albumartist% артист альбома\n%track% номер   %disc% диск   %year% год   %genre% жанр   %composer% композитор   %bpm% BPM",
+		L"Dateien, Ordner oder Ablegen fuegt hinzu. Muster schreiben, dann In Name. Nummer fuellt die Titelnummern. Speichern schreibt die Tags. Rechtsklick: Muster und Cover. Das Feld ist das aktuelle Muster.\n%title% Titel   %artist% Kuenstler   %album% Album   %albumartist% Albumkuenstler\n%track% Nummer   %disc% Disc   %year% Jahr   %genre% Genre   %composer% Komponist   %bpm% BPM",
+		L"Ficheiros, Pasta ou largar para adicionar. Escreva o padrao e depois Para o nome. Numerar preenche as faixas. Guardar grava as tags. Clique direito: padroes e capa. A caixa e o padrao atual.\n%title% titulo   %artist% artista   %album% album   %albumartist% artista do album\n%track% numero   %disc% disco   %year% ano   %genre% genero   %composer% compositor   %bpm% BPM",
+		L"Bestanden, Map of neerzetten voegt toe. Schrijf het patroon en dan Naar naam. Nummer vult tracknummers. Opslaan schrijft tags. Rechtsklikken: patronen en hoes. Het vak is het huidige patroon.\n%title% titel   %artist% artiest   %album% album   %albumartist% albumartiest\n%track% nummer   %disc% schijf   %year% jaar   %genre% genre   %composer% componist   %bpm% BPM",
+		L"Pliki, Folder lub upuszczenie dodaje. Wpisz wzor i Do nazwy. Numeruj wypelnia numery. Zapisz zapisuje tagi. Prawy przycisk: wzory i okladka. Pole ponizej to biezacy wzor.\n%title% tytul   %artist% artysta   %album% album   %albumartist% artysta albumu\n%track% numer   %disc% plyta   %year% rok   %genre% gatunek   %composer% kompozytor   %bpm% BPM",
+		L"Dosyalar, Klasor veya birakma ekler. Kalibi yazin, sonra Ada. Numara parca numaralarini doldurur. Kaydet etiketleri yazar. Sag tik: kaliplar ve kapak. Alttaki kutu simdiki kaliptir.\n%title% baslik   %artist% sanatci   %album% album   %albumartist% album sanatcisi\n%track% numara   %disc% disk   %year% yil   %genre% tur   %composer% besteci   %bpm% BPM"));
+	m_list.m_horzScroll = TRUE;
+	m_list.EnableGroupView(FALSE);
 	m_list.SetExtendedStyle(m_list.GetExtendedStyle() | LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER | LVS_EX_HEADERDRAGDROP | LVS_EX_LABELTIP);
 	static const int w[] = { 180, 160, 120, 140, 120, 52, 44, 48, 80, 100, 100, 90, 80, 48, 140 };
 	for (int c = 0; c < TG_COLS; ++c)
 		m_list.InsertColumn(c, TgCol(c), LVCFMT_LEFT, w[c]);
-	m_list.EnableGroupView(TRUE);
 	m_cell.Create(WS_CHILD | ES_AUTOHSCROLL | WS_BORDER, CRect(0, 0, 10, 16), &m_list, IDC_TG_CELL);
 	m_cell.SetFont(m_list.GetFont());
 	DragAcceptFiles(TRUE);
@@ -1228,20 +1227,41 @@ void CTagGridDlg::OnDropFiles(HDROP hDrop)
 void CTagGridDlg::OnSize(UINT nType, int cx, int cy)
 {
 	CCustomBlurDialogBase::OnSize(nType, cx, cy);
-	if (!m_list.GetSafeHwnd() || cx < 420 || cy < 220) return;
+	if (!m_list.GetSafeHwnd() || cx < 420 || cy < 280) return;
 	const int right = 220;
 	const int pad = 8;
-	const int hintH = 64;
+	int cap = CCC_GetCustomCaptionHeight(m_hWnd);
+	if (cap < 0) cap = 0;
+	int y = (cap > 0) ? (cap + 6) : 4;
+	const int hintH = 58;
 	const int patH = 24;
-	const int top = 4 + hintH + 6 + patH + 8;
-	if (m_add.GetSafeHwnd()) m_add.ShowWindow(SW_HIDE);
-	if (m_dir.GetSafeHwnd()) m_dir.ShowWindow(SW_HIDE);
-	if (m_name.GetSafeHwnd()) m_name.ShowWindow(SW_HIDE);
-	if (m_num.GetSafeHwnd()) m_num.ShowWindow(SW_HIDE);
-	int hintW = cx - 230;
-	if (hintW < 160) hintW = 160;
-	if (m_hint.GetSafeHwnd()) m_hint.MoveWindow(pad, 4, hintW, hintH);
-	if (m_pat.GetSafeHwnd()) m_pat.MoveWindow(pad, 4 + hintH + 4, hintW, patH);
+	const int btnH = 26;
+	const int hintW = cx - pad * 2;
+	if (m_hint.GetSafeHwnd()) m_hint.MoveWindow(pad, y, hintW, hintH);
+	y += hintH + 4;
+	if (m_pat.GetSafeHwnd()) m_pat.MoveWindow(pad, y, hintW, patH);
+	y += patH + 6;
+	const int gap = 6;
+	int saveW = 88;
+	const int saveX = cx - pad - saveW - gap - saveW;
+	int room = saveX - gap - pad;
+	int bw = 92;
+	int numW = 72;
+	if (bw * 3 + numW + gap * 3 > room) {
+		numW = 56;
+		bw = (room - numW - gap * 3) / 3;
+		if (bw < 52) bw = 52;
+		if (numW < 44) numW = 44;
+	}
+	int bx = pad;
+	if (m_add.GetSafeHwnd()) { m_add.MoveWindow(bx, y, bw, btnH); bx += bw + gap; }
+	if (m_dir.GetSafeHwnd()) { m_dir.MoveWindow(bx, y, bw, btnH); bx += bw + gap; }
+	if (m_name.GetSafeHwnd()) { m_name.MoveWindow(bx, y, bw, btnH); bx += bw + gap; }
+	if (m_num.GetSafeHwnd()) { m_num.MoveWindow(bx, y, numW, btnH); }
+	if (m_close.GetSafeHwnd()) m_close.MoveWindow(cx - pad - saveW, y, saveW, btnH);
+	if (m_save.GetSafeHwnd()) m_save.MoveWindow(saveX, y, saveW, btnH);
+	y += btnH + 8;
+	const int top = y;
 	m_list.MoveWindow(pad, top, cx - right - pad * 2, cy - top - 28);
 	int x = cx - right;
 	m_coverPic.MoveWindow(x, top, 190, 120);
@@ -1249,13 +1269,11 @@ void CTagGridDlg::OnSize(UINT nType, int cx, int cy)
 	m_coverBrowse.MoveWindow(x, top + 154, 92, 24);
 	m_coverClear.MoveWindow(x + 98, top + 154, 92, 24);
 	m_lyricsL.MoveWindow(x, top + 184, 190, 16);
-	int lyrH = cy - top - 270;
+	int lyrH = cy - top - 250;
 	if (lyrH < 48) lyrH = 48;
 	m_lyrics.MoveWindow(x, top + 202, 190, lyrH);
 	m_lyrApply.MoveWindow(x, cy - 60, 190, 24);
 	m_status.MoveWindow(pad, cy - 24, cx - right - pad * 2, 18);
-	m_save.MoveWindow(cx - 214, 8, 100, 24);
-	m_close.MoveWindow(cx - 108, 8, 100, 24);
 }
 
 void CTagGridDlg::OnDestroy()

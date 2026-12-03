@@ -808,6 +808,8 @@ static AEffect* g_sfPart[2][3][16];
 static int g_sfPartN[2][3];
 static BYTE g_sfDrum[2][3][16];
 static BYTE g_sfDrumMsb[2][3][16];
+/* ノートが切れたあとのリリース。無音のクローンは process しない。 */
+static int g_sfRun[2][3][16];
 
 
 static void SafeCopy(wchar_t* dst, int chars, const wchar_t* src)
@@ -4920,8 +4922,26 @@ static int JuicyInitClone(AEffect* effect)
 	return 1;
 }
 
+struct JuicyParm {
+	AEffect* e;
+	int bankI;
+	int preI;
+	int bank;
+	int preset;
+};
+static JuicyParm g_jp[96];
+
+static void JuicyParmDrop(AEffect* e)
+{
+	if (!e) return;
+	for (int i = 0; i < 96; ++i) {
+		if (g_jp[i].e == e) g_jp[i].e = NULL;
+	}
+}
+
 static void JuicyCloseClone(AEffect* effect)
 {
+	JuicyParmDrop(effect);
 	if (!effect || !effect->dispatcher) return;
 	__try {
 		effect->dispatcher(effect, effStopProcess, 0, 0, NULL, 0);
@@ -4963,21 +4983,46 @@ static void JuicySetIntParam(AEffect* e, int index, int lo, int hi, int val)
 	e->setParameter(e, index, (float)(val - lo) / (float)(hi - lo));
 }
 
+static JuicyParm* JuicyParmOf(AEffect* e)
+{
+	if (!e) return 0;
+	int freeI = -1;
+	for (int i = 0; i < 96; ++i) {
+		if (g_jp[i].e == e) return &g_jp[i];
+		if (!g_jp[i].e && freeI < 0) freeI = i;
+	}
+	if (freeI < 0) return 0;
+	JuicyParm& p = g_jp[freeI];
+	p.e = e;
+	p.bankI = JuicyFindParam(e, "Bank");
+	if (p.bankI < 0) p.bankI = JuicyFindParam(e, "bank");
+	if (p.bankI < 0 && e->numParams > 0) p.bankI = 0;
+	p.preI = JuicyFindParam(e, "Preset");
+	if (p.preI < 0) p.preI = JuicyFindParam(e, "preset");
+	if (p.preI < 0 && e->numParams > 1) p.preI = 1;
+	p.bank = -9999;
+	p.preset = -9999;
+	return &p;
+}
+
 static void JuicySetDrumParams(AEffect* e, int bank, int preset)
 {
 	if (!e) return;
 	if (bank < 0) bank = 0;
 	if (bank > 128) bank = 128;
-	int bi = JuicyFindParam(e, "Bank");
-	if (bi < 0) bi = JuicyFindParam(e, "bank");
-	if (bi < 0 && e->numParams > 0) bi = 0;
-	JuicySetIntParam(e, bi, 0, 128, bank);
+	JuicyParm* p = JuicyParmOf(e);
+	const int bi = p ? p->bankI : JuicyFindParam(e, "Bank");
+	if (!p || p->bank != bank) {
+		JuicySetIntParam(e, bi, 0, 128, bank);
+		if (p) p->bank = bank;
+	}
 	if (preset < 0) return;
 	preset &= 127;
-	int pi = JuicyFindParam(e, "Preset");
-	if (pi < 0) pi = JuicyFindParam(e, "preset");
-	if (pi < 0 && e->numParams > 1) pi = 1;
-	JuicySetIntParam(e, pi, 0, 127, preset);
+	const int pi = p ? p->preI : JuicyFindParam(e, "Preset");
+	if (!p || p->preset != preset) {
+		JuicySetIntParam(e, pi, 0, 127, preset);
+		if (p) p->preset = preset;
+	}
 }
 
 static void JuicyArmPart(AEffect* e, int drum, int bankMsb)
@@ -5042,6 +5087,7 @@ static void JuicyCloseParts(void)
 		g_sfPartN[sl][u] = 0;
 		ZeroMemory(g_sfDrum[sl][u], 16);
 		ZeroMemory(g_sfDrumMsb[sl][u], 16);
+		ZeroMemory(g_sfRun[sl][u], sizeof(g_sfRun[sl][u]));
 	}
 }
 
@@ -5276,10 +5322,13 @@ static void JuicyRackSlice(int unit, __int64 t0, int done, int nfr, float* l, fl
 	const BYTE* sx = g_songSx[sl][unit];
 	const __int64 a = t0 + done;
 	const __int64 b = a + nfr;
+	int sliceSx = 0;
 	for (int i = 0; i < n; ++i) {
 		if (src[i].sample < a || src[i].sample >= b) continue;
-		if ((src[i].msg & 0xff) == 0xf0 && src[i].sysexOff >= 0 && sx)
+		if ((src[i].msg & 0xff) == 0xf0 && src[i].sysexOff >= 0 && sx) {
+			sliceSx = 1;
 			JuicyRackSysex(unit, sx + src[i].sysexOff, (int)src[i].aux);
+		}
 	}
 	__declspec(align(32)) float tl[VST_SLICE];
 	__declspec(align(32)) float tr[VST_SLICE];
@@ -5314,6 +5363,23 @@ static void JuicyRackSlice(int unit, __int64 t0, int done, int nfr, float* l, fl
 			if (st == 0xc0)
 				kit = d1;
 			++nt;
+		}
+		/* 鳴っていないクローンは process しない。切ったあとはリリースのあいだだけ回す。
+		   同時に鳴るパートが増えるほど、ここを抜ける数が減る。 */
+		int sounding = 0;
+		if (p >= 0 && p < 16) {
+			const BYTE* row = g_vstOn[sl][unit][p];
+			for (int ni = 0; ni < 128; ++ni) {
+				if (row[ni]) { sounding = 1; break; }
+			}
+		}
+		if (sounding || nt || sliceSx)
+			g_sfRun[sl][unit][p] = 44100 * 3;
+		else if (g_sfRun[sl][unit][p] <= 0)
+			continue;
+		else {
+			g_sfRun[sl][unit][p] -= nfr;
+			if (g_sfRun[sl][unit][p] < 0) g_sfRun[sl][unit][p] = 0;
 		}
 		if (g_sfDrum[sl][unit][p])
 			JuicySetDrumParams(e, JuicyPartMsb(sl, unit, p), kit);
@@ -5596,7 +5662,8 @@ static int IsFxNotInstrument(const wchar_t* name, const wchar_t* path)
 	static const wchar_t* fx[] = {
 		L"Graillon", L"SpectraLayers", L"Replika", L"Supercharger",
 		L"Pro-Q", L"Ozone", L"Imager", L"Vinyl", L"Raum", L"Trash",
-		L"Guitar Rig", L"qt", L"qgif", L"qjpeg", L"qsvg", L"qico",
+		L"Guitar Rig", L"TONEX", L"AmpliTube", L"T-RackS", L"MixBox",
+		L"qt", L"qgif", L"qjpeg", L"qsvg", L"qico",
 		L"Cubase Plug-in Set", L"Omnivocal", L"SINE Player",
 		L"VST Renderer", L"vintage-plugins", L"ModScripter",
 		L"vstambiconverter"

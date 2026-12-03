@@ -106,6 +106,7 @@ int  ProAudio_AbActiveSlot(); // 0/1、-1=未使用
 // ---- 位相 / 相関 ----
 void  ProAudio_CorrReset();
 void  ProAudio_CorrFeed(const float* L, const float* R, int frames);
+void  ProAudio_CorrFeedPlayCursor(const void* interleaved, int frames, int sampleRate, int bits, int channels);
 float ProAudio_CorrValue();      // -1..+1
 float ProAudio_CorrBalance();   // -1(L)..+1(R) 簡易エネルギー比
 // EQ バイパス経路からも呼べる: インターリーブ PCM → ラウドネス/相関

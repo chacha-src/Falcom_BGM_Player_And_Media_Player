@@ -162,6 +162,12 @@ struct ScSecNodeOpt {
 	uint8_t drumArrange; /* ドラム専用アレンジ D.Arr A..P (0..15)。伴奏アレンジとは独立 */
 };
 
+/* ノードグラフの矢印。a の次に b。1本なら直列、同じ a から複数本なら同時ミックス。 */
+struct ScSecLink {
+	uint8_t a;
+	uint8_t b;
+};
+
 struct ScAutoArrangeOpt {
 	int style;
 	int jobs;
@@ -199,6 +205,9 @@ struct ScAutoArrangeOpt {
 	/* --- v3 --- ノード個別設定（secNodeN > 0 のときは各ノードの bars/repeat/arrange/form/melFlow を使用） */
 	ScSecNodeOpt secNodes[32];
 	uint8_t secNodeN;
+	/* 矢印。1本は直列、同じ元から複数本は同時ミックス。循環した先は鳴らさない。 */
+	ScSecLink secLinks[64];
+	uint8_t secLinkN;
 };
 
 struct ScAutoArrangeResult {

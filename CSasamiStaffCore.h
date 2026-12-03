@@ -225,6 +225,7 @@ struct ScStaffUi {
 	double playheadSpan;   /* seconds to cover the last engine step */
 	LONGLONG playheadQpc;
 	int previewActive;
+	int paintOmitPlayhead; /* 1 = 譜面キャッシュ用。再生線と発音色は後から足す */
 	int previewEngineSeen; /* 0 idle, 1 Plays() entered, 2 heard running */
 	int transportMode;     /* 0=none 1=set marker 2=set A 3=set B */
 	int markerSeekArmed;   /* seek to marker once after preview starts */
@@ -338,6 +339,14 @@ int ScStaffClampNote(int noteMidi);
 int ScStaffHTrack(const ScStaffUi* u, int track); /* taller for OPNA RHY */
 
 void ScStaffUiInit(ScStaffUi* u, int trackCount, int isFm);
+/* 再生線を除いた譜面の絵。スクロールや音符が同じなら使い回す。 */
+uint64_t ScStaffViewKey(const ScStaffUi* u, const ScEvent* ev, int evCount,
+	int w, int h, int curTrack, int isFm);
+int ScViewCacheBegin(void* owner, int slot, HDC ref, int w, int h, uint64_t key, HDC* memOut);
+void ScViewCacheCommit(void* owner, int slot, uint64_t key);
+void ScViewCacheBlit(void* owner, int slot, HDC dst, int x, int y, int w, int h);
+void ScStaffPaintTransportBar(CDC& dc, const CRect& grid, const ScStaffUi* u,
+	const ScEvent* ev, int evCount);
 int ScStaffIsOpnaRhythmTrack(int isFm, int track); /* FM ch7 / track index 6 */
 int ScStaffIsFmSsgTrack(int isFm, int track);      /* FM ch4-6 / track index 3-5 */
 /* Live pointer / hover line for status bar (ch, note, tick). Returns 1 if out filled. */

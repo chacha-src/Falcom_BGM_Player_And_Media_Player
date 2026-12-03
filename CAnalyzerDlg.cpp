@@ -5283,15 +5283,17 @@ void CAnalyzerDlg::OnPaint()
 				}
 
 				// TP/LUFS も独立プレート(不透明)としてクロマへ焼く
+				// DrawTpLufsReadout が m_tpLufsTipRc 全体を不透明プレート色で塗り潰すため、
+				// 全幅クリアとクロマ走査(UpdateRect)は不要で UpdateOpaqueRect のみで同一結果。
 				if (m_waveScratchDC.GetSafeHdc()) {
-					const int bandH = (std::min)(waveH, 28);
-					m_waveScratchDC.FillSolidRect(0, 0, waveW, bandH, key);
 					DrawTpLufsReadout(m_waveScratchDC, CRect(0, 0, waveW, waveH));
-					if (!m_tpLufsTipRc.IsRectEmpty() && m_tpLufsTipRc.bottom <= bandH) {
-						m_chromaCache.UpdateRect(m_waveScratchDC.GetSafeHdc(),
+					if (!m_tpLufsTipRc.IsRectEmpty()
+						&& m_tpLufsTipRc.left >= 0 && m_tpLufsTipRc.top >= 0
+						&& m_tpLufsTipRc.right <= waveW && m_tpLufsTipRc.bottom <= waveH) {
+						m_chromaCache.UpdateOpaqueRect(m_waveScratchDC.GetSafeHdc(),
 							m_tpLufsTipRc.left, m_tpLufsTipRc.top,
 							m_tpLufsTipRc.left, m_tpLufsTipRc.top,
-							m_tpLufsTipRc.Width(), m_tpLufsTipRc.Height(), key);
+							m_tpLufsTipRc.Width(), m_tpLufsTipRc.Height());
 					}
 				}
 			}

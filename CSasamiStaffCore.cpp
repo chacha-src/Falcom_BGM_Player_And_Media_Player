@@ -3110,36 +3110,139 @@ static void ScStaffBezierSample(POINT p0, POINT p1, POINT p2, POINT p3, POINT* p
 }
 
 /*
+ * 32bpp プリマルチプライド ARGB DIB スプライトキャッシュ。
+ * 音符の玉・全音符・旗・休符・音部記号を初回だけ元の GDI+ (SmoothingModeAntiAlias) で
+ * 透明 DIB へ描画して保持し、以降は GdiAlphaBlend(AC_SRC_ALPHA) 1回でスタンプする。
+ * 毎音符の Gdiplus::Graphics 生成・破棄とベジェ曲線ラスタライズをゼロにしつつ、
+ * 100% 同一のアンチエイリアス出力を保証する。
+ */
+namespace {
+struct ScStaffGlyphSlot {
+	uint64_t key = 0;
+	HDC hdc = nullptr;
+	HBITMAP hbm = nullptr;
+	HGDIOBJ oldBm = nullptr;
+	int w = 0;
+	int h = 0;
+	uint32_t lastUse = 0;
+};
+
+struct ScStaffGlyphCache {
+	static constexpr int kMaxSlots = 64;
+	ScStaffGlyphSlot slots[kMaxSlots];
+	uint32_t tick = 0;
+
+	static uint64_t MakeKey(uint8_t kind, uint32_t param, COLORREF col) {
+		return ((uint64_t)kind << 56) | ((uint64_t)(param & 0xFFFFFFFFu) << 24) | (uint64_t)(col & 0xFFFFFFu);
+	}
+
+	template <typename DrawFn>
+	bool Blit(HDC dstDc, int dstX, int dstY, int w, int h, uint64_t key, DrawFn&& drawFn) {
+		if (!dstDc || w <= 0 || h <= 0) return false;
+		++tick;
+		int freeIdx = -1;
+		int lruIdx = 0;
+		uint32_t lruTick = 0xFFFFFFFFu;
+		for (int i = 0; i < kMaxSlots; ++i) {
+			if (slots[i].hdc && slots[i].key == key && slots[i].w == w && slots[i].h == h) {
+				slots[i].lastUse = tick;
+				BLENDFUNCTION bf{};
+				bf.BlendOp = AC_SRC_OVER;
+				bf.SourceConstantAlpha = 255;
+				bf.AlphaFormat = AC_SRC_ALPHA;
+				::GdiAlphaBlend(dstDc, dstX, dstY, w, h, slots[i].hdc, 0, 0, w, h, bf);
+				return true;
+			}
+			if (!slots[i].hdc && freeIdx < 0) freeIdx = i;
+			if (slots[i].hdc && slots[i].lastUse < lruTick) {
+				lruTick = slots[i].lastUse;
+				lruIdx = i;
+			}
+		}
+		int idx = (freeIdx >= 0) ? freeIdx : lruIdx;
+		ScStaffGlyphSlot& s = slots[idx];
+		if (s.hdc) {
+			if (s.oldBm) ::SelectObject(s.hdc, s.oldBm);
+			if (s.hbm) ::DeleteObject(s.hbm);
+			::DeleteDC(s.hdc);
+			s.hdc = nullptr; s.hbm = nullptr; s.oldBm = nullptr;
+		}
+		BITMAPINFO bi{};
+		bi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+		bi.bmiHeader.biWidth = w;
+		bi.bmiHeader.biHeight = -h; // top-down
+		bi.bmiHeader.biPlanes = 1;
+		bi.bmiHeader.biBitCount = 32;
+		bi.bmiHeader.biCompression = BI_RGB;
+		void* bits = nullptr;
+		HDC memDc = ::CreateCompatibleDC(dstDc);
+		if (!memDc) return false;
+		HBITMAP dib = ::CreateDIBSection(memDc, &bi, DIB_RGB_COLORS, &bits, nullptr, 0);
+		if (!dib || !bits) {
+			if (dib) ::DeleteObject(dib);
+			::DeleteDC(memDc);
+			return false;
+		}
+		memset(bits, 0, (size_t)w * (size_t)h * 4);
+		ScStaffEnsureGdip();
+		{
+			Gdiplus::Bitmap bmp(w, h, w * 4, PixelFormat32bppPARGB, (BYTE*)bits);
+			Gdiplus::Graphics g(&bmp);
+			g.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
+			drawFn(g);
+		}
+		s.hdc = memDc;
+		s.hbm = dib;
+		s.oldBm = ::SelectObject(memDc, dib);
+		s.w = w;
+		s.h = h;
+		s.key = key;
+		s.lastUse = tick;
+		BLENDFUNCTION bf{};
+		bf.BlendOp = AC_SRC_OVER;
+		bf.SourceConstantAlpha = 255;
+		bf.AlphaFormat = AC_SRC_ALPHA;
+		::GdiAlphaBlend(dstDc, dstX, dstY, w, h, s.hdc, 0, 0, w, h, bf);
+		return true;
+	}
+};
+
+static ScStaffGlyphCache g_scGlyphCache;
+} // namespace
+
+/*
  * GDI rule: never destroy a CPen/CBrush while it is still selected into the DC.
  * Select → draw → Select old object back, then let CPen/CBrush destruct.
  */
 static void ScStaffDrawOvalHead(CDC& dc, int x, int y, int hollow, COLORREF col, int dotted)
 {
-	ScStaffEnsureGdip();
-	Gdiplus::Graphics g(dc.GetSafeHdc());
-	g.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
-	const Gdiplus::REAL cx = (Gdiplus::REAL)(x + 6.0);
-	const Gdiplus::REAL cy = (Gdiplus::REAL)y;
-	Gdiplus::SolidBrush br(ScGdipCol(col));
-	Gdiplus::GraphicsState st = g.Save();
-	g.TranslateTransform(cx, cy);
-	g.RotateTransform(-24.0f);
-	if (!hollow) {
-		g.FillEllipse(&br, -6.4f, -4.3f, 12.8f, 8.6f);
-	} else {
-		Gdiplus::GraphicsPath path(Gdiplus::FillModeAlternate);
-		path.AddEllipse(-6.8f, -4.5f, 13.6f, 9.0f);
-		Gdiplus::Matrix innerM;
-		innerM.Rotate(-14.0f);
-		Gdiplus::GraphicsPath inner;
-		inner.AddEllipse(-4.2f, -2.5f, 8.4f, 5.0f);
-		inner.Transform(&innerM);
-		path.AddPath(&inner, FALSE);
-		g.FillPath(&br, &path);
-	}
-	g.Restore(st);
-	if (dotted)
-		g.FillEllipse(&br, (Gdiplus::REAL)(x + 15.5f), (Gdiplus::REAL)(y - 2.2f), 4.2f, 4.2f);
+	const int ox = 4, oy = 10, sw = 28, sh = 20;
+	const uint32_t param = ((hollow ? 1u : 0u) << 1) | (dotted ? 1u : 0u);
+	const uint64_t key = ScStaffGlyphCache::MakeKey(1, param, col);
+	g_scGlyphCache.Blit(dc.GetSafeHdc(), x - ox, y - oy, sw, sh, key, [&](Gdiplus::Graphics& g) {
+		const Gdiplus::REAL cx = (Gdiplus::REAL)(ox + 6.0);
+		const Gdiplus::REAL cy = (Gdiplus::REAL)oy;
+		Gdiplus::SolidBrush br(ScGdipCol(col));
+		Gdiplus::GraphicsState st = g.Save();
+		g.TranslateTransform(cx, cy);
+		g.RotateTransform(-24.0f);
+		if (!hollow) {
+			g.FillEllipse(&br, -6.4f, -4.3f, 12.8f, 8.6f);
+		} else {
+			Gdiplus::GraphicsPath path(Gdiplus::FillModeAlternate);
+			path.AddEllipse(-6.8f, -4.5f, 13.6f, 9.0f);
+			Gdiplus::Matrix innerM;
+			innerM.Rotate(-14.0f);
+			Gdiplus::GraphicsPath inner;
+			inner.AddEllipse(-4.2f, -2.5f, 8.4f, 5.0f);
+			inner.Transform(&innerM);
+			path.AddPath(&inner, FALSE);
+			g.FillPath(&br, &path);
+		}
+		g.Restore(st);
+		if (dotted)
+			g.FillEllipse(&br, (Gdiplus::REAL)(ox + 15.5f), (Gdiplus::REAL)(oy - 2.2f), 4.2f, 4.2f);
+	});
 }
 
 /* GM percussion noteheads when the part is a known drum channel (GS/XG/GM
@@ -3215,26 +3318,31 @@ static void ScStaffDrawHeadKind(CDC& dc, int x, int y, int kind, int hollow, COL
 static void ScStaffDrawCurvedFlag(CDC& dc, int stemX, int tipY, int stemUp, int flags, COLORREF col)
 {
 	if (flags <= 0) return;
-	ScStaffEnsureGdip();
-	Gdiplus::Graphics g(dc.GetSafeHdc());
-	g.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
-	Gdiplus::SolidBrush br(ScGdipCol(col));
-	for (int f = 0; f < flags && f < 4; f++) {
-		const Gdiplus::REAL x0 = (Gdiplus::REAL)(stemX + 1.0f);
-		const Gdiplus::REAL fy = stemUp ? (Gdiplus::REAL)(tipY + f * 5.2f) : (Gdiplus::REAL)(tipY - f * 5.2f);
-		const Gdiplus::REAL s = stemUp ? 1.0f : -1.0f;
-		Gdiplus::GraphicsPath path;
-		path.AddBezier(x0, fy,
-			x0 + 5.0f, fy + 2.5f * s,
-			x0 + 11.5f, fy + 7.5f * s,
-			x0 + 6.5f, fy + 16.5f * s);
-		path.AddBezier(x0 + 6.5f, fy + 16.5f * s,
-			x0 + 9.2f, fy + 9.0f * s,
-			x0 + 4.5f, fy + 5.2f * s,
-			x0, fy + 3.4f * s);
-		path.CloseFigure();
-		g.FillPath(&br, &path);
-	}
+	const int fCnt = (flags < 4) ? flags : 4;
+	const int ox = 1;
+	const int oy = stemUp ? 2 : 37;
+	const int sw = 18, sh = 40;
+	const uint32_t param = ((stemUp ? 1u : 0u) << 3) | (uint32_t)fCnt;
+	const uint64_t key = ScStaffGlyphCache::MakeKey(2, param, col);
+	g_scGlyphCache.Blit(dc.GetSafeHdc(), stemX - ox, tipY - oy, sw, sh, key, [&](Gdiplus::Graphics& g) {
+		Gdiplus::SolidBrush br(ScGdipCol(col));
+		for (int f = 0; f < fCnt; f++) {
+			const Gdiplus::REAL x0 = (Gdiplus::REAL)(ox + 1.0f);
+			const Gdiplus::REAL fy = stemUp ? (Gdiplus::REAL)(oy + f * 5.2f) : (Gdiplus::REAL)(oy - f * 5.2f);
+			const Gdiplus::REAL s = stemUp ? 1.0f : -1.0f;
+			Gdiplus::GraphicsPath path;
+			path.AddBezier(x0, fy,
+				x0 + 5.0f, fy + 2.5f * s,
+				x0 + 11.5f, fy + 7.5f * s,
+				x0 + 6.5f, fy + 16.5f * s);
+			path.AddBezier(x0 + 6.5f, fy + 16.5f * s,
+				x0 + 9.2f, fy + 9.0f * s,
+				x0 + 4.5f, fy + 5.2f * s,
+				x0, fy + 3.4f * s);
+			path.CloseFigure();
+			g.FillPath(&br, &path);
+		}
+	});
 }
 
 /* One complete note: head + stem + curved flags (ghost / palette / lone notes). */
@@ -3250,24 +3358,25 @@ static void ScStaffDrawCompleteNote(CDC& dc, int x, int y, int dur, COLORREF col
 		dc.Draw3dRect(x - 3, y - 22, 22, 34, RGB(220, 140, 40), RGB(220, 140, 40));
 
 	if (headKind == 0 && whole && hollow) {
-		ScStaffEnsureGdip();
-		Gdiplus::Graphics g(dc.GetSafeHdc());
-		g.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
-		Gdiplus::SolidBrush br(ScGdipCol(col));
-		Gdiplus::GraphicsState st = g.Save();
-		g.TranslateTransform((Gdiplus::REAL)(x + 6.5f), (Gdiplus::REAL)y);
-		Gdiplus::GraphicsPath path(Gdiplus::FillModeAlternate);
-		path.AddEllipse(-7.5f, -4.8f, 15.0f, 9.6f);
-		Gdiplus::Matrix m;
-		m.Rotate(-32.0f);
-		Gdiplus::GraphicsPath inner;
-		inner.AddEllipse(-3.6f, -3.1f, 7.2f, 6.2f);
-		inner.Transform(&m);
-		path.AddPath(&inner, FALSE);
-		g.FillPath(&br, &path);
-		g.Restore(st);
-		if (dotted)
-			g.FillEllipse(&br, (Gdiplus::REAL)(x + 16.5f), (Gdiplus::REAL)(y - 2.2f), 4.2f, 4.2f);
+		const int ox = 4, oy = 10, sw = 28, sh = 20;
+		const uint64_t key = ScStaffGlyphCache::MakeKey(3, dotted ? 1u : 0u, col);
+		g_scGlyphCache.Blit(dc.GetSafeHdc(), x - ox, y - oy, sw, sh, key, [&](Gdiplus::Graphics& g) {
+			Gdiplus::SolidBrush br(ScGdipCol(col));
+			Gdiplus::GraphicsState st = g.Save();
+			g.TranslateTransform((Gdiplus::REAL)(ox + 6.5f), (Gdiplus::REAL)oy);
+			Gdiplus::GraphicsPath path(Gdiplus::FillModeAlternate);
+			path.AddEllipse(-7.5f, -4.8f, 15.0f, 9.6f);
+			Gdiplus::Matrix m;
+			m.Rotate(-32.0f);
+			Gdiplus::GraphicsPath inner;
+			inner.AddEllipse(-3.6f, -3.1f, 7.2f, 6.2f);
+			inner.Transform(&m);
+			path.AddPath(&inner, FALSE);
+			g.FillPath(&br, &path);
+			g.Restore(st);
+			if (dotted)
+				g.FillEllipse(&br, (Gdiplus::REAL)(ox + 16.5f), (Gdiplus::REAL)(oy - 2.2f), 4.2f, 4.2f);
+		});
 	} else {
 		ScStaffDrawHeadKind(dc, x, y, headKind, hollow, col, dotted);
 	}
@@ -3385,58 +3494,66 @@ static void ScStaffDrawTieArc(CDC& dc, int x0, int y0, int x1, int y1, int archU
 void ScStaffDrawRestGlyph(CDC& dc, int x, int y, int durTicks, COLORREF col)
 {
 	dc.SetBkMode(TRANSPARENT);
-	ScStaffEnsureGdip();
-	Gdiplus::Graphics g(dc.GetSafeHdc());
-	g.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
-	Gdiplus::SolidBrush br(ScGdipCol(col));
-	Gdiplus::Pen pen(ScGdipCol(col), 1.8f);
-	pen.SetStartCap(Gdiplus::LineCapRound);
-	pen.SetEndCap(Gdiplus::LineCapRound);
 	const int base = ScStaffBaseDurUndot(durTicks);
 	const int dotted = ScStaffDurIsDotted(durTicks);
 	if (base >= SC_PPQN * 4) {
 		dc.FillSolidRect(x - 1, y - 8, 18, 1, col);
 		dc.FillSolidRect(x + 2, y - 7, 12, 5, col);
+		if (!dotted) return;
 	} else if (base >= SC_PPQN * 2) {
 		dc.FillSolidRect(x - 1, y + 2, 18, 1, col);
 		dc.FillSolidRect(x + 2, y - 3, 12, 5, col);
-	} else if (base >= SC_PPQN) {
-		Gdiplus::GraphicsPath p;
-		p.AddBezier((Gdiplus::REAL)(x + 5), (Gdiplus::REAL)(y - 13),
-			(Gdiplus::REAL)(x + 11), (Gdiplus::REAL)(y - 8),
-			(Gdiplus::REAL)(x + 4), (Gdiplus::REAL)(y - 4),
-			(Gdiplus::REAL)(x + 9), (Gdiplus::REAL)(y + 1));
-		p.AddBezier((Gdiplus::REAL)(x + 9), (Gdiplus::REAL)(y + 1),
-			(Gdiplus::REAL)(x + 3), (Gdiplus::REAL)(y + 2),
-			(Gdiplus::REAL)(x + 3), (Gdiplus::REAL)(y + 8),
-			(Gdiplus::REAL)(x + 8), (Gdiplus::REAL)(y + 12));
-		p.AddBezier((Gdiplus::REAL)(x + 8), (Gdiplus::REAL)(y + 12),
-			(Gdiplus::REAL)(x + 1), (Gdiplus::REAL)(y + 8),
-			(Gdiplus::REAL)(x + 1), (Gdiplus::REAL)(y + 1),
-			(Gdiplus::REAL)(x + 5), (Gdiplus::REAL)(y - 1));
-		p.AddBezier((Gdiplus::REAL)(x + 5), (Gdiplus::REAL)(y - 1),
-			(Gdiplus::REAL)(x + 2), (Gdiplus::REAL)(y - 5),
-			(Gdiplus::REAL)(x + 7), (Gdiplus::REAL)(y - 8),
-			(Gdiplus::REAL)(x + 5), (Gdiplus::REAL)(y - 13));
-		p.CloseFigure();
-		g.FillPath(&br, &p);
-	} else {
-		const int hooks = ScStaffFlagCount(durTicks);
-		const Gdiplus::REAL sx = (Gdiplus::REAL)(x + 10);
-		const Gdiplus::REAL sy = (Gdiplus::REAL)(y - 9);
-		const Gdiplus::REAL ex = (Gdiplus::REAL)(x + 4);
-		const Gdiplus::REAL ey = (Gdiplus::REAL)(y + 8 + (hooks > 2 ? (hooks - 2) * 4 : 0));
-		g.DrawLine(&pen, sx, sy, ex, ey);
-		for (int h = 0; h < hooks; h++) {
-			const Gdiplus::REAL t = (Gdiplus::REAL)h * 0.25f;
-			const Gdiplus::REAL hx = sx - (sx - ex) * t - 4.0f;
-			const Gdiplus::REAL hy = sy + (ey - sy) * t;
-			g.FillEllipse(&br, hx - 2.6f, hy - 2.2f, 5.4f, 4.4f);
-			g.DrawBezier(&pen, hx + 1.5f, hy + 1.2f, hx + 4.5f, hy + 1.8f, sx - h * 1.4f, hy - 1.0f, sx - h * 1.4f, hy);
-		}
+		if (!dotted) return;
 	}
-	if (dotted)
-		g.FillEllipse(&br, (Gdiplus::REAL)(x + 15.5f), (Gdiplus::REAL)(y - 2.0f), 4.2f, 4.2f);
+	const int hooks = (base < SC_PPQN) ? ScStaffFlagCount(durTicks) : 0;
+	const uint32_t kindTag = (base >= SC_PPQN * 2) ? 0u : ((base >= SC_PPQN) ? 1u : (2u + (uint32_t)hooks));
+	const uint32_t param = (kindTag << 1) | (dotted ? 1u : 0u);
+	const int ox = 3, oy = 17, sw = 28, sh = 42;
+	const uint64_t key = ScStaffGlyphCache::MakeKey(4, param, col);
+	g_scGlyphCache.Blit(dc.GetSafeHdc(), x - ox, y - oy, sw, sh, key, [&](Gdiplus::Graphics& g) {
+		Gdiplus::SolidBrush br(ScGdipCol(col));
+		Gdiplus::Pen pen(ScGdipCol(col), 1.8f);
+		pen.SetStartCap(Gdiplus::LineCapRound);
+		pen.SetEndCap(Gdiplus::LineCapRound);
+		if (base >= SC_PPQN * 2) {
+			// 全休符・2分休符本体は GDI 描画済み。付点のみ描画。
+		} else if (base >= SC_PPQN) {
+			Gdiplus::GraphicsPath p;
+			p.AddBezier((Gdiplus::REAL)(ox + 5), (Gdiplus::REAL)(oy - 13),
+				(Gdiplus::REAL)(ox + 11), (Gdiplus::REAL)(oy - 8),
+				(Gdiplus::REAL)(ox + 4), (Gdiplus::REAL)(oy - 4),
+				(Gdiplus::REAL)(ox + 9), (Gdiplus::REAL)(oy + 1));
+			p.AddBezier((Gdiplus::REAL)(ox + 9), (Gdiplus::REAL)(oy + 1),
+				(Gdiplus::REAL)(ox + 3), (Gdiplus::REAL)(oy + 2),
+				(Gdiplus::REAL)(ox + 3), (Gdiplus::REAL)(oy + 8),
+				(Gdiplus::REAL)(ox + 8), (Gdiplus::REAL)(oy + 12));
+			p.AddBezier((Gdiplus::REAL)(ox + 8), (Gdiplus::REAL)(oy + 12),
+				(Gdiplus::REAL)(ox + 1), (Gdiplus::REAL)(oy + 8),
+				(Gdiplus::REAL)(ox + 1), (Gdiplus::REAL)(oy + 1),
+				(Gdiplus::REAL)(ox + 5), (Gdiplus::REAL)(oy - 1));
+			p.AddBezier((Gdiplus::REAL)(ox + 5), (Gdiplus::REAL)(oy - 1),
+				(Gdiplus::REAL)(ox + 2), (Gdiplus::REAL)(oy - 5),
+				(Gdiplus::REAL)(ox + 7), (Gdiplus::REAL)(oy - 8),
+				(Gdiplus::REAL)(ox + 5), (Gdiplus::REAL)(oy - 13));
+			p.CloseFigure();
+			g.FillPath(&br, &p);
+		} else {
+			const Gdiplus::REAL sx = (Gdiplus::REAL)(ox + 10);
+			const Gdiplus::REAL sy = (Gdiplus::REAL)(oy - 9);
+			const Gdiplus::REAL ex = (Gdiplus::REAL)(ox + 4);
+			const Gdiplus::REAL ey = (Gdiplus::REAL)(oy + 8 + (hooks > 2 ? (hooks - 2) * 4 : 0));
+			g.DrawLine(&pen, sx, sy, ex, ey);
+			for (int h = 0; h < hooks; h++) {
+				const Gdiplus::REAL t = (Gdiplus::REAL)h * 0.25f;
+				const Gdiplus::REAL hx = sx - (sx - ex) * t - 4.0f;
+				const Gdiplus::REAL hy = sy + (ey - sy) * t;
+				g.FillEllipse(&br, hx - 2.6f, hy - 2.2f, 5.4f, 4.4f);
+				g.DrawBezier(&pen, hx + 1.5f, hy + 1.2f, hx + 4.5f, hy + 1.8f, sx - h * 1.4f, hy - 1.0f, sx - h * 1.4f, hy);
+			}
+		}
+		if (dotted)
+			g.FillEllipse(&br, (Gdiplus::REAL)(ox + 15.5f), (Gdiplus::REAL)(oy - 2.0f), 4.2f, 4.2f);
+	});
 }
 
 void ScStaffDrawNoteGlyph(CDC& dc, const CRect& rc, int durTicks, int rest, int selected)
@@ -4035,67 +4152,75 @@ void ScStaffPaintTracks(CDC& dc, const CRect& rc, const ScStaffUi* u, int curTra
 
 static void DrawClefG(CDC& dc, int x, int staffTop, int staffH)
 {
-	ScStaffEnsureGdip();
-	Gdiplus::Graphics g(dc.GetSafeHdc());
-	g.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
 	const Gdiplus::REAL gap = max(4.0f, (Gdiplus::REAL)(staffH - 16) / 4.0f);
-	const Gdiplus::REAL gLineY = (Gdiplus::REAL)(staffTop + 8) + gap * 3.0f;
-	const Gdiplus::REAL cx = (Gdiplus::REAL)(x + 9);
-	Gdiplus::Pen pen(ScGdipCol(RGB(28, 30, 42)), max(1.6f, gap * 0.28f));
-	pen.SetStartCap(Gdiplus::LineCapRound);
-	pen.SetEndCap(Gdiplus::LineCapRound);
-	Gdiplus::SolidBrush br(ScGdipCol(RGB(28, 30, 42)));
-	/* 中心線（縦の背骨）と上の輪、G線上の渦巻き */
-	Gdiplus::GraphicsPath p;
-	p.AddBezier(cx - 1.0f, gLineY + gap * 0.3f,
-		cx - 4.5f, gLineY - gap * 0.9f,
-		cx + 4.8f, gLineY - gap * 1.1f,
-		cx + 5.2f, gLineY + gap * 0.1f);
-	p.AddBezier(cx + 5.2f, gLineY + gap * 0.1f,
-		cx + 5.4f, gLineY + gap * 1.25f,
-		cx - 6.2f, gLineY + gap * 1.3f,
-		cx - 6.5f, gLineY - gap * 0.3f);
-	p.AddBezier(cx - 6.5f, gLineY - gap * 0.3f,
-		cx - 6.8f, gLineY - gap * 2.1f,
-		cx + 4.5f, gLineY - gap * 3.4f,
-		cx + 3.0f, gLineY - gap * 4.3f);
-	p.AddBezier(cx + 3.0f, gLineY - gap * 4.3f,
-		cx + 1.2f, gLineY - gap * 5.0f,
-		cx - 1.2f, gLineY - gap * 3.8f,
-		cx + 0.5f, gLineY + gap * 1.9f);
-	p.AddBezier(cx + 0.5f, gLineY + gap * 1.9f,
-		cx + 1.2f, gLineY + gap * 2.6f,
-		cx - 2.6f, gLineY + gap * 2.7f,
-		cx - 3.6f, gLineY + gap * 2.1f);
-	g.DrawPath(&pen, &p);
-	g.FillEllipse(&br, cx - 4.6f, gLineY + gap * 1.7f, 2.8f, 2.8f);
+	const int ox = 5;
+	const int oy = (int)ceilf(gap * 2.5f) + 6;
+	const int sw = 28;
+	const int sh = max(24, staffH + oy + (int)ceilf(gap * 2.5f) + 8);
+	const uint64_t key = ScStaffGlyphCache::MakeKey(5, (uint32_t)staffH, RGB(28, 30, 42));
+	g_scGlyphCache.Blit(dc.GetSafeHdc(), x - ox, staffTop - oy, sw, sh, key, [&](Gdiplus::Graphics& g) {
+		const Gdiplus::REAL gLineY = (Gdiplus::REAL)(oy + 8) + gap * 3.0f;
+		const Gdiplus::REAL cx = (Gdiplus::REAL)(ox + 9);
+		Gdiplus::Pen pen(ScGdipCol(RGB(28, 30, 42)), max(1.6f, gap * 0.28f));
+		pen.SetStartCap(Gdiplus::LineCapRound);
+		pen.SetEndCap(Gdiplus::LineCapRound);
+		Gdiplus::SolidBrush br(ScGdipCol(RGB(28, 30, 42)));
+		/* 中心線（縦の背骨）と上の輪、G線上の渦巻き */
+		Gdiplus::GraphicsPath p;
+		p.AddBezier(cx - 1.0f, gLineY + gap * 0.3f,
+			cx - 4.5f, gLineY - gap * 0.9f,
+			cx + 4.8f, gLineY - gap * 1.1f,
+			cx + 5.2f, gLineY + gap * 0.1f);
+		p.AddBezier(cx + 5.2f, gLineY + gap * 0.1f,
+			cx + 5.4f, gLineY + gap * 1.25f,
+			cx - 6.2f, gLineY + gap * 1.3f,
+			cx - 6.5f, gLineY - gap * 0.3f);
+		p.AddBezier(cx - 6.5f, gLineY - gap * 0.3f,
+			cx - 6.8f, gLineY - gap * 2.1f,
+			cx + 4.5f, gLineY - gap * 3.4f,
+			cx + 3.0f, gLineY - gap * 4.3f);
+		p.AddBezier(cx + 3.0f, gLineY - gap * 4.3f,
+			cx + 1.2f, gLineY - gap * 5.0f,
+			cx - 1.2f, gLineY - gap * 3.8f,
+			cx + 0.5f, gLineY + gap * 1.9f);
+		p.AddBezier(cx + 0.5f, gLineY + gap * 1.9f,
+			cx + 1.2f, gLineY + gap * 2.6f,
+			cx - 2.6f, gLineY + gap * 2.7f,
+			cx - 3.6f, gLineY + gap * 2.1f);
+		g.DrawPath(&pen, &p);
+		g.FillEllipse(&br, cx - 4.6f, gLineY + gap * 1.7f, 2.8f, 2.8f);
+	});
 }
 
 static void DrawClefF(CDC& dc, int x, int staffTop, int staffH)
 {
-	ScStaffEnsureGdip();
-	Gdiplus::Graphics g(dc.GetSafeHdc());
-	g.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
 	const Gdiplus::REAL gap = max(4.0f, (Gdiplus::REAL)(staffH - 16) / 4.0f);
-	const Gdiplus::REAL fLineY = (Gdiplus::REAL)(staffTop + 8) + gap * 1.0f;
-	const Gdiplus::REAL cx = (Gdiplus::REAL)(x + 7);
-	Gdiplus::Pen pen(ScGdipCol(RGB(28, 30, 42)), max(1.8f, gap * 0.34f));
-	pen.SetStartCap(Gdiplus::LineCapRound);
-	pen.SetEndCap(Gdiplus::LineCapRound);
-	Gdiplus::SolidBrush br(ScGdipCol(RGB(28, 30, 42)));
-	g.FillEllipse(&br, cx - 5.0f, fLineY - 2.4f, 4.8f, 4.8f);
-	Gdiplus::GraphicsPath p;
-	p.AddBezier(cx - 2.6f, fLineY,
-		cx - 3.0f, fLineY - gap * 1.4f,
-		cx + 6.5f, fLineY - gap * 1.4f,
-		cx + 6.8f, fLineY);
-	p.AddBezier(cx + 6.8f, fLineY,
-		cx + 7.0f, fLineY + gap * 1.5f,
-		cx - 1.5f, fLineY + gap * 2.6f,
-		cx - 5.2f, fLineY + gap * 2.9f);
-	g.DrawPath(&pen, &p);
-	g.FillEllipse(&br, cx + 8.5f, fLineY - gap * 0.5f - 1.8f, 3.4f, 3.4f);
-	g.FillEllipse(&br, cx + 8.5f, fLineY + gap * 0.5f - 1.8f, 3.4f, 3.4f);
+	const int ox = 4;
+	const int oy = (int)ceilf(gap * 1.5f) + 6;
+	const int sw = 28;
+	const int sh = max(24, staffH + oy + (int)ceilf(gap * 1.5f) + 8);
+	const uint64_t key = ScStaffGlyphCache::MakeKey(6, (uint32_t)staffH, RGB(28, 30, 42));
+	g_scGlyphCache.Blit(dc.GetSafeHdc(), x - ox, staffTop - oy, sw, sh, key, [&](Gdiplus::Graphics& g) {
+		const Gdiplus::REAL fLineY = (Gdiplus::REAL)(oy + 8) + gap * 1.0f;
+		const Gdiplus::REAL cx = (Gdiplus::REAL)(ox + 7);
+		Gdiplus::Pen pen(ScGdipCol(RGB(28, 30, 42)), max(1.8f, gap * 0.34f));
+		pen.SetStartCap(Gdiplus::LineCapRound);
+		pen.SetEndCap(Gdiplus::LineCapRound);
+		Gdiplus::SolidBrush br(ScGdipCol(RGB(28, 30, 42)));
+		g.FillEllipse(&br, cx - 5.0f, fLineY - 2.4f, 4.8f, 4.8f);
+		Gdiplus::GraphicsPath p;
+		p.AddBezier(cx - 2.6f, fLineY,
+			cx - 3.0f, fLineY - gap * 1.4f,
+			cx + 6.5f, fLineY - gap * 1.4f,
+			cx + 6.8f, fLineY);
+		p.AddBezier(cx + 6.8f, fLineY,
+			cx + 7.0f, fLineY + gap * 1.5f,
+			cx - 1.5f, fLineY + gap * 2.6f,
+			cx - 5.2f, fLineY + gap * 2.9f);
+		g.DrawPath(&pen, &p);
+		g.FillEllipse(&br, cx + 8.5f, fLineY - gap * 0.5f - 1.8f, 3.4f, 3.4f);
+		g.FillEllipse(&br, cx + 8.5f, fLineY + gap * 0.5f - 1.8f, 3.4f, 3.4f);
+	});
 }
 
 static void DrawClefDr(CDC& dc, int x, int staffTop, int staffH)
@@ -4170,10 +4295,7 @@ static void ScStaffPaintMarginClef(CDC& dc, int cm, int gridLeft, int staffTop, 
 		DrawClefDr(dc, gridLeft + 10, staffTop, staffH);
 		if (ScStaffUiOpnaRhythm(u, tr)) {
 			dc.SetBkMode(TRANSPARENT);
-			CFont labF;
-			labF.CreateFont(12, 0, 0, 0, FW_SEMIBOLD, 0, 0, 0, DEFAULT_CHARSET,
-				OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
-			CFont* of = dc.SelectObject(&labF);
+			CFont* of = dc.SelectObject(ScStaffCachedFont(12, FW_SEMIBOLD, L"Segoe UI"));
 			dc.SetTextColor(RGB(100, 70, 30));
 			for (int rp = 0; rp < 6; rp++) {
 				const int ly = ScStaffRhythmPadYUi(u, staffTop, rp);
@@ -4794,7 +4916,8 @@ static void ScStaffPaintTrackNotes(CDC& dc, const ScStaffUi* u, const ScEvent* e
 		const int y = ScStaffMidiNoteYTrack(u, tr, staffTop, note, e.tick, ev, evCount);
 		const int selected = ScStaffSelHas(u, i);
 		const uint32_t ph = u->playheadTick;
-		const int sounding = u->previewActive && isNote &&
+		/* 発音色は tick ごとに全部の音符を描き直す原因になる。再生線は別途足す。 */
+		const int sounding = !u->paintOmitPlayhead && u->previewActive && isNote &&
 			ph >= e.tick && ph < e.tick + (uint32_t)dur;
 		COLORREF col = selected ? RGB(200, 50, 40) :
 			(sounding ? RGB(40, 180, 90) : RGB(18, 18, 28));
@@ -5292,10 +5415,7 @@ static void ScStaffPaintStickyHeader(CDC& dc, const CRect& grid, const ScStaffUi
 	dc.FillSolidRect(ruler, RGB(236, 238, 246));
 	dc.FillSolidRect(ruler.left, ruler.bottom - 1, ruler.Width(), 1, RGB(170, 172, 190));
 	dc.SetBkMode(TRANSPARENT);
-	CFont tf;
-	tf.CreateFont(15, 0, 0, 0, FW_BOLD, 0, 0, 0, DEFAULT_CHARSET,
-		OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI Symbol");
-	CFont* ot = dc.SelectObject(&tf);
+	CFont* ot = dc.SelectObject(ScStaffCachedFont(15, FW_BOLD, L"Segoe UI Symbol"));
 	int bpmDef = ScStaffBpmFromTempoT(docTempoT);
 	dc.SetTextColor(RGB(150, 40, 40));
 	wchar_t ts[48];
@@ -5369,6 +5489,180 @@ static void ScStaffPaintStickyHeader(CDC& dc, const CRect& grid, const ScStaffUi
 		}
 	}
 	dc.SelectObject(ot);
+}
+
+static uint64_t ScMixKey(uint64_t h, uint64_t v)
+{
+	h ^= v;
+	h *= 1099511628211ull;
+	return h;
+}
+
+uint64_t ScStaffViewKey(const ScStaffUi* u, const ScEvent* ev, int evCount,
+	int w, int h, int curTrack, int isFm)
+{
+	uint64_t k = 14695981039346656037ull;
+	k = ScMixKey(k, (uint32_t)w);
+	k = ScMixKey(k, (uint32_t)h);
+	k = ScMixKey(k, (uint32_t)curTrack);
+	k = ScMixKey(k, (uint32_t)isFm);
+	if (!u) return k;
+	k = ScMixKey(k, (uint32_t)u->scrollX);
+	k = ScMixKey(k, (uint32_t)u->scrollY);
+	k = ScMixKey(k, (uint32_t)u->pxBeat);
+	k = ScMixKey(k, (uint32_t)u->staffScale);
+	k = ScMixKey(k, (uint32_t)u->trackCount);
+	k = ScMixKey(k, (uint32_t)u->tool);
+	k = ScMixKey(k, (uint32_t)u->nSel);
+	k = ScMixKey(k, (uint32_t)u->selEv);
+	k = ScMixKey(k, (uint32_t)u->hoverValid);
+	k = ScMixKey(k, (uint32_t)u->hoverTick);
+	k = ScMixKey(k, (uint32_t)u->hoverNote);
+	k = ScMixKey(k, (uint32_t)u->hoverTrack);
+	k = ScMixKey(k, (uint32_t)u->marqueeOn);
+	k = ScMixKey(k, (uint32_t)u->marqueeX0);
+	k = ScMixKey(k, (uint32_t)u->marqueeY0);
+	k = ScMixKey(k, (uint32_t)u->marqueeX1);
+	k = ScMixKey(k, (uint32_t)u->marqueeY1);
+	k = ScMixKey(k, (uint32_t)u->contentTicks);
+	k = ScMixKey(k, (uint32_t)evCount);
+	for (int i = 0; i < 32; i++) {
+		k = ScMixKey(k, (uint32_t)u->visible[i]);
+		k = ScMixKey(k, (uint32_t)u->mute[i]);
+		k = ScMixKey(k, (uint32_t)u->solo[i]);
+		k = ScMixKey(k, (uint32_t)u->clef[i]);
+	}
+	for (int i = 0; i < u->nSel && i < SC_SEL_MAX; i++)
+		k = ScMixKey(k, (uint32_t)u->selList[i]);
+	if (ev && evCount > 0) {
+		const unsigned char* p = (const unsigned char*)ev;
+		const size_t nb = (size_t)evCount * sizeof(ScEvent);
+		for (size_t i = 0; i < nb; i += 8) {
+			uint64_t v = 0;
+			const size_t n = (i + 8 <= nb) ? 8 : (nb - i);
+			memcpy(&v, p + i, n);
+			k = ScMixKey(k, v);
+		}
+	}
+	return k;
+}
+
+struct ScViewSlot {
+	void* owner;
+	int slot;
+	HDC mem;
+	HBITMAP bmp;
+	HGDIOBJ old;
+	int w;
+	int h;
+	uint64_t key;
+	int live;
+};
+
+static ScViewSlot g_scView[8];
+
+static ScViewSlot* ScViewSlotOf(void* owner, int slot, int make)
+{
+	ScViewSlot* freeS = NULL;
+	for (int i = 0; i < 8; i++) {
+		if (g_scView[i].live && g_scView[i].owner == owner && g_scView[i].slot == slot)
+			return &g_scView[i];
+		if (!g_scView[i].live && !freeS) freeS = &g_scView[i];
+	}
+	if (!make || !freeS) return NULL;
+	freeS->owner = owner;
+	freeS->slot = slot;
+	freeS->mem = NULL;
+	freeS->bmp = NULL;
+	freeS->old = NULL;
+	freeS->w = 0;
+	freeS->h = 0;
+	freeS->key = 0;
+	freeS->live = 1;
+	return freeS;
+}
+
+int ScViewCacheBegin(void* owner, int slot, HDC ref, int w, int h, uint64_t key, HDC* memOut)
+{
+	if (memOut) *memOut = NULL;
+	if (!owner || !ref || w < 2 || h < 2) return 0;
+	ScViewSlot* s = ScViewSlotOf(owner, slot, 1);
+	if (!s) return 0;
+	if (s->mem && s->w == w && s->h == h && s->key == key && s->bmp) {
+		if (memOut) *memOut = s->mem;
+		return 1;
+	}
+	if (!s->mem) {
+		s->mem = CreateCompatibleDC(ref);
+		if (!s->mem) return 0;
+	}
+	if (s->bmp && (s->w != w || s->h != h)) {
+		if (s->old) SelectObject(s->mem, s->old);
+		DeleteObject(s->bmp);
+		s->bmp = NULL;
+		s->old = NULL;
+	}
+	if (!s->bmp) {
+		s->bmp = CreateCompatibleBitmap(ref, w, h);
+		if (!s->bmp) return 0;
+		s->old = SelectObject(s->mem, s->bmp);
+		s->w = w;
+		s->h = h;
+	}
+	s->key = 0;
+	if (memOut) *memOut = s->mem;
+	return 0;
+}
+
+void ScViewCacheCommit(void* owner, int slot, uint64_t key)
+{
+	ScViewSlot* s = ScViewSlotOf(owner, slot, 0);
+	if (s) s->key = key;
+}
+
+void ScViewCacheBlit(void* owner, int slot, HDC dst, int x, int y, int w, int h)
+{
+	ScViewSlot* s = ScViewSlotOf(owner, slot, 0);
+	if (!s || !s->mem || !dst || w < 2 || h < 2) return;
+	BitBlt(dst, x, y, w, h, s->mem, 0, 0, SRCCOPY);
+}
+
+void ScStaffPaintTransportBar(CDC& dc, const CRect& grid, const ScStaffUi* u,
+	const ScEvent* ev, int evCount)
+{
+	if (!u) return;
+	const int pxBeat = u->pxBeat > 0 ? u->pxBeat : SC_PX_BEAT_DEFAULT;
+	const int gridLeft = ScStaffGridLeftPx(grid.left, u, ev, evCount);
+	const int staffOriginY = ScStaffGridBodyTop(grid.top, u);
+	const double phPos = u->previewActive ? u->playheadPos : (double)u->markerTick;
+	int xh = u->previewActive
+		? ScStaffTickToXFrac(phPos, u->scrollX, gridLeft, pxBeat, u, ev, evCount)
+		: ScStaffTickToX(u->markerTick, u->scrollX, gridLeft, pxBeat, u, ev, evCount);
+	if (xh < gridLeft || xh > grid.right) return;
+	COLORREF hc = u->previewActive ? RGB(230, 40, 50) : RGB(200, 50, 50);
+	const int y0 = staffOriginY;
+	const int y1 = grid.bottom;
+	if (u->previewActive) {
+		dc.FillSolidRect(xh, y0, 2, max(1, y1 - y0), hc);
+		return;
+	}
+	for (int y = y0; y < y1; y += 6)
+		dc.FillSolidRect(xh, y, 1, min(3, y1 - y), RGB(200, 120, 120));
+	const int solidTr = u->markerSolidTrack;
+	if (solidTr >= 0 && solidTr < u->trackCount && u->visible[solidTr]) {
+		int ry = staffOriginY - u->scrollY;
+		for (int tr = 0; tr < u->trackCount; tr++) {
+			const int rowH = ScStaffRowH(u, tr);
+			if (tr == solidTr) {
+				const int top = max(ry, staffOriginY);
+				const int bot = min(ry + rowH, grid.bottom);
+				if (bot > top)
+					dc.FillSolidRect(xh, top, 2, bot - top, hc);
+				break;
+			}
+			ry += rowH;
+		}
+	}
 }
 
 void ScStaffPaintStaves(CDC& dc, const CRect& grid, const ScStaffUi* u,
@@ -5851,41 +6145,9 @@ void ScStaffPaintStaves(CDC& dc, const CRect& grid, const ScStaffUi* u,
 	/* Sticky tempo band + ruler on top of scrolled content. */
 	ScStaffPaintStickyHeader(dc, grid, u, ev, evCount, docTempoT, gridLeft, pxBeat, colMaxBand);
 
-	/* Marker / playhead: dotted full-height; solid only on active (markerSolidTrack) row.
-	   Preview playhead stays solid full-height for visibility. */
-	{
-		const double phPos = u->previewActive ? u->playheadPos : (double)u->markerTick;
-		int xh = u->previewActive
-			? ScStaffTickToXFrac(phPos, u->scrollX, gridLeft, pxBeat, u, ev, evCount)
-			: ScStaffTickToX(u->markerTick, u->scrollX, gridLeft, pxBeat, u, ev, evCount);
-		if (xh >= gridLeft && xh <= grid.right) {
-			COLORREF hc = u->previewActive ? RGB(230, 40, 50) : RGB(200, 50, 50);
-			const int y0 = staffOriginY;
-			const int y1 = grid.bottom;
-			if (u->previewActive) {
-				dc.FillSolidRect(xh, y0, 2, max(1, y1 - y0), hc);
-			} else {
-				/* dotted full height */
-				for (int y = y0; y < y1; y += 6)
-					dc.FillSolidRect(xh, y, 1, min(3, y1 - y), RGB(200, 120, 120));
-				const int solidTr = u->markerSolidTrack;
-				if (solidTr >= 0 && solidTr < u->trackCount && u->visible[solidTr]) {
-					int ry = staffOriginY - u->scrollY;
-					for (int tr = 0; tr < u->trackCount; tr++) {
-						const int rowH = ScStaffRowH(u, tr);
-						if (tr == solidTr) {
-							const int top = max(ry, staffOriginY);
-							const int bot = min(ry + rowH, grid.bottom);
-							if (bot > top)
-								dc.FillSolidRect(xh, top, 2, bot - top, hc);
-							break;
-						}
-						ry += rowH;
-					}
-				}
-			}
-		}
-	}
+	/* 再生線はキャッシュに焼かない。スクロールしないフレームは線だけ足す。 */
+	if (!u->paintOmitPlayhead)
+		ScStaffPaintTransportBar(dc, grid, u, ev, evCount);
 
 	if (u->hoverValid && (u->tool == SC_TOOL_PENCIL || u->tool == SC_TOOL_TEMPO) && u->hoverTrack >= 0) {
 		int st = ScStaffVisibleLaneStaffTop(grid, u, u->hoverTrack);
@@ -5916,10 +6178,7 @@ void ScStaffPaintStaves(CDC& dc, const CRect& grid, const ScStaffUi* u,
 			if (oct != 0 && !u->placeRest) {
 				dc.SetBkMode(TRANSPARENT);
 				dc.SetTextColor(RGB(140, 90, 20));
-				CFont of;
-				of.CreateFont(12, 0, 0, 0, FW_BOLD, 0, 0, 0, DEFAULT_CHARSET,
-					OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
-				CFont* old = dc.SelectObject(&of);
+				CFont* old = dc.SelectObject(ScStaffCachedFont(12, FW_BOLD, L"Segoe UI"));
 				const wchar_t* lab = ScStaffOttavaLabel(oct);
 				const int written0 = ScStaffSoundingToWritten(u->hoverNote, oct);
 				const int y0 = ScStaffMidiNoteYTrack(u, u->hoverTrack, st, written0, u->hoverTick, ev, evCount);

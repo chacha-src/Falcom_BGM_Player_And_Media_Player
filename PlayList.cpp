@@ -13316,6 +13316,15 @@ void CPlayList::plugs(CString fff, playlistdata *p,TCHAR* kpi, BYTE& kv)
 				if (score > best) {
 					best = score;
 					pick = i;
+					/* .mid は拡張子照合で kvar を渡す。ここを 0 のままだと
+					   同アーキの Open が v2 でも v5 でもなく、RCP 等が無音で戻る。 */
+					kvS = kvar[i][0];
+					if (!kvS) {
+						for (int j = 1; j < 300 && ext[i][j] != L""; ++j) {
+							if (kvar[i][j]) { kvS = kvar[i][j]; break; }
+						}
+					}
+					if (!kvS) kvS = 5;
 				}
 			}
 			if (pick >= 0) {
