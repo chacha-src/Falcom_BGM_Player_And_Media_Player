@@ -3586,7 +3586,7 @@ static void BuildSongPlan(BarInfo* bars, int nBars, int style, int pat, int vari
 		return pat & 15;
 	};
 	auto chordFromTable = [&](int secIdx, int lane, int pos, int* outOff, int* outTy) {
-		uint8_t packed = kScChord[style][secIdx & 3][lane & 3][pos & 7];
+		uint8_t packed = kScChord[style][secIdx & 3][lane & 7][pos & 7];
 		int o = (int)(packed & 15);
 		int t = (int)((packed >> 4) & 7);
 		if (o >= 12) o %= 12;
@@ -3599,38 +3599,39 @@ static void BuildSongPlan(BarInfo* bars, int nBars, int style, int pat, int vari
 	for (int i = 0; i < nBars; i++) {
 		const int arr = arrOf(bars[i]);
 		if (bars[i].section == SEC_INTRO) {
-			/* イントロ専用テーブル（kScChord[style][0]）。最後だけ終止スロット(7)へ接続。 */
+			/* イントロ専用テーブル（kScChord[style][0]・8レーン）。最後だけ終止接続スロット(7)へ。 */
 			int blkLen = (bars[i].secBlk > 0) ? bars[i].secBlk : introTot;
 			int k = (bars[i].secBlk > 0) ? bars[i].secLocal : introCur++;
 			if (blkLen < 1) blkLen = 1;
 			int pos = (blkLen >= 2 && k == blkLen - 1) ? 7 : (k & 7);
 			int offI = 0, tyI = homeType;
-			chordFromTable(0, (arr ^ variation) & 3, pos, &offI, &tyI);
+			chordFromTable(0, (arr ^ variation) & 7, pos, &offI, &tyI);
 			putChord(bars[i], offI, tyI);
 			continue;
 		}
 		if (bars[i].section == SEC_END) {
-			/* エンディング専用テーブル（kScChord[style][3]）。最終小節は必ず主和音スロット(7)へ着地。 */
+			/* エンディング専用テーブル（kScChord[style][3]・8レーン）。
+			   残り4小節からは常に slot 4→5→6(緊張カデンツ)→7(主和音解決) を辿る。 */
 			int blkLen = (bars[i].secBlk > 0) ? bars[i].secBlk : endTot;
 			int k = (bars[i].secBlk > 0) ? bars[i].secLocal : endCur++;
 			if (blkLen < 1) blkLen = 1;
 			int rem = blkLen - 1 - k;
-			int pos = (rem == 0) ? 7 : ((rem == 1) ? 6 : (k & 7));
+			int pos = (rem <= 3) ? (7 - rem) : (k & 3);
 			int offE = 0, tyE = homeType;
-			chordFromTable(3, (arr ^ variation) & 3, pos, &offE, &tyE);
+			chordFromTable(3, (arr ^ variation) & 7, pos, &offE, &tyE);
 			putChord(bars[i], offE, tyE);
 			continue;
 		}
 		if (bars[i].section == SEC_BREAK) {
 			if (bars[i].voiced && !useProg) continue;
-			/* 間奏専用テーブル（kScChord[style][2]）。本体とは明確に別進行。 */
+			/* 間奏専用テーブル（kScChord[style][2]・8レーン）。本体とは完全に別和声構造。 */
 			int blkLen = (bars[i].secBlk > 0) ? bars[i].secBlk : breakTot;
 			int k = (bars[i].secBlk > 0) ? bars[i].secLocal : breakCur++;
 			if (blkLen < 1) blkLen = 1;
 			int rem = blkLen - 1 - k;
 			int pos = (rem == 0) ? 7 : (k & 7);
 			int offK = 0, tyK = homeType;
-			chordFromTable(2, ((arr ^ 1) ^ variation) & 3, pos, &offK, &tyK);
+			chordFromTable(2, ((arr ^ 3) ^ variation) & 7, pos, &offK, &tyK);
 			putChord(bars[i], offK, tyK);
 			continue;
 		}
@@ -3652,7 +3653,7 @@ static void BuildSongPlan(BarInfo* bars, int nBars, int style, int pat, int vari
 			else if ((arr & 4) && p12 == 10) { off = 5; ty = CH_MAJ; }
 		} else {
 			const BarPlan& pl = PlanOfBar(at);
-			int lane = (arr + (pl.sec >= 3 ? 1 : 0) + (pl.sec >= 6 ? 1 : 0) + (variation & 1)) & 3;
+			int lane = (arr + (pl.sec >= 3 ? 2 : 0) + (pl.sec >= 6 ? 2 : 0) + (variation & 1)) & 7;
 			chordFromTable(1, lane, at & 7, &off, &ty);
 		}
 		putChord(bars[i], off, ty);
@@ -11588,16 +11589,23 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 			fillRole(colM, nColor, (uint16_t)(0x0101 & slotLow));
 			if (nHarm > 1 && !innBlock) innBlock = innM;
 		}
-		s_secIdx = (b.section == SEC_INTRO) ? introAt : (b.section == SEC_BREAK) ? breakAt : 0;
+		const int endLocal = (b.section == SEC_END) ? (secActive ? (int)b.secLocal : (endI > 0 ? endI - 1 : 0)) : 0;
+		s_secIdx = (b.section == SEC_INTRO) ? introAt : (b.section == SEC_BREAK) ? breakAt : endLocal;
 		if (secActive)
-			s_secLen = (b.section == SEC_INTRO || b.section == SEC_BREAK) ? (secBlkLen > 0 ? secBlkLen : 1) : 1;
+			s_secLen = (b.section == SEC_INTRO || b.section == SEC_BREAK || b.section == SEC_END) ? (secBlkLen > 0 ? secBlkLen : 1) : 1;
 		else
-			s_secLen = (b.section == SEC_INTRO) ? (introN > 0 ? introN : 1) : (b.section == SEC_BREAK) ? (breakN > 0 ? breakN : 1) : 1;
+			s_secLen = (b.section == SEC_INTRO) ? (introN > 0 ? introN : 1)
+				: (b.section == SEC_BREAK) ? (breakN > 0 ? breakN : 1)
+				: (b.section == SEC_END) ? (endN > 0 ? endN : 1) : 1;
 		/* エンディングの後ろに曲が続く場合、最終小節でも s_endRem=1 として白玉停止を防ぎターンアラウンド演奏させる */
 		s_endRem = (b.section == SEC_END) ? ((endFromEnd <= 0 && b.hasNextBar) ? 1 : endFromEnd) : 0;
+		s_nextRootPc = (b.root >= 0) ? b.root : effTonic;
+		for (int j = bi + 1; j < nBars; j++) {
+			if (bars[j].t0 > b.t0 && bars[j].root >= 0) { s_nextRootPc = bars[j].root; break; }
+		}
 		const int barWrote = *evCount;
 		{
-			int local = (b.section == SEC_BODY) ? barAt : (secActive ? (int)b.secLocal : barAt);
+			int local = (b.section == SEC_BODY) ? barAt : (secActive ? (int)b.secLocal : s_secIdx);
 			/* 同一時刻(t0)に並ぶ並列カード数を検出し、ブランチ番号と並列数を伴奏エンジンへ渡す。 */
 			int parIdx = 0, parCount = 0;
 			for (int pj = 0; pj < nBars; pj++) {

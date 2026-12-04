@@ -339,6 +339,16 @@ IDR_CSO_TAC_CSWX        RCDATA                  "res\\cso\\tac_cswx.cso"
 
 IDR_CSO_TAC_VSPWX       RCDATA                  "res\\cso\\tac_vspwx.cso"
 
+IDR_CSO_TAC_CSERO       RCDATA                  "res\\cso\\tac_csero.cso"
+
+IDR_CSO_TAC_VSERO       RCDATA                  "res\\cso\\tac_vsero.cso"
+
+IDR_CSO_TAC_VSEROPT     RCDATA                  "res\\cso\\tac_vseropt.cso"
+
+IDR_CSO_TAC_GSERO       RCDATA                  "res\\cso\\tac_gsero.cso"
+
+IDR_CSO_TAC_PSERO       RCDATA                  "res\\cso\\tac_psero.cso"
+
 IDR_CSO_TAC_PSGM        RCDATA                  "res\\cso\\tac_psgm.cso"
 
 IDR_CSO_TAC_PSGH        RCDATA                  "res\\cso\\tac_psgh.cso"

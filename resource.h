@@ -2484,6 +2484,11 @@
 #define IDR_CSO_TAC_PSSKY17             5020
 #define IDR_CSO_TAC_PSSKY18             5021
 #define IDR_CSO_TAC_PSSKY19             5022
+#define IDR_CSO_TAC_CSERO               5023
+#define IDR_CSO_TAC_VSERO               5024
+#define IDR_CSO_TAC_VSEROPT             5025
+#define IDR_CSO_TAC_GSERO               5026
+#define IDR_CSO_TAC_PSERO               5027
 #define IDR_GS_WOPN                     399
 #define IDR_XG_WOPN                     402
 
