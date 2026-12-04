@@ -8,7 +8,8 @@
    EnumOutputs / QueryVideoMemoryInfo / ディスプレイクラス全レジストリ走査は
    切れたモニタやドライバ待ちで数十秒〜1分かかる。表示名には要らない。 */
 static S3GpuProbe g_s3GpuCache;
-static BOOL g_s3GpuCached = FALSE;
+static volatile LONG g_s3GpuCached = 0;
+static SRWLOCK g_s3GpuLock = SRWLOCK_INIT;
 
 static BOOL S3GpuNameMatches(const wchar_t* a, const wchar_t* b)
 {
@@ -22,8 +23,16 @@ static BOOL S3GpuNameMatches(const wchar_t* a, const wchar_t* b)
 BOOL S3GpuProbePrimary(S3GpuProbe* out)
 {
 	if (!out) return FALSE;
-	if (g_s3GpuCached) {
+	if (InterlockedCompareExchange(&g_s3GpuCached, 0, 0) != 0) {
+		AcquireSRWLockShared(&g_s3GpuLock);
 		*out = g_s3GpuCache;
+		ReleaseSRWLockShared(&g_s3GpuLock);
+		return out->name[0] != 0;
+	}
+	AcquireSRWLockExclusive(&g_s3GpuLock);
+	if (InterlockedCompareExchange(&g_s3GpuCached, 0, 0) != 0) {
+		*out = g_s3GpuCache;
+		ReleaseSRWLockExclusive(&g_s3GpuLock);
 		return out->name[0] != 0;
 	}
 	ZeroMemory(out, sizeof(*out));
@@ -95,7 +104,8 @@ BOOL S3GpuProbePrimary(S3GpuProbe* out)
 		wcsncpy_s(out->name, primaryName, _TRUNCATE);
 
 	g_s3GpuCache = *out;
-	g_s3GpuCached = TRUE;
+	InterlockedExchange(&g_s3GpuCached, 1);
+	ReleaseSRWLockExclusive(&g_s3GpuLock);
 	return out->name[0] != 0;
 }
 

@@ -18,6 +18,7 @@
 #include "SevenZipDec.h"
 #include "ZpaqRun.h"
 
+static const TCHAR* kUpdateUrlPrimaryZstV2 = _T("https://ppp.oohara.jp/download/oggYSEDbgm09a_uni_avx2_VC2026_v2.oxz");
 static const TCHAR* kUpdateUrlPrimaryZst = _T("https://ppp.oohara.jp/download/oggYSEDbgm09a_uni_avx2_VC2026.oxz");
 static const TCHAR* kUpdateUrlPrimary7z = _T("https://ppp.oohara.jp/download/oggYSEDbgm09a_uni_avx2_VC2026.7z");
 static const TCHAR* kUpdateUrlPrimary = _T("https://ppp.oohara.jp/download/oggYSEDbgm09a_uni_avx2_VC2026.zip");
@@ -106,43 +107,94 @@ static bool OfflineHelpTryCopyFromTempDirs(const CString& destPath)
 	return false;
 }
 
-// UpdateCheck と同じ ZIP URL 解決（簡易: HEAD で存在確認）
-static CString OfflineHelpResolveZipUrl()
+struct OfflineHelpHeadTask {
+	const TCHAR* url;
+	bool ok;
+};
+
+static DWORD WINAPI OfflineHelpHeadWorker(LPVOID param)
 {
-	HINTERNET hInternet = InternetOpen(_T("oggOfflineHelp/1.0"), INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0);
-	if (!hInternet)
-		return CString();
+	OfflineHelpHeadTask* t = (OfflineHelpHeadTask*)param;
+	if (!t || !t->url) return 0;
+	HINTERNET hInet = InternetOpen(_T("oggOfflineHelp/1.0"), INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0);
+	if (!hInet) return 0;
+	DWORD timeout = 4500;
+	InternetSetOption(hInet, INTERNET_OPTION_CONNECT_TIMEOUT, &timeout, sizeof(timeout));
+	InternetSetOption(hInet, INTERNET_OPTION_RECEIVE_TIMEOUT, &timeout, sizeof(timeout));
+	InternetSetOption(hInet, INTERNET_OPTION_SEND_TIMEOUT, &timeout, sizeof(timeout));
 
-	DWORD timeout = 5000;
-	InternetSetOption(hInternet, INTERNET_OPTION_CONNECT_TIMEOUT, &timeout, sizeof(timeout));
-	InternetSetOption(hInternet, INTERNET_OPTION_RECEIVE_TIMEOUT, &timeout, sizeof(timeout));
-
-	const TCHAR* urls[6] = {
-		kUpdateUrlPrimaryZst, kUpdateUrlPrimary7z, kUpdateUrlPrimary,
-		kUpdateUrlFallbackZst, kUpdateUrlFallback7z, kUpdateUrlFallback
-	};
-	CString found;
-	for (int i = 0; i < 6; ++i)
-	{
-		CString noCache;
-		noCache.Format(_T("%s?t=%lld"), urls[i], (long long)time(NULL));
-		DWORD flags = INTERNET_FLAG_RELOAD | INTERNET_FLAG_NO_CACHE_WRITE | INTERNET_FLAG_PRAGMA_NOCACHE | INTERNET_FLAG_SECURE;
-		HINTERNET hConnect = InternetOpenUrl(hInternet, noCache, NULL, 0, flags, 0);
-		if (!hConnect)
-			continue;
-		DWORD statusCode = 0;
-		DWORD statusCodeLen = sizeof(statusCode);
-		const BOOL ok = HttpQueryInfo(hConnect, HTTP_QUERY_STATUS_CODE | HTTP_QUERY_FLAG_NUMBER,
-			&statusCode, &statusCodeLen, NULL);
-		InternetCloseHandle(hConnect);
-		if (ok && statusCode == 200)
-		{
-			found = urls[i];
-			break;
+	TCHAR hostBuf[256] = {};
+	TCHAR pathBuf[1024] = {};
+	URL_COMPONENTS uc = {};
+	uc.dwStructSize = sizeof(uc);
+	uc.lpszHostName = hostBuf;
+	uc.dwHostNameLength = _countof(hostBuf);
+	uc.lpszUrlPath = pathBuf;
+	uc.dwUrlPathLength = _countof(pathBuf);
+	if (InternetCrackUrl(t->url, 0, 0, &uc) && hostBuf[0]) {
+		const bool isHttps = (uc.nScheme == INTERNET_SCHEME_HTTPS);
+		const INTERNET_PORT port = uc.nPort ? uc.nPort : (isHttps ? INTERNET_DEFAULT_HTTPS_PORT : INTERNET_DEFAULT_HTTP_PORT);
+		HINTERNET hConn = InternetConnect(hInet, hostBuf, port, NULL, NULL, INTERNET_SERVICE_HTTP, 0, 0);
+		if (hConn) {
+			CString obj;
+			obj.Format(_T("%s?t=%lld"), pathBuf[0] ? pathBuf : _T("/"), (long long)time(NULL));
+			DWORD flags = INTERNET_FLAG_RELOAD | INTERNET_FLAG_NO_CACHE_WRITE | INTERNET_FLAG_PRAGMA_NOCACHE | INTERNET_FLAG_NO_UI;
+			if (isHttps) {
+				flags |= INTERNET_FLAG_SECURE
+					| INTERNET_FLAG_IGNORE_CERT_DATE_INVALID
+					| INTERNET_FLAG_IGNORE_CERT_CN_INVALID;
+			}
+			HINTERNET hReq = HttpOpenRequest(hConn, _T("HEAD"), obj, NULL, NULL, NULL, flags, 0);
+			if (hReq) {
+				if (HttpSendRequest(hReq, NULL, 0, NULL, 0)) {
+					DWORD statusCode = 0, statusCodeLen = sizeof(statusCode);
+					if (HttpQueryInfo(hReq, HTTP_QUERY_STATUS_CODE | HTTP_QUERY_FLAG_NUMBER, &statusCode, &statusCodeLen, NULL)
+						&& statusCode == 200) {
+						t->ok = true;
+					}
+				}
+				InternetCloseHandle(hReq);
+			}
+			InternetCloseHandle(hConn);
 		}
 	}
-	InternetCloseHandle(hInternet);
-	return found;
+	InternetCloseHandle(hInet);
+	return 0;
+}
+
+// UpdateCheck の並列プリフェッチ結果を優先使用。未解決時は並列 HEAD で存在確認（固定配列・std 不使用）
+static CString OfflineHelpResolveZipUrl()
+{
+	TCHAR cachedUrl[512] = {};
+	if (UpdateCheckGetCachedUpdateUrl(cachedUrl, _countof(cachedUrl), NULL) && cachedUrl[0])
+		return CString(cachedUrl);
+
+	OfflineHelpHeadTask tasks[7] = {
+		{ kUpdateUrlPrimaryZstV2, false },
+		{ kUpdateUrlPrimaryZst, false },
+		{ kUpdateUrlPrimary7z, false },
+		{ kUpdateUrlPrimary, false },
+		{ kUpdateUrlFallbackZst, false },
+		{ kUpdateUrlFallback7z, false },
+		{ kUpdateUrlFallback, false }
+	};
+	HANDLE th[7] = {};
+	int started = 0;
+	for (int i = 0; i < 7; ++i) {
+		HANDLE h = CreateThread(NULL, 0, OfflineHelpHeadWorker, &tasks[i], 0, NULL);
+		if (h) th[started++] = h;
+		else OfflineHelpHeadWorker(&tasks[i]);
+	}
+	if (started > 0) {
+		WaitForMultipleObjects((DWORD)started, th, TRUE, INFINITE);
+		for (int i = 0; i < started; ++i)
+			CloseHandle(th[i]);
+	}
+	for (int i = 0; i < 7; ++i) {
+		if (tasks[i].ok)
+			return CString(tasks[i].url);
+	}
+	return CString();
 }
 
 static bool OfflineHelpHttpDownload(const CString& url, const CString& localPath)

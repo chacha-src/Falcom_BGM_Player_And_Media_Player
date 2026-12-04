@@ -19,7 +19,28 @@
 #include "MpSidecar.h"
 #include "XfadePlayback.h"
 #include "VstMidiEngine.h"
+#include "KpiEnumCache.h"
+#include "AudioDevSync.h"
+#include "Soft3DGpuInfo.h"
+#include "CEmu/cemu_catalog.h"
 #include "direct.h"
+#include <process.h>
+
+extern void OggInitWinFilterOnce();
+
+static unsigned __stdcall OggPrewarmMiscThread(void*)
+{
+	OggInitWinFilterOnce();
+	S3GpuProbe probe = {};
+	S3GpuProbePrimary(&probe);
+	return 0;
+}
+
+static unsigned __stdcall OggPrewarmCemuCatalogThread(void*)
+{
+	CEmuMgrEnsureCatalog(CEmuMgrGet());
+	return 0;
+}
 #ifdef _DEBUG
 #define new DEBUG_NEW
 #undef THIS_FILE
@@ -278,8 +299,34 @@ BOOL COggApp::ExitInstance()
 	return rc;
 }
 
+struct OggStartupThreadParam {
+	TCHAR exeDir[1024];
+};
+
+static unsigned __stdcall OggBackgroundStartupCheckThread(void* pArg)
+{
+	OggStartupThreadParam* param = static_cast<OggStartupThreadParam*>(pArg);
+	if (param) {
+		UpdateCheckPrefetchStartup();
+		RunStartupUpdateCheck();
+		OfflineHelpEnsureAvailable();
+		EnsureD3dCompilerAvailable();
+		EnsureOggHost32Available();
+
+		KpiInstall_SilentUpdateKbsasami(param->exeDir);
+		KpiInstall_SilentUpdateFmpmd(param->exeDir);
+		KpiInstall_SilentUpdateFmMonKpis(param->exeDir);
+
+		delete param;
+	}
+	return 0;
+}
+
 BOOL COggApp::InitInstance()
 {
+	extern DWORD g_oggUiThreadId;
+	g_oggUiThreadId = ::GetCurrentThreadId();
+
 	if (m_lpCmdLine && _tcsstr(m_lpCmdLine, _T("-spiralbfs"))) {
 		int rc = otac::TacSpiralAuditRun(L"C:\\projects\\APPLICATION3\\ogg_all2022\\spiral_bfs_result.txt");
 		exit(rc);
@@ -361,9 +408,21 @@ BOOL COggApp::InitInstance()
 		_snwprintf_s(cemuData, _TRUNCATE, L"%sdata", karento2);
 		CEmuMgrInit(CEmuMgrGet(), cemuData);
 	}
+	// 重い独立処理（KPIキャッシュ検証・DX11初期化・WASAPI端末列挙・GPU情報・窓関数・CEmuカタログ）を
+	// 画面生成と同時並行でマルチスレッド先行開始する（待ち時間を徹底排除）
+	KpiEnumCache_PreloadAsync(karento2);
+	GpuDx11_StartupAsync();
+	AudioDevPreloadAsync();
+	{
+		HANDLE hMisc = (HANDLE)_beginthreadex(NULL, 0, OggPrewarmMiscThread, NULL, 0, NULL);
+		if (hMisc) ::CloseHandle(hMisc);
+	}
+	if (CEmuCatalogCacheIsCurrent(CEmuMgrGet()->dataRoot)) {
+		HANDLE hCat = (HANDLE)_beginthreadex(NULL, 0, OggPrewarmCemuCatalogThread, NULL, 0, NULL);
+		if (hCat) ::CloseHandle(hCat);
+	}
 	if (DatArc_Init(karento2))
 		DatArc_Chdir();
-	GpuDx11_Startup();
 	ZeroMemory(&savedata,sizeof(save));
 	savedata.supe=1;
 	savedata.xx=-10000;
@@ -879,6 +938,9 @@ BOOL COggApp::InitInstance()
 	// 含んでいたか。含む.datは ms2 を一度だけ誤って ×16 した不具合版で保存されたもの。
 	bool datHadMpFields = false;
 	int datFileSize = 0;
+	bool savedataLoadedExact = false;
+	save savedataInitialSnapshot;
+	ZeroMemory(&savedataInitialSnapshot, sizeof(savedataInitialSnapshot));
 	if(ab.Open(L"oggYSEDbgmu.dat",CFile::modeRead | CFile::shareDenyWrite,NULL)!=TRUE && ac.Open(L"oggYSEDbgm.dat",CFile::modeRead | CFile::shareDenyWrite,NULL)==TRUE){
 		ac.Close();
 		AfxMessageBox(LL14(L"ANSI版からのコンバートを行います。", L"Converting from ANSI version.", L"Conversion depuis la version ANSI en cours.", L"Conversione dalla versione ANSI in corso.", L"Convirtiendo desde version ANSI.", L"ANSI 버전에서 변환합니다.", L"正在从ANSI版本转换。", L"جاري التحويل من إصدار ANSI.", L"Конвертация из версии ANSI.", L"Konvertierung von ANSI-Version.", L"Convertendo da versao ANSI.", L"Converteren van ANSI-versie.", L"Konwertowanie z wersji ANSI.", L"ANSI surumunden donusturuluyor."));
@@ -890,6 +952,9 @@ BOOL COggApp::InitInstance()
 	CFile ab;
 	bool datHadMpFields = false;
 	int datFileSize = 0;
+	bool savedataLoadedExact = false;
+	save savedataInitialSnapshot;
+	ZeroMemory(&savedataInitialSnapshot, sizeof(savedataInitialSnapshot));
 	if(ab.Open("oggYSEDbgm.dat",CFile::modeRead | CFile::shareDenyWrite,NULL)!=TRUE){
 #endif
 	}else{
@@ -899,6 +964,10 @@ BOOL COggApp::InitInstance()
 			const int toRead = (a < (int)sizeof(save)) ? a : (int)sizeof(save);
 			ab.Read(&savedata, toRead);
 			ab.Close();
+			if (a == (int)sizeof(save)) {
+				memcpy(&savedataInitialSnapshot, &savedata, sizeof(save));
+				savedataLoadedExact = true;
+			}
 			// 末尾にフィールドを追加すると旧.datは sizeof(save) より小さくなるが、
 			// それだけで「旧形式」と決めつけると、saveversion を既に持つ中間
 			// バージョンの.datまで version 0 とみなして ms2 を再変換(×16)し、
@@ -2444,19 +2513,21 @@ BOOL COggApp::InitInstance()
 	}
 	_tchdir(karento2);
 	DatArc_Chdir();
+	UiSubGeomFlushCurrent();
+	if (!savedataLoadedExact || memcmp(&savedata, &savedataInitialSnapshot, sizeof(save)) != 0) {
 #if _UNICODE
-	if (ab.Open(L"oggYSEDbgmu.dat", CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive, NULL) == TRUE) {
+		if (ab.Open(L"oggYSEDbgmu.dat", CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive, NULL) == TRUE) {
 #else
-	if (ab.Open("oggYSEDbgm.dat", CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive, NULL) == TRUE) {
+		if (ab.Open("oggYSEDbgm.dat", CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive, NULL) == TRUE) {
 #endif
-		UiSubGeomFlushCurrent();
-		ab.Write(&savedata, sizeof(save));
-		ab.Close();
+			ab.Write(&savedata, sizeof(save));
+			ab.Close();
 #if _UNICODE
-		DatArc_Commit(L"oggYSEDbgmu.dat");
+			DatArc_Commit(L"oggYSEDbgmu.dat");
 #else
-		DatArc_Commit("oggYSEDbgm.dat");
+			DatArc_Commit("oggYSEDbgm.dat");
 #endif
+		}
 	}
 
 	// 曲ごとのオーディオ/DSP パラメータ(別ファイル)を読み込む
@@ -2468,17 +2539,17 @@ BOOL COggApp::InitInstance()
 	// (playlistu*.dat をディスクから走査。UI 未作成でも可)
 	SongParams_ConvertKeysIfNeeded();
 
-	// モード選択画面やメイン画面を開く前に更新を確認する。
-	// サイレント更新も同じ簡易UIで見せ、無ければすぐ閉じて起動へ。
-	UpdateBusyShowCheck();
-	RunStartupUpdateCheck();
-	OfflineHelpEnsureAvailable();
-	EnsureD3dCompilerAvailable();
-	EnsureOggHost32Available();
-	KpiInstall_SilentUpdateKbsasami(karento2);
-	KpiInstall_SilentUpdateFmpmd(karento2);
-	KpiInstall_SilentUpdateFmMonKpis(karento2);
-	UpdateBusyCloseUi();
+	// モード選択画面やメイン画面を速やかに開くため、更新確認・プリフェッチ・各種サイレント更新をバックグラウンドスレッドで非同期に処理します。
+	OggStartupThreadParam* threadParam = new OggStartupThreadParam();
+	if (threadParam) {
+		_tcscpy_s(threadParam->exeDir, 1024, karento2);
+		HANDLE hThread = (HANDLE)_beginthreadex(NULL, 0, OggBackgroundStartupCheckThread, threadParam, 0, NULL);
+		if (hThread) {
+			::CloseHandle(hThread);
+		} else {
+			delete threadParam;
+		}
+	}
 
 	// 起動時のモード選択(ファルコムbgm特化型画面 / メディアプレイヤー画面)
 	if (savedata.startupAsk) {

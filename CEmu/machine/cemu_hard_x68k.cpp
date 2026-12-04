@@ -222,6 +222,8 @@ CHardX68k::CHardX68k()
 	, softMfp_(0)
 	, mfpTdAcc_(0)
 	, mfpTcAcc_(0)
+	, mfpTaAcc_(0)
+	, mfpTbAcc_(0)
 	, mfpIrqPending_(0)
 	, mfpIrqVec_(0)
 {
@@ -437,7 +439,15 @@ void CHardX68k::Write8(unsigned addr, uint8_t data)
 		return;
 	}
 	if ((addr >= 0xe88000u && addr <= 0xe88fffu) || (addr >= 0xe8a000u && addr <= 0xe8afffu)) {
-		mfp_[addr & 0xfffu] = data;
+		const unsigned off = addr & 0xfffu;
+		/* IPR は読出専用。ISR は 0 を書いたビットだけ落ちる（EOI）。 */
+		if (off == 0x0bu || off == 0x0du)
+			return;
+		if (off == 0x0fu || off == 0x11u) {
+			mfp_[off] = (uint8_t)(mfp_[off] & data);
+			return;
+		}
+		mfp_[off] = data;
 		return;
 	}
 	if (addr >= (unsigned)kExtBase && addr < (unsigned)kExtBase + (unsigned)kExtBytes) {
@@ -717,9 +727,38 @@ void CHardX68k::MixAdpcm(int16_t* stereo, int frames)
 }
 
 /* IRQ 配送 */
+static void X68MfpSetCh(uint8_t* mfp, unsigned ch, int isr, int on)
+{
+	unsigned off;
+	uint8_t bit;
+	if (ch >= 8u) {
+		off = isr ? 0x0fu : 0x0bu;
+		bit = (uint8_t)(1u << (ch - 8u));
+	} else {
+		off = isr ? 0x11u : 0x0du;
+		bit = (uint8_t)(1u << ch);
+	}
+	if (on)
+		mfp[off] = (uint8_t)(mfp[off] | bit);
+	else
+		mfp[off] = (uint8_t)(mfp[off] & (uint8_t)~bit);
+}
+
+static int X68MfpIsrOn(const uint8_t* mfp, unsigned ch)
+{
+	if (ch >= 8u)
+		return (mfp[0x0f] & (uint8_t)(1u << (ch - 8u))) != 0;
+	return (mfp[0x11] & (uint8_t)(1u << ch)) != 0;
+}
+
 int CHardX68k::AckMfpIrq()
 {
 	const int vec = mfpIrqVec_ ? (int)mfpIrqVec_ : M68K_INT_ACK_AUTOVECTOR;
+	if (mfpIrqVec_) {
+		const unsigned ch = (unsigned)mfpIrqVec_ & 0x0fu;
+		X68MfpSetCh(mfp_, ch, 0, 0);
+		X68MfpSetCh(mfp_, ch, 1, 1);
+	}
 	mfpIrqPending_ = 0;
 	mfpIrqVec_ = 0;
 	return vec;
@@ -745,6 +784,52 @@ void CHardX68k::TickMfp(int cpuCycles)
 	int minPeriod = cpuHz_ / 4000;
 	if (minPeriod < 1) minPeriod = 1;
 
+	/* Timer A 源 13、B 源 8。C は 5、D は 4。A/B は TACR/TBCR の bit4-3 が
+	   00 のとき停止。音楽ドライバは A か B をテンポに使う。 */
+	const unsigned tacr = mfp_[0x19];
+	const unsigned tbcr = mfp_[0x1b];
+	const int preA = kPre[tacr & 7u];
+	const int preB = kPre[tbcr & 7u];
+	const unsigned iera = mfp_[0x07];
+	const unsigned imra = mfp_[0x13];
+	if ((iera & 0x20u) && (imra & 0x20u) && ((tacr >> 3) & 3u) && preA > 0) {
+		unsigned count = mfp_[0x1f] ? (unsigned)mfp_[0x1f] : 256u;
+		int periodCy = (int)(((int64_t)cpuHz_ * (int64_t)count * (int64_t)preA) / mfpClk);
+		if (periodCy < minPeriod) periodCy = minPeriod;
+		mfpTaAcc_ += cpuCycles;
+		if (mfpTaAcc_ >= periodCy) {
+			mfpTaAcc_ -= periodCy;
+			const unsigned vec = (vr & 0xf0u) | 0x0du;
+			const unsigned isr = Read32(vec * 4u) & 0xffffffu;
+			if (isr >= 0x400u && isr < 0x00f00000u && !X68MfpIsrOn(mfp_, 13u)) {
+				X68MfpSetCh(mfp_, 13u, 0, 1);
+				mfpIrqPending_ = 1;
+				mfpIrqVec_ = (uint8_t)vec;
+			}
+		}
+	} else {
+		mfpTaAcc_ = 0;
+	}
+	if (mfpIrqPending_) return;
+	if ((iera & 0x01u) && (imra & 0x01u) && ((tbcr >> 3) & 3u) && preB > 0) {
+		unsigned count = mfp_[0x21] ? (unsigned)mfp_[0x21] : 256u;
+		int periodCy = (int)(((int64_t)cpuHz_ * (int64_t)count * (int64_t)preB) / mfpClk);
+		if (periodCy < minPeriod) periodCy = minPeriod;
+		mfpTbAcc_ += cpuCycles;
+		if (mfpTbAcc_ >= periodCy) {
+			mfpTbAcc_ -= periodCy;
+			const unsigned vec = (vr & 0xf0u) | 0x08u;
+			const unsigned isr = Read32(vec * 4u) & 0xffffffu;
+			if (isr >= 0x400u && isr < 0x00f00000u && !X68MfpIsrOn(mfp_, 8u)) {
+				X68MfpSetCh(mfp_, 8u, 0, 1);
+				mfpIrqPending_ = 1;
+				mfpIrqVec_ = (uint8_t)vec;
+			}
+		}
+	} else {
+		mfpTbAcc_ = 0;
+	}
+	if (mfpIrqPending_) return;
 	/* Timer D 源 4 → vec (VR&F0)|4 → VR=$40 なら $110。Timer C 源 5 → $114。 */
 	const int preD = kPre[tcdcr & 7u];
 	const int preC = kPre[(tcdcr >> 4) & 7u];
@@ -757,7 +842,8 @@ void CHardX68k::TickMfp(int cpuCycles)
 			mfpTdAcc_ -= periodCy;
 			const unsigned vec = (vr & 0xf0u) | 4u;
 			const unsigned isr = Read32(vec * 4u) & 0xffffffu;
-			if (isr >= 0x400u && isr < 0x00f00000u) {
+			if (isr >= 0x400u && isr < 0x00f00000u && !X68MfpIsrOn(mfp_, 4u)) {
+				X68MfpSetCh(mfp_, 4u, 0, 1);
 				mfpIrqPending_ = 1;
 				mfpIrqVec_ = (uint8_t)vec;
 			}
@@ -775,7 +861,8 @@ void CHardX68k::TickMfp(int cpuCycles)
 			mfpTcAcc_ -= periodCy;
 			const unsigned vec = (vr & 0xf0u) | 5u;
 			const unsigned isr = Read32(vec * 4u) & 0xffffffu;
-			if (isr >= 0x400u && isr < 0x00f00000u) {
+			if (isr >= 0x400u && isr < 0x00f00000u && !X68MfpIsrOn(mfp_, 5u)) {
+				X68MfpSetCh(mfp_, 5u, 0, 1);
 				mfpIrqPending_ = 1;
 				mfpIrqVec_ = (uint8_t)vec;
 			}
@@ -1564,6 +1651,8 @@ int CHardX68k::LoadRoms(CEmuZipFs* fs, const CEmuGameEntry* ge, unsigned titleCo
 	mfp_[0x17] = 0x40; /* VR: Timer D → vec $44 → $110（ベクタ） */
 	mfpTdAcc_ = 0;
 	mfpTcAcc_ = 0;
+	mfpTaAcc_ = 0;
+	mfpTbAcc_ = 0;
 	mfpIrqPending_ = 0;
 	mfpIrqVec_ = 0;
 	dosFileCount_ = 0;

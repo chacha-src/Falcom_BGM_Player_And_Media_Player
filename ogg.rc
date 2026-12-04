@@ -345,6 +345,12 @@ IDR_CSO_TAC_PSGH        RCDATA                  "res\\cso\\tac_psgh.cso"
 
 IDR_CSO_TAC_PSGK        RCDATA                  "res\\cso\\tac_psgk.cso"
 
+IDR_CSO_TAC_PSGS        RCDATA                  "res\\cso\\tac_psgs.cso"
+
+IDR_CSO_TAC_PSGJ        RCDATA                  "res\\cso\\tac_psgj.cso"
+
+IDR_CSO_TAC_PSGC        RCDATA                  "res\\cso\\tac_psgc.cso"
+
 IDR_CSO_TAC_VSSSH       RCDATA                  "res\\cso\\tac_vsssh.cso"
 
 IDR_CSO_TAC_VSSBSH      RCDATA                  "res\\cso\\tac_vssbsh.cso"
@@ -404,6 +410,12 @@ IDR_CSO_TAC_PSSKY14     RCDATA                  "res\\cso\\tac_pssky14.cso"
 IDR_CSO_TAC_PSSKY15     RCDATA                  "res\\cso\\tac_pssky15.cso"
 
 IDR_CSO_TAC_PSSKY16     RCDATA                  "res\\cso\\tac_pssky16.cso"
+
+IDR_CSO_TAC_PSSKY17     RCDATA                  "res\\cso\\tac_pssky17.cso"
+
+IDR_CSO_TAC_PSSKY18     RCDATA                  "res\\cso\\tac_pssky18.cso"
+
+IDR_CSO_TAC_PSSKY19     RCDATA                  "res\\cso\\tac_pssky19.cso"
 
 IDR_CSO_TAC_CSSKIN      RCDATA                  "res\\cso\\tac_csskin.cso"
 
@@ -1144,7 +1156,7 @@ BEGIN
 END
 
 IDD_MEDIAPLAYER DIALOGEX 0, 0, 480, 332
-STYLE DS_SETFONT | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+STYLE DS_SETFONT | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
 EXSTYLE WS_EX_ACCEPTFILES | WS_EX_APPWINDOW
 CAPTION "メディアプレイヤー「らいら」"
 FONT 9, "メイリオ", 400, 0, 0x80
@@ -3118,6 +3130,13 @@ FONT 9, "Meiryo", 400, 0, 0x80
 BEGIN
 END
 
+IDD_SASAMI_STRUM DIALOGEX 0, 0, 560, 340
+STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+CAPTION "Strum"
+FONT 9, "Meiryo", 400, 0, 0x80
+BEGIN
+END
+
 IDD_SASAMI_AUTO_ARRANGE DIALOGEX 0, 0, 280, 280
 STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
 CAPTION "Auto accompaniment"
@@ -3216,7 +3235,7 @@ END
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,9,1,1717
+ FILEVERSION 0,9,1,1800
  PRODUCTVERSION 1,0,0,1
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
@@ -3234,10 +3253,10 @@ BEGIN
         BEGIN
             VALUE "Comments", "Falcom BGM Player & Media Player raira"
             VALUE "CompanyName", "Pre Prayer Power Soft"
-            VALUE "FileDescription", "Falcom BGM Player & Media Player Ver 0.9a Rel.2026.12.03 v1717"
-            VALUE "FileVersion", "0.9.1.1717"
+            VALUE "FileDescription", "Falcom BGM Player & Media Player Ver 0.9a Rel.2026.12.05 v1800"
+            VALUE "FileVersion", "0.9.1.1800"
             VALUE "InternalName", "ogg YS/ED bgm"
-            VALUE "LegalCopyright", "Copyright (C) 2026.12.03"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.05"
             VALUE "LegalTrademarks", "Pre Prayer Power Soft"
             VALUE "OriginalFilename", "oggYSEDbgm_uni_avx2.exe"
             VALUE "ProductName", "Falcom BGM Player & Media Player raira"

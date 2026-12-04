@@ -964,6 +964,7 @@ CMediaPlayerDlg::CMediaPlayerDlg(CWnd* pParent)
 	m_cascadePrevValid = false;
 	m_mpWasMaximized = false;
 	m_uiReady = false;
+	m_bTooltipsInit = FALSE;
 	m_dragging = 0;
 	m_dragMoved = 0;
 	m_dragSrc = -1;
@@ -1464,6 +1465,7 @@ BEGIN_MESSAGE_MAP(CMediaPlayerDlg, CCustomBlurDialogExBase)
 	ON_MESSAGE(WM_MP_JAK_DONE, OnJakLoadDone)
 	ON_MESSAGE(WM_MP_WAVE_DONE, OnWaveOverviewDone)
 	ON_MESSAGE(WM_MP_LIB_BUILD, OnLibBuildLazy)
+	ON_MESSAGE(WM_MP_DEFERRED_INIT, OnMpDeferredInit)
 	ON_MESSAGE(WM_MP_TRANSPORT_CMD, OnMpTransportCmd)
 	ON_MESSAGE(WM_MP_HELP_HIGHLIGHT, OnMpHelpHighlight)
 	ON_WM_NCACTIVATE()
@@ -2100,102 +2102,102 @@ BOOL CMediaPlayerDlg::OnInitDialog()
 		makeFont(m_fontList, 12, FW_NORMAL);
 		makeFont(m_fontChk, 12, FW_NORMAL);
 	}
-	m_tip.SetFont(&m_fontChk, TRUE);
-	m_mini.SetFont(&m_fontChk, TRUE);
-	m_savemp3.SetFont(&m_fontChk, TRUE);
-	m_saveds.SetFont(&m_fontChk, TRUE);
-	m_savewav.SetFont(&m_fontChk, TRUE);
-	m_saveparam.SetFont(&m_fontChk, TRUE);
-	m_renzoku.SetFont(&m_fontChk, TRUE);
-	m_loop.SetFont(&m_fontChk, TRUE);
-	m_random.SetFont(&m_fontChk, TRUE);
+	m_tip.SetFont(&m_fontChk, FALSE);
+	m_mini.SetFont(&m_fontChk, FALSE);
+	m_savemp3.SetFont(&m_fontChk, FALSE);
+	m_saveds.SetFont(&m_fontChk, FALSE);
+	m_savewav.SetFont(&m_fontChk, FALSE);
+	m_saveparam.SetFont(&m_fontChk, FALSE);
+	m_renzoku.SetFont(&m_fontChk, FALSE);
+	m_loop.SetFont(&m_fontChk, FALSE);
+	m_random.SetFont(&m_fontChk, FALSE);
 	if (m_seekLock.GetSafeHwnd())
-		m_seekLock.SetFont(&m_fontChk, TRUE);
-	m_kaisuuL.SetFont(&m_fontChk, TRUE);
+		m_seekLock.SetFont(&m_fontChk, FALSE);
+	m_kaisuuL.SetFont(&m_fontChk, FALSE);
 	// PreferWideMode は縦に引き伸ばして「ループ回数」だけ巨大化するので使わない。
 	// 行高さいっぱいへの拡大も同じ理由で止める（連続再生などと同じ字の高さ）。
 	m_kaisuuL.SetPreferWideMode(FALSE);
 	m_kaisuuL.SetKeepFontHeight(TRUE);
-	m_kaisuu.SetFont(&m_fontChk, TRUE);
+	m_kaisuu.SetFont(&m_fontChk, FALSE);
 	// 「秒」も同じ静的ラベルなので、行高さへ伸ばさず回数ラベルと揃える
 	if (m_xfadeL.GetSafeHwnd()) {
-		m_xfadeL.SetFont(&m_fontChk, TRUE);
+		m_xfadeL.SetFont(&m_fontChk, FALSE);
 		m_xfadeL.SetKeepFontHeight(TRUE);
 		m_xfadeL.SetPreferWideMode(FALSE);
 	}
 	if (m_toolsToggle.GetSafeHwnd())
-		m_toolsToggle.SetFont(&m_fontChk, TRUE);
+		m_toolsToggle.SetFont(&m_fontChk, FALSE);
 	if (m_plrename.GetSafeHwnd())
-		m_plrename.SetFont(&m_fontChk, TRUE);
+		m_plrename.SetFont(&m_fontChk, FALSE);
 	if (m_endMode.GetSafeHwnd())
-		m_endMode.SetFont(&m_fontChk, TRUE);
+		m_endMode.SetFont(&m_fontChk, FALSE);
 	// Create() 動的ボタンはダイアログフォントを継がない → システム既定になり見た目がずれる
-	if (m_sortName.GetSafeHwnd()) m_sortName.SetFont(&m_fontChk, TRUE);
-	if (m_sortArt.GetSafeHwnd()) m_sortArt.SetFont(&m_fontChk, TRUE);
-	if (m_sortAlb.GetSafeHwnd()) m_sortAlb.SetFont(&m_fontChk, TRUE);
-	if (m_sortTime.GetSafeHwnd()) m_sortTime.SetFont(&m_fontChk, TRUE);
-	if (m_addFolder.GetSafeHwnd()) m_addFolder.SetFont(&m_fontChk, TRUE);
-	if (m_editSelAll.GetSafeHwnd()) m_editSelAll.SetFont(&m_fontChk, TRUE);
-	if (m_editCopy.GetSafeHwnd()) m_editCopy.SetFont(&m_fontChk, TRUE);
-	if (m_editCut.GetSafeHwnd()) m_editCut.SetFont(&m_fontChk, TRUE);
-	if (m_editPaste.GetSafeHwnd()) m_editPaste.SetFont(&m_fontChk, TRUE);
-	if (m_editUndo.GetSafeHwnd()) m_editUndo.SetFont(&m_fontChk, TRUE);
-	if (m_editRedo.GetSafeHwnd()) m_editRedo.SetFont(&m_fontChk, TRUE);
-	if (m_libToggle.GetSafeHwnd()) m_libToggle.SetFont(&m_fontChk, TRUE);
-	if (m_histToggle.GetSafeHwnd()) m_histToggle.SetFont(&m_fontChk, TRUE);
-	if (m_tempToggle.GetSafeHwnd()) m_tempToggle.SetFont(&m_fontChk, TRUE);
-	if (m_botDj.GetSafeHwnd()) m_botDj.SetFont(&m_fontChk, TRUE);
-	if (m_botTag.GetSafeHwnd()) m_botTag.SetFont(&m_fontChk, TRUE);
-	if (m_botBpm.GetSafeHwnd()) m_botBpm.SetFont(&m_fontChk, TRUE);
-	if (m_botSleep.GetSafeHwnd()) m_botSleep.SetFont(&m_fontChk, TRUE);
-	if (m_botMirror.GetSafeHwnd()) m_botMirror.SetFont(&m_fontChk, TRUE);
-	if (m_botSsViz.GetSafeHwnd()) m_botSsViz.SetFont(&m_fontChk, TRUE);
-	if (m_botAlarm.GetSafeHwnd()) m_botAlarm.SetFont(&m_fontChk, TRUE);
-	if (m_botRemote.GetSafeHwnd()) m_botRemote.SetFont(&m_fontChk, TRUE);
-	if (m_botVst.GetSafeHwnd()) m_botVst.SetFont(&m_fontChk, TRUE);
-	if (m_botMidi.GetSafeHwnd()) m_botMidi.SetFont(&m_fontChk, TRUE);
-	if (m_botFm.GetSafeHwnd()) m_botFm.SetFont(&m_fontChk, TRUE);
-	if (m_botCd.GetSafeHwnd()) m_botCd.SetFont(&m_fontChk, TRUE);
-	if (m_botOmake.GetSafeHwnd()) m_botOmake.SetFont(&m_fontChk, TRUE);
-	if (m_botShortCfg.GetSafeHwnd()) m_botShortCfg.SetFont(&m_fontChk, TRUE);
-	if (m_botRairaX.GetSafeHwnd()) m_botRairaX.SetFont(&m_fontChk, TRUE);
-	if (m_botSasami.GetSafeHwnd()) m_botSasami.SetFont(&m_fontChk, TRUE);
-	if (m_botSet.GetSafeHwnd()) m_botSet.SetFont(&m_fontChk, TRUE);
-	if (m_botFolder.GetSafeHwnd()) m_botFolder.SetFont(&m_fontChk, TRUE);
-	if (m_botLrc.GetSafeHwnd()) m_botLrc.SetFont(&m_fontChk, TRUE);
-	if (m_botEq.GetSafeHwnd()) m_botEq.SetFont(&m_fontChk, TRUE);
-	if (m_abA.GetSafeHwnd()) m_abA.SetFont(&m_fontChk, TRUE);
-	if (m_abB.GetSafeHwnd()) m_abB.SetFont(&m_fontChk, TRUE);
-	if (m_abClr.GetSafeHwnd()) m_abClr.SetFont(&m_fontChk, TRUE);
-	if (m_lrcExpand.GetSafeHwnd()) m_lrcExpand.SetFont(&m_fontChk, TRUE);
-	if (m_deskLrc.GetSafeHwnd()) m_deskLrc.SetFont(&m_fontChk, TRUE);
-	if (m_cheatBtn.GetSafeHwnd()) m_cheatBtn.SetFont(&m_fontChk, TRUE);
-	if (m_libAddRoot.GetSafeHwnd()) m_libAddRoot.SetFont(&m_fontChk, TRUE);
-	if (m_libAddPl.GetSafeHwnd()) m_libAddPl.SetFont(&m_fontChk, TRUE);
-	if (m_emptyFolder.GetSafeHwnd()) m_emptyFolder.SetFont(&m_fontChk, TRUE);
-	if (m_emptyM3u.GetSafeHwnd()) m_emptyM3u.SetFont(&m_fontChk, TRUE);
-	if (m_findFilter.GetSafeHwnd()) m_findFilter.SetFont(&m_fontChk, TRUE);
-	if (m_findRegex.GetSafeHwnd()) m_findRegex.SetFont(&m_fontChk, TRUE);
+	if (m_sortName.GetSafeHwnd()) m_sortName.SetFont(&m_fontChk, FALSE);
+	if (m_sortArt.GetSafeHwnd()) m_sortArt.SetFont(&m_fontChk, FALSE);
+	if (m_sortAlb.GetSafeHwnd()) m_sortAlb.SetFont(&m_fontChk, FALSE);
+	if (m_sortTime.GetSafeHwnd()) m_sortTime.SetFont(&m_fontChk, FALSE);
+	if (m_addFolder.GetSafeHwnd()) m_addFolder.SetFont(&m_fontChk, FALSE);
+	if (m_editSelAll.GetSafeHwnd()) m_editSelAll.SetFont(&m_fontChk, FALSE);
+	if (m_editCopy.GetSafeHwnd()) m_editCopy.SetFont(&m_fontChk, FALSE);
+	if (m_editCut.GetSafeHwnd()) m_editCut.SetFont(&m_fontChk, FALSE);
+	if (m_editPaste.GetSafeHwnd()) m_editPaste.SetFont(&m_fontChk, FALSE);
+	if (m_editUndo.GetSafeHwnd()) m_editUndo.SetFont(&m_fontChk, FALSE);
+	if (m_editRedo.GetSafeHwnd()) m_editRedo.SetFont(&m_fontChk, FALSE);
+	if (m_libToggle.GetSafeHwnd()) m_libToggle.SetFont(&m_fontChk, FALSE);
+	if (m_histToggle.GetSafeHwnd()) m_histToggle.SetFont(&m_fontChk, FALSE);
+	if (m_tempToggle.GetSafeHwnd()) m_tempToggle.SetFont(&m_fontChk, FALSE);
+	if (m_botDj.GetSafeHwnd()) m_botDj.SetFont(&m_fontChk, FALSE);
+	if (m_botTag.GetSafeHwnd()) m_botTag.SetFont(&m_fontChk, FALSE);
+	if (m_botBpm.GetSafeHwnd()) m_botBpm.SetFont(&m_fontChk, FALSE);
+	if (m_botSleep.GetSafeHwnd()) m_botSleep.SetFont(&m_fontChk, FALSE);
+	if (m_botMirror.GetSafeHwnd()) m_botMirror.SetFont(&m_fontChk, FALSE);
+	if (m_botSsViz.GetSafeHwnd()) m_botSsViz.SetFont(&m_fontChk, FALSE);
+	if (m_botAlarm.GetSafeHwnd()) m_botAlarm.SetFont(&m_fontChk, FALSE);
+	if (m_botRemote.GetSafeHwnd()) m_botRemote.SetFont(&m_fontChk, FALSE);
+	if (m_botVst.GetSafeHwnd()) m_botVst.SetFont(&m_fontChk, FALSE);
+	if (m_botMidi.GetSafeHwnd()) m_botMidi.SetFont(&m_fontChk, FALSE);
+	if (m_botFm.GetSafeHwnd()) m_botFm.SetFont(&m_fontChk, FALSE);
+	if (m_botCd.GetSafeHwnd()) m_botCd.SetFont(&m_fontChk, FALSE);
+	if (m_botOmake.GetSafeHwnd()) m_botOmake.SetFont(&m_fontChk, FALSE);
+	if (m_botShortCfg.GetSafeHwnd()) m_botShortCfg.SetFont(&m_fontChk, FALSE);
+	if (m_botRairaX.GetSafeHwnd()) m_botRairaX.SetFont(&m_fontChk, FALSE);
+	if (m_botSasami.GetSafeHwnd()) m_botSasami.SetFont(&m_fontChk, FALSE);
+	if (m_botSet.GetSafeHwnd()) m_botSet.SetFont(&m_fontChk, FALSE);
+	if (m_botFolder.GetSafeHwnd()) m_botFolder.SetFont(&m_fontChk, FALSE);
+	if (m_botLrc.GetSafeHwnd()) m_botLrc.SetFont(&m_fontChk, FALSE);
+	if (m_botEq.GetSafeHwnd()) m_botEq.SetFont(&m_fontChk, FALSE);
+	if (m_abA.GetSafeHwnd()) m_abA.SetFont(&m_fontChk, FALSE);
+	if (m_abB.GetSafeHwnd()) m_abB.SetFont(&m_fontChk, FALSE);
+	if (m_abClr.GetSafeHwnd()) m_abClr.SetFont(&m_fontChk, FALSE);
+	if (m_lrcExpand.GetSafeHwnd()) m_lrcExpand.SetFont(&m_fontChk, FALSE);
+	if (m_deskLrc.GetSafeHwnd()) m_deskLrc.SetFont(&m_fontChk, FALSE);
+	if (m_cheatBtn.GetSafeHwnd()) m_cheatBtn.SetFont(&m_fontChk, FALSE);
+	if (m_libAddRoot.GetSafeHwnd()) m_libAddRoot.SetFont(&m_fontChk, FALSE);
+	if (m_libAddPl.GetSafeHwnd()) m_libAddPl.SetFont(&m_fontChk, FALSE);
+	if (m_emptyFolder.GetSafeHwnd()) m_emptyFolder.SetFont(&m_fontChk, FALSE);
+	if (m_emptyM3u.GetSafeHwnd()) m_emptyM3u.SetFont(&m_fontChk, FALSE);
+	if (m_findFilter.GetSafeHwnd()) m_findFilter.SetFont(&m_fontChk, FALSE);
+	if (m_findRegex.GetSafeHwnd()) m_findRegex.SetFont(&m_fontChk, FALSE);
 	// タイトル/アーティスト/アルバムはバナーGDIに表示されるのでスタティックは隠す(縦幅節約)
 	m_title.ShowWindow(SW_HIDE);
 	m_artist.ShowWindow(SW_HIDE);
 	m_album.ShowWindow(SW_HIDE);
-	m_lrc.SetFont(&m_fontInfo, TRUE);
-	m_lrc2.SetFont(&m_fontInfo, TRUE);
-	m_lrc3.SetFont(&m_fontInfo, TRUE);
-	m_lrc4.SetFont(&m_fontInfo, TRUE);
-	m_lrc5.SetFont(&m_fontInfo, TRUE);
-	m_dsvolL.SetFont(&m_fontInfo, TRUE);
-	m_kvolL.SetFont(&m_fontInfo, TRUE);
-	m_tempoL.SetFont(&m_fontInfo, TRUE);
-	m_pitchL.SetFont(&m_fontInfo, TRUE);
+	m_lrc.SetFont(&m_fontInfo, FALSE);
+	m_lrc2.SetFont(&m_fontInfo, FALSE);
+	m_lrc3.SetFont(&m_fontInfo, FALSE);
+	m_lrc4.SetFont(&m_fontInfo, FALSE);
+	m_lrc5.SetFont(&m_fontInfo, FALSE);
+	m_dsvolL.SetFont(&m_fontInfo, FALSE);
+	m_kvolL.SetFont(&m_fontInfo, FALSE);
+	m_tempoL.SetFont(&m_fontInfo, FALSE);
+	m_pitchL.SetFont(&m_fontInfo, FALSE);
 	// テンポ/ピッチ%はクリックで100%。SS_NOTIFY が無いと STN_CLICKED もツールチップも届かない。
 	if (m_tempoL.GetSafeHwnd()) m_tempoL.ModifyStyle(0, SS_NOTIFY);
 	if (m_pitchL.GetSafeHwnd()) m_pitchL.ModifyStyle(0, SS_NOTIFY);
-	m_vollabel.SetFont(&m_fontInfo, TRUE);
-	m_volval.SetFont(&m_fontInfo, TRUE);
-	m_time.SetFont(&m_fontInfo, TRUE);
-	m_list.SetFont(&m_fontList, TRUE);
+	m_vollabel.SetFont(&m_fontInfo, FALSE);
+	m_volval.SetFont(&m_fontInfo, FALSE);
+	m_time.SetFont(&m_fontInfo, FALSE);
+	m_list.SetFont(&m_fontList, FALSE);
 	// ツールチップは SyncFromMain が m_tip を確定した後に ApplyListTooltipState で設定
 
 	// タイトルは可愛くピンク強調
@@ -2214,10 +2216,10 @@ BOOL CMediaPlayerDlg::OnInitDialog()
 		m_micmix.SetCheck(savedata.mic_mix ? BST_CHECKED : BST_UNCHECKED);
 	if (m_vcApply.GetSafeHwnd())
 		m_vcApply.SetCheck(savedata.vc_mic_apply ? BST_CHECKED : BST_UNCHECKED);
-	if (m_micmix.GetSafeHwnd()) m_micmix.SetFont(&m_fontChk, TRUE);
-	if (m_vcApply.GetSafeHwnd()) m_vcApply.SetFont(&m_fontChk, TRUE);
+	if (m_micmix.GetSafeHwnd()) m_micmix.SetFont(&m_fontChk, FALSE);
+	if (m_vcApply.GetSafeHwnd()) m_vcApply.SetFont(&m_fontChk, FALSE);
 	if (m_miclevL.GetSafeHwnd()) {
-		m_miclevL.SetFont(&m_fontChk, TRUE);
+		m_miclevL.SetFont(&m_fontChk, FALSE);
 		m_miclevL.SetKeepFontHeight(TRUE);
 		m_miclevL.SetPreferWideMode(FALSE);
 	}
@@ -2246,9 +2248,9 @@ BOOL CMediaPlayerDlg::OnInitDialog()
 	keepInfoLabel(m_cpu);
 	keepInfoLabel(m_os3);
 	keepInfoLabel(m_tempHint);
-	if (m_os.GetSafeHwnd()) m_os.SetFont(&m_fontTech, TRUE);
-	if (m_cpu.GetSafeHwnd()) m_cpu.SetFont(&m_fontTech, TRUE);
-	if (m_os3.GetSafeHwnd()) m_os3.SetFont(&m_fontTech, TRUE);
+	if (m_os.GetSafeHwnd()) m_os.SetFont(&m_fontTech, FALSE);
+	if (m_cpu.GetSafeHwnd()) m_cpu.SetFont(&m_fontTech, FALSE);
+	if (m_os3.GetSafeHwnd()) m_os3.SetFont(&m_fontTech, FALSE);
 	// マイクミックスONなら起動時からキャプチャ（メーター確認用）。OFFなら止める。
 	if (og && ::IsWindow(og->GetSafeHwnd())) {
 		if (og->m_micmix.GetSafeHwnd())
@@ -2282,6 +2284,105 @@ BOOL CMediaPlayerDlg::OnInitDialog()
 		MoveWindow(x, y, w, h);
 	}
 
+	m_find.SetFont(&m_fontList, FALSE);
+
+	DoLayout();
+	CCC_GroupBoxesBack(GetSafeHwnd());   // 区分け枠を最背面へ(兄弟コントロールを覆わない)
+	ReloadPlaylistCombo();
+	// 起動時 Temp ON: 通常 Load 済みの pl を一時モードへ(空・非保存)
+	if (savedata.mpTempOpen && pl && ::IsWindow(pl->GetSafeHwnd()) && !pl->m_tempMode) {
+		pl->Save();
+		if (pl->pc) { free(pl->pc); pl->pc = NULL; }
+		pl->playcnt = 0;
+		pl->pnt = -1;
+		pl->pnt1 = -1;
+		plcnt = -1;
+		pl->pc = (playlistdata0*)malloc(sizeof(playlistdata0));
+		if (pl->m_lc.GetSafeHwnd())
+			pl->m_lc.SetItemCount(0);
+		pl->m_tempMode = 1;
+		m_queueN = 0;
+	}
+	if (savedata.mpTempOpen) {
+		if (m_grpPl.GetSafeHwnd())
+			m_grpPl.SetWindowText(LL14(L"一時プレイリスト", L"Temporary playlist", L"Liste temporaire", L"Playlist temporanea", L"Lista temporal", L"임시 재생목록", L"临时播放列表", L"قائمة مؤقتة", L"Временный плейлист", L"Temporaere Playlist", L"Lista temporaria", L"Tijdelijke playlist", L"Lista tymczasowa", L"Gecici liste"));
+		if (m_plsel.GetSafeHwnd()) m_plsel.EnableWindow(FALSE);
+		if (m_plrename.GetSafeHwnd()) m_plrename.EnableWindow(FALSE);
+		if (m_pldelete.GetSafeHwnd()) m_pldelete.EnableWindow(FALSE);
+	}
+	RefreshList(TRUE);
+	MpArmAllFileDrops(this);
+	// SyncFromMain / Timer の GetCheck 前に立てる。これより前の WM_SIZE は抑止のまま。
+	m_uiReady = true;
+	SyncFromMain();
+	ApplyListTooltipState(); // 行詳細 ON/OFF とリスト・バルーン切替を初期確定
+	// 80個超のツールチップ登録は初回表示直後の PostMessage で実行（初回表示を最速化）
+	PostMessage(WM_MP_DEFERRED_INIT, 0, 0);
+	// 非表示中の RefreshAeroMode は EnterMediaPlayerMode() 側の ShowWindow 直後に1回まとめて実施する
+
+	// 描画タイマーは og のスレッド基準(16ms=60fps)に合わせて固定する。
+	// 実際のスペアナ等の更新頻度は og 側が savedata.ms2 で律速しており(ms2カウンタ)、
+	// mp はそれを 60fps で Blit して pending を解除するだけ。ここで savedata.ms2 を
+	// そのまま間隔に使うと描画全体がその間隔まで律速され遅くなる(=不具合の原因)。
+	m_lastMs2 = 16;
+	SetTimer(1, 250, NULL);          // 低速: テキスト/リスト/コンボ/チェックの同期
+	SetTimer(2, 100, NULL);          // 安全網: 取りこぼし時のみバナー再描画(通常はtimerpが駆動)
+	SetTimer(3, 33, NULL);           // 高速: シーク(playb追従)/時間/音量のミラー
+	SetTimer(8, 60, NULL);           // ミニジャケ: 未解決時60ms、温いと500msに間引き
+	if (savedata.mpSleepMin > 0) {
+		SetTimer(9, (UINT)savedata.mpSleepMin * 60 * 1000, NULL);
+		m_sleepEndTick = GetTickCount64() + (ULONGLONG)savedata.mpSleepMin * 60ULL * 1000ULL;
+	}
+	s_mpJakTimerMs = 60;
+#if CCUSTOM_AERO_SUPPORT
+	if (savedata.aero == 1)
+		SetTimer(4, 250, NULL);  // 遅延でアクリル再適用(ウィンドウ合成確定後)。一回で止める。
+#endif
+	// 起動直後はリスト項目を不可視時に設定したためスクロールバーが未実現。
+	// 表示確定後にリストの非クライアント(枠/スクロールバー)を再描画して確実に表示
+	// (アクリル時は OpaqueFixer の WM_NCPAINT で不透明化される)。一回限り。
+	SetTimer(6, 120, NULL);
+	MpRemoteEnsureRunning(m_hWnd);
+	MpAlarmEnsureTimer(this);
+	if (savedata.mpMirrorOut)
+		MpMirrorOnFormatReady();
+	if (savedata.deskLrcOn)
+		OpenDesktopLyricsModeless(this);
+	UpdateDeskLrcBtnChrome();
+	return TRUE;
+	}
+	catch (CException* e)
+	{
+		// 診断: 実行フォルダに残す(次回から原因切り分け用)
+		{
+			TCHAR msg[512] = {};
+			e->GetErrorMessage(msg, _countof(msg) - 1);
+			CStdioFile f;
+			if (f.Open(_T("mp_init_exception.log"),
+				CFile::modeCreate | CFile::modeWrite | CFile::typeText))
+			{
+				CString line;
+				line.Format(_T("CMediaPlayerDlg::OnInitDialog caught %hs: %s\n"),
+					e->GetRuntimeClass()->m_lpszClassName, msg);
+				f.WriteString(line);
+				f.Close();
+			}
+		}
+		e->Delete();
+		return TRUE;
+	}
+}
+
+LRESULT CMediaPlayerDlg::OnMpDeferredInit(WPARAM, LPARAM)
+{
+	InitTooltipsDeferred();
+	return 0;
+}
+
+void CMediaPlayerDlg::InitTooltipsDeferred()
+{
+	if (m_bTooltipsInit || !GetSafeHwnd()) return;
+	m_bTooltipsInit = TRUE;
 	CCustomControlUtility::BeginDialogToolTip(m_tooltip, this, TTS_BALLOON | TTS_NOPREFIX);
 	auto addTip = [this](CWnd& w, LPCTSTR text) {
 		if (!m_tooltip.GetSafeHwnd() || !text) return;
@@ -2520,94 +2621,7 @@ BOOL CMediaPlayerDlg::OnInitDialog()
 	addTip(m_resetdata, LL14(L"曲ごとに保存した設定を全削除し、音量50%・拡張100%・EQ等を初期状態へ戻します。", L"Delete all per-song saved settings and reset volume to 50%, ext to 100%, EQ etc. to defaults.", L"Supprimer tous les reglages par morceau et reinitialiser les parametres.", L"Elimina tutte le impostazioni per brano e ripristina i parametri.", L"Elimina todos los ajustes por pista y restablece los parametros.", L"곡별 저장 설정을 모두 삭제하고 볼륨 50%·확장 100%·EQ 등을 초기화합니다.", L"删除所有逐曲保存的设置，并将音量重置为50%、扩展100%、EQ等为默认。", L"حذف كل الإعدادات المحفوظة لكل أغنية وإعادة الضبط.", L"Удалить все сохранённые настройки треков и сбросить параметры.", L"Alle pro-Titel-Einstellungen loeschen und Parameter zuruecksetzen.", L"Excluir todas as configuracoes por faixa e redefinir os parametros.", L"Verwijder alle per-nummer-instellingen en reset de parameters.", L"Usun wszystkie ustawienia na utwor i zresetuj parametry.", L"Tum parca ayarlarini sil ve parametreleri sifirla."));
 	addTip(m_kaisuu, LL14(L"連続再生時のループ回数。空欄・0・-1は無制限（ループ曲は5分で次へ）。数字を入れるとその回数。上限は64bit整数。", L"Loop count for continuous play. Empty/0/-1 = unlimited (looped tracks advance at 5 min). A number sets the count (64-bit max).", L"Nombre de boucles. Vide/0/-1 = illimite (5 min pour les boucles). Un nombre = ce compte (max 64 bits).", L"Conteggio loop. Vuoto/0/-1 = illimitato (5 min per i loop). Un numero = il conteggio (max 64 bit).", L"Cuenta de bucle. Vacio/0/-1 = ilimitado (5 min en bucles). Un numero = la cuenta (max 64 bits).", L"연속 재생 루프 횟수. 공백·0·-1=무제한(루프 곡은 5분). 숫자=횟수(64비트 상한).", L"连续播放循环次数。空/0/-1=无限（循环曲5分钟后下一首）。数字=次数（64位上限）。", L"عدد الحلقات. فارغ/0/-1=غير محدود (5 دقائق للحلقات). رقم=العدد (حد 64 بت).", L"Число повторов. Пусто/0/-1=без лимита (зацикленные — через 5 мин). Число=счётчик (макс. 64 бит).", L"Schleifenzahl. Leer/0/-1=unbegrenzt (Loops nach 5 Min.). Zahl=Anzahl (64-Bit-Maximum).", L"Contagem de loop. Vazio/0/-1=ilimitado (loops aos 5 min). Numero=contagem (max 64 bits).", L"Loopaantal. Leeg/0/-1=onbeperkt (loops na 5 min). Getal=aantal (64-bits max).", L"Liczba petli. Puste/0/-1=bez limitu (petle po 5 min). Liczba=ilosc (max 64 bity).", L"Dongu sayisi. Bos/0/-1=sinirsiz (dongulu 5 dk). Sayi=adet (64-bit ust sinir)."));
 	CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 360, 10000);
-	m_find.SetFont(&m_fontList, TRUE);
-
-	DoLayout();
-	CCC_GroupBoxesBack(GetSafeHwnd());   // 区分け枠を最背面へ(兄弟コントロールを覆わない)
-	ReloadPlaylistCombo();
-	// 起動時 Temp ON: 通常 Load 済みの pl を一時モードへ(空・非保存)
-	if (savedata.mpTempOpen && pl && ::IsWindow(pl->GetSafeHwnd()) && !pl->m_tempMode) {
-		pl->Save();
-		if (pl->pc) { free(pl->pc); pl->pc = NULL; }
-		pl->playcnt = 0;
-		pl->pnt = -1;
-		pl->pnt1 = -1;
-		plcnt = -1;
-		pl->pc = (playlistdata0*)malloc(sizeof(playlistdata0));
-		if (pl->m_lc.GetSafeHwnd())
-			pl->m_lc.SetItemCount(0);
-		pl->m_tempMode = 1;
-		m_queueN = 0;
-	}
-	if (savedata.mpTempOpen) {
-		if (m_grpPl.GetSafeHwnd())
-			m_grpPl.SetWindowText(LL14(L"一時プレイリスト", L"Temporary playlist", L"Liste temporaire", L"Playlist temporanea", L"Lista temporal", L"임시 재생목록", L"临时播放列表", L"قائمة مؤقتة", L"Временный плейлист", L"Temporaere Playlist", L"Lista temporaria", L"Tijdelijke playlist", L"Lista tymczasowa", L"Gecici liste"));
-		if (m_plsel.GetSafeHwnd()) m_plsel.EnableWindow(FALSE);
-		if (m_plrename.GetSafeHwnd()) m_plrename.EnableWindow(FALSE);
-		if (m_pldelete.GetSafeHwnd()) m_pldelete.EnableWindow(FALSE);
-	}
-	RefreshList(TRUE);
-	MpArmAllFileDrops(this);
-	// SyncFromMain / Timer の GetCheck 前に立てる。これより前の WM_SIZE は抑止のまま。
-	m_uiReady = true;
-	SyncFromMain();
-	ApplyListTooltipState(); // 行詳細 ON/OFF とリスト・バルーン切替を初期確定
-#if CCUSTOM_AERO_SUPPORT
-	if (savedata.aero == 1)
-		RefreshAeroMode();   // レイアウト確定後にアクリル/不透明化を再適用
-#endif
-
-	// 描画タイマーは og のスレッド基準(16ms=60fps)に合わせて固定する。
-	// 実際のスペアナ等の更新頻度は og 側が savedata.ms2 で律速しており(ms2カウンタ)、
-	// mp はそれを 60fps で Blit して pending を解除するだけ。ここで savedata.ms2 を
-	// そのまま間隔に使うと描画全体がその間隔まで律速され遅くなる(=不具合の原因)。
-	m_lastMs2 = 16;
-	SetTimer(1, 250, NULL);          // 低速: テキスト/リスト/コンボ/チェックの同期
-	SetTimer(2, 100, NULL);          // 安全網: 取りこぼし時のみバナー再描画(通常はtimerpが駆動)
-	SetTimer(3, 33, NULL);           // 高速: シーク(playb追従)/時間/音量のミラー
-	SetTimer(8, 60, NULL);           // ミニジャケ: 未解決時60ms、温いと500msに間引き
-	if (savedata.mpSleepMin > 0) {
-		SetTimer(9, (UINT)savedata.mpSleepMin * 60 * 1000, NULL);
-		m_sleepEndTick = GetTickCount64() + (ULONGLONG)savedata.mpSleepMin * 60ULL * 1000ULL;
-	}
-	s_mpJakTimerMs = 60;
-#if CCUSTOM_AERO_SUPPORT
-	if (savedata.aero == 1)
-		SetTimer(4, 250, NULL);  // 遅延でアクリル再適用(ウィンドウ合成確定後)。一回で止める。
-#endif
-	// 起動直後はリスト項目を不可視時に設定したためスクロールバーが未実現。
-	// 表示確定後にリストの非クライアント(枠/スクロールバー)を再描画して確実に表示
-	// (アクリル時は OpaqueFixer の WM_NCPAINT で不透明化される)。一回限り。
-	SetTimer(6, 120, NULL);
-	MpRemoteEnsureRunning(m_hWnd);
-	MpAlarmEnsureTimer(this);
-	if (savedata.mpMirrorOut)
-		MpMirrorOnFormatReady();
-	if (savedata.deskLrcOn)
-		OpenDesktopLyricsModeless(this);
-	UpdateDeskLrcBtnChrome();
-	return TRUE;
-	}
-	catch (CException* e)
-	{
-		// 診断: 実行フォルダに残す(次回から原因切り分け用)
-		{
-			TCHAR msg[512] = {};
-			e->GetErrorMessage(msg, _countof(msg) - 1);
-			CStdioFile f;
-			if (f.Open(_T("mp_init_exception.log"),
-				CFile::modeCreate | CFile::modeWrite | CFile::typeText))
-			{
-				CString line;
-				line.Format(_T("CMediaPlayerDlg::OnInitDialog caught %hs: %s\n"),
-					e->GetRuntimeClass()->m_lpszClassName, msg);
-				f.WriteString(line);
-				f.Close();
-			}
-		}
-		e->Delete();
-		return TRUE;
-	}
+	ApplyListTooltipState();
 }
 
 // og 所有のまま(EQ/簡易ピアノロールと同じアクリルグループ)にして非アクティブでも
@@ -15831,15 +15845,6 @@ void EnterMediaPlayerMode(BOOL bConvertCoords)
 	}
 	mp = creating;
 	OggStartupLoadPos(78);
-#if CCUSTOM_AERO_SUPPORT
-	if (savedata.aero == 1)
-		mp->RefreshAeroMode();
-#endif
-
-	// トグル画面は読込窓の裏で作る。表示後に作ると、見えている MP が操作不能になる。
-	if (og && ::IsWindow(og->GetSafeHwnd()))
-		og->SendMessage(WM_OGG_TOGGLE_SUBUI, 10, 0);
-	OggStartupLoadPos(90);
 
 	// 重複防止: プレイリスト/メイン画面/aeroオーバーレイの単独ウィンドウを隠す
 	extern CImageBase* maini;
@@ -15859,18 +15864,19 @@ void EnterMediaPlayerMode(BOOL bConvertCoords)
 
 	if (mp && ::IsWindow(mp->GetSafeHwnd())) {
 		mp->ShowWindow(SW_SHOW);
-		if (og && ::IsWindow(og->GetSafeHwnd()))
-			og->SendMessage(WM_OGG_TOGGLE_SUBUI, 20, 0);
 		// 非表示のままでは EnsureVisible が効かない。表示後に選択行へ戻す。
 		mp->InitListScrollPosition();
 		::SetForegroundWindow(mp->m_hWnd);
 		mp->SetFocus();
 		SetupTaskbarThumbButtons(mp->m_hWnd, TRUE);
 		RefreshTaskbarJumpList(TRUE);
-#if CCUSTOM_AERO_SUPPORT
-		if (savedata.aero == 1)
-			mp->RefreshAeroMode();   // 前面化後に再適用
-#endif
+		// mp->ShowWindow(SW_SHOW) で初回 OnShowWindow(TRUE) がキャプション・アクリル・
+		// OpaqueFixer を1回完結で適用済み。直後の二重 RefreshAeroMode() は不要（Timer4 が安全網）。
+		// 初回描画を完了してからサブUI群を1窓ずつ非同期段階復元する
+		// （起動時は COggDlg::OnInitDialog 末尾で DeferredHeavy の後に投入、中途切替時はここで投入）
+		mp->UpdateWindow();
+		if (bConvertCoords && og && ::IsWindow(og->GetSafeHwnd()))
+			og->PostMessage(WM_OGG_TOGGLE_SUBUI, 100, 0);
 		if (bConvertCoords) {
 			// 中途切替: og基準の相対位置を保ったまま mp 基準へ座標変換
 			CCC_MainLockRefreshOffsetsFor(mp, &oldMainRc);
@@ -15930,6 +15936,7 @@ void EnterFalcomMode()
 
 	// メイン画面を表示し、aero/全コントロールを確実に再反映(▲▼の開閉状態は保持=Resizeは呼ばない)
 	if (og && ::IsWindow(og->GetSafeHwnd())) {
+		og->EnsureFalcomTooltipsInit();
 		::ShowWindow(og->m_hWnd, SW_SHOW);
 		::SetForegroundWindow(og->m_hWnd);
 		CCC_GroupBoxesBack(og->m_hWnd);   // 枠を最背面へ(チェックボックスを覆わない)

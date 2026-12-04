@@ -20893,7 +20893,9 @@ static void CCC_FinishBlurDlg(CWnd* pDlg, BOOL bAero, BOOL& bBlurApplied,
     pDlg->ModifyStyle(0, WS_CLIPCHILDREN | WS_CLIPSIBLINGS);
     CCC_GroupBoxesBack(pDlg->m_hWnd);
 
-    if (CCC_IsWin11())
+    // カスタムキャプション有効時は直後の CCC_CaptionApplyGlassAndFixers が
+    // Clear→Install を1回で実行するため、ここでの使い捨て Install を省く。
+    if (CCC_IsWin11() && CCC_GetCustomCaptionHeight(pDlg->m_hWnd) <= 0)
         CCC_InstallOpaqueFixers(pDlg->m_hWnd, fixers);
 
     pDlg->SetWindowPos(NULL, 0, 0, 0, 0,
@@ -21525,8 +21527,9 @@ static void CCC_CaptionApplyGlassAndFixers(CWnd* pDlg,
     CCC_InstallOpaqueFixers(pDlg->m_hWnd, fixers);
     CCC_GroupBoxesBack(pDlg->m_hWnd);
     // PostOpaque は直後の ALLCHILDREN と二重。ERASE も fixer の WM_PAINT と二重になる。
+    // RDW_UPDATENOW による表示前同期フルペイントは避け、直後の通常 WM_PAINT / UpdateWindow に1回でまとめる。
     pDlg->RedrawWindow(NULL, NULL,
-        RDW_INVALIDATE | RDW_UPDATENOW | RDW_ALLCHILDREN);
+        RDW_INVALIDATE | RDW_ALLCHILDREN);
 #else
     UNREFERENCED_PARAMETER(pDlg);
     UNREFERENCED_PARAMETER(fixers);
@@ -24159,16 +24162,34 @@ static void CCC_CaptionInstallCore(CWnd* pDlg, CToolTipCtrl* pTip)
     int shift = grown > 0 ? grown : capH;
     e->height = capH;
 
+    // 100個超の子コントロールを個別 SetWindowPos すると再レイアウト＆再描画が連鎖するため
+    // BeginDeferWindowPos + SWP_NOREDRAW で1回に一括バッチ移動する。
+    int childCnt = 0;
+    for (HWND hc = ::GetWindow(hWnd, GW_CHILD); hc; hc = ::GetWindow(hc, GW_HWNDNEXT))
+        ++childCnt;
+    HDWP hdwp = (childCnt > 0) ? ::BeginDeferWindowPos(childCnt) : NULL;
     HWND hChild = ::GetWindow(hWnd, GW_CHILD);
     while (hChild) {
         RECT r;
         ::GetWindowRect(hChild, &r);
         ::ScreenToClient(hWnd, (LPPOINT)&r.left);
         ::ScreenToClient(hWnd, (LPPOINT)&r.right);
-        ::SetWindowPos(hChild, NULL, r.left, r.top + shift, 0, 0,
-            SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+        const UINT flags = SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOREDRAW;
+        if (hdwp) {
+            HDWP next = ::DeferWindowPos(hdwp, hChild, NULL, r.left, r.top + shift, 0, 0, flags);
+            if (next)
+                hdwp = next;
+            else {
+                hdwp = NULL;
+                ::SetWindowPos(hChild, NULL, r.left, r.top + shift, 0, 0, flags);
+            }
+        } else {
+            ::SetWindowPos(hChild, NULL, r.left, r.top + shift, 0, 0, flags);
+        }
         hChild = ::GetWindow(hChild, GW_HWNDNEXT);
     }
+    if (hdwp)
+        ::EndDeferWindowPos(hdwp);
 
     e->pClose = CCC_CaptionMakeBtn(pDlg, IDC_CAP_CLOSE, L"");
     if (e->hasMin)
@@ -25978,8 +25999,16 @@ BOOL CCustomBlurDialogExBase::OnInitDialog()
     }
 #if CCUSTOM_AERO_SUPPORT
     ::SetClassLongPtr(m_hWnd, GCLP_HBRBACKGROUND, 0);
-#endif
+    // 非表示のキャプション付きダイアログは初回 OnShowWindow(TRUE) でキャプション導入と
+    // 同時に ApplyDwmBlur() が1回で走るため、ここでの使い捨て OpaqueFixer 生成を省く。
+    if (!::IsWindowVisible(m_hWnd) && ((DWORD)::GetWindowLong(m_hWnd, GWL_STYLE) & WS_CAPTION)) {
+        m_bAeroEnabled = CCC_IsAeroEnabled();
+    } else {
+        ApplyDwmBlur();
+    }
+#else
     ApplyDwmBlur();
+#endif
     // キャプション化は初回 OnShowWindow（表示前）。PostMessage だとフラッシュ＋縦幅ジャンプ。
     return b;
 }
@@ -26097,10 +26126,16 @@ void CCustomBlurDialogExBase::ApplyDwmBlurCore(BOOL bForce)
 // 本文 aero は ApplyDwmBlur 1 回。本文 off で RefreshDwmBlur するとガラスに戻る。
 void CCustomBlurDialogExBase::OnShowWindow(BOOL bShow, UINT nStatus)
 {
+    BOOL deferredToApplyDwmBlur = FALSE;
     if (bShow) {
         CCC_CaptionInstallCore(this, &m_capTip);
 #if CCUSTOM_AERO_SUPPORT
-        CCC_CaptionApplyGlassAndFixers(this, m_opaqueFixers);
+        // 初回表示かつ Aero ON のときは、下の ApplyDwmBlur() 末尾で
+        // CCC_CaptionApplyGlassAndFixers が1回だけ実行されるため二重実行を省く。
+        if (CCC_IsAeroEnabled() && m_bAeroEnabled && !m_bBlurApplied)
+            deferredToApplyDwmBlur = TRUE;
+        else
+            CCC_CaptionApplyGlassAndFixers(this, m_opaqueFixers);
 #endif
     }
     CCustomDialogEx::OnShowWindow(bShow, nStatus);
@@ -26115,8 +26150,10 @@ void CCustomBlurDialogExBase::OnShowWindow(BOOL bShow, UINT nStatus)
            RefreshDwmBlur は backdrop/α を戻して本文ガラス化するので呼ばない。 */
         if (m_bAeroEnabled) {
             ApplyDwmBlur();
-            CCC_RefreshDwmBlur(m_hWnd);
-            CCC_CaptionEnsureBackdrop(m_hWnd);
+            if (!deferredToApplyDwmBlur) {
+                CCC_RefreshDwmBlur(m_hWnd);
+                CCC_CaptionEnsureBackdrop(m_hWnd);
+            }
         } else {
             CCC_DisableBodyAeroOnly(m_hWnd);
             CCC_PrepareDialogSurface(m_hWnd, FALSE);
@@ -26126,6 +26163,8 @@ void CCustomBlurDialogExBase::OnShowWindow(BOOL bShow, UINT nStatus)
     }
     // 本文 off は CaptionInstall 直後の ApplyGlassAndFixers 1 回。
     // 後段 RefreshDwmBlur は本文不透明を潰すので呼ばない。
+#else
+    UNREFERENCED_PARAMETER(deferredToApplyDwmBlur);
 #endif
     UNREFERENCED_PARAMETER(nStatus);
 }

@@ -18,7 +18,7 @@
  *                the DMA-servicing path is never taken.
  *   dmax86()   - i286c per-instruction DMA hook: no-op.
  *   dmav30()   - v30patch per-instruction DMA hook: no-op.
- *   biosfunc() - PC-98 BIOS-ROM call trap from the NOP handler: no-op, 0.
+ *   biosfunc() - F8000-FFFFF の NOP。hootrip_bios があればそこへ渡す。
  */
 
 #include <compiler.h>
@@ -112,8 +112,19 @@ void dmax86(void) {
 void dmav30(void) {
 }
 
+/* 機械側（CEmu）が NP21 の biosfunc / 8259 待ちを受ける。未設定なら旧来の no-op。 */
+void (*hootrip_bios)(UINT32 adrs) = NULL;
+int (*hootrip_pic_pending)(void) = NULL;
+
+int hootrip_pic_pending_call(void) {
+	return hootrip_pic_pending ? hootrip_pic_pending() : 0;
+}
+
 UINT MEMCALL biosfunc(UINT32 adrs) {
 
-	UNUSED(adrs);
+	if (hootrip_bios && adrs >= 0xf8000 && adrs < 0x100000) {
+		hootrip_bios(adrs);
+		return 1;
+	}
 	return 0;
 }

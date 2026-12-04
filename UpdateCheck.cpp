@@ -3,6 +3,7 @@
 #include "UpdateCheck.h"
 #include "oggDlg.h"
 #include "OmakeTacticsAudio.h"
+#include "OmakeTactics.h"
 #include "KpiHostClient.h"
 #include "Render.h"
 #include "CCustomControl.h"
@@ -60,6 +61,9 @@ static const TCHAR* kTacOggNames[] = {
 	_T("tacticsgamemirror.ogg"),
 	_T("tacticsgameheaven.ogg"),
 	_T("tacticsgamemarchen.ogg"),
+	_T("tacticsgamesummer.ogg"),
+	_T("tacticsgamejapan.ogg"),
+	_T("tacticsgameclock.ogg"),
 	_T("tacticsgamedanger.ogg"),
 	_T("tacticsgameclear.ogg"),
 };
@@ -158,12 +162,14 @@ public:
 	CCustomStandardButton m_cancelBtn;
 
 	CUpdateBusyWnd()
-		: m_bAero(FALSE), m_allowCancel(FALSE)
+		: m_bAero(FALSE), m_allowCancel(FALSE), m_lastPos(-1), m_memW(0), m_memH(0)
 	{
 	}
 
 	virtual ~CUpdateBusyWnd()
 	{
+		if (m_memBmp.GetSafeHandle())
+			m_memBmp.DeleteObject();
 		if (m_hWnd != NULL)
 			DestroyWindow();
 	}
@@ -188,8 +194,17 @@ public:
 		UINT dpi = GetDpi(NULL);
 		int width = Scale(320, dpi);
 		int height = Scale(allowCancel ? 154 : 120, dpi);
-		int x = (GetSystemMetrics(SM_CXSCREEN) - width) / 2;
-		int y = (GetSystemMetrics(SM_CYSCREEN) - height) / 2;
+		HWND owner = OmakeTacticsFrameHwnd();
+		if (owner && !::IsWindow(owner)) owner = NULL;
+		RECT wr = {};
+		int x, y;
+		if (owner && ::GetWindowRect(owner, &wr) && (wr.right - wr.left) > 0 && (wr.bottom - wr.top) > 0) {
+			x = wr.left + ((wr.right - wr.left) - width) / 2;
+			y = wr.top + ((wr.bottom - wr.top) - height) / 2;
+		} else {
+			x = (GetSystemMetrics(SM_CXSCREEN) - width) / 2;
+			y = (GetSystemMetrics(SM_CYSCREEN) - height) / 2;
+		}
 
 		BOOL result = CreateEx(
 			WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
@@ -197,7 +212,7 @@ public:
 			_T(""),
 			WS_POPUP | WS_BORDER | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
 			x, y, width, height,
-			NULL,
+			owner,
 			NULL);
 		if (!result)
 			return FALSE;
@@ -238,6 +253,9 @@ public:
 
 	void SetPos(int nPos)
 	{
+		if (m_lastPos == nPos)
+			return;
+		m_lastPos = nPos;
 		if (m_progress.GetSafeHwnd())
 			m_progress.SetPos(nPos);
 	}
@@ -259,6 +277,12 @@ public:
 				CCC_RefreshDwmBlur(m_hWnd);
 #endif
 			ShowWindow(SW_SHOW);
+			if (!::IsWindowEnabled(m_hWnd))
+				::EnableWindow(m_hWnd, TRUE);
+			if (m_cancelBtn.GetSafeHwnd() && !::IsWindowEnabled(m_cancelBtn.GetSafeHwnd()))
+				::EnableWindow(m_cancelBtn.GetSafeHwnd(), TRUE);
+			::SetWindowPos(m_hWnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+			::SetForegroundWindow(m_hWnd);
 			UpdateWindow();
 			if (m_cancelBtn.GetSafeHwnd())
 				m_cancelBtn.UpdateWindow();
@@ -342,6 +366,10 @@ protected:
 	CFont m_font;
 	BOOL m_bAero;
 	BOOL m_allowCancel;
+	int m_lastPos;
+	CBitmap m_memBmp;
+	int m_memW;
+	int m_memH;
 
 	afx_msg void OnCancelBtn()
 	{
@@ -366,28 +394,45 @@ protected:
 		CPaintDC dc(this);
 		CRect clientRect;
 		GetClientRect(&clientRect);
+		const int w = clientRect.Width();
+		const int h = clientRect.Height();
+		if (w <= 0 || h <= 0)
+			return;
+
+		CDC memDC;
+		if (!memDC.CreateCompatibleDC(&dc))
+			return;
+		if (!m_memBmp.GetSafeHandle() || m_memW != w || m_memH != h) {
+			if (m_memBmp.GetSafeHandle())
+				m_memBmp.DeleteObject();
+			if (!m_memBmp.CreateCompatibleBitmap(&dc, w, h))
+				return;
+			m_memW = w;
+			m_memH = h;
+		}
+		CBitmap* pOldBmp = memDC.SelectObject(&m_memBmp);
 
 #if CCUSTOM_AERO_SUPPORT
 		if (m_bAero && CCC_IsWin11())
-			CCC_PaintAeroGaps(dc, this, nullptr);
+			CCC_ClearRectChroma(memDC.GetSafeHdc(), clientRect, CCC_AERO_CHROMA_KEY);
 		else if (m_bAero)
-			dc.FillSolidRect(&clientRect, RGB(250, 250, 250));
+			memDC.FillSolidRect(&clientRect, RGB(250, 250, 250));
 		else
 #endif
 		{
-			dc.FillSolidRect(&clientRect, COLOR_DIALOG_BG);
+			memDC.FillSolidRect(&clientRect, COLOR_DIALOG_BG);
 		}
 
 		CPen pen(PS_SOLID, 2, RGB(232, 170, 198));
-		CPen* pOldPen = dc.SelectObject(&pen);
-		CBrush* pOldBr = (CBrush*)dc.SelectStockObject(NULL_BRUSH);
-		dc.Rectangle(&clientRect);
-		dc.SelectObject(pOldBr);
-		dc.SelectObject(pOldPen);
+		CPen* pOldPen = memDC.SelectObject(&pen);
+		CBrush* pOldBr = (CBrush*)memDC.SelectStockObject(NULL_BRUSH);
+		memDC.Rectangle(&clientRect);
+		memDC.SelectObject(pOldBr);
+		memDC.SelectObject(pOldPen);
 
-		CFont* pOldFont = dc.SelectObject(&m_font);
-		dc.SetBkMode(TRANSPARENT);
-		dc.SetTextColor(RGB(140, 60, 100));
+		CFont* pOldFont = memDC.SelectObject(&m_font);
+		memDC.SetBkMode(TRANSPARENT);
+		memDC.SetTextColor(RGB(140, 60, 100));
 
 		UINT dpi = GetDpi(m_hWnd);
 		const int hPad = Scale(16, dpi);
@@ -401,21 +446,21 @@ protected:
 			subtitle = m_strText.Mid(nl + 1);
 		}
 
-		CSize titleSize = dc.GetTextExtent(title);
+		CSize titleSize = memDC.GetTextExtent(title);
 		const int titleX = (clientRect.Width() - titleSize.cx) / 2;
 		const int titleY = Scale(10, dpi);
-		dc.TextOut(titleX, titleY, title);
+		memDC.TextOut(titleX, titleY, title);
 
 		if (!subtitle.IsEmpty()) {
 			const int wrapWidth = clientRect.Width() - hPad * 2;
-			CSize subSize = dc.GetTextExtent(subtitle);
+			CSize subSize = memDC.GetTextExtent(subtitle);
 			if (wrapWidth < 32 || subSize.cx <= wrapWidth) {
 				const int subX = (clientRect.Width() - subSize.cx) / 2;
 				const int subY = titleY + titleSize.cy + Scale(4, dpi);
-				dc.TextOut(subX, subY, subtitle);
+				memDC.TextOut(subX, subY, subtitle);
 			} else {
 				CRect calcRect(0, 0, wrapWidth, 400);
-				dc.DrawText(subtitle, &calcRect, DT_WORDBREAK | DT_CALCRECT | DT_NOPREFIX);
+				memDC.DrawText(subtitle, &calcRect, DT_WORDBREAK | DT_CALCRECT | DT_NOPREFIX);
 				CRect subRect(
 					hPad,
 					titleY + titleSize.cy + Scale(4, dpi),
@@ -424,27 +469,21 @@ protected:
 				if (subRect.bottom > textAreaBottom)
 					subRect.bottom = textAreaBottom;
 				if (subRect.Height() > 0 && subRect.Width() > 8)
-					dc.DrawText(subtitle, &subRect, DT_WORDBREAK | DT_CENTER | DT_NOPREFIX);
+					memDC.DrawText(subtitle, &subRect, DT_WORDBREAK | DT_CENTER | DT_NOPREFIX);
 			}
 		}
 
-		dc.SelectObject(pOldFont);
+		memDC.SelectObject(pOldFont);
+
+		// 子コントロール領域を除外して一発転送（ちらつき完全防止）
+		CCC_ClipNoChildren(dc, this);
+		dc.BitBlt(0, 0, w, h, &memDC, 0, 0, SRCCOPY);
+		memDC.SelectObject(pOldBmp);
 	}
 
 	afx_msg BOOL OnEraseBkgnd(CDC* pDC)
 	{
-#if CCUSTOM_AERO_SUPPORT
-		if (m_bAero && CCC_IsWin11())
-			return TRUE;
-		if (m_bAero && pDC) {
-			CRect r;
-			GetClientRect(&r);
-			pDC->FillSolidRect(&r, RGB(248, 248, 248));
-			return TRUE;
-		}
-#else
 		UNREFERENCED_PARAMETER(pDC);
-#endif
 		return TRUE;
 	}
 
@@ -458,6 +497,13 @@ BEGIN_MESSAGE_MAP(CUpdateBusyWnd, CWnd)
 END_MESSAGE_MAP()
 
 static CUpdateBusyWnd* g_updateBusy = NULL;
+
+HWND UpdateBusyHwnd()
+{
+	if (!g_updateBusy) return NULL;
+	HWND h = g_updateBusy->GetSafeHwnd();
+	return (h && ::IsWindow(h)) ? h : NULL;
+}
 static int g_updateBusyLastPct = -2;
 static DWORD g_updateBusyLastTick = 0;
 static CString g_updateBusyFile;
@@ -672,11 +718,14 @@ static CString UpdateBusyFileExtractText(int pct)
 	return t;
 }
 
-static void UpdateBusyClose()
+extern DWORD g_oggUiThreadId;
+static bool IsUiThread()
 {
-	g_updateBusyLastPct = -2;
-	g_updateBusyLastTick = 0;
-	g_updateBusyFile.Empty();
+	return g_oggUiThreadId == 0 || ::GetCurrentThreadId() == g_oggUiThreadId;
+}
+
+static void UpdateBusyDiscardPopup()
+{
 	if (!g_updateBusy)
 		return;
 	if (g_updateBusy->GetSafeHwnd())
@@ -685,8 +734,70 @@ static void UpdateBusyClose()
 	g_updateBusy = NULL;
 }
 
+static void UpdateBusyPumpBoot()
+{
+	HWND tac = OmakeTacticsFrameHwnd();
+	if (tac && ::IsWindow(tac) && !::IsWindowEnabled(tac))
+		::EnableWindow(tac, TRUE);
+	MSG msg;
+	::PeekMessage(&msg, NULL, WM_NULL, WM_NULL, PM_NOREMOVE);
+	for (int k = 0; k < 8 && ::PeekMessage(&msg, NULL, WM_TIMERP_VSYNC_TICK, WM_TIMERP_VSYNC_TICK, PM_REMOVE); ++k)
+		COgg_DropPlaybackUiPostedMsg(msg.message);
+	for (int k = 0; k < 8 && ::PeekMessage(&msg, NULL, WM_SPEANA_TICK, WM_SPEANA_TICK, PM_REMOVE); ++k)
+		COgg_DropPlaybackUiPostedMsg(msg.message);
+	if (g_updateBusyAllowCancel) {
+		for (int k = 0; k < 8 && ::PeekMessage(&msg, NULL, WM_KEYDOWN, WM_KEYDOWN, PM_REMOVE); ++k) {
+			if (msg.wParam == VK_ESCAPE && InterlockedExchange(&g_updateBusyCancelFlag, 1) == 0) {
+				const CString stopping = UpdateBusyCancellingText();
+				OmakeTacticsNoteDownload(stopping, g_updateBusyLastPct);
+			}
+		}
+	}
+	if (!tac)
+		return;
+	for (int n = 0; n < 32 && ::PeekMessage(&msg, tac, 0, 0, PM_REMOVE); ++n) {
+		if (msg.message == WM_QUIT) {
+			::PostQuitMessage((int)msg.wParam);
+			return;
+		}
+		const bool closeReq = (msg.message == WM_CLOSE)
+			|| (msg.message == WM_SYSCOMMAND && ((msg.wParam & 0xFFF0) == SC_CLOSE));
+		if (closeReq && g_updateBusyAllowCancel)
+			InterlockedExchange(&g_updateBusyCancelFlag, 1);
+		if (g_updateBusyAllowCancel && msg.message == WM_KEYDOWN && msg.wParam == VK_ESCAPE) {
+			if (InterlockedExchange(&g_updateBusyCancelFlag, 1) == 0) {
+				const CString stopping = UpdateBusyCancellingText();
+				OmakeTacticsNoteDownload(stopping, g_updateBusyLastPct);
+			}
+			continue;
+		}
+		::TranslateMessage(&msg);
+		::DispatchMessage(&msg);
+	}
+}
+
+static void UpdateBusyClose()
+{
+	if (!IsUiThread()) return;
+	g_updateBusyLastPct = -2;
+	g_updateBusyLastTick = 0;
+	g_updateBusyFile.Empty();
+	OmakeTacticsNoteDownload(NULL, -2);
+	UpdateBusyDiscardPopup();
+}
+
 static void UpdateBusyShow(const CString& text, int pct)
 {
+	if (!IsUiThread()) return;
+	if (OmakeTacticsBootOwnsProgress()) {
+		UpdateBusyDiscardPopup();
+		g_updateBusyLastPct = pct;
+		g_updateBusyLastTick = GetTickCount();
+		const CString shown = IsUpdateBusyCancelled() ? UpdateBusyCancellingText() : text;
+		OmakeTacticsNoteDownload(shown, pct);
+		UpdateBusyPumpBoot();
+		return;
+	}
 	if (g_updateBusy && g_updateBusy->GetSafeHwnd() && g_updateBusy->AllowCancel() != g_updateBusyAllowCancel) {
 		g_updateBusy->DestroyWindow();
 		delete g_updateBusy;
@@ -714,11 +825,17 @@ static void UpdateBusyShow(const CString& text, int pct)
 			g_updateBusy->m_progress.SetShowPercent(FALSE);
 		g_updateBusy->SetPos(0);
 	}
+	OmakeTacticsNoteDownload(text, pct);
 	g_updateBusy->Show();
 }
 
 static BOOL UpdateBusyLiveDue(int pct)
 {
+	if (OmakeTacticsBootOwnsProgress()) {
+		if (g_updateBusyLastPct < 0 || pct >= 100)
+			return TRUE;
+		return (GetTickCount() - g_updateBusyLastTick) >= kUpdateBusyUiMs;
+	}
 	if (!g_updateBusy || !g_updateBusy->GetSafeHwnd())
 		return FALSE;
 	if (g_updateBusyLastPct < 0 || pct >= 100)
@@ -728,6 +845,16 @@ static BOOL UpdateBusyLiveDue(int pct)
 
 static void UpdateBusyPaintLive(const CString& text, int pct)
 {
+	if (!IsUiThread()) return;
+	if (OmakeTacticsBootOwnsProgress()) {
+		UpdateBusyDiscardPopup();
+		g_updateBusyLastPct = pct;
+		g_updateBusyLastTick = GetTickCount();
+		if (!IsUpdateBusyCancelled())
+			OmakeTacticsNoteDownload(text, pct);
+		UpdateBusyPumpBoot();
+		return;
+	}
 	if (!g_updateBusy || !g_updateBusy->GetSafeHwnd())
 		return;
 	g_updateBusyLastPct = pct;
@@ -749,6 +876,10 @@ static void UpdateBusyPaintLive(const CString& text, int pct)
 		g_updateBusy->m_progress.UpdateWindow();
 	if (g_updateBusy->m_cancelBtn.GetSafeHwnd())
 		g_updateBusy->m_cancelBtn.UpdateWindow();
+	if (g_updateBusy->GetSafeHwnd())
+		::SetWindowPos(g_updateBusy->GetSafeHwnd(), HWND_TOPMOST, 0, 0, 0, 0,
+			SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+	OmakeTacticsNoteDownload(text, pct);
 	g_updateBusy->Pump();
 }
 
@@ -882,6 +1013,7 @@ static void UpdateBusyDlProgress(ULONGLONG done, ULONGLONG total)
 
 void UpdateBusyShowCheck()
 {
+	if (!IsUiThread()) return;
 	DWORD f = 0;
 	if (!InternetGetConnectedState(&f, 0))
 		return;
@@ -945,6 +1077,7 @@ void UpdateBusyExtractProgress(int done, int total)
 
 void UpdateBusyCloseUi()
 {
+	if (!IsUiThread()) return;
 	UpdateBusyClose();
 }
 
@@ -997,11 +1130,13 @@ static time_t ParseHttpHeaderUtc(HINTERNET hReq)
 struct HttpHeadSession {
 	HINTERNET hInet;
 	HINTERNET hConn;
+	bool ownInet;
 	CString host;
 	INTERNET_PORT port;
 	bool https;
 
-	HttpHeadSession() : hInet(NULL), hConn(NULL), port(0), https(false) {}
+	HttpHeadSession(HINTERNET sharedInet = NULL)
+		: hInet(sharedInet), hConn(NULL), ownInet(sharedInet == NULL), port(0), https(false) {}
 	~HttpHeadSession() { Close(); }
 
 	void CloseConn()
@@ -1014,18 +1149,23 @@ struct HttpHeadSession {
 	void Close()
 	{
 		CloseConn();
-		if (hInet) { InternetCloseHandle(hInet); hInet = NULL; }
+		if (ownInet && hInet) { InternetCloseHandle(hInet); }
+		hInet = NULL;
 	}
 
-	time_t Query(const CString& url, DWORD* outStatus = NULL, ULONGLONG* outBytes = NULL)
+	time_t Query(const CString& url, DWORD* outStatus = NULL, ULONGLONG* outBytes = NULL, bool* outReached = NULL, DWORD timeoutMs = 5000, bool honorCancel = false)
 	{
 		if (outStatus) *outStatus = 0;
 		if (outBytes) *outBytes = 0;
+		if (outReached) *outReached = false;
+		if (honorCancel && IsUpdateBusyCancelled())
+			return 0;
 		UpdateBusyPumpUi();
 		if (!hInet) {
 			hInet = InternetOpen(_T("oggUpdateCheck/1.0"), INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0);
 			if (!hInet) return 0;
-			DWORD timeout = 5000;
+			ownInet = true;
+			DWORD timeout = timeoutMs;
 			InternetSetOption(hInet, INTERNET_OPTION_CONNECT_TIMEOUT, &timeout, sizeof(timeout));
 			InternetSetOption(hInet, INTERNET_OPTION_RECEIVE_TIMEOUT, &timeout, sizeof(timeout));
 			InternetSetOption(hInet, INTERNET_OPTION_SEND_TIMEOUT, &timeout, sizeof(timeout));
@@ -1070,6 +1210,8 @@ struct HttpHeadSession {
 		}
 
 		for (int attempt = 0; attempt < 2; ++attempt) {
+			if (honorCancel && IsUpdateBusyCancelled())
+				return 0;
 			const TCHAR* verb = (attempt == 0) ? _T("HEAD") : _T("GET");
 			HINTERNET hReq = HttpOpenRequest(hConn, verb, noCacheObj, NULL, NULL, NULL, flags, 0);
 			if (!hReq) break;
@@ -1085,7 +1227,7 @@ struct HttpHeadSession {
 			}
 			if (!HttpSendRequest(hReq, NULL, 0, NULL, 0)) {
 				InternetCloseHandle(hReq);
-				if (attempt == 0) {
+				if (attempt == 0 && !(honorCancel && IsUpdateBusyCancelled())) {
 					CloseConn();
 					hConn = InternetConnect(hInet, hostBuf, usePort, NULL, NULL, INTERNET_SERVICE_HTTP, 0, 0);
 					if (!hConn) return 0;
@@ -1098,6 +1240,7 @@ struct HttpHeadSession {
 			}
 			DWORD statusCode = 0, statusLen = sizeof(statusCode);
 			if (HttpQueryInfo(hReq, HTTP_QUERY_STATUS_CODE | HTTP_QUERY_FLAG_NUMBER, &statusCode, &statusLen, NULL)) {
+				if (outReached) *outReached = true;
 				if (outStatus) *outStatus = statusCode;
 				if (statusCode == 405 && attempt == 0) {
 					InternetCloseHandle(hReq);
@@ -1122,11 +1265,97 @@ struct HttpHeadSession {
 	}
 };
 
-// HTTP HEAD で Last-Modified を取得、失敗時は 0
-static time_t HttpGetLastModified(const CString& url)
+// 固定配列ベースの並列 HTTP HEAD クエリ（std コンテナ不使用）
+struct HttpHeadItem {
+	wchar_t url[512];
+	time_t lastModified;
+	ULONGLONG contentLength;
+	DWORD statusCode;
+	bool reachedServer;
+};
+
+struct HttpHeadBatchShared {
+	HINTERNET hInet;
+	HttpHeadItem* items;
+	int count;
+	DWORD timeoutMs;
+	bool honorCancel;
+	volatile LONG nextSlot;
+};
+
+static DWORD WINAPI HttpHeadBatchWorkerProc(LPVOID param)
 {
-	HttpHeadSession sess;
-	return sess.Query(url);
+	HttpHeadBatchShared* sh = (HttpHeadBatchShared*)param;
+	HttpHeadSession sess(sh->hInet);
+	for (;;) {
+		if (sh->honorCancel && IsUpdateBusyCancelled())
+			break;
+		const LONG slot = InterlockedIncrement(&sh->nextSlot) - 1;
+		if (slot < 0 || slot >= sh->count)
+			break;
+		HttpHeadItem& it = sh->items[slot];
+		if (!it.url[0])
+			continue;
+		it.lastModified = sess.Query(CString(it.url), &it.statusCode, &it.contentLength, &it.reachedServer, sh->timeoutMs, sh->honorCancel);
+	}
+	return 0;
+}
+
+static void HttpHeadBatchQuery(HttpHeadItem* items, int count, int maxWorkers, DWORD timeoutMs, bool honorCancel)
+{
+	if (!items || count <= 0)
+		return;
+	for (int i = 0; i < count; ++i) {
+		items[i].lastModified = 0;
+		items[i].contentLength = 0;
+		items[i].statusCode = 0;
+		items[i].reachedServer = false;
+	}
+	HINTERNET hInet = InternetOpenW(L"oggUpdateCheck/1.0", INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0);
+	if (!hInet)
+		return;
+	ULONG maxConns = 8;
+	InternetSetOptionW(hInet, INTERNET_OPTION_MAX_CONNS_PER_SERVER, &maxConns, sizeof(maxConns));
+	InternetSetOptionW(hInet, INTERNET_OPTION_MAX_CONNS_PER_1_0_SERVER, &maxConns, sizeof(maxConns));
+	InternetSetOptionW(hInet, INTERNET_OPTION_CONNECT_TIMEOUT, &timeoutMs, sizeof(timeoutMs));
+	InternetSetOptionW(hInet, INTERNET_OPTION_RECEIVE_TIMEOUT, &timeoutMs, sizeof(timeoutMs));
+	InternetSetOptionW(hInet, INTERNET_OPTION_SEND_TIMEOUT, &timeoutMs, sizeof(timeoutMs));
+
+	HttpHeadBatchShared sh = {};
+	sh.hInet = hInet;
+	sh.items = items;
+	sh.count = count;
+	sh.timeoutMs = timeoutMs;
+	sh.honorCancel = honorCancel;
+	sh.nextSlot = 0;
+
+	int nWorkers = count;
+	if (maxWorkers > 0 && nWorkers > maxWorkers) nWorkers = maxWorkers;
+	if (nWorkers > 8) nWorkers = 8;
+
+	HANDLE th[8] = {};
+	int started = 0;
+	for (int w = 0; w < nWorkers; ++w) {
+		HANDLE h = CreateThread(NULL, 0, HttpHeadBatchWorkerProc, &sh, 0, NULL);
+		if (h) th[started++] = h;
+	}
+	if (started == 0) {
+		HttpHeadBatchWorkerProc(&sh);
+	} else {
+		const bool isUiThread = (g_updateBusy && g_updateBusy->GetSafeHwnd()
+			&& ::GetWindowThreadProcessId(g_updateBusy->GetSafeHwnd(), NULL) == ::GetCurrentThreadId());
+		if (isUiThread) {
+			for (int waitIdx = 0; waitIdx < started; ) {
+				if (WaitWorkerDone(th[waitIdx]))
+					++waitIdx;
+			}
+		} else {
+			::WaitForMultipleObjects((DWORD)started, th, TRUE, INFINITE);
+		}
+		for (int w = 0; w < started; ++w)
+			CloseHandle(th[w]);
+	}
+	InternetCloseHandle(hInet);
 }
 
 static BOOL UpdateUrlIs7z(const CString& url)
@@ -1145,36 +1374,169 @@ static const TCHAR* UpdateArchiveExt(const CString& url)
 	return _T(".zip");
 }
 
-// 09a の v1.oxz と v2.oxz は Last-Modified を比べ、新しい方を返す（同時刻なら v2）。
-// どちらも無いときだけ 09a.7z → 09a.zip → 08g。
+// 起動時並列プリフェッチキャッシュ（本体更新 + Plugins アーカイブの日付確認を 1 回の並列バッチで完了させる）
+static const TCHAR* STARTUP_PLUGINS_OXZ_URL = _T("https://ppp.oohara.jp/download/Plugins.oxz");
+static const TCHAR* STARTUP_PLUGINS_7Z_URL  = _T("https://ppp.oohara.jp/download/Plugins.7z");
+static const TCHAR* STARTUP_PLUGINS_ZIP_URL = _T("https://ppp.oohara.jp/download/Plugins.zip");
+
+struct StartupPrefetchState {
+	volatile LONG done;
+	bool offline;
+	wchar_t updateUrl[512];
+	time_t updateModified;
+	wchar_t pluginsUrl[512];
+	time_t pluginsModified;
+};
+static StartupPrefetchState g_startupPrefetch = {};
+
+static CString ResolveUpdateUrlFallbackParallel(time_t* outModified, bool* outAnyReached)
+{
+	if (outModified) *outModified = 0;
+	if (outAnyReached) *outAnyReached = false;
+	static const TCHAR* cands[5] = {
+		UPDATE_URL_PRIMARY_7Z, UPDATE_URL_PRIMARY,
+		UPDATE_URL_FALLBACK_ZST, UPDATE_URL_FALLBACK_7Z, UPDATE_URL_FALLBACK
+	};
+	HttpHeadItem items[5] = {};
+	for (int i = 0; i < 5; ++i)
+		wcscpy_s(items[i].url, cands[i]);
+	HttpHeadBatchQuery(items, 5, 5, 5000, false);
+	for (int i = 0; i < 5; ++i) {
+		if (items[i].reachedServer && outAnyReached)
+			*outAnyReached = true;
+	}
+	for (int i = 0; i < 5; ++i) {
+		if (items[i].lastModified != 0) {
+			if (outModified) *outModified = items[i].lastModified;
+			return CString(cands[i]);
+		}
+	}
+	return CString();
+}
+
+// 09a の v1.oxz と v2.oxz は並列 HEAD で Last-Modified を比べ、新しい方を返す（同時刻なら v2）。
+// どちらも無いときだけ 09a.7z / 09a.zip / 08g を並列 HEAD して優先順に返す。
 static CString ResolveUpdateUrl(time_t* outModified)
 {
 	if (outModified)
 		*outModified = 0;
 
-	const time_t tV2 = HttpGetLastModified(UPDATE_URL_PRIMARY_ZST);
-	const time_t tV1 = HttpGetLastModified(UPDATE_URL_PRIMARY_ZST_V1);
+	HttpHeadItem primary[2] = {};
+	wcscpy_s(primary[0].url, UPDATE_URL_PRIMARY_ZST);
+	wcscpy_s(primary[1].url, UPDATE_URL_PRIMARY_ZST_V1);
+	HttpHeadBatchQuery(primary, 2, 2, 5000, false);
+
+	const time_t tV2 = primary[0].lastModified;
+	const time_t tV1 = primary[1].lastModified;
 	if (tV1 != 0 || tV2 != 0) {
 		const int useV2 = (tV2 != 0 && tV2 >= tV1);
 		if (outModified)
 			*outModified = useV2 ? tV2 : tV1;
 		return useV2 ? CString(UPDATE_URL_PRIMARY_ZST) : CString(UPDATE_URL_PRIMARY_ZST_V1);
 	}
+	if (!primary[0].reachedServer && !primary[1].reachedServer)
+		return CString();
 
-	static const TCHAR* cands[] = {
-		UPDATE_URL_PRIMARY_7Z, UPDATE_URL_PRIMARY,
-		UPDATE_URL_FALLBACK_ZST, UPDATE_URL_FALLBACK_7Z, UPDATE_URL_FALLBACK
-	};
+	return ResolveUpdateUrlFallbackParallel(outModified, NULL);
+}
+
+void UpdateCheckPrefetchStartup()
+{
+	if (InterlockedCompareExchange(&g_startupPrefetch.done, 0, 0) != 0)
+		return;
+
+	DWORD dwFlags = 0;
+	if (!InternetGetConnectedState(&dwFlags, 0)) {
+		g_startupPrefetch.offline = true;
+		InterlockedExchange(&g_startupPrefetch.done, 1);
+		return;
+	}
+
+	// 本体 (v2.oxz / v1.oxz) と Plugins (oxz / 7z / zip) の計 5 URL を一斉に並列 HEAD
+	HttpHeadItem items[5] = {};
+	wcscpy_s(items[0].url, UPDATE_URL_PRIMARY_ZST);
+	wcscpy_s(items[1].url, UPDATE_URL_PRIMARY_ZST_V1);
+	wcscpy_s(items[2].url, STARTUP_PLUGINS_OXZ_URL);
+	wcscpy_s(items[3].url, STARTUP_PLUGINS_7Z_URL);
+	wcscpy_s(items[4].url, STARTUP_PLUGINS_ZIP_URL);
+	HttpHeadBatchQuery(items, 5, 5, 4500, false);
+
+	bool anyReached = false;
 	for (int i = 0; i < 5; ++i) {
-		const time_t t = HttpGetLastModified(cands[i]);
-		if (t != 0) {
-			if (outModified)
-				*outModified = t;
-			return cands[i];
+		if (items[i].reachedServer) {
+			anyReached = true;
+			break;
+		}
+	}
+	if (!anyReached) {
+		// サーバーに全く到達できない（ネット未接続）→ 自動/サイレント更新をスキップ
+		g_startupPrefetch.offline = true;
+		InterlockedExchange(&g_startupPrefetch.done, 1);
+		return;
+	}
+
+	g_startupPrefetch.offline = false;
+
+	// 本体 URL 決定
+	const time_t tV2 = items[0].lastModified;
+	const time_t tV1 = items[1].lastModified;
+	if (tV1 != 0 || tV2 != 0) {
+		const bool useV2 = (tV2 != 0 && tV2 >= tV1);
+		wcscpy_s(g_startupPrefetch.updateUrl, useV2 ? UPDATE_URL_PRIMARY_ZST : UPDATE_URL_PRIMARY_ZST_V1);
+		g_startupPrefetch.updateModified = useV2 ? tV2 : tV1;
+	} else {
+		time_t fbMod = 0;
+		const CString fbUrl = ResolveUpdateUrlFallbackParallel(&fbMod, NULL);
+		if (!fbUrl.IsEmpty() && fbMod != 0) {
+			wcscpy_s(g_startupPrefetch.updateUrl, (LPCTSTR)fbUrl);
+			g_startupPrefetch.updateModified = fbMod;
 		}
 	}
 
-	return CString();
+	// Plugins URL 決定（oxz -> 7z -> zip 優先）
+	for (int i = 2; i <= 4; ++i) {
+		if (items[i].lastModified != 0) {
+			wcscpy_s(g_startupPrefetch.pluginsUrl, items[i].url);
+			g_startupPrefetch.pluginsModified = items[i].lastModified;
+			break;
+		}
+	}
+
+	InterlockedExchange(&g_startupPrefetch.done, 1);
+}
+
+bool UpdateCheckGetStartupPluginsArchive(TCHAR* outUrl, int cchUrl, time_t* outModified, bool* outOffline)
+{
+	if (outUrl && cchUrl > 0) outUrl[0] = 0;
+	if (outModified) *outModified = 0;
+	if (outOffline) *outOffline = false;
+	if (InterlockedCompareExchange(&g_startupPrefetch.done, 0, 0) == 0)
+		return false;
+	if (outOffline) *outOffline = g_startupPrefetch.offline;
+	if (g_startupPrefetch.offline)
+		return true;
+	if (g_startupPrefetch.pluginsUrl[0] && g_startupPrefetch.pluginsModified != 0) {
+		if (outUrl && cchUrl > 0)
+			_tcscpy_s(outUrl, cchUrl, g_startupPrefetch.pluginsUrl);
+		if (outModified)
+			*outModified = g_startupPrefetch.pluginsModified;
+	}
+	return true;
+}
+
+bool UpdateCheckGetCachedUpdateUrl(TCHAR* outUrl, int cchUrl, time_t* outModified)
+{
+	if (outUrl && cchUrl > 0) outUrl[0] = 0;
+	if (outModified) *outModified = 0;
+	if (InterlockedCompareExchange(&g_startupPrefetch.done, 0, 0) == 0)
+		return false;
+	if (g_startupPrefetch.offline || !g_startupPrefetch.updateUrl[0])
+		return false;
+	if (outUrl && cchUrl > 0)
+		_tcscpy_s(outUrl, cchUrl, g_startupPrefetch.updateUrl);
+	if (outModified)
+		*outModified = g_startupPrefetch.updateModified;
+	return true;
 }
 
 /* サイトの DL カウンター（Top/abcd → dncont）を +1。
@@ -2301,8 +2663,19 @@ void RunStartupUpdateCheck()
 	// 前回試行後に exe が新しくなっていれば成功扱い。同一なら失敗フラグを残す。
 	UpdateAttemptStillFailed(exeTime);
 
+	// 起動時並列プリフェッチが済んでいればその結果を使う（オフライン時は即スキップ）
 	time_t serverModified = 0;
-	const CString updateUrl = ResolveUpdateUrl(&serverModified);
+	CString updateUrl;
+	if (InterlockedCompareExchange(&g_startupPrefetch.done, 0, 0) != 0) {
+		if (g_startupPrefetch.offline)
+			return;
+		if (g_startupPrefetch.updateUrl[0]) {
+			updateUrl = g_startupPrefetch.updateUrl;
+			serverModified = g_startupPrefetch.updateModified;
+		}
+	} else {
+		updateUrl = ResolveUpdateUrl(&serverModified);
+	}
 	if (updateUrl.IsEmpty() ||
 		serverModified == 0 ||
 		serverModified <= exeTime + 120)
@@ -2317,6 +2690,25 @@ void RunStartupUpdateCheck()
 			if (DoUpdateAndRestart())
 				return;
 			UpdateBusyShowCheck();
+		}
+		return;
+	}
+
+	if (!IsUiThread()) {
+		// バックグラウンドスレッドで実行中の場合、メインUIスレッド（COggDlgなど）に通知する
+		// メインウィンドウが作成されるまで少し待機してポストする
+		HWND hWndMain = NULL;
+		for (int i = 0; i < 100; ++i) { // 最大10秒待機
+			CWnd* pMain = AfxGetMainWnd();
+			if (pMain && ::IsWindow(pMain->GetSafeHwnd())) {
+				hWndMain = pMain->GetSafeHwnd();
+				break;
+			}
+			Sleep(100);
+		}
+		if (hWndMain) {
+			InterlockedExchange(&g_updateMsgQueued, 1);
+			::PostMessage(hWndMain, WM_APP_UPDATE_AVAILABLE, (WPARAM)serverModified, 0);
 		}
 		return;
 	}
@@ -2959,6 +3351,7 @@ static const int kTacBgmOxzHalfThreshold = 11;
 static bool BonusDownload(const CString& url, const CString& localPath, const CString& title);
 static int RunZpaqExtractCancelable(const CString& arcPath, const CString& stageDir);
 static void UpdateRmTree(const CString& dir);
+static bool TacBgmLocalReady(bool isHires);
 
 struct TacBgmJob {
 	bool isHires;
@@ -3223,6 +3616,7 @@ struct TacBgmBatchShared {
 	volatile LONGLONG doneBytes;
 	volatile LONGLONG totalBytes;
 	volatile LONG doneFiles;
+	volatile LONG anyReached;
 };
 
 static DWORD WINAPI TacBgmHeadWorker(LPVOID param)
@@ -3239,10 +3633,14 @@ static DWORD WINAPI TacBgmHeadWorker(LPVOID param)
 		DWORD st = 0;
 		ULONGLONG sz = 0;
 		time_t mod = peer.Head(j.url, &st, &sz);
+		if (st != 0)
+			InterlockedIncrement(&s->anyReached);
 		if (!IsUpdateBusyCancelled() && j.isHires && mod == 0 && st == 404 && j.altUrl[0]) {
 			DWORD altSt = 0;
 			ULONGLONG altSz = 0;
 			const time_t altMod = peer.Head(j.altUrl, &altSt, &altSz);
+			if (altSt != 0)
+				InterlockedIncrement(&s->anyReached);
 			if (altMod != 0 || altSt != 404) {
 				wcscpy_s(j.url, j.altUrl);
 				st = altSt;
@@ -3413,7 +3811,47 @@ static void PlaceExtractedTacBgmRecursive(
 	}
 }
 
-static bool DownloadAndExtractTacBgmOxz(
+static CString BonusNoNetworkMessage(const wchar_t* subject)
+{
+	CString msg;
+	if (subject && subject[0]) {
+		msg.Format(LL14(
+			L"ネット環境がありません。\n%sを取得できませんでした。",
+			L"No internet connection.\nCould not download %s.",
+			L"Aucune connexion Internet.\nImpossible de télécharger %s.",
+			L"Nessuna connessione Internet.\nImpossibile scaricare %s.",
+			L"Sin conexión a Internet.\nNo se pudo descargar %s.",
+			L"인터넷에 연결되어 있지 않습니다.\n%s을(를) 받을 수 없습니다.",
+			L"没有网络连接。\n无法获取%s。",
+			L"لا يوجد اتصال بالإنترنت.\nتعذر تنزيل %s.",
+			L"Нет подключения к Интернету.\nНе удалось загрузить «%s».",
+			L"Keine Internetverbindung.\n%s konnte nicht heruntergeladen werden.",
+			L"Sem ligação à Internet.\nNão foi possível transferir %s.",
+			L"Geen internetverbinding.\nKan %s niet ophalen.",
+			L"Brak połączenia z Internetem.\nNie można pobrać: %s.",
+			L"İnternet bağlantısı yok.\n%s indirilemedi."), subject);
+	} else {
+		msg = LL14(
+			L"ネット環境がありません。",
+			L"No internet connection.",
+			L"Aucune connexion Internet.",
+			L"Nessuna connessione Internet.",
+			L"Sin conexión a Internet.",
+			L"인터넷에 연결되어 있지 않습니다.",
+			L"没有网络连接。",
+			L"لا يوجد اتصال بالإنترنت.",
+			L"Нет подключения к Интернету.",
+			L"Keine Internetverbindung.",
+			L"Sem ligação à Internet.",
+			L"Geen internetverbinding.",
+			L"Brak połączenia z Internetem.",
+			L"İnternet bağlantısı yok.");
+	}
+	return msg;
+}
+
+static bool ExtractTacBgmOxzFromFile(
+	const CString& tmpOxz,
 	bool isHires,
 	const CString& baseDir,
 	const CString& targetDir,
@@ -3421,22 +3859,12 @@ static bool DownloadAndExtractTacBgmOxz(
 	const TacBgmJob* jobs,
 	int nJobs)
 {
-	if (IsUpdateBusyCancelled())
-		return false;
-	TCHAR tempPath[MAX_PATH] = { 0 };
-	GetTempPath(MAX_PATH, tempPath);
-
-	const CString oxzUrl(isHires ? TACTICS_BGM_HIRES_OXZ_URL : TACTICS_BGM_OGG_OXZ_URL);
-	CString tmpOxz;
-	tmpOxz.Format(_T("%stacbgm_%s_pack.oxz"), tempPath, isHires ? _T("hires") : _T("ogg"));
-	DeleteFile(tmpOxz);
-
-	UpdateBusyPaintLive(TacFormatBgmReceiveText(title, 0), 0);
-	const bool dlOk = BonusDownload(oxzUrl, tmpOxz, CString(title));
-	if (!dlOk || IsUpdateBusyCancelled()) {
+	if (IsUpdateBusyCancelled()) {
 		DeleteFile(tmpOxz);
 		return false;
 	}
+	TCHAR tempPath[MAX_PATH] = { 0 };
+	GetTempPath(MAX_PATH, tempPath);
 
 	CString extText;
 	extText.Format(LL14(
@@ -3501,11 +3929,97 @@ static bool DownloadAndExtractTacBgmOxz(
 	return placedCount > 0;
 }
 
+static bool DownloadAndExtractTacBgmOxz(
+	bool isHires,
+	const CString& baseDir,
+	const CString& targetDir,
+	const wchar_t* title,
+	const TacBgmJob* jobs,
+	int nJobs)
+{
+	if (IsUpdateBusyCancelled())
+		return false;
+	TCHAR tempPath[MAX_PATH] = { 0 };
+	GetTempPath(MAX_PATH, tempPath);
+
+	const CString oxzUrl(isHires ? TACTICS_BGM_HIRES_OXZ_URL : TACTICS_BGM_OGG_OXZ_URL);
+	CString tmpOxz;
+	tmpOxz.Format(_T("%stacbgm_%s_pack.oxz"), tempPath, isHires ? _T("hires") : _T("ogg"));
+	DeleteFile(tmpOxz);
+
+	UpdateBusyPaintLive(TacFormatBgmReceiveText(title, 0), 0);
+	const bool dlOk = BonusDownload(oxzUrl, tmpOxz, CString(title));
+	if (!dlOk || IsUpdateBusyCancelled()) {
+		DeleteFile(tmpOxz);
+		return false;
+	}
+	return ExtractTacBgmOxzFromFile(tmpOxz, isHires, baseDir, targetDir, title, jobs, nJobs);
+}
+
+static void PlaceDownloadedTacBgmFiles(
+	const CString& dir,
+	const CString& hiresDir,
+	const TCHAR* tempPath,
+	const TacBgmJob* jobs,
+	const int* dlQueue,
+	int nWant)
+{
+	CStringA batMoves;
+	int pending = 0;
+	for (int k = 0; k < nWant; ++k) {
+		const TacBgmJob& j = jobs[dlQueue[k]];
+		if (!j.dlOk) continue;
+		const CString tmp(j.tmpPath);
+		const CString dest(j.destPath);
+		SetFileAttributes(dest, FILE_ATTRIBUTE_NORMAL);
+		const bool validCopied = CopyFile(tmp, dest, FALSE)
+			&& (j.isHires ? FileLooksLikeQull(dest) : FileStartsWithOggS(dest));
+		if (validCopied) {
+			if (j.serverUtc > 0)
+				SetFileWriteTimeUtc(dest, j.serverUtc);
+			DeleteFile(tmp);
+			continue;
+		}
+		CStringA srcA(tmp);
+		CStringA destA(dest);
+		CStringA line;
+		line.Format(
+			"copy /y \"%s\" \"%s\" >nul 2>&1\r\n"
+			"del /f /q \"%s\" >nul 2>&1\r\n",
+			(LPCSTR)srcA, (LPCSTR)destA, (LPCSTR)srcA);
+		batMoves += line;
+		pending++;
+	}
+
+	if (pending > 0) {
+		CStringA dirA(dir);
+		CStringA hiresA(hiresDir);
+		CStringA batBody;
+		batBody.Format(
+			"@echo off\r\n"
+			"if not exist \"%s\" mkdir \"%s\" >nul 2>&1\r\n"
+			"if not exist \"%s\" mkdir \"%s\" >nul 2>&1\r\n",
+			(LPCSTR)dirA, (LPCSTR)dirA, (LPCSTR)hiresA, (LPCSTR)hiresA);
+		batBody += batMoves;
+		batBody += "del \"%~f0\"\r\n";
+		TCHAR batPath[MAX_PATH] = { 0 };
+		_stprintf_s(batPath, _T("%stactics_bgm_place.bat"), tempPath);
+		CFile bat;
+		if (bat.Open(batPath, CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive)) {
+			bat.Write(batBody, batBody.GetLength());
+			bat.Close();
+			ShellExecute(NULL, _T("runas"), batPath, NULL, tempPath, SW_HIDE);
+		}
+	}
+}
+
 // 現在のモード（ogg または Hires）に対して更新確認・取得を行う。
 // 0 個（または hires フォルダ不在）もしくは半数（11 曲）以上変化時は oxz 一括取得・展開、少数時は差分のみ並列 DL。
-// 戻り値: false = ユーザーによりキャンセルされた、true = 完了（オフライン含む）
-static bool SyncTacticsBgmMode(bool isHires, bool refreshIfNewer)
+// 戻り値: false = キャンセルまたはオフラインで未取得、true = 完了
+static bool SyncTacticsBgmMode(bool isHires, bool refreshIfNewer, bool* outOffline = NULL)
 {
+	if (outOffline)
+		*outOffline = false;
 	if (IsUpdateBusyCancelled())
 		return false;
 	EnsureTacticsBgmFolder();
@@ -3516,8 +4030,10 @@ static bool SyncTacticsBgmMode(bool isHires, bool refreshIfNewer)
 	const CString targetDir = isHires ? hiresDir : dir;
 
 	DWORD dwFlags = 0;
-	if (!InternetGetConnectedState(&dwFlags, 0))
-		return true;
+	if (!InternetGetConnectedState(&dwFlags, 0)) {
+		if (outOffline) *outOffline = true;
+		return false;
+	}
 
 	const wchar_t* title = TacBgmModeTitle(isHires);
 	UpdateBusyShowBonusCheck(title);
@@ -3596,6 +4112,7 @@ static bool SyncTacticsBgmMode(bool isHires, bool refreshIfNewer)
 	}
 
 	// 2) HEAD 一括確認（最大 4 並列 Keep-Alive）
+	bool headAnyReached = false;
 	{
 		TacBgmBatchShared sh = {};
 		sh.hInet = hInet;
@@ -3620,10 +4137,16 @@ static bool SyncTacticsBgmMode(bool isHires, bool refreshIfNewer)
 			for (int w = 0; w < started; ++w)
 				CloseHandle(th[w]);
 		}
+		headAnyReached = (InterlockedCompareExchange(&sh.anyReached, 0, 0) > 0);
 	}
 
 	if (IsUpdateBusyCancelled()) {
 		InternetCloseHandle(hInet);
+		return false;
+	}
+	if (!headAnyReached) {
+		InternetCloseHandle(hInet);
+		if (outOffline) *outOffline = true;
 		return false;
 	}
 
@@ -3729,53 +4252,7 @@ static bool SyncTacticsBgmMode(bool isHires, bool refreshIfNewer)
 		return false;
 	}
 
-	CStringA batMoves;
-	int pending = 0;
-	for (int k = 0; k < nWant; ++k) {
-		const TacBgmJob& j = jobs[dlQueue[k]];
-		if (!j.dlOk) continue;
-		const CString tmp(j.tmpPath);
-		const CString dest(j.destPath);
-		SetFileAttributes(dest, FILE_ATTRIBUTE_NORMAL);
-		const bool validCopied = CopyFile(tmp, dest, FALSE)
-			&& (j.isHires ? FileLooksLikeQull(dest) : FileStartsWithOggS(dest));
-		if (validCopied) {
-			if (j.serverUtc > 0)
-				SetFileWriteTimeUtc(dest, j.serverUtc);
-			DeleteFile(tmp);
-			continue;
-		}
-		CStringA srcA(tmp);
-		CStringA destA(dest);
-		CStringA line;
-		line.Format(
-			"copy /y \"%s\" \"%s\" >nul 2>&1\r\n"
-			"del /f /q \"%s\" >nul 2>&1\r\n",
-			(LPCSTR)srcA, (LPCSTR)destA, (LPCSTR)srcA);
-		batMoves += line;
-		pending++;
-	}
-
-	if (pending > 0) {
-		CStringA dirA(dir);
-		CStringA hiresA(hiresDir);
-		CStringA batBody;
-		batBody.Format(
-			"@echo off\r\n"
-			"if not exist \"%s\" mkdir \"%s\" >nul 2>&1\r\n"
-			"if not exist \"%s\" mkdir \"%s\" >nul 2>&1\r\n",
-			(LPCSTR)dirA, (LPCSTR)dirA, (LPCSTR)hiresA, (LPCSTR)hiresA);
-		batBody += batMoves;
-		batBody += "del \"%~f0\"\r\n";
-		TCHAR batPath[MAX_PATH] = { 0 };
-		_stprintf_s(batPath, _T("%stactics_bgm_place.bat"), tempPath);
-		CFile bat;
-		if (bat.Open(batPath, CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive)) {
-			bat.Write(batBody, batBody.GetLength());
-			bat.Close();
-			ShellExecute(NULL, _T("runas"), batPath, NULL, tempPath, SW_HIDE);
-		}
-	}
+	PlaceDownloadedTacBgmFiles(dir, hiresDir, tempPath, jobs, dlQueue, nWant);
 	return true;
 }
 
@@ -3786,6 +4263,8 @@ void EnsureTacticsHiresAvailable(bool refreshIfNewer)
 		return;
 	SyncTacticsBgmMode(true, refreshIfNewer);
 }
+
+static bool TacBgmLocalReady(bool isHires);
 
 void TacBgmQualitySet(int hires)
 {
@@ -3799,11 +4278,16 @@ void TacBgmQualitySet(int hires)
 		MpPersistSavedataQuick();
 	}
 	TacAudioReleaseBgmForUpdate();
-	const bool ok = SyncTacticsBgmMode(hires != 0, true);
-	if (!ok && IsUpdateBusyCancelled()) {
+	bool offline = false;
+	const bool ok = SyncTacticsBgmMode(hires != 0, true, &offline);
+	if (!ok && (IsUpdateBusyCancelled() || (offline && !TacBgmLocalReady(hires != 0)))) {
 		if (savedata.tacBgmHires != prevHires) {
 			savedata.tacBgmHires = prevHires;
 			MpPersistSavedataQuick();
+		}
+		if (offline && !IsUpdateBusyCancelled()) {
+			modalGuard.Release();
+			AfxMessageBox(BonusNoNetworkMessage(TacBgmModeTitle(hires != 0)));
 		}
 	}
 	TacAudioApplyQuality();
@@ -3826,8 +4310,16 @@ void EnsureD3dCompilerAvailable()
 		DWORD dwFlags = 0;
 		if (!InternetGetConnectedState(&dwFlags, 0))
 			return;
+		if (InterlockedCompareExchange(&g_startupPrefetch.done, 0, 0) != 0 && g_startupPrefetch.offline)
+			return;
 		time_t serverTime = 0;
-		const CString updateUrl = ResolveUpdateUrl(&serverTime);
+		CString updateUrl;
+		if (InterlockedCompareExchange(&g_startupPrefetch.done, 0, 0) != 0 && g_startupPrefetch.updateUrl[0]) {
+			updateUrl = g_startupPrefetch.updateUrl;
+			serverTime = g_startupPrefetch.updateModified;
+		} else {
+			updateUrl = ResolveUpdateUrl(&serverTime);
+		}
 		if (updateUrl.IsEmpty())
 			return;
 		CString zipPath;
@@ -4020,8 +4512,16 @@ void EnsureOggHost32Available()
 		DWORD dwFlags = 0;
 		if (!InternetGetConnectedState(&dwFlags, 0))
 			return;
+		if (InterlockedCompareExchange(&g_startupPrefetch.done, 0, 0) != 0 && g_startupPrefetch.offline)
+			return;
 		time_t serverTime = 0;
-		const CString updateUrl = ResolveUpdateUrl(&serverTime);
+		CString updateUrl;
+		if (InterlockedCompareExchange(&g_startupPrefetch.done, 0, 0) != 0 && g_startupPrefetch.updateUrl[0]) {
+			updateUrl = g_startupPrefetch.updateUrl;
+			serverTime = g_startupPrefetch.updateModified;
+		} else {
+			updateUrl = ResolveUpdateUrl(&serverTime);
+		}
 		if (updateUrl.IsEmpty())
 			return;
 		CString zipPath;
@@ -4226,22 +4726,6 @@ static DWORD WINAPI ZpaqExtractWorkerProc(LPVOID param)
 	zp->rc = ZpaqExtractToDirW(zp->arcPath, zp->stageDir);
 	return 0;
 }
-
-struct RemoteUtcWorkerShared {
-	wchar_t url[512];
-	volatile LONGLONG utc;
-};
-
-static DWORD WINAPI RemoteUtcWorkerProc(LPVOID param)
-{
-	RemoteUtcWorkerShared* rp = (RemoteUtcWorkerShared*)param;
-	if (IsUpdateBusyCancelled()) {
-		rp->utc = 0;
-		return 0;
-	}
-	rp->utc = (__int64)HttpGetLastModified(CString(rp->url));
-	return 0;
-}
 } // namespace
 
 static int RunZpaqExtractCancelable(const CString& arcPath, const CString& stageDir)
@@ -4261,24 +4745,6 @@ static int RunZpaqExtractCancelable(const CString& arcPath, const CString& stage
 	if (IsUpdateBusyCancelled())
 		return -1;
 	return (int)zp.rc;
-}
-
-static __int64 BonusQueryRemoteUtcCancelable(const CString& url)
-{
-	if (IsUpdateBusyCancelled())
-		return 0;
-	RemoteUtcWorkerShared rp = {};
-	wcscpy_s(rp.url, url);
-	rp.utc = 0;
-	HANDLE hThread = CreateThread(NULL, 0, RemoteUtcWorkerProc, &rp, 0, NULL);
-	if (!hThread)
-		return (__int64)HttpGetLastModified(url);
-	while (!WaitWorkerDone(hThread)) {
-	}
-	CloseHandle(hThread);
-	if (IsUpdateBusyCancelled())
-		return 0;
-	return (__int64)rp.utc;
 }
 
 static bool BonusDownload(const CString& url, const CString& localPath, const CString& title)
@@ -4537,14 +5003,20 @@ static bool TacBgmLocalReady(bool isHires)
 	return true;
 }
 
-static bool TacSyncBgmBeforeOpen()
+bool TacticsBgmLocalReady()
 {
+	return TacBgmLocalReady(savedata.tacBgmHires != 0);
+}
+
+static bool TacSyncBgmBeforeOpen(bool* outOffline = NULL)
+{
+	if (outOffline) *outOffline = false;
 	TacAudioReleaseBgmForUpdate();
 	const bool useHires = (savedata.tacBgmHires != 0);
 	// 揃っているときは起動前の HEAD／モーダル確認を飛ばし、窓を先に出す
 	if (TacBgmLocalReady(useHires))
 		return true;
-	return SyncTacticsBgmMode(useHires, true);
+	return SyncTacticsBgmMode(useHires, true, outOffline);
 }
 
 bool EnsureTacticsBgmReadyForOpen()
@@ -4552,7 +5024,15 @@ bool EnsureTacticsBgmReadyForOpen()
 	CScopedBonusModalGuard modalGuard;
 	if (!modalGuard.Acquired())
 		return false;
-	return TacSyncBgmBeforeOpen();
+	bool offline = false;
+	const bool ok = TacSyncBgmBeforeOpen(&offline);
+	if (!ok && offline && !IsUpdateBusyCancelled()) {
+		const bool useHires = (savedata.tacBgmHires != 0);
+		modalGuard.Release();
+		AfxMessageBox(BonusNoNetworkMessage(TacBgmModeTitle(useHires)));
+		return false;
+	}
+	return ok;
 }
 
 static CString BonusResourceRoot()
@@ -4571,6 +5051,466 @@ bool BonusImagesLocal(int kind)
 	if (kind < 0 || kind > 2) return false;
 	const CString root = BonusResourceRoot();
 	return BonusFileThere(root + _T("\\") + kKey[kind]) && BonusBinsThere(kind, root);
+}
+
+static const wchar_t* TacticsCombinedTitle()
+{
+	return LL14(
+		L"タクティクス「らいらX-シクロネーションムートス-」のデータ・BGM",
+		L"Tactics \"Raira X - Cyclonation Mootos -\" data & BGM",
+		L"données et BGM de Tactique « Raira X - Cyclonation Mootos - »",
+		L"dati e BGM di Tattica \"Raira X - Cyclonation Mootos -\"",
+		L"datos y BGM de Tácticas \"Raira X - Cyclonation Mootos -\"",
+		L"택틱스 「라이라 X-사이클로네이션 무토스-」 데이터 및 BGM",
+		L"战棋「莱拉X-环旋穆托斯-」的数据与BGM",
+		L"بيانات وموسيقى تكتيك \"رايرا X - سيكلونيشن موتوس -\"",
+		L"данные и музыку Тактики «Райра X - Циклонейшн Мутос -»",
+		L"Daten & BGM für Taktik „Raira X - Cyclonation Mootos -“",
+		L"dados e BGM de Táticas \"Raira X - Cyclonation Mootos -\"",
+		L"gegevens en BGM van Tactiek \"Raira X - Cyclonation Mootos -\"",
+		L"dane i BGM Taktyki „Raira X - Cyclonation Mootos -”",
+		L"Taktik \"Raira X - Cyclonation Mootos -\" verileri ve BGM");
+}
+
+// タクティクス専用: 単一進捗窓の中でアセットと BGM を並列 HEAD 確認＆並列ダウンロード＆展開する
+static bool EnsureTacticsAssetsAndBgmParallel(
+	CScopedBonusModalGuard& modalGuard,
+	const CString& root,
+	const CString& key,
+	const CString& utcPath,
+	const CString& urlZst,
+	const CString& url7z,
+	const wchar_t* assetTitle,
+	bool& bonusCheckedSlot)
+{
+	const bool haveAsset = BonusFileThere(key) && BonusBinsThere(2, root);
+	const __int64 savedAssetUtc = BonusReadUtc(utcPath);
+
+	EnsureTacticsBgmFolder();
+	const CString bgmDir = TacticsBgmFolder();
+	const bool useHires = (savedata.tacBgmHires != 0);
+	const CString hiresDir = bgmDir + _T("\\hires");
+	const CString bgmTargetDir = useHires ? hiresDir : bgmDir;
+	const wchar_t* bgmTitle = TacBgmModeTitle(useHires);
+	const wchar_t* combinedTitle = TacticsCombinedTitle();
+
+	const bool haveAllBgm = TacBgmLocalReady(useHires);
+	if (haveAsset && savedAssetUtc > 0 && bonusCheckedSlot && haveAllBgm)
+		return true;
+
+	// オフライン即時判定
+	DWORD dwFlags = 0;
+	if (!InternetGetConnectedState(&dwFlags, 0)) {
+		if (!haveAsset || !haveAllBgm) {
+			modalGuard.Release();
+			const wchar_t* errSubject = (!haveAsset && !haveAllBgm) ? combinedTitle : (!haveAsset ? assetTitle : bgmTitle);
+			AfxMessageBox(BonusNoNetworkMessage(errSubject));
+			return false;
+		}
+		bonusCheckedSlot = true;
+		return true;
+	}
+
+	const bool needCheckAsset = !(haveAsset && savedAssetUtc > 0 && bonusCheckedSlot);
+	const bool needCheckBgm = !haveAllBgm || needCheckAsset;
+
+	const wchar_t* checkSubject = (needCheckAsset && needCheckBgm) ? combinedTitle
+		: (needCheckAsset ? assetTitle : bgmTitle);
+	UpdateBusyShowBonusCheck(checkSubject);
+	if (IsUpdateBusyCancelled())
+		return false;
+
+	TCHAR tempPath[MAX_PATH] = { 0 };
+	GetTempPath(MAX_PATH, tempPath);
+
+	// BGM ジョブ配列を構築（固定配列・std 不使用）
+	const DWORD hiresAttr = useHires ? GetFileAttributes(hiresDir) : 0;
+	const bool hiresFolderExists = !useHires
+		|| (hiresAttr != INVALID_FILE_ATTRIBUTES && (hiresAttr & FILE_ATTRIBUTE_DIRECTORY) != 0);
+	const int nName = (int)(sizeof(kTacOggNames) / sizeof(kTacOggNames[0]));
+	TacBgmJob jobs[32] = {};
+	int checkQueue[32] = {};
+	int nJobs = 0;
+	int nCheckBgm = 0;
+	int haveBgmCount = 0;
+
+	if (!bgmDir.IsEmpty() && needCheckBgm) {
+		for (int i = 0; i < nName && nJobs < 32; ++i) {
+			TacBgmJob& j = jobs[nJobs];
+			j.isHires = useHires;
+			if (useHires) {
+				j.minBytes = 1024;
+				TacQullNameOf(kTacOggNames[i], j.fileName, _countof(j.fileName));
+				const CString dest = hiresDir + _T("\\") + j.fileName;
+				wcscpy_s(j.destPath, dest);
+				swprintf_s(j.tmpPath, L"%stachi_%d.Hires", tempPath, i);
+				swprintf_s(j.url, L"%s%s", TACTICS_HIRES_URL_BASE, j.fileName);
+				swprintf_s(j.altUrl, L"%s%s", TACTICS_HIRES_URL_SUB, j.fileName);
+				j.haveLocal = hiresFolderExists && FileLooksLikeQull(dest);
+			} else {
+				j.minBytes = TACTICS_OGG_MIN_BYTES;
+				wcscpy_s(j.fileName, kTacOggNames[i]);
+				const CString dest = bgmDir + _T("\\") + kTacOggNames[i];
+				wcscpy_s(j.destPath, dest);
+				swprintf_s(j.tmpPath, L"%stacbgm_%d.ogg", tempPath, i);
+				swprintf_s(j.url, L"%s%s", TACTICS_OGG_URL_BASE, kTacOggNames[i]);
+				j.altUrl[0] = 0;
+				j.haveLocal = FileStartsWithOggS(dest);
+			}
+			if (j.haveLocal)
+				haveBgmCount++;
+			j.localUtc = j.haveLocal ? FileWriteTimeUtc(j.destPath) : 0;
+			j.needCheck = true;
+			checkQueue[nCheckBgm++] = nJobs;
+			nJobs++;
+		}
+	}
+
+	const bool bgmForceOxz = (!bgmDir.IsEmpty() && needCheckBgm && (!hiresFolderExists || haveBgmCount == 0));
+	const wchar_t* bgmOxzUrl = useHires ? TACTICS_BGM_HIRES_OXZ_URL : TACTICS_BGM_OGG_OXZ_URL;
+
+	// Phase 1: アセット HEAD (oxz/7z) + BGM HEAD (oxz または個別曲) を同時に完全並列実行！
+	HttpHeadItem metaHeads[3] = {};
+	int nMetaHeads = 0;
+	int idxAssetZst = -1;
+	int idxAsset7z = -1;
+	int idxBgmOxz = -1;
+	if (needCheckAsset) {
+		idxAssetZst = nMetaHeads++;
+		wcscpy_s(metaHeads[idxAssetZst].url, urlZst);
+		idxAsset7z = nMetaHeads++;
+		wcscpy_s(metaHeads[idxAsset7z].url, url7z);
+	}
+	if (!bgmDir.IsEmpty() && needCheckBgm) {
+		idxBgmOxz = nMetaHeads++;
+		wcscpy_s(metaHeads[idxBgmOxz].url, bgmOxzUrl);
+	}
+
+	bool bgmAnyReached = false;
+	{
+		HINTERNET hInetHead = InternetOpenW(L"oggUpdateCheck/1.0", INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0);
+		if (hInetHead) {
+			UpdateBusyInetTune(hInetHead);
+			ULONG maxConns = 8;
+			InternetSetOptionW(hInetHead, INTERNET_OPTION_MAX_CONNS_PER_SERVER, &maxConns, sizeof(maxConns));
+			InternetSetOptionW(hInetHead, INTERNET_OPTION_MAX_CONNS_PER_1_0_SERVER, &maxConns, sizeof(maxConns));
+			DWORD headTimeout = 5000;
+			InternetSetOptionW(hInetHead, INTERNET_OPTION_CONNECT_TIMEOUT, &headTimeout, sizeof(headTimeout));
+			InternetSetOptionW(hInetHead, INTERNET_OPTION_RECEIVE_TIMEOUT, &headTimeout, sizeof(headTimeout));
+			InternetSetOptionW(hInetHead, INTERNET_OPTION_SEND_TIMEOUT, &headTimeout, sizeof(headTimeout));
+
+			HttpHeadBatchShared metaSh = {};
+			metaSh.hInet = hInetHead;
+			metaSh.items = metaHeads;
+			metaSh.count = nMetaHeads;
+			metaSh.timeoutMs = 5000;
+			metaSh.honorCancel = true;
+
+			TacBgmBatchShared bgmHeadSh = {};
+			bgmHeadSh.hInet = hInetHead;
+			bgmHeadSh.jobs = jobs;
+			bgmHeadSh.nJobs = nJobs;
+			bgmHeadSh.queueIdx = checkQueue;
+			bgmHeadSh.nQueue = (!bgmForceOxz && needCheckBgm && !bgmDir.IsEmpty()) ? nCheckBgm : 0;
+
+			HANDLE th[8] = {};
+			int started = 0;
+
+			const int nMetaWorkers = (nMetaHeads > 3) ? 3 : nMetaHeads;
+			for (int w = 0; w < nMetaWorkers && started < 8; ++w) {
+				HANDLE h = CreateThread(NULL, 0, HttpHeadBatchWorkerProc, &metaSh, 0, NULL);
+				if (h) th[started++] = h;
+			}
+			const int nBgmHeadWorkers = (bgmHeadSh.nQueue > 0)
+				? ((bgmHeadSh.nQueue < 4) ? bgmHeadSh.nQueue : 4)
+				: 0;
+			for (int w = 0; w < nBgmHeadWorkers && started < 8; ++w) {
+				HANDLE h = CreateThread(NULL, 0, TacBgmHeadWorker, &bgmHeadSh, 0, NULL);
+				if (h) th[started++] = h;
+			}
+
+			if (started == 0) {
+				if (nMetaHeads > 0) HttpHeadBatchWorkerProc(&metaSh);
+				if (bgmHeadSh.nQueue > 0) TacBgmHeadWorker(&bgmHeadSh);
+			} else {
+				for (int waitIdx = 0; waitIdx < started; ) {
+					if (WaitWorkerDone(th[waitIdx]))
+						++waitIdx;
+				}
+				for (int w = 0; w < started; ++w)
+					CloseHandle(th[w]);
+			}
+			bgmAnyReached = (InterlockedCompareExchange(&bgmHeadSh.anyReached, 0, 0) > 0);
+			InternetCloseHandle(hInetHead);
+		}
+	}
+
+	if (IsUpdateBusyCancelled())
+		return false;
+
+	bool anyReached = bgmAnyReached;
+	for (int i = 0; i < nMetaHeads; ++i) {
+		if (metaHeads[i].reachedServer) {
+			anyReached = true;
+			break;
+		}
+	}
+	if (!anyReached) {
+		if (!haveAsset || !haveAllBgm) {
+			modalGuard.Release();
+			const wchar_t* errSubject = (!haveAsset && !haveAllBgm) ? combinedTitle : (!haveAsset ? assetTitle : bgmTitle);
+			AfxMessageBox(BonusNoNetworkMessage(errSubject));
+			return false;
+		}
+		bonusCheckedSlot = true;
+		return true;
+	}
+
+	// アセット DL 要否判定
+	__int64 remoteAsset = 0;
+	ULONGLONG assetHeadBytes = 0;
+	CString assetUrl = urlZst;
+	const TCHAR* assetFetchName = _T("\\_fetch.oxz");
+	if (needCheckAsset) {
+		if (idxAssetZst >= 0 && metaHeads[idxAssetZst].lastModified > 0) {
+			remoteAsset = (__int64)metaHeads[idxAssetZst].lastModified;
+			assetHeadBytes = metaHeads[idxAssetZst].contentLength;
+			assetUrl = urlZst;
+			assetFetchName = _T("\\_fetch.oxz");
+		} else if (idxAsset7z >= 0 && metaHeads[idxAsset7z].lastModified > 0) {
+			remoteAsset = (__int64)metaHeads[idxAsset7z].lastModified;
+			assetHeadBytes = metaHeads[idxAsset7z].contentLength;
+			assetUrl = url7z;
+			assetFetchName = _T("\\_fetch.7z");
+		}
+	}
+	if (needCheckAsset && remoteAsset <= 0 && !haveAsset) {
+		modalGuard.Release();
+		AfxMessageBox(BonusNoNetworkMessage(assetTitle));
+		return false;
+	}
+	const bool needAssetDl = needCheckAsset && (remoteAsset > 0) && (!haveAsset || savedAssetUtc <= 0 || remoteAsset > savedAssetUtc);
+
+	// BGM DL 要否判定
+	int dlQueue[32] = {};
+	int nBgmWant = 0;
+	LONGLONG bgmIndTotalBytes = 0;
+	if (!bgmForceOxz && needCheckBgm && !bgmDir.IsEmpty()) {
+		for (int i = 0; i < nJobs; ++i) {
+			if (!jobs[i].wantDl) continue;
+			dlQueue[nBgmWant++] = i;
+			bgmIndTotalBytes += (LONGLONG)jobs[i].serverBytes;
+		}
+	}
+	const bool bgmOxzAvailable = (idxBgmOxz >= 0 && (metaHeads[idxBgmOxz].statusCode == 200 || metaHeads[idxBgmOxz].lastModified > 0));
+	const ULONGLONG bgmOxzHeadBytes = (idxBgmOxz >= 0) ? metaHeads[idxBgmOxz].contentLength : 0;
+	bool needBgmDl = false;
+	bool bgmUseOxz = false;
+	if (!bgmDir.IsEmpty() && needCheckBgm) {
+		if (bgmForceOxz) {
+			needBgmDl = true;
+			bgmUseOxz = bgmOxzAvailable;
+			if (!bgmUseOxz) {
+				// oxz がサーバーに無い場合は全曲を個別並列 DL
+				for (int i = 0; i < nJobs; ++i)
+					dlQueue[nBgmWant++] = i;
+			}
+		} else if (nBgmWant > 0) {
+			needBgmDl = true;
+			bgmUseOxz = (nBgmWant >= kTacBgmOxzHalfThreshold && bgmOxzAvailable);
+		}
+	}
+
+	if (!needAssetDl && !needBgmDl) {
+		bonusCheckedSlot = true;
+		return true;
+	}
+
+	// Phase 2: アセットと BGM を同時に完全並列ダウンロード（単一進捗窓・合算進捗バー）
+	if (needAssetDl)
+		Soft3DReleaseBonusBins();
+	if (needBgmDl) {
+		TacAudioReleaseBgmForUpdate();
+		CreateDirectory(bgmDir, NULL);
+		if (useHires)
+			CreateDirectory(hiresDir, NULL);
+	}
+
+	const wchar_t* dlTitle = (needAssetDl && needBgmDl) ? combinedTitle
+		: (needAssetDl ? assetTitle : bgmTitle);
+	UpdateBusyPaintLive(TacFormatBgmReceiveText(dlTitle, 0), 0);
+
+	CString assetTmp = root + assetFetchName;
+	CString bgmOxzTmp;
+	bgmOxzTmp.Format(_T("%stacbgm_%s_pack.oxz"), tempPath, useHires ? _T("hires") : _T("ogg"));
+
+	BonusDlShared assetDl = {};
+	BonusDlShared bgmOxzDl = {};
+	TacBgmBatchShared bgmBatch = {};
+	HINTERNET hInetBgmDl = NULL;
+
+	HANDLE dlThreads[8] = {};
+	int dlStarted = 0;
+
+	if (needAssetDl) {
+		wcscpy_s(assetDl.url, assetUrl);
+		wcscpy_s(assetDl.localPath, assetTmp);
+		assetDl.totalBytes = (LONGLONG)assetHeadBytes;
+		HANDLE h = CreateThread(NULL, 0, BonusDlWorkerProc, &assetDl, 0, NULL);
+		if (h) dlThreads[dlStarted++] = h;
+	}
+
+	if (needBgmDl) {
+		if (bgmUseOxz) {
+			wcscpy_s(bgmOxzDl.url, bgmOxzUrl);
+			wcscpy_s(bgmOxzDl.localPath, bgmOxzTmp);
+			bgmOxzDl.totalBytes = (LONGLONG)bgmOxzHeadBytes;
+			HANDLE h = CreateThread(NULL, 0, BonusDlWorkerProc, &bgmOxzDl, 0, NULL);
+			if (h) dlThreads[dlStarted++] = h;
+		} else if (nBgmWant > 0) {
+			hInetBgmDl = InternetOpenW(L"oggUpdateCheck/1.0", INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0);
+			if (hInetBgmDl) {
+				UpdateBusyInetTune(hInetBgmDl);
+				ULONG maxConns = 6;
+				InternetSetOptionW(hInetBgmDl, INTERNET_OPTION_MAX_CONNS_PER_SERVER, &maxConns, sizeof(maxConns));
+				InternetSetOptionW(hInetBgmDl, INTERNET_OPTION_MAX_CONNS_PER_1_0_SERVER, &maxConns, sizeof(maxConns));
+				DWORD dlTimeout = 20000;
+				InternetSetOptionW(hInetBgmDl, INTERNET_OPTION_CONNECT_TIMEOUT, &dlTimeout, sizeof(dlTimeout));
+				InternetSetOptionW(hInetBgmDl, INTERNET_OPTION_RECEIVE_TIMEOUT, &dlTimeout, sizeof(dlTimeout));
+				InternetSetOptionW(hInetBgmDl, INTERNET_OPTION_SEND_TIMEOUT, &dlTimeout, sizeof(dlTimeout));
+
+				bgmBatch.hInet = hInetBgmDl;
+				bgmBatch.jobs = jobs;
+				bgmBatch.nJobs = nJobs;
+				bgmBatch.queueIdx = dlQueue;
+				bgmBatch.nQueue = nBgmWant;
+				bgmBatch.totalBytes = bgmIndTotalBytes;
+				const int nBgmWorkers = (nBgmWant < 4) ? nBgmWant : 4;
+				for (int w = 0; w < nBgmWorkers && dlStarted < 8; ++w) {
+					HANDLE h = CreateThread(NULL, 0, TacBgmDlWorker, &bgmBatch, 0, NULL);
+					if (h) dlThreads[dlStarted++] = h;
+				}
+			}
+		}
+	}
+
+	int shownPct = 0;
+	DWORD lastPaint = GetTickCount();
+	for (int waitIdx = 0; waitIdx < dlStarted; ) {
+		if (WaitWorkerDone(dlThreads[waitIdx])) {
+			++waitIdx;
+			continue;
+		}
+		LONGLONG doneB = 0;
+		LONGLONG totB = 0;
+		if (needAssetDl) {
+			const LONGLONG aDone = InterlockedCompareExchange64(&assetDl.doneBytes, 0, 0);
+			const LONGLONG aTot = InterlockedCompareExchange64(&assetDl.totalBytes, 0, 0);
+			doneB += aDone;
+			totB += (aTot > aDone) ? aTot : ((LONGLONG)assetHeadBytes > aDone ? (LONGLONG)assetHeadBytes : aDone);
+		}
+		if (needBgmDl) {
+			if (bgmUseOxz) {
+				const LONGLONG bDone = InterlockedCompareExchange64(&bgmOxzDl.doneBytes, 0, 0);
+				const LONGLONG bTot = InterlockedCompareExchange64(&bgmOxzDl.totalBytes, 0, 0);
+				doneB += bDone;
+				totB += (bTot > bDone) ? bTot : ((LONGLONG)bgmOxzHeadBytes > bDone ? (LONGLONG)bgmOxzHeadBytes : bDone);
+			} else {
+				const LONGLONG bDone = InterlockedCompareExchange64(&bgmBatch.doneBytes, 0, 0);
+				const LONGLONG bTot = InterlockedCompareExchange64(&bgmBatch.totalBytes, 0, 0);
+				doneB += bDone;
+				totB += (bTot > bDone) ? bTot : bDone;
+			}
+		}
+		int pct = 0;
+		if (totB > 0)
+			pct = (int)((doneB * 100LL) / (totB > doneB ? totB : doneB));
+		else if (needBgmDl && !bgmUseOxz && nBgmWant > 0)
+			pct = (int)((InterlockedCompareExchange(&bgmBatch.doneFiles, 0, 0) * 100L) / nBgmWant);
+		if (pct > 99) pct = 99;
+		if (pct < shownPct) pct = shownPct;
+		const DWORD now = GetTickCount();
+		if (!IsUpdateBusyCancelled() && (pct != shownPct || (now - lastPaint) >= 120)) {
+			shownPct = pct;
+			lastPaint = now;
+			UpdateBusyPaintLive(TacFormatBgmReceiveText(dlTitle, shownPct), shownPct);
+		}
+	}
+	for (int w = 0; w < dlStarted; ++w)
+		CloseHandle(dlThreads[w]);
+	if (hInetBgmDl)
+		InternetCloseHandle(hInetBgmDl);
+
+	if (IsUpdateBusyCancelled()) {
+		if (needAssetDl) DeleteFile(assetTmp);
+		if (needBgmDl) {
+			if (bgmUseOxz) DeleteFile(bgmOxzTmp);
+			else {
+				for (int k = 0; k < nBgmWant; ++k)
+					DeleteFileW(jobs[dlQueue[k]].tmpPath);
+			}
+		}
+		return false;
+	}
+	UpdateBusyPaintLive(TacFormatBgmReceiveText(dlTitle, 100), 100);
+
+	// Phase 3: 単一進捗窓のまま閉じずに連続展開・配置
+	if (needAssetDl) {
+		bool assetOk = (assetDl.ok != 0);
+		if (assetOk && !IsUpdateBusyCancelled())
+			assetOk = BonusExtract7z(assetTmp, root, assetTitle);
+		DeleteFile(assetTmp);
+		if (IsUpdateBusyCancelled()) {
+			if (needBgmDl && bgmUseOxz) DeleteFile(bgmOxzTmp);
+			return false;
+		}
+		if (!assetOk || !BonusFileThere(key) || !BonusBinsThere(2, root)) {
+			if (!haveAsset) {
+				if (needBgmDl && bgmUseOxz) DeleteFile(bgmOxzTmp);
+				modalGuard.Release();
+				CString msg;
+				msg.Format(LL14(
+					L"%sを受け取れませんでした。",
+					L"Could not receive %s.",
+					L"Impossible de recevoir %s.",
+					L"Impossibile ricevere %s.",
+					L"No se pudo recibir %s.",
+					L"%s를 받지 못했습니다.",
+					L"未能接收%s。",
+					L"تعذر استلام %s.",
+					L"Не удалось получить «%s».",
+					L"%s konnte nicht empfangen werden.",
+					L"Não foi possível receber %s.",
+					L"%s kon niet worden ontvangen.",
+					L"Nie odebrano: %s.",
+					L"%s alınamadı."), assetTitle);
+				AfxMessageBox(msg);
+				return false;
+			}
+		} else {
+			BonusWriteUtc(utcPath, remoteAsset);
+		}
+	}
+
+	if (needBgmDl) {
+		if (bgmUseOxz) {
+			bool oxzOk = (bgmOxzDl.ok != 0)
+				&& ExtractTacBgmOxzFromFile(bgmOxzTmp, useHires, bgmDir, bgmTargetDir, bgmTitle, jobs, nJobs);
+			DeleteFile(bgmOxzTmp);
+			if (IsUpdateBusyCancelled())
+				return false;
+			if (!oxzOk && !TacBgmLocalReady(useHires)) {
+				// oxz 展開失敗時は個別並列 DL で確実に補完
+				if (!SyncTacticsBgmMode(useHires, true) && IsUpdateBusyCancelled())
+					return false;
+			}
+		} else {
+			PlaceDownloadedTacBgmFiles(bgmDir, hiresDir, tempPath, jobs, dlQueue, nBgmWant);
+		}
+	}
+
+	bonusCheckedSlot = true;
+	return true;
 }
 
 bool EnsureBonusImages(int kind)
@@ -4656,12 +5596,27 @@ bool EnsureBonusImages(int kind)
 			L"gegevens van Tactiek \"Raira X - Cyclonation Mootos -\"",
 			L"dane Taktyki „Raira X - Cyclonation Mootos -”",
 			L"Taktik \"Raira X - Cyclonation Mootos -\" verileri");
+
+	static bool s_bonusChecked[3] = { false, false, false };
+
+	// タクティクスは単一進捗窓でアセット＋BGM を並列確認＆並列 DL
+	if (kind == 2)
+		return EnsureTacticsAssetsAndBgmParallel(modalGuard, root, key, utcPath, urlZst, url7z, title, s_bonusChecked[2]);
+
 	const bool have = BonusFileThere(key) && bins;
 	const __int64 saved = BonusReadUtc(utcPath);
-	static bool s_bonusChecked[3] = { false, false, false };
-	if (have && saved > 0 && s_bonusChecked[kind]) {
-		if (kind == 2 && !TacSyncBgmBeforeOpen())
+	if (have && saved > 0 && s_bonusChecked[kind])
+		return true;
+
+	// オフライン即時判定
+	DWORD dwFlags = 0;
+	if (!InternetGetConnectedState(&dwFlags, 0)) {
+		if (!have) {
+			modalGuard.Release();
+			AfxMessageBox(BonusNoNetworkMessage(title));
 			return false;
+		}
+		s_bonusChecked[kind] = true;
 		return true;
 	}
 
@@ -4669,41 +5624,48 @@ bool EnsureBonusImages(int kind)
 	if (IsUpdateBusyCancelled())
 		return false;
 
-	__int64 remote = BonusQueryRemoteUtcCancelable(urlZst);
+	// oxz と 7z を並列 HEAD 確認
+	HttpHeadItem heads[2] = {};
+	wcscpy_s(heads[0].url, urlZst);
+	wcscpy_s(heads[1].url, url7z);
+	HttpHeadBatchQuery(heads, 2, 2, 5000, true);
+	if (IsUpdateBusyCancelled())
+		return false;
+
+	__int64 remote = 0;
 	CString url = urlZst;
 	const TCHAR* fetchName = _T("\\_fetch.oxz");
-	if (remote <= 0 && !IsUpdateBusyCancelled()) {
-		remote = BonusQueryRemoteUtcCancelable(url7z);
+	if (heads[0].lastModified > 0) {
+		remote = (__int64)heads[0].lastModified;
+		url = urlZst;
+		fetchName = _T("\\_fetch.oxz");
+	} else if (heads[1].lastModified > 0) {
+		remote = (__int64)heads[1].lastModified;
 		url = url7z;
 		fetchName = _T("\\_fetch.7z");
 	}
-	if (IsUpdateBusyCancelled())
-		return false;
+
 	if (remote <= 0) {
+		const bool anyReached = heads[0].reachedServer || heads[1].reachedServer;
+		if (!anyReached) {
+			if (!have) {
+				modalGuard.Release();
+				AfxMessageBox(BonusNoNetworkMessage(title));
+				return false;
+			}
+			s_bonusChecked[kind] = true;
+			return true;
+		}
+		if (have) {
+			s_bonusChecked[kind] = true;
+			return true;
+		}
 		modalGuard.Release();
-		CString msg;
-		msg.Format(LL14(
-			L"%sの更新を確認できません。ネット接続を確認してください。",
-			L"Could not check %s for updates. Check your network connection.",
-			L"Impossible de vérifier %s. Vérifiez la connexion réseau.",
-			L"Impossibile controllare %s. Controlla la connessione di rete.",
-			L"No se pudo comprobar %s. Compruebe la conexión de red.",
-			L"%s의 업데이트를 확인할 수 없습니다. 네트워크 연결을 확인하세요.",
-			L"无法检查%s的更新。请检查网络连接。",
-			L"تعذر التحقق من تحديث %s. تحقق من اتصال الشبكة.",
-			L"Не удалось проверить обновление «%s». Проверьте сеть.",
-			L"Update für %s nicht prüfbar. Netzwerkverbindung prüfen.",
-			L"Não foi possível verificar %s. Verifique a ligação de rede.",
-			L"Kan %s niet op updates controleren. Controleer de netwerkverbinding.",
-			L"Nie można sprawdzić aktualizacji: %s. Sprawdź połączenie sieciowe.",
-			L"%s güncellemesi denetlenemedi. Ağ bağlantısını kontrol edin."), title);
-		AfxMessageBox(msg);
+		AfxMessageBox(BonusNoNetworkMessage(title));
 		return false;
 	}
 	if (have && saved > 0 && remote <= saved) {
 		s_bonusChecked[kind] = true;
-		if (kind == 2 && !TacSyncBgmBeforeOpen())
-			return false;
 		return true;
 	}
 	CString tmp = root + fetchName;
@@ -4734,8 +5696,6 @@ bool EnsureBonusImages(int kind)
 	if (!ok || !BonusFileThere(key) || !BonusBinsThere(kind, root)) {
 		if (have) {
 			s_bonusChecked[kind] = true;
-			if (kind == 2 && !TacSyncBgmBeforeOpen())
-				return false;
 			return true;
 		}
 		modalGuard.Release();
@@ -4760,7 +5720,5 @@ bool EnsureBonusImages(int kind)
 	}
 	BonusWriteUtc(utcPath, remote);
 	s_bonusChecked[kind] = true;
-	if (kind == 2 && !TacSyncBgmBeforeOpen())
-		return false;
 	return true;
 }

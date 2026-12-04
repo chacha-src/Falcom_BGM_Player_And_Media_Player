@@ -112,6 +112,18 @@ static SpPrimKey SpMakePrim(LPCTSTR list, LPCTSTR path, int mode, int ret2)
 	return k;
 }
 
+// SongParams_HasEntry の負キャッシュ込み高速化（リスト描画のたびに全件線形探索+パス正規化しない）
+static std::unordered_map<SpPrimKey, bool, SpPrimKeyHash> g_hasEntryCache;
+static uint32_t g_hasEntryCacheGen = 0;
+static uint32_t g_tblGen = 1;
+
+static void SpBumpTblGenLocked()
+{
+	if (++g_tblGen == 0) g_tblGen = 1;
+	g_hasEntryCache.clear();
+	g_hasEntryCacheGen = g_tblGen;
+}
+
 static void SpRebuildIndexLocked()
 {
 	g_prim.clear();
@@ -119,6 +131,7 @@ static void SpRebuildIndexLocked()
 	for (size_t i = 0; i < g_tbl.size(); i++) {
 		g_prim[SpMakePrim(g_tbl[i].listName, g_tbl[i].path, g_tbl[i].mode, g_tbl[i].ret2)] = i;
 	}
+	SpBumpTblGenLocked();
 }
 
 // 主キー完全一致。見つかれば index、なければ -1。
@@ -701,7 +714,19 @@ bool SongParams_TryIndexedCamelot(LPCTSTR listName, LPCTSTR path, int mode, int 
 bool SongParams_HasEntry(LPCTSTR listName, LPCTSTR path, int mode, int ret2Val)
 {
 	CSingleLock lk(&g_cs, TRUE);
-	return FindIndexFlexibleLocked(listName, path, mode, ret2Val) >= 0;
+	if (g_hasEntryCacheGen != g_tblGen) {
+		g_hasEntryCache.clear();
+		g_hasEntryCacheGen = g_tblGen;
+	}
+	SpPrimKey ck = SpMakePrim(listName, path, mode, ret2Val);
+	auto it = g_hasEntryCache.find(ck);
+	if (it != g_hasEntryCache.end())
+		return it->second;
+	const bool found = (FindIndexFlexibleLocked(listName, path, mode, ret2Val) >= 0);
+	if (g_hasEntryCache.size() > 8192)
+		g_hasEntryCache.clear();
+	g_hasEntryCache[std::move(ck)] = found;
+	return found;
 }
 
 // true=新規追加(★が付く変化)。false=更新のみ/何もしない。
@@ -719,6 +744,7 @@ static bool Upsert(LPCTSTR listName, LPCTSTR path, int mode, int ret2Val, const 
 		e.ret2 = ret2Val;
 		g_prim[SpMakePrim(e.listName, e.path, e.mode, e.ret2)] = g_tbl.size();
 		g_tbl.push_back(e);
+		SpBumpTblGenLocked();
 		return true;
 	}
 	else {
@@ -892,6 +918,7 @@ void SongParams_ResetAll()
 		CSingleLock lk(&g_cs, TRUE);
 		g_tbl.clear();
 		g_prim.clear();
+		SpBumpTblGenLocked();
 		g_dirty = false;
 	}
 	CString ss = DatArc_Path(SONGPARAM_DAT_NAME);
@@ -1108,6 +1135,7 @@ void SongParams_RebindEntries(LPCTSTR listName, LPCTSTR newListName, const playl
 				else {
 					g_prim[SpMakePrim(e.listName, e.path, e.mode, e.ret2)] = g_tbl.size();
 					g_tbl.push_back(e);
+					SpBumpTblGenLocked();
 				}
 				changed = true;
 				continue;

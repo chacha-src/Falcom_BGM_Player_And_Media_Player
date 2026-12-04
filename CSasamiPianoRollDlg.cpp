@@ -8,6 +8,7 @@
 #include "CSasamiScoreArrange.h"
 #include "CSasamiCmdHelpDlg.h"
 #include "CSasamiSimpleInputDlg.h"
+#include "CSasamiStrumDlg.h"
 #include "CCustomPopupMenu.h"
 #include "OfflineHelp.h"
 #include "VstMidiEngine.h"
@@ -1883,6 +1884,10 @@ void CSasamiPianoRollDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 	edit->AddCommand(9060, LL14(L"範囲に空白を挿入\tCtrl+Shift+I", L"Insert blank in range\tCtrl+Shift+I", L"Insérer vide", L"Inserisci vuoto", L"Insertar vacío", L"빈 구간 삽입", L"插入空白", L"إدراج فراغ", L"Вставить пустоту", L"Leerraum", L"Inserir vazio", L"Leeg invoegen", L"Wstaw pustkę", L"Boş ekle"));
 	edit->AddCommand(9004, LL14(L"削除\tDelete", L"Delete\tDelete", L"Supprimer", L"Elimina", L"Eliminar", L"삭제", L"删除", L"حذف", L"Удалить", L"Löschen", L"Apagar", L"Verwijderen", L"Usuń", L"Sil"));
 	edit->AddCommand(9005, LL14(L"タイ\tCtrl+T", L"Tie\tCtrl+T", L"Liaison", L"Legatura", L"Ligadura", L"타이", L"连音", L"ربط", L"Лига", L"Bindebogen", L"Ligadura", L"Boog", L"Łuk", L"Bağ"));
+	edit->AddCommand(9130, LL14(
+		L"ストラム（発音ずらし）…", L"Strum (stagger attacks)…", L"Strum (décaler l'attaque)…", L"Strum (attacco scaglionato)…", L"Strum (escalonar ataque)…",
+		L"스트럼 (발음 어긋내기)…", L"扫弦（错开发音）…", L"سترام (تأخير النغمة)…", L"Струм (сдвиг атаки)…", L"Strum (Anschlag staffeln)…",
+		L"Strum (atrasar ataque)…", L"Strum (aanzet spreiden)…", L"Strum (rozsunąć atak)…", L"Strum (vuruşu kaydır)…"));
 	}
 	menu.AddCommand(9088, LL14(
 		L"標準MIDIに書き出す…", L"Export standard MIDI…", L"Exporter MIDI standard…", L"Esporta MIDI standard…", L"Exportar MIDI estándar…",
@@ -1973,6 +1978,35 @@ void CSasamiPianoRollDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 		HistPushOwner();
 		ScStaffTieSelected(m_ev, *m_evCount, m_ui);
 		AfterEdit();
+	} else if (cmd == 9130) {
+		int nNotes = m_ui->nSel;
+		if (nNotes < 1 && m_ui->selEv >= 0) nNotes = 1;
+		if (nNotes < 2) {
+			if (m_status.GetSafeHwnd()) m_status.SetWindowText(LL14(
+				L"同じ始まりの音符を2つ以上選んでください", L"Select 2 or more notes that start together", L"Sélectionnez 2 notes qui partent ensemble", L"Seleziona 2 note che partono insieme", L"Selecciona 2 notas que empiecen juntas",
+				L"같이 시작하는 음을 2개 이상 선택", L"请选择2个以上同时开始的音", L"اختر نغمتين تبدآن معاً", L"Выберите 2 ноты с общим стартом", L"Mindestens 2 Noten mit gleichem Start wählen",
+				L"Selecione 2 notas que começam juntas", L"Selecteer 2 noten met dezelfde start", L"Wybierz 2 nuty o wspólnym starcie", L"Aynı anda başlayan 2 nota seçin"));
+			return;
+		}
+		uint32_t at = m_ui->markerTick;
+		if (m_ui->nSel > 0 && m_ui->selList[0] >= 0 && m_ui->selList[0] < *m_evCount)
+			at = m_ev[m_ui->selList[0]].tick;
+		ScStrumOpt opt;
+		if (CSasamiStrumDlg::Ask(this, ScStaffTempoBpmAt(m_ev, *m_evCount, at), m_ev, *m_evCount, m_ui, &opt) != IDOK) return;
+		if (!ScStaffStrumSelected(m_ev, *m_evCount, m_ui, &opt, 0)) {
+			if (m_status.GetSafeHwnd()) m_status.SetWindowText(LL14(
+				L"始まりが揃った和音がありません（32分より離れた音は別の打鍵です）", L"No chord shares a start (notes a 32nd apart stay separate)", L"Aucun accord au même départ", L"Nessun accordo con lo stesso attacco", L"No hay acorde con el mismo ataque",
+				L"시작이 같은 화음이 없습니다", L"没有同时开始的和弦", L"لا يوجد كورد بنفس البداية", L"Нет аккорда с общим стартом", L"Kein Akkord mit gleichem Start",
+				L"Nenhum acorde com o mesmo ataque", L"Geen akkoord met dezelfde start", L"Brak akordu o wspólnym starcie", L"Aynı başlangıçlı akor yok"));
+			return;
+		}
+		HistPushOwner();
+		ScStaffStrumSelected(m_ev, *m_evCount, m_ui, &opt, 1);
+		AfterEdit();
+		if (m_status.GetSafeHwnd()) m_status.SetWindowText(LL14(
+			L"ストラムを適用しました（元に戻すで復帰）", L"Strum applied (Undo restores the grid)", L"Strum appliqué (Annuler restaure)", L"Strum applicato (Annulla ripristina)", L"Strum aplicado (Deshacer restaura)",
+			L"스트럼 적용 (실행 취소로 복귀)", L"已扫弦（撤销可恢复）", L"تم السترام (التراجع يعيد)", L"Струм применён (Отмена вернёт)", L"Strum angewandt (Rückgängig stellt her)",
+			L"Strum aplicado (Desfazer restaura)", L"Strum toegepast (Ongedaan maken herstelt)", L"Strum zastosowany (Cofnij przywraca)", L"Strum uygulandı (Geri al döndürür)"));
 	} else if (cmd == 9101) HandlePalCmd(SASAMI_PAL_CMD_LOOP_START);
 	else if (cmd == 9102) HandlePalCmd(SASAMI_PAL_CMD_LOOP_END);
 	else if (cmd == 9103) HandlePalCmd(SASAMI_PAL_CMD_PED_ON);

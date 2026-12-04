@@ -764,6 +764,61 @@ AVATARS_M_MORE = [
     ("mswgrn", [("mindfront_male_swimming_trunks_01", (0.14, 0.42, 0.28))]),
 ]
 
+# 薄着（一般向け・夏服・リゾート軽装）。既存番号や秘衣(64..126)をずらさず後ろに積む。CC0 / CC-BY。
+AVATARS_F_LIGHT = [
+    ("lf00", [("mh_f_beach_dress_01", None), ("mh_heel_sandals", None)]),
+    ("lf01", [("mh_f_beach_dress_01", "white"), ("mh_heel_sandals", "white")]),
+    ("lf02", [("elvs_halter_dress_mini", None), ("mh_heel_sandals", None)]),
+    ("lf03", [("elvs_halter_dress_mini", "white"), ("mh_heel_sandals", "white")]),
+    ("lf04", [("elvs_simple_fashion_dress_1", (0.20, 0.72, 0.78)), ("mh_heel_sandals", "white")]),
+    ("lf05", [("elvs_double_handkerchief_halter_dress", None), ("mh_heel_sandals", None)]),
+    ("lf06", [("elvs_halter_dress_tiered", None), ("toigo_ballet_flats_with_flowers", None)]),
+    ("lf07", [("punkduck_halterneck_romper", (0.92, 0.44, 0.54)), ("mh_heel_sandals", None)]),
+    ("lf08", [("punkduck_halterneck_romper", "white"), ("mh_heel_sandals", "white")]),
+    ("lf09", [("punkduck_spaghetti_strap_tank_top", None), ("punkduck_female_short_jeans", None), ("mh_sneakers", None)]),
+    ("lf10", [("toigo_camisole_top", "white"), ("mh_jean_shorts", None), ("mh_sneakers", None)]),
+    ("lf11", [("punkduck_tube_top", None), ("elvs_retro_girly_shorts1", None), ("mh_heel_sandals", None)]),
+    ("lf12", [("punkduck_high_neck_crop_top", None), ("punkduck_female_short_jeans", None), ("mh_sneakers", None)]),
+    ("lf13", [("toigo_keyhole_tank_top", None), ("mtknife_low_mini_skirt", None), ("mh_heel_sandals", None)]),
+    ("lf14", [("elvs_lara_tank1", None), ("mh_elvs_lara_shorts1", None), ("mh_sneakers", None)]),
+    ("lf15", [("elvs_ruffle_sleeve_peasant_blouse_1", None), ("punkduck_jeans_skirt", None), ("mh_heel_sandals", None)]),
+    ("lf16", [("punkduck_sleeveless_shirt", None), ("mh_jean_shorts", None), ("mh_sneakers", None)]),
+    ("lf17", [("elvs_halter_dress_knee_length", (0.94, 0.62, 0.24)), ("mh_heel_sandals", None)]),
+    ("lf18", [("elvs_bandeau_swimwear_top_1", None), ("elvs_sarong_cover_up", None)]),
+    ("lf19", [("elvs_bandeau_swimwear_top_1", None), ("elvs_swimwear_micro_shorts", None)]),
+    ("lf20", [("mh_f_bikini_01", None)]),
+    ("lf21", [("mh_frill_bikini_top", None), ("mh_frill_bikini_bottom", None)]),
+    ("lf22", [("punkduck_one_piece_bikini01", None)]),
+    ("lf23", [("elvs_vintage_swimwear1_50s_strapless", None)]),
+]
+
+AVATARS_M_LIGHT = [
+    ("lm00", [("elvs_male_boho_top1", None), ("elvs_male_trouser_short_2", None), ("mh_elvs_male_flipflops1", None)]),
+    ("lm01", [("elvs_male_boho_top1", "white"), ("elvs_male_trouser_short_2", (0.20, 0.26, 0.40)), ("mh_elvs_male_flipflops1", None)]),
+    ("lm02", [("elvs_male_boho_top1", (0.14, 0.50, 0.78)), ("elvs_male_trouser_short_2", (0.76, 0.68, 0.54)), ("mh_elvs_male_flipflops1", None)]),
+    ("lm03", [("elvs_male_muscle_shirt1", None), ("elvs_male_trouser_short_1", None), ("mh_sneakers", None)]),
+    ("lm04", [("elvs_male_muscle_shirt1", "black"), ("elvs_male_trouser_short_2", None), ("mh_sneakers", None)]),
+    ("lm05", [("elvs_male_muscle_shirt1", "white"), ("mh_elvs_male_cargo_shorts1", None), ("mh_sneakers", None)]),
+    ("lm06", [("mh_jogging_shirt_2", None), ("elvs_male_trouser_short_2", None), ("mh_sneakers", None)]),
+    ("lm07", [("mh_jogging_shirt_2", "white"), ("elvs_male_trouser_short_2", (0.16, 0.22, 0.36)), ("mh_sneakers", None)]),
+    ("lm08", [("mh_cl_male_sport_suit", None), ("mh_sneakers", None)]),
+    ("lm09", [("elvs_male_logo_tshirt1", None), ("elvs_male_trouser_short_2", None), ("mh_sneakers", None)]),
+    ("lm10", [("mh_tank_top_02", None), ("elvs_male_trouser_short_2", (0.68, 0.58, 0.44)), ("mh_elvs_male_flipflops1", None)]),
+    ("lm11", [("mh_tank_top_02", "white"), ("elvs_male_swim_shorts1", None), ("mh_elvs_male_flipflops1", None)]),
+    ("lm12", [("elvs_male_tankshirt1", None), ("elvs_male_swim_shorts1", None), ("mh_elvs_male_flipflops1", None)]),
+    ("lm13", [("mindfront_tank_top_01", None), ("elvs_male_trouser_short_2", None), ("mh_sneakers", None)]),
+    ("lm14", [("namuhekam_male_polo_shirt", None), ("elvs_male_trouser_short_2", (0.72, 0.62, 0.46)), ("mh_sneakers", None)]),
+    ("lm15", [("namuhekam_male_polo_shirt", "white"), ("elvs_male_trouser_short_2", (0.16, 0.22, 0.38)), ("mh_sneakers", None)]),
+    ("lm16", [("elvs_male_shirt_untucked_bd1", None), ("elvs_male_trouser_short_2", None), ("mh_elvs_male_flipflops1", None)]),
+    ("lm17", [("elvs_male_shirt_untucked_bd1", "white"), ("elvs_male_trouser_short_2", (0.20, 0.28, 0.42)), ("mh_elvs_male_flipflops1", None)]),
+    ("lm18", [("punkduck_sleeveless_shirt", None), ("elvs_male_trouser_short_2", None), ("mh_sneakers", None)]),
+    ("lm19", [("elvs_crude_t-shirt_male", (0.84, 0.72, 0.54)), ("elvs_male_trouser_short_2", None), ("toigo_mj_cloth_shoes", None)]),
+    ("lm20", [("elvs_male_swim_shorts1", None), ("mh_elvs_male_flipflops1", None)]),
+    ("lm21", [("elvs_male_swim_shorts1", (0.12, 0.52, 0.80))]),
+    ("lm22", [("mindfront_male_swimming_trunks_02", None)]),
+    ("lm23", [("mindfront_male_swimming_trunks_03", None)]),
+]
+
 # MH の骨 -> 区間。区間はゲームの骨 1 本に対応する。
 FINGERS = ["Index", "Middle", "Ring", "Pinky"]  # MH finger2..5
 SEGS = ["Hips", "Abdomen", "Torso", "Chest", "Neck", "Head",
@@ -928,7 +983,12 @@ def build_costume(gb, parts, sheer=False):
                 "brazbikinibra", "brazbikinislip", "frenchbra", "pushup_bra01",
                 "mhbow_braelv1", "mh_bowginch_elv1", "scallopundies",
                 "namuhekam_male_polo_shirt", "elvs_male_athletic_tank1", "elvs_male_tankshirt1",
-                "toigo_stiletto_booties"):
+                "toigo_stiletto_booties",
+                "elvs_retro_girly_shorts1", "punkduck_jeans_skirt", "mtknife_low_mini_skirt",
+                "elvs_bandeau_swimwear_top_1", "elvs_sarong_cover_up", "elvs_swimwear_micro_shorts",
+                "elvs_vintage_swimwear1_50s_strapless", "elvs_male_boho_top1",
+                "elvs_male_trouser_short_1", "elvs_male_trouser_short_2",
+                "mh_tank_top_02", "mh_elvs_male_cargo_shorts1", "toigo_basic_tucked_t-shirt"):
             from scipy.spatial import cKDTree
             cloth = clo_positions(c, gb.v)
             dist, _ = cKDTree(cloth).query(gb.v, distance_upper_bound=0.035)
@@ -963,9 +1023,9 @@ def build_costume(gb, parts, sheer=False):
     for it, _ in parts:
         if re.search(r"apron", it):
             role.append("apron")
-        elif re.search(r"pants|skirt|trouser|jean|short", it):
+        elif re.search(r"pants|skirt|trouser|jean|short|bikini_bottom|sarong|trunks", it):
             role.append("bottom")
-        elif re.search(r"shoe|boot|flats|stiletto", it):
+        elif re.search(r"shoe|boot|flats|stiletto|sandal|flipflop|sneaker", it):
             role.append("shoes")
         else:
             role.append("top")

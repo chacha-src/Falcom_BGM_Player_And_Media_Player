@@ -957,13 +957,5 @@
 			L"Pokaż przewodnik", L"İşlem kılavuzunu göster"));
 	}
 	CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 512, 10000);
-	// FFT三角関数テーブルの初期化
-	ipTab2[0] = 0;
-	int i;
-	// 窓関数テーブルの初期化
-	for (i = 0; i < 15360; i++) {
-		//fnWFilter[i/2] = (1-cos(2*M_PI*(i/2)/BUFSZ))/2; // Hanning窓
-		fnWFilter[i] = 0.54f - 0.46f * (float)cos((2.0f * M_PI * i) / (i - 1));//sin(M_PI*(i + 0.5) / 4096); // sin窓
-		//fnWFilter[i] = sin(syuha[i/47]/1000.0);
-	}
+	OggInitWinFilterOnce();
 

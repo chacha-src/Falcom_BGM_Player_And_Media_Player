@@ -1924,6 +1924,7 @@ COggDlg::COggDlg(CWnd* pParent /*=NULL*/)
 	//}}AFX_DATA_INIT
 	// メモ: LoadIcon は Win32 の DestroyIcon のサブシーケンスを要求しません。
 	m_hIcon = AfxGetApp()->LoadIcon(IDR_MAINFRAME);
+	m_bFalcomTooltipsInit = FALSE;
 	OggSetAbsVisualHook(OggAbsVisualBody);
 	m_jacketFocus = 0.0;
 	m_lastTick = 0;
@@ -2187,6 +2188,23 @@ double aFFT2[BUFSZH * 50];			// FFT data
 double aFFT2a[BUFSZH * 50];			// FFT data
 
 double fnWFilter[BUFSZ / 2];
+static volatile LONG g_winFilterInitDone = 0;
+static SRWLOCK g_winFilterInitLock = SRWLOCK_INIT;
+
+void OggInitWinFilterOnce()
+{
+	if (InterlockedCompareExchange(&g_winFilterInitDone, 0, 0) != 0)
+		return;
+	AcquireSRWLockExclusive(&g_winFilterInitLock);
+	if (InterlockedCompareExchange(&g_winFilterInitDone, 0, 0) == 0) {
+		ipTab2[0] = 0;
+		for (int i = 0; i < 15360; i++) {
+			fnWFilter[i] = 0.54f - 0.46f * (float)cos((2.0f * M_PI * i) / (i - 1));
+		}
+		InterlockedExchange(&g_winFilterInitDone, 1);
+	}
+	ReleaseSRWLockExclusive(&g_winFilterInitLock);
+}
 //double syuha[88] = { 27.500 ,29.135,30.868,32.703,34.648,36.708,38.891,41.203,43.654,46.249,48.999,51.913,55.000,58.270,61.735,65.406,69.296,73.416,77.782,82.407,87.307,92.499,97.999,103.826,110.000,116.541,123.471,130.813,138.591,146.832,155.563,164.814,174.614,184.997,195.998,207.652,220.000,233.082,246.942,261.626,277.183,293.665,311.127,329.628,349.228,369.994,391.995,415.305,440.000,466.164,493.883,523.251,554.365,587.330,622.254,659.255,698.456,739.989,783.991,830.609,880.000,932.328,987.767,1046.502,1108.731,1174.659,1244.508,1318.510,1396.913,1479.978,1567.982,1661.219,1760.000,1864.655,1975.533,2093.005,2217.461,2349.318,2489.016,2637.020,2793.826,2959.955,3135.963,3322.438,3520.000,3729.310,3951.066,4186.009 };
 int			logtbl[100 + 1];
 HFONT	hFont;
@@ -4039,102 +4057,209 @@ void SetupTaskbarThumbButtons(HWND hwnd, BOOL mediaPlayerMode)
 		*pHas = TRUE;
 }
 
-void RefreshTaskbarJumpList(BOOL mediaPlayerMode)
+struct JumpListItemSpec {
+	std::wstring arg;
+	std::wstring title;
+	bool isSep;
+};
+
+struct JumpListTaskSpec {
+	LONG gen;
+	std::wstring exePath;
+	std::wstring shortExePath;
+	std::wstring histCatTitle;
+	std::vector<JumpListItemSpec> hist;
+	std::vector<JumpListItemSpec> tasks;
+};
+
+static volatile LONG g_jumpListGen = 0;
+static SRWLOCK g_jumpListSerialLock = SRWLOCK_INIT;
+
+static HRESULT JumpListMakeShellLink(const std::wstring& exePath, const std::wstring& shortExePath,
+	const JumpListItemSpec& item, IShellLink** ppsl)
 {
-	if (!pcdl || !og) return;
-	UINT cMinSlots;
-	IObjectArray* poaRemoved = NULL;
-	if (FAILED(pcdl->BeginList(&cMinSlots, IID_PPV_ARGS(&poaRemoved)))) return;
-
+	if (!ppsl) return E_POINTER;
+	*ppsl = NULL;
 	IShellLink* psl = NULL;
-	auto addHistLink = [&](IObjectCollection* pocHist, LPCTSTR arg, LPCTSTR title) -> bool {
-		psl = NULL;
-		og->_CreateShellLink((LPTSTR)arg, (LPTSTR)title, &psl, 0, true);
-		if (!psl) return false;
-		const HRESULT hr = pocHist->AddObject(psl);
-		psl->Release();
-		psl = NULL;
-		return SUCCEEDED(hr);
-	};
+	HRESULT hr = CoCreateInstance(CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&psl));
+	if (FAILED(hr) || !psl) return hr;
 
-	// 最近再生した曲は Tasks とは別カテゴリ(ジャンプリスト上部)
-	// 壊れた履歴パスはシェル側で ERROR_INVALID_PARAMETER になり得るためスキップ
-	if (mediaPlayerMode && savedata.mpHistCnt > 0 && savedata.mpHistCnt <= 8) {
-		IObjectCollection* pocHist = NULL;
-		if (SUCCEEDED(CoCreateInstance(CLSID_EnumerableObjectCollection, NULL, CLSCTX_INPROC, IID_PPV_ARGS(&pocHist))) && pocHist) {
-			UINT histAdded = 0;
-			for (int hi = 0; hi < savedata.mpHistCnt && hi < 8; ++hi) {
-				const TCHAR* path = savedata.mpHistPath[hi];
-				if (!path || path[0] == 0) continue;
-				const bool absDrive = (path[1] == _T(':')
-					&& (path[2] == _T('\\') || path[2] == _T('/')));
-				const bool absUnc = (path[0] == _T('\\') && path[1] == _T('\\'));
-				if (!absDrive && !absUnc) continue;
-				CString title = savedata.mpHistName[hi];
-				if (title.IsEmpty()) title = path;
-				if (title.GetLength() > 64)
-					title = title.Left(61) + _T("...");
-				if (addHistLink(pocHist, path, title))
-					histAdded++;
+	if (item.arg == L"*4")
+		psl->SetIconLocation(exePath.c_str(), 6);
+	else
+		psl->SetIconLocation(shortExePath.c_str(), 0);
+	hr = psl->SetPath(shortExePath.c_str());
+	if (SUCCEEDED(hr))
+		hr = psl->SetArguments(item.arg.c_str());
+	if (SUCCEEDED(hr)) {
+		IPropertyStore* pps = NULL;
+		hr = psl->QueryInterface(IID_PPV_ARGS(&pps));
+		if (SUCCEEDED(hr) && pps) {
+			PROPVARIANT propvar;
+			PropVariantInit(&propvar);
+			if (!item.isSep) {
+				hr = InitPropVariantFromString(item.title.c_str(), &propvar);
+				if (SUCCEEDED(hr)) hr = pps->SetValue(PKEY_Title, propvar);
+			} else {
+				hr = InitPropVariantFromBoolean(TRUE, &propvar);
+				if (SUCCEEDED(hr)) hr = pps->SetValue(PKEY_AppUserModel_IsDestListSeparator, propvar);
 			}
-			if (histAdded > 0) {
-				IObjectArray* poaHist = NULL;
-				if (SUCCEEDED(pocHist->QueryInterface(IID_PPV_ARGS(&poaHist)))) {
-					pcdl->AppendCategory(LL14(L"最近再生した曲", L"Recently played", L"Recemment ecoute", L"Riprodotti di recente", L"Reproducido recientemente", L"최근 재생", L"最近播放", L"التشغيلات الأخيرة", L"Недавно проигранные", L"Zuletzt gespielt", L"Reproduzido recentemente", L"Recent afgespeeld", L"Ostatnio odtwarzane", L"Son calinanlar"), poaHist);
-					poaHist->Release();
+			PropVariantClear(&propvar);
+			if (SUCCEEDED(hr)) hr = pps->Commit();
+			pps->Release();
+		}
+	}
+	if (SUCCEEDED(hr)) {
+		*ppsl = psl;
+	} else {
+		psl->Release();
+	}
+	return hr;
+}
+
+static unsigned __stdcall JumpListWorkerThread(void* p)
+{
+	struct SpecGuard { JumpListTaskSpec* p; ~SpecGuard() { delete p; } } guard{ (JumpListTaskSpec*)p };
+	JumpListTaskSpec* spec = guard.p;
+	if (!spec) return 0;
+
+	AcquireSRWLockExclusive(&g_jumpListSerialLock);
+	// より新しい更新要求が既に来ていればスキップ
+	if (InterlockedCompareExchange(&g_jumpListGen, 0, 0) != spec->gen) {
+		ReleaseSRWLockExclusive(&g_jumpListSerialLock);
+		return 0;
+	}
+
+	HRESULT hrCo = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+	ICustomDestinationList* cdl = NULL;
+	if (SUCCEEDED(CoCreateInstance(CLSID_DestinationList, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&cdl))) && cdl) {
+		UINT cMinSlots = 0;
+		IObjectArray* poaRemoved = NULL;
+		if (SUCCEEDED(cdl->BeginList(&cMinSlots, IID_PPV_ARGS(&poaRemoved)))) {
+			if (!spec->hist.empty()) {
+				IObjectCollection* pocHist = NULL;
+				if (SUCCEEDED(CoCreateInstance(CLSID_EnumerableObjectCollection, NULL, CLSCTX_INPROC, IID_PPV_ARGS(&pocHist))) && pocHist) {
+					UINT histAdded = 0;
+					for (size_t i = 0; i < spec->hist.size(); ++i) {
+						IShellLink* psl = NULL;
+						if (SUCCEEDED(JumpListMakeShellLink(spec->exePath, spec->shortExePath, spec->hist[i], &psl)) && psl) {
+							if (SUCCEEDED(pocHist->AddObject(psl)))
+								histAdded++;
+							psl->Release();
+						}
+					}
+					if (histAdded > 0) {
+						IObjectArray* poaHist = NULL;
+						if (SUCCEEDED(pocHist->QueryInterface(IID_PPV_ARGS(&poaHist))) && poaHist) {
+							cdl->AppendCategory(spec->histCatTitle.c_str(), poaHist);
+							poaHist->Release();
+						}
+					}
+					pocHist->Release();
 				}
 			}
-			pocHist->Release();
+
+			IObjectCollection* pocNew = NULL;
+			if (SUCCEEDED(CoCreateInstance(CLSID_EnumerableObjectCollection, NULL, CLSCTX_INPROC, IID_PPV_ARGS(&pocNew))) && pocNew) {
+				for (size_t i = 0; i < spec->tasks.size(); ++i) {
+					IShellLink* psl = NULL;
+					if (SUCCEEDED(JumpListMakeShellLink(spec->exePath, spec->shortExePath, spec->tasks[i], &psl)) && psl) {
+						pocNew->AddObject(psl);
+						psl->Release();
+					}
+				}
+				IObjectArray* poa = NULL;
+				if (SUCCEEDED(pocNew->QueryInterface(IID_PPV_ARGS(&poa))) && poa) {
+					cdl->AddUserTasks(poa);
+					poa->Release();
+				}
+				cdl->CommitList();
+				pocNew->Release();
+			} else {
+				cdl->AbortList();
+			}
+			if (poaRemoved) poaRemoved->Release();
+		}
+		cdl->Release();
+	}
+	if (SUCCEEDED(hrCo)) CoUninitialize();
+	ReleaseSRWLockExclusive(&g_jumpListSerialLock);
+	return 0;
+}
+
+void RefreshTaskbarJumpList(BOOL mediaPlayerMode)
+{
+	// Explorer との COM RPC (CommitList 等) は ~200ms かかるため、必要データを
+	// 値スナップショットして専用 COM STA スレッドで完全非同期実行する。
+	JumpListTaskSpec* spec = new JumpListTaskSpec();
+	spec->gen = InterlockedIncrement(&g_jumpListGen);
+
+	wchar_t fname[MAX_PATH] = {};
+	wchar_t shortfname[MAX_PATH] = {};
+	GetModuleFileNameW(0, fname, MAX_PATH);
+	if (!GetShortPathNameW(fname, shortfname, MAX_PATH) || shortfname[0] == 0)
+		wcsncpy_s(shortfname, fname, _TRUNCATE);
+	spec->exePath = fname;
+	spec->shortExePath = shortfname;
+
+	spec->histCatTitle = LL14(L"最近再生した曲", L"Recently played", L"Recemment ecoute", L"Riprodotti di recente", L"Reproducido recientemente", L"최근 재생", L"最近播放", L"التشغيلات الأخيرة", L"Недавно проигранные", L"Zuletzt gespielt", L"Reproduzido recentemente", L"Recent afgespeeld", L"Ostatnio odtwarzane", L"Son calinanlar");
+
+	if (mediaPlayerMode && savedata.mpHistCnt > 0 && savedata.mpHistCnt <= 8) {
+		for (int hi = 0; hi < savedata.mpHistCnt && hi < 8; ++hi) {
+			const TCHAR* path = savedata.mpHistPath[hi];
+			if (!path || path[0] == 0) continue;
+			const bool absDrive = (path[1] == _T(':')
+				&& (path[2] == _T('\\') || path[2] == _T('/')));
+			const bool absUnc = (path[0] == _T('\\') && path[1] == _T('\\'));
+			if (!absDrive && !absUnc) continue;
+			CString title = savedata.mpHistName[hi];
+			if (title.IsEmpty()) title = path;
+			if (title.GetLength() > 64)
+				title = title.Left(61) + _T("...");
+			JumpListItemSpec it;
+			it.arg = path;
+			it.title = (LPCTSTR)title;
+			it.isSep = false;
+			spec->hist.push_back(std::move(it));
 		}
 	}
 
-	IObjectCollection* pocNew = NULL;
-	CoCreateInstance(CLSID_EnumerableObjectCollection, NULL, CLSCTX_INPROC, IID_PPV_ARGS(&pocNew));
-	if (!pocNew) { pcdl->AbortList(); if (poaRemoved) poaRemoved->Release(); return; }
-
-	auto addLink = [&](LPCTSTR arg, LPCTSTR title) {
-		psl = NULL;
-		og->_CreateShellLink((LPTSTR)arg, (LPTSTR)title, &psl, 0, true);
-		if (!psl) return;
-		pocNew->AddObject(psl);
-		psl->Release();
-		psl = NULL;
+	auto pushLink = [&](const wchar_t* arg, const wchar_t* title) {
+		JumpListItemSpec it;
+		it.arg = arg ? arg : L"";
+		it.title = title ? title : L"";
+		it.isSep = false;
+		spec->tasks.push_back(std::move(it));
 	};
-	auto addSep = [&]() {
-		psl = NULL;
-		og->_CreateShellLink(_T(""), _T(""), &psl, 0, true, FALSE);
-		if (!psl) return;
-		pocNew->AddObject(psl);
-		psl->Release();
-		psl = NULL;
+	auto pushSep = [&]() {
+		JumpListItemSpec it;
+		it.isSep = true;
+		spec->tasks.push_back(std::move(it));
 	};
 
-	addLink(_T("*1"), LL14(L"再演奏", L"Replay", L"Rejouer", L"Ripeti", L"Repetir", L"다시 재생", L"重新播放", L"إعادة التشغيل", L"Повтор", L"Erneut abspielen", L"Repetir", L"Opnieuw afspelen", L"Odtwórz ponownie", L"Tekrar çal"));
-	addLink(_T("*2"), LL14(L"一時停止", L"Pause", L"Pause", L"Pausa", L"Pausa", L"일시 정지", L"暂停", L"إيقاف مؤقت", L"Пауза", L"Pause", L"Pausar", L"Pauzeren", L"Wstrzymaj", L"Duraklat"));
-	addLink(_T("*3"), LL14(L"停止", L"Stop", L"Arrêt", L"Stop", L"Detener", L"중지", L"停止", L"إيقاف", L"Стоп", L"Stop", L"Parar", L"Stoppen", L"Stop", L"Durdur"));
-	addSep();
+	pushLink(L"*1", LL14(L"再演奏", L"Replay", L"Rejouer", L"Ripeti", L"Repetir", L"다시 재생", L"重新播放", L"إعادة التشغيل", L"Повтор", L"Erneut abspielen", L"Repetir", L"Opnieuw afspelen", L"Odtwórz ponownie", L"Tekrar çal"));
+	pushLink(L"*2", LL14(L"一時停止", L"Pause", L"Pause", L"Pausa", L"Pausa", L"일시 정지", L"暂停", L"إيقاف مؤقت", L"Пауза", L"Pause", L"Pausar", L"Pauzeren", L"Wstrzymaj", L"Duraklat"));
+	pushLink(L"*3", LL14(L"停止", L"Stop", L"Arrêt", L"Stop", L"Detener", L"중지", L"停止", L"إيقاف", L"Стоп", L"Stop", L"Parar", L"Stoppen", L"Stop", L"Durdur"));
+	pushSep();
 	if (mediaPlayerMode) {
-		addLink(_T("*7"), LL14(L"次の曲", L"Next track", L"Piste suivante", L"Traccia succ.", L"Pista sig.", L"다음 곡", L"下一曲", L"التالي", L"Следующий", L"Naechster", L"Proxima", L"Volgende", L"Nastepny", L"Sonraki"));
-		addLink(_T("*8"), LL14(L"前の曲", L"Previous track", L"Piste precedente", L"Traccia prec.", L"Pista ant.", L"이전 곡", L"上一曲", L"السابق", L"Предыдущий", L"Vorheriger", L"Anterior", L"Vorige", L"Poprzedni", L"Onceki"));
-		addSep();
-		addLink(_T("*9"), LL14(L"イコライザー", L"Equalizer", L"Egaliseur", L"Equalizzatore", L"Ecualizador", L"이퀄라이저", L"均衡器", L"المعادل", L"Эквалайзер", L"Equalizer", L"Equalizador", L"Equalizer", L"Korektor", L"Ekolayzer"));
-		addLink(_T("*A"), LL14(L"ジャケット", L"Jacket art", L"Pochette", L"Copertina", L"Caratula", L"자켓", L"封面", L"الغلاف", L"Обложка", L"Cover", L"Capa", L"Hoes", L"Okładka", L"Kapak"));
+		pushLink(L"*7", LL14(L"次の曲", L"Next track", L"Piste suivante", L"Traccia succ.", L"Pista sig.", L"다음 곡", L"下一曲", L"التالي", L"Следующий", L"Naechster", L"Proxima", L"Volgende", L"Nastepny", L"Sonraki"));
+		pushLink(L"*8", LL14(L"前の曲", L"Previous track", L"Piste precedente", L"Traccia prec.", L"Pista ant.", L"이전 곡", L"上一曲", L"السابق", L"Предыдущий", L"Vorheriger", L"Anterior", L"Vorige", L"Poprzedni", L"Onceki"));
+		pushSep();
+		pushLink(L"*9", LL14(L"イコライザー", L"Equalizer", L"Egaliseur", L"Equalizzatore", L"Ecualizador", L"이퀄라이저", L"均衡器", L"المعادل", L"Эквалайзер", L"Equalizer", L"Equalizador", L"Equalizer", L"Korektor", L"Ekolayzer"));
+		pushLink(L"*A", LL14(L"ジャケット", L"Jacket art", L"Pochette", L"Copertina", L"Caratula", L"자켓", L"封面", L"الغلاف", L"Обложка", L"Cover", L"Capa", L"Hoes", L"Okładka", L"Kapak"));
+	} else {
+		pushLink(L"*4", LL14(L"プレイリスト開閉", L"Toggle playlist", L"Ouvrir/fermer la liste", L"Apri/chiudi lista", L"Abrir/cerrar lista", L"재생목록 열기/닫기", L"打开/关闭播放列表", L"فتح/إغلاق القائمة", L"Список вкл/выкл", L"Playlist ein/aus", L"Abrir/fechar lista", L"Afspeellijst aan/uit", L"Otwórz/zamknij listę", L"Listeyi aç/kapat"));
 	}
-	else {
-		addLink(_T("*4"), LL14(L"プレイリスト開閉", L"Toggle playlist", L"Ouvrir/fermer la liste", L"Apri/chiudi lista", L"Abrir/cerrar lista", L"재생목록 열기/닫기", L"打开/关闭播放列表", L"فتح/إغلاق القائمة", L"Список вкл/выкл", L"Playlist ein/aus", L"Abrir/fechar lista", L"Afspeellijst aan/uit", L"Otwórz/zamknij listę", L"Listeyi aç/kapat"));
-	}
-	addSep();
-	addLink(_T("*5"), LL14(L"レンダリング設定", L"Rendering settings", L"Paramètres de rendu", L"Impostazioni di rendering", L"Ajustes de renderizado", L"렌더링 설정", L"渲染设置", L"إعدادات العرض", L"Настройки рендеринга", L"Rendering-Einstellungen", L"Configurações de renderização", L"Rendering-instellingen", L"Ustawienia renderowania", L"İşleme ayarları"));
-	addLink(_T("*6"), LL14(L"フォルダ設定", L"Folder settings", L"Paramètres de dossier", L"Impostazioni cartella", L"Ajustes de carpeta", L"폴더 설정", L"文件夹设置", L"إعدادات المجلد", L"Настройки папки", L"Ordnereinstellungen", L"Configurações de pasta", L"Mapinstellingen", L"Ustawienia folderu", L"Klasör ayarları"));
+	pushSep();
+	pushLink(L"*5", LL14(L"レンダリング設定", L"Rendering settings", L"Paramètres de rendu", L"Impostazioni di rendering", L"Ajustes de renderizado", L"렌더링 설정", L"渲染设置", L"إعدادات العرض", L"Настройки рендеринга", L"Rendering-Einstellungen", L"Configurações de renderização", L"Rendering-instellingen", L"Ustawienia renderowania", L"İşleme ayarları"));
+	pushLink(L"*6", LL14(L"フォルダ設定", L"Folder settings", L"Paramètres de dossier", L"Impostazioni cartella", L"Ajustes de carpeta", L"폴더 설정", L"文件夹设置", L"إعدادات المجلد", L"Настройки папки", L"Ordnereinstellungen", L"Configurações de pasta", L"Mapinstellingen", L"Ustawienia folderu", L"Klasör ayarları"));
 
-	IObjectArray* poa = NULL;
-	if (SUCCEEDED(pocNew->QueryInterface(IID_PPV_ARGS(&poa)))) {
-		pcdl->AddUserTasks(poa);
-		poa->Release();
+	HANDLE h = (HANDLE)_beginthreadex(NULL, 0, JumpListWorkerThread, spec, 0, NULL);
+	if (h) {
+		::CloseHandle(h);
+	} else {
+		delete spec;
 	}
-	pcdl->CommitList();
-	if (poaRemoved) poaRemoved->Release();
-	pocNew->Release();
 }
 
 
@@ -7319,9 +7444,8 @@ BOOL COggDlg::OnInitDialog()
 		SetTimer(5219, 200, NULL);
 	}
 	pcdl = NULL;
-	CoCreateInstance(CLSID_DestinationList, NULL, CLSCTX_INPROC_SERVER, IID_ICustomDestinationList, (void**)&pcdl);
-	/* MP は EnterMediaPlayerMode でもう一度組む。ここで先に組むと起動が二重になる。 */
-	if (pcdl && savedata.playerMode != 1)
+	/* MP は EnterMediaPlayerMode でもう一度組む。RefreshTaskbarJumpList は内部で非同期スレッド実行。 */
+	if (savedata.playerMode != 1)
 		RefreshTaskbarJumpList(FALSE);
 
 	m_pDlgColor = NULL;
@@ -7405,81 +7529,97 @@ BOOL COggDlg::OnInitDialog()
 			w->SetPos(pos);
 		}
 	};
-	loadingWnd.Create(NULL);
-	loadingWnd.Show();
-	g_pActiveLoadingWnd = &loadingWnd;
+	// KPIキャッシュ＆CEmuカタログがどちらも最新ヒットの通常起動時は
+	// 読込窓の生成・表示・破棄(約50ms)とカタログ同期待ち(約45ms)を丸ごとスキップする。
+	// 初回起動やプラグイン・アーカイブ更新時のみ従来どおり読込窓を出して進捗を表示する。
+	const BOOL kpiFastHit = KpiEnumCache_PeekPreloadHit(karento2);
+	const BOOL cemuFastHit = CEmuCatalogCacheIsCurrent(CEmuMgrGet()->dataRoot) ? TRUE : FALSE;
+	const BOOL fastStartupNoLoadWnd = (kpiFastHit && cemuFastHit);
+	if (!fastStartupNoLoadWnd) {
+		loadingWnd.Create(NULL);
+		loadingWnd.Show();
+		g_pActiveLoadingWnd = &loadingWnd;
+		haveLoadingWnd = TRUE;
+	}
 	g_oggKpiLoading = 1;
-	haveLoadingWnd = TRUE;
 	g_nCurrentKpiIndex = 0;
-	if (ptl) ptl->SetProgressState(m_hWnd, TBPF_INDETERMINATE);
-	loadingWnd.SetStatusText(LL14(
-		L"プラグイン読み込み中…\n（しばらく時間がかかる場合があります）",
-		L"Loading plugins…\n(This may take some time)",
-		L"Chargement des plugins…\n(Cela peut prendre du temps)",
-		L"Caricamento plugin…\n(Questo potrebbe richiedere del tempo)",
-		L"Cargando plugins…\n(Esto puede tardar un poco)",
-		L"플러그인 읽는 중…\n(시간이 다소 걸릴 수 있습니다)",
-		L"正在读取插件…\n（可能需要一些时间）",
-		L"جاري تحميل الإضافات…\n(قد يستغرق هذا بعض الوقت)",
-		L"Загрузка плагинов…\n(Это может занять некоторое время)",
-		L"Plugins werden geladen…\n(Dies kann einige Zeit dauern)",
-		L"A carregar plugins…\n(Isso pode levar algum tempo)",
-		L"Plugins laden…\n(Dit kan even duren)",
-		L"Wczytywanie wtyczek…\n(Może to zająć trochę czasu)",
-		L"Eklentiler yükleniyor…\n(Bu biraz zaman alabilir)"
-	));
+	if (!fastStartupNoLoadWnd && ptl) ptl->SetProgressState(m_hWnd, TBPF_INDETERMINATE);
+	if (haveLoadingWnd) {
+		loadingWnd.SetStatusText(LL14(
+			L"プラグイン読み込み中…\n（しばらく時間がかかる場合があります）",
+			L"Loading plugins…\n(This may take some time)",
+			L"Chargement des plugins…\n(Cela peut prendre du temps)",
+			L"Caricamento plugin…\n(Questo potrebbe richiedere del tempo)",
+			L"Cargando plugins…\n(Esto puede tardar un poco)",
+			L"플러그인 읽는 중…\n(시간이 다소 걸릴 수 있습니다)",
+			L"正在读取插件…\n（可能需要一些时间）",
+			L"جاري تحميل الإضافات…\n(قد يستغرق هذا بعض الوقت)",
+			L"Загрузка плагинов…\n(Это может занять некоторое время)",
+			L"Plugins werden geladen…\n(Dies kann einige Zeit dauern)",
+			L"A carregar plugins…\n(Isso pode levar algum tempo)",
+			L"Plugins laden…\n(Dit kan even duren)",
+			L"Wczytywanie wtyczek…\n(Może to zająć trochę czasu)",
+			L"Eklentiler yükleniyor…\n(Bu biraz zaman alabilir)"
+		));
+	}
 	plug(karento2, NULL);
-	/* 先に文言を出してから Cache 判定（判定中も「プラグイン」のままにしない） */
-	loadingWnd.SetStatusText(LL14(
-		L"アーカイブデータ読み込み中…",
-		L"Loading archive data…",
-		L"Chargement des donnees archive…",
-		L"Caricamento dati archivio…",
-		L"Cargando datos de archivo…",
-		L"아카이브 데이터 읽는 중…",
-		L"正在读取归档数据…",
-		L"جاري تحميل بيانات الأرشيف…",
-		L"Загрузка данных архива…",
-		L"Archivdaten werden geladen…",
-		L"A carregar dados de arquivo…",
-		L"Archiefgegevens laden…",
-		L"Wczytywanie danych archiwum…",
-		L"Arsiv verileri yukleniyor…"
-	));
-	loadingWnd.SetStatusText(CEmuCatalogCacheIsCurrent(CEmuMgrGet()->dataRoot) ? CString(LL14(
-		L"アーカイブデータ読み込み中…\n（キャッシュから復元）",
-		L"Loading archive data…\n(Restoring from cache)",
-		L"Chargement des donnees archive…\n(Depuis le cache)",
-		L"Caricamento dati archivio…\n(Dalla cache)",
-		L"Cargando datos de archivo…\n(Desde la cache)",
-		L"아카이브 데이터 읽는 중…\n(캐시에서 복원)",
-		L"正在读取归档数据…\n（从缓存恢复）",
-		L"جاري تحميل بيانات الأرشيف…\n(من الذاكرة المؤقتة)",
-		L"Загрузка данных архива…\n(Из кэша)",
-		L"Archivdaten werden geladen…\n(Aus dem Cache)",
-		L"A carregar dados de arquivo…\n(Da cache)",
-		L"Archiefgegevens laden…\n(Uit cache)",
-		L"Wczytywanie danych archiwum…\n(Z cache)",
-		L"Arsiv verileri yukleniyor…\n(Onbellekten)"
-	)) : CString(LL14(
-		L"アーカイブデータ読み込み中…\n（初回のみ時間がかかります）",
-		L"Loading archive data…\n(First time may take a while)",
-		L"Chargement des donnees archive…\n(La 1re fois peut etre longue)",
-		L"Caricamento dati archivio…\n(La prima volta puo richiedere tempo)",
-		L"Cargando datos de archivo…\n(La primera vez puede tardar)",
-		L"아카이브 데이터 읽는 중…\n(처음만 시간이 걸릴 수 있습니다)",
-		L"正在读取归档数据…\n（首次可能较慢）",
-		L"جاري تحميل بيانات الأرشيف…\n(المرة الأولى قد تستغرق وقتاً)",
-		L"Загрузка данных архива…\n(В первый раз может занять время)",
-		L"Archivdaten werden geladen…\n(Beim ersten Mal kann es dauern)",
-		L"A carregar dados de arquivo…\n(A primeira vez pode demorar)",
-		L"Archiefgegevens laden…\n(De eerste keer kan langer duren)",
-		L"Wczytywanie danych archiwum…\n(Za pierwszym razem moze potrwac)",
-		L"Arsiv verileri yukleniyor…\n(Ilk seferde zaman alabilir)"
-	)));
-	loadingWnd.SetRange(0, 100);
-	loadingWnd.SetPos(0);
-	CEmuMgrEnsureCatalogEx(CEmuMgrGet(), &LoadProg::CB, &loadingWnd);
+	if (fastStartupNoLoadWnd) {
+		// CEmu カタログは InitInstance 開始直後からバックグラウンドスレッドで展開中
+		// （CEmuMgrResolveZip / CEmuMgrEnsureCatalog 側もクリティカルセクションで保護済み）
+		g_oggKpiLoading = 0;
+	} else {
+		/* 先に文言を出してから Cache 判定（判定中も「プラグイン」のままにしない） */
+		loadingWnd.SetStatusText(LL14(
+			L"アーカイブデータ読み込み中…",
+			L"Loading archive data…",
+			L"Chargement des donnees archive…",
+			L"Caricamento dati archivio…",
+			L"Cargando datos de archivo…",
+			L"아카이브 데이터 읽는 중…",
+			L"正在读取归档数据…",
+			L"جاري تحميل بيانات الأرشيف…",
+			L"Загрузка данных архива…",
+			L"Archivdaten werden geladen…",
+			L"A carregar dados de arquivo…",
+			L"Archiefgegevens laden…",
+			L"Wczytywanie danych archiwum…",
+			L"Arsiv verileri yukleniyor…"
+		));
+		loadingWnd.SetStatusText(CEmuCatalogCacheIsCurrent(CEmuMgrGet()->dataRoot) ? CString(LL14(
+			L"アーカイブデータ読み込み中…\n（キャッシュから復元）",
+			L"Loading archive data…\n(Restoring from cache)",
+			L"Chargement des donnees archive…\n(Depuis le cache)",
+			L"Caricamento dati archivio…\n(Dalla cache)",
+			L"Cargando datos de archivo…\n(Desde la cache)",
+			L"아카이브 데이터 읽는 중…\n(캐시에서 복원)",
+			L"正在读取归档数据…\n（从缓存恢复）",
+			L"جاري تحميل بيانات الأرشيف…\n(من الذاكرة المؤقتة)",
+			L"Загрузка данных архива…\n(Из кэша)",
+			L"Archivdaten werden geladen…\n(Aus dem Cache)",
+			L"A carregar dados de arquivo…\n(Da cache)",
+			L"Archiefgegevens laden…\n(Uit cache)",
+			L"Wczytywanie danych archiwum…\n(Z cache)",
+			L"Arsiv verileri yukleniyor…\n(Onbellekten)"
+		)) : CString(LL14(
+			L"アーカイブデータ読み込み中…\n（初回のみ時間がかかります）",
+			L"Loading archive data…\n(First time may take a while)",
+			L"Chargement des donnees archive…\n(La 1re fois peut etre longue)",
+			L"Caricamento dati archivio…\n(La prima volta puo richiedere tempo)",
+			L"Cargando datos de archivo…\n(La primera vez puede tardar)",
+			L"아카이브 데이터 읽는 중…\n(처음만 시간이 걸릴 수 있습니다)",
+			L"正在读取归档数据…\n（首次可能较慢）",
+			L"جاري تحميل بيانات الأرشيف…\n(المرة الأولى قد تستغرق وقتاً)",
+			L"Загрузка данных архива…\n(В первый раз может занять время)",
+			L"Archivdaten werden geladen…\n(Beim ersten Mal kann es dauern)",
+			L"A carregar dados de arquivo…\n(A primeira vez pode demorar)",
+			L"Archiefgegevens laden…\n(De eerste keer kan langer duren)",
+			L"Wczytywanie danych archiwum…\n(Za pierwszym razem moze potrwac)",
+			L"Arsiv verileri yukleniyor…\n(Ilk seferde zaman alabilir)"
+		)));
+		loadingWnd.SetRange(0, 100);
+		loadingWnd.SetPos(0);
+		CEmuMgrEnsureCatalogEx(CEmuMgrGet(), &LoadProg::CB, &loadingWnd);
+	}
 	if (haveLoadingWnd) {
 		loadingWnd.SetRange(0, 100);
 		loadingWnd.SetPos(8);
@@ -7517,7 +7657,12 @@ BOOL COggDlg::OnInitDialog()
 	wfx1.cbSize = 0;
 
 	OggStartupLoadPos(12);
-	waveOutOpen(&hwo, WAVE_MAPPER, &wfx1, NULL, NULL, CALLBACK_NULL);
+	// Vista+ で IAudioEndpointVolume (deve && audio) が使える環境では hwo は一切未使用。
+	// 旧環境フォールバック時のみ開き、起動時のオーディオドライバ待ち(~160ms)を省く。
+	hwo = NULL;
+	if (!deve || !audio) {
+		waveOutOpen(&hwo, WAVE_MAPPER, &wfx1, NULL, NULL, CALLBACK_NULL);
+	}
 	OggStartupLoadPos(22);
 
 	/////////////////////////////////
@@ -7661,8 +7806,6 @@ BOOL COggDlg::OnInitDialog()
 	else {
 		OggFinishStartupLoading();
 		UpdateWindow();
-		SendMessage(WM_OGG_TOGGLE_SUBUI, 10, 0);
-		SendMessage(WM_OGG_TOGGLE_SUBUI, 20, 0);
 	}
 
 	/* MP/本画面の Create が終わってから読込窓を閉じる（空白を出さない）。
@@ -7674,8 +7817,9 @@ BOOL COggDlg::OnInitDialog()
 		loadingWnd.DestroyWindow();
 	}
 
-	/* 本画面表示後に HTTP サイレント更新・GPU列挙など（カタログは読込窓で完了済み） */
+	/* 本画面表示後に HTTP サイレント更新・GPU列挙など → 直後にサブUIを1窓ずつ段階復元 */
 	PostMessage(WM_OGG_DEFERRED_HEAVY_INIT, 0, 0);
+	PostMessage(WM_OGG_TOGGLE_SUBUI, 100, 0);
 
 	m_help.SetWindowText(L"?");
 	m_help.SetFlat(TRUE);
@@ -27600,8 +27744,11 @@ BOOL COggDlg::DestroyWindow()
 	stop();
 	VstLiveEditorCloseAllRemote();
 	DesktopLyricsPrepareAppExit();
-	waveOutReset(hwo);
-	waveOutClose(hwo);
+	if (hwo) {
+		waveOutReset(hwo);
+		waveOutClose(hwo);
+		hwo = NULL;
+	}
 	if (deve) {
 		if (audio && g_epVolCb) {
 			audio->UnregisterControlChangeNotify(g_epVolCb);
@@ -30102,9 +30249,21 @@ void COggDlg::timerp()
 		if (s_lastAppliedVol < 0.0f || s_lastUsedEndpoint != useEndpoint
 			|| fabsf(vol - s_lastAppliedVol) > 1e-6f) {
 			if (!useEndpoint) {
-				WORD leftv = (WORD)(0xFFFF * vol);
-				WORD rightv = (WORD)(0xFFFF * vol);
-				waveOutSetVolume(hwo, MAKELONG(leftv, rightv));
+				if (!hwo) {
+					WAVEFORMATEX wfx1 = {};
+					wfx1.wFormatTag = WAVE_FORMAT_PCM;
+					wfx1.nChannels = 2;
+					wfx1.nSamplesPerSec = 48000;
+					wfx1.wBitsPerSample = 24;
+					wfx1.nBlockAlign = wfx1.nChannels * wfx1.wBitsPerSample / 8;
+					wfx1.nAvgBytesPerSec = wfx1.nSamplesPerSec * wfx1.nBlockAlign;
+					waveOutOpen(&hwo, WAVE_MAPPER, &wfx1, NULL, NULL, CALLBACK_NULL);
+				}
+				if (hwo) {
+					WORD leftv = (WORD)(0xFFFF * vol);
+					WORD rightv = (WORD)(0xFFFF * vol);
+					waveOutSetVolume(hwo, MAKELONG(leftv, rightv));
+				}
 			}
 			else {
 				// GUID_OggMasterVolCtx: 自分の変更通知を OnNotify で無視
@@ -35998,6 +36157,7 @@ struct BannerGlyph {
 	int x, y;
 	int textCx;
 	int bw, bh;
+	int capW, capH;
 	HBITMAP bmp;
 	DWORD gen;
 };
@@ -36087,12 +36247,20 @@ static void BannerGlyphStore(HDC src, int bw, int bh, const CString& key, COLORR
 	if (!g_bannerGlyphDc)
 		g_bannerGlyphDc = ::CreateCompatibleDC(src);
 	if (!g_bannerGlyphDc) return;
-	if (g.bmp && (g.bw != bw || g.bh != bh)) {
+	if (g.bmp && (g.capW < bw || g.capH < bh)) {
 		::DeleteObject(g.bmp);
 		g.bmp = NULL;
+		g.capW = g.capH = 0;
 	}
-	if (!g.bmp)
-		g.bmp = ::CreateCompatibleBitmap(src, bw, bh);
+	if (!g.bmp) {
+		const int allocW = (bw + 63) & ~63;
+		const int allocH = (bh + 15) & ~15;
+		g.bmp = ::CreateCompatibleBitmap(src, allocW, allocH);
+		if (g.bmp) {
+			g.capW = allocW;
+			g.capH = allocH;
+		}
+	}
 	if (!g.bmp) return;
 	HGDIOBJ old = ::SelectObject(g_bannerGlyphDc, g.bmp);
 	::BitBlt(g_bannerGlyphDc, 0, 0, bw, bh, src, 0, 0, SRCCOPY);
@@ -37376,6 +37544,95 @@ LRESULT COggDlg::OnToggleSubUiMsg(WPARAM wParam, LPARAM)
 		ToggleMidiMonitor();
 	else if (wParam == 5)
 		ToggleWrdView();
+	else if (wParam >= 100 && wParam <= 110) {
+		// メイン画面表示後の1窓ずつ段階復元（メインUIを操作不能にせず滑らかに復元）
+		if (wParam == 110) {
+			OggPresentStartupSubUi();
+			{
+				extern CMediaPlayerDlg* mp;
+				if (mp && ::IsWindow(mp->GetSafeHwnd()))
+					mp->SyncPushToggleButtons();
+			}
+			SetTimer(59878, 250, NULL);
+			return 0;
+		}
+		auto stepNeedsWork = [&](WPARAM s) -> bool {
+			if (s == 100) return savedata.eqwindow == 1 && m_EqualizerDlg != NULL;
+			if (s == 101) return savedata.pianorollwindow == 1 && m_PianoRollDlg != NULL;
+			if (s == 102) return savedata.prTunewindow == 1 && m_PianoRollTuneDlg != NULL;
+			if (s == 103) return savedata.analyzerwindow == 1 && m_AnalyzerDlg != NULL;
+			if (s == 104) return savedata.mpPromptwindow == 1;
+			if (s == 105) return savedata.mpCmdRollwindow == 1;
+			if (s == 106) return savedata.mpDjPadwindow == 1;
+			if (s == 107) { OggMigrateFmMonToMidiMonFlag(); return savedata.midimonwindow == 1 && m_MidiMonitorDlg != NULL; }
+			if (s == 108) return savedata.wrdwindow == 1 && m_WrdViewDlg != NULL;
+			return false;
+		};
+		WPARAM cur = wParam;
+		while (cur <= 108 && !stepNeedsWork(cur)) ++cur;
+		if (cur > 108) {
+			PostMessage(WM_OGG_TOGGLE_SUBUI, 110, 0);
+			return 0;
+		}
+		g_oggSubUiRestoring = 1;
+		try {
+			extern CMediaPlayerDlg* mp;
+			CWnd* pParent = (savedata.playerMode == 1 && mp && ::IsWindow(mp->GetSafeHwnd()))
+				? (CWnd*)mp : (CWnd*)this;
+			if (cur == 100) {
+				if (!::IsWindow(m_EqualizerDlg->GetSafeHwnd())) {
+					if (!m_EqualizerDlg->Create(IDD_EQUALIZER, this)) savedata.eqwindow = 0;
+				}
+				if (savedata.eqwindow == 1 && ::IsWindow(m_EqualizerDlg->GetSafeHwnd()))
+					m_EqualizerDlg->ShowWindow(SW_SHOWNOACTIVATE);
+			} else if (cur == 101) {
+				if (!::IsWindow(m_PianoRollDlg->GetSafeHwnd())) {
+					if (!m_PianoRollDlg->Create(IDD_PIANOROLL, this)) savedata.pianorollwindow = 0;
+				}
+				if (savedata.pianorollwindow == 1 && ::IsWindow(m_PianoRollDlg->GetSafeHwnd()))
+					m_PianoRollDlg->ShowWindow(SW_SHOWNOACTIVATE);
+			} else if (cur == 102) {
+				if (!::IsWindow(m_PianoRollTuneDlg->GetSafeHwnd())) {
+					if (!m_PianoRollTuneDlg->Create(IDD_PIANOROLL_TUNE, this)) savedata.prTunewindow = 0;
+				}
+				if (savedata.prTunewindow == 1 && ::IsWindow(m_PianoRollTuneDlg->GetSafeHwnd()))
+					m_PianoRollTuneDlg->ShowWindow(SW_SHOWNOACTIVATE);
+			} else if (cur == 103) {
+				if (!::IsWindow(m_AnalyzerDlg->GetSafeHwnd())) {
+					if (!m_AnalyzerDlg->Create(IDD_ANALYZER, this)) savedata.analyzerwindow = 0;
+				}
+				if (savedata.analyzerwindow == 1 && ::IsWindow(m_AnalyzerDlg->GetSafeHwnd()))
+					m_AnalyzerDlg->ShowWindow(SW_SHOWNOACTIVATE);
+			} else if (cur == 104) {
+				MpShowPromptDialog(pParent, FALSE);
+			} else if (cur == 105) {
+				MpShowCommandRollDialog(pParent, FALSE);
+			} else if (cur == 106) {
+				OpenMpDjPadModeless(pParent);
+				MpDjPadShowNoActivate();
+			} else if (cur == 107) {
+				if (!::IsWindow(m_MidiMonitorDlg->GetSafeHwnd())) {
+					if (!m_MidiMonitorDlg->Create(IDD_MIDIMONITOR, this)) savedata.midimonwindow = 0;
+				}
+				if (savedata.midimonwindow == 1 && ::IsWindow(m_MidiMonitorDlg->GetSafeHwnd())) {
+					savedata.fmmonwindow = 0;
+					m_MidiMonitorDlg->ShowWindow(SW_SHOWNOACTIVATE);
+				}
+			} else if (cur == 108) {
+				if (!::IsWindow(m_WrdViewDlg->GetSafeHwnd())) {
+					if (!m_WrdViewDlg->Create(IDD_WRDVIEW, this)) savedata.wrdwindow = 0;
+				}
+				if (savedata.wrdwindow == 1 && ::IsWindow(m_WrdViewDlg->GetSafeHwnd()))
+					m_WrdViewDlg->ShowWindow(SW_SHOWNOACTIVATE);
+			}
+		} catch (CException* e) {
+			e->Delete();
+		}
+		g_oggSubUiRestoring = 0;
+		WPARAM next = cur + 1;
+		while (next <= 108 && !stepNeedsWork(next)) ++next;
+		PostMessage(WM_OGG_TOGGLE_SUBUI, (next <= 108) ? next : 110, 0);
+	}
 	else if (wParam == 20) {
 		/* 生成済みのトグル画面を一気に出す。ここでの UpdateWindow は
 		   OnInitDialog 中で空の WM_PAINT を消化し、その後真っ白のままになる。 */
@@ -39790,6 +40047,9 @@ static int s_tacHostParkN = 0;
 static void TacHostParkHwnd(HWND h, HWND keep)
 {
 	if (!h || h == keep || !::IsWindow(h)) return;
+	HWND busy = UpdateBusyHwnd();
+	if (busy && (h == busy || ::IsChild(busy, h) || ::GetAncestor(h, GA_ROOT) == busy))
+		return;
 	if (keep && (h == keep || ::IsChild(keep, h) || ::GetAncestor(h, GA_ROOT) == keep)) return;
 	if (!::IsWindowVisible(h)) return;
 	TCHAR cls[40];
@@ -40067,8 +40327,10 @@ void COggDlg::FeedPianoRoll(const void* pData, int bytes)
 	m_PianoRollDlg->FeedPCM(pData, frames, feed_rate, feed_bits, feed_ch, delaySamples);
 }
 
-void COggDlg::DeferredHeavyStartupImpl()
+void COggDlg::EnsureFalcomTooltipsInit()
 {
+	if (m_bFalcomTooltipsInit || !GetSafeHwnd()) return;
+	m_bFalcomTooltipsInit = TRUE;
 	try {
 #include "oggDlg_DeferredHeavy.inc"
 	}
@@ -40077,11 +40339,20 @@ void COggDlg::DeferredHeavyStartupImpl()
 		TCHAR msg[512] = {};
 		e->GetErrorMessage(msg, _countof(msg) - 1);
 		CString line;
-		line.Format(_T("[DeferredHeavy] swallowed %hs: %s\n"),
+		line.Format(_T("[FalcomTooltips] swallowed %hs: %s\n"),
 			e->GetRuntimeClass()->m_lpszClassName, msg);
 		OutputDebugString(line);
 		e->Delete();
 	}
+}
+
+void COggDlg::DeferredHeavyStartupImpl()
+{
+	OggInitWinFilterOnce();
+	// MP モード起動中は COggDlg が非表示のため、ファルコム画面用の大量ツールチップ登録は
+	// ファルコム画面へ切り替えた初回(EnterFalcomMode)まで遅延して起動後ロックをゼロにする。
+	if (savedata.playerMode != 1)
+		EnsureFalcomTooltipsInit();
 }
 
 LRESULT COggDlg::OnDeferredHeavyStartup(WPARAM, LPARAM)

@@ -44,6 +44,9 @@ void AudioLoopDevUnregisterCombo(CCustomComboBox* cb);
 void AudioLoopDevAppendMenu(CCustomPopupMenu& menu);
 BOOL AudioLoopDevHandleMenuCmd(UINT cmd);
 
+// --- 起動時バックグラウンド先行列挙 ---
+void AudioDevPreloadAsync();
+
 // --- 挿抜監視 / 再構築 ---
 // hwndUi: WM_AUDIODEV_CHANGED を受ける UI スレッド窓（通常は COggDlg）
 void AudioDevWatchEnsure(HWND hwndUi);

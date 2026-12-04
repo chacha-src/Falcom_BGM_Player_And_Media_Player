@@ -56,6 +56,11 @@ class CCustomPopupMenu;
 #define WM_MP_LIB_BUILD (WM_APP + 64)
 #endif
 
+// 初回表示後のツールチップ等の遅延初期化
+#ifndef WM_MP_DEFERRED_INIT
+#define WM_MP_DEFERRED_INIT (WM_APP + 67)
+#endif
+
 /////////////////////////////////////////////////////////////////////////////
 // CModeSelectDlg : 起動時のモード選択ダイアログ
 //   ファルコムbgm特化型画面 / メディアプレイヤー画面 のどちらで起動するか選ぶ。
@@ -511,6 +516,9 @@ public:
 
 protected:
 	CToolTipCtrl m_tooltip;
+	BOOL m_bTooltipsInit;
+	void InitTooltipsDeferred();
+	afx_msg LRESULT OnMpDeferredInit(WPARAM wParam, LPARAM lParam);
 
 	virtual void DoDataExchange(CDataExchange* pDX);
 	virtual BOOL OnInitDialog();

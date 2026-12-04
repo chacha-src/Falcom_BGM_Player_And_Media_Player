@@ -330,12 +330,14 @@ CWinThread* m_thread1;
 	public:
 	virtual BOOL DestroyWindow();
 	afx_msg void OnRestart();
+	void EnsureFalcomTooltipsInit();
 	protected:
 	virtual void DoDataExchange(CDataExchange* pDX);	// DDX/DDV のサポート
 	//}}AFX_VIRTUAL
 // インプリメンテーション
 protected:
 	CToolTipCtrl m_tooltip;
+	BOOL m_bFalcomTooltipsInit;
 	HICON m_hIcon;
 	int randomf;
 	// 生成されたメッセージ マップ関数

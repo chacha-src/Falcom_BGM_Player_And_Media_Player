@@ -10,6 +10,7 @@
 #include <vector>
 #include <string>
 #include <algorithm>
+#include <process.h>
 
 extern BYTE plugkind[];
 extern int kpicnt;
@@ -115,14 +116,14 @@ static void KeCollectPluginFilesRecursive(const std::wstring& dir, std::vector<K
 		const int isKpi = (_wcsicmp(fd.cFileName + n - 4, L".kpi") == 0);
 		const int isDll = (_wcsicmp(fd.cFileName + n - 4, L".dll") == 0);
 		if (!isKpi && !isDll) continue;
-		if (isDll) {
-			/* LoadLibrary せず名前+PEエクスポートで候補判定（Winamp/XMPlay/AIMP） */
-			if (!PluginForeign_IsCandidatePath(CString(fd.cFileName), CString(full.c_str())))
-				continue;
-		}
+		// 指紋計算に DLL 候補判定を含めず、FindNextFileW が既に返したサイズ・更新日を直接使用
+		// （ファイルごとの余計な GetFileAttributesExW や PE ヘッダー読み取りを完全に排除）
 		KeFileFp fp;
-		if (KeGetFp(full.c_str(), &fp))
-			out.push_back(fp);
+		fp.path = full;
+		KeNormPath(fp.path);
+		fp.size = ((ULONGLONG)fd.nFileSizeHigh << 32) | (ULONGLONG)fd.nFileSizeLow;
+		fp.mtime = fd.ftLastWriteTime;
+		out.push_back(std::move(fp));
 	} while (FindNextFileW(h, &fd));
 	FindClose(h);
 }
@@ -154,8 +155,193 @@ static int KeCachePath(wchar_t* out, int outChars)
 	return 1;
 }
 
+struct KePreloadEntry {
+	std::wstring filePath;
+	BYTE arch;
+	BYTE kind;
+	std::vector<std::wstring> exts;
+	std::vector<BYTE> kvars;
+};
+
+struct KePreloadState {
+	SRWLOCK lock;
+	HANDLE thread;
+	volatile LONG gen;
+	std::wstring rootDir;
+	LONG reqGen;
+	BOOL hit;
+	BOOL consumed;
+	std::vector<KePreloadEntry> entries;
+};
+
+static KePreloadState s_kePreload = { SRWLOCK_INIT, NULL, 0, L"", 0, FALSE, FALSE, {} };
+
+static int KeRead(HANDLE h, void* p, DWORD n);
+static ULONGLONG KeQuickFingerprint(LPCTSTR rootDir);
+static int KeValidKindArchVer(BYTE kind, BYTE arch, BYTE ver);
+
+static int KeReadWStrStd(HANDLE h, std::wstring& out)
+{
+	DWORD n = 0;
+	if (!KeRead(h, &n, 4) || n > 2000) return 0;
+	out.clear();
+	if (!n) return 1;
+	out.resize(n);
+	if (!KeRead(h, &out[0], n * sizeof(wchar_t))) return 0;
+	return 1;
+}
+
+static BOOL KeLoadCacheIntoVector(const std::wstring& rootDir, std::vector<KePreloadEntry>& outEntries)
+{
+	outEntries.clear();
+	if (rootDir.empty()) return FALSE;
+	wchar_t path[MAX_PATH];
+	if (!KeCachePath(path, MAX_PATH)) return FALSE;
+	HANDLE h = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+	if (h == INVALID_HANDLE_VALUE) return FALSE;
+
+	char magic[8];
+	ULONGLONG fp = 0;
+	DWORD count = 0;
+	int ok = KeRead(h, magic, 8)
+		&& magic[0] == 'K' && magic[1] == 'P' && magic[2] == 'I' && magic[3] == 'C'
+		&& magic[4] == (char)KE_CACHE_VER
+		&& KeRead(h, &fp, 8)
+		&& KeRead(h, &count, 4)
+		&& count > 0 && count <= (DWORD)KE_MAX_PLUG;
+	const ULONGLONG nowFp = KeQuickFingerprint(rootDir.c_str());
+	if (!ok || fp != nowFp) {
+		CloseHandle(h);
+		return FALSE;
+	}
+
+	outEntries.reserve(count);
+	for (DWORD i = 0; ok && i < count; i++) {
+		KePreloadEntry ent;
+		ULONGLONG size = 0;
+		FILETIME mt = {};
+		DWORD extN = 0;
+		ok = KeReadWStrStd(h, ent.filePath)
+			&& KeRead(h, &size, 8)
+			&& KeRead(h, &mt, sizeof(mt))
+			&& KeRead(h, &ent.arch, 1)
+			&& KeRead(h, &ent.kind, 1)
+			&& KeRead(h, &extN, 4)
+			&& extN > 0 && extN <= (DWORD)KE_MAX_EXT;
+		if (!ok) break;
+
+		KeFileFp disk;
+		if (!KeGetFp(ent.filePath.c_str(), &disk) || !KeSameMtimeSize(disk, size, mt)) {
+			ok = 0;
+			break;
+		}
+
+		ent.exts.reserve(extN);
+		ent.kvars.reserve(extN);
+		BYTE firstVer = 0;
+		for (DWORD e = 0; ok && e < extN; e++) {
+			std::wstring ex;
+			BYTE kv = 0;
+			ok = KeReadWStrStd(h, ex) && KeRead(h, &kv, 1);
+			if (!ok) break;
+			if (ex.empty()) { ok = 0; break; }
+			if (e == 0) firstVer = kv;
+			if (e < (DWORD)KE_MAX_EXT) {
+				ent.exts.push_back(std::move(ex));
+				ent.kvars.push_back(kv);
+			}
+		}
+		if (!ok) break;
+		if (!KeValidKindArchVer(ent.kind, ent.arch, (ent.kind == PLUGKIND_KPI) ? firstVer : (BYTE)0)) {
+			ok = 0;
+			break;
+		}
+		outEntries.push_back(std::move(ent));
+	}
+	CloseHandle(h);
+	if (!ok || outEntries.empty() || (DWORD)outEntries.size() != count) {
+		outEntries.clear();
+		return FALSE;
+	}
+	return TRUE;
+}
+
+static unsigned __stdcall KePreloadThreadProc(void*)
+{
+	std::wstring root;
+	LONG reqGen = 0;
+	AcquireSRWLockShared(&s_kePreload.lock);
+	root = s_kePreload.rootDir;
+	reqGen = s_kePreload.reqGen;
+	ReleaseSRWLockShared(&s_kePreload.lock);
+
+	std::vector<KePreloadEntry> loaded;
+	const BOOL hit = KeLoadCacheIntoVector(root, loaded);
+
+	AcquireSRWLockExclusive(&s_kePreload.lock);
+	if (s_kePreload.gen == reqGen && !s_kePreload.consumed) {
+		s_kePreload.hit = hit;
+		if (hit)
+			s_kePreload.entries.swap(loaded);
+		else
+			s_kePreload.entries.clear();
+	}
+	ReleaseSRWLockExclusive(&s_kePreload.lock);
+	return 0;
+}
+
+static void KeWaitPreloadFinished()
+{
+	HANDLE h = NULL;
+	AcquireSRWLockExclusive(&s_kePreload.lock);
+	h = s_kePreload.thread;
+	s_kePreload.thread = NULL;
+	ReleaseSRWLockExclusive(&s_kePreload.lock);
+	if (h) {
+		WaitForSingleObject(h, INFINITE);
+		CloseHandle(h);
+	}
+}
+
+void KpiEnumCache_PreloadAsync(LPCTSTR rootDir)
+{
+	if (!rootDir || !rootDir[0]) return;
+	KeWaitPreloadFinished();
+	std::wstring norm = rootDir;
+	KeNormPath(norm);
+	AcquireSRWLockExclusive(&s_kePreload.lock);
+	s_kePreload.rootDir = norm;
+	s_kePreload.reqGen = InterlockedIncrement(&s_kePreload.gen);
+	s_kePreload.hit = FALSE;
+	s_kePreload.consumed = FALSE;
+	s_kePreload.entries.clear();
+	s_kePreload.thread = (HANDLE)_beginthreadex(NULL, 0, KePreloadThreadProc, NULL, 0, NULL);
+	ReleaseSRWLockExclusive(&s_kePreload.lock);
+}
+
+BOOL KpiEnumCache_PeekPreloadHit(LPCTSTR rootDir)
+{
+	if (!rootDir || !rootDir[0]) return FALSE;
+	KeWaitPreloadFinished();
+	std::wstring norm = rootDir;
+	KeNormPath(norm);
+	BOOL hit = FALSE;
+	AcquireSRWLockShared(&s_kePreload.lock);
+	if (!s_kePreload.consumed && s_kePreload.hit && s_kePreload.rootDir == norm && !s_kePreload.entries.empty())
+		hit = TRUE;
+	ReleaseSRWLockShared(&s_kePreload.lock);
+	return hit;
+}
+
 void KpiEnumCache_Invalidate(void)
 {
+	InterlockedIncrement(&s_kePreload.gen);
+	AcquireSRWLockExclusive(&s_kePreload.lock);
+	s_kePreload.hit = FALSE;
+	s_kePreload.consumed = TRUE;
+	s_kePreload.entries.clear();
+	ReleaseSRWLockExclusive(&s_kePreload.lock);
+
 	wchar_t path[MAX_PATH];
 	if (!KeCachePath(path, MAX_PATH)) return;
 	DeleteFileW(path);
@@ -179,19 +365,6 @@ static int KeWriteWStr(HANDLE h, const wchar_t* s)
 	if (n > 2000) n = 2000;
 	if (!KeWrite(h, &n, 4)) return 0;
 	if (n && !KeWrite(h, s, n * sizeof(wchar_t))) return 0;
-	return 1;
-}
-
-static int KeReadWStr(HANDLE h, CString& out)
-{
-	DWORD n = 0;
-	if (!KeRead(h, &n, 4) || n > 2000) return 0;
-	out.Empty();
-	if (!n) return 1;
-	std::wstring buf;
-	buf.resize(n);
-	if (!KeRead(h, &buf[0], n * sizeof(wchar_t))) return 0;
-	out = buf.c_str();
 	return 1;
 }
 
@@ -237,84 +410,68 @@ static int KeEntrySavable(int i)
 BOOL KpiEnumCache_TryApply(LPCTSTR rootDir)
 {
 	if (!rootDir || !rootDir[0]) return FALSE;
-	wchar_t path[MAX_PATH];
-	if (!KeCachePath(path, MAX_PATH)) return FALSE;
-	HANDLE h = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (h == INVALID_HANDLE_VALUE) return FALSE;
 
-	char magic[8];
-	ULONGLONG fp = 0;
-	DWORD count = 0;
-	int ok = KeRead(h, magic, 8)
-		&& magic[0] == 'K' && magic[1] == 'P' && magic[2] == 'I' && magic[3] == 'C'
-		&& magic[4] == (char)KE_CACHE_VER
-		&& KeRead(h, &fp, 8)
-		&& KeRead(h, &count, 4)
-		&& count > 0 && count <= (DWORD)KE_MAX_PLUG;
-	const ULONGLONG nowFp = KeQuickFingerprint(rootDir);
-	if (!ok || fp != nowFp) {
-		CloseHandle(h);
-		return FALSE;
+	// 先行プリロードがあれば待って即適用（完了済みなら 0ms）
+	KeWaitPreloadFinished();
+	std::wstring norm = rootDir;
+	KeNormPath(norm);
+	std::vector<KePreloadEntry> preloaded;
+	BOOL hadPreloadHit = FALSE;
+	AcquireSRWLockExclusive(&s_kePreload.lock);
+	if (!s_kePreload.consumed && s_kePreload.rootDir == norm) {
+		s_kePreload.consumed = TRUE;
+		if (s_kePreload.hit && !s_kePreload.entries.empty()) {
+			preloaded.swap(s_kePreload.entries);
+			hadPreloadHit = TRUE;
+		}
+		s_kePreload.hit = FALSE;
+	}
+	ReleaseSRWLockExclusive(&s_kePreload.lock);
+
+	if (hadPreloadHit) {
+		kpicnt = 0;
+		for (size_t i = 0; i < preloaded.size() && kpicnt < KE_MAX_PLUG; ++i) {
+			const KePreloadEntry& ent = preloaded[i];
+			for (DWORD e = 0; e < 300; e++) {
+				ext[kpicnt][e].Empty();
+				kvar[kpicnt][e] = 0;
+			}
+			for (size_t e = 0; e < ent.exts.size() && e < (size_t)KE_MAX_EXT; ++e) {
+				ext[kpicnt][e] = ent.exts[e].c_str();
+				kvar[kpicnt][e] = ent.kvars[e];
+			}
+			kpif[kpicnt] = ent.filePath.c_str();
+			kpiarch[kpicnt] = ent.arch;
+			plugkind[kpicnt] = ent.kind;
+			ext[kpicnt][299] = L"";
+			kpicnt++;
+		}
+		return (kpicnt > 0) ? TRUE : FALSE;
 	}
 
+	std::vector<KePreloadEntry> direct;
+	if (!KeLoadCacheIntoVector(norm, direct)) {
+		kpicnt = 0;
+		return FALSE;
+	}
 	kpicnt = 0;
-	for (DWORD i = 0; ok && i < count; i++) {
-		CString filePath;
-		ULONGLONG size = 0;
-		FILETIME mt = {};
-		BYTE arch = 0, kind = 0;
-		DWORD extN = 0;
-		ok = KeReadWStr(h, filePath)
-			&& KeRead(h, &size, 8)
-			&& KeRead(h, &mt, sizeof(mt))
-			&& KeRead(h, &arch, 1)
-			&& KeRead(h, &kind, 1)
-			&& KeRead(h, &extN, 4)
-			&& extN > 0 && extN <= (DWORD)KE_MAX_EXT;
-		if (!ok) break;
-
-		KeFileFp disk;
-		if (!KeGetFp(filePath, &disk) || !KeSameMtimeSize(disk, size, mt)) {
-			ok = 0;
-			break;
-		}
-
+	for (size_t i = 0; i < direct.size() && kpicnt < KE_MAX_PLUG; ++i) {
+		const KePreloadEntry& ent = direct[i];
 		for (DWORD e = 0; e < 300; e++) {
 			ext[kpicnt][e].Empty();
 			kvar[kpicnt][e] = 0;
 		}
-
-		BYTE firstVer = 0;
-		for (DWORD e = 0; ok && e < extN; e++) {
-			CString ex;
-			BYTE kv = 0;
-			ok = KeReadWStr(h, ex) && KeRead(h, &kv, 1);
-			if (!ok) break;
-			if (ex.IsEmpty()) { ok = 0; break; }
-			if (e == 0) firstVer = kv;
-			if (e < (DWORD)KE_MAX_EXT) {
-				ext[kpicnt][e] = ex;
-				kvar[kpicnt][e] = kv;
-			}
+		for (size_t e = 0; e < ent.exts.size() && e < (size_t)KE_MAX_EXT; ++e) {
+			ext[kpicnt][e] = ent.exts[e].c_str();
+			kvar[kpicnt][e] = ent.kvars[e];
 		}
-		if (!ok) break;
-		if (!KeValidKindArchVer(kind, arch, (kind == PLUGKIND_KPI) ? firstVer : (BYTE)0)) {
-			ok = 0;
-			break;
-		}
-
-		kpif[kpicnt] = filePath;
-		kpiarch[kpicnt] = arch;
-		plugkind[kpicnt] = kind;
+		kpif[kpicnt] = ent.filePath.c_str();
+		kpiarch[kpicnt] = ent.arch;
+		plugkind[kpicnt] = ent.kind;
 		ext[kpicnt][299] = L"";
 		kpicnt++;
 	}
-	CloseHandle(h);
-	if (!ok || kpicnt <= 0 || (DWORD)kpicnt != count) {
-		kpicnt = 0;
-		return FALSE;
-	}
-	return TRUE;
+	return (kpicnt > 0) ? TRUE : FALSE;
 }
 
 void KpiEnumCache_Save(LPCTSTR rootDir)

@@ -44,6 +44,7 @@ struct GpuMonSurf {
 };
 
 int GpuDx11_Startup(void);
+void GpuDx11_StartupAsync(void);
 void GpuDx11_Shutdown(void);
 int GpuDx11_Ready(void);
 ID3D11Device* GpuDx11_Device(void);

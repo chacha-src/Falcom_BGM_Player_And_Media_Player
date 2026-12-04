@@ -88,7 +88,7 @@
                   + _k2_syn2_report.txt
                   + _k2_ac48_plays.txt
                   + _k2_crush15_report.txt
-   Archives probed: 5085, supported: 4821; (94.808%) MSX +replcart_msx/shiryo_msx/msxfan_msx (_k2_x1msx8full_0.txt _k2_x1msx8fan_0.txt) + x1alba (_k2_x1msx8alba_0.txt)
+   Archives probed: 5085, supported: 4836; (95.103%) MSX +replcart_msx/shiryo_msx/msxfan_msx (_k2_x1msx8full_0.txt _k2_x1msx8fan_0.txt) + x1alba (_k2_x1msx8alba_0.txt)
                   + _k2_ac2s86_report.txt (genpeitd/rthunder/skykiddx/wndrmomo Sys86)
                   + _k2_ac2wsgo_report.txt (pacland/skykid/drgnbstr wsg63701)
                   + bosco wsgz80 (0289 BGM via $8A14 + $0139 id)
@@ -208,6 +208,22 @@
                   + apros98 (PC-98 Wolfteam glue now runs the hioden INT 4C setup with that MD bank; MSC001-003 stay audible for 8s)
                   + san5_98 (PC-9821 answers the 386 flag test and the FMOPNA shell sees the 86 board; OPN and OPNA picks stay audible for 8s)
                   + teitok3_98 (same KOEI stack; OPN and OPNA picks stay audible for 8s)
+                  + arcus298 (CCOP board detect now sees the SSG jumper; OPN picks stay audible for 8s)
+                  + arcusy98 (same CCOP jumper; OPN picks stay audible for 8s)
+                  + cchase98 (same CCOP jumper; OPN picks stay audible for 8s)
+                  + alba_98 (SSG I/O A reads 0xC0, so the board flag sticks; Rising Up / Love & tears / Twilight Blue stay audible for 8s)
+                  + valis98 (same jumper; IPL / The Fantasm Soldier VALIS / FLASH OF SWORD stay audible for 8s)
+                  + yakyufan_98 (same jumper; MUS00 / MUS01 / MUS02 stay audible for 8s)
+                  + xzr_98 (same I/O A test, different bytes; MUS15 / MUS01 / MUS03 stay audible for 8s)
+                  + xzr2_98 (same jumper; MUS14 / MUS09 / MUS08 stay audible for 8s)
+                  + saziri98 (same jumper; 08 / 00 / 01 stay audible for 8s)
+                  + f1lap (System 32 YM2612; four short cues restart from their own score, 10/10)
+                  + vanilla_98 (PC-98 OPN; the stop title is silent, BGM 01/02/03 stay audible for 8s)
+                  + sakura_k_98 (late NAX 386+OPNA; OPN and OPNA SK_01-03 stay audible for 8s)
+                  + weding_p_98 (same late NAX; OPN and OPNA WP01B-03B stay audible for 8s)
+                  + binyuh_98 (pc9821dos late NAX; INIT is silent, OPN/OPNA/86 B_67/6B/6F stay audible for 8s)
+                  + crw_98 (NL; MJ_00 is silent, MJ_01/02/03 stay audible for 8s)
+                  + blockq_98 (NL -f9 -i; BQ_TITLE / BQ_QUEST / BQ_COSM stay audible for 8s)
                   + _k2_f3arc_plays.txt (f3: arkretrn, bubblem, bublbob2, cbombers, cleopatr, dangcurv, dariusg, dendego, dendego2, dungeonm, elvactr, gekiridn, groundfx, gunbustr, gunlock, kaiserkn, landgear, landmakr, pbobble2o, pbobble3, popnpop, puchicar, pwrgoal, quizhuhu, scfinals, sidebs, sidebs2, spcinv95, superchs, tcobra2, trstar, twinqix, undrfire) */
 
 #include "StdAfx.h"
@@ -356,6 +372,7 @@ static const char* const kSupported[] = {
 	"alavesk_98",
 	"alba2_98",
 	"alba2_msx",
+	"alba_98",
 	"albatrss",
 	"albatrss_fm7",
 	"albion68snd",
@@ -452,12 +469,14 @@ static const char* const kSupported[] = {
 	"arcus",
 	"arcus2",
 	"arcus268snd",
+	"arcus298",
 	"arcus2_msx",
 	"arcus2dm",
 	"arcus398",
 	"arcus68snd",
 	"arcus88demo",
 	"arcus_msx",
+	"arcusy98",
 	"arcusyu",
 	"arescue",
 	"aress_98",
@@ -611,6 +630,7 @@ static const char* const kSupported[] = {
 	"bigsea_at",
 	"bigstrik",
 	"bingoc",
+	"binyuh_98",
 	"bioatack",
 	"bionicc",
 	"birdtry",
@@ -638,6 +658,7 @@ static const char* const kSupported[] = {
 	"blockgal",
 	"blockhl",
 	"blockout",
+	"blockq_98",
 	"blodia68snd",
 	"bloodwych_at",
 	"bloxeed",
@@ -803,6 +824,7 @@ static const char* const kSupported[] = {
 	"cbombers",
 	"cbs68snd",
 	"cbuster",
+	"cchase98",
 	"cclimbr2",
 	"ccmaster3_at",
 	"cctwins_at",
@@ -950,6 +972,7 @@ static const char* const kSupported[] = {
 	"crsword",
 	"crszone",
 	"crw2_98",
+	"crw_98",
 	"cryoku68snd",
 	"crys98",
 	"cryswepr_21",
@@ -1513,6 +1536,7 @@ static const char* const kSupported[] = {
 	"f1en",
 	"f1gp",
 	"f1gp2",
+	"f1lap",
 	"f1s3d_msx",
 	"f1s_msx",
 	"f1sp3d_msx",
@@ -3729,6 +3753,7 @@ static const char* const kSupported[] = {
 	"saintd_98",
 	"sakudair_98",
 	"sakur_98",
+	"sakura_k_98",
 	"sakura_k_at",
 	"salamand",
 	"salamand68snd",
@@ -3774,6 +3799,7 @@ static const char* const kSupported[] = {
 	"sayonara_21",
 	"sayonara_98",
 	"saziri",
+	"saziri98",
 	"saziri_msx",
 	"sbasebal",
 	"sbasketb",
@@ -4597,6 +4623,7 @@ static const char* const kSupported[] = {
 	"valis268snd",
 	"valis298",
 	"valis2_msx",
+	"valis98",
 	"valis_fmav",
 	"valis_msx",
 	"valkyrie",
@@ -4607,6 +4634,7 @@ static const char* const kSupported[] = {
 	"vamphigh68snd",
 	"vamphigh_98",
 	"vangel_98",
+	"vanilla_98",
 	"vaportra",
 	"varth",
 	"vastness_98",
@@ -4709,6 +4737,7 @@ static const char* const kSupported[] = {
 	"weapfree_98",
 	"wecleman",
 	"wecleman_msx",
+	"weding_p_98",
 	"wedrahp_88",
 	"wedrahp_98",
 	"weirddreams_at",
@@ -4920,7 +4949,9 @@ static const char* const kSupported[] = {
 	"xylos",
 	"xzr",
 	"xzr2",
+	"xzr2_98",
 	"xzr2_msx",
+	"xzr_98",
 	"xzr_msx",
 	"yadehsk1_98",
 	"yadehsk2_98",
@@ -4936,6 +4967,7 @@ static const char* const kSupported[] = {
 	"yakyudop_98",
 	"yakyudou",
 	"yakyufan",
+	"yakyufan_98",
 	"yakyufan_fmav",
 	"yakyufan_msx",
 	"yami68snd1",

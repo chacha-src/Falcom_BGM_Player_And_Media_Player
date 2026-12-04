@@ -1356,6 +1356,9 @@
     <ClCompile Include="CSasamiSimpleInputDlg.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="CSasamiStrumDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="CSasamiExcRpnDlg.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -2506,6 +2509,9 @@
     <ClInclude Include="CSasamiSimpleInputDlg.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="CSasamiStrumDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="CSasamiAutoArrange.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -2968,6 +2974,9 @@
     <None Include="res\cso\tac_psgm.cso" />
     <None Include="res\cso\tac_psgh.cso" />
     <None Include="res\cso\tac_psgk.cso" />
+    <None Include="res\cso\tac_psgs.cso" />
+    <None Include="res\cso\tac_psgj.cso" />
+    <None Include="res\cso\tac_psgc.cso" />
     <None Include="res\cso\tac_pssky10.cso" />
     <None Include="res\cso\tac_pssky11.cso" />
     <None Include="res\cso\tac_pssky12.cso" />
@@ -2975,6 +2984,9 @@
     <None Include="res\cso\tac_pssky14.cso" />
     <None Include="res\cso\tac_pssky15.cso" />
     <None Include="res\cso\tac_pssky16.cso" />
+    <None Include="res\cso\tac_pssky17.cso" />
+    <None Include="res\cso\tac_pssky18.cso" />
+    <None Include="res\cso\tac_pssky19.cso" />
     <None Include="res\cso\tac_psg10.cso" />
     <None Include="res\cso\tac_psg11.cso" />
     <None Include="res\cso\tac_psg12.cso" />

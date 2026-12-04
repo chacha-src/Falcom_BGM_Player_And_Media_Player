@@ -8650,6 +8650,242 @@ int ScStaffTieSelected(ScEvent* ev, int evCount, ScStaffUi* u)
 	return changed;
 }
 
+int ScStaffTempoBpmAt(const ScEvent* ev, int evCount, uint32_t tick)
+{
+	int bpm = 120;
+	uint32_t best = 0;
+	int have = 0;
+	if (!ev || evCount < 1) return bpm;
+	for (int i = 0; i < evCount; i++) {
+		if (ev[i].kind != SC_EV_TEMPO && ev[i].kind != SC_EV_FM_TEMPO) continue;
+		if (ev[i].tick > tick) continue;
+		int tval = (int)ev[i].a | ((int)ev[i].b << 8);
+		if (tval < 1) continue;
+		if (have && ev[i].tick < best) continue;
+		best = ev[i].tick;
+		have = 1;
+		bpm = ScStaffBpmFromTempoT(tval);
+	}
+	if (bpm < 20) bpm = 20;
+	if (bpm > 400) bpm = 400;
+	return bpm;
+}
+
+int ScStaffStrumPreviewNotes(const ScEvent* ev, int evCount, const ScStaffUi* u,
+	ScStrumNote* out, int cap, int* chordCount)
+{
+	if (chordCount) *chordCount = 0;
+	if (!ev || !u || evCount < 1) return 0;
+	const int isFm = u->isFmScore ? 1 : 0;
+	const uint32_t split = (uint32_t)(SC_PPQN / 8);
+	struct It { int ix; int ch; uint32_t tick; int pitch; };
+	It it[SC_SEL_MAX];
+	int n = 0;
+	int seen[SC_SEL_MAX];
+	int nSeen = 0;
+	auto pushIx = [&](int ix) {
+		if (ix < 0 || ix >= evCount || n >= SC_SEL_MAX) return;
+		for (int s = 0; s < nSeen; s++) if (seen[s] == ix) return;
+		const ScEvent& e = ev[ix];
+		if (e.kind != SC_EV_NOTE && e.kind != SC_EV_FM_NOTE) return;
+		const int pitch = ScStaffNotePitchKey(e, isFm, (int)e.ch);
+		if (pitch < 0) return;
+		if (nSeen < SC_SEL_MAX) seen[nSeen++] = ix;
+		it[n].ix = ix;
+		it[n].ch = (int)e.ch;
+		it[n].tick = e.tick;
+		it[n].pitch = pitch;
+		n++;
+	};
+	if (u->nSel > 0) {
+		for (int i = 0; i < u->nSel; i++) pushIx(u->selList[i]);
+	} else if (u->selEv >= 0) {
+		pushIx(u->selEv);
+	}
+	if (n < 2) return 0;
+	for (int a = 1; a < n; a++) {
+		It key = it[a];
+		int b = a;
+		while (b > 0) {
+			const It& p = it[b - 1];
+			int less = 0;
+			if (key.ch != p.ch) less = key.ch < p.ch;
+			else if (key.tick != p.tick) less = key.tick < p.tick;
+			else if (key.pitch != p.pitch) less = key.pitch < p.pitch;
+			else less = key.ix < p.ix;
+			if (!less) break;
+			it[b] = it[b - 1];
+			b--;
+		}
+		it[b] = key;
+	}
+	int chords = 0;
+	int written = 0;
+	for (int i = 0; i < n; ) {
+		int j = i + 1;
+		while (j < n && it[j].ch == it[j - 1].ch
+			&& it[j].tick >= it[j - 1].tick
+			&& (it[j].tick - it[j - 1].tick) < split)
+			j++;
+		const int gn = j - i;
+		if (gn >= 2) {
+			chords++;
+			if (written == 0 && out && cap > 0) {
+				int ord[64];
+				int guse = gn > 64 ? 64 : gn;
+				if (guse > cap) guse = cap;
+				for (int g = 0; g < guse; g++) ord[g] = i + g;
+				for (int a = 1; a < guse; a++) {
+					int key = ord[a];
+					int b = a;
+					while (b > 0 && (it[ord[b - 1]].pitch > it[key].pitch
+						|| (it[ord[b - 1]].pitch == it[key].pitch && it[ord[b - 1]].ix > it[key].ix))) {
+						ord[b] = ord[b - 1];
+						b--;
+					}
+					ord[b] = key;
+				}
+				for (int r = 0; r < guse; r++) {
+					const ScEvent& e = ev[it[ord[r]].ix];
+					out[written].pitch = it[ord[r]].pitch;
+					out[written].vel = (e.b >= 1 && e.b <= 127) ? (int)e.b : 100;
+					out[written].dur = e.dur ? e.dur : (uint16_t)(SC_PPQN / 2);
+					written++;
+				}
+			}
+		}
+		i = j;
+	}
+	if (chordCount) *chordCount = chords;
+	return written;
+}
+
+int ScStaffStrumSelected(ScEvent* ev, int evCount, ScStaffUi* u, const ScStrumOpt* opt, int apply)
+{
+	if (!ev || !u || !opt || evCount < 1) return 0;
+	int step = opt->stepTicks;
+	if (step < 3) step = 3;
+	if (step > 24) step = 24;
+	int velPct = opt->velPct;
+	if (velPct < -20) velPct = -20;
+	if (velPct > 20) velPct = 20;
+	int dirMode = opt->dir;
+	if (dirMode < 0 || dirMode > 2) dirMode = 0;
+	const int keep = opt->keepLen ? 1 : 0;
+	const int isFm = u->isFmScore ? 1 : 0;
+	/* 32分（6tick）以上離れた音は別の打鍵。同時〜5tick以内だけを一つの和音にする。 */
+	const uint32_t split = (uint32_t)(SC_PPQN / 8);
+	if (split < 2) return 0;
+
+	struct It { int ix; int ch; uint32_t tick; int pitch; };
+	It it[SC_SEL_MAX];
+	int n = 0;
+	int seen[SC_SEL_MAX];
+	int nSeen = 0;
+	auto pushIx = [&](int ix) {
+		if (ix < 0 || ix >= evCount || n >= SC_SEL_MAX) return;
+		for (int s = 0; s < nSeen; s++) if (seen[s] == ix) return;
+		const ScEvent& e = ev[ix];
+		if (e.kind != SC_EV_NOTE && e.kind != SC_EV_FM_NOTE) return;
+		const int pitch = ScStaffNotePitchKey(e, isFm, (int)e.ch);
+		if (pitch < 0) return;
+		if (nSeen < SC_SEL_MAX) seen[nSeen++] = ix;
+		it[n].ix = ix;
+		it[n].ch = (int)e.ch;
+		it[n].tick = e.tick;
+		it[n].pitch = pitch;
+		n++;
+	};
+	if (u->nSel > 0) {
+		for (int i = 0; i < u->nSel; i++) pushIx(u->selList[i]);
+	} else if (u->selEv >= 0) {
+		pushIx(u->selEv);
+	}
+	if (n < 2) return 0;
+	for (int a = 1; a < n; a++) {
+		It key = it[a];
+		int b = a;
+		while (b > 0) {
+			const It& p = it[b - 1];
+			int less = 0;
+			if (key.ch != p.ch) less = key.ch < p.ch;
+			else if (key.tick != p.tick) less = key.tick < p.tick;
+			else if (key.pitch != p.pitch) less = key.pitch < p.pitch;
+			else less = key.ix < p.ix;
+			if (!less) break;
+			it[b] = it[b - 1];
+			b--;
+		}
+		it[b] = key;
+	}
+
+	int altN[32];
+	for (int i = 0; i < 32; i++) altN[i] = 0;
+	int touched = 0;
+	int i = 0;
+	while (i < n) {
+		int j = i + 1;
+		while (j < n && it[j].ch == it[j - 1].ch
+			&& it[j].tick >= it[j - 1].tick
+			&& (it[j].tick - it[j - 1].tick) < split)
+			j++;
+		const int gn = j - i;
+		if (gn >= 2) {
+			int ord[64];
+			int guse = gn > 64 ? 64 : gn;
+			for (int g = 0; g < guse; g++) ord[g] = i + g;
+			for (int a = 1; a < guse; a++) {
+				int key = ord[a];
+				int b = a;
+				while (b > 0 && (it[ord[b - 1]].pitch > it[key].pitch
+					|| (it[ord[b - 1]].pitch == it[key].pitch && it[ord[b - 1]].ix > it[key].ix))) {
+					ord[b] = ord[b - 1];
+					b--;
+				}
+				ord[b] = key;
+			}
+			int ch = it[i].ch;
+			if (ch < 0) ch = 0;
+			if (ch > 31) ch = 31;
+			int dir = dirMode;
+			if (dirMode == 2) dir = (altN[ch] & 1) ? 1 : 0;
+			altN[ch]++;
+			touched += guse;
+			if (apply) {
+				for (int r = 0; r < guse; r++) {
+					const int order = (dir == 1) ? (guse - 1 - r) : r;
+					const int delay = order * step;
+					ScEvent& e = ev[it[ord[r]].ix];
+					uint32_t dur = e.dur ? (uint32_t)e.dur : (uint32_t)(SC_PPQN / 4);
+					if (keep) {
+						uint32_t nt = e.tick + (uint32_t)delay;
+						if (nt < e.tick) nt = 0xFFFFFFFFu;
+						e.tick = nt;
+					} else {
+						uint32_t end = e.tick + dur;
+						uint32_t nt = e.tick + (uint32_t)delay;
+						if (nt < e.tick) nt = end > 0 ? end - 1 : e.tick;
+						if (nt + 1 > end) nt = end > 0 ? end - 1 : e.tick;
+						uint32_t nd = end - nt;
+						if (nd < 1) nd = 1;
+						if (nd > 65535u) nd = 65535u;
+						e.tick = nt;
+						e.dur = (uint16_t)nd;
+					}
+					if (velPct != 0 && guse > 1 && e.b >= 1 && e.b <= 127) {
+						int nv = ((int)e.b * (100 * (guse - 1) + velPct * order)) / (100 * (guse - 1));
+						if (nv < 1) nv = 1;
+						if (nv > 127) nv = 127;
+						e.b = (uint8_t)nv;
+					}
+				}
+			}
+		}
+		i = j;
+	}
+	return touched;
+}
+
 int ScStaffCopyMeasure(const ScEvent* ev, int evCount, int track, uint32_t measTicks, int measIndex, int allTracks,
 	ScEvent* out, int outMax, uint32_t* outBaseTick)
 {

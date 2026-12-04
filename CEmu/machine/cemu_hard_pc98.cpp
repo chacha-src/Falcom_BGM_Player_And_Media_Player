@@ -965,6 +965,63 @@ static void MmdPlayAssist(uint8_t* mem)
 		memcpy(mem + lin + 0x9C0, g_mmd2FnSrc, 32);
 }
 
+/* NP21 BIOS セグメント FD80。各入口は NOP（biosfunc）の次が IRET。 */
+enum { PC98_BIOS_SEG = 0xFD80, PC98_BIOS_LIN = 0xFD800 };
+
+static void Pc98PatchIretCf(uint16_t live)
+{
+	uint8_t* mem = np2_mem();
+	if (!mem) return;
+	const unsigned a = ((unsigned)np2_reg_get(NP2_R_SS) << 4)
+		+ np2_reg_get(NP2_R_SP) + 4u;
+	if (a + 1u >= 0x200000u) return;
+	uint16_t fl = (uint16_t)(mem[a] | ((unsigned)mem[a + 1] << 8));
+	fl = (uint16_t)((fl & ~1u) | (live & 1u));
+	mem[a] = (uint8_t)fl;
+	mem[a + 1] = (uint8_t)(fl >> 8);
+}
+
+static void Pc98OnInt1C(uint8_t* mem);
+
+void CHardPc98::BiosRom(uint32_t adrs)
+{
+	if (adrs < PC98_BIOS_LIN || adrs >= 0x100000u) return;
+	const uint32_t off = adrs - PC98_BIOS_LIN;
+	/* キーボード BIOS（09）と INT 18 は同じ入口。 */
+	if (off == 0x88 || off == 0x98) {
+		const uint16_t ax = np2_reg_get(NP2_R_AX);
+		dos_.Bios18();
+		if (ax != 0x9801)
+			Pc98PatchIretCf(np2_reg_get(NP2_R_FLAGS));
+		return;
+	}
+	/* インターバルタイマ。BIOS INT 08 からのチェイン（戻り CS=00C0）は手続き登録にしない。 */
+	if (off == 0xAC) {
+		Pc98OnInt1C(np2_mem());
+		return;
+	}
+	/* FDC / ディスク BIOS。媒体は無いが「エラー無し」で戻す。CF は IRET 枠。 */
+	if (off == 0x90 || off == 0x94 || off == 0xA8) {
+		np2_reg_set(NP2_R_AX, (uint16_t)(np2_reg_get(NP2_R_AX) & 0x00FF));
+		Pc98PatchIretCf(0);
+		return;
+	}
+	/* シリアル / RS-232C / CMT / プリンタ / 拡張。装置は無いが、CF=1 のまま
+	   戻すと「失敗」になる。NP21 と同じくエラー無し。 */
+	if (off == 0x8C || off == 0x9C || off == 0xA0 || off == 0xA4 || off == 0xB0) {
+		np2_reg_set(NP2_R_AX, (uint16_t)(np2_reg_get(NP2_R_AX) & 0x00FF));
+		Pc98PatchIretCf(0);
+	}
+}
+
+int CHardPc98::PicLinePending() const
+{
+	if (pitIrqPending_ && (picMask_ & 0x01) == 0) return 1;
+	if (chip_ && chip_->Irq() && !opnInService_ && (picMask_ & 0x08) == 0)
+		return 1;
+	return 0;
+}
+
 /* 実 PC-98: ITF @ F000-F7FF、N88 BIOS @ F800-FFFF、テキスト VRAM @ A000、属性 VRAM @ A200、DIP/MEMSW はテキスト頁、BIOS ワーク @ 0000:0500。空の F000:0000 は 00h（ADD [BX+SI],AL）で F800:0001 は IRET だったので、ファームへの far CALL が誤フレームを pop し後で INT6。 */
 static void PlantPc98BiosMap(uint8_t* mem)
 {
@@ -987,6 +1044,17 @@ static void PlantPc98BiosMap(uint8_t* mem)
 		if (empty) {
 			mem[0xF8000u] = 0xCB;
 			memset(mem + 0xF8001u, 0xCF, 0x100000u - 0xF8001u);
+		}
+		/* NP21 の BIOS 入口。0x90 で biosfunc が走り、次の IRET で戻る。 */
+		static const uint16_t kBiosOfst[] = {
+			0x0080, 0x0084, 0x0088, 0x008C, 0x0090, 0x0094,
+			0x0098, 0x009C, 0x00A0, 0x00A4, 0x00A8, 0x00AC,
+			0x00B0, 0x00B4
+		};
+		for (unsigned i = 0; i < sizeof(kBiosOfst) / sizeof(kBiosOfst[0]); i++) {
+			const unsigned a = PC98_BIOS_LIN + kBiosOfst[i];
+			if (a + 1u < 0x100000u && mem[a + 1] == 0xCF)
+				mem[a] = 0x90;
 		}
 	}
 
@@ -1081,6 +1149,19 @@ static int s_abikoRepeating;
 /* PC-98 BIOS INT 1Ch AH=02h: ES:BX をユーザタイマ、CX を間隔にする。
    MUAPLAY は常駐前にこれで計測し、戻らないと INT 60 を植えない。
    実機は IRQ0 が常に開いている。登録した手続きは BIOS INT 08 から INT 80h で呼ぶ。 */
+static void Pc98ArmUserTimer(uint8_t* mem)
+{
+	if (!mem) return;
+	const uint16_t es = np2_reg_get(NP2_R_ES);
+	const uint16_t bx = np2_reg_get(NP2_R_BX);
+	mem[(0x00C0u << 4) + 0x40] = 1;
+	s_pc98UserTmr = 1;
+	mem[0x80 * 4 + 0] = (uint8_t)(bx & 0xff);
+	mem[0x80 * 4 + 1] = (uint8_t)(bx >> 8);
+	mem[0x80 * 4 + 2] = (uint8_t)(es & 0xff);
+	mem[0x80 * 4 + 3] = (uint8_t)(es >> 8);
+}
+
 static int Pc98TakeTimerApi(uint8_t* mem)
 {
 	const uint16_t cs = np2_reg_get(NP2_R_CS);
@@ -1094,16 +1175,29 @@ static int Pc98TakeTimerApi(uint8_t* mem)
 		return 0;
 	if ((np2_reg_get(NP2_R_AX) >> 8) != 0x02)
 		return 0;
-	const uint16_t es = np2_reg_get(NP2_R_ES);
-	const uint16_t bx = np2_reg_get(NP2_R_BX);
-	mem[(0x00C0u << 4) + 0x40] = 1;
-	s_pc98UserTmr = 1;
-	mem[0x80 * 4 + 0] = (uint8_t)(bx & 0xff);
-	mem[0x80 * 4 + 1] = (uint8_t)(bx >> 8);
-	mem[0x80 * 4 + 2] = (uint8_t)(es & 0xff);
-	mem[0x80 * 4 + 3] = (uint8_t)(es >> 8);
+	Pc98ArmUserTimer(mem);
 	np2_reg_set(NP2_R_IP, (uint16_t)(ip + 2));
 	return 1;
+}
+
+/* ROM 入口と DOS トランポリンの両方。戻り CS が BIOS 日時計ならチェインなので登録しない。 */
+static void Pc98OnInt1C(uint8_t* mem)
+{
+	if (!mem) return;
+	const unsigned a = ((unsigned)np2_reg_get(NP2_R_SS) << 4)
+		+ np2_reg_get(NP2_R_SP);
+	if (a + 5u >= 0x200000u) return;
+	const unsigned retCs = (unsigned)mem[a + 2] | ((unsigned)mem[a + 3] << 8);
+	if (retCs == 0x00C0) return;
+	const unsigned ah = np2_reg_get(NP2_R_AX) >> 8;
+	if (ah == 0x02) {
+		Pc98ArmUserTimer(mem);
+		Pc98PatchIretCf(0);
+	} else if (ah == 0x00) {
+		mem[(0x00C0u << 4) + 0x40] = 0;
+		s_pc98UserTmr = 0;
+		Pc98PatchIretCf(0);
+	}
 }
 
 /* pc98vx / bootcs は DOS を通らない。FMD98.DRV は INT 21 AH=25/35 で
@@ -1488,6 +1582,20 @@ static uint8_t Pc98OpnStatusClearBusy(uint8_t s)
 static CHardPc98* g_pc98Active = NULL;
 static int g_pc98Eoi = 0;
 
+static void Pc98BiosThunk(uint32_t adrs)
+{
+	if (g_pc98Active) g_pc98Active->BiosRom(adrs);
+}
+
+static int Pc98PicPendingThunk(void)
+{
+	/* np2_step は 1 命令。STI は INTR_FAST で PIC が空のときだけ次命令を同じ
+	   ステップで実行する。ここで 1 を返すと次命令が落ち、タイマ待ちの
+	   対応済み曲が止まる。割り込みはステップのあいだに DeliverIrqs が入る。 */
+	(void)g_pc98Active;
+	return 0;
+}
+
 /* CEmuParseOptHex の実装 */
 static int CEmuParseOptHex(const CEmuGameEntry* ge, const char* name, int defVal)
 {
@@ -1711,6 +1819,8 @@ CHardPc98::CHardPc98()
 	, picSlaveIcw_(0)
 	, picMasterIcw1_(0)
 	, picSlaveIcw1_(0)
+	, picMasterBase_(0x08)
+	, picSlaveBase_(0x10)
 	, dosGe_(NULL)
 	, np2Ram_(NULL)
 	, np2HaveCpu_(0)
@@ -1731,6 +1841,8 @@ CHardPc98::CHardPc98()
 	, bootPcmAcc_(0)
 {
 	hardKind = KIND_PC98;
+	hootrip_bios = Pc98BiosThunk;
+	hootrip_pic_pending = Pc98PicPendingThunk;
 	dosSong_[0] = 0;
 	memset(bgmBank_, 0, sizeof(bgmBank_));
 	memset(bgmBankSize_, 0, sizeof(bgmBankSize_));
@@ -3818,7 +3930,22 @@ int CHardPc98::DeliverIrqs()
 		if (opnInService_) g_censSvc++;
 	}
 
-	if (packCmd1_ && IvtHooked(PC98_TIMER_VEC, isDos_))
+	/* ICW2 が 08 以外でも、ゲストが新しいベクタを植えていないなら従来の
+	   INT 08/0A/0B/0E へ届ける。初期化の途中のバイトを基点と誤ると
+	   タイマが誰も待っていないベクタへ行き、対応済み曲が無音になる。 */
+	const uint8_t timerVec = (picMasterBase_ != 0x08
+		&& IvtHooked(picMasterBase_, isDos_))
+		? picMasterBase_ : (uint8_t)PC98_TIMER_VEC;
+	const uint8_t vsyncVec = (picMasterBase_ != 0x08
+		&& IvtHooked((uint8_t)(picMasterBase_ + 2), isDos_))
+		? (uint8_t)(picMasterBase_ + 2) : (uint8_t)PC98_VSYNC_VEC;
+	const uint8_t opnDefault = (picMasterBase_ != 0x08
+		&& IvtHooked((uint8_t)(picMasterBase_ + 3), isDos_))
+		? (uint8_t)(picMasterBase_ + 3) : (uint8_t)PC98_OPN_IRQ_VEC;
+	const uint8_t mpuVec = (picMasterBase_ != 0x08
+		&& IvtHooked((uint8_t)(picMasterBase_ + 6), isDos_))
+		? (uint8_t)(picMasterBase_ + 6) : (uint8_t)0x0E;
+	if (packCmd1_ && IvtHooked(timerVec, isDos_))
 		picMask_ = (uint8_t)(picMask_ & 0xfeu);
 	if (s_pc98UserTmr && !s_abikoRepeating) {
 		uint8_t* um = np2_mem();
@@ -3836,13 +3963,13 @@ int CHardPc98::DeliverIrqs()
 			pitIrqPending_ = 0;
 		} else if (packCmd1_ && IvtHooked(0x14, isDos_)) {
 			pitIrqPending_ = 0; /* vd SSG INT08 が OPN INT14 を飢えないように */
-		} else if (IvtHooked(PC98_TIMER_VEC, isDos_)) {
+		} else if (IvtHooked(timerVec, isDos_)) {
 			pitIrqPending_ = 0;
 			timerIrqCount_++;
 			g_pitInService = 1;
 			g_pitIsrSs = np2_reg_get(NP2_R_SS);
 			g_pitIsrSp = np2_reg_get(NP2_R_SP);
-			np2_interrupt((uint8_t)PC98_TIMER_VEC);
+			np2_interrupt(timerVec);
 			return 1;
 		} else if (IvtHooked(PC98_USER_TICK_VEC, isDos_)) {
 			pitIrqPending_ = 0;
@@ -3859,7 +3986,7 @@ int CHardPc98::DeliverIrqs()
 		MmdAssistOldIrqProbe();
 	/* FMD は MPU DSR ISR を INT 0E（IRQ6）に置く。コマンド ACK FE は CLI 下の CS:0713 が poll — FE で IRQ6 を上げるとバイトを奪う。Clock-to-host F8 は非要求で ISR を通る。 */
 	if (modeMidi_ && !mpuUart_ && (picMask_ & 0x40) == 0 && !g_mpuInService
-		&& guestIf && IvtHooked(0x0E, isDos_)) {
+		&& guestIf && IvtHooked(mpuVec, isDos_)) {
 		int wantMpuIrq = 0;
 		if (mpuRxFull_)
 			wantMpuIrq = 1;
@@ -3882,25 +4009,25 @@ int CHardPc98::DeliverIrqs()
 			g_mpuInService = 1;
 			g_mpuIsrSs = np2_reg_get(NP2_R_SS);
 			g_mpuIsrSp = np2_reg_get(NP2_R_SP);
-			np2_interrupt(0x0E);
+			np2_interrupt(mpuVec);
 			return 1;
 		}
 	}
-	if (vsyncPending_ && (picMask_ & 0x04) == 0 && IvtHooked(PC98_VSYNC_VEC, isDos_)) {
+	if (vsyncPending_ && (picMask_ & 0x04) == 0 && IvtHooked(vsyncVec, isDos_)) {
 		uint8_t* vm = np2_mem();
 		unsigned voff = 0, vseg = 1;
 		if (vm) {
-			voff = (unsigned)vm[PC98_VSYNC_VEC * 4]
-				| ((unsigned)vm[PC98_VSYNC_VEC * 4 + 1] << 8);
-			vseg = (unsigned)vm[PC98_VSYNC_VEC * 4 + 2]
-				| ((unsigned)vm[PC98_VSYNC_VEC * 4 + 3] << 8);
+			voff = (unsigned)vm[vsyncVec * 4]
+				| ((unsigned)vm[vsyncVec * 4 + 1] << 8);
+			vseg = (unsigned)vm[vsyncVec * 4 + 2]
+				| ((unsigned)vm[vsyncVec * 4 + 3] << 8);
 		}
 		/* オフセットだけ先に書かれた 0000:025B は IVT そのもの。Brandish の初期化は
 		   INT 0A を 2 命令に分けて書く。その隙間に VSYNC を入れると別名 CS で
 		   ドライバへ戻り、ベクタのセグメントが 0x0516 のまま音楽が始まらない。 */
 		if (vseg != 0 || voff >= 0x400u) {
 			vsyncPending_ = 0;
-			np2_interrupt((uint8_t)PC98_VSYNC_VEC);
+			np2_interrupt(vsyncVec);
 			return 1;
 		}
 	}
@@ -3925,7 +4052,7 @@ int CHardPc98::DeliverIrqs()
 			picMask_ = (uint8_t)(picMask_ & ~(1u << 3));
 		}
 		/* mbmusp/MUSE: SSG I/O A = 0xC0 → ドライバが INT14 をフックしスレーブを EOI。そこで届ける（INT0B へミラーしない）。 */
-		uint8_t vec = PC98_OPN_IRQ_VEC;
+		uint8_t vec = opnDefault;
 		/* PMD は IRQ3/INT0B（Timer B）を所有。INT14 は DOS/MUSE フック — そこに OPN を送ると誤 ISR が走り 30 IRQ のち無音。 */
 		if (!pmdOpnIrq_ && !olteusMapSeg_) {
 		if (IvtHooked(0x14, isDos_) && mem) {
@@ -4072,7 +4199,7 @@ int CHardPc98::DeliverIrqs()
 			   ネストすると SS が壊れロードが戻らず、戻ったあとも lock が残る。 */
 			if (mem) {
 				unsigned ps = 0;
-				if (vec == 0x14 || vec == PC98_OPN_IRQ_VEC)
+				if (vec == 0x14 || vec == opnDefault)
 					ps = (unsigned)mem[vec * 4 + 2] | ((unsigned)mem[vec * 4 + 3] << 8);
 				const unsigned db = ps << 4;
 				if (ps && ps != (unsigned)DOS98_TRAMP_SEG
@@ -4093,12 +4220,13 @@ int CHardPc98::DeliverIrqs()
 					}
 				}
 			}
-			if (vec >= 0x08 && vec <= 0x0F && (picMask_ & (1 << (vec - 0x08))) != 0) {
+			if (vec >= picMasterBase_ && vec < picMasterBase_ + 8
+				&& (picMask_ & (1 << (vec - picMasterBase_))) != 0) {
 				g_censMasked++;
 				return 0;
 			}
-			if (vec >= 0x10 && vec <= 0x17
-				&& (slavePicMask_ & (1 << (vec - 0x10))) != 0) {
+			if (vec >= picSlaveBase_ && vec < picSlaveBase_ + 8
+				&& (slavePicMask_ & (1 << (vec - picSlaveBase_))) != 0) {
 				g_censMasked++;
 				return 0;
 			}
@@ -4676,10 +4804,146 @@ void CHardPc98::WolfCmdByte(uint8_t data)
 		WolfMidiDispatch(wolfRunStatus_, wolfData_[0], wolfData_[1]);
 }
 
+/* uPD71071。NP21 dmac.c と同じ奇数ポート。未接続だと status 0x11 がオープンバス FF
+   （全チャネル TC かつリクエスト）になり、リクエストビットが落ちるのを待つ側が回る。
+   カウントを書いてマスクを外したチャネルは次の status で TC を立てる。実転送はデバイス要求が来てから。 */
+struct Pc98DmaCh {
+	uint8_t addr[2];
+	uint8_t leng[2];
+	uint8_t mode;
+	uint8_t bank;
+};
+struct Pc98Dma {
+	Pc98DmaCh ch[4];
+	uint8_t mask;
+	uint8_t flip;
+	uint8_t stat;
+	uint8_t counted;
+	int inited;
+};
+static Pc98Dma s_dma;
+
+static void Pc98DmaReset()
+{
+	memset(&s_dma, 0, sizeof s_dma);
+	s_dma.mask = 0x0f;
+	s_dma.inited = 1;
+}
+
+static void Pc98DmaKick()
+{
+	for (int ch = 0; ch < 4; ch++) {
+		const uint8_t bit = (uint8_t)(1u << ch);
+		if (s_dma.mask & bit)
+			continue;
+		if (!(s_dma.counted & bit))
+			continue;
+		s_dma.stat = (uint8_t)((s_dma.stat | bit) & (uint8_t)~(bit << 4));
+	}
+}
+
+static int Pc98DmaIsAddr(uint16_t port)
+{
+	return port == 0x01 || port == 0x05 || port == 0x09 || port == 0x0D;
+}
+
+static int Pc98DmaIsCount(uint16_t port)
+{
+	return port == 0x03 || port == 0x07 || port == 0x0B || port == 0x0F;
+}
+
+static int Pc98DmaRead(uint16_t port, uint8_t* out)
+{
+	if (!s_dma.inited)
+		Pc98DmaReset();
+	if (Pc98DmaIsAddr(port) || Pc98DmaIsCount(port)) {
+		const int ch = (port >> 2) & 3;
+		const uint8_t* b = Pc98DmaIsAddr(port) ? s_dma.ch[ch].addr : s_dma.ch[ch].leng;
+		*out = b[s_dma.flip & 1];
+		s_dma.flip ^= 1;
+		return 1;
+	}
+	if (port == 0x11) {
+		*out = s_dma.stat;
+		s_dma.stat = (uint8_t)(s_dma.stat & 0xF0);
+		return 1;
+	}
+	return 0;
+}
+
+static int Pc98DmaWrite(uint16_t port, uint8_t data)
+{
+	if (!s_dma.inited)
+		Pc98DmaReset();
+	if (Pc98DmaIsAddr(port)) {
+		const int ch = (port >> 2) & 3;
+		s_dma.ch[ch].addr[s_dma.flip & 1] = data;
+		s_dma.flip ^= 1;
+		return 1;
+	}
+	if (Pc98DmaIsCount(port)) {
+		const int ch = (port >> 2) & 3;
+		const uint8_t bit = (uint8_t)(1u << ch);
+		s_dma.ch[ch].leng[s_dma.flip & 1] = data;
+		s_dma.flip ^= 1;
+		s_dma.counted = (uint8_t)(s_dma.counted | bit);
+		s_dma.stat = (uint8_t)(s_dma.stat & (uint8_t)~bit);
+		Pc98DmaKick();
+		return 1;
+	}
+	switch (port) {
+	case 0x13:
+		return 1;
+	case 0x15: {
+		const uint8_t bit = (uint8_t)(1u << (data & 3));
+		if (data & 4)
+			s_dma.mask = (uint8_t)(s_dma.mask | bit);
+		else
+			s_dma.mask = (uint8_t)(s_dma.mask & (uint8_t)~bit);
+		Pc98DmaKick();
+		return 1;
+	}
+	case 0x17:
+		s_dma.ch[data & 3].mode = data;
+		return 1;
+	case 0x19:
+		s_dma.flip = 0;
+		return 1;
+	case 0x1B:
+		Pc98DmaReset();
+		return 1;
+	case 0x1D:
+		s_dma.mask = 0;
+		Pc98DmaKick();
+		return 1;
+	case 0x1F:
+		s_dma.mask = (uint8_t)(data & 0x0f);
+		Pc98DmaKick();
+		return 1;
+	case 0x21:
+	case 0x23:
+	case 0x25:
+	case 0x27: {
+		const int ch = ((port >> 1) + 1) & 3;
+		s_dma.ch[ch].bank = data;
+		return 1;
+	}
+	case 0x29:
+		return 1;
+	default:
+		return 0;
+	}
+}
+
 /* I/O ポート読込 */
 uint8_t CHardPc98::PortIn(uint16_t port)
 {
 	port = Pc98FoldMpuAlias(Pc98FoldOpnAlias(Pc98FoldPitAlias(port)));
+	{
+		uint8_t dmaByte = 0;
+		if (Pc98DmaRead(port, &dmaByte))
+			return dmaByte;
+	}
 	/* PC-98 表示 status: bit5 が垂直帰線で変わる。いくつかの常駐糊はコマンド受け渡しを低→高遷移待ちで同期（mscd_98 は 18 フレーム）。汎用オープンバス FF を返すと最初の待ちループに罠。 */
 	/* 両 µPD7220 がここで答える: 0x60 がテキストマスタ、0xA0 がグラフィックスレーブ。以前は 0xA0 だけ答えたので、テキスト GDC でフレーム同期するプログラム（C-Class FMX は vsync 下降／上昇を待ってから音源基板を探る）が最初の待ちで永久スピン。 */
 	if (port == 0x0060 || port == 0x00A0) {
@@ -4752,6 +5016,11 @@ uint8_t CHardPc98::PortIn(uint16_t port)
 	case OPN_ADDR1: {
 		if (modeSorch_)
 			return opl_ ? opl_->ReadStatus() : 0x06; /* OPL2 ID パターン */
+		/* 26K / YM2203: 18Ch は未実装。hi ステータスを lo にミラーすると
+		   後期 NAX が OPNA と誤認し 86 FIFO ISR へ入り 3ch 曲が無音になる。
+		   PC-88VA の 46h/47h と同じオープンバス。 */
+		if (!opnaMode)
+			return 0xff;
 		/* PMD86 は A460 bit0（YM2608 拡張）を立てる前、188h に FF を書いた直後の 18Ch/18Eh がオープンバス FF であることを基板の証拠にする。bit0=0 で実ステータス 0 を返すと「基板無し」で INT0B を植えない。拡張を有効にしたあとの ADPCM ステータスは従来どおり。 */
 		if (s_pmd86Board && opnaMode && (sound86Mask_ & 1) == 0 && opnLatchedAddr_ == 0xFF)
 			return 0xff;
@@ -4761,6 +5030,8 @@ uint8_t CHardPc98::PortIn(uint16_t port)
 	}
 	case OPN_DATA1:
 		if (modeSorch_) return 0xff; /* OPL2 に読めるデータポートは無い */
+		if (!opnaMode)
+			return 0xff;
 		if (s_pmd86Board && opnaMode && (sound86Mask_ & 1) == 0 && opnLatchedAddr_ == 0xFF)
 			return 0xff;
 		return chip_ ? chip_->ReadDataHi() : 0xff;
@@ -4859,6 +5130,8 @@ uint8_t CHardPc98::PortIn(uint16_t port)
 void CHardPc98::PortOut(uint16_t port, uint8_t data)
 {
 	port = Pc98FoldMpuAlias(Pc98FoldOpnAlias(Pc98FoldPitAlias(port)));
+	if (Pc98DmaWrite(port, data))
+		return;
 	/* olteus_va: OUT 10A,0022 がピクチャ／間隔 tick を武装。00/0C が解除。far 表フックがまだ走っていなければ CS を MAP seg として捕捉。 */
 	if (pc88VaIo_ && port == 0x10A) {
 		if (data == 0x22) {
@@ -5013,6 +5286,8 @@ void CHardPc98::PortOut(uint16_t port, uint8_t data)
 			opnLatchedAddrHi_ = data;
 			break;
 		}
+		if (!opnaMode)
+			break;
 		if (chip_) {
 			chip_->Write(0x100, data);
 			opnLatchedAddrHi_ = data;
@@ -5025,6 +5300,8 @@ void CHardPc98::PortOut(uint16_t port, uint8_t data)
 			SorchTrackOplWrite(opnLatchedAddrHi_, data);
 			break;
 		}
+		if (!opnaMode)
+			break;
 		if (chip_) {
 			chip_->Write(0x100, opnLatchedAddrHi_);
 			chip_->Write(0x101, data);
@@ -5095,12 +5372,15 @@ void CHardPc98::PortOut(uint16_t port, uint8_t data)
 			picMask_ = 0;
 			picMasterIcw1_ = data;
 			picMasterIcw_ = 1;
+			picMasterBase_ = 0x08;
 		} else if ((data & 0x20) != 0) {
 			g_pc98Eoi = 1;
 		}
 		break;
 	case PIC_MASK:
 		if (picMasterIcw_) {
+			if (picMasterIcw_ == 1)
+				picMasterBase_ = (uint8_t)(data & 0xF8);
 			picMasterIcw_++;
 			if (picMasterIcw_ >= 3 + (picMasterIcw1_ & 1))
 				picMasterIcw_ = 0;
@@ -5115,12 +5395,15 @@ void CHardPc98::PortOut(uint16_t port, uint8_t data)
 			slavePicMask_ = 0;
 			picSlaveIcw1_ = data;
 			picSlaveIcw_ = 1;
+			picSlaveBase_ = 0x10;
 		} else if ((data & 0x20) != 0) {
 			g_pc98Eoi = 1;
 		}
 		break;
 	case SLAVE_PIC_MASK:
 		if (picSlaveIcw_) {
+			if (picSlaveIcw_ == 1)
+				picSlaveBase_ = (uint8_t)(data & 0xF8);
 			picSlaveIcw_++;
 			if (picSlaveIcw_ >= 3 + (picSlaveIcw1_ & 1))
 				picSlaveIcw_ = 0;
@@ -5260,6 +5543,7 @@ int CHardPc98::LoadRoms(CEmuZipFs* fs, const CEmuGameEntry* ge, unsigned titleCo
 	s_rashinSeg = 0;
 	s_rashinSongOff = 0;
 	s_rashinBusy = 0;
+	Pc98DmaReset();
 
 	/* DOS 分岐前のリズム ROM: 空 ROM の ADPCM-A 読はラップするアキュムレータランプに復号され、FMP/PMD ドラムが全 pc98dos タイトルでのこぎりノイズになった。 */
 	if (opnaMode && chip_)
@@ -5620,13 +5904,22 @@ int CHardPc98::LoadRoms(CEmuZipFs* fs, const CEmuGameEntry* ge, unsigned titleCo
 	if (madp98_)
 		mem[0x501] = (uint8_t)(mem[0x501] | 0x08);
 
-	/* SORC98（と同種 bootcs stub）: CALL BIOS init のあと INT 18h（AH=98h）でアイドル。カタログ BIOS は INT 18 をフックせずベクタは 0000:0000 のまま。最初のアイドル反復が IVT をコード実行しハンドラセグメントを FFFF にする。CPU 開始前に 0x510 へ IRET。 */
+	/* SORC98（と同種 bootcs stub）: CALL BIOS init のあと INT 18h（AH=98h）でアイドル。カタログ BIOS は INT 18 をフックせずベクタは 0000:0000 のまま。最初のアイドル反復が IVT をコード実行しハンドラセグメントを FFFF にする。DOS はトランポリン前の INT 18 がレジスタを変えると曲が落ちるので、従来の 0x510 IRET のまま。非 DOS だけ NP21 と同じ FD80:0098（NOP → biosfunc → IRET）。 */
 	{
 		mem[0x510] = 0xCF;
-		mem[0x18 * 4 + 0] = 0x10;
-		mem[0x18 * 4 + 1] = 0x05;
-		mem[0x18 * 4 + 2] = 0x00;
-		mem[0x18 * 4 + 3] = 0x00;
+		if (!isDos_) {
+			mem[0x18 * 4 + 0] = 0x98;
+			mem[0x18 * 4 + 1] = 0x00;
+			mem[0x18 * 4 + 2] = 0x80;
+			mem[0x18 * 4 + 3] = 0xFD;
+			/* INT 1C は PlantPc98BiosTimer の IRET を残す。ここを FD80 にすると
+			   日時計のチェインが計測手続きの登録に見える。 */
+		} else {
+			mem[0x18 * 4 + 0] = 0x10;
+			mem[0x18 * 4 + 1] = 0x05;
+			mem[0x18 * 4 + 2] = 0x00;
+			mem[0x18 * 4 + 3] = 0x00;
+		}
 		/* 1 ベクタ先も同じ罠: リップにフロッピーは無く、ディスク BIOS を呼ぶドライバ（Telenet VIS は開始前に 256 バイトセクタを読む）はさもなくばゴミ IVT をコード実行。「エラー無し」を報告 — CF は呼び出し側の push 済みフラグでクリア。失敗読を致命ディスクエラーと扱うため。 */
 		static const uint8_t kDiskStub[] = {
 			0x55,                    /* push bp                */
@@ -5655,6 +5948,61 @@ int CHardPc98::LoadRoms(CEmuZipFs* fs, const CEmuGameEntry* ge, unsigned titleCo
 		mem[0xCEE00u] = 1;
 		mem[0xCEE04u] = 0xD2;
 		mem[0xCEE05u] = 0;
+	}
+
+	/* CCOP（Crystal Chaser / Arcus / SSG）は SSG I/O A の bit7-6 が 0 だと
+	   BX=FFFF で演奏 API を捨てる。オープンバス 0 を 0xC0 にして基板ありにする。 */
+	if (chip_ && mem) {
+		static const uint8_t kCcopDet[] = {
+			0xBA, 0x88, 0x01, 0xEC, 0x3C, 0xFF, 0x74, 0x1F, 0xB6, 0x0E
+		};
+		for (unsigned a = 0x8000u; a + sizeof(kCcopDet) < 0xA0000u; a++) {
+			if (mem[a] != kCcopDet[0])
+				continue;
+			if (memcmp(mem + a, kCcopDet, sizeof(kCcopDet)) != 0)
+				continue;
+			ssgPortAJumper_ = 0xC0;
+			ssgEcho_[0x0E] = 0xC0;
+			opnLatchedAddr_ = 0x0E;
+			break;
+		}
+		/* アルバトロス / ヴァリス / 野球狂 は I/O A が 0x40 か 0xC0 のときだけ
+		   基板フラグを立てる。0 だと AX=00FF で演奏を捨てる。 */
+		static const uint8_t kSsg40[] = {
+			0x3C, 0x40, 0x75, 0x0B, 0xBB, 0x15, 0x00
+		};
+		for (unsigned a = 0x400u; a + sizeof(kSsg40) < 0xA0000u; a++) {
+			if (mem[a] != kSsg40[0])
+				continue;
+			if (memcmp(mem + a, kSsg40, sizeof(kSsg40)) != 0)
+				continue;
+			ssgPortAJumper_ = 0xC0;
+			ssgEcho_[0x0E] = 0xC0;
+			opnLatchedAddr_ = 0x0E;
+			break;
+		}
+		/* xzr / xzr2 / saziri も I/O A が 0x40 か 0xC0 のときだけ INT14 を植える。
+		   対応済みのザヴァース等はバイト列が違う。 */
+		static const uint8_t kSsgC0[][20] = {
+			{ 0x3C, 0xC0, 0x74, 0x02, 0xEB, 0x08, 0xBB, 0x14, 0x00 },
+			{ 0xC6, 0x06, 0x00, 0x00, 0xDF, 0xEB, 0x14, 0x3C, 0xC0, 0x74, 0x06, 0xB8, 0xFF, 0x00, 0xE9, 0xA1, 0x00 },
+		};
+		static const unsigned kSsgC0Len[] = { 9, 17 };
+		for (unsigned s = 0; s < 2; s++) {
+			const uint8_t* sig = kSsgC0[s];
+			unsigned n = kSsgC0Len[s];
+			for (unsigned a = 0x400u; a + n < 0xA0000u; a++) {
+				if (mem[a] != sig[0])
+					continue;
+				if (memcmp(mem + a, sig, n) != 0)
+					continue;
+				ssgPortAJumper_ = 0xC0;
+				ssgEcho_[0x0E] = 0xC0;
+				opnLatchedAddr_ = 0x0E;
+				s = 3;
+				break;
+			}
+		}
 	}
 
 	np2_reset();
@@ -6746,18 +7094,11 @@ static void MdrHostBindSong(uint8_t* mem, CEmuDos98* dos, const CEmuGameEntry* g
 		| ((unsigned)mem[base + 0x1F3] << 8);
 	unsigned voiSeg = (unsigned)mem[base + 0x1F6]
 		| ((unsigned)mem[base + 0x1F7] << 8);
-	auto plant = [&](unsigned* seg, unsigned off) {
-		if (*seg >= 0x100u && *seg < 0xA000u)
-			return;
-		uint16_t got = 0;
-		if (!dos->AllocBlock(mem, 0x2FFF, &got) || !got)
-			return;
-		*seg = got;
-		mem[base + off] = (uint8_t)(got & 0xff);
-		mem[base + off + 1] = (uint8_t)(got >> 8);
-	};
-	plant(&songSeg, 0x1F2);
-	plant(&voiSeg, 0x1F6);
+	/* 糊の AH=48 前に別セグメントを植えると、直後の確保がポインタを上書きし、
+	   NOP した AH=3F は空バッファのままになる。未確保なら DOS の読みを残す。 */
+	if (songSeg < 0x100u || songSeg >= 0xA000u
+		|| voiSeg < 0x100u || voiSeg >= 0xA000u)
+		return;
 	auto copyTo = [&](unsigned seg, const CEmuDos98File* f) {
 		if (!f || !f->data || !f->size || seg < 0x100u || seg >= 0xA000u)
 			return;
@@ -6769,6 +7110,8 @@ static void MdrHostBindSong(uint8_t* mem, CEmuDos98* dos, const CEmuGameEntry* g
 			memcpy(mem + dst, f->data, n);
 	};
 	const CEmuDos98File* sf = (song && song[0]) ? dos->FindFile(song) : NULL;
+	if (!sf)
+		return;
 	copyTo(songSeg, sf);
 	const CEmuDos98File* vf = dos->FindFile("VOICE.VOI");
 	if (!vf && song && song[0]) {
@@ -9804,6 +10147,8 @@ int CHardPc98::RunDosDevices(const CEmuGameEntry* ge, uint64_t budgetCycles)
 						ValkyRewindCmd8Read(dos_,
 							dosSong_[0] ? dosSong_
 								: SelectedDosSong(dosGe_, extSong_), vec);
+						if (vec == 0x1C)
+							Pc98OnInt1C(mem);
 						CEmuDos98Result res = dos_.ServiceInt(mem, vec);
 						if (res == DOS98_TERMINATED || res == DOS98_RESIDENT)
 							break;
@@ -9920,6 +10265,24 @@ static void Pc98ArmFm26k(const unsigned char* image, unsigned imageSize, int isE
 		i286c_pc98_i386(1);
 }
 
+/* 後期 NAX.COM は 66 52 0F A0（PUSH EDX / PUSH FS）。286 だと INT 06。 */
+static int Pc98ArmNax386(const unsigned char* image, unsigned imageSize, int isExe, const char* name)
+{
+	if (isExe || !image || !name || imageSize < 18000u)
+		return 0;
+	if (_strnicmp(name, "nax", 3) != 0)
+		return 0;
+	const unsigned n = imageSize < 0x4000u ? imageSize : 0x4000u;
+	for (unsigned i = 0; i + 3u < n; i++) {
+		if (image[i] == 0x66 && image[i + 1] == 0x52
+			&& image[i + 2] == 0x0F && image[i + 3] == 0xA0) {
+			i286c_pc98_i386(1);
+			return 1;
+		}
+	}
+	return 0;
+}
+
 int CHardPc98::RunDosCommand(const char* cmdline, uint64_t budgetCycles)
 {
 	char stripped[256];
@@ -9931,6 +10294,33 @@ int CHardPc98::RunDosCommand(const char* cmdline, uint64_t budgetCycles)
 	   （0 が最長、9 が最速）でボード番号ではない。PSP が空（80h=0 / 81h=CR）だと
 	   オプション字句が STC で終わり、未常駐なのに INT18 AH=0 の CR 待ちへ落ち、
 	   INT60 を植えない。-Z（ポートウェイト×2）は残し、-F だけ落とす。 */
+	if (_strnicmp(name, "nax", 3) == 0) {
+		/* mess_fdn `NAX -3 -F8`。-Fx はフェード速度（8 がほぼ即フェード）で
+		   先頭 2s しか残らず 1 窓判定になる。-3（26K）は残す。 */
+		char kept[160];
+		int o = 0;
+		const char* p = tail;
+		while (*p) {
+			while (*p == ' ' || *p == '\t')
+				p++;
+			if (!*p)
+				break;
+			if ((p[0] == '-' || p[0] == '/')
+				&& (p[1] == 'F' || p[1] == 'f')
+				&& ((p[2] >= '0' && p[2] <= '9')
+					|| (p[2] >= 'A' && p[2] <= 'Z')
+					|| (p[2] >= 'a' && p[2] <= 'z'))) {
+				p += 3;
+				continue;
+			}
+			if (o && o + 1 < (int)sizeof(kept))
+				kept[o++] = ' ';
+			while (*p && *p != ' ' && *p != '\t' && o + 1 < (int)sizeof(kept))
+				kept[o++] = *p++;
+		}
+		kept[o] = 0;
+		memcpy(tail, kept, strlen(kept) + 1);
+	}
 	if (_strnicmp(name, "muaplay", 7) == 0) {
 		char kept[160];
 		int o = 0;
@@ -9980,6 +10370,15 @@ int CHardPc98::RunDosCommand(const char* cmdline, uint64_t budgetCycles)
 		: dos_.LoadCom(mem, image, imageSize, pspTail);
 	if (!ok) return 0;
 	Pc98ArmFm26k(image, imageSize, isExe);
+	if (Pc98ArmNax386(image, imageSize, isExe, name) && !opnaMode) {
+		opnaMode = 1;
+		opnHz_ = PC98_OPNA_CLOCK_HZ;
+		if (chip_) {
+			CEmuChipYm2608Destroy(chip_);
+			chip_ = NULL;
+		}
+		chip_ = CEmuChipYm2608Create((uint32_t)opnHz_, 1, sampleRate_);
+	}
 	if (!isExe && imageSize == 18136u && image[0] == 0xE9 && image[1] == 0x8B
 		&& image[2] == 0x46 && image[0x131] == 0xB6 && image[0x132] == 0x02
 		&& image[0x4377] == 0xC3) {
@@ -10087,6 +10486,8 @@ int CHardPc98::RunDosCommand(const char* cmdline, uint64_t budgetCycles)
 				ValkyRewindCmd8Read(dos_,
 					dosSong_[0] ? dosSong_
 						: SelectedDosSong(dosGe_, extSong_), vec);
+				if (vec == 0x1C)
+					Pc98OnInt1C(m);
 				CEmuDos98Result res = dos_.ServiceInt(m, vec);
 				if (res == DOS98_TERMINATED)
 					return 1;
@@ -10287,6 +10688,30 @@ int CHardPc98::BootDos(CEmuZipFs* fs, const CEmuGameEntry* ge, unsigned titleCod
 	/* PC-98 BIOS ROM 窓 + テキスト VRAM + MEMSW + BIOS 作業 */
 	PlantPc98BiosMap(mem);
 	MaterializeDosFiles(fs, ge);
+	/* 後期 NAX.COM（PUSH EDX/FS）は 86/OPNA 前提。カタログ type=opn の YM2203 だと
+	   INT60 は植わるがシーケンサが走らず dumps≈350。同じ .O は OPNA 行で鳴る。 */
+	if (!opnaMode) {
+		const CEmuDos98File* nax = dos_.FindFile("NAX.COM");
+		if (!nax)
+			nax = dos_.FindFile("NAX");
+		if (nax && nax->data && nax->size >= 18000u) {
+			const unsigned char* img = nax->data;
+			const unsigned n = nax->size < 0x4000u ? nax->size : 0x4000u;
+			for (unsigned i = 0; i + 3u < n; i++) {
+				if (img[i] == 0x66 && img[i + 1] == 0x52
+					&& img[i + 2] == 0x0F && img[i + 3] == 0xA0) {
+					opnaMode = 1;
+					opnHz_ = PC98_OPNA_CLOCK_HZ;
+					if (chip_) {
+						CEmuChipYm2608Destroy(chip_);
+						chip_ = NULL;
+					}
+					chip_ = CEmuChipYm2608Create((uint32_t)opnHz_, 1, sampleRate_);
+					break;
+				}
+			}
+		}
+	}
 	{
 		/* U4.EXE の再生は INT D2 AH=19 で [cc]=FF を立ててから AH=2 でタイマを開ける。
 		   OPN ISR は [cc]=FF の最初の tick で reg 0x27 の IRQ を落とし、1 音で止まる。
@@ -11644,6 +12069,8 @@ void CHardPc98::PumpCycles(uint64_t endCycle)
 				ValkyRewindCmd8Read(dos_,
 					dosSong_[0] ? dosSong_
 						: SelectedDosSong(dosGe_, extSong_), vec);
+				if (vec == 0x1C)
+					Pc98OnInt1C(mem);
 				CEmuDos98Result res = dos_.ServiceInt(mem, vec);
 				/* NAX は AH=31 の次の RET で INT 20 する。ここでポンプを切ると
 				   曲を載せてあってもタイマが止まって無音になる。 */
@@ -11847,6 +12274,75 @@ int CHardPc98::TriggerPlay(unsigned titleCode)
 		PatchSs98SongPtr(np2_mem());
 		if (dosGe_)
 			BindDosTriggerSong(dosGe_, titleCode);
+		/* OPN シーケンサが INT14 にだけ ISR を置く（pushaw / push ds / push es / cli / mov ds,imm と port 188h）。
+		   DeliverIrqs は OPN タイマを INT0B へ送る。INT0B がまだトランポリンのときだけ写して IRQ3 を開ける。 */
+		if (uint8_t* vmem = np2_mem()) {
+			const unsigned o14 = (unsigned)vmem[0x14 * 4] | ((unsigned)vmem[0x14 * 4 + 1] << 8);
+			const unsigned s14 = (unsigned)vmem[0x14 * 4 + 2] | ((unsigned)vmem[0x14 * 4 + 3] << 8);
+			const unsigned o0b = (unsigned)vmem[0x0B * 4] | ((unsigned)vmem[0x0B * 4 + 1] << 8);
+			const unsigned s0b = (unsigned)vmem[0x0B * 4 + 2] | ((unsigned)vmem[0x0B * 4 + 3] << 8);
+			const unsigned o08 = (unsigned)vmem[0x08 * 4] | ((unsigned)vmem[0x08 * 4 + 1] << 8);
+			const unsigned s08 = (unsigned)vmem[0x08 * 4 + 2] | ((unsigned)vmem[0x08 * 4 + 3] << 8);
+			auto isr = [&](unsigned seg, unsigned ip) -> int {
+				const unsigned phys = (seg << 4) + ip;
+				return seg && seg != (unsigned)DOS98_TRAMP_SEG
+					&& phys + 12u < 0x200000u
+					&& vmem[phys] == 0x60 && vmem[phys + 1] == 0x1E
+					&& vmem[phys + 2] == 0x06 && vmem[phys + 3] == 0xFA
+					&& vmem[phys + 4] == 0xB8
+					&& vmem[phys + 7] == 0x8E && vmem[phys + 8] == 0xD8
+					&& vmem[phys + 9] == 0x8E && vmem[phys + 10] == 0xC0;
+			};
+			unsigned seg = 0, ip = 0;
+			if (isr(s14, o14)) { seg = s14; ip = o14; }
+			else if (isr(s0b, o0b)) { seg = s0b; ip = o0b; }
+			else if (isr(s08, o08)) { seg = s08; ip = o08; }
+			if (seg) {
+				int opn = 0;
+				const unsigned base = seg << 4;
+				const unsigned phys = base + ip;
+				for (unsigned o = 0; o + 3u < 0x8000u; o++) {
+					const unsigned p = base + o;
+					if (p + 3u >= 0x200000u) break;
+					if (vmem[p] == 0xBA && vmem[p + 1] == 0x88 && vmem[p + 2] == 0x01) {
+						opn = 1;
+						break;
+					}
+				}
+				if (opn) {
+					if (s0b == 0 || s0b == (unsigned)DOS98_TRAMP_SEG) {
+						vmem[0x0B * 4] = (uint8_t)(ip & 0xff);
+						vmem[0x0B * 4 + 1] = (uint8_t)((ip >> 8) & 0xff);
+						vmem[0x0B * 4 + 2] = (uint8_t)(seg & 0xff);
+						vmem[0x0B * 4 + 3] = (uint8_t)((seg >> 8) & 0xff);
+					}
+					picMask_ = (uint8_t)(picMask_ & ~(1u << 3));
+					/* vanilla.com は init(0248) が [DS:000A] だけ立て、再生(0CCA) は
+					   [DS:6A40] を見る。停止後も 0 のままなので、ISR の DS 即値へ 1 を書く。 */
+					{
+						const unsigned dsImm = (unsigned)vmem[phys + 5]
+							| ((unsigned)vmem[phys + 6] << 8);
+						const unsigned flag = (dsImm << 4) + 0x6A40u;
+						if (dsImm && flag + 1u < 0x200000u) {
+							vmem[flag] = 1;
+							vmem[flag + 1] = 0;
+						}
+					}
+					/* 再生入口は DS:[6A40] が 0 だと FM を呼ばず retf する。表が 0 のまま
+					   呼ばれるので、この cmp/jne だけ先へ進める。 */
+					static const uint8_t kGate[] = {
+						0x83, 0x3E, 0x40, 0x6A, 0x00, 0x75, 0x02, 0x5D, 0xCB
+					};
+					for (unsigned o = 0; o + sizeof(kGate) < 0x40000u; o++) {
+						const unsigned p = base + o;
+						if (p + sizeof(kGate) >= 0x200000u) break;
+						if (memcmp(vmem + p, kGate, sizeof(kGate)) != 0) continue;
+						vmem[p + 5] = 0xEB;
+						break;
+					}
+				}
+			}
+		}
 		if (fmpSeq_ && modeMidi_)
 			FmpPatchMidiRetrigger(np2_mem());
 		else {

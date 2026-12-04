@@ -29,6 +29,10 @@ public:
 	void RaiseFuncVect();
 	/* 割り込みがブートアイドルへ戻るまで（または予算まで）CPU を回す */
 	void DrainInterrupt(uint64_t budgetCycles);
+	/* F8000 の NOP に落ちた NP21 biosfunc。INT 18 は dos_.Int18。 */
+	void BiosRom(uint32_t adrs);
+	/* 8259 にマスクされていない IRQ が立っている。STI/IRET がこれを見る。 */
+	int PicLinePending() const;
 	/* DOS／汎用ポンプ: IRQ 配送、トランポリン DOS、アイドル HLT 量子 */
 	void PumpCycles(uint64_t endCycle);
 	/* この CPU サイクル分のマスタクロックを OPN(A) へ。cpuCycles_ を進める経路は必ず呼ぶ。呼ばないとチップタイマが遅れる。 */
@@ -351,6 +355,8 @@ private:
 	int picSlaveIcw_;
 	uint8_t picMasterIcw1_;
 	uint8_t picSlaveIcw1_;
+	uint8_t picMasterBase_; /* ICW2。既定 0x08 → IRQ0=INT 08 */
+	uint8_t picSlaveBase_;  /* ICW2。既定 0x10 → IRQ8=INT 10 */
 	char dosSong_[DOS98_NAME];
 	const CEmuGameEntry* dosGe_;
 

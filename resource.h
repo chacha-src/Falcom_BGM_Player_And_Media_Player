@@ -1883,6 +1883,7 @@
 #define IDC_CEMU_CAT_FILTER_L           4713
 #define IDC_CEMU_CAT_FILTER             4714
 #define IDC_CEMU_CAT_LIST               4715
+#define IDD_SASAMI_STRUM                4730
 #define IDD_SASAMI_MIDI_EXPORT          4720
 #define IDC_SASAMI_MEX_LOOPS            4721
 #define IDC_SASAMI_MEX_HINT             4722
@@ -2477,6 +2478,12 @@
 #define IDR_CSO_TAC_PSSKY15             5014
 #define IDR_CSO_TAC_PSSKY16             5015
 #define IDR_CSO_TAC_PSCUT               5016
+#define IDR_CSO_TAC_PSGS                5017
+#define IDR_CSO_TAC_PSGJ                5018
+#define IDR_CSO_TAC_PSGC                5019
+#define IDR_CSO_TAC_PSSKY17             5020
+#define IDR_CSO_TAC_PSSKY18             5021
+#define IDR_CSO_TAC_PSSKY19             5022
 #define IDR_GS_WOPN                     399
 #define IDR_XG_WOPN                     402
 

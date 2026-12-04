@@ -106,6 +106,8 @@ private:
 	int softMfp_; /* catalog mfp=1: GPIP bit4 クリア（arcus 待ちループ） */
 	int64_t mfpTdAcc_;
 	int64_t mfpTcAcc_;
+	int64_t mfpTaAcc_;
+	int64_t mfpTbAcc_;
 	int mfpIrqPending_;
 	uint8_t mfpIrqVec_;
 	int adpcmPlaying_;

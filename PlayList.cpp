@@ -19,6 +19,7 @@
 #include "CPlayProperty.h"
 #include <vector>
 #include <algorithm>
+#include <unordered_map>
 #include "Douga.h"
 #include "PluginKinds.h"
 #include "KpiPluginInstall.h"
@@ -1389,12 +1390,22 @@ static ULONGLONG PlCacheHashPath(LPCTSTR path)
 
 static CString PlYsedCacheDir(LPCTSTR sub)
 {
-	// 毎回 GetEnvironmentVariable+CreateDirectory しない(欠品/ジャケで大量呼び出しされる)
+	// 毎回 GetEnvironmentVariable+CreateDirectory しない(リスト描画/欠品/ジャケで大量呼び出しされる)
 	static TCHAR s_missDir[MAX_PATH] = {};
 	static TCHAR s_jakDir[MAX_PATH] = {};
+	static TCHAR s_lrcDir[MAX_PATH] = {};
+	static TCHAR s_wrdDir[MAX_PATH] = {};
+	static TCHAR s_ch2Dir[MAX_PATH] = {};
+	static TCHAR s_ch1Dir[MAX_PATH] = {};
+	static TCHAR s_midDir[MAX_PATH] = {};
 	TCHAR* slot = NULL;
 	if (sub && _tcscmp(sub, _T("miss")) == 0) slot = s_missDir;
 	else if (sub && _tcscmp(sub, _T("jak")) == 0) slot = s_jakDir;
+	else if (sub && _tcscmp(sub, _T("lrcflag")) == 0) slot = s_lrcDir;
+	else if (sub && _tcscmp(sub, _T("wrdflag")) == 0) slot = s_wrdDir;
+	else if (sub && _tcscmp(sub, _T("chflag2")) == 0) slot = s_ch2Dir;
+	else if (sub && _tcscmp(sub, _T("chflag")) == 0) slot = s_ch1Dir;
+	else if (sub && _tcscmp(sub, _T("midflag")) == 0) slot = s_midDir;
 	if (slot && slot[0])
 		return CString(slot);
 
@@ -1509,35 +1520,73 @@ CString PlLrcSidecarPath(LPCTSTR fol)
 	return s + _T(".lrc");
 }
 
+// ---- PlFormatRowMarks / OnGetdispinfoList の UI スレッド同期ディスク I/O を初回1回に抑えるインメモリキャッシュ ----
+namespace {
+SRWLOCK g_plFlagCacheLock = SRWLOCK_INIT;
+std::unordered_map<ULONGLONG, int> g_plLrcMem;
+std::unordered_map<ULONGLONG, int> g_plWrdMem;
+std::unordered_map<ULONGLONG, int> g_plChMem;
+struct PlMidMemEntry {
+	int valid; // -1=なし, 0=有効
+	int ch32;
+	int mapKind;
+	int sysMode;
+	int mapForce;
+};
+std::unordered_map<ULONGLONG, PlMidMemEntry> g_plMidMem;
+} // namespace
+
 int PlLrcDiskGet(LPCTSTR fol)
 {
 	if (!fol || !fol[0]) return 1;
+	const ULONGLONG kh = PlCacheHashPath(fol);
+	{
+		::AcquireSRWLockShared(&g_plFlagCacheLock);
+		auto it = g_plLrcMem.find(kh);
+		if (it != g_plLrcMem.end()) {
+			const int v = it->second;
+			::ReleaseSRWLockShared(&g_plFlagCacheLock);
+			return v;
+		}
+		::ReleaseSRWLockShared(&g_plFlagCacheLock);
+	}
+	int res = -1;
 	CString dir = PlYsedCacheDir(_T("lrcflag"));
-	if (dir.IsEmpty()) return -1;
-	CString path;
-	path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, PlCacheHashPath(fol));
-	HANDLE h = ::CreateFile(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
-		OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (h == INVALID_HANDLE_VALUE) return -1;
-	BYTE b = 0;
-	DWORD rd = 0;
-	const BOOL ok = ::ReadFile(h, &b, 1, &rd, NULL);
-	::CloseHandle(h);
-	if (!ok || rd != 1) return -1;
-	return b ? 1 : 0;
+	if (!dir.IsEmpty()) {
+		CString path;
+		path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, kh);
+		HANDLE h = ::CreateFile(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
+			OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+		if (h != INVALID_HANDLE_VALUE) {
+			BYTE b = 0;
+			DWORD rd = 0;
+			const BOOL ok = ::ReadFile(h, &b, 1, &rd, NULL);
+			::CloseHandle(h);
+			if (ok && rd == 1) res = b ? 1 : 0;
+		}
+	}
+	::AcquireSRWLockExclusive(&g_plFlagCacheLock);
+	g_plLrcMem[kh] = res;
+	::ReleaseSRWLockExclusive(&g_plFlagCacheLock);
+	return res;
 }
 
 void PlLrcDiskSet(LPCTSTR fol, int none)
 {
 	if (!fol || !fol[0]) return;
+	const ULONGLONG kh = PlCacheHashPath(fol);
+	const int val = none ? 1 : 0;
+	::AcquireSRWLockExclusive(&g_plFlagCacheLock);
+	g_plLrcMem[kh] = val;
+	::ReleaseSRWLockExclusive(&g_plFlagCacheLock);
 	CString dir = PlYsedCacheDir(_T("lrcflag"));
 	if (dir.IsEmpty()) return;
 	CString path;
-	path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, PlCacheHashPath(fol));
+	path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, kh);
 	HANDLE h = ::CreateFile(path, GENERIC_WRITE, FILE_SHARE_READ, NULL,
 		CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (h == INVALID_HANDLE_VALUE) return;
-	BYTE b = none ? 1 : 0;
+	BYTE b = (BYTE)val;
 	DWORD wr = 0;
 	::WriteFile(h, &b, 1, &wr, NULL);
 	::CloseHandle(h);
@@ -1546,10 +1595,14 @@ void PlLrcDiskSet(LPCTSTR fol, int none)
 void PlLrcDiskForget(LPCTSTR fol)
 {
 	if (!fol || !fol[0]) return;
+	const ULONGLONG kh = PlCacheHashPath(fol);
+	::AcquireSRWLockExclusive(&g_plFlagCacheLock);
+	g_plLrcMem.erase(kh);
+	::ReleaseSRWLockExclusive(&g_plFlagCacheLock);
 	CString dir = PlYsedCacheDir(_T("lrcflag"));
 	if (dir.IsEmpty()) return;
 	CString path;
-	path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, PlCacheHashPath(fol));
+	path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, kh);
 	::DeleteFile(path);
 }
 
@@ -1567,32 +1620,54 @@ int PlLrcProbe(LPCTSTR fol)
 int PlWrdDiskGet(LPCTSTR fol)
 {
 	if (!fol || !fol[0]) return 1;
+	const ULONGLONG kh = PlCacheHashPath(fol);
+	{
+		::AcquireSRWLockShared(&g_plFlagCacheLock);
+		auto it = g_plWrdMem.find(kh);
+		if (it != g_plWrdMem.end()) {
+			const int v = it->second;
+			::ReleaseSRWLockShared(&g_plFlagCacheLock);
+			return v;
+		}
+		::ReleaseSRWLockShared(&g_plFlagCacheLock);
+	}
+	int res = -1;
 	CString dir = PlYsedCacheDir(_T("wrdflag"));
-	if (dir.IsEmpty()) return -1;
-	CString path;
-	path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, PlCacheHashPath(fol));
-	HANDLE h = ::CreateFile(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
-		OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (h == INVALID_HANDLE_VALUE) return -1;
-	BYTE b = 0;
-	DWORD rd = 0;
-	const BOOL ok = ::ReadFile(h, &b, 1, &rd, NULL);
-	::CloseHandle(h);
-	if (!ok || rd != 1) return -1;
-	return b ? 1 : 0;
+	if (!dir.IsEmpty()) {
+		CString path;
+		path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, kh);
+		HANDLE h = ::CreateFile(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
+			OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+		if (h != INVALID_HANDLE_VALUE) {
+			BYTE b = 0;
+			DWORD rd = 0;
+			const BOOL ok = ::ReadFile(h, &b, 1, &rd, NULL);
+			::CloseHandle(h);
+			if (ok && rd == 1) res = b ? 1 : 0;
+		}
+	}
+	::AcquireSRWLockExclusive(&g_plFlagCacheLock);
+	g_plWrdMem[kh] = res;
+	::ReleaseSRWLockExclusive(&g_plFlagCacheLock);
+	return res;
 }
 
 void PlWrdDiskSet(LPCTSTR fol, int none)
 {
 	if (!fol || !fol[0]) return;
+	const ULONGLONG kh = PlCacheHashPath(fol);
+	const int val = none ? 1 : 0;
+	::AcquireSRWLockExclusive(&g_plFlagCacheLock);
+	g_plWrdMem[kh] = val;
+	::ReleaseSRWLockExclusive(&g_plFlagCacheLock);
 	CString dir = PlYsedCacheDir(_T("wrdflag"));
 	if (dir.IsEmpty()) return;
 	CString path;
-	path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, PlCacheHashPath(fol));
+	path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, kh);
 	HANDLE h = ::CreateFile(path, GENERIC_WRITE, FILE_SHARE_READ, NULL,
 		CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (h == INVALID_HANDLE_VALUE) return;
-	BYTE b = none ? 1 : 0;
+	BYTE b = (BYTE)val;
 	DWORD wr = 0;
 	::WriteFile(h, &b, 1, &wr, NULL);
 	::CloseHandle(h);
@@ -1616,20 +1691,37 @@ int PlWrdProbe(LPCTSTR fol)
 int PlChDiskGet(LPCTSTR fol)
 {
 	if (!fol || !fol[0]) return -1;
+	const ULONGLONG kh = PlCacheHashPath(fol);
+	{
+		::AcquireSRWLockShared(&g_plFlagCacheLock);
+		auto it = g_plChMem.find(kh);
+		if (it != g_plChMem.end()) {
+			const int v = it->second;
+			::ReleaseSRWLockShared(&g_plFlagCacheLock);
+			return v;
+		}
+		::ReleaseSRWLockShared(&g_plFlagCacheLock);
+	}
+	int res = -1;
 	// chflag2: 旧 chflag は失敗(0)をキャッシュして再試行不能だったため世代を上げた
 	CString dir = PlYsedCacheDir(_T("chflag2"));
-	if (dir.IsEmpty()) return -1;
-	CString path;
-	path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, PlCacheHashPath(fol));
-	HANDLE h = ::CreateFile(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
-		OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (h == INVALID_HANDLE_VALUE) return -1;
-	BYTE b = 0;
-	DWORD rd = 0;
-	const BOOL ok = ::ReadFile(h, &b, 1, &rd, NULL);
-	::CloseHandle(h);
-	if (!ok || rd != 1) return -1;
-	return (int)b; // 0=不明 / 1..8=ch
+	if (!dir.IsEmpty()) {
+		CString path;
+		path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, kh);
+		HANDLE h = ::CreateFile(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
+			OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+		if (h != INVALID_HANDLE_VALUE) {
+			BYTE b = 0;
+			DWORD rd = 0;
+			const BOOL ok = ::ReadFile(h, &b, 1, &rd, NULL);
+			::CloseHandle(h);
+			if (ok && rd == 1) res = (int)b; // 0=不明 / 1..8=ch
+		}
+	}
+	::AcquireSRWLockExclusive(&g_plFlagCacheLock);
+	g_plChMem[kh] = res;
+	::ReleaseSRWLockExclusive(&g_plFlagCacheLock);
+	return res;
 }
 
 void PlChDiskSet(LPCTSTR fol, int ch)
@@ -1637,10 +1729,14 @@ void PlChDiskSet(LPCTSTR fol, int ch)
 	if (!fol || !fol[0]) return;
 	if (ch < 0) ch = 0;
 	if (ch > 8) ch = 8;
+	const ULONGLONG kh = PlCacheHashPath(fol);
+	::AcquireSRWLockExclusive(&g_plFlagCacheLock);
+	g_plChMem[kh] = ch;
+	::ReleaseSRWLockExclusive(&g_plFlagCacheLock);
 	CString dir = PlYsedCacheDir(_T("chflag2"));
 	if (dir.IsEmpty()) return;
 	CString path;
-	path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, PlCacheHashPath(fol));
+	path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, kh);
 	HANDLE h = ::CreateFile(path, GENERIC_WRITE, FILE_SHARE_READ, NULL,
 		CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (h == INVALID_HANDLE_VALUE) return;
@@ -1653,15 +1749,19 @@ void PlChDiskSet(LPCTSTR fol, int ch)
 void PlChDiskForget(LPCTSTR fol)
 {
 	if (!fol || !fol[0]) return;
+	const ULONGLONG kh = PlCacheHashPath(fol);
+	::AcquireSRWLockExclusive(&g_plFlagCacheLock);
+	g_plChMem.erase(kh);
+	::ReleaseSRWLockExclusive(&g_plFlagCacheLock);
 	CString dir = PlYsedCacheDir(_T("chflag2"));
 	if (dir.IsEmpty()) return;
 	CString path;
-	path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, PlCacheHashPath(fol));
+	path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, kh);
 	::DeleteFile(path);
 	// 旧世代も掃除
 	CString dir1 = PlYsedCacheDir(_T("chflag"));
 	if (!dir1.IsEmpty()) {
-		path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir1, PlCacheHashPath(fol));
+		path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir1, kh);
 		::DeleteFile(path);
 	}
 }
@@ -1974,22 +2074,51 @@ int PlMidDiskGet(LPCTSTR fol, int* ch32, int* mapKind, int* sysMode, int* mapFor
 	if (sysMode) *sysMode = 0;
 	if (mapForce) *mapForce = 0;
 	if (!fol || !fol[0]) return -1;
+	const ULONGLONG kh = PlCacheHashPath(fol);
+	{
+		::AcquireSRWLockShared(&g_plFlagCacheLock);
+		auto it = g_plMidMem.find(kh);
+		if (it != g_plMidMem.end()) {
+			const PlMidMemEntry e = it->second;
+			::ReleaseSRWLockShared(&g_plFlagCacheLock);
+			if (e.valid < 0) return -1;
+			if (ch32) *ch32 = e.ch32;
+			if (mapKind) *mapKind = e.mapKind;
+			if (sysMode) *sysMode = e.sysMode;
+			if (mapForce) *mapForce = e.mapForce;
+			return 0;
+		}
+		::ReleaseSRWLockShared(&g_plFlagCacheLock);
+	}
+	PlMidMemEntry e = { -1, 0, 0, 0, 0 };
 	CString dir = PlYsedCacheDir(_T("midflag"));
-	if (dir.IsEmpty()) return -1;
-	CString path;
-	path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, PlCacheHashPath(fol));
-	HANDLE h = ::CreateFile(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
-		OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (h == INVALID_HANDLE_VALUE) return -1;
-	BYTE b[8] = {};
-	DWORD rd = 0;
-	const BOOL ok = ::ReadFile(h, b, 8, &rd, NULL);
-	::CloseHandle(h);
-	if (!ok || rd < 5 || b[0] != 1) return -1;
-	if (ch32) *ch32 = b[1] ? 1 : 0;
-	if (mapKind) *mapKind = (int)b[2];
-	if (sysMode) *sysMode = (int)b[3];
-	if (mapForce) *mapForce = (int)b[4];
+	if (!dir.IsEmpty()) {
+		CString path;
+		path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, kh);
+		HANDLE h = ::CreateFile(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
+			OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+		if (h != INVALID_HANDLE_VALUE) {
+			BYTE b[8] = {};
+			DWORD rd = 0;
+			const BOOL ok = ::ReadFile(h, b, 8, &rd, NULL);
+			::CloseHandle(h);
+			if (ok && rd >= 5 && b[0] == 1) {
+				e.valid = 0;
+				e.ch32 = b[1] ? 1 : 0;
+				e.mapKind = (int)b[2];
+				e.sysMode = (int)b[3];
+				e.mapForce = (int)b[4];
+			}
+		}
+	}
+	::AcquireSRWLockExclusive(&g_plFlagCacheLock);
+	g_plMidMem[kh] = e;
+	::ReleaseSRWLockExclusive(&g_plFlagCacheLock);
+	if (e.valid < 0) return -1;
+	if (ch32) *ch32 = e.ch32;
+	if (mapKind) *mapKind = e.mapKind;
+	if (sysMode) *sysMode = e.sysMode;
+	if (mapForce) *mapForce = e.mapForce;
 	return 0;
 }
 
@@ -2016,10 +2145,20 @@ static int PlMidDiskGetFmByte(LPCTSTR fol, BYTE* outFm)
 void PlMidDiskSet(LPCTSTR fol, int ch32, int mapKind, int sysMode, int mapForce)
 {
 	if (!fol || !fol[0]) return;
+	const ULONGLONG kh = PlCacheHashPath(fol);
+	const int c32 = ch32 ? 1 : 0;
+	const int mk = (mapKind < 0) ? 0 : (mapKind > 18) ? 18 : mapKind;
+	const int sm = (sysMode < 0) ? 0 : (sysMode > 2) ? 2 : sysMode;
+	const int mf = (mapForce < 0) ? 0 : (mapForce > 19) ? 19 : mapForce;
+	{
+		::AcquireSRWLockExclusive(&g_plFlagCacheLock);
+		g_plMidMem[kh] = { 0, c32, mk, sm, mf };
+		::ReleaseSRWLockExclusive(&g_plFlagCacheLock);
+	}
 	CString dir = PlYsedCacheDir(_T("midflag"));
 	if (dir.IsEmpty()) return;
 	CString path;
-	path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, PlCacheHashPath(fol));
+	path.Format(_T("%s\\%016I64X"), (LPCTSTR)dir, kh);
 	BYTE keepFm = 0xFF;
 	{
 		HANDLE hr = ::CreateFile(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
@@ -2037,10 +2176,10 @@ void PlMidDiskSet(LPCTSTR fol, int ch32, int mapKind, int sysMode, int mapForce)
 	if (h == INVALID_HANDLE_VALUE) return;
 	BYTE b[8] = {};
 	b[0] = 1;
-	b[1] = ch32 ? 1 : 0;
-	b[2] = (BYTE)((mapKind < 0) ? 0 : (mapKind > 18) ? 18 : mapKind);
-	b[3] = (BYTE)((sysMode < 0) ? 0 : (sysMode > 2) ? 2 : sysMode);
-	b[4] = (BYTE)((mapForce < 0) ? 0 : (mapForce > 19) ? 19 : mapForce);
+	b[1] = (BYTE)c32;
+	b[2] = (BYTE)mk;
+	b[3] = (BYTE)sm;
+	b[4] = (BYTE)mf;
 	b[5] = keepFm;
 	DWORD wr = 0;
 	::WriteFile(h, b, 8, &wr, NULL);
@@ -2873,29 +3012,6 @@ static int PlPlaylistRecordBytes(ULONGLONG fileLen, ULONGLONG headBytes, int cnt
 	const int broken = cur + 256 * (int)sizeof(TCHAR);
 	if (rec == cur || rec == broken) return rec;
 	return cur;
-}
-
-static bool PlReadPlaylistRecord(CFile& f, int recBytes, playlistdata& pld)
-{
-	ZeroMemory(&pld, sizeof(pld));
-	if (recBytes == (int)sizeof(playlistdata))
-		return f.Read(&pld, sizeof(pld)) == sizeof(pld);
-	if (recBytes <= 0 || recBytes > 64 * 1024)
-		return false;
-	unsigned char* buf = (unsigned char*)malloc((size_t)recBytes);
-	if (!buf) return false;
-	const UINT rd = f.Read(buf, (UINT)recBytes);
-	if (rd != (UINT)recBytes) {
-		free(buf);
-		return false;
-	}
-	const int copyName = (int)min((size_t)recBytes, offsetof(playlistdata, sub));
-	memcpy(&pld, buf, (size_t)copyName);
-	if (recBytes >= copyName + (int)(6 * sizeof(int))) {
-		memcpy(&pld.sub, buf + copyName, 6 * sizeof(int));
-	}
-	free(buf);
-	return true;
 }
 
 static bool PlReadPlaylistTracks(int plIdx, std::vector<playlistdata0>& tracks)
@@ -13873,18 +13989,32 @@ void CPlayList::Load(BOOL restoreSavedRow)
 		playlistdata pld;
 		const int recBytes = PlPlaylistRecordBytes(f.GetLength(), 4 + 4 * 4 + 5 * 4, cnt);
 		int got = 0;
-		for(int i=0;i<cnt;i++){
-			if (!PlReadPlaylistRecord(f, recBytes, pld))
-				break;
-			pld.name[_countof(pld.name) - 1] = 0;
-			pld.art[_countof(pld.art) - 1] = 0;
-			pld.alb[_countof(pld.alb) - 1] = 0;
-			pld.fol[_countof(pld.fol) - 1] = 0;
-			if (!pc) break;
-			PlPcFromPld(pld, pc[got]);
-			if (pc[got].sub == -3 && IsDougaVideoFile(pc[got].fol))
-				pc[got].sub = -2;
-			got++;
+		if (cnt > 0 && pc && recBytes > 0 && recBytes <= 64 * 1024) {
+			const size_t totalBytes = (size_t)cnt * (size_t)recBytes;
+			std::vector<unsigned char> rawBuf(totalBytes);
+			const UINT rdTotal = f.Read(rawBuf.data(), (UINT)totalBytes);
+			const int availRecs = (int)(rdTotal / (UINT)recBytes);
+			const int copyName = (int)min((size_t)recBytes, offsetof(playlistdata, sub));
+			for (int i = 0; i < availRecs; i++) {
+				const unsigned char* p = rawBuf.data() + (size_t)i * (size_t)recBytes;
+				if (recBytes == (int)sizeof(playlistdata)) {
+					memcpy(&pld, p, sizeof(playlistdata));
+				} else {
+					ZeroMemory(&pld, sizeof(pld));
+					memcpy(&pld, p, (size_t)copyName);
+					if (recBytes >= copyName + (int)(6 * sizeof(int))) {
+						memcpy(&pld.sub, p + copyName, 6 * sizeof(int));
+					}
+				}
+				pld.name[_countof(pld.name) - 1] = 0;
+				pld.art[_countof(pld.art) - 1] = 0;
+				pld.alb[_countof(pld.alb) - 1] = 0;
+				pld.fol[_countof(pld.fol) - 1] = 0;
+				PlPcFromPld(pld, pc[got]);
+				if (pc[got].sub == -3 && IsDougaVideoFile(pc[got].fol))
+					pc[got].sub = -2;
+				got++;
+			}
 		}
 		playcnt = got;
 		c=0;f.Read(&c,4);m_loop.SetCheck(c);
@@ -13921,8 +14051,8 @@ void CPlayList::Load(BOOL restoreSavedRow)
 	}
 	// Load/realloc 後の実体ポインタをリストへ再同期(ツールチップ等が参照)
 	m_lc.pc = pc;
-	// 可視行のディスク済ジャケのみ(全件 bulk は切替を極端に遅くする)
-	if (::IsWindow(m_lc.GetSafeHwnd()) && playcnt > 0)
+	// 可視行のディスク済ジャケのみ(MPモード起動時など CPlayList 非表示中は重複ロードしない)
+	if (::IsWindow(m_lc.GetSafeHwnd()) && ::IsWindowVisible(m_hWnd) && playcnt > 0)
 		PlJacketLoadVisible(this, FALSE, FALSE);
 }
 int SC=0;

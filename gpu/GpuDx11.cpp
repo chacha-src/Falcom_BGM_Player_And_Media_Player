@@ -9,6 +9,7 @@
 #include <vector>
 #include <string.h>
 #include <stdio.h>
+#include <process.h>
 
 #pragma comment(lib, "d3d11.lib")
 #pragma comment(lib, "dxgi.lib")
@@ -66,7 +67,9 @@ static ID3D11DepthStencilState* s_dsOff;
 static IDXGIFactory2* s_fact;
 static ATOM s_wndClass;
 static GpuMonSurf* s_capture;
-static int s_started;
+static volatile LONG s_started;
+static volatile LONG s_initStarted;
+static HANDLE s_initThread;
 static GpuInstRect s_cpuRects[GPU_MAX_RECT];
 static GpuPianoRow s_cpuPiano[GPU_MAX_PIANO_ROW];
 static CRITICAL_SECTION s_ctxCs;
@@ -350,9 +353,9 @@ static int CreateShaders()
 	return 1;
 }
 
-int GpuDx11_Startup(void)
+static int GpuDx11_InitCore(void)
 {
-	if (s_started && s_dev) return 1;
+	if (InterlockedCompareExchange(&s_started, 0, 0) == 1 && s_dev) return 1;
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
 	D3D_FEATURE_LEVEL req = D3D_FEATURE_LEVEL_11_0, got = (D3D_FEATURE_LEVEL)0;
 	HRESULT hr = D3D11CreateDevice(NULL, D3D_DRIVER_TYPE_HARDWARE, NULL, flags, &req, 1,
@@ -415,12 +418,63 @@ int GpuDx11_Startup(void)
 	s_dev->CreateDepthStencilState(&dd, &s_dsOff);
 
 	RegisterHostClass();
-	s_started = 1;
+	InterlockedExchange(&s_started, 1);
 	return 1;
+}
+
+static unsigned __stdcall GpuDx11InitThread(void*)
+{
+	GpuDx11_InitCore();
+	return 0;
+}
+
+void GpuDx11_StartupAsync(void)
+{
+	if (InterlockedCompareExchange(&s_started, 0, 0) == 1) return;
+	RegisterHostClass();
+	if (InterlockedCompareExchange(&s_initStarted, 1, 0) != 0) return;
+	HANDLE h = (HANDLE)_beginthreadex(NULL, 0, GpuDx11InitThread, NULL, 0, NULL);
+	if (h) {
+		s_initThread = h;
+	} else {
+		InterlockedExchange(&s_initStarted, 0);
+	}
+}
+
+int GpuDx11_Startup(void)
+{
+	if (InterlockedCompareExchange(&s_started, 0, 0) == 1 && s_dev) return 1;
+	HANDLE h = (HANDLE)InterlockedExchangePointer((PVOID*)&s_initThread, NULL);
+	if (h) {
+		WaitForSingleObject(h, INFINITE);
+		CloseHandle(h);
+		return (InterlockedCompareExchange(&s_started, 0, 0) == 1 && s_dev) ? 1 : 0;
+	}
+	if (InterlockedCompareExchange(&s_initStarted, 1, 0) == 0) {
+		return GpuDx11_InitCore();
+	}
+	// 別スレッドが s_initThread に代入する直前の極小窓に対応
+	for (int i = 0; i < 200; ++i) {
+		if (InterlockedCompareExchange(&s_started, 0, 0) == 1 && s_dev) return 1;
+		h = (HANDLE)InterlockedExchangePointer((PVOID*)&s_initThread, NULL);
+		if (h) {
+			WaitForSingleObject(h, INFINITE);
+			CloseHandle(h);
+			return (InterlockedCompareExchange(&s_started, 0, 0) == 1 && s_dev) ? 1 : 0;
+		}
+		Sleep(5);
+	}
+	return (InterlockedCompareExchange(&s_started, 0, 0) == 1 && s_dev) ? 1 : 0;
 }
 
 void GpuDx11_Shutdown(void)
 {
+	HANDLE h = (HANDLE)InterlockedExchangePointer((PVOID*)&s_initThread, NULL);
+	if (h) {
+		WaitForSingleObject(h, INFINITE);
+		CloseHandle(h);
+	}
+	InterlockedExchange(&s_started, 0);
 	s_capture = NULL;
 	GPU_RELEASE(s_dsOff);
 	GPU_RELEASE(s_rs);
@@ -440,10 +494,10 @@ void GpuDx11_Shutdown(void)
 	GPU_RELEASE(s_fact);
 	GPU_RELEASE(s_ctx);
 	GPU_RELEASE(s_dev);
-	s_started = 0;
+	InterlockedExchange(&s_initStarted, 0);
 }
 
-int GpuDx11_Ready(void) { return (s_dev && s_ctx && s_vsRect && s_psRect) ? 1 : 0; }
+int GpuDx11_Ready(void) { return (InterlockedCompareExchange(&s_started, 0, 0) == 1 && s_dev && s_ctx && s_vsRect && s_psRect) ? 1 : 0; }
 ID3D11Device* GpuDx11_Device(void) { return s_dev; }
 ID3D11DeviceContext* GpuDx11_Context(void) { return s_ctx; }
 

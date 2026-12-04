@@ -32,6 +32,8 @@ void np2_load_cpu(const void* src, int srcBytes);
 /* From glue/np2io.c */
 extern void (*hootrip_out8)(unsigned port, unsigned char val);
 extern unsigned char (*hootrip_inp8)(unsigned port);
+extern void (*hootrip_bios)(uint32_t adrs);
+extern int (*hootrip_pic_pending)(void);
 
 #ifdef __cplusplus
 }

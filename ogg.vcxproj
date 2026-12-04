@@ -48,7 +48,7 @@
     <UseOfMfc>Static</UseOfMfc>
     <CharacterSet>Unicode</CharacterSet>
     <CLRSupport>false</CLRSupport>
-    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <WholeProgramOptimization>PGInstrument</WholeProgramOptimization>
     <PlatformToolset>v145</PlatformToolset>
     <SpectreMitigation>false</SpectreMitigation>
   </PropertyGroup>
@@ -334,7 +334,7 @@ if errorlevel 1 exit /b 1</Command>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <OmitFramePointers>true</OmitFramePointers>
-      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <EnableFiberSafeOptimizations>false</EnableFiberSafeOptimizations>
       <PreprocessorDefinitions>OGG_AVX2_VS2026;TARGET_RT_LITTLE_ENDIAN;WIN32;NDEBUG;_UNICODE;_WINDOWS;_CRT_SECURE_NO_WARNINGS;FPM_INTEL;_LIB;HAVE_CONFIG_H;ASO_ZEROCHECK;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
@@ -363,6 +363,7 @@ if errorlevel 1 exit /b 1</Command>
       <AdditionalIncludeDirectories>$(ProjectDir)CEmu;$(ProjectDir)..\kpi_sources_20240712\kpi_decoder\kbmdx\source\portable_mdx\include;..\kpi_sources_20240712\kpi_decoder\kbmdx\source\mdc;$(ProjectDir)..\kpi_sources_20240712\kpi_decoder\kbmdx\source\portable_mdx\src\mxdrv;$(ProjectDir)..\kpi_sources_20240712\kpi_decoder\kbmdx\source\portable_mdx\src\x68sound;$(ProjectDir)kb_sasami\source;$(ProjectDir)kb_sasami\source\ymfm;$(ProjectDir)CEmu\s98;$(ProjectDir)CEmu\s98\device;$(ProjectDir)CEmu\s98\device\fmgen;$(ProjectDir)CEmu\z80;$(ProjectDir)CEmu\fmmon;$(ProjectDir)CEmu\vendor\np2\glue;$(ProjectDir)CEmu\vendor\np2\include;$(ProjectDir)CEmu\vendor\np2\cpu;$(ProjectDir)CEmu\vendor\musashi;$(ProjectDir)CEmu\vendor\mc6809;$(ProjectDir)CEmu\vendor\m6502;$(ProjectDir)CEmu\vendor\h6280;$(ProjectDir)CEmu\vendor\h8;$(ProjectDir)CEmu\vendor\hd63701;$(ProjectDir)CEmu\vendor\m6803;$(ProjectDir)CEmu\vendor\multipcm;$(ProjectDir)CEmu\vendor\v35;$(ProjectDir)CEmu\vendor\m37710;$(ProjectDir)CEmu\vendor\np2;$(ProjectDir)..\kpi_sources_20240712\kpi_decoder\kbs98\source\device;$(ProjectDir)..\kpi_sources_20240712\kpi_decoder\kbs98\source\device\mame;$(ProjectDir)..\kpi_sources_20240712\kpi_decoder\kbs98\source\device\emu2413;$(ProjectDir)zstd;$(ProjectDir)third_party\signalsmith-stretch\include;$(ProjectDir)third_party\signalsmith-linear\include;$(ProjectDir)third_party\aimp;$(ProjectDir)third_party\vst3sdk;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <EnableParallelCodeGeneration>false</EnableParallelCodeGeneration>
       <OpenMPSupport>false</OpenMPSupport>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -384,7 +385,7 @@ if errorlevel 1 exit /b 1</Command>
       <HeapReserveSize>20971520</HeapReserveSize>
       <HeapCommitSize>
       </HeapCommitSize>
-      <StackReserveSize>70000000</StackReserveSize>
+      <StackReserveSize>16777216</StackReserveSize>
       <StackCommitSize>2048576</StackCommitSize>
       <LargeAddressAware>true</LargeAddressAware>
       <ModuleDefinitionFile>
@@ -873,6 +874,7 @@ if errorlevel 1 exit /b 1</Command>
     <ClCompile Include="CSasamiLayoutPaletteDlg.cpp" />
     <ClCompile Include="CSasamiNotePaletteDlg.cpp" />
     <ClCompile Include="CSasamiSimpleInputDlg.cpp" />
+    <ClCompile Include="CSasamiStrumDlg.cpp" />
     <ClCompile Include="CSasamiNotePropsDlg.cpp" />
     <ClCompile Include="CSasamiExcRpnDlg.cpp" />
     <ClCompile Include="CSasamiMidiExportDlg.cpp" />
@@ -1202,6 +1204,7 @@ if errorlevel 1 exit /b 1</Command>
     <ClInclude Include="CSasamiLayoutPaletteDlg.h" />
     <ClInclude Include="CSasamiNotePaletteDlg.h" />
     <ClInclude Include="CSasamiSimpleInputDlg.h" />
+    <ClInclude Include="CSasamiStrumDlg.h" />
     <ClInclude Include="CSasamiAutoArrange.h" />
     <ClInclude Include="CSasamiNotePropsDlg.h" />
     <ClInclude Include="CSasamiExcRpnDlg.h" />
@@ -1704,6 +1707,9 @@ if errorlevel 1 exit /b 1</Command>
     <None Include="res\cso\tac_psg13.cso" />
     <None Include="res\cso\tac_psgh.cso" />
     <None Include="res\cso\tac_psgk.cso" />
+    <None Include="res\cso\tac_psgs.cso" />
+    <None Include="res\cso\tac_psgj.cso" />
+    <None Include="res\cso\tac_psgc.cso" />
     <None Include="res\cso\tac_psgm.cso" />
     <None Include="res\cso\tac_pssky10.cso" />
     <None Include="res\cso\tac_pssky11.cso" />
@@ -1712,6 +1718,9 @@ if errorlevel 1 exit /b 1</Command>
     <None Include="res\cso\tac_pssky14.cso" />
     <None Include="res\cso\tac_pssky15.cso" />
     <None Include="res\cso\tac_pssky16.cso" />
+    <None Include="res\cso\tac_pssky17.cso" />
+    <None Include="res\cso\tac_pssky18.cso" />
+    <None Include="res\cso\tac_pssky19.cso" />
     <None Include="res\cso\tac_vspwx.cso" />
     <None Include="res\cso\tac_hst.cso" />
     <None Include="res\cso\tac_psbloom.cso" />

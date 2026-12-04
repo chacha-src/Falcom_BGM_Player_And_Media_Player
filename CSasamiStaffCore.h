@@ -610,6 +610,25 @@ int ScStaffSelCopy(const ScEvent* ev, int evCount, const ScStaffUi* u, ScEvent* 
 int ScStaffSelPaste(ScEvent* ev, int* evCount, int evMax, const ScEvent* clip, int clipN, uint32_t baseTick, int trackDelta);
 int ScStaffSelDelete(ScEvent* ev, int* evCount, ScStaffUi* u);
 int ScStaffTieSelected(ScEvent* ev, int evCount, ScStaffUi* u);
+/* Strum: stagger a selected chord by pitch. dir 0=low first, 1=high first, 2=alternate per part.
+   velPct -20..+20 across the stroke. keepLen 0 = hold the note end, 1 = slide the whole note.
+   apply 0 counts notes that would move. Returns notes in strummed chords (0 = nothing to do). */
+struct ScStrumOpt {
+	int stepTicks;
+	int dir;
+	int velPct;
+	int keepLen;
+};
+struct ScStrumNote {
+	int pitch;
+	int vel;
+	uint16_t dur;
+};
+int ScStaffTempoBpmAt(const ScEvent* ev, int evCount, uint32_t tick);
+/* First chord that shares a start, pitch-low to pitch-high. chordCount = how many such chords are selected. */
+int ScStaffStrumPreviewNotes(const ScEvent* ev, int evCount, const ScStaffUi* u,
+	ScStrumNote* out, int cap, int* chordCount);
+int ScStaffStrumSelected(ScEvent* ev, int evCount, ScStaffUi* u, const ScStrumOpt* opt, int apply);
 int ScStaffCopyMeasure(const ScEvent* ev, int evCount, int track, uint32_t measTicks, int measIndex, int allTracks,
 	ScEvent* out, int outMax, uint32_t* outBaseTick);
 void ScStaffPaintMarquee(CDC& dc, const ScStaffUi* u);

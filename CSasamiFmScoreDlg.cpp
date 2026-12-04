@@ -6,6 +6,7 @@
 #include "CSasamiNotePaletteDlg.h"
 #include "CSasamiLayoutPaletteDlg.h"
 #include "CSasamiSimpleInputDlg.h"
+#include "CSasamiStrumDlg.h"
 #include "CSasamiNotePropsDlg.h"
 #include "CCustomPopupMenu.h"
 #include "OfflineHelp.h"
@@ -3365,6 +3366,10 @@ void CSasamiFmScoreDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 			: CString(LL14(L"ソロ", L"Solo", L"Solo", L"Solo", L"Solo", L"솔로", L"独奏", L"منفرد", L"Соло", L"Solo", L"Solo", L"Solo", L"Solo", L"Solo")));
 		menu.AddSeparator();
 	}
+	menu.AddCommand(9130, LL14(
+		L"ストラム（発音ずらし）…", L"Strum (stagger attacks)…", L"Strum (décaler l'attaque)…", L"Strum (attacco scaglionato)…", L"Strum (escalonar ataque)…",
+		L"스트럼 (발음 어긋내기)…", L"扫弦（错开发音）…", L"سترام (تأخير النغمة)…", L"Струм (сдвиг атаки)…", L"Strum (Anschlag staffeln)…",
+		L"Strum (atrasar ataque)…", L"Strum (aanzet spreiden)…", L"Strum (rozsunąć atak)…", L"Strum (vuruşu kaydır)…"));
 	if (m_ui.selRangeValid || m_ui.nSel > 0 || m_ui.selEv >= 0) {
 		menu.AddCommand(9060, LL14(
 			L"範囲に空白を挿入（後ろずらし）\tCtrl+Shift+I", L"Insert blank in range (shift later)\tCtrl+Shift+I", L"Insérer vide (décaler)\tCtrl+Shift+I", L"Inserisci vuoto (sposta)\tCtrl+Shift+I", L"Insertar vacío (desplazar)\tCtrl+Shift+I",
@@ -3525,6 +3530,40 @@ void CSasamiFmScoreDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 	}
 	else if (cmd == 9040) {
 		RunLayoutMenu(atTick, point);
+	}
+	else if (cmd == 9130) {
+		int nNotes = m_ui.nSel;
+		if (nNotes < 1 && m_ui.selEv >= 0) nNotes = 1;
+		if (nNotes < 2) {
+			m_status.SetWindowText(LL14(
+				L"同じ始まりの音符を2つ以上選んでください", L"Select 2 or more notes that start together", L"Sélectionnez 2 notes qui partent ensemble", L"Seleziona 2 note che partono insieme", L"Selecciona 2 notas que empiecen juntas",
+				L"같이 시작하는 음을 2개 이상 선택", L"请选择2个以上同时开始的音", L"اختر نغمتين تبدآن معاً", L"Выберите 2 ноты с общим стартом", L"Mindestens 2 Noten mit gleichem Start wählen",
+				L"Selecione 2 notas que começam juntas", L"Selecteer 2 noten met dezelfde start", L"Wybierz 2 nuty o wspólnym starcie", L"Aynı anda başlayan 2 nota seçin"));
+		} else {
+			uint32_t at = m_ui.markerTick;
+			if (m_ui.nSel > 0 && m_ui.selList[0] >= 0 && m_ui.selList[0] < m_doc.evCount)
+				at = m_doc.ev[m_ui.selList[0]].tick;
+			ScStrumOpt opt;
+			if (CSasamiStrumDlg::Ask(this, ScStaffTempoBpmAt(m_doc.ev, m_doc.evCount, at), m_doc.ev, m_doc.evCount, &m_ui, &opt) == IDOK) {
+				if (!ScStaffStrumSelected(m_doc.ev, m_doc.evCount, &m_ui, &opt, 0)) {
+					m_status.SetWindowText(LL14(
+						L"始まりが揃った和音がありません（32分より離れた音は別の打鍵です）", L"No chord shares a start (notes a 32nd apart stay separate)", L"Aucun accord au même départ", L"Nessun accordo con lo stesso attacco", L"No hay acorde con el mismo ataque",
+						L"시작이 같은 화음이 없습니다", L"没有同时开始的和弦", L"لا يوجد كورد بنفس البداية", L"Нет аккорда с общим стартом", L"Kein Akkord mit gleichem Start",
+						L"Nenhum acorde com o mesmo ataque", L"Geen akkoord met dezelfde start", L"Brak akordu o wspólnym starcie", L"Aynı başlangıçlı akor yok"));
+				} else {
+					HistPush();
+					ScStaffStrumSelected(m_doc.ev, m_doc.evCount, &m_ui, &opt, 1);
+					ScStaffUpdateContentExtent(&m_ui, m_doc.ev, m_doc.evCount);
+					RefreshStrip();
+					PushDocToText();
+					InvalidateRect(m_bodyRc, FALSE);
+					m_status.SetWindowText(LL14(
+						L"ストラムを適用しました（元に戻すで復帰）", L"Strum applied (Undo restores the grid)", L"Strum appliqué (Annuler restaure)", L"Strum applicato (Annulla ripristina)", L"Strum aplicado (Deshacer restaura)",
+						L"스트럼 적용 (실행 취소로 복귀)", L"已扫弦（撤销可恢复）", L"تم السترام (التراجع يعيد)", L"Струм применён (Отмена вернёт)", L"Strum angewandt (Rückgängig stellt her)",
+						L"Strum aplicado (Desfazer restaura)", L"Strum toegepast (Ongedaan maken herstelt)", L"Strum zastosowany (Cofnij przywraca)", L"Strum uygulandı (Geri al döndürür)"));
+				}
+			}
+		}
 	}
 	else if (cmd == 9060) {
 		HistPush();

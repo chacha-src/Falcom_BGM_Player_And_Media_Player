@@ -6,6 +6,8 @@
 #include "resource.h"
 #include <mmdeviceapi.h>
 #include <functiondiscoverykeys_devpkey.h>
+#include <process.h>
+#include <string>
 
 #pragma comment(lib, "Ole32.lib")
 
@@ -23,6 +25,19 @@ static TCHAR s_loopIds[AUDIODEV_MAX][256];
 static CString s_loopNames[AUDIODEV_MAX];
 static int s_loopCnt = 0;
 static int s_loopReady = 0;
+
+struct AudioDevPreloadBuf {
+	std::wstring ids[AUDIODEV_MAX];
+	std::wstring names[AUDIODEV_MAX];
+	int cnt;
+};
+static SRWLOCK s_preloadLock = SRWLOCK_INIT;
+static HANDLE s_preloadThread = NULL;
+static volatile LONG s_preloadStarted = 0;
+static int s_preloadMicValid = 0;
+static int s_preloadLoopValid = 0;
+static AudioDevPreloadBuf s_preloadMic;
+static AudioDevPreloadBuf s_preloadLoop;
 
 static CCustomComboBox* s_micCombos[kComboRegMax];
 static int s_micComboN = 0;
@@ -144,6 +159,114 @@ static void NotifyHwndDel(HWND h)
 	}
 }
 
+static void EnumEndpointsRaw(EDataFlow flow, AudioDevPreloadBuf* out)
+{
+	out->cnt = 1;
+	out->ids[0].clear();
+	out->names[0].clear();
+
+	IMMDeviceEnumerator* enumer = NULL;
+	IMMDeviceCollection* coll = NULL;
+	HRESULT hr = CoCreateInstance(__uuidof(MMDeviceEnumerator), NULL, CLSCTX_ALL,
+		__uuidof(IMMDeviceEnumerator), (void**)&enumer);
+	if (FAILED(hr) || !enumer) return;
+	hr = enumer->EnumAudioEndpoints(flow, DEVICE_STATE_ACTIVE, &coll);
+	if (SUCCEEDED(hr) && coll) {
+		UINT cnt = 0;
+		coll->GetCount(&cnt);
+		for (UINT i = 0; i < cnt && out->cnt < AUDIODEV_MAX; ++i) {
+			IMMDevice* dev = NULL;
+			if (FAILED(coll->Item(i, &dev)) || !dev) continue;
+			LPWSTR id = NULL;
+			if (FAILED(dev->GetId(&id)) || !id) { dev->Release(); continue; }
+			IPropertyStore* props = NULL;
+			std::wstring name = id;
+			if (SUCCEEDED(dev->OpenPropertyStore(STGM_READ, &props)) && props) {
+				PROPVARIANT var;
+				PropVariantInit(&var);
+				if (SUCCEEDED(props->GetValue(PKEY_Device_FriendlyName, &var)) && var.vt == VT_LPWSTR && var.pwszVal)
+					name = var.pwszVal;
+				PropVariantClear(&var);
+				props->Release();
+			}
+			out->ids[out->cnt] = id;
+			out->names[out->cnt] = name;
+			CoTaskMemFree(id);
+			dev->Release();
+			out->cnt++;
+		}
+		coll->Release();
+	}
+	enumer->Release();
+}
+
+static unsigned __stdcall AudioDevPreloadThreadProc(void*)
+{
+	HRESULT hrCo = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+	AudioDevPreloadBuf micBuf = {}, loopBuf = {};
+	EnumEndpointsRaw(eCapture, &micBuf);
+	EnumEndpointsRaw(eRender, &loopBuf);
+	if (SUCCEEDED(hrCo)) CoUninitialize();
+
+	AcquireSRWLockExclusive(&s_preloadLock);
+	s_preloadMic = micBuf;
+	s_preloadLoop = loopBuf;
+	s_preloadMicValid = 1;
+	s_preloadLoopValid = 1;
+	ReleaseSRWLockExclusive(&s_preloadLock);
+	return 0;
+}
+
+void AudioDevPreloadAsync()
+{
+	if (InterlockedCompareExchange(&s_preloadStarted, 1, 0) != 0) return;
+	HANDLE h = (HANDLE)_beginthreadex(NULL, 0, AudioDevPreloadThreadProc, NULL, 0, NULL);
+	if (h) {
+		AcquireSRWLockExclusive(&s_preloadLock);
+		s_preloadThread = h;
+		ReleaseSRWLockExclusive(&s_preloadLock);
+	} else {
+		InterlockedExchange(&s_preloadStarted, 0);
+	}
+}
+
+static void AudioDevWaitPreload()
+{
+	HANDLE h = NULL;
+	AcquireSRWLockExclusive(&s_preloadLock);
+	h = s_preloadThread;
+	s_preloadThread = NULL;
+	ReleaseSRWLockExclusive(&s_preloadLock);
+	if (h) {
+		WaitForSingleObject(h, INFINITE);
+		CloseHandle(h);
+	}
+}
+
+static int AudioDevConsumePreload(EDataFlow flow, TCHAR ids[][256], CString* names, int* pCnt)
+{
+	if (InterlockedCompareExchange(&s_preloadStarted, 0, 0) == 0) return 0;
+	AudioDevWaitPreload();
+	AcquireSRWLockExclusive(&s_preloadLock);
+	int* pValid = (flow == eCapture) ? &s_preloadMicValid : &s_preloadLoopValid;
+	if (!*pValid) {
+		ReleaseSRWLockExclusive(&s_preloadLock);
+		return 0;
+	}
+	AudioDevPreloadBuf& buf = (flow == eCapture) ? s_preloadMic : s_preloadLoop;
+	*pCnt = buf.cnt;
+	ids[0][0] = 0;
+	names[0] = (flow == eCapture) ? AudioDevDefaultMicLabel() : AudioDevDefaultLoopLabel();
+	for (int i = 1; i < buf.cnt && i < AUDIODEV_MAX; ++i) {
+		_tcsncpy(ids[i], buf.ids[i].c_str(), 255);
+		ids[i][255] = 0;
+		names[i] = buf.names[i].c_str();
+	}
+	*pValid = 0;
+	ReleaseSRWLockExclusive(&s_preloadLock);
+	return 1;
+}
+
 static void EnumEndpoints(EDataFlow flow, TCHAR ids[][256], CString* names, int* pCnt)
 {
 	*pCnt = 0;
@@ -243,6 +366,7 @@ void AudioDevWatchEnsure(HWND hwndUi)
 
 void AudioDevWatchShutdown()
 {
+	AudioDevWaitPreload();
 	if (s_watchEnum && s_watchCb) {
 		s_watchEnum->UnregisterEndpointNotificationCallback(s_watchCb);
 	}
@@ -298,6 +422,13 @@ void AudioDevRebuildAll()
 {
 	InterlockedExchange(&s_watchPosted, 0);
 
+	// 挿抜・手動再検出時はプリロードキャッシュを破棄して必ず最新列挙する
+	AudioDevWaitPreload();
+	AcquireSRWLockExclusive(&s_preloadLock);
+	s_preloadMicValid = 0;
+	s_preloadLoopValid = 0;
+	ReleaseSRWLockExclusive(&s_preloadLock);
+
 	TCHAR prevMic[256];
 	_tcsncpy(prevMic, savedata.mic_device, 255);
 	prevMic[255] = 0;
@@ -327,7 +458,8 @@ void AudioDevRebuildAll()
 
 void AudioMicDevRefresh()
 {
-	EnumEndpoints(eCapture, s_micIds, s_micNames, &s_micCnt);
+	if (!AudioDevConsumePreload(eCapture, s_micIds, s_micNames, &s_micCnt))
+		EnumEndpoints(eCapture, s_micIds, s_micNames, &s_micCnt);
 	s_micReady = 1;
 	int sel = FindSelById(s_micIds, s_micCnt, savedata.mic_device, savedata.mic_device_cur);
 	savedata.mic_device_cur = sel;
@@ -455,7 +587,8 @@ BOOL AudioMicDevHandleMenuCmd(UINT cmd)
 
 void AudioLoopDevRefresh()
 {
-	EnumEndpoints(eRender, s_loopIds, s_loopNames, &s_loopCnt);
+	if (!AudioDevConsumePreload(eRender, s_loopIds, s_loopNames, &s_loopCnt))
+		EnumEndpoints(eRender, s_loopIds, s_loopNames, &s_loopCnt);
 	s_loopReady = 1;
 	int sel = FindSelById(s_loopIds, s_loopCnt, savedata.loop_device, savedata.loop_device_cur);
 	savedata.loop_device_cur = sel;

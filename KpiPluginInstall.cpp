@@ -833,73 +833,169 @@ static ULONGLONG KpiInstallFileSize(LPCTSTR path)
 	return ((ULONGLONG)fad.nFileSizeHigh << 32) | fad.nFileSizeLow;
 }
 
-// Last-Modified（UTC）。失敗は 0。期限切れ証明書のサイト向けに DATE/CN 無視。
+// Last-Modified（UTC）。HTTP HEAD（405 時のみ GET）で高速取得。失敗は 0。
 static time_t KpiInstallHttpLastModified(LPCTSTR url)
 {
 	if (!url || !url[0]) return 0;
 	KpiInstallPumpThrottled();
 	HINTERNET hInet = InternetOpen(L"oggKbsasamiUpdate/1.0", INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0);
 	if (!hInet) return 0;
-	DWORD timeout = 2000;
+	DWORD timeout = 3500;
 	InternetSetOption(hInet, INTERNET_OPTION_CONNECT_TIMEOUT, &timeout, sizeof(timeout));
 	InternetSetOption(hInet, INTERNET_OPTION_RECEIVE_TIMEOUT, &timeout, sizeof(timeout));
+	InternetSetOption(hInet, INTERNET_OPTION_SEND_TIMEOUT, &timeout, sizeof(timeout));
 
-	CString noCache;
-	noCache.Format(L"%s?t=%lld", url, (long long)time(NULL));
-	const DWORD flags = INTERNET_FLAG_RELOAD | INTERNET_FLAG_NO_CACHE_WRITE | INTERNET_FLAG_PRAGMA_NOCACHE
-		| INTERNET_FLAG_SECURE
-		| INTERNET_FLAG_IGNORE_CERT_DATE_INVALID | INTERNET_FLAG_IGNORE_CERT_CN_INVALID
-		| INTERNET_FLAG_NO_UI;
-	HINTERNET hUrl = InternetOpenUrl(hInet, noCache, NULL, 0, flags, 0);
-	if (!hUrl) {
+	TCHAR hostBuf[256] = {};
+	TCHAR pathBuf[1024] = {};
+	TCHAR extraBuf[512] = {};
+	URL_COMPONENTS uc = {};
+	uc.dwStructSize = sizeof(uc);
+	uc.lpszHostName = hostBuf;
+	uc.dwHostNameLength = _countof(hostBuf);
+	uc.lpszUrlPath = pathBuf;
+	uc.dwUrlPathLength = _countof(pathBuf);
+	uc.lpszExtraInfo = extraBuf;
+	uc.dwExtraInfoLength = _countof(extraBuf);
+	if (!InternetCrackUrl(url, 0, 0, &uc) || !hostBuf[0]) {
 		InternetCloseHandle(hInet);
 		return 0;
 	}
-	DWORD status = 0, slen = sizeof(status);
-	if (!HttpQueryInfo(hUrl, HTTP_QUERY_STATUS_CODE | HTTP_QUERY_FLAG_NUMBER, &status, &slen, NULL)
-		|| status != 200) {
-		InternetCloseHandle(hUrl);
+	const bool isHttps = (uc.nScheme == INTERNET_SCHEME_HTTPS);
+	const INTERNET_PORT port = uc.nPort ? uc.nPort : (isHttps ? INTERNET_DEFAULT_HTTPS_PORT : INTERNET_DEFAULT_HTTP_PORT);
+	HINTERNET hConn = InternetConnect(hInet, hostBuf, port, NULL, NULL, INTERNET_SERVICE_HTTP, 0, 0);
+	if (!hConn) {
 		InternetCloseHandle(hInet);
 		return 0;
 	}
+	CString obj = pathBuf[0] ? CString(pathBuf) : CString(L"/");
+	if (extraBuf[0]) obj += extraBuf;
+	CString noCacheObj;
+	noCacheObj.Format(L"%s%ct=%lld", (LPCTSTR)obj, obj.Find(L'?') >= 0 ? L'&' : L'?', (long long)time(NULL));
+
+	DWORD flags = INTERNET_FLAG_RELOAD | INTERNET_FLAG_NO_CACHE_WRITE | INTERNET_FLAG_PRAGMA_NOCACHE
+		| INTERNET_FLAG_KEEP_CONNECTION | INTERNET_FLAG_NO_UI;
+	if (isHttps) {
+		flags |= INTERNET_FLAG_SECURE
+			| INTERNET_FLAG_IGNORE_CERT_DATE_INVALID
+			| INTERNET_FLAG_IGNORE_CERT_CN_INVALID;
+	}
+
 	time_t result = 0;
-	char rawDate[256] = {};
-	DWORD rawLen = sizeof(rawDate);
-	if (HttpQueryInfoA(hUrl, HTTP_QUERY_LAST_MODIFIED, rawDate, &rawLen, NULL)) {
-		SYSTEMTIME st = {};
-		if (InternetTimeToSystemTimeA(rawDate, &st, 0)) {
-			FILETIME ft;
-			SystemTimeToFileTime(&st, &ft);
-			ULARGE_INTEGER ull;
-			ull.LowPart = ft.dwLowDateTime;
-			ull.HighPart = ft.dwHighDateTime;
-			result = (time_t)((ull.QuadPart - 116444736000000000ULL) / 10000000ULL);
+	for (int attempt = 0; attempt < 2; ++attempt) {
+		const TCHAR* verb = (attempt == 0) ? L"HEAD" : L"GET";
+		HINTERNET hReq = HttpOpenRequest(hConn, verb, noCacheObj, NULL, NULL, NULL, flags, 0);
+		if (!hReq) break;
+		if (isHttps) {
+			DWORD secFlags = 0, secLen = sizeof(secFlags);
+			if (InternetQueryOption(hReq, INTERNET_OPTION_SECURITY_FLAGS, &secFlags, &secLen)) {
+				secFlags |= SECURITY_FLAG_IGNORE_UNKNOWN_CA
+					| SECURITY_FLAG_IGNORE_CERT_CN_INVALID
+					| SECURITY_FLAG_IGNORE_CERT_DATE_INVALID
+					| SECURITY_FLAG_IGNORE_REVOCATION;
+				InternetSetOption(hReq, INTERNET_OPTION_SECURITY_FLAGS, &secFlags, sizeof(secFlags));
+			}
 		}
+		if (!HttpSendRequest(hReq, NULL, 0, NULL, 0)) {
+			InternetCloseHandle(hReq);
+			break;
+		}
+		DWORD status = 0, slen = sizeof(status);
+		if (HttpQueryInfo(hReq, HTTP_QUERY_STATUS_CODE | HTTP_QUERY_FLAG_NUMBER, &status, &slen, NULL)) {
+			if (status == 405 && attempt == 0) {
+				InternetCloseHandle(hReq);
+				continue;
+			}
+			if (status != 200) {
+				InternetCloseHandle(hReq);
+				break;
+			}
+		}
+		char rawDate[256] = {};
+		DWORD rawLen = sizeof(rawDate);
+		if (HttpQueryInfoA(hReq, HTTP_QUERY_LAST_MODIFIED, rawDate, &rawLen, NULL)) {
+			SYSTEMTIME st = {};
+			if (InternetTimeToSystemTimeA(rawDate, &st, 0)) {
+				FILETIME ft;
+				SystemTimeToFileTime(&st, &ft);
+				ULARGE_INTEGER ull;
+				ull.LowPart = ft.dwLowDateTime;
+				ull.HighPart = ft.dwHighDateTime;
+				result = (time_t)((ull.QuadPart - 116444736000000000ULL) / 10000000ULL);
+			}
+		}
+		InternetCloseHandle(hReq);
+		break;
 	}
-	InternetCloseHandle(hUrl);
+	InternetCloseHandle(hConn);
 	InternetCloseHandle(hInet);
 	return result;
 }
 
+struct KpiHeadProbeTask {
+	LPCTSTR url;
+	time_t mod;
+};
+
+static DWORD WINAPI KpiHeadProbeWorker(LPVOID param)
+{
+	KpiHeadProbeTask* t = (KpiHeadProbeTask*)param;
+	if (t && t->url)
+		t->mod = KpiInstallHttpLastModified(t->url);
+	return 0;
+}
+
 static LPCTSTR KpiInstallPluginsArchiveUrl(time_t* outMod)
 {
-	const time_t tZst = KpiInstallHttpLastModified(PLUGINS_ZST_URL);
-	if (tZst != 0) {
-		if (outMod) *outMod = tZst;
-		return PLUGINS_ZST_URL;
-	}
-	const time_t t7 = KpiInstallHttpLastModified(PLUGINS_7Z_URL);
-	if (t7 != 0) {
-		if (outMod) *outMod = t7;
-		return PLUGINS_7Z_URL;
-	}
-	const time_t tZip = KpiInstallHttpLastModified(PLUGINS_ZIP_URL);
-	if (tZip != 0) {
-		if (outMod) *outMod = tZip;
-		return PLUGINS_ZIP_URL;
-	}
 	if (outMod)
 		*outMod = 0;
+
+	// 起動時並列プリフェッチの結果があれば再 HEAD せず即座に使う（オフラインなら即スキップ）
+	TCHAR cachedUrl[512] = {};
+	time_t cachedMod = 0;
+	bool cachedOffline = false;
+	if (UpdateCheckGetStartupPluginsArchive(cachedUrl, _countof(cachedUrl), &cachedMod, &cachedOffline)) {
+		if (cachedOffline)
+			return NULL;
+		if (cachedUrl[0] && cachedMod != 0) {
+			if (outMod) *outMod = cachedMod;
+			if (_tcsicmp(cachedUrl, PLUGINS_ZST_URL) == 0) return PLUGINS_ZST_URL;
+			if (_tcsicmp(cachedUrl, PLUGINS_7Z_URL) == 0) return PLUGINS_7Z_URL;
+			if (_tcsicmp(cachedUrl, PLUGINS_ZIP_URL) == 0) return PLUGINS_ZIP_URL;
+		}
+		return NULL;
+	}
+
+	// キャッシュ未使用時は 3 候補を並列 HEAD 確認（固定配列・std 不使用）
+	KpiHeadProbeTask tasks[3] = {
+		{ PLUGINS_ZST_URL, 0 },
+		{ PLUGINS_7Z_URL, 0 },
+		{ PLUGINS_ZIP_URL, 0 }
+	};
+	HANDLE th[3] = {};
+	int started = 0;
+	for (int i = 0; i < 3; ++i) {
+		HANDLE h = CreateThread(NULL, 0, KpiHeadProbeWorker, &tasks[i], 0, NULL);
+		if (h) th[started++] = h;
+		else tasks[i].mod = KpiInstallHttpLastModified(tasks[i].url);
+	}
+	if (started > 0) {
+		for (int i = 0; i < started; ) {
+			const DWORD wr = ::MsgWaitForMultipleObjects(1, &th[i], FALSE, 15, QS_ALLINPUT);
+			if (wr == WAIT_OBJECT_0 || wr == WAIT_FAILED) {
+				++i;
+			} else {
+				UpdateBusyPumpUi();
+			}
+		}
+		for (int i = 0; i < started; ++i)
+			CloseHandle(th[i]);
+	}
+	for (int i = 0; i < 3; ++i) {
+		if (tasks[i].mod != 0) {
+			if (outMod) *outMod = tasks[i].mod;
+			return tasks[i].url;
+		}
+	}
 	return NULL;
 }
 

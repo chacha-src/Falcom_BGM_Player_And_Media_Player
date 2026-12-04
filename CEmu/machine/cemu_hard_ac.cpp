@@ -4498,8 +4498,8 @@ int CHardAc::Init(const CEmuGameEntry* ge, int sampleRate)
 			if (sp->kind == 2) {
 				/* Gaia と Theroes の YMZ は 16 MHz。他の Cave は 16.9344 MHz。 */
 				opmHz_ = sGaiaVramOn ? 16000000 : 16934400;
-				/* korokoro の IRQ1 と IRQ2 は STOP #$2700。実処理は IRQ3。 */
-				m68kVblankLevel_ = sKkOn ? 3 : 1;
+				/* korokoro は IRQ2 が $40A。IRQ1 と IRQ3 は STOP #$2700 で止まる。 */
+				m68kVblankLevel_ = sKkOn ? 2 : 1;
 				chip_ = CEmuChipYmz280bCreate((uint32_t)opmHz_, sampleRate_);
 			} else {
 				opmHz_ = 16000000;
@@ -6222,12 +6222,37 @@ void CHardAc::M68kPcmTickVblank(int cycles)
 		} else if (sUoOn) {
 			sUoArm = 0;
 		}
-		/* Koro Koro は $300032 の上位バイトを読んでから消す。起動の RAM 検査の後に一度だけ置く。 */
-		if (sKkOn && soundCmdPending_ && ms1Ram_ && m68kRamSize_ > 0x34u) {
-			if (++sKkArm > 45) {
-				ms1Ram_[0x32] = (uint8_t)soundCmd_;
-				ms1Ram_[0x33] = 0;
-				soundCmdPending_ = 0;
+		/* Koro Koro の曲開始は $3A74。d0 が曲番号。$300032 はカウンタで、曲にはならない。 */
+		if (sKkOn && soundCmdPending_ && ms1Ram_) {
+			if (++sKkArm > 60) {
+				CEmuM68kBusSetMs1(this);
+				const unsigned ret = (unsigned)m68k_get_reg(NULL, M68K_REG_PC) & 0xffffffu;
+				const unsigned sp = (unsigned)m68k_get_reg(NULL, M68K_REG_SP) & 0xffffffu;
+				const unsigned sr = (unsigned)m68k_get_reg(NULL, M68K_REG_SR) & 0xffffu;
+				const unsigned sp2 = (sp - 4u) & 0xffffffu;
+				if (m68kRamSize_ && sp2 >= m68kRamAddr_ && sp2 + 3u < m68kRamAddr_ + m68kRamSize_) {
+					const unsigned off = sp2 - m68kRamAddr_;
+					ms1Ram_[off] = (uint8_t)(ret >> 24);
+					ms1Ram_[off + 1] = (uint8_t)(ret >> 16);
+					ms1Ram_[off + 2] = (uint8_t)(ret >> 8);
+					ms1Ram_[off + 3] = (uint8_t)ret;
+					m68k_set_reg(M68K_REG_D0, soundCmd_ & 0xffu);
+					m68k_set_reg(M68K_REG_SP, sp2);
+					m68k_set_reg(M68K_REG_SR, sr | 0x0700u);
+					m68k_set_reg(M68K_REG_PC, 0x3a74u);
+					for (int n = 0; n < 80; n++) {
+						m68k_execute(8000);
+						if (((unsigned)m68k_get_reg(NULL, M68K_REG_PC) & 0xffffffu) == ret)
+							break;
+					}
+					m68k_set_reg(M68K_REG_SR, sr);
+					if (((unsigned)m68k_get_reg(NULL, M68K_REG_PC) & 0xffffffu) == ret)
+						soundCmdPending_ = 0;
+					else {
+						m68k_set_reg(M68K_REG_PC, ret);
+						m68k_set_reg(M68K_REG_SP, sp);
+					}
+				}
 			}
 		} else if (sKkOn) {
 			sKkArm = 0;

@@ -77,6 +77,8 @@ public:
 
 	/* INT 1Ah は PC/AT では時刻 BIOS、PC-98 では CG BIOS。ホスト機種がオプトインする */
 	void SetPcAtBios(int on) { pcAtBios_ = on ? 1 : 0; }
+	/* ROM 窓の INT 18（NOP）。DOS トランポリンは ServiceInt 経由のまま。 */
+	void Bios18() { Int18(); }
 
 	int VectorInstalled(uint8_t vec) const;
 	uint16_t PspSeg() const { return pspSeg_; }

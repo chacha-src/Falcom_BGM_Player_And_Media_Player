@@ -1160,7 +1160,9 @@ static void WriteLiveChart(int style, int pat, int bar, int div, int section,
 	if (cnt) *cnt = Fit16(cntM, div);
 	if (stab) *stab = Fit16(stabM, div);
 	if (color) *color = Fit16(colM, div);
-	/* A〜P はスタイルごとの別譜。上の共通型で潰さない。 */
+	/* 譜面があるスタイルは A〜P の別譜を残す。無いスタイルは kDef のベースをアレンジで組み替える。
+	   族共通の ApplyPatGroove で上書きしない。 */
+	int phraseOn = 0;
 	if (style >= 0 && style < SC_AS_COUNT && pat >= 0 && pat < SC_ARRANGE_COUNT) {
 		int pb = bar & 7;
 		if (pb < 0) pb = 0;
@@ -1169,9 +1171,38 @@ static void WriteLiveChart(int style, int pat, int bar, int div, int section,
 		for (int i = 0; i < 14 && !alive; i++) if (w[i]) alive = 1;
 		const uint8_t* bs = kPhraseBass[style][pat][pb];
 		for (int i = 0; i < 16 && !alive; i++) if (bs[i]) alive = 1;
-		if (alive)
+		if (alive) {
 			ApplyPhraseBook(style, pat, bar, div, drm, bass, comp, pad, arp, harm, cnt, stab);
+			phraseOn = 1;
+		}
 	}
-	ApplyPatGroove(style, pat, bar, div, section, drm, bass, comp, pad, arp, harm, cnt, stab);
+	if (!phraseOn && style >= 0 && style < SC_AS_COUNT) {
+		uint8_t src[16];
+		Bass(bass, kDef[style].bass);
+		memcpy(src, bass, 16);
+		const int a = pat & 15;
+		const int rot = (a * 3) & 15;
+		for (int i = 0; i < 16; i++) {
+			uint8_t dg = src[(i + rot) & 15];
+			if (a == 2 || a == 6) { if (i & 1) dg = 0; }
+			else if (a == 5 || a == 12) { if (i & 3) dg = 0; }
+			else if (a == 9) { if ((i & 3) != 2) dg = 0; }
+			if (section == SEC_INTRO && (i & 3) && ((bar & 3) != 3)) dg = 0;
+			if (section == SEC_BREAK && (i & 1)) dg = 0;
+			bass[i] = dg;
+		}
+		if (comp) {
+			uint16_t m = Bits(kDef[style].chord);
+			if (section == SEC_INTRO) m = (uint16_t)(m & 0x1111);
+			if (section == SEC_BREAK) m = (uint16_t)(m & 0x0101);
+			*comp = Fit16(m, div);
+		}
+	} else if (phraseOn) {
+		if (section == SEC_INTRO) {
+			for (int i = 0; i < 16; i++) if ((i & 3) && ((style + i) & 1)) bass[i] = 0;
+		} else if (section == SEC_BREAK) {
+			for (int i = 0; i < 16; i++) if (i & 1) bass[i] = 0;
+		}
+	}
 	(void)kind;
 }

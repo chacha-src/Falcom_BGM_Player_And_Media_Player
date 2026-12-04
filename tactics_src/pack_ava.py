@@ -174,8 +174,8 @@ def main():
             fo.write(gb.body_tri.astype("<u2").tobytes())
             fo.write(gb.extra_tri.astype("<u2").tobytes())
             print("body", "F" if gb.female else "M", "v", len(gb.pos), "tri", len(gb.body_tri), "+", len(gb.extra_tri))
-        men = list(M.AVATARS_M) + list(M.AVATARS_M_MORE)
-        women = list(M.AVATARS_F) + list(M.AVATARS_F_MORE) + list(M.AVATARS_F_HID)
+        men = list(M.AVATARS_M) + list(M.AVATARS_M_MORE) + list(M.AVATARS_M_LIGHT)
+        women = list(M.AVATARS_F) + list(M.AVATARS_F_MORE) + list(M.AVATARS_F_HID) + list(M.AVATARS_F_LIGHT)
         L = [(0, k, p) for k, p in men] + [(1, k, p) for k, p in women]
         fo.write(struct.pack("<I", len(L)))
         for g, key, parts in L:

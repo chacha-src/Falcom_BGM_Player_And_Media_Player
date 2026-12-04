@@ -10,6 +10,12 @@
    - プラグイン更新後は Invalidate、または size/mtime 指紋不一致で再列挙する。
      （更新してもキャッシュを残すと拡張子・種別が古いまま＝デグレ） */
 
+/* バックグラウンドでキャッシュ読込＋指紋検証を先行開始（InitInstance 冒頭向け） */
+void KpiEnumCache_PreloadAsync(LPCTSTR rootDir);
+
+/* プリロードを待ってキャッシュヒット済みか確認（ヒット時 TRUE、ローディング窓スキップ判定用） */
+BOOL KpiEnumCache_PeekPreloadHit(LPCTSTR rootDir);
+
 /* rootDir = exe ディレクトリ。成功時 kpicnt / kpif / ext / kvar / kpiarch / plugkind を埋める */
 BOOL KpiEnumCache_TryApply(LPCTSTR rootDir);
 

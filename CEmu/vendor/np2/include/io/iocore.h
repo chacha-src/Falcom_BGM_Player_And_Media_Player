@@ -27,14 +27,13 @@ typedef struct {
 extern HOOTRIP_DMAC dmac;
 
 /*
- * PICEXISTINTR -- "is a hardware IRQ pending?" Upstream this comes from
- * <io/pic.h> and tests the 8259 IRR/IMR. hootrip emulates no PIC, so no
- * external interrupt is ever pending: it is a constant 0. Used by the
- * i286c POPF/IRET/STI handlers to decide whether to break the run loop for
- * interrupt servicing (with 0 they simply never break for that reason).
+ * PICEXISTINTR -- 8259 に未処理の IRQ があるか。NP21 は pic.h の IRR/IMR。
+ * 定数 0 のままだと STI/IRET/POPF が割り込みを見ない。実体は機械側が
+ * hootrip_pic_pending に入れる。未設定なら 0。
  */
+extern int hootrip_pic_pending_call(void);
 #ifndef PICEXISTINTR
-#define PICEXISTINTR (0)
+#define PICEXISTINTR (hootrip_pic_pending_call())
 #endif
 
 void   IOOUTCALL iocore_out8(UINT port, REG8 dat);

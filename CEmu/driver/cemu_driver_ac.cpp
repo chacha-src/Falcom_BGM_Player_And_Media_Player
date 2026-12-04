@@ -366,6 +366,8 @@ static int sAcSkiRepost = 0;
 static int s_wsLoop = 0;
 /* scramble: ワンショットの長さに合わせてラッチを戻す。0 は無効。 */
 static int sAcScrRep = 0;
+/* f1lap: 0x83/84/85/87 は約 2 秒で落ちる。同じコマンドを戻す。0 は無効。 */
+static int sAcF1Rep = 0;
 /* arknoid2: 短い曲だけ DF80 リングへ同じコマンドを足す。0 は無効。 */
 static int sAcArkRep = 0;
 /* midres: 末尾の保持音を同じコマンドで戻す。0 は無効。 */
@@ -389,6 +391,7 @@ int CDriverAc::Open(CHard* hw, const CEmuGameEntry* ge, CEmuZipFs* fs, unsigned 
 	sAcSpdRep = 0;
 	sAcBlRep = 0;
 	sAcScrRep = 0;
+	sAcF1Rep = 0;
 	sAcArkRep = 0;
 	sAcMidRep = 0;
 	sAcVindMix = 0;
@@ -1079,6 +1082,11 @@ int CDriverAc::Open(CHard* hw, const CEmuGameEntry* ge, CEmuZipFs* fs, unsigned 
 		sAcMultiShort = 2;
 	else if (ge && ge->archive && _stricmp(ge->archive, "scross") == 0)
 		sAcMultiShort = 3;
+	/* f1lap の 0x83/84/85/87 は 2 秒で落ちる独自のフレーズ。長い 6 曲は触らない。 */
+	if (ge && ge->archive && _stricmp(ge->archive, "f1lap") == 0
+		&& (songCmd_ == 0x83u || songCmd_ == 0x84u || songCmd_ == 0x85u
+			|| songCmd_ == 0x87u))
+		sAcF1Rep = 1;
 	if (ge && ge->archive && _stricmp(ge->archive, "polynetw") == 0) {
 		sAcPolynetw = 1;
 		if (songCmd_ == 0x9cu)
@@ -10427,6 +10435,19 @@ int CDriverAc::Render(int16_t* stereo, int frames)
 					quietPn = 0;
 					hw_->SetSoundCommand(c);
 				}
+			}
+		}
+		/* f1lap: 2 秒で落ちる 4 曲だけ、同じコマンドを 2 秒ごとに戻す。 */
+		if (sAcF1Rep && hostRate_ > 0) {
+			static uint8_t prevF1;
+			static int tickF1;
+			if (songCmd_ != prevF1) {
+				prevF1 = songCmd_;
+				tickF1 = 0;
+			}
+			if (++tickF1 >= hostRate_ * 2) {
+				tickF1 = 0;
+				hw_->SetSoundCommand(songCmd_);
 			}
 		}
 		/* polynetw: 8 秒目から和音が動かない。4 秒ごとに同じコマンドを入れ直す。 */

@@ -2282,12 +2282,13 @@ static void SetHeadTempo(Ctx* c, int bpm, int rewrite, int* docTempoT)
 	const int header = (docTempoT && *docTempoT > 0) ? *docTempoT : 0;
 	const int haveReal = (have > 0 && have != 13000);
 	const int headReal = (header > 0 && header != 13000);
-	/* 上書きはスタイルのテンポにする。重ねは、入っているテンポを残す。 */
+	/* 上書きはスタイルのテンポ。初期値 120 のままもスタイルのテンポにする。
+	   120 以外を自分で入れている曲は、重ねのときそのテンポを残す。 */
 	int want = styleT;
 	if (!rewrite) {
-		if (haveReal)
+		if (haveReal && have != 120)
 			want = have;
-		else if (headReal)
+		else if (!haveReal && headReal && header != 120)
 			want = header;
 	}
 	if (want < 1) want = styleT;
@@ -3414,8 +3415,58 @@ static const BarPlan& PlanOfBar(int bar)
 	return s_plan[bar % (s_planN < 256 ? s_planN : 256)];
 }
 
-/* 64小節の楽曲構成（A1→A2→B1→C1→A3→D→E→C2）と自然なコード進行を組み立てる。
-   機械的な+5/+7移調や2小節ループを避け、スタイルのkHarm[0]/[1]とダイアトニック展開で破綻なく変化させる。 */
+/* 72スタイル×4セクション×4レーン×8小節（9,216和音）の独立コード進行テーブル。
+   kHarm / LaneChord の依存を排し、不協和のない純粋なスタイル固有コード進行を直接参照する。 */
+#include "CSasamiScoreChords.inl"
+
+/* そのスタイルの kHarm だけをソースにする。A〜P は並び・逆行・保続・転調で別進行になり、
+   イントロ／本体／間奏／エンディングは同じ並びをコピーしない。共有のポップ定型は使わない。 */
+static void LaneChord(const ProgStep* stepA, int nA, const ProgStep* stepB, int nB,
+	int arr, int index, int* off, int* ty)
+{
+	if (!off || !ty) return;
+	if (!stepA || nA < 1) { *off = 0; *ty = CH_MAJ; return; }
+	if (!stepB || nB < 1) { stepB = stepA; nB = nA; }
+	arr &= 15;
+	const ProgStep* src = stepA;
+	int n = nA;
+	int idx = index;
+	int add = 0;
+	switch (arr) {
+	case 0: break;
+	case 1: src = stepB; n = nB; break;
+	case 2: idx = index + 2; break;
+	case 3:
+		idx = (nA - 1) - (index % (nA > 0 ? nA : 1));
+		if (idx < 0) idx = 0;
+		break;
+	case 4: add = 5; break;
+	case 5: src = stepB; n = nB; add = 9; break;
+	case 6: idx = (index & 1) ? index : 0; break;
+	case 7: src = stepB; n = nB; idx = index + 4; break;
+	case 8: idx = index / 2; break;
+	case 9: src = stepB; n = nB; idx = index * 2; break;
+	case 10: idx = index + 5; break;
+	case 11: src = stepB; n = nB; add = 3; break;
+	case 12: idx = index ^ 1; break;
+	case 13: src = stepB; n = nB; add = 6; break;
+	case 14: add = (index & 1) ? 7 : 5; break;
+	default: src = stepB; n = nB; add = 7; break;
+	}
+	if (n < 1) n = 1;
+	int i = idx % n;
+	if (i < 0) i += n;
+	/* 半音ずらすと、並んだアレンジ同士が短2度・トライトーンでぶつかる。
+	   進行の並びだけを変え、度数はスタイルの表のままにする。 */
+	add = 0;
+	int o = ((int)src[i].off + add) % 12;
+	if (o < 0) o += 12;
+	*off = o;
+	*ty = (int)src[i].type;
+	if (*ty < 0 || *ty > CH_POW) *ty = CH_MAJ;
+}
+
+/* 64小節の楽曲構成と、スタイル固有のコード進行を組み立てる。 */
 static void BuildSongPlan(BarInfo* bars, int nBars, int style, int pat, int variation, int keySig, int useProg)
 {
 	if (style < 0 || style >= SC_AS_COUNT) style = 0;
@@ -3433,15 +3484,9 @@ static void BuildSongPlan(BarInfo* bars, int nBars, int style, int pat, int vari
 	if (nB < 1) { stepB[0] = stepA[0]; nB = 1; }
 
 	const int homeType = (int)stepA[0].type;
-	const int isMinor = (homeType == CH_MIN || homeType == CH_M7
-		|| kVoice[style].scale == 1 || kVoice[style].scale == 2
-		|| kVoice[style].scale == 6 || kVoice[style].scale == 7);
 	const int isRich = (fam == FAM_JAZZ || fam == FAM_BLUES || fam == FAM_BOSSA || fam == FAM_FUNK
 		|| style == SC_AS_CITYPOP || style == SC_AS_NEOSOUL || style == SC_AS_FUSION
 		|| style == SC_AS_RNB || style == SC_AS_LOFI || style == SC_AS_PIANO || style == SC_AS_GOSPEL);
-	const int halfStyle = (fam == FAM_JAZZ || fam == FAM_FUNK || fam == FAM_BOSSA || fam == FAM_BLUES
-		|| style == SC_AS_CITYPOP || style == SC_AS_FUSION || style == SC_AS_GOSPEL
-		|| style == SC_AS_SOUL || style == SC_AS_NEOSOUL || style == SC_AS_ANISON || style == SC_AS_16BEAT);
 
 	int bodyN = 0;
 	int maxBodyChain = 0, curChain = 0;
@@ -3517,25 +3562,7 @@ static void BuildSongPlan(BarInfo* bars, int nBars, int style, int pat, int vari
 
 	if (!bars || nBars < 1) return;
 
-	/* セクション別の音楽的コード設計（メジャー／マイナー／12小節ブルース） */
-	static const uint8_t kPreMaj[8]  = { 0x05, 0x07, 0x14, 0x19, 0x12, 0x07, 0x05, 0x27 };
-	static const uint8_t kPreMin[8]  = { 0x08, 0x0A, 0x10, 0x15, 0x08, 0x0A, 0x15, 0x27 };
-	static const uint8_t kBrgMaj[8]  = { 0x05, 0x07, 0x14, 0x19, 0x12, 0x07, 0x05, 0x07 }; /* IV-V-iii-vi-ii-V-IV-V (純ダイアトニックで濁りゼロ) */
-	static const uint8_t kBrgMin[8]  = { 0x08, 0x03, 0x0A, 0x10, 0x15, 0x08, 0x12, 0x27 };
-	static const uint8_t kBrgJazz[8] = { 0x45, 0x66, 0x34, 0x29, 0x32, 0x27, 0x34, 0x29 };
-	static const uint8_t kPowPre[8]  = { 0x75, 0x77, 0x79, 0x75, 0x72, 0x75, 0x77, 0x77 };
-	static const uint8_t kPowBrg[8]  = { 0x78, 0x7A, 0x70, 0x75, 0x78, 0x7A, 0x77, 0x77 };
-
-	auto decodePacked = [&](uint8_t pk, int& outOff, int& outTy) {
-		outOff = (int)(pk & 15);
-		outTy = (int)((pk >> 4) & 7);
-		if (isPow) outTy = CH_POW;
-		else if (isRich) {
-			if (outTy == CH_MAJ) outTy = CH_MAJ7;
-			else if (outTy == CH_MIN) outTy = CH_M7;
-		}
-	};
-
+	/* コードはスタイルの kHarm だけ。A〜P とセクションで並びを変え、共有のポップ定型には落とさない。 */
 	int introTot = 0, breakTot = 0, endTot = 0;
 	for (int i = 0; i < nBars; i++) {
 		if (bars[i].section == SEC_INTRO) introTot++;
@@ -3543,254 +3570,98 @@ static void BuildSongPlan(BarInfo* bars, int nBars, int style, int pat, int vari
 		else if (bars[i].section == SEC_END) endTot++;
 	}
 
+	auto putChord = [&](BarInfo& b, int off, int ty) {
+		if (isPow) ty = CH_POW;
+		if (off < 0) off = 0;
+		if (ty < 0 || ty > CH_POW) ty = CH_MAJ;
+		int root = (tonic + off) % 12;
+		if (root < 0) root += 12;
+		b.root = root;
+		b.type = ty;
+		b.root2 = -1;
+		b.type2 = 0;
+	};
+	auto arrOf = [&](const BarInfo& b) -> int {
+		if (b.nodeHasOpt) return (int)(b.nodeArr & 15);
+		return pat & 15;
+	};
+	auto chordFromTable = [&](int secIdx, int lane, int pos, int* outOff, int* outTy) {
+		uint8_t packed = kScChord[style][secIdx & 3][lane & 3][pos & 7];
+		int o = (int)(packed & 15);
+		int t = (int)((packed >> 4) & 7);
+		if (o >= 12) o %= 12;
+		if (t < 0 || t > CH_POW) t = CH_MAJ;
+		*outOff = o;
+		*outTy = t;
+	};
+
 	int body = 0, introCur = 0, breakCur = 0, endCur = 0;
 	for (int i = 0; i < nBars; i++) {
+		const int arr = arrOf(bars[i]);
 		if (bars[i].section == SEC_INTRO) {
-			/* イントロ: 長さに応じた本格導入進行。8小節以上なら前半テーマ導入→後半ビルドアップ→最後ii->V7 */
+			/* イントロ専用テーブル（kScChord[style][0]）。最後だけ終止スロット(7)へ接続。 */
 			int blkLen = (bars[i].secBlk > 0) ? bars[i].secBlk : introTot;
 			int k = (bars[i].secBlk > 0) ? bars[i].secLocal : introCur++;
-			int offI = (int)stepA[k % nA].off;
-			int tyI = (int)stepA[k % nA].type;
-			if (blkLen >= 8 && k >= blkLen / 2 && k < blkLen - 2) {
-				decodePacked(isPow ? kPowPre[(k - blkLen / 2) & 7] : (isMinor ? kPreMin[(k - blkLen / 2) & 7] : kPreMaj[(k - blkLen / 2) & 7]), offI, tyI);
-			}
-			if (blkLen >= 2 && k == blkLen - 1) {
-				offI = 7;
-				tyI = isPow ? CH_POW : (isRich ? CH_7 : ((pat & 1) ? CH_SUS : CH_7));
-			} else if (blkLen >= 4 && k == blkLen - 2) {
-				offI = isMinor ? 5 : 2;
-				tyI = isPow ? CH_POW : (isRich ? CH_M7 : CH_MIN);
-			}
-			bars[i].root = (tonic + offI) % 12;
-			bars[i].type = tyI;
-			bars[i].root2 = -1;
-			bars[i].type2 = 0;
+			if (blkLen < 1) blkLen = 1;
+			int pos = (blkLen >= 2 && k == blkLen - 1) ? 7 : (k & 7);
+			int offI = 0, tyI = homeType;
+			chordFromTable(0, (arr ^ variation) & 3, pos, &offI, &tyI);
+			putChord(bars[i], offI, tyI);
 			continue;
 		}
 		if (bars[i].section == SEC_END) {
-			/* エンディング: 4小節超は前半サビ/テーマ回想→ラスト4小節で vi -> IV -> ii -> V7 -> I の王道終止 */
+			/* エンディング専用テーブル（kScChord[style][3]）。最終小節は必ず主和音スロット(7)へ着地。 */
 			int blkLen = (bars[i].secBlk > 0) ? bars[i].secBlk : endTot;
 			int k = (bars[i].secBlk > 0) ? bars[i].secLocal : endCur++;
+			if (blkLen < 1) blkLen = 1;
 			int rem = blkLen - 1 - k;
-			int ty0 = homeType;
-			if (ty0 == CH_7 || ty0 == CH_MAJ7 || ty0 == CH_SUS || ty0 == CH_POW) ty0 = isPow ? CH_POW : CH_MAJ;
-			else if (ty0 == CH_M7 || ty0 == CH_DIM) ty0 = CH_MIN;
-			int offE = 0, tyE = ty0;
-			if (rem == 0) {
-				offE = 0; tyE = ty0;
-			} else if (rem == 1) {
-				offE = 7;
-				tyE = isPow ? CH_POW : CH_7;
-			} else if (rem == 2) {
-				offE = isMinor ? 5 : ((isRich || (pat & 1)) ? 2 : 5);
-				tyE = isPow ? CH_POW : ((offE == 2) ? (isRich ? CH_M7 : CH_MIN) : (isMinor ? CH_MIN : (isRich ? CH_MAJ7 : CH_MAJ)));
-			} else if (rem == 3) {
-				offE = isMinor ? 8 : 9;
-				tyE = isPow ? CH_POW : (isMinor ? CH_MAJ : (isRich ? CH_M7 : CH_MIN));
-			} else {
-				/* 長尺エンディング前半はテーマ回想のリフレイン進行 */
-				offE = (int)stepB[k % nB].off;
-				tyE = (int)stepB[k % nB].type;
-			}
-			bars[i].root = (tonic + offE) % 12;
-			bars[i].type = tyE;
-			/* エンディングの後ろにまだ曲（例: エンディング→イントロ/本体）が続く場合、
-			   最終小節の後半2拍を V7 ターンアラウンドにして無音・ブツ切れを防ぎ滑らかに次へ繋ぐ！ */
-			if (rem == 0 && bars[i].hasNextBar) {
-				bars[i].root2 = (tonic + 7) % 12;
-				bars[i].type2 = isPow ? CH_POW : CH_7;
-			} else {
-				bars[i].root2 = -1;
-				bars[i].type2 = 0;
-			}
+			int pos = (rem == 0) ? 7 : ((rem == 1) ? 6 : (k & 7));
+			int offE = 0, tyE = homeType;
+			chordFromTable(3, (arr ^ variation) & 3, pos, &offE, &tyE);
+			putChord(bars[i], offE, tyE);
 			continue;
 		}
 		if (bars[i].section == SEC_BREAK) {
-			/* 間奏: 1コード固定を完全撤廃！
-			   1〜2小節は IV->V7 の劇的ブレイク、4小節以上は8小節ごとに展開する本格ブリッジ＆ソロ進行！ */
 			if (bars[i].voiced && !useProg) continue;
+			/* 間奏専用テーブル（kScChord[style][2]）。本体とは明確に別進行。 */
 			int blkLen = (bars[i].secBlk > 0) ? bars[i].secBlk : breakTot;
 			int k = (bars[i].secBlk > 0) ? bars[i].secLocal : breakCur++;
+			if (blkLen < 1) blkLen = 1;
 			int rem = blkLen - 1 - k;
+			int pos = (rem == 0) ? 7 : (k & 7);
 			int offK = 0, tyK = homeType;
-			if (blkLen <= 2) {
-				if (rem == 0) { offK = 7; tyK = isPow ? CH_POW : CH_7; }
-				else { offK = isMinor ? 5 : 5; tyK = isPow ? CH_POW : (isMinor ? CH_MIN : (isRich ? CH_MAJ7 : CH_MAJ)); }
-			} else {
-				int seg = (k / 8) & 3;
-				int p8 = k & 7;
-				if (seg == 0) {
-					/* 第1段: 平行調/サブドミナント始動の本格ブリッジ */
-					if (isPow) decodePacked(kPowBrg[p8], offK, tyK);
-					else if (fam == FAM_JAZZ || style == SC_AS_BOSSA || style == SC_AS_FUSION)
-						decodePacked(kBrgJazz[p8], offK, tyK);
-					else decodePacked(isMinor ? kBrgMin[p8] : kBrgMaj[p8], offK, tyK);
-				} else if (seg == 1) {
-					/* 第2段: 熱いソロ展開（進行Bのリハーモ） */
-					offK = (int)stepB[(p8 + 2) % nB].off;
-					tyK = (int)stepB[(p8 + 2) % nB].type;
-					if (p8 == 6) { offK = isMinor ? 8 : 9; tyK = isPow ? CH_POW : (isMinor ? CH_MAJ : CH_MIN); }
-					else if (p8 == 7) { offK = 7; tyK = isPow ? CH_POW : CH_7; }
-				} else if (seg == 2) {
-					/* 第3段: 転調感ある高揚ビルド進行 */
-					decodePacked(isPow ? kPowPre[p8] : (isMinor ? kPreMin[p8] : kPreMaj[p8]), offK, tyK);
-				} else {
-					/* 第4段: クライマックスソロ→サビ突入へ導く */
-					offK = (int)stepB[(p8 + 4) % nB].off;
-					tyK = (int)stepB[(p8 + 4) % nB].type;
-					if (p8 == 4) { offK = isMinor ? 5 : 5; tyK = isPow ? CH_POW : (isMinor ? CH_MIN : CH_MAJ); }
-					else if (p8 == 5) { offK = isMinor ? 8 : 4; tyK = isPow ? CH_POW : (isMinor ? CH_MAJ : CH_MIN); }
-				}
-				/* ブロック最終2小節は必ず ii(iv) -> V7(sus4) で次セクションへ爆発突入 */
-				if (rem == 0) {
-					offK = 7;
-					tyK = isPow ? CH_POW : CH_7;
-				} else if (rem == 1 && blkLen >= 4) {
-					offK = isMinor ? 5 : 2;
-					tyK = isPow ? CH_POW : (isRich ? CH_M7 : CH_MIN);
-				}
-			}
-			bars[i].root = (tonic + offK) % 12;
-			bars[i].type = tyK;
-			bars[i].root2 = -1;
-			bars[i].type2 = 0;
+			chordFromTable(2, ((arr ^ 1) ^ variation) & 3, pos, &offK, &tyK);
+			putChord(bars[i], offK, tyK);
 			continue;
 		}
 		int rawBody = (bars[i].section == SEC_BODY) ? (bars[i].nodeHasOpt ? bars[i].bodyIdx : body++) : 0;
 		int at = (bars[i].section == SEC_BODY && s_planN > 0) ? (rawBody % s_planN) : rawBody;
-		const BarPlan& pl = PlanOfBar(at);
-		/* 既存メロディ/コードから和声が解析されている小節は、useProg 明示時以外そのまま尊重 */
 		if (bars[i].voiced && !useProg) continue;
-		int off = 0, ty = CH_MAJ;
-		const int rot = (int)(ap.progRot & 3);
-		const int cyc = at / 64; /* 1ループ内64小節超えの周回で変化（s_planN折り返しによりループ周回は同一進行を保証） */
-
+		int off = 0, ty = homeType;
 		if (isBlues12) {
 			int p12 = at % 12;
 			int chorus = at / 12;
 			static const int bOff[12] = { 0, 0, 0, 0, 5, 5, 0, 0, 7, 5, 0, 7 };
 			off = bOff[p12];
-			ty = CH_7;
-			if (p12 == 1 && ((chorus + pat) & 1)) off = 5;
-			else if (p12 == 7 && chorus >= 1) { off = 9; ty = CH_7; }
-			else if (p12 == 8 && (chorus & 1)) { off = 2; ty = CH_M7; }
-			else if (p12 == 9 && (chorus & 1)) { off = 7; ty = CH_7; }
+			ty = CH_MAJ;
+			if (p12 == 1 && ((chorus + arr) & 1)) off = 5;
+			else if (p12 == 5 && (arr & 2)) off = 0;
+			else if (p12 == 7 && (chorus + (arr & 1))) { off = 9; ty = CH_MIN; }
+			else if (p12 == 8 && ((chorus + arr) & 1)) { off = 2; ty = CH_MIN; }
+			else if (p12 == 9 && ((chorus + arr) & 1)) { off = 7; ty = CH_MAJ; }
+			else if ((arr & 4) && p12 == 10) { off = 5; ty = CH_MAJ; }
 		} else {
-			int p8 = pl.phraseBar & 7;
-			int idxA = (p8 + rot + (cyc & 1 ? 2 : 0)) % nA;
-			int idxB = (p8 + (rot >> 1) + (cyc & 1 ? 4 : 0)) % nB;
-			switch (pl.sec) {
-			case 0: /* A1: スタイル本来の進行 A */
-				off = (int)stepA[idxA].off;
-				ty = (int)stepA[idxA].type;
-				break;
-			case 1: /* A2: 進行 A の代理和音リハーモ＋後半ターンアラウンド（A1の単純コピーにしない） */
-				off = (int)stepA[idxA].off;
-				ty = (int)stepA[idxA].type;
-				if (p8 == 2) { off = isMinor ? 3 : 4; ty = isPow ? CH_POW : (isMinor ? CH_MAJ : (isRich ? CH_M7 : CH_MIN)); }
-				else if (p8 == 3) { off = isMinor ? 8 : 9; ty = isPow ? CH_POW : (isMinor ? CH_MAJ : (isRich ? CH_M7 : CH_MIN)); }
-				else if (p8 == 6) { off = isMinor ? 5 : 2; ty = isPow ? CH_POW : (isRich ? CH_M7 : CH_MIN); }
-				else if (p8 == 7) { off = 7; ty = isPow ? CH_POW : CH_7; }
-				break;
-			case 2: /* B1: 前サビ（テンション上昇→V7） */
-				decodePacked(isPow ? kPowPre[p8] : (isMinor ? kPreMin[p8] : kPreMaj[p8]), off, ty);
-				break;
-			case 3: /* C1: サビ1（スタイルの進行 B） */
-				off = (int)stepB[idxB].off;
-				ty = (int)stepB[idxB].type;
-				break;
-			case 4: /* A3: 2番A（リハーモナイズ版：A1の複製にしない） */
-				off = (int)stepA[(p8 + 4 + rot) % nA].off;
-				ty = (int)stepA[(p8 + 4 + rot) % nA].type;
-				if (p8 == 0) { off = (int)stepA[0].off; ty = (int)stepA[0].type; }
-				else if (p8 == 2) { off = isMinor ? 3 : 4; ty = isPow ? CH_POW : (isMinor ? CH_MAJ : (isRich ? CH_M7 : CH_MIN)); }
-				else if (p8 == 7) { off = 7; ty = isPow ? CH_POW : CH_7; }
-				break;
-			case 5: /* D: ブリッジ（調性を保った展開） */
-				if (isPow) decodePacked(kPowBrg[p8], off, ty);
-				else if (fam == FAM_JAZZ || style == SC_AS_BOSSA || style == SC_AS_FUSION)
-					decodePacked(kBrgJazz[p8], off, ty);
-				else decodePacked(isMinor ? kBrgMin[p8] : kBrgMaj[p8], off, ty);
-				break;
-			case 6: /* E: ソロ／クライマックス準備 */
-				if (p8 < 4) {
-					off = (int)stepB[(p8 + 4) % nB].off;
-					ty = (int)stepB[(p8 + 4) % nB].type;
-				} else if (p8 < 7) {
-					off = (int)stepA[(p8 + 2) % nA].off;
-					ty = (int)stepA[(p8 + 2) % nA].type;
-				} else {
-					off = 7;
-					ty = isPow ? CH_POW : ((pat & 1) ? CH_SUS : CH_7);
-				}
-				break;
-			default: /* C2: 大サビ（C1の複製にせず前半リハーモ＋後半感動終止） */
-				if (p8 < 4) {
-					if (isPow) decodePacked(kPowBrg[p8], off, ty);
-					else decodePacked(isMinor ? kBrgMin[p8] : kBrgMaj[p8], off, ty);
-				} else {
-					off = (int)stepB[idxB].off;
-					ty = (int)stepB[idxB].type;
-				}
-				if (p8 == 5) { off = isMinor ? 8 : 9; ty = isPow ? CH_POW : (isMinor ? CH_MAJ : (isRich ? CH_M7 : CH_MIN)); }
-				else if (p8 == 6) { off = isMinor ? 5 : 2; ty = isPow ? CH_POW : (isRich ? CH_M7 : CH_MIN); }
-				else if (p8 == 7) { off = (pl.turn == 3) ? 0 : 7; ty = (pl.turn == 3) ? homeType : (isPow ? CH_POW : CH_7); }
-				break;
-			}
+			const BarPlan& pl = PlanOfBar(at);
+			int lane = (arr + (pl.sec >= 3 ? 1 : 0) + (pl.sec >= 6 ? 1 : 0) + (variation & 1)) & 3;
+			chordFromTable(1, lane, at & 7, &off, &ty);
 		}
-
-		if (off < 0) off = 0;
-		if (ty < 0 || ty > CH_POW) ty = CH_MAJ;
-		int root = (tonic + off) % 12;
-		if (root < 0) root += 12;
-		bars[i].root = root;
-		bars[i].type = ty;
-		bars[i].root2 = -1;
-		bars[i].type2 = 0;
+		putChord(bars[i], off, ty);
 	}
 
-	/* 2パス目: 次の小節の根音を見た上で、音楽的な半小節パッシング/ドミナント分割(root2)を置く。
-	   ・nodeHasOpt 時は bodyIdx を使い、「| ループ」や間奏明けの2回目本体でも100%一致させる！
-	   ・ジャズ/ゴスペル/ボサ/フュージョン以外では非ダイアトニックなセカンダリー・ドミナント(B7/E7等)による
-	     不協和を避け、ダイアトニック経過和音(V/IV/ii)のみを使う！ */
-	body = 0;
-	const int allowSecDom = (fam == FAM_JAZZ || fam == FAM_BOSSA || fam == FAM_BLUES
-		|| style == SC_AS_GOSPEL || style == SC_AS_FUSION || style == SC_AS_NEOSOUL || style == SC_AS_BIGBAND);
+	/* 小節の途中で和音を変えない。パッドやフック反復が前の和音を引きずって不協和になる。 */
 	for (int i = 0; i < nBars; i++) {
-		if (bars[i].section != SEC_BODY || bars[i].len < 168) continue;
-		int rawB = bars[i].nodeHasOpt ? bars[i].bodyIdx : body++;
-		int at = (s_planN > 0) ? (rawB % s_planN) : rawB;
-		if (!useProg && bars[i].voiced) continue;
-		const BarPlan& pl = PlanOfBar(at);
-		if (pl.turn == 3) continue;
-		int nextRoot = (i + 1 < nBars && bars[i + 1].root >= 0) ? bars[i + 1].root : tonic;
-		int wantHalf = 0;
-		if (pl.turn == 2) wantHalf = 1; /* 8小節末のターンアラウンド */
-		else if (allowSecDom && halfStyle && (pl.sec >= 3 || (pl.varBits & 1))) wantHalf = ((at + pat) & 1);
-		else if (pl.sec == 7 && (pl.phraseBar == 6)) wantHalf = 1;
-		if (!wantHalf) continue;
-		int r2, t2;
-		if (allowSecDom) {
-			/* ジャズ/フュージョン系のみ次コードへの洗練された V7 パッシング */
-			r2 = (nextRoot + 7) % 12;
-			t2 = isPow ? CH_POW : CH_7;
-			if (r2 == bars[i].root) {
-				r2 = (tonic + (isMinor ? 10 : 5)) % 12;
-				t2 = isPow ? CH_POW : (isRich ? CH_MAJ7 : CH_MAJ);
-			}
-		} else {
-			/* 一般ポップス/ロック/EDM/バラード等: 100%ダイアトニックな V(7) または IV 経過和音で澄んだ進行 */
-			int vRoot = (tonic + 7) % 12;
-			if (bars[i].root != vRoot) {
-				r2 = vRoot;
-				t2 = isPow ? CH_POW : (isRich ? CH_7 : CH_MAJ);
-			} else {
-				r2 = (tonic + 5) % 12;
-				t2 = isPow ? CH_POW : (isMinor ? CH_MIN : CH_MAJ);
-			}
-		}
-		bars[i].root2 = r2;
-		bars[i].type2 = t2;
+		bars[i].root2 = -1;
+		bars[i].type2 = 0;
 	}
 }
 
@@ -4666,12 +4537,14 @@ struct LineSong {
 static LineSong s_song;
 static uint32_t s_wroteMel;
 static uint32_t s_wroteDrum;
-static int s_barNotes;
-static int s_putForce;
 static int s_nextRootPc = -1;
 static int s_secIdx = 0;  /* イントロ/ブレイク内の現在小節番号 (0..) */
 static int s_secLen = 1;  /* イントロ/ブレイクの総小節数 */
 static int s_endRem = 0;  /* エンディングの残り小節数 (0 = 最終小節) */
+
+#include "CSasamiScoreEngine.inl"
+static int s_barNotes;
+static int s_putForce;
 
 static int ScaleOff(int scale, int deg)
 {
@@ -5657,6 +5530,172 @@ static void PaintDrummerLayer(Ctx* c, int ch, int di, int style, int pat, int ba
 	}
 }
 
+static uint16_t Rot16(uint16_t m, int n)
+{
+	n &= 15;
+	if (!n || !m) return m;
+	return (uint16_t)((m << n) | (m >> (16 - n)));
+}
+
+/* ドラムはスタイルの kStyleExtra をアレンジで組み替える。族共通の4つ打ち型では潰さない。 */
+static void StyleDrumForArrange(int style, int pat, int bar, int section, int div, int ending, uint16_t* drm)
+{
+	if (!drm) return;
+	if (style < 0 || style >= SC_AS_COUNT) style = 0;
+	if (div < 1) div = 1;
+	if (div > 16) div = 16;
+	const StyleExtra& x = kStyleExtra[style];
+	const StyleDef& d = kDef[style];
+	const int a = pat & 15;
+	uint16_t kick = x.kickA;
+	uint16_t snare = x.snareA;
+	uint16_t hat = x.arpA;
+	uint16_t ohat = 0;
+	uint16_t ride = 0;
+	switch (a) {
+	case 0: break;
+	case 1: kick = x.kickB; snare = x.snareB; hat = x.arpB; break;
+	case 2:
+		kick = (uint16_t)(x.kickA & 0x0101);
+		snare = (uint16_t)(x.snareA & 0x1010);
+		hat = (uint16_t)(x.arpA & 0x1111);
+		break;
+	case 3:
+		kick = Rot16(x.kickA, 2);
+		snare = x.snareB;
+		hat = (uint16_t)(x.arpA & 0x4444);
+		ohat = (uint16_t)(x.arpB & 0x4444);
+		break;
+	case 4:
+		kick = (uint16_t)((x.kickA & 0x3333) | (x.kickB & 0xCCCC));
+		snare = x.snareA;
+		hat = x.chordA;
+		break;
+	case 5:
+		kick = (uint16_t)(x.kickA & 0x1111);
+		snare = x.snareB;
+		hat = 0;
+		ride = x.arpA;
+		break;
+	case 6:
+		kick = (uint16_t)(x.kickB & 0x0001);
+		snare = (uint16_t)(x.snareA & 0x0100);
+		hat = (uint16_t)(x.arpA & 0x0101);
+		break;
+	case 7:
+		kick = (uint16_t)(x.kickA | Rot16(x.kickA, 1));
+		snare = x.snareB;
+		hat = (uint16_t)(x.arpA | x.arpB);
+		break;
+	case 8:
+		kick = x.kickB;
+		snare = Rot16(x.snareA, 1);
+		hat = (uint16_t)(x.arpB & 0x5555);
+		break;
+	case 9:
+		kick = (uint16_t)(x.kickA & 0x4444);
+		if (!kick) kick = Rot16(x.kickA, 2);
+		snare = (uint16_t)(x.snareB & 0x4444);
+		hat = (uint16_t)(x.arpA & 0x4444);
+		ohat = (uint16_t)(x.chordB & 0x4444);
+		break;
+	case 10:
+		kick = (uint16_t)(x.kickA | x.kickB | Rot16(x.kickA, 1));
+		snare = (uint16_t)(x.snareA | x.snareB);
+		hat = (uint16_t)(x.arpA | x.arpB);
+		break;
+	case 11:
+		kick = x.kickA;
+		snare = x.snareA;
+		hat = x.arpB;
+		ohat = (uint16_t)(x.chordA & 0x2222);
+		break;
+	case 12:
+		kick = (uint16_t)(x.kickB & 0x0101);
+		snare = 0;
+		hat = 0;
+		ride = (uint16_t)(x.arpA & 0x1111);
+		break;
+	case 13:
+		if (bar & 1) {
+			kick = (uint16_t)(x.kickA & 0x1111);
+			hat = (uint16_t)(x.arpA & 0x1111);
+			snare = x.snareA;
+		} else {
+			kick = x.kickB;
+			hat = x.arpB;
+			snare = x.snareB;
+		}
+		break;
+	case 14: {
+		int q = bar & 3;
+		if (q == 0) { kick = (uint16_t)(x.kickA & 0x0001); hat = (uint16_t)(x.arpA & 0x1111); }
+		else if (q == 1) { kick = x.kickA; hat = (uint16_t)(x.arpA & 0x5555); }
+		else if (q == 2) { kick = x.kickB; hat = x.arpB; }
+		else { kick = (uint16_t)(x.kickA | x.kickB); hat = (uint16_t)(x.arpA | x.arpB); }
+		snare = (q >= 2) ? x.snareB : x.snareA;
+		break;
+	}
+	default:
+		kick = Rot16(x.kickB, (style & 3) + 1);
+		snare = Rot16(x.snareA, 3);
+		hat = Rot16(x.arpA, 4);
+		break;
+	}
+	if (!kick) kick = x.kickA ? x.kickA : Bits(d.kick);
+	if (!snare && section != SEC_INTRO) snare = x.snareA ? x.snareA : Bits(d.snare);
+	if (!hat && !ride) hat = x.arpA ? x.arpA : Bits(d.hat);
+	if (style == SC_AS_WALTZ || style == SC_AS_SWING3 || div == 12) {
+		kick = (uint16_t)(kick & 0x0111);
+		snare = (uint16_t)(snare & 0x0110);
+		hat = (uint16_t)(hat & 0x0111);
+		ohat = (uint16_t)(ohat & 0x0110);
+		ride = (uint16_t)(ride & 0x0111);
+	}
+	if (section == SEC_INTRO && !ending) {
+		int sh = style & 3;
+		uint16_t front = (uint16_t)(0x00FFu >> sh);
+		if (!front) front = 0x00FF;
+		kick = (uint16_t)(kick & front);
+		hat = (uint16_t)(hat & (uint16_t)(0x5555u | ((style & 1) ? 0x2222u : 0)));
+		ohat = 0;
+		if (!kick) kick = (uint16_t)((x.kickA ? x.kickA : (uint16_t)1) & 0x0001);
+		if ((bar & 3) == 0) snare = 0;
+		else if ((bar & 3) == 3) {
+			kick = x.kickA ? x.kickA : kick;
+			hat = x.arpA ? x.arpA : hat;
+			snare = x.snareA;
+		}
+	} else if (section == SEC_BREAK && !ending) {
+		uint16_t keep = (uint16_t)(0x1111u | (uint16_t)((style * 3) & 0x0F0F));
+		kick = (uint16_t)(kick & keep);
+		hat = (uint16_t)(hat & 0x5555);
+		ohat = 0;
+		if (!kick) kick = (uint16_t)((x.kickA ? x.kickA : (uint16_t)1) & 0x0001);
+		if ((bar & 3) == 3) snare = (uint16_t)(snare | 0xF000);
+	} else if (ending) {
+		kick = (uint16_t)((kick & 0x0001) | 0x0001);
+		snare = (uint16_t)(snare & 0x0001);
+		hat = (uint16_t)(hat & 0x0001);
+		ohat = 0;
+	}
+	auto fit = [&](uint16_t m) -> uint16_t {
+		if (div >= 16) return m;
+		uint16_t o = 0;
+		for (int i = 0; i < div; i++) {
+			int src = (i * 16) / div;
+			if (m & (uint16_t)(1u << src))
+				o = (uint16_t)(o | (uint16_t)(1u << i));
+		}
+		return o;
+	};
+	drm[DV_KICK] = fit(kick);
+	drm[DV_SNARE] = fit(snare);
+	drm[DV_HAT] = fit(hat);
+	drm[DV_OHAT] = fit(ohat);
+	drm[DV_RIDE] = fit(ride);
+}
+
 static void PaintPulse(int style, int pat, int bar, int section, int div, int ending, uint16_t* drm)
 {
 	if (!drm || div < 1) return;
@@ -5691,6 +5730,22 @@ static void PaintPulse(int style, int pat, int bar, int section, int div, int en
 		if (s >= div) s = div - 1;
 		bit(voice, s);
 	};
+
+	StyleDrumForArrange(style, pat, bar, section, div, ending, drm);
+	if (!quiet && !ending && (section == SEC_BODY || section == SEC_END) && (bar % 8) == 0)
+		bit(DV_CRASH, 0);
+	if (!quiet && !ending && section == SEC_INTRO && s_secLen > 0 && s_secIdx + 1 >= s_secLen) {
+		int fStart = (div * 3) / 4;
+		if (fStart < 0) fStart = 0;
+		for (int s = fStart; s < div; s++) bit(DV_SNARE, s);
+		bit(DV_CRASH, 0);
+	}
+	if (ending) {
+		bit(DV_KICK, 0);
+		bit(DV_CRASH, 0);
+		if (!quiet) bit(DV_SNARE, 0);
+	}
+	return;
 
 	/* 共通アレンジ・ドラム装飾ヘルパ（イントロ/間奏/エンディングでも A〜P の個性を一貫表現） */
 	const int pat16All = pat & 15;
@@ -10024,16 +10079,13 @@ static void ApplySongFlow(Ctx* c, int fromIdx, const BarInfo* b, int flow, int p
 					int dir = (goal > prev) ? 1 : (goal < prev ? -1 : 0);
 					int dist = goal - prev;
 					if (dist < 0) dist = -dist;
-					m = prev + dir * (dist > 2 ? 2 : dist);
+					m = FlowNearest(prev + dir * (dist > 2 ? 2 : dist), root, type);
 				} else {
 					int dlt = m - prev;
 					if (dlt > 2 || dlt < -2) {
 						int dir = (dlt > 0) ? 1 : -1;
 						int stepped = prev + dir * 2;
-						int snapped = FlowNearest(stepped, root, type);
-						int sd = snapped - stepped;
-						if (sd < 0) sd = -sd;
-						m = (sd <= 2) ? snapped : stepped;
+						m = FlowNearest(stepped, root, type);
 					}
 				}
 				if (m < 0) m = 0;
@@ -10083,8 +10135,10 @@ static void ApplySongFlow(Ctx* c, int fromIdx, const BarInfo* b, int flow, int p
 			if (six < 2) six = 2;
 			if (each > six) each = six;
 			if (each < 2) continue;
-			int dir = (perCh[hits[k].ch] & 1) ? -1 : 2;
-			int m = hits[k].midi + dir;
+			int dir = (perCh[hits[k].ch] & 1) ? -3 : 4;
+			int rootO = b->root, typeO = b->type;
+			chordAt(gap0, &rootO, &typeO);
+			int m = FlowNearest(hits[k].midi + dir, rootO, typeO);
 			if (m < 0) m = 0;
 			if (m > 127) m = 127;
 			int vel = 70;
@@ -11115,6 +11169,22 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 		i = j;
 	}
 	SetHeadTempo(&ctx, StyleBpm(opt->style), rewrite, opt->docTempoT);
+	/* 書き出しはテンポ帯を見にいく。初期値 120 の帯だけスタイル BPM に替える。 */
+	if (opt->ui) {
+		const int bpm = StyleBpm(opt->style);
+		int cols = ScStaffStripColCount(opt->ui);
+		if (cols < 1) cols = 1;
+		if (cols > SC_STRIP_COLS_MAX) cols = SC_STRIP_COLS_MAX;
+		int custom = 0;
+		for (int c = 0; c < cols; c++) {
+			const int v = (int)opt->ui->globalTempoStrip[c];
+			if (v >= 40 && v != 120) { custom = 1; break; }
+		}
+		if (!custom && bpm >= 40 && bpm <= 255) {
+			for (int c = 0; c < cols; c++)
+				opt->ui->globalTempoStrip[c] = (uint8_t)bpm;
+		}
+	}
 	{
 		const int stIdx = (opt->style >= 0 && opt->style < SC_AS_COUNT) ? opt->style : 0;
 		s_styleRev = kStyleExtra[stIdx].rev;
@@ -11526,6 +11596,24 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 		/* エンディングの後ろに曲が続く場合、最終小節でも s_endRem=1 として白玉停止を防ぎターンアラウンド演奏させる */
 		s_endRem = (b.section == SEC_END) ? ((endFromEnd <= 0 && b.hasNextBar) ? 1 : endFromEnd) : 0;
 		const int barWrote = *evCount;
+		{
+			int local = (b.section == SEC_BODY) ? barAt : (secActive ? (int)b.secLocal : barAt);
+			/* 同一時刻(t0)に並ぶ並列カード数を検出し、ブランチ番号と並列数を伴奏エンジンへ渡す。 */
+			int parIdx = 0, parCount = 0;
+			for (int pj = 0; pj < nBars; pj++) {
+				if (bars[pj].t0 == b.t0) {
+					if (pj < bi) parIdx++;
+					parCount++;
+				}
+			}
+			ScoreWriteBar(&ctx, &b, opt->style, curPat, curDrum, local, finalEndBar ? 1 : 0,
+				parIdx, parCount,
+				nDrum, drumChs, drumChSlot,
+				nBass, bassCh, nChord, chordCh, nPad, padCh,
+				nArp, arpCh, nHarm, harmCh, nStab, stabCh, nCnt, cntCh,
+				nColor, colorCh, melodyCh, genMel, curForm);
+		}
+		if (0) {
 		PaintPulse(opt->style, curPat, barAt, b.section, div,
 			finalEndBar ? 1 : 0, drm);
 		ApplyDrumArrange(opt->style, curDrum, barAt, b.section, div, finalEndBar ? 1 : 0, drm);
@@ -12035,6 +12123,7 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 				WriteBgmLead(&ctx, melodyCh, &b, barAt, opt->style, patVar, form, echo);
 			}
 
+		}
 		}
 		{
 			int flowPos = barAt;

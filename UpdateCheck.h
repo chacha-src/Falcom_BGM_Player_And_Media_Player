@@ -5,6 +5,15 @@
 #define WM_APP_UPDATE_PEEK       (WM_APP + 100)
 #define WM_APP_UPDATE_PREFS      (WM_APP + 101)
 
+// 起動時の本体更新・Plugins アーカイブの日付確認を並列で一括先行取得する（オフライン時は即スキップ）
+void UpdateCheckPrefetchStartup();
+
+// 起動時プリフェッチ済みの Plugins.oxz/7z/zip 情報を取得（キャッシュ未使用時は false）
+bool UpdateCheckGetStartupPluginsArchive(TCHAR* outUrl, int cchUrl, time_t* outModified, bool* outOffline);
+
+// 起動時プリフェッチ済みの本体更新アーカイブ URL を取得（キャッシュ未使用時は false）
+bool UpdateCheckGetCachedUpdateUrl(TCHAR* outUrl, int cchUrl, time_t* outModified);
+
 // メイン画面を作る前に一度だけ同期確認し、更新があれば更新・再起動する
 void RunStartupUpdateCheck();
 
@@ -27,10 +36,14 @@ void UpdateBusyPumpUi();
 bool EnsureBonusImages(int kind);
 /* ネット確認なし。ローカルに必要 bin／png が揃っているかだけ見る（窓を先に出す判定用）。 */
 bool BonusImagesLocal(int kind);
+/* ネット確認なし。現在の品質設定でタクティクス BGM がローカルに揃っているかだけ見る。 */
+bool TacticsBgmLocalReady();
 /* タクティクス BGM がローカルに無ければ受け取る。揃っていればネット確認せずすぐ戻る。 */
 bool EnsureTacticsBgmReadyForOpen();
 /* おまけ／BGM の確認・ダウンロード・展開中か（二重起動抑止用）。 */
 bool IsUpdateBonusBusy();
+/* 受け取り進捗窓。出ていなければ NULL。 */
+HWND UpdateBusyHwnd();
 
 /* tacticsbgm\hires\*.Hires。無ければ受け取り、サーバの方が新しければ取り直す。 */
 void EnsureTacticsHiresAvailable(bool refreshIfNewer);
