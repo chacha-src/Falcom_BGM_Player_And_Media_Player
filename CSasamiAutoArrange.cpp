@@ -171,6 +171,22 @@ static const wchar_t* StyleNm(int style)
 	case SC_AS_BIGBAND: return LL14(L"ビッグバンド・ショー", L"Big Band Show", L"Big Band Show", L"Big Band Show", L"Big Band Show", L"빅밴드 쇼", L"大乐队爵士", L"بيغ باند", L"Биг-бэнд", L"Big Band Show", L"Big Band Show", L"Big Band Show", L"Big Band Show", L"Big Band Show");
 	case SC_AS_ACIDJAZZ: return LL14(L"アシッドジャズ", L"Acid Jazz", L"Acid Jazz", L"Acid Jazz", L"Acid Jazz", L"애시드 재즈", L"迷幻爵士", L"أسيد جاز", L"Эйсид-джаз", L"Acid Jazz", L"Acid Jazz", L"Acid Jazz", L"Acid Jazz", L"Acid Jazz");
 	case SC_AS_DEEPHOUSE: return LL14(L"ディープハウス", L"Deep House", L"Deep House", L"Deep House", L"Deep House", L"딥 하우스", L"深邃浩室", L"ديب هاوس", L"Дип-хаус", L"Deep House", L"Deep House", L"Deep House", L"Deep House", L"Deep House");
+	case SC_AS_TROPICALHOUSE: return LL14(L"トロピカルハウス（艶）", L"Tropical House", L"Tropical House", L"Tropical House", L"Tropical House", L"트로피컬 하우스", L"热带浩室", L"تروبيكال هاوس", L"Тропикал-хаус", L"Tropical House", L"Tropical House", L"Tropical House", L"Tropical House", L"Tropical House");
+	case SC_AS_FUTURERNB: return LL14(L"フューチャーR&B（艶）", L"Future R&B", L"Future R&B", L"Future R&B", L"Future R&B", L"퓨처 R&B", L"未来R&B", L"فيوتشر R&B", L"Фьючер-R&B", L"Future R&B", L"Future R&B", L"Future R&B", L"Future R&B", L"Future R&B");
+	case SC_AS_ALTRNB: return LL14(L"オルタナティブR&B（艶）", L"Alternative R&B", L"R&B alternatif", L"R&B alternativo", L"R&B alternativo", L"얼터너티브 R&B", L"另类R&B", L"R&B بديل", L"Альт-R&B", L"Alternative R&B", L"R&B alternativo", L"Alternative R&B", L"Alternatywny R&B", L"Alternatif R&B");
+	case SC_AS_SLOWJAM: return LL14(L"スロウジャム／センシュアル（艶）", L"Slow Jam / Sensual", L"Slow Jam", L"Slow Jam", L"Slow Jam", L"슬로우 잼", L"慢板柔情", L"سلو جام", L"Слоу-джем", L"Slow Jam", L"Slow Jam", L"Slow Jam", L"Slow Jam", L"Slow Jam");
+	case SC_AS_LOUNGE: return LL14(L"ミッドナイトラウンジ", L"Midnight Lounge", L"Lounge de minuit", L"Lounge mezzanotte", L"Lounge medianoche", L"미드나잇 라운지", L"午夜酒廊", L"لاونج ليلي", L"Ночной лаунж", L"Midnight Lounge", L"Lounge noturno", L"Midnight Lounge", L"Nocny Lounge", L"Gece Lounge");
+	case SC_AS_NOIRJAZZ: return LL14(L"ノワールジャズ", L"Noir Jazz", L"Jazz noir", L"Jazz noir", L"Jazz noir", L"누아르 재즈", L"黑色爵士", L"جاز نوار", L"Нуар-джаз", L"Noir-Jazz", L"Jazz noir", L"Noir-jazz", L"Jazz noir", L"Noir caz");
+	case SC_AS_DREAMPOP: return LL14(L"ドリームポップ", L"Dream Pop", L"Dream Pop", L"Dream Pop", L"Dream Pop", L"드림 팝", L"梦幻流行", L"دريم بوب", L"Дрим-поп", L"Dream Pop", L"Dream Pop", L"Dream Pop", L"Dream Pop", L"Dream Pop");
+	case SC_AS_TRIPHOP: return LL14(L"トリップホップ", L"Trip-Hop", L"Trip-Hop", L"Trip-Hop", L"Trip-Hop", L"트립합", L"神游舞曲", L"تريب هوب", L"Трип-хоп", L"Trip-Hop", L"Trip-Hop", L"Trip-Hop", L"Trip-Hop", L"Trip-Hop");
+	case SC_AS_DORIAN: return LL14(L"ドリアン（モード）", L"Dorian Mode", L"Mode dorien", L"Modo dorico", L"Modo dórico", L"도리안 모드", L"多利亚调式", L"دوريان", L"Дорийский лад", L"Dorisch", L"Modo dórico", L"Dorisch", L"Dorycki", L"Doryen");
+	case SC_AS_PHRYGIAN: return LL14(L"フリジアン（モード）", L"Phrygian Mode", L"Mode phrygien", L"Modo frigio", L"Modo frigio", L"프리지안 모드", L"弗里吉亚调式", L"فريجيان", L"Фригийский лад", L"Phrygisch", L"Modo frígio", L"Frygisch", L"Frygijski", L"Frigyen");
+	case SC_AS_LYDIAN: return LL14(L"リディアン（モード）", L"Lydian Mode", L"Mode lydien", L"Modo lidio", L"Modo lidio", L"리디안 모드", L"利底亚调式", L"ليديان", L"Лидийский лад", L"Lydisch", L"Modo lídio", L"Lydisch", L"Lidyjski", L"Lidyen");
+	case SC_AS_MIXOLYDIAN: return LL14(L"ミクソリディアン（モード）", L"Mixolydian Mode", L"Mode mixolydien", L"Modo misolidio", L"Modo mixolidio", L"믹솔리디안 모드", L"混合利底亚调式", L"ميكسوليديان", L"Миксолидийский", L"Mixolydisch", L"Modo mixolídio", L"Mixolydisch", L"Miksolidyjski", L"Miksolidyen");
+	case SC_AS_OKINAWA: return LL14(L"沖縄・琉球", L"Okinawa / Ryukyu", L"Okinawa / Ryukyu", L"Okinawa / Ryukyu", L"Okinawa / Ryukyu", L"오키나와/류큐", L"冲绳/琉球", L"أوكيناوا", L"Окинава / Рюкю", L"Okinawa / Ryukyu", L"Okinawa / Ryukyu", L"Okinawa / Ryukyu", L"Okinawa / Riukiu", L"Okinawa / Ryukyu");
+	case SC_AS_WAFU: return LL14(L"和風・雅", L"Japanese / Wafu", L"Japonais / Wafu", L"Giapponese / Wafu", L"Japonés / Wafu", L"일본풍/와풍", L"和风/雅乐", L"ياباني تقليدي", L"Японский / Вафу", L"Japanisch / Wafu", L"Japonês / Wafu", L"Japans / Wafu", L"Japoński / Wafu", L"Japon / Wafu");
+	case SC_AS_ARABIAN: return LL14(L"アラビアン／中東", L"Arabian / Middle East", L"Arabe / Orient", L"Arabo / Medio Oriente", L"Árabe / Oriente", L"아라비안/중동", L"阿拉伯/中东", L"عربي / شرقي", L"Арабский / Восток", L"Arabisch / Orient", L"Árabe / Oriente", L"Arabisch / Oriënt", L"Arabski / Orient", L"Arap / Orta Doğu");
+	case SC_AS_NORDIC: return LL14(L"北欧フォーク", L"Nordic Folk", L"Folk nordique", L"Folk nordico", L"Folk nórdico", L"북유럽 포크", L"北欧民谣", L"فولك شمالي", L"Скандинавский фолк", L"Nordischer Folk", L"Folk nórdico", L"Noordse folk", L"Folk nordycki", L"İskandinav folk");
 	default: return L"?";
 	}
 }
@@ -454,30 +470,33 @@ static int StyleFam(int style)
 		return FAM_16;
 	case SC_AS_8BEAT: case SC_AS_ROCK: case SC_AS_PUNK: case SC_AS_GRUNGE:
 	case SC_AS_SURF: case SC_AS_SLOWROCK: case SC_AS_COUNTRY: case SC_AS_ACOUSTIC:
-	case SC_AS_PROGROCK: case SC_AS_VOCAROCK:
+	case SC_AS_PROGROCK: case SC_AS_VOCAROCK: case SC_AS_DREAMPOP: case SC_AS_MIXOLYDIAN:
 		return FAM_8;
 	case SC_AS_METAL: case SC_AS_DRUMSOLO:
 		return FAM_METAL;
 	case SC_AS_REGGAE: return FAM_REG;
 	case SC_AS_TECHNO: case SC_AS_HOUSE: case SC_AS_TRANCE: case SC_AS_EDM:
 	case SC_AS_SYNTHWAVE: case SC_AS_EUROBEAT: case SC_AS_CYBERPUNK: case SC_AS_DEEPHOUSE:
+	case SC_AS_TROPICALHOUSE:
 		return FAM_FLOOR;
 	case SC_AS_DNB: return FAM_DNB;
 	case SC_AS_HIPHOP: case SC_AS_LOFI: case SC_AS_BREAKS: case SC_AS_RNB:
 	case SC_AS_NEOSOUL: case SC_AS_CHILLHOP:
+	case SC_AS_FUTURERNB: case SC_AS_ALTRNB: case SC_AS_SLOWJAM: case SC_AS_TRIPHOP:
 		return FAM_HOP;
-	case SC_AS_FUNK: case SC_AS_SOUL: case SC_AS_GOSPEL: case SC_AS_ACIDJAZZ: return FAM_FUNK;
+	case SC_AS_FUNK: case SC_AS_SOUL: case SC_AS_GOSPEL: case SC_AS_ACIDJAZZ: case SC_AS_DORIAN: return FAM_FUNK;
 	case SC_AS_DISCO: return FAM_DISCO;
 	case SC_AS_BALLAD: case SC_AS_ENKA: case SC_AS_ORCH: case SC_AS_PIANO:
-	case SC_AS_CINEMATIC: case SC_AS_CELTIC:
+	case SC_AS_CINEMATIC: case SC_AS_CELTIC: case SC_AS_LYDIAN:
+	case SC_AS_OKINAWA: case SC_AS_WAFU: case SC_AS_NORDIC:
 		return FAM_BALLAD;
 	case SC_AS_WALTZ: case SC_AS_SWING3: case SC_AS_POLKA: return FAM_WALTZ;
-	case SC_AS_BOSSA: return FAM_BOSSA;
+	case SC_AS_BOSSA: case SC_AS_LOUNGE: return FAM_BOSSA;
 	case SC_AS_SAMBA: return FAM_SAMBA;
 	case SC_AS_SHUFFLE: case SC_AS_ROCKNROLL: return FAM_SHUF;
-	case SC_AS_JAZZ: case SC_AS_SWINGJAZZ: case SC_AS_BEBOP: case SC_AS_BIGBAND: return FAM_JAZZ;
+	case SC_AS_JAZZ: case SC_AS_SWINGJAZZ: case SC_AS_BEBOP: case SC_AS_BIGBAND: case SC_AS_NOIRJAZZ: return FAM_JAZZ;
 	case SC_AS_BLUES: case SC_AS_SLOWBLUES: return FAM_BLUES;
-	case SC_AS_LATIN: case SC_AS_FLAMENCO: return FAM_LATIN;
+	case SC_AS_LATIN: case SC_AS_FLAMENCO: case SC_AS_PHRYGIAN: case SC_AS_ARABIAN: return FAM_LATIN;
 	case SC_AS_SKA: return FAM_SKA;
 	case SC_AS_TRAP: case SC_AS_DRILL: case SC_AS_DUBSTEP: case SC_AS_FUTUREBASS: return FAM_TRAP;
 	case SC_AS_MARCH: case SC_AS_FANFARE: return FAM_MARCH;
@@ -585,7 +604,23 @@ static const uint8_t kProg[][5][8] = {
 	/* 68 CHILLHOP */   { Z(33,4,89,26,65,5,48,11), Z(32,5,88,24,66,4,49,12), Z(35,4,90,26,73,5,52,11), Z(33,0,89,27,65,4,48,11), Z(32,4,91,25,66,11,49,73) },
 	/* 69 BIGBAND */    { Z(32,0,48,26,61,56,65,66), Z(32,1,49,26,61,57,66,65), Z(33,0,48,27,61,56,65,57), Z(32,4,49,26,61,56,66,73), Z(32,0,48,25,61,57,65,56) },
 	/* 70 ACIDJAZZ */   { Z(36,7,89,27,4,65,61,11), Z(37,4,88,28,7,66,61,12), Z(33,7,90,27,5,65,62,11), Z(36,4,89,28,7,66,61,73), Z(37,7,91,27,4,65,61,11) },
-	/* 71 DEEPHOUSE */  { Z(38,4,89,88,5,90,48,98), Z(39,5,90,89,4,88,49,99), Z(38,4,91,88,11,89,50,98), Z(39,5,88,89,4,90,48,98), Z(38,4,89,90,5,88,49,11) }
+	/* 71 DEEPHOUSE */  { Z(38,4,89,88,5,90,48,98), Z(39,5,90,89,4,88,49,99), Z(38,4,91,88,11,89,50,98), Z(39,5,88,89,4,90,48,98), Z(38,4,89,90,5,88,49,11) },
+	/* 72 TROPICAL */   { Z(38,12,89,24,75,4,48,114), Z(39,4,90,12,75,24,49,11), Z(38,12,88,25,73,5,50,114), Z(35,4,89,12,75,24,48,98), Z(38,114,91,24,75,4,49,12) },
+	/* 73 FUTURERNB */  { Z(38,4,95,98,5,89,50,73), Z(39,5,89,98,4,94,48,11), Z(38,4,91,11,5,95,49,98), Z(35,4,89,98,26,90,50,75), Z(39,5,94,98,4,89,48,66) },
+	/* 74 ALTRNB */     { Z(39,4,94,26,89,5,48,73), Z(35,5,91,24,94,4,49,66), Z(38,4,89,26,95,5,52,75), Z(35,4,94,11,89,26,48,73), Z(39,5,91,26,89,4,49,98) },
+	/* 75 SLOWJAM */    { Z(35,5,89,26,66,4,48,11), Z(33,4,91,24,64,5,49,11), Z(35,5,88,26,66,4,52,73), Z(33,4,89,25,65,5,48,98), Z(35,5,91,26,66,4,49,64) },
+	/* 76 LOUNGE */     { Z(32,4,89,11,26,59,48,73), Z(35,5,88,11,24,66,49,11), Z(32,4,91,26,11,59,52,75), Z(35,4,89,11,26,65,48,98), Z(32,5,90,26,11,59,49,73) },
+	/* 77 NOIRJAZZ */   { Z(32,0,48,11,59,66,49,4), Z(32,4,49,26,59,66,48,11), Z(35,0,48,11,66,59,52,4), Z(32,4,48,26,59,73,49,11), Z(32,0,49,11,59,66,48,26) },
+	/* 78 DREAMPOP */   { Z(33,27,89,46,98,24,49,73), Z(35,27,95,8,91,25,48,98), Z(33,26,88,46,94,27,52,73), Z(33,27,90,98,89,24,49,11), Z(35,27,91,46,88,26,48,98) },
+	/* 79 TRIPHOP */    { Z(38,4,95,26,48,94,49,73), Z(35,4,94,24,48,89,52,68), Z(39,5,95,26,49,91,48,73), Z(38,4,89,11,48,95,49,75), Z(35,4,94,26,52,89,48,73) },
+	/* 80 DORIAN */     { Z(33,4,89,28,16,66,61,73), Z(36,7,88,27,4,73,62,11), Z(33,16,89,28,4,66,61,73), Z(35,4,90,27,16,65,61,11), Z(36,4,89,28,7,66,62,73) },
+	/* 81 PHRYGIAN */   { Z(35,24,48,46,68,104,49,73), Z(34,24,89,25,68,40,48,104), Z(35,24,49,46,73,104,52,68), Z(32,24,48,25,68,41,49,104), Z(35,24,89,46,68,104,48,75) },
+	/* 82 LYDIAN */     { Z(35,4,88,46,73,0,48,98), Z(33,0,91,46,73,4,49,11), Z(35,4,89,98,73,46,52,8), Z(33,5,88,46,75,4,48,98), Z(35,0,94,46,73,4,49,98) },
+	/* 83 MIXOLYDIAN */ { Z(34,29,18,25,27,61,48,73), Z(33,27,18,25,29,62,49,66), Z(34,18,48,27,29,61,49,73), Z(33,29,16,25,27,61,48,65), Z(34,27,18,25,30,61,49,73) },
+	/* 84 OKINAWA */    { Z(32,106,89,24,73,107,48,79), Z(33,106,48,25,79,24,49,73), Z(32,106,88,107,73,24,48,79), Z(33,24,89,106,73,107,49,79), Z(32,106,48,24,75,107,49,73) },
+	/* 85 WAFU */       { Z(32,107,48,106,77,49,52,73), Z(34,107,49,106,77,48,45,73), Z(32,106,48,107,77,49,52,115), Z(35,107,89,106,77,48,49,73), Z(32,107,48,106,77,45,49,107) },
+	/* 86 ARABIAN */    { Z(35,104,48,24,111,40,49,68), Z(32,24,48,104,68,40,49,111), Z(35,104,89,24,111,41,48,73), Z(33,104,48,46,68,40,49,111), Z(35,104,49,24,111,40,52,68) },
+	/* 87 NORDIC */     { Z(32,46,48,24,40,73,52,41), Z(35,46,49,25,40,73,48,110), Z(32,24,52,46,73,40,48,41), Z(33,46,48,24,110,73,49,40), Z(32,46,49,24,40,75,52,41) }
 };
 #undef Z
 static_assert(sizeof(kProg) / sizeof(kProg[0]) == SC_AS_COUNT, "kProg rows");
@@ -599,12 +634,14 @@ static int KitOf(int id, int pat)
 		return pat < 2 ? 16 : 8;
 	case SC_AS_JAZZ: case SC_AS_SWINGJAZZ: case SC_AS_BEBOP: case SC_AS_SWING3:
 	case SC_AS_BALLAD: case SC_AS_ENKA: case SC_AS_PIANO:
+	case SC_AS_LOUNGE: case SC_AS_NOIRJAZZ:
 		return pat < 3 ? 32 : 40;
 	case SC_AS_TECHNO: case SC_AS_HOUSE: case SC_AS_TRANCE: case SC_AS_DNB:
 	case SC_AS_TRAP: case SC_AS_DRILL: case SC_AS_EDM: case SC_AS_DUBSTEP:
 	case SC_AS_SYNTHWAVE: case SC_AS_CHIPTUNE: case SC_AS_GAME:
+	case SC_AS_DEEPHOUSE: case SC_AS_TROPICALHOUSE: case SC_AS_FUTURERNB: case SC_AS_ALTRNB:
 		return pat < 2 ? 25 : 24;
-	case SC_AS_ORCH: case SC_AS_FANFARE: case SC_AS_MARCH:
+	case SC_AS_ORCH: case SC_AS_FANFARE: case SC_AS_MARCH: case SC_AS_WAFU:
 		return 48;
 	default:
 		return pat == 0 ? 0 : 8;
@@ -983,6 +1020,86 @@ static const StyleDef kDef[SC_AS_COUNT] = {
 	  "x...x...x...x...","","..x...x...x...x.","..x...x...x...x.","","....x.......x...","","","",
 	  "1..1..5...1..2..","..x...x...x...x.",
 	  {38,4,89,88,5,90,48,98},{39,5,90,89,4,88,49,99} },
+	/* 72 トロピカルハウス */
+	{ 16,0,0,0,1, 4,25,
+	  "x...x...x...x...","","....x.......x...","..x...x...x...x.","......x.......x.","","","","",
+	  "1.....5.1...2...","x..x..x...x..x..",
+	  {38,12,89,24,75,4,48,114},{39,4,90,12,75,24,49,11} },
+	/* 73 フューチャーR&B */
+	{ 16,1,0,1,1, 4,25,
+	  "x.....x...x.....","","....x.......x...","x.x.x.xxx.x.x.xx","..............x.","","","","....x.......x...",
+	  "1.....5...1..8..","x.....x...x.....",
+	  {38,4,95,98,5,89,50,73},{39,5,89,98,4,94,48,11} },
+	/* 74 オルタナティブR&B */
+	{ 16,1,0,1,0, 4,25,
+	  "x.........x.....","....x.......x...","","x...x.x.x...x.x.","..............x.","","","","....x.......x...",
+	  "1.......5..8....","x.......x.......",
+	  {39,4,94,26,89,5,48,73},{35,5,91,24,94,4,49,66} },
+	/* 75 スロウジャム／センシュアル */
+	{ 16,1,0,1,0, 4,0,
+	  "x.......x..x....","....x.......x...","....x.......x...","x.x.x.x.x.x.x.x.","..............x.","","","","",
+	  "1.....5.1...2...","x.......x...x...",
+	  {35,5,89,26,66,4,48,11},{33,4,91,24,64,5,49,11} },
+	/* 76 ミッドナイトラウンジ */
+	{ 16,0,0,0,0, 4,32,
+	  "x..x..x.x..x..x.","","","x.x.x.x.x.x.x.x.","","","","","x..x..x...x..x..",
+	  "1..5..1.1..5..2.","x..x..x...x..x..",
+	  {32,4,89,11,26,59,48,73},{35,5,88,11,24,66,49,11} },
+	/* 77 ノワールジャズ */
+	{ 12,1,0,1,0, 4,40,
+	  "x.....x.....","...x.....x..","","...x.....x..","","x..x.xx..x.x","","","",
+	  "1..5..2..8..","x.....x..x..",
+	  {32,0,48,11,59,66,49,4},{32,4,49,26,59,66,48,11} },
+	/* 78 ドリームポップ */
+	{ 16,0,0,0,1, 4,0,
+	  "x.....x.x.......","....x.......x...","","x.x.x.x.x.x.x.x.","","x...x...x...x...","","","",
+	  "1...1...5...2...","x...x...x...x...",
+	  {33,27,89,46,98,24,49,73},{35,27,95,8,91,25,48,98} },
+	/* 79 トリップホップ */
+	{ 16,1,0,0,0, 4,25,
+	  "x..x......x.....","....x.......x...","","x.x...x.x.x...x.","..............x.","","","","",
+	  "1.......1..5....","x.......x.......",
+	  {38,4,95,26,48,94,49,73},{35,4,94,24,48,89,52,68} },
+	/* 80 ドリアン・グルーヴ */
+	{ 16,0,0,0,0, 4,0,
+	  "x.....x.x..x....","....x.......x...","","xxxxxxxxxxxxxxxx","..x.......x.....","","","","",
+	  "1..3..5.1..2..8.","..x..x..x..x..x.",
+	  {33,4,89,28,16,66,61,73},{36,7,88,27,4,73,62,11} },
+	/* 81 フリジアン・ミステリー */
+	{ 16,0,0,1,1, 4,0,
+	  "x..x..x.x...x...","","....x..x....x...","x.x.x.x.x.x.x.x.","","","","","..x...x...x...x.",
+	  "1..5..1.1..2..1.","x..x..x.x..x..x.",
+	  {35,24,48,46,68,104,49,73},{34,24,89,25,68,40,48,104} },
+	/* 82 リディアン・ドリーム */
+	{ 16,0,0,0,1, 4,0,
+	  "x.....x.x.......","....x.......x...","","x.x.x.x.x.x.x.x.","","x...x...x...x...","","","",
+	  "1.....5.1...2...","x.....x...x.....",
+	  {35,4,88,46,73,0,48,98},{33,0,91,46,73,4,49,11} },
+	/* 83 ミクソリディアン・ロック */
+	{ 16,0,0,0,0, 4,0,
+	  "x.....x.x.x.....","....x.......x...","","x.x.x.x.x.x.x.x.","..............x.","","","","",
+	  "1.1.5.5.1.1.2.8.","x..x..x.x..x..x.",
+	  {34,29,18,25,27,61,48,73},{33,27,18,25,29,62,49,66} },
+	/* 84 沖縄・琉球 */
+	{ 16,0,0,1,1, 4,0,
+	  "x.....x.x..x....","....x.......x...","","x...x...x...x...","","","","x.....x.x..x....","..x...x...x...x.",
+	  "1...5...1...5...","x..x..x.x..x..x.",
+	  {32,106,89,24,73,107,48,79},{33,106,48,25,79,24,49,73} },
+	/* 85 和風・雅 */
+	{ 16,0,0,1,1, 4,48,
+	  "x.....x.x...x...","....x.......x...","","x...x...x...x...","","","","x..x..x.x...x...","..x...x...x...x.",
+	  "1.....5.1...5...","x.......x...x...",
+	  {32,107,48,106,77,49,52,73},{34,107,49,106,77,48,45,73} },
+	/* 86 アラビアン／中東 */
+	{ 16,0,0,1,1, 4,0,
+	  "x.....x.x.......","..x.x.....x.x...","","x.x.x.x.x.x.x.x.","","","","x.....x.x.......","..x.x.....x.x...",
+	  "1..5..1.1..5..2.","x..x..x.x..x..x.",
+	  {35,104,48,24,111,40,49,68},{32,24,48,104,68,40,49,111} },
+	/* 87 北欧フォーク */
+	{ 16,0,0,0,1, 4,0,
+	  "x.....x...x.....","....x.......x...","","x.x.x.x.x.x.x.x.","","","","x.....x...x.....","..x.......x.....",
+	  "1.....5.1...5...","x..x..x...x..x..",
+	  {32,46,48,24,40,73,52,41},{35,46,49,25,40,73,48,110} },
 };
 static_assert(sizeof(kDef) / sizeof(kDef[0]) == SC_AS_COUNT, "kDef");
 
@@ -1174,7 +1291,9 @@ static const uint8_t kBpm[SC_AS_COUNT] = {
 	132, 156, 196, 84, 56, 168, 100, 102, 78, 84,
 	114, 176, 96, 148, 108, 164, 148, 140, 140, 112,
 	156, 128, 120, 160, 78, 120, 128, 140, 96,
-	150, 158, 126, 124, 132, 92, 186, 112, 86, 144, 118, 122
+	150, 158, 126, 124, 132, 92, 186, 112, 86, 144, 118, 122,
+	102, 96, 74, 68, 94, 72, 108, 82,
+	112, 116, 106, 122, 106, 104, 118, 98
 };
 static_assert(sizeof(kBpm) / sizeof(kBpm[0]) == SC_AS_COUNT, "kBpm");
 
@@ -1311,6 +1430,38 @@ static const uint8_t kHarm[SC_AS_COUNT][2][8] = {
 	{ { 0x30,0x25,0x30,0x25,0x38,0x27,0x30,0x2A }, { 0x30,0x35,0x38,0x27,0x30,0x25,0x32,0x27 } },
 	/* 71 DEEPHOUSE: ディープマイナー9th i7 - bVImaj7 - iv7 - v7 */
 	{ { 0x30,0x30,0x48,0x35,0x30,0x48,0x3A,0x37 }, { 0x30,0x35,0x48,0x37,0x30,0x3A,0x35,0x37 } },
+	/* 72 TROPICALHOUSE: 艶トロピカル vi7 - IVmaj7 - Imaj7 - V */
+	{ { 0x39,0x45,0x40,0x07,0x39,0x45,0x32,0x07 }, { 0x30,0x48,0x43,0x0A,0x35,0x48,0x0A,0x37 } },
+	/* 73 FUTURERNB: 浮遊9th iv7 - bVImaj7 - i7 - v7 */
+	{ { 0x35,0x48,0x30,0x37,0x35,0x43,0x3A,0x37 }, { 0x32,0x27,0x40,0x39,0x35,0x48,0x32,0x27 } },
+	/* 74 ALTRNB: 妖艶ダークマイナー i7 - bVImaj7 - iv7 - V7 */
+	{ { 0x30,0x48,0x35,0x37,0x30,0x43,0x48,0x27 }, { 0x30,0x35,0x48,0x27,0x30,0x48,0x32,0x27 } },
+	/* 75 SLOWJAM: 90s甘美スロウ IVmaj7 - iii7 - ii7 - Imaj7 */
+	{ { 0x45,0x34,0x32,0x40,0x45,0x34,0x32,0x27 }, { 0x32,0x27,0x40,0x39,0x45,0x34,0x32,0x27 } },
+	/* 76 LOUNGE: 夜の洗練ラウンジ ii7 - V7 - Imaj7 - vi7 */
+	{ { 0x32,0x27,0x40,0x39,0x32,0x27,0x34,0x29 }, { 0x30,0x35,0x2A,0x43,0x48,0x32,0x27,0x30 } },
+	/* 77 NOIRJAZZ: 煙たいノワール i7 - iv7 - i7 - V7 */
+	{ { 0x30,0x35,0x30,0x27,0x48,0x32,0x27,0x30 }, { 0x30,0x35,0x48,0x27,0x32,0x27,0x30,0x27 } },
+	/* 78 DREAMPOP: 浮遊シューゲイズ Imaj7 - V - IVmaj7 - iv */
+	{ { 0x40,0x07,0x45,0x45,0x40,0x34,0x45,0x15 }, { 0x45,0x40,0x07,0x39,0x45,0x40,0x32,0x07 } },
+	/* 79 TRIPHOP: ダーク催眠 i - bVI - i - bVII */
+	{ { 0x30,0x48,0x30,0x0A,0x35,0x48,0x37,0x30 }, { 0x30,0x35,0x48,0x27,0x30,0x0A,0x48,0x37 } },
+	/* 80 DORIAN: ドリアン特有 i7 - IV7 - i7 - bVII */
+	{ { 0x30,0x25,0x30,0x25,0x30,0x0A,0x25,0x30 }, { 0x30,0x32,0x25,0x30,0x30,0x0A,0x25,0x32 } },
+	/* 81 PHRYGIAN: フリジアン特有 i - bII - bIII - bII */
+	{ { 0x10,0x01,0x03,0x01,0x10,0x01,0x1A,0x10 }, { 0x10,0x01,0x15,0x01,0x10,0x03,0x01,0x10 } },
+	/* 82 LYDIAN: リディアン特有 Imaj7 - II - Imaj7 - V */
+	{ { 0x40,0x02,0x40,0x02,0x40,0x02,0x07,0x40 }, { 0x40,0x02,0x1B,0x40,0x40,0x02,0x07,0x40 } },
+	/* 83 MIXOLYDIAN: ミクソリディアン特有 I - bVII - IV - I */
+	{ { 0x00,0x0A,0x05,0x00,0x00,0x0A,0x05,0x17 }, { 0x00,0x17,0x05,0x00,0x0A,0x05,0x00,0x0A } },
+	/* 84 OKINAWA: 琉球島唄 I - IV - I - V - I - IV - V - I */
+	{ { 0x00,0x05,0x00,0x07,0x00,0x05,0x07,0x00 }, { 0x00,0x00,0x05,0x00,0x07,0x05,0x00,0x07 } },
+	/* 85 WAFU: 和風・雅 i - bVI - bVII - i - iv - bVI - V - i */
+	{ { 0x10,0x08,0x0A,0x10,0x15,0x08,0x07,0x10 }, { 0x10,0x01,0x15,0x10,0x08,0x0A,0x07,0x10 } },
+	/* 86 ARABIAN: アラビアン・ヒジャーズ I - bII - I - bvii */
+	{ { 0x00,0x01,0x00,0x1A,0x00,0x01,0x03,0x01 }, { 0x00,0x15,0x01,0x00,0x00,0x01,0x1A,0x00 } },
+	/* 87 NORDIC: 北欧フォーク i - bVII - bVI - bVII - i - bIII - IV - i */
+	{ { 0x10,0x0A,0x08,0x0A,0x10,0x03,0x05,0x10 }, { 0x10,0x17,0x08,0x0A,0x10,0x05,0x0A,0x10 } },
 };
 
 
@@ -1459,7 +1610,23 @@ static const Voice kVoice[SC_AS_COUNT] = {
 	V(0, 8,0,5, MEL_JAZZ,  60,84, 3,4,4, 1,0, 1,1), /* チルホップ */
 	V(0, 3,1,2, MEL_JAZZ,  64,92, 5,2,4, 1,0, 1,3), /* ビッグバンド・ショー */
 	V(2,27,3,4, MEL_FUNK,  62,88, 5,2,4, 0,0, 1,2), /* アシッドジャズ */
-	V(1,22,2,1, MEL_WAVE,  60,86, 3,4,8, 0,0, 1,1)  /* ディープハウス */
+	V(1,22,2,1, MEL_WAVE,  60,86, 3,4,8, 0,0, 1,1), /* ディープハウス */
+	V(0,22,2,1, MEL_WAVE,  62,88, 4,4,4, 0,0, 1,2), /* トロピカルハウス */
+	V(1, 8,0,5, MEL_JAZZ,  60,86, 3,4,4, 1,0, 1,2), /* フューチャーR&B */
+	V(1, 8,0,5, MEL_JAZZ,  58,84, 3,4,8, 1,0, 1,1), /* オルタナティブR&B */
+	V(0, 8,0,5, MEL_BALLAD,58,84, 3,4,8, 1,0, 1,1), /* スロウジャム */
+	V(0, 3,1,2, MEL_JAZZ,  60,86, 4,4,4, 0,0, 1,2), /* ミッドナイトラウンジ */
+	V(1, 3,1,2, MEL_JAZZ,  58,84, 3,4,8, 1,0, 1,1), /* ノワールジャズ */
+	V(0, 0,1,2, MEL_BALLAD,62,90, 4,4,8, 0,0, 1,2), /* ドリームポップ */
+	V(1, 8,0,5, MEL_HOP,   56,82, 3,4,8, 1,0, 1,1), /* トリップホップ */
+	V(2,27,3,4, MEL_FUNK,  62,88, 5,2,4, 0,0, 1,2), /* ドリアン */
+	V(6,34,0,4, MEL_TANGO, 60,86, 4,2,4, 0,0,-1,2), /* フリジアン */
+	V(0, 0,1,2, MEL_BALLAD,64,92, 4,4,8, 0,0, 1,2), /* リディアン */
+	V(4,14,4,4, MEL_ROCK,  62,90, 5,2,4, 0,0, 1,2), /* ミクソリディアン */
+	V(0, 0,1,2, MEL_BALLAD,62,88, 4,2,4, 0,0, 1,2), /* 沖縄・琉球 */
+	V(1, 0,1,2, MEL_BALLAD,60,86, 4,4,4, 0,0,-1,2), /* 和風・雅 */
+	V(6,34,0,4, MEL_TANGO, 62,88, 5,2,4, 0,0,-1,2), /* アラビアン */
+	V(2,14,4,3, MEL_FAN,   62,88, 4,4,4, 0,0, 1,2)  /* 北欧フォーク */
 };
 #undef V
 static_assert(sizeof(kVoice) / sizeof(kVoice[0]) == SC_AS_COUNT, "kVoice rows");
@@ -4247,7 +4414,23 @@ static const StyleExtra kStyleExtra[SC_AS_COUNT] = {
 	/* 68 CHILLHOP */ { 66, 36, 2, CCF_EXPR|CCF_MOD|CCF_PEDAL,4, 2, 3,127, 0x0901, 0x2901, 0x1010, 0x1010, 0x0441, 0x2441, 0x5555, 0x5555 },
 	/* 69 BIGBAND */  { 52, 22, 2, CCF_EXPR,                  0, 2, 5,131, 0x0041, 0x0249, 0x0208, 0x0208, 0x0249, 0x0924, 0x0DB6, 0x0FFF },
 	/* 70 ACIDJAZZ */ { 54, 24, 3, CCF_EXPR|CCF_CLAP,         1, 0, 5,137, 0x0941, 0x2949, 0x1010, 0x1010, 0x4924, 0x9249, 0xFFFF, 0xDB6D },
-	/* 71 DEEPHOUSE */{ 62, 40, 4, CCF_EXPR|CCF_MOD|CCF_CLAP, 3, 3, 3,139, 0x1111, 0x1111, 0x1010, 0x1010, 0x4444, 0x4444, 0x4444, 0xAAAA }
+	/* 71 DEEPHOUSE */{ 62, 40, 4, CCF_EXPR|CCF_MOD|CCF_CLAP, 3, 3, 3,139, 0x1111, 0x1111, 0x1010, 0x1010, 0x4444, 0x4444, 0x4444, 0xAAAA },
+	/* 72 TROPICAL */ { 60, 38, 3, CCF_EXPR|CCF_MOD|CCF_CLAP, 3, 5, 4,149, 0x1111, 0x1111, 0x1010, 0x1010, 0x4924, 0x9249, 0x4444, 0xAAAA },
+	/* 73 FUTURERNB */{ 68, 42, 4, CCF_EXPR|CCF_MOD|CCF_CLAP, 3, 3, 3,151, 0x0441, 0x4441, 0x1010, 0x1010, 0x0441, 0x2441, 0xDB6D, 0x5555 },
+	/* 74 ALTRNB */   { 72, 44, 4, CCF_EXPR|CCF_MOD|CCF_PEDAL,4, 3, 2,157, 0x0401, 0x2401, 0x1010, 0x1010, 0x0101, 0x4401, 0x1515, 0x4444 },
+	/* 75 SLOWJAM */  { 76, 40, 3, CCF_EXPR|CCF_MOD|CCF_PEDAL,4, 2, 3,163, 0x0901, 0x2901, 0x1010, 0x1010, 0x0101, 0x1101, 0x5555, 0x1555 },
+	/* 76 LOUNGE */   { 64, 32, 2, CCF_EXPR|CCF_MOD|CCF_PEDAL,2, 5, 4,167, 0x0909, 0x4909, 0x1428, 0x4228, 0x4925, 0x9249, 0x5555, 0x4A55 },
+	/* 77 NOIRJAZZ */ { 68, 28, 2, CCF_EXPR|CCF_MOD|CCF_PEDAL,4, 2, 3,173, 0x0101, 0x0901, 0x1010, 0x9010, 0x0101, 0x4849, 0x4949, 0x5555 },
+	/* 78 DREAMPOP */ { 82, 48, 2, CCF_EXPR|CCF_MOD|CCF_PEDAL,4, 4, 4,179, 0x0141, 0x0541, 0x1010, 0x1010, 0x1111, 0x5555, 0x5555, 0xAAAA },
+	/* 79 TRIPHOP */  { 70, 36, 4, CCF_EXPR|CCF_MOD,          4, 3, 3,181, 0x0409, 0x2409, 0x1010, 0x1010, 0x0101, 0x0901, 0x4445, 0x1505 },
+	/* 80 DORIAN */   { 52, 24, 2, CCF_EXPR|CCF_CLAP,         1, 5, 5,191, 0x0941, 0x2949, 0x1010, 0x1010, 0x4924, 0x9249, 0xFFFF, 0xDB6D },
+	/* 81 PHRYGIAN */ { 58, 26, 2, CCF_EXPR|CCF_MOD,          2, 5, 5,193, 0x0909, 0x4909, 0x4448, 0x4448, 0x4949, 0x9249, 0xDB6D, 0x5555 },
+	/* 82 LYDIAN */   { 78, 44, 2, CCF_EXPR|CCF_MOD|CCF_PEDAL,4, 4, 4,197, 0x0141, 0x0541, 0x1010, 0x1010, 0x0441, 0x4441, 0x5555, 0x5555 },
+	/* 83 MIXOLYDIAN*/{ 46, 18, 1, CCF_EXPR,                  0, 1, 5,199, 0x0541, 0x1541, 0x1010, 0x1410, 0x4949, 0x5555, 0x5555, 0x5551 },
+	/* 84 OKINAWA */  { 58, 22, 2, CCF_EXPR,                  2, 5, 4,211, 0x0941, 0x2941, 0x1010, 0x1010, 0x4949, 0x4949, 0x5555, 0x4444 },
+	/* 85 WAFU */     { 68, 26, 3, CCF_EXPR|CCF_MOD,          2, 4, 4,223, 0x1141, 0x1149, 0x1010, 0x5010, 0x1111, 0x1515, 0x5555, 0x1555 },
+	/* 86 ARABIAN */  { 56, 24, 2, CCF_EXPR|CCF_MOD,          2, 5, 5,227, 0x0141, 0x0941, 0x1414, 0x1454, 0x4949, 0x9249, 0xDB6D, 0x5555 },
+	/* 87 NORDIC */   { 72, 34, 2, CCF_EXPR|CCF_MOD|CCF_PEDAL,4, 4, 4,229, 0x0441, 0x0941, 0x1010, 0x1010, 0x0441, 0x4441, 0x5555, 0x5555 }
 };
 static_assert(sizeof(kStyleExtra) / sizeof(kStyleExtra[0]) == SC_AS_COUNT, "kStyleExtra");
 
@@ -10485,9 +10668,9 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 		case SC_PR_COLOR: if (nColor < 32) colorCh[nColor++] = ch; break;
 		case SC_PR_MELODY: if (melodyCh < 0) melodyCh = ch; break;
 		case SC_PR_DRUM: {
-			/* partRole で明示的にドラム指定された ch も、drumMask と同じ扱いにする。
-			   FM のドラムは RHY(ch6) に寄せる。重複は捨てる。 */
-			int dst = (isFm && 6 < lim) ? 6 : ch;
+			/* FM のリズムは RHY（表示 7 / index 6）だけ。他 ch をここに寄せない。 */
+			if (isFm && ch != 6) break;
+			int dst = ch;
 			int dup = 0;
 			for (int k = 0; k < nDrum; k++) if (drumChs[k] == dst) dup = 1;
 			if (!dup && nDrum < 32) {
@@ -10503,8 +10686,9 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 	if (explicitTargets) {
 		for (int ch = 0; ch < lim && ch < 32 && nDrum < 32; ch++) {
 			if (!((opt->drumMask >> ch) & 1u)) continue;
-			/* FM のドラムは RHY（ch6）。チェック10は GM の定番で、そのまま書くと FM7 になる。 */
-			int dst = (isFm && 6 < lim) ? 6 : ch;
+			/* FM はチェックした 7（RHY）だけ。10 は FM6 なのでリズムにしない。 */
+			if (isFm && ch != 6) continue;
+			int dst = ch;
 			int dup = 0;
 			for (int k = 0; k < nDrum; k++) if (drumChs[k] == dst) dup = 1;
 			if (dup) continue;

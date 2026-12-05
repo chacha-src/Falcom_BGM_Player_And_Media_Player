@@ -167,7 +167,8 @@ void ScPianoRollGridRect(const ScPianoRollView* v, const CRect& rc, const ScStaf
 	if (outGridLeft) *outGridLeft = grid.left;
 }
 
-static void ScPianoRollPaintTransport(CDC& dc, const CRect& rc, ScPianoRollView* v, const ScStaffUi* u);
+static void ScPianoRollPaintTransport(CDC& dc, const CRect& rc, ScPianoRollView* v,
+	const ScStaffUi* u, const ScEvent* ev, int evCount, int curPart);
 
 static void ScPianoRollPaintInner(CDC& dc, const CRect& rc, ScPianoRollView* v,
 	const ScEvent* ev, int evCount, const ScStaffUi* u, int curPart)
@@ -314,10 +315,21 @@ static void ScPianoRollPaintInner(CDC& dc, const CRect& rc, ScPianoRollView* v,
 		}
 	}
 	if (!u->paintOmitPlayhead)
-		ScPianoRollPaintTransport(dc, rc, v, u);
+		ScPianoRollPaintTransport(dc, rc, v, u, ev, evCount, curPart);
 }
 
-static void ScPianoRollPaintTransport(CDC& dc, const CRect& rc, ScPianoRollView* v, const ScStaffUi* u)
+static void ScRollFillOpaque(CDC& dc, int x, int y, int w, int h, COLORREF col)
+{
+	if (w <= 0 || h <= 0) return;
+#if CCUSTOM_AERO_SUPPORT
+	CCC_FillRectAlpha(dc.GetSafeHdc(), CRect(x, y, x + w, y + h), col, 255);
+#else
+	dc.FillSolidRect(x, y, w, h, col);
+#endif
+}
+
+static void ScPianoRollPaintTransport(CDC& dc, const CRect& rc, ScPianoRollView* v,
+	const ScStaffUi* u, const ScEvent* ev, int evCount, int curPart)
 {
 	if (!v || !u) return;
 	CRect keys, grid;
@@ -327,14 +339,57 @@ static void ScPianoRollPaintTransport(CDC& dc, const CRect& rc, ScPianoRollView*
 	ScPianoRollMarkRect(rc, &markLane);
 	const int pxBeat = v->pxBeat > 0 ? v->pxBeat : SC_PX_BEAT_DEFAULT;
 	const int scrollX = u->scrollX;
-	const int mx = gridLeft + ((int)u->markerTick * pxBeat) / SC_PPQN - scrollX;
-	if (mx >= grid.left && mx <= grid.right)
-		dc.FillSolidRect(mx, markLane.top, 2, markLane.Height() + grid.Height(), RGB(220, 60, 60));
+
+	/* 再生中は発音中の音符バーと対応鍵盤をキャッシュの上から鮮やかな発音色でハイライト */
+	if (u->previewActive && ev && evCount > 0) {
+		const uint32_t ph = u->playheadTick;
+		for (int i = 0; i < evCount; i++) {
+			const ScEvent& e = ev[i];
+			if ((int)e.ch != curPart) continue;
+			if (e.kind != SC_EV_NOTE && e.kind != SC_EV_FM_NOTE) continue;
+			const uint32_t dur = e.dur ? (uint32_t)e.dur : (uint32_t)(SC_PPQN / 4);
+			if (ph < e.tick || ph >= e.tick + dur) continue;
+			const int midiNote = RollMidi(e, u, curPart);
+			const int y = NoteY(v, rc, midiNote);
+			if (y + v->rowH < keys.top || y > rc.bottom) continue;
+			const int x0 = gridLeft + ((int)e.tick * pxBeat) / SC_PPQN - scrollX;
+			const int x1 = gridLeft + (((int)e.tick + (int)dur) * pxBeat) / SC_PPQN - scrollX;
+			if (x1 >= grid.left && x0 <= grid.right) {
+				const int nx0 = max(x0, grid.left);
+				const int nx1 = max(nx0 + 2, min(x1, grid.right));
+				const int ny0 = max(y, grid.top);
+				const int ny1 = min(y + v->rowH - 1, grid.bottom);
+				if (ny1 > ny0 && nx1 > nx0) {
+					ScRollFillOpaque(dc, nx0, ny0, nx1 - nx0, ny1 - ny0, RGB(52, 232, 120));
+					/* 上端 1px を明るいハイライトにして発音感を強調 */
+					ScRollFillOpaque(dc, nx0, ny0, nx1 - nx0, 1, RGB(210, 255, 225));
+				}
+			}
+			/* 対応する左鍵盤も発音点灯 */
+			const int ky0 = max(y, keys.top);
+			const int ky1 = min(y + v->rowH - 1, keys.bottom);
+			if (ky1 > ky0)
+				ScRollFillOpaque(dc, keys.left, ky0, keys.Width(), ky1 - ky0, RGB(72, 224, 130));
+		}
+	}
+
+	const int mx = gridLeft + (int)floor((double)u->markerTick * (double)pxBeat / (double)SC_PPQN + 0.5) - scrollX;
+	if (mx >= grid.left && mx <= grid.right) {
+		if (u->previewActive) {
+			/* 再生中は開始マーカーを控えめな点線にし、動く赤ラインを主役にする */
+			const int y0 = markLane.top;
+			const int y1 = markLane.top + markLane.Height() + grid.Height();
+			for (int y = y0; y < y1; y += 6)
+				ScRollFillOpaque(dc, mx, y, 1, min(3, y1 - y), RGB(210, 120, 90));
+		} else {
+			ScRollFillOpaque(dc, mx, markLane.top, 2, markLane.Height() + grid.Height(), RGB(220, 60, 60));
+		}
+	}
 	if (u->previewActive) {
 		const double ph = u->playheadPos > 0.0 ? u->playheadPos : (double)u->playheadTick;
-		const int px = gridLeft + (int)(ph * (double)pxBeat / (double)SC_PPQN + 0.5) - scrollX;
+		const int px = gridLeft + (int)floor(ph * (double)pxBeat / (double)SC_PPQN + 0.5) - scrollX;
 		if (px >= grid.left && px <= grid.right)
-			dc.FillSolidRect(px, markLane.top, 2, markLane.Height() + grid.Height(), RGB(80, 220, 120));
+			ScRollFillOpaque(dc, px, markLane.top, 2, markLane.Height() + grid.Height(), RGB(240, 48, 58));
 	}
 }
 
@@ -353,7 +408,23 @@ void ScPianoRollPaint(CDC& dc, const CRect& rc, ScPianoRollView* v,
 	HDC memH = NULL;
 	const int hit = ScViewCacheBegin(v, 2, dc.GetSafeHdc(), rc.Width(), rc.Height(), key, &memH);
 	if (!memH) {
-		ScPianoRollPaintInner(dc, rc, v, ev, evCount, u, curPart);
+		CDC tmp;
+		CBitmap bmp;
+		if (tmp.CreateCompatibleDC(&dc) && bmp.CreateCompatibleBitmap(&dc, rc.Width(), rc.Height())) {
+			CBitmap* oldB = tmp.SelectObject(&bmp);
+			CRect local(0, 0, rc.Width(), rc.Height());
+			ScPianoRollPaintInner(tmp, local, v, ev, evCount, u, curPart);
+			v->rc = rc;
+#if CCUSTOM_AERO_SUPPORT
+			CCC_BlitStretchOpaque(dc.GetSafeHdc(), rc.left, rc.top, rc.Width(), rc.Height(),
+				tmp.GetSafeHdc(), 0, 0, rc.Width(), rc.Height());
+#else
+			dc.BitBlt(rc.left, rc.top, rc.Width(), rc.Height(), &tmp, 0, 0, SRCCOPY);
+#endif
+			tmp.SelectObject(oldB);
+		} else {
+			ScPianoRollPaintInner(dc, rc, v, ev, evCount, u, curPart);
+		}
 		return;
 	}
 	if (!hit) {
@@ -370,12 +441,20 @@ void ScPianoRollPaint(CDC& dc, const CRect& rc, ScPianoRollView* v,
 	}
 	v->rc = rc;
 	ScViewCacheBlit(v, 2, dc.GetSafeHdc(), rc.left, rc.top, rc.Width(), rc.Height());
-	ScPianoRollPaintTransport(dc, rc, v, u);
+	ScPianoRollPaintTransport(dc, rc, v, u, ev, evCount, curPart);
 }
 
 void ScPianoRollPaintSelectionMarquee(CDC& dc, CRect r)
 {
 	r.NormalizeRect();
+	if (r.Width() < 2 || r.Height() < 2) return;
+#if CCUSTOM_AERO_SUPPORT
+	CCC_FillRectAlpha(dc.GetSafeHdc(), r, RGB(255, 220, 80), 48);
+	CCC_FillRectAlpha(dc.GetSafeHdc(), CRect(r.left, r.top, r.right, r.top + 1), RGB(255, 220, 80), 255);
+	CCC_FillRectAlpha(dc.GetSafeHdc(), CRect(r.left, r.bottom - 1, r.right, r.bottom), RGB(255, 220, 80), 255);
+	CCC_FillRectAlpha(dc.GetSafeHdc(), CRect(r.left, r.top, r.left + 1, r.bottom), RGB(255, 220, 80), 255);
+	CCC_FillRectAlpha(dc.GetSafeHdc(), CRect(r.right - 1, r.top, r.right, r.bottom), RGB(255, 220, 80), 255);
+#else
 	CBrush br(HS_BDIAGONAL, RGB(200, 200, 80));
 	CBrush* oldBr = dc.SelectObject(&br);
 	dc.SetBkMode(TRANSPARENT);
@@ -386,6 +465,7 @@ void ScPianoRollPaintSelectionMarquee(CDC& dc, CRect r)
 	dc.SelectStockObject(NULL_BRUSH);
 	dc.Rectangle(&r);
 	dc.SelectObject(oldPen);
+#endif
 }
 
 int ScPianoRollHitNote(const ScPianoRollView* v, const CRect& rc,

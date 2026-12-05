@@ -376,8 +376,18 @@ void CSasamiTextDlg::RefreshChromeOpaque()
 
 void CSasamiTextDlg::SetupTooltips()
 {
-	if (!CCustomControlUtility::BeginDialogToolTip(m_tooltip, this, TTS_NOPREFIX)) return;
-	auto tip = [&](CWnd& w, LPCWSTR s) { if (w.GetSafeHwnd()) m_tooltip.AddTool(&w, s); };
+	if (!CCustomControlUtility::BeginDialogToolTip(m_tooltip, this, TTS_ALWAYSTIP | TTS_NOPREFIX)) return;
+	m_tooltip.SetDelayTime(TTDT_INITIAL, 300);
+	m_tooltip.SetDelayTime(TTDT_RESHOW, 80);
+	m_tooltip.SetWindowPos(&CWnd::wndTopMost, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+	auto tip = [&](CWnd& w, LPCWSTR s) {
+		if (!w.GetSafeHwnd() || !s || !s[0]) return;
+		wchar_t cls[32] = {};
+		::GetClassNameW(w.GetSafeHwnd(), cls, 32);
+		if (_wcsicmp(cls, L"Static") == 0)
+			w.ModifyStyle(0, SS_NOTIFY);
+		m_tooltip.AddTool(&w, s);
+	};
 	tip(m_btnOpen, LL14(L"MML / テキストを開く", L"Open MML / text", L"Ouvrir MML", L"Apri MML", L"Abrir MML", L"MML 열기", L"打开 MML", L"فتح MML", L"Открыть MML", L"MML öffnen", L"Abrir MML", L"MML openen", L"Otwórz MML", L"MML aç"));
 	tip(m_btnSave, LL14(L"MMLとして保存（音は書き出し）", L"Save as MML (audio is Export)", L"Enregistrer MML", L"Salva MML", L"Guardar MML", L"MML 저장", L"保存为 MML", L"حفظ MML", L"Сохранить MML", L"Als MML speichern", L"Salvar MML", L"Opslaan als MML", L"Zapisz MML", L"MML kaydet"));
 	tip(m_btnNew, LL14(L"新規 — テキストと譜面を空に", L"New — clear text and score", L"Nouveau", L"Nuovo", L"Nuevo", L"새로", L"新建", L"جديد", L"Новый", L"Neu", L"Novo", L"Nieuw", L"Nowy", L"Yeni"));

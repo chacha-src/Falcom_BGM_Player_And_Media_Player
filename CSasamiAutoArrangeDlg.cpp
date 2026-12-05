@@ -1095,6 +1095,7 @@ protected:
 	void UpdateNodeFormCaption();
 	int NumCh() const;
 	void Say(const wchar_t* s);
+	void SetupTips();
 	int ReadGraphBook(SaaGraphFile* book);
 	int WriteGraphBook(const SaaGraphFile* book);
 	int FindGraphName(const SaaGraphFile* book, const wchar_t* name) const;
@@ -1131,6 +1132,7 @@ protected:
 	CCustomStandardButton m_preview, m_ok, m_cancel;
 	CCustomComboBox m_graph;
 	CCustomStandardButton m_graphSave, m_graphLoad, m_graphRen, m_graphDel;
+	CToolTipCtrl m_tip;
 	wchar_t m_graphPick[SAA_GRAPH_NAME];
 };
 
@@ -1535,8 +1537,18 @@ void CSasamiAutoArrangeDlg::ReadOpt(ScAutoArrangeOpt* o)
 
 void CSasamiAutoArrangeDlg::SyncChExclusivity()
 {
+	const int fm = (m_host && m_host->isFm) ? 1 : 0;
 	const int nCh = NumCh();
 	for (int ch = 0; ch < nCh && ch < 32; ch++) {
+		/* FM のリズムは 7 だけ。それ以外のドラム枠は選べない。 */
+		if (fm && ch != 6) {
+			if (m_drm[ch].GetSafeHwnd()) {
+				m_drm[ch].SetCheck(BST_UNCHECKED);
+				m_drm[ch].EnableWindow(FALSE);
+			}
+			if (m_tgt[ch].GetSafeHwnd()) m_tgt[ch].EnableWindow(TRUE);
+			continue;
+		}
 		int tChk = (m_tgt[ch].GetSafeHwnd() && m_tgt[ch].GetCheck() == BST_CHECKED);
 		int dChk = (m_drm[ch].GetSafeHwnd() && m_drm[ch].GetCheck() == BST_CHECKED);
 		if (tChk && dChk) {
@@ -1867,38 +1879,74 @@ BOOL CSasamiAutoArrangeDlg::OnInitDialog()
 	m_pitch.SetCurSel(0);
 
 	/* 5. 通常パート & ドラムパート */
-	m_targetLbl.Create(LL14(
-		L"アレンジ対象パート（1〜32＝チャンネル。チェックしたパートに書く。未チェックなら自動）",
-		L"Target parts (1–32 = channels. Checked parts get writing. None = auto)",
-		L"Parties cibles (1–32 = canaux. Cochées = écriture. Aucune = auto)",
-		L"Parti bersaglio (1–32 = canali. Spuntate = scrittura. Nessuna = auto)",
-		L"Partes objetivo (1–32 = canales. Marcadas = escritura. Ninguna = auto)",
-		L"대상 파트(1–32=채널. 체크한 파트에 기록. 미지정=자동)",
-		L"编曲目标声部（1–32＝通道。勾选的声部会写入。未选＝自动）",
-		L"الأجزاء الهدف (1–32 = قنوات)",
-		L"Целевые партии (1–32 = каналы)",
-		L"Zielstimmen (1–32 = Kanäle)",
-		L"Partes alvo (1–32 = canais)",
-		L"Doelpartijen (1–32 = kanalen)",
-		L"Partie docelowe (1–32 = kanały)",
-		L"Hedef partiler (1–32 = kanallar)"),
-		stStyle, z, this, IDC_SAA_LTARGET);
-	m_drumLbl.Create(LL14(
-		L"ドラムを出すチャンネル（10=ドラム0のキット、11=ドラム1。11はトライアングル／クラベス／コンガ）",
-		L"Drum channels (10 = kit 0, 11 = kit 1 triangle/clave/conga)",
-		L"Canaux batterie (1–32, multi. GM = 10)",
-		L"Canali batteria (1–32, multi. GM = 10)",
-		L"Canales de batería (1–32, multi. GM = 10)",
-		L"드럼 출력 채널(1–32, 복수 가능. GM은 10)",
-		L"鼓输出通道（1–32，可多选。GM 一般为 10）",
-		L"قنوات الطبل (1–32، GM = 10)",
-		L"Каналы ударных (1–32, GM = 10)",
-		L"Drum-Kanäle (1–32, GM = 10)",
-		L"Canais de bateria (1–32, GM = 10)",
-		L"Drumkanalen (1–32, GM = 10)",
-		L"Kanały perkusji (1–32, GM = 10)",
-		L"Davul kanalları (1–32, GM = 10)"),
-		stStyle, z, this, IDC_SAA_LDRUM);
+	const int fmScore = (m_host && m_host->isFm) ? 1 : 0;
+	if (fmScore) {
+		m_targetLbl.Create(LL14(
+			L"通常パート（1–3=FM、4–6=SSG、8–10=FM、11以降=Misao。7はリズムなのでここには入れません）",
+			L"Melodic parts (1–3 FM, 4–6 SSG, 8–10 FM, 11+ Misao. 7 is rhythm)",
+			L"Parties mélodiques (1–3 FM, 4–6 SSG, 8–10 FM, 11+ Misao. 7 = rythme)",
+			L"Parti melodiche (1–3 FM, 4–6 SSG, 8–10 FM, 11+ Misao. 7 = ritmo)",
+			L"Partes melódicas (1–3 FM, 4–6 SSG, 8–10 FM, 11+ Misao. 7 = ritmo)",
+			L"일반 파트(1–3 FM, 4–6 SSG, 8–10 FM, 11+ Misao. 7은 리듬)",
+			L"普通声部（1–3 FM，4–6 SSG，8–10 FM，11起 Misao。7 是节奏）",
+			L"أجزاء لحنية (1–3 FM، 4–6 SSG، 7 إيقاع)",
+			L"Мелодические партии (1–3 FM, 4–6 SSG, 7 = ритм)",
+			L"Melodie-Parts (1–3 FM, 4–6 SSG, 8–10 FM, 11+ Misao. 7 = Rhythmus)",
+			L"Partes melódicas (1–3 FM, 4–6 SSG, 8–10 FM. 7 = ritmo)",
+			L"Melodische partijen (1–3 FM, 4–6 SSG, 7 = ritme)",
+			L"Partie melodyczne (1–3 FM, 4–6 SSG, 7 = rytm)",
+			L"Melodik partiler (1–3 FM, 4–6 SSG, 7 = ritim)"),
+			stStyle, z, this, IDC_SAA_LTARGET);
+		m_drumLbl.Create(LL14(
+			L"リズムパートは 7 だけ（YM2608 の BD/SD/TOP/HH/TOM/RIM）。10 は FM6 で、ドラムではありません",
+			L"Rhythm is channel 7 only (YM2608 BD/SD/TOP/HH/TOM/RIM). 10 is FM6, not drums",
+			L"Le rythme est seulement le canal 7. 10 est FM6",
+			L"Il ritmo è solo il canale 7. 10 è FM6",
+			L"El ritmo es solo el canal 7. 10 es FM6",
+			L"리듬은 7번만 (YM2608). 10은 FM6",
+			L"节奏只有 7（YM2608）。10 是 FM6，不是鼓",
+			L"الإيقاع هو 7 فقط. 10 هو FM6",
+			L"Ритм только канал 7. 10 — это FM6",
+			L"Rhythmus ist nur Kanal 7. 10 ist FM6",
+			L"O ritmo é só o canal 7. 10 é FM6",
+			L"Ritme is alleen kanaal 7. 10 is FM6",
+			L"Rytm to tylko kanał 7. 10 to FM6",
+			L"Ritim yalnızca 7. 10 FM6'dır"),
+			stStyle, z, this, IDC_SAA_LDRUM);
+	} else {
+		m_targetLbl.Create(LL14(
+			L"アレンジ対象パート（1〜32＝チャンネル。チェックしたパートに書く。未チェックなら自動）",
+			L"Target parts (1–32 = channels. Checked parts get writing. None = auto)",
+			L"Parties cibles (1–32 = canaux. Cochées = écriture. Aucune = auto)",
+			L"Parti bersaglio (1–32 = canali. Spuntate = scrittura. Nessuna = auto)",
+			L"Partes objetivo (1–32 = canales. Marcadas = escritura. Ninguna = auto)",
+			L"대상 파트(1–32=채널. 체크한 파트에 기록. 미지정=자동)",
+			L"编曲目标声部（1–32＝通道。勾选的声部会写入。未选＝自动）",
+			L"الأجزاء الهدف (1–32 = قنوات)",
+			L"Целевые партии (1–32 = каналы)",
+			L"Zielstimmen (1–32 = Kanäle)",
+			L"Partes alvo (1–32 = canais)",
+			L"Doelpartijen (1–32 = kanalen)",
+			L"Partie docelowe (1–32 = kanały)",
+			L"Hedef partiler (1–32 = kanallar)"),
+			stStyle, z, this, IDC_SAA_LTARGET);
+		m_drumLbl.Create(LL14(
+			L"ドラムを出すチャンネル（10=ドラム0のキット、11=ドラム1。11はトライアングル／クラベス／コンガ）",
+			L"Drum channels (10 = kit 0, 11 = kit 1 triangle/clave/conga)",
+			L"Canaux batterie (1–32, multi. GM = 10)",
+			L"Canali batteria (1–32, multi. GM = 10)",
+			L"Canales de batería (1–32, multi. GM = 10)",
+			L"드럼 출력 채널(1–32, 복수 가능. GM은 10)",
+			L"鼓输出通道（1–32，可多选。GM 一般为 10）",
+			L"قنوات الطبل (1–32، GM = 10)",
+			L"Каналы ударных (1–32, GM = 10)",
+			L"Drum-Kanäle (1–32, GM = 10)",
+			L"Canais de bateria (1–32, GM = 10)",
+			L"Drumkanalen (1–32, GM = 10)",
+			L"Kanały perkusji (1–32, GM = 10)",
+			L"Davul kanalları (1–32, GM = 10)"),
+			stStyle, z, this, IDC_SAA_LDRUM);
+	}
 
 	{
 		const int nCh = NumCh();
@@ -1907,12 +1955,34 @@ BOOL CSasamiAutoArrangeDlg::OnInitDialog()
 			_snwprintf_s(cap, _TRUNCATE, L"%d", ch + 1);
 			m_tgt[ch].Create(cap, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_TABSTOP | BS_AUTOCHECKBOX, z, this, IDC_SAA_TGT_BASE + ch);
 			m_drm[ch].Create(cap, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_TABSTOP | BS_AUTOCHECKBOX, z, this, IDC_SAA_DRM_BASE + ch);
-			if (ch >= 1 && ch <= 8) m_tgt[ch].SetCheck(BST_CHECKED);
-			if (ch == 9) m_drm[ch].SetCheck(BST_CHECKED);
+			if (fmScore) {
+				/* 1 は旋律枠。7 は RHY。それ以外の FM/SSG を伴奏の初期チェック。 */
+				if (ch != 0 && ch != 6 && ch < SC_FM_CH) m_tgt[ch].SetCheck(BST_CHECKED);
+				if (ch == 6) m_drm[ch].SetCheck(BST_CHECKED);
+			} else {
+				/* MIDI 初期値: 伴奏 ch2〜7（index 1〜6）、ドラム ch10（index 9）のみ。 */
+				if (ch >= 1 && ch <= 6) m_tgt[ch].SetCheck(BST_CHECKED);
+				if (ch == 9) m_drm[ch].SetCheck(BST_CHECKED);
+			}
 		}
 	}
 
-	m_hint.Create(LL14(
+	m_hint.Create(fmScore ? LL14(
+		L"Arr は伴奏、D.Arr はリズムの打ち方です。FM譜面のリズム音源は 7 だけに書きます。10 は FM6 です。",
+		L"Arr is the backing. D.Arr is the rhythm pattern. FM rhythm is written only on 7. 10 is FM6.",
+		L"Le rythme FM s'écrit seulement sur 7. 10 est FM6.",
+		L"Il ritmo FM si scrive solo sul 7. 10 è FM6.",
+		L"El ritmo FM se escribe solo en 7. 10 es FM6.",
+		L"FM 리듬은 7번에만 씁니다. 10은 FM6입니다.",
+		L"FM 节奏只写在 7。10 是 FM6。",
+		L"إيقاع FM يُكتب على 7 فقط. 10 هو FM6.",
+		L"Ритм FM пишется только на 7. 10 — это FM6.",
+		L"FM-Rhythmus nur auf 7. 10 ist FM6.",
+		L"O ritmo FM vai só no 7. 10 é FM6.",
+		L"FM-ritme alleen op 7. 10 is FM6.",
+		L"Rytm FM tylko na 7. 10 to FM6.",
+		L"FM ritmi yalnızca 7'ye yazılır. 10 FM6'dır.")
+		: LL14(
 		L"Arr は伴奏、D.Arr はドラム専用です。同じスタイルでも A〜P でキック2本・スネア2本・シンバルの使い方が変わります。\nch10 はドラム0、ch11 はドラム1（トライアングル、クラベス、コンガ、アゴゴ）です。",
 		L"Arr is the backing. D.Arr is the drum part, A–P, with two kicks, two snares and the full cymbal set.\nChannel 10 is drum kit 0. Channel 11 is drum kit 1 (triangle, claves, congas, agogo).",
 		L"Chaque carte a ses propres réglages (mesures, arrangement A–P, BGM, allure).",
@@ -2019,6 +2089,7 @@ BOOL CSasamiAutoArrangeDlg::OnInitDialog()
 	CenterWindow(GetParent());
 	FitToWorkArea();
 	LayoutChrome();
+	SetupTips();
 	::SendMessage(m_hWnd, WM_SETREDRAW, TRUE, 0);
 	RedrawWindow(NULL, NULL, RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW);
 	return TRUE;
@@ -2249,8 +2320,97 @@ void CSasamiAutoArrangeDlg::StopHeard()
 	SetHeard(0);
 }
 
+static const wchar_t* ArrangeChTip(int ch, int isFm, int drum)
+{
+	if (isFm) {
+		if (ch == 6)
+			return drum
+				? LL14(L"リズムパート（7）。YM2608 の BD / SD / TOP / HH / TOM / RIM をここだけに書きます。外すとリズムは出ません。",
+					L"Rhythm part (7). YM2608 BD/SD/TOP/HH/TOM/RIM are written only here.",
+					L"Partie rythme (7). YM2608 seulement ici.", L"Parte ritmo (7).", L"Parte de ritmo (7).",
+					L"리듬 파트(7). YM2608 패드만 여기.", L"节奏声部（7）。只在这里写 YM2608。", L"جزء الإيقاع 7",
+					L"Ритм-партия 7", L"Rhythmus-Part 7", L"Parte de ritmo 7", L"Ritme-partij 7", L"Partia rytmu 7", L"Ritim partisi 7")
+				: LL14(L"7 はリズム専用です。通常のメロディには使えません。",
+					L"7 is rhythm only. It cannot take a melodic part.",
+					L"7 est réservé au rythme.", L"7 è solo ritmo.", L"7 es solo ritmo.",
+					L"7은 리듬 전용입니다.", L"7 只用于节奏。", L"7 للإيقاع فقط",
+					L"7 только для ритма", L"7 ist nur Rhythmus", L"7 é só ritmo", L"7 is alleen ritme", L"7 jest tylko rytmem", L"7 yalnızca ritim");
+		if (ch >= 0 && ch < 3)
+			return LL14(L"FM メロディ（1〜3）。ドラムではありません。", L"FM melody (1–3), not drums.",
+				L"Mélodie FM (1–3).", L"Melodia FM (1–3).", L"Melodía FM (1–3).",
+				L"FM 멜로디(1–3).", L"FM 旋律（1–3）。", L"لحن FM", L"Мелодия FM", L"FM-Melodie", L"Melodia FM", L"FM-melodie", L"Melodia FM", L"FM melodi");
+		if (ch >= 3 && ch <= 5)
+			return LL14(L"SSG（4〜6）。PSG のメロディです。ドラムではありません。", L"SSG (4–6). PSG melody, not drums.",
+				L"SSG (4–6), mélodie PSG.", L"SSG (4–6), melodia PSG.", L"SSG (4–6), melodía PSG.",
+				L"SSG(4–6). PSG 멜로디.", L"SSG（4–6），不是鼓。", L"SSG لحن", L"SSG мелодия", L"SSG-Melodie", L"Melodia SSG", L"SSG-melodie", L"Melodia SSG", L"SSG melodi");
+		if (ch >= 7 && ch < SC_FM_CH)
+			return LL14(L"FM メロディ（8〜10）。10 は FM6 で、GM のドラムチャンネルではありません。",
+				L"FM melody (8–10). 10 is FM6, not the GM drum channel.",
+				L"Mélodie FM (8–10). 10 = FM6.", L"Melodia FM (8–10). 10 = FM6.", L"Melodía FM (8–10). 10 = FM6.",
+				L"FM 멜로디(8–10). 10은 FM6.", L"FM 旋律（8–10）。10 是 FM6。", L"لحن FM. 10 = FM6",
+				L"Мелодия FM. 10 = FM6", L"FM-Melodie. 10 = FM6", L"Melodia FM. 10 = FM6", L"FM-melodie. 10 = FM6", L"Melodia FM. 10 = FM6", L"FM melodi. 10 = FM6");
+		return LL14(L"Misao。WAV を割り当てる PCM パートです。リズムではありません。",
+			L"Misao PCM part. Assign a WAV. Not rhythm.",
+			L"Partie PCM Misao.", L"Parte PCM Misao.", L"Parte PCM Misao.",
+			L"Misao PCM 파트.", L"Misao PCM 声部。", L"جزء Misao", L"Партия Misao", L"Misao-PCM", L"Parte Misao", L"Misao-partij", L"Partia Misao", L"Misao partisi");
+	}
+	if (drum && ch == 9)
+		return LL14(L"GM ドラム0（チャンネル 10）。標準のドラムキットです。",
+			L"GM drum kit 0 (channel 10).",
+			L"Batterie GM 0 (canal 10).", L"Batteria GM 0 (canale 10).", L"Batería GM 0 (canal 10).",
+			L"GM 드럼 0 (채널 10).", L"GM 鼓组 0（通道 10）。", L"طبل GM 0", L"Ударные GM 0", L"GM-Drumkit 0", L"Bateria GM 0", L"GM-drumkit 0", L"Perkusja GM 0", L"GM davul 0");
+	if (drum && (ch == 10 || ch == 26))
+		return LL14(L"ドラム1（チャンネル 11）。トライアングル、クラベス、コンガ、アゴゴです。",
+			L"Drum kit 1 (channel 11): triangle, claves, congas, agogo.",
+			L"Batterie 1 (canal 11).", L"Batteria 1 (canale 11).", L"Batería 1 (canal 11).",
+			L"드럼 1 (채널 11).", L"鼓组 1（通道 11）。", L"طبل 1", L"Ударные 1", L"Drumkit 1", L"Bateria 1", L"Drumkit 1", L"Perkusja 1", L"Davul 1");
+	if (drum)
+		return LL14(L"この MIDI チャンネルをドラムキットとして使います。",
+			L"Use this MIDI channel as a drum kit.",
+			L"Utiliser ce canal comme batterie.", L"Usa questo canale come batteria.", L"Usar este canal como batería.",
+			L"이 MIDI 채널을 드럼으로 사용.", L"把此 MIDI 通道当作鼓组。", L"استخدم القناة كطبل",
+			L"Канал как ударные", L"Kanal als Drumkit", L"Usar canal como bateria", L"Kanaal als drumkit", L"Kanał jako perkusja", L"Kanalı davul olarak kullan");
+	return LL14(L"伴奏を書く MIDI チャンネルです。ドラムにはしません。",
+		L"Melodic MIDI channel. Not used for drums.",
+		L"Canal MIDI mélodique.", L"Canale MIDI melodico.", L"Canal MIDI melódico.",
+		L"반주를 쓸 MIDI 채널.", L"写伴奏的 MIDI 通道。", L"قناة لحنية",
+		L"Мелодический MIDI-канал", L"Melodie-MIDI-Kanal", L"Canal MIDI melódico", L"Melodisch MIDI-kanaal", L"Melodyczny kanał MIDI", L"Melodik MIDI kanalı");
+}
+
+void CSasamiAutoArrangeDlg::SetupTips()
+{
+	if (!CCustomControlUtility::BeginDialogToolTip(m_tip, this, TTS_ALWAYSTIP | TTS_NOPREFIX)) return;
+	m_tip.SetDelayTime(TTDT_INITIAL, 280);
+	m_tip.SetDelayTime(TTDT_RESHOW, 80);
+	m_tip.SetMaxTipWidth(420);
+	auto tip = [&](CWnd& w, const wchar_t* s) {
+		if (!w.GetSafeHwnd() || !s || !s[0]) return;
+		wchar_t cls[32] = {};
+		::GetClassNameW(w.GetSafeHwnd(), cls, 32);
+		if (_wcsicmp(cls, L"Static") == 0)
+			w.ModifyStyle(0, SS_NOTIFY);
+		m_tip.AddTool(&w, s);
+	};
+	const int fm = (m_host && m_host->isFm) ? 1 : 0;
+	tip(m_targetLbl, fm
+		? ArrangeChTip(0, 1, 0)
+		: ArrangeChTip(0, 0, 0));
+	tip(m_drumLbl, fm
+		? ArrangeChTip(6, 1, 1)
+		: ArrangeChTip(9, 0, 1));
+	tip(m_hint, fm
+		? ArrangeChTip(6, 1, 1)
+		: ArrangeChTip(10, 0, 1));
+	const int nCh = NumCh();
+	for (int ch = 0; ch < nCh && ch < 32; ch++) {
+		tip(m_tgt[ch], ArrangeChTip(ch, fm, 0));
+		tip(m_drm[ch], ArrangeChTip(ch, fm, 1));
+	}
+}
+
 BOOL CSasamiAutoArrangeDlg::PreTranslateMessage(MSG* pMsg)
 {
+	if (m_tip.GetSafeHwnd()) m_tip.RelayEvent(pMsg);
 	if (pMsg && pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_SPACE) {
 		StopHeard();
 		return TRUE;

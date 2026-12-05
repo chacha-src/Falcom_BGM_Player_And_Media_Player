@@ -18,7 +18,10 @@ enum {
 	SC_CTRL_LANE_H = 22, /* one Tone or Exc/RPN lane */
 	SC_PART_GAUGE_H = 64, /* name + Tone + Exc/RPN */
 	SC_PART_DISABLED_H = 24, /* compact track-row when part disabled on score */
+	SC_PART_FOLDED_H = 22,  /* name line only — staff and tone lanes hidden */
+	SC_SUB_FOLD_H = 16,     /* one collapsed lane (Tone / Exc / a CC band) */
 	SC_PART_ENABLE_W = 18,  /* left ● enable hit zone in track column */
+	SC_PART_FOLD_W = 16,    /* ▶ / ▼ next to the enable mark */
 	SC_CLEF_MARGIN = 58, /* space for clef before measure 1 */
 	SC_LAYOUT_ZONE_W = 48, /* mid-score meter/clef/key strip */
 	SC_SB_ZOOM_BTN = 22,    /* +/- zoom buttons beside scroll tracks */
@@ -172,7 +175,11 @@ struct ScStaffUi {
 	int nSel;
 	int selList[SC_SEL_MAX];
 	int trackCount;
+	int showCh32; /* 0 = channels 1–16 only. 1 = the rest of the list too. */
 	int visible[32];
+	int folded[32]; /* 1 = name line only. Staff, tone and control lanes stay hidden. */
+	int laneFold[32]; /* bit0 = Tone collapsed, bit1 = Exc/RPN collapsed */
+	int bandFold[32]; /* bit per ScPartBandKind — that strip collapses to a label */
 	int mute[32];
 	int solo[32];
 	wchar_t names[32][32];
@@ -421,7 +428,19 @@ void ScStaffRefreshPartEnabled(ScStaffUi* u, const ScMidiDoc* md, const ScFmDoc*
 int ScStaffIsExtendedChannelView(const ScStaffUi* u);
 void ScStaffSetChannelView16(ScStaffUi* u);
 void ScStaffSetChannelViewAll(ScStaffUi* u);
+void ScStaffCommitMarker(ScStaffUi* u, uint32_t tick);
+void ScStaffMoveMarkerToX(ScStaffUi* u, const CRect& grid, const ScEvent* ev, int evCount, int x);
+void ScStaffRevealTrack(ScStaffUi* u, int track, int viewH);
 int ScStaffHitPartEnable(const CRect& trackRc, const ScStaffUi* u, CPoint pt, int* outTrack);
+int ScStaffHitPartFold(const CRect& trackRc, const ScStaffUi* u, CPoint pt, int* outTrack);
+/* kind: -1 whole channel, 0 Tone, 1 Exc/RPN, 2+ = part-band index. 1 = a fold control was hit. */
+int ScStaffHitFoldTarget(const CRect& trackRc, const CRect& grid, const ScStaffUi* u, CPoint pt, int* outTrack, int* outKind);
+void ScStaffToggleFold(ScStaffUi* u, int track, int kind);
+void ScStaffFoldUnused(ScStaffUi* u, const ScEvent* ev, int evCount);
+void ScStaffSetAllFolded(ScStaffUi* u, int folded);
+void ScStaffApplyDefaultOpen(ScStaffUi* u);
+int ScStaffGaugeH(const ScStaffUi* u, int track);
+int ScStaffPartBandShownH(const ScStaffUi* u, int track, int band);
 void ScStaffMuteSoloRects(const CRect& trackRc, int rowTop, CRect* mRc, CRect* sRc);
 /* 0 = miss, 1 = M chip, 2 = S chip. */
 int ScStaffHitMuteSolo(const CRect& trackRc, const ScStaffUi* u, CPoint pt, int* outTrack);
@@ -515,6 +534,9 @@ int ScStaffCopyEventsFromMarker(const ScEvent* src, int srcN, uint32_t marker,
 	ScEvent* dst, int dstMax, int* outN);
 /* Sync playhead from host clock; soft A-B loop. Returns 1 if UI should invalidate. */
 int ScStaffSyncPreviewPlayhead(ScStaffUi* u, int tempoT);
+int ScStaffSyncPreviewPlayheadEx(ScStaffUi* u, int tempoT, const ScEvent* ev, int evCount);
+/* Unified smooth follow-scroll (mode 1: continuous glide, mode 2: clean page turn). */
+void ScStaffApplyFollowScrollSmooth(ScStaffUi* u, const ScEvent* ev, int evCount);
 /* Append EQ band event into command-roll prompt text and auto-ON (UI need not be open). */
 int ScStaffWriteCmdRollEq(double t0Sec, double t1Sec, int bandVal0, int bandVal1);
 
@@ -610,14 +632,27 @@ int ScStaffSelCopy(const ScEvent* ev, int evCount, const ScStaffUi* u, ScEvent* 
 int ScStaffSelPaste(ScEvent* ev, int* evCount, int evMax, const ScEvent* clip, int clipN, uint32_t baseTick, int trackDelta);
 int ScStaffSelDelete(ScEvent* ev, int* evCount, ScStaffUi* u);
 int ScStaffTieSelected(ScEvent* ev, int evCount, ScStaffUi* u);
-/* Strum: stagger a selected chord by pitch. dir 0=low first, 1=high first, 2=alternate per part.
-   velPct -20..+20 across the stroke. keepLen 0 = hold the note end, 1 = slide the whole note.
-   apply 0 counts notes that would move. Returns notes in strummed chords (0 = nothing to do). */
+/* Strum & Ornaments (じゃらん・前打音・複前打音・グリッサンド・モルデント・トリル・ターン).
+   Works on single notes, chords, and multi-note selections. */
+enum ScStrumMode : int {
+	SC_ORN_STRUM = 0,       /* ストラム（じゃらん 〰：和音の発音ずらし） */
+	SC_ORN_GRACE1 = 1,      /* 前打音（単前打音） */
+	SC_ORN_GRACE2 = 2,      /* 複前打音（2音装飾） */
+	SC_ORN_GLISS = 3,       /* グリッサンド（駆け上がり／駆け下がり） */
+	SC_ORN_MORDENT_UP = 4,  /* 上モルデント（〰 主→上→主） */
+	SC_ORN_MORDENT_DN = 5,  /* 下モルデント（〰 主→下→主） */
+	SC_ORN_TRILL = 6,       /* トリル（tr 〰 高速交互） */
+	SC_ORN_TURN = 7,        /* ターン（∽ 上→主→下→主） */
+	SC_ORN_CHORD_ROLL = 8,  /* 単音→じゃらん和音（〰 アルペジオ展開） */
+	SC_ORN_COUNT
+};
 struct ScStrumOpt {
-	int stepTicks;
-	int dir;
-	int velPct;
-	int keepLen;
+	int stepTicks; /* 2..24 (step / grace / trill speed) */
+	int dir;       /* 0=low->high / up, 1=high->low / down, 2=alternate / wrap */
+	int velPct;    /* -20..+20 */
+	int keepLen;   /* strum: 0=keep end, 1=keep len; grace/gliss: 0=on-beat, 1=pre-beat */
+	int mode;      /* ScStrumMode */
+	int interval;  /* semitone interval (grace/mordent/trill/turn) or preset idx (gliss/chord roll) */
 };
 struct ScStrumNote {
 	int pitch;
@@ -625,10 +660,11 @@ struct ScStrumNote {
 	uint16_t dur;
 };
 int ScStaffTempoBpmAt(const ScEvent* ev, int evCount, uint32_t tick);
-/* First chord that shares a start, pitch-low to pitch-high. chordCount = how many such chords are selected. */
+/* First selected group (chord or single note), pitch-low to pitch-high.
+   chordCount = simultaneous chords selected; noteCountOut (optional) = total selected notes. */
 int ScStaffStrumPreviewNotes(const ScEvent* ev, int evCount, const ScStaffUi* u,
-	ScStrumNote* out, int cap, int* chordCount);
-int ScStaffStrumSelected(ScEvent* ev, int evCount, ScStaffUi* u, const ScStrumOpt* opt, int apply);
+	ScStrumNote* out, int cap, int* chordCount, int* noteCountOut = nullptr);
+int ScStaffStrumSelected(ScEvent* ev, int* evCount, int evMax, ScStaffUi* u, const ScStrumOpt* opt, int apply);
 int ScStaffCopyMeasure(const ScEvent* ev, int evCount, int track, uint32_t measTicks, int measIndex, int allTracks,
 	ScEvent* out, int outMax, uint32_t* outBaseTick);
 void ScStaffPaintMarquee(CDC& dc, const ScStaffUi* u);

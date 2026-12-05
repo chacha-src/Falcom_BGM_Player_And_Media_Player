@@ -174,27 +174,71 @@ int ScStaffLedgerPad(const ScStaffUi* u, int track)
 	return max(a, b);
 }
 
+static int ScStaffChannelOpen(const ScStaffUi* u, int track)
+{
+	return u && track >= 0 && track < u->trackCount && track < 32
+		&& u->visible[track] && !u->folded[track];
+}
+
+static int ScStaffDefaultOpenCh(int isFm, int ch)
+{
+	/* 1, 2, 3, 4 and 10. FM also keeps the rhythm part (7) open. */
+	if (ch == 0 || ch == 1 || ch == 2 || ch == 3 || ch == 9) return 1;
+	if (isFm && ch == 6) return 1;
+	return 0;
+}
+
+int ScStaffToneLanePx(const ScStaffUi* u, int track)
+{
+	if (!ScStaffChannelOpen(u, track)) return 0;
+	return (u->laneFold[track] & 1) ? SC_SUB_FOLD_H : SC_CTRL_LANE_H;
+}
+
+int ScStaffExcLanePx(const ScStaffUi* u, int track)
+{
+	if (!ScStaffChannelOpen(u, track)) return 0;
+	return (u->laneFold[track] & 2) ? SC_SUB_FOLD_H : SC_CTRL_LANE_H;
+}
+
+int ScStaffGaugeH(const ScStaffUi* u, int track)
+{
+	if (!ScStaffChannelOpen(u, track)) return 0;
+	return SC_NAME_BAND_H + ScStaffToneLanePx(u, track) + ScStaffExcLanePx(u, track);
+}
+
+int ScStaffPartBandShownH(const ScStaffUi* u, int track, int band)
+{
+	if (!ScStaffChannelOpen(u, track) || band < 0 || band >= SC_PBAND_KIND_COUNT) return 0;
+	if (!(u->partBandMask[track] & (1 << band))) return 0;
+	if (u->bandFold[track] & (1 << band)) return SC_SUB_FOLD_H;
+	return ScStaffPartBandHeightPx(u, track, band);
+}
+
 int ScStaffRowStaffTop(const ScStaffUi* u, int track, int rowTop)
 {
-	return rowTop + SC_PART_GAUGE_H + ScStaffPartBandsH(u, track) + ScStaffLedgerPadAbove(u, track);
+	return rowTop + ScStaffGaugeH(u, track) + ScStaffPartBandsH(u, track) + ScStaffLedgerPadAbove(u, track);
 }
 
 int ScStaffRowNoteAreaTop(const ScStaffUi* u, int track, int rowTop)
 {
-	return rowTop + SC_PART_GAUGE_H + ScStaffPartBandsH(u, track);
+	return rowTop + ScStaffGaugeH(u, track) + ScStaffPartBandsH(u, track);
 }
 
 int ScStaffRowH(const ScStaffUi* u, int track)
 {
 	if (!u || track < 0 || track >= u->trackCount) return ScStaffH(u) + SC_PART_GAUGE_H + SC_PART_GAP;
+	/* 17 以降は 32ch 表示のときだけ列に出す。無効の短い行としても残さない。 */
+	if (track >= 16 && !u->showCh32) return 0;
 	if (!u->visible[track]) return SC_PART_DISABLED_H + SC_PART_GAP / 2;
+	if (u->folded[track]) return SC_PART_FOLDED_H;
 	const int one = ScStaffHTrack(u, track);
 	const int padA = ScStaffLedgerPadAbove(u, track);
 	const int padB = ScStaffLedgerPadBelow(u, track);
 	const int bandsH = ScStaffPartBandsH(u, track);
+	const int gaugeH = ScStaffGaugeH(u, track);
 	if (u->clef[track] == 2)
-		return ScStaffH(u) * 2 + SC_GRAND_STAFF_GAP + SC_PART_GAUGE_H + bandsH + padA + padB + SC_PART_GAP;
-	return one + SC_PART_GAUGE_H + bandsH + padA + padB + SC_PART_GAP;
+		return ScStaffH(u) * 2 + SC_GRAND_STAFF_GAP + gaugeH + bandsH + padA + padB + SC_PART_GAP;
+	return one + gaugeH + bandsH + padA + padB + SC_PART_GAP;
 }
 
 int ScStaffStripLaneHeightPx(const ScStaffUi* u, int lane)
@@ -271,12 +315,10 @@ int ScStaffPartBandHeightPx(const ScStaffUi* u, int track, int band)
 
 int ScStaffPartBandsH(const ScStaffUi* u, int track)
 {
-	if (!u || track < 0 || track >= 32 || !u->visible[track]) return 0;
+	if (!u || track < 0 || track >= 32 || !u->visible[track] || u->folded[track]) return 0;
 	int h = 0;
-	for (int b = 0; b < SC_PBAND_KIND_COUNT; b++) {
-		if (!(u->partBandMask[track] & (1 << b))) continue;
-		h += ScStaffPartBandHeightPx(u, track, b);
-	}
+	for (int b = 0; b < SC_PBAND_KIND_COUNT; b++)
+		h += ScStaffPartBandShownH(u, track, b);
 	return h;
 }
 
@@ -389,6 +431,7 @@ void ScStaffUiInit(ScStaffUi* u, int trackCount, int isFm)
 		u->writtenLo[i] = 0;
 		u->writtenHi[i] = 0;
 		u->writtenValid[i] = 0;
+		u->folded[i] = ScStaffDefaultOpenCh(isFm, i) ? 0 : 1;
 	}
 	u->followMode = 1;
 	u->keySig = 0;
@@ -897,6 +940,7 @@ void ScStaffForceOpaqueKids(CWnd* parent)
 void ScStaffRepaintChrome(CWnd* w, int bodyTop)
 {
 	if (!w || !::IsWindow(w->GetSafeHwnd())) return;
+	if (!::IsWindowVisible(w->GetSafeHwnd())) return;
 	CRect rc;
 	w->GetClientRect(&rc);
 	const int cap = CCC_GetCustomCaptionHeight(w->GetSafeHwnd());
@@ -906,7 +950,7 @@ void ScStaffRepaintChrome(CWnd* w, int bodyTop)
 	CRect chrome(0, cap, rc.right, bot);
 	if (chrome.Height() <= 0) return;
 	ScStaffForceOpaqueKids(w);
-	w->RedrawWindow(&chrome, NULL, RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE | RDW_ALLCHILDREN);
+	w->RedrawWindow(&chrome, NULL, RDW_INVALIDATE | RDW_NOERASE | RDW_ALLCHILDREN);
 }
 
 void ScStaffInvalidateBodyRect(CWnd* w, const CRect& body)
@@ -1817,13 +1861,13 @@ int ScStaffTickToX(uint32_t tick, int scrollX, int gridLeft, int pxBeat,
 static int ScStaffTickToXFrac(double tick, int scrollX, int gridLeft, int pxBeat,
 	const ScStaffUi* u, const ScEvent* ev, int evCount)
 {
+	if (pxBeat < 1) pxBeat = SC_PX_BEAT_DEFAULT;
 	if (tick < 0.0) tick = 0.0;
 	const uint32_t base = (uint32_t)tick;
-	const double frac = tick - (double)base;
-	const int x0 = ScStaffTickToX(base, scrollX, gridLeft, pxBeat, u, ev, evCount);
-	if (frac < 0.001) return x0;
-	const int x1 = ScStaffTickToX(base + 1u, scrollX, gridLeft, pxBeat, u, ev, evCount);
-	return x0 + (int)((double)(x1 - x0) * frac + 0.5);
+	int x = gridLeft + (int)floor(tick * (double)pxBeat / (double)SC_PPQN + 0.5) - scrollX;
+	if (u && ev && evCount > 0)
+		x += ScStaffLayoutPrefixPx(ev, evCount, base, u);
+	return x;
 }
 
 uint32_t ScStaffXToTick(int x, int scrollX, int gridLeft, int pxBeat, int quantTicks,
@@ -4050,6 +4094,7 @@ void ScStaffPaintTracks(CDC& dc, const CRect& rc, const ScStaffUi* u, int curTra
 	int y = bodyTop + 4 - u->scrollY;
 	for (int i = 0; i < u->trackCount; i++) {
 		const int rowH = ScStaffRowH(u, i);
+		if (rowH <= 0) continue;
 		if (y + rowH <= bodyTop) { y += rowH; continue; }
 		if (y > rc.bottom) break;
 		if (i == curTrack)
@@ -4064,9 +4109,12 @@ void ScStaffPaintTracks(CDC& dc, const CRect& rc, const ScStaffUi* u, int curTra
 		CRect enRc(rc.left + 2, y + 2, rc.left + SC_PART_ENABLE_W, y + 16);
 		dc.SetTextColor(u->visible[i] ? RGB(24, 130, 58) : RGB(150, 152, 165));
 		dc.DrawText(u->visible[i] ? L"●" : L"○", enRc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+		CRect foldRc(rc.left + SC_PART_ENABLE_W, y + 1, rc.left + SC_PART_ENABLE_W + SC_PART_FOLD_W, y + 18);
+		dc.SetTextColor(RGB(70, 78, 98));
+		dc.DrawText(u->folded[i] ? L"▶" : L"▼", foldRc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 
 		dc.SetTextColor(u->visible[i] ? RGB(20, 20, 40) : RGB(130, 130, 145));
-		CRect nameRc(rc.left + SC_PART_ENABLE_W + 4, y + 1, rc.left + 96, y + 19);
+		CRect nameRc(rc.left + SC_PART_ENABLE_W + SC_PART_FOLD_W + 2, y + 1, rc.left + 96, y + 19);
 		dc.DrawText(u->names[i], nameRc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
 		/* Clickable clef chip: Auto / G / F / G+F / Dr */
 		const int autoClef = u->clefAuto[i];
@@ -4093,57 +4141,94 @@ void ScStaffPaintTracks(CDC& dc, const CRect& rc, const ScStaffUi* u, int curTra
 			dc.DrawText(L"S", sRc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 		}
 
-		const int gaugeH = u->visible[i] ? SC_PART_GAUGE_H : 0;
+		const int gaugeH = ScStaffGaugeH(u, i);
 		if (gaugeH > 0) {
-			/* SSW-like lane labels: Tone / Exc·RPN (event chips live on the score). */
+			/* SSW-like lane labels: Tone / Exc·RPN, each with its own chevron. */
 			const int toneTop = y + SC_NAME_BAND_H;
+			const int toneH = ScStaffToneLanePx(u, i);
+			const int toneFold = (u->laneFold[i] & 1) ? 1 : 0;
+			const int excFold = (u->laneFold[i] & 2) ? 1 : 0;
 			const int toneCfg = ScStaffToneLaneConfigured(u, i, u->isFmScore);
 			const int excUsed = ScStaffExcLaneUsed(ev, evCount, i, u->isFmScore);
 			COLORREF toneBg, toneEdge, excBg, excEdge;
 			ScStaffLaneFillColors(toneCfg, excUsed, &toneBg, &toneEdge, &excBg, &excEdge);
-			CRect toneBox(rc.left + 6, toneTop, rc.right - 4, toneTop + SC_CTRL_LANE_H - 2);
-			dc.FillSolidRect(toneBox, toneBg);
+			CRect toneBox(rc.left + 6, toneTop, rc.right - 4, toneTop + toneH - 2);
+			dc.FillSolidRect(toneBox, toneFold ? RGB(236, 238, 244) : toneBg);
 			dc.Draw3dRect(toneBox, toneEdge, toneEdge);
+			{
+				CRect chev(toneBox.left, toneBox.top, toneBox.left + SC_PART_FOLD_W, toneBox.bottom);
+				dc.SetTextColor(RGB(70, 78, 98));
+				dc.DrawText(toneFold ? L"▶" : L"▼", chev, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+			}
 			dc.SetTextColor(toneCfg ? RGB(24, 90, 50) : RGB(120, 90, 50));
 			wchar_t tone[120];
-			const int progReal = u->progLabel[i][0]
-				&& wcsncmp(u->progLabel[i], L"Prog  —", 7) != 0
-				&& wcsncmp(u->progLabel[i], L"Prog  -", 7) != 0
-				&& wcscmp(u->progLabel[i], u->vstLabel[i]) != 0;
-			wchar_t shown[96];
-			shown[0] = 0;
-			if (u->vstLabel[i][0] && progReal)
-				_snwprintf_s(shown, _TRUNCATE, L"%s   %s", u->vstLabel[i], u->progLabel[i]);
-			else if (u->vstLabel[i][0])
-				wcsncpy_s(shown, u->vstLabel[i], _TRUNCATE);
-			if (u->vstLabel[i][0])
-				_snwprintf_s(tone, _TRUNCATE, LL14(L"音色  %s", L"Tone  %s", L"Timbre  %s", L"Timbro  %s", L"Timbre  %s", L"음색  %s", L"音色  %s", L"طابع  %s", L"Тембр  %s", L"Klang  %s", L"Timbre  %s", L"Klank  %s", L"Barwa  %s", L"Tını  %s"), shown);
-			else if (u->progLabel[i][0] && wcsncmp(u->progLabel[i], L"Prog  —", 7) != 0)
-				_snwprintf_s(tone, _TRUNCATE, LL14(
-					L"音色 %s（クリックで赤バー位置へ）",
-					L"Tone %s (click: at red bar)",
-					L"Timbre %s (clic : barre rouge)",
-					L"Timbro %s (clic: barra rossa)",
-					L"Timbre %s (clic: barra roja)",
-					L"음색 %s (클릭: 빨간 막대)",
-					L"音色 %s（点击放到红条）",
-					L"طابع %s (نقرة: الشريط الأحمر)",
-					L"Тембр %s (щелчок: красная черта)",
-					L"Klang %s (Klick: rote Linie)",
-					L"Timbre %s (clique: barra vermelha)",
-					L"Klank %s (klik: rode balk)",
-					L"Barwa %s (klik: czerwona kreska)",
-					L"Tını %s (tık: kırmızı çizgi)"), u->progLabel[i]);
-			else
-				_snwprintf_s(tone, _TRUNCATE, L"%s", LL14(L"音色  —  クリックで設定", L"Tone  —  click to set", L"Timbre  —  cliquer pour régler", L"Timbro  —  clic per impostare", L"Timbre  —  clic para ajustar", L"음색  —  클릭하여 설정", L"音色  —  点击设置", L"طابع  —  انقر للضبط", L"Тембр  —  щелкните, чтобы задать", L"Klang  —  klicken zum Setzen", L"Timbre  —  clique para definir", L"Klank  —  klik om in te stellen", L"Barwa  —  kliknij, aby ustawić", L"Tını  —  ayarlamak için tıkla"));
-			dc.DrawText(tone, toneBox, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+			if (toneFold)
+				_snwprintf_s(tone, _TRUNCATE, L"%s", LL14(L"音色", L"Tone", L"Timbre", L"Timbro", L"Timbre", L"음색", L"音色", L"طابع", L"Тембр", L"Klang", L"Timbre", L"Klank", L"Barwa", L"Tını"));
+			else {
+				const int progReal = u->progLabel[i][0]
+					&& wcsncmp(u->progLabel[i], L"Prog  —", 7) != 0
+					&& wcsncmp(u->progLabel[i], L"Prog  -", 7) != 0
+					&& wcscmp(u->progLabel[i], u->vstLabel[i]) != 0;
+				wchar_t shown[96];
+				shown[0] = 0;
+				if (u->vstLabel[i][0] && progReal)
+					_snwprintf_s(shown, _TRUNCATE, L"%s   %s", u->vstLabel[i], u->progLabel[i]);
+				else if (u->vstLabel[i][0])
+					wcsncpy_s(shown, u->vstLabel[i], _TRUNCATE);
+				if (u->vstLabel[i][0])
+					_snwprintf_s(tone, _TRUNCATE, LL14(L"音色  %s", L"Tone  %s", L"Timbre  %s", L"Timbro  %s", L"Timbre  %s", L"음색  %s", L"音色  %s", L"طابع  %s", L"Тембр  %s", L"Klang  %s", L"Timbre  %s", L"Klank  %s", L"Barwa  %s", L"Tını  %s"), shown);
+				else if (u->progLabel[i][0] && wcsncmp(u->progLabel[i], L"Prog  —", 7) != 0)
+					_snwprintf_s(tone, _TRUNCATE, LL14(
+						L"音色 %s（クリックで赤バー位置へ）",
+						L"Tone %s (click: at red bar)",
+						L"Timbre %s (clic : barre rouge)",
+						L"Timbro %s (clic: barra rossa)",
+						L"Timbre %s (clic: barra roja)",
+						L"음색 %s (클릭: 빨간 막대)",
+						L"音色 %s（点击放到红条）",
+						L"طابع %s (نقرة: الشريط الأحمر)",
+						L"Тембр %s (щелчок: красная черта)",
+						L"Klang %s (Klick: rote Linie)",
+						L"Timbre %s (clique: barra vermelha)",
+						L"Klank %s (klik: rode balk)",
+						L"Barwa %s (klik: czerwona kreska)",
+						L"Tını %s (tık: kırmızı çizgi)"), u->progLabel[i]);
+				else
+					_snwprintf_s(tone, _TRUNCATE, L"%s", LL14(L"音色  —  クリックで設定", L"Tone  —  click to set", L"Timbre  —  cliquer pour régler", L"Timbro  —  clic per impostare", L"Timbre  —  clic para ajustar", L"음색  —  클릭하여 설정", L"音色  —  点击设置", L"طابع  —  انقر للضبط", L"Тембр  —  щелкните, чтобы задать", L"Klang  —  klicken zum Setzen", L"Timbre  —  clique para definir", L"Klank  —  klik om in te stellen", L"Barwa  —  kliknij, aby ustawić", L"Tını  —  ayarlamak için tıkla"));
+			}
+			CRect toneLab(toneBox.left + SC_PART_FOLD_W, toneBox.top, toneBox.right - 2, toneBox.bottom);
+			dc.DrawText(tone, toneLab, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
 
-			const int excTop = toneTop + SC_CTRL_LANE_H;
-			CRect excBox(rc.left + 6, excTop, rc.right - 4, excTop + SC_CTRL_LANE_H - 2);
-			dc.FillSolidRect(excBox, excBg);
+			const int excTop = toneTop + toneH;
+			const int excH = ScStaffExcLanePx(u, i);
+			CRect excBox(rc.left + 6, excTop, rc.right - 4, excTop + excH - 2);
+			dc.FillSolidRect(excBox, excFold ? RGB(236, 238, 244) : excBg);
 			dc.Draw3dRect(excBox, excEdge, excEdge);
+			{
+				CRect chev(excBox.left, excBox.top, excBox.left + SC_PART_FOLD_W, excBox.bottom);
+				dc.SetTextColor(RGB(70, 78, 98));
+				dc.DrawText(excFold ? L"▶" : L"▼", chev, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+			}
 			dc.SetTextColor(excUsed ? RGB(40, 70, 110) : RGB(90, 110, 140));
-			dc.DrawText(LL14(L"制御  RPN / SysEx", L"Ctrl  RPN / SysEx", L"Contrôle  RPN / SysEx", L"Controllo  RPN / SysEx", L"Control  RPN / SysEx", L"제어  RPN / SysEx", L"控制  RPN / SysEx", L"تحكم  RPN / SysEx", L"Упр.  RPN / SysEx", L"Steuerung  RPN / SysEx", L"Controle  RPN / SysEx", L"Besturing  RPN / SysEx", L"Sterowanie  RPN / SysEx", L"Kontrol  RPN / SysEx"), excBox, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+			CRect excLab(excBox.left + SC_PART_FOLD_W, excBox.top, excBox.right - 2, excBox.bottom);
+			dc.DrawText(LL14(L"制御  RPN / SysEx", L"Ctrl  RPN / SysEx", L"Contrôle  RPN / SysEx", L"Controllo  RPN / SysEx", L"Control  RPN / SysEx", L"제어  RPN / SysEx", L"控制  RPN / SysEx", L"تحكم  RPN / SysEx", L"Упр.  RPN / SysEx", L"Steuerung  RPN / SysEx", L"Controle  RPN / SysEx", L"Besturing  RPN / SysEx", L"Sterowanie  RPN / SysEx", L"Kontrol  RPN / SysEx"), excLab, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+
+			int yBand = y + gaugeH;
+			for (int b = 0; b < SC_PBAND_KIND_COUNT; b++) {
+				const int bh = ScStaffPartBandShownH(u, i, b);
+				if (bh <= 0) continue;
+				const int foldedBand = (u->bandFold[i] & (1 << b)) ? 1 : 0;
+				CRect bandBox(rc.left + 6, yBand, rc.right - 4, yBand + bh - 2);
+				dc.FillSolidRect(bandBox, foldedBand ? RGB(236, 238, 244) : RGB(232, 236, 246));
+				dc.Draw3dRect(bandBox, RGB(170, 176, 190), RGB(170, 176, 190));
+				CRect chev(bandBox.left, bandBox.top, bandBox.left + SC_PART_FOLD_W, bandBox.bottom);
+				dc.SetTextColor(RGB(70, 78, 98));
+				dc.DrawText(foldedBand ? L"▶" : L"▼", chev, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+				dc.SetTextColor(RGB(40, 50, 70));
+				CRect lab(bandBox.left + SC_PART_FOLD_W, bandBox.top, bandBox.right - 2, bandBox.bottom);
+				dc.DrawText(ScStaffPartBandName(b), lab, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+				yBand += bh;
+			}
 		}
 		y += rowH;
 	}
@@ -5512,6 +5597,7 @@ uint64_t ScStaffViewKey(const ScStaffUi* u, const ScEvent* ev, int evCount,
 	k = ScMixKey(k, (uint32_t)u->pxBeat);
 	k = ScMixKey(k, (uint32_t)u->staffScale);
 	k = ScMixKey(k, (uint32_t)u->trackCount);
+	k = ScMixKey(k, (uint32_t)u->showCh32);
 	k = ScMixKey(k, (uint32_t)u->tool);
 	k = ScMixKey(k, (uint32_t)u->nSel);
 	k = ScMixKey(k, (uint32_t)u->selEv);
@@ -5528,6 +5614,9 @@ uint64_t ScStaffViewKey(const ScStaffUi* u, const ScEvent* ev, int evCount,
 	k = ScMixKey(k, (uint32_t)evCount);
 	for (int i = 0; i < 32; i++) {
 		k = ScMixKey(k, (uint32_t)u->visible[i]);
+		k = ScMixKey(k, (uint32_t)u->folded[i]);
+		k = ScMixKey(k, (uint32_t)u->laneFold[i]);
+		k = ScMixKey(k, (uint32_t)u->bandFold[i]);
 		k = ScMixKey(k, (uint32_t)u->mute[i]);
 		k = ScMixKey(k, (uint32_t)u->solo[i]);
 		k = ScMixKey(k, (uint32_t)u->clef[i]);
@@ -5624,7 +5713,154 @@ void ScViewCacheBlit(void* owner, int slot, HDC dst, int x, int y, int w, int h)
 {
 	ScViewSlot* s = ScViewSlotOf(owner, slot, 0);
 	if (!s || !s->mem || !dst || w < 2 || h < 2) return;
+#if CCUSTOM_AERO_SUPPORT
+	CCC_BlitStretchOpaque(dst, x, y, w, h, s->mem, 0, 0, w, h);
+#else
 	BitBlt(dst, x, y, w, h, s->mem, 0, 0, SRCCOPY);
+#endif
+}
+
+static void ScFillBarOpaque(CDC& dc, int x, int y, int w, int h, COLORREF col)
+{
+	if (w <= 0 || h <= 0) return;
+#if CCUSTOM_AERO_SUPPORT
+	CCC_FillRectAlpha(dc.GetSafeHdc(), CRect(x, y, x + w, y + h), col, 255);
+#else
+	dc.FillSolidRect(x, y, w, h, col);
+#endif
+}
+
+static void ScStaffDrawPercHeadAlpha(CDC& dc, int x, int y, int kind, COLORREF col, int dotted)
+{
+	const int ox = 6, oy = 10, sw = 26, sh = 20;
+	const uint32_t param = ((uint32_t)(kind & 7) << 1) | (dotted ? 1u : 0u);
+	const uint64_t key = ScStaffGlyphCache::MakeKey(9, param, col);
+	g_scGlyphCache.Blit(dc.GetSafeHdc(), x - ox, y - oy, sw, sh, key, [&](Gdiplus::Graphics& g) {
+		const Gdiplus::REAL cx = (Gdiplus::REAL)(ox + 6.0f);
+		const Gdiplus::REAL cy = (Gdiplus::REAL)oy;
+		Gdiplus::Pen pen(ScGdipCol(col), 2.0f);
+		Gdiplus::SolidBrush br(ScGdipCol(col));
+		if (kind == SC_DHEAD_DIA) {
+			Gdiplus::PointF pts[4] = {
+				Gdiplus::PointF(cx, cy - 5.0f),
+				Gdiplus::PointF(cx + 6.0f, cy),
+				Gdiplus::PointF(cx, cy + 5.0f),
+				Gdiplus::PointF(cx - 6.0f, cy)
+			};
+			g.FillPolygon(&br, pts, 4);
+		} else {
+			g.DrawLine(&pen, cx - 5.0f, cy - 5.0f, cx + 5.0f, cy + 5.0f);
+			g.DrawLine(&pen, cx + 5.0f, cy - 5.0f, cx - 5.0f, cy + 5.0f);
+			if (kind == SC_DHEAD_XOPEN)
+				g.DrawEllipse(&pen, cx - 7.0f, cy - 7.0f, 14.0f, 14.0f);
+		}
+		if (dotted)
+			g.FillEllipse(&br, (Gdiplus::REAL)(ox + 15.0f), cy - 1.5f, 3.2f, 3.2f);
+	});
+}
+
+static void ScStaffPaintSoundingNotes(CDC& dc, const CRect& grid, const ScStaffUi* u,
+	const ScEvent* ev, int evCount, int gridLeft, int staffOriginY, int pxBeat)
+{
+	if (!u || !u->previewActive || !ev || evCount <= 0) return;
+	const int isFm = u->isFmScore ? 1 : 0;
+	const uint32_t ph = u->playheadTick;
+	const int gap = ScStaffLineGap(u);
+
+	const int saved = dc.SaveDC();
+	dc.IntersectClipRect(CRect(gridLeft, staffOriginY, grid.right, grid.bottom));
+
+	int yCursor = staffOriginY - u->scrollY;
+	for (int tr = 0; tr < u->trackCount; tr++) {
+		const int rowH = ScStaffRowH(u, tr);
+		const int rowTop = yCursor;
+		yCursor += rowH;
+		if (!u->visible[tr]) continue;
+		if (rowTop + rowH < staffOriginY) continue;
+		if (rowTop > grid.bottom) break;
+
+		const int staffTop = ScStaffRowStaffTop(u, tr, rowTop);
+		const int rhy = isFm && (tr == 6);
+		const int drumHeads = !isFm && ScStaffMidiUsesDrumHeads(u, ev, evCount, tr);
+
+		/* 同 tick 和音の符頭オフセットを元譜面と一致させるため、発音中音符を収集 */
+		ScBeamHead heads[SC_BEAM_HEAD_MAX];
+		int headX[SC_BEAM_HEAD_MAX];
+		uint32_t headTick[SC_BEAM_HEAD_MAX];
+		int nH = 0;
+
+		for (int i = 0; i < evCount && nH < SC_BEAM_HEAD_MAX; i++) {
+			const ScEvent& e = ev[i];
+			if ((int)e.ch != tr) continue;
+			const int isNote = isFm ? (e.kind == SC_EV_FM_NOTE) : (e.kind == SC_EV_NOTE);
+			if (!isNote) continue;
+			const uint32_t dur = e.dur ? (uint32_t)e.dur : (uint32_t)(SC_PPQN / 4);
+			if (ph < e.tick || ph >= e.tick + dur) continue;
+			const int x0 = ScStaffTickToX(e.tick, u->scrollX, gridLeft, pxBeat, u, ev, evCount);
+			if (x0 < gridLeft - 30 || x0 > grid.right + 30) continue;
+			const int note = ScStaffEvWrittenMidi(ev, evCount, e, isFm, tr);
+			const int y = ScStaffMidiNoteYTrack(u, tr, staffTop, note, e.tick, ev, evCount);
+			/* 鮮やかな発音色（4段階の軽い脈動でキャッシュ消費を抑えつつ視認性を最大化） */
+			const int pulse = (int)(((ph - e.tick) / 60u) & 3u);
+			static const COLORREF kSoundCols[4] = {
+				RGB(24, 204, 92),
+				RGB(44, 224, 112),
+				RGB(20, 188, 86),
+				RGB(16, 174, 96)
+			};
+			ScBeamHead& hd = heads[nH];
+			memset(&hd, 0, sizeof(hd));
+			hd.evIdx = i;
+			hd.y = y;
+			hd.midi = note;
+			hd.dur = (int)dur;
+			hd.pitchA = e.a;
+			hd.col = kSoundCols[pulse];
+			hd.flags = e.flags;
+			headX[nH] = x0;
+			headTick[nH] = e.tick;
+			nH++;
+		}
+		if (nH <= 0) continue;
+
+		/* 同 tick ごとに y 昇順ソートして符頭オフセットを算出 */
+		for (int a = 0; a < nH; a++) {
+			for (int b = a + 1; b < nH; b++) {
+				if (headTick[b] < headTick[a] || (headTick[b] == headTick[a] && heads[b].y < heads[a].y)) {
+					ScBeamHead th = heads[a]; heads[a] = heads[b]; heads[b] = th;
+					int tx = headX[a]; headX[a] = headX[b]; headX[b] = tx;
+					uint32_t tt = headTick[a]; headTick[a] = headTick[b]; headTick[b] = tt;
+				}
+			}
+		}
+		for (int s = 0; s < nH; ) {
+			int eIdx = s + 1;
+			while (eIdx < nH && headTick[eIdx] == headTick[s]) eIdx++;
+			ScStaffAssignHeadXOff(&heads[s], eIdx - s, gap);
+			for (int k = s; k < eIdx; k++) {
+				const ScBeamHead& hd = heads[k];
+				const int hx = headX[k] + hd.xOff;
+				const int hollow = (ScStaffBaseDurUndot(hd.dur) >= SC_PPQN * 2) ? 1 : 0;
+				const int dotted = ScStaffDurIsDotted(hd.dur);
+				/* 軽い発光ハローで演奏中の音符を一目で分かるようにする */
+#if CCUSTOM_AERO_SUPPORT
+				CCC_FillRectAlpha(dc.GetSafeHdc(), CRect(hx - 2, hd.y - 7, hx + 16, hd.y + 8), RGB(70, 240, 130), 76);
+#endif
+				if (rhy) {
+					ScStaffDrawPercHeadAlpha(dc, hx, hd.y, SC_DHEAD_X, hd.col, dotted);
+				} else {
+					const int hk = drumHeads ? ScStaffGmPercHead((int)hd.pitchA) : SC_DHEAD_OVAL;
+					if (hk == SC_DHEAD_OVAL)
+						ScStaffDrawOvalHead(dc, hx, hd.y, hollow, hd.col, dotted);
+					else
+						ScStaffDrawPercHeadAlpha(dc, hx, hd.y, hk, hd.col, dotted);
+				}
+			}
+			s = eIdx;
+		}
+	}
+
+	dc.RestoreDC(saved);
 }
 
 void ScStaffPaintTransportBar(CDC& dc, const CRect& grid, const ScStaffUi* u,
@@ -5634,35 +5870,17 @@ void ScStaffPaintTransportBar(CDC& dc, const CRect& grid, const ScStaffUi* u,
 	const int pxBeat = u->pxBeat > 0 ? u->pxBeat : SC_PX_BEAT_DEFAULT;
 	const int gridLeft = ScStaffGridLeftPx(grid.left, u, ev, evCount);
 	const int staffOriginY = ScStaffGridBodyTop(grid.top, u);
+	if (u->previewActive)
+		ScStaffPaintSoundingNotes(dc, grid, u, ev, evCount, gridLeft, staffOriginY, pxBeat);
 	const double phPos = u->previewActive ? u->playheadPos : (double)u->markerTick;
 	int xh = u->previewActive
 		? ScStaffTickToXFrac(phPos, u->scrollX, gridLeft, pxBeat, u, ev, evCount)
 		: ScStaffTickToX(u->markerTick, u->scrollX, gridLeft, pxBeat, u, ev, evCount);
-	if (xh < gridLeft || xh > grid.right) return;
-	COLORREF hc = u->previewActive ? RGB(230, 40, 50) : RGB(200, 50, 50);
-	const int y0 = staffOriginY;
-	const int y1 = grid.bottom;
-	if (u->previewActive) {
-		dc.FillSolidRect(xh, y0, 2, max(1, y1 - y0), hc);
-		return;
-	}
-	for (int y = y0; y < y1; y += 6)
-		dc.FillSolidRect(xh, y, 1, min(3, y1 - y), RGB(200, 120, 120));
-	const int solidTr = u->markerSolidTrack;
-	if (solidTr >= 0 && solidTr < u->trackCount && u->visible[solidTr]) {
-		int ry = staffOriginY - u->scrollY;
-		for (int tr = 0; tr < u->trackCount; tr++) {
-			const int rowH = ScStaffRowH(u, tr);
-			if (tr == solidTr) {
-				const int top = max(ry, staffOriginY);
-				const int bot = min(ry + rowH, grid.bottom);
-				if (bot > top)
-					dc.FillSolidRect(xh, top, 2, bot - top, hc);
-				break;
-			}
-			ry += rowH;
-		}
-	}
+	if (xh < grid.left || xh > grid.right) return;
+	/* 選択チャンネルだけ塗らない。テンポ帯から一番下の譜表まで一本。 */
+	const COLORREF hc = u->previewActive ? RGB(230, 40, 50) : RGB(210, 36, 42);
+	ScFillBarOpaque(dc, xh, grid.top, 2, max(1, grid.bottom - grid.top), hc);
+	(void)staffOriginY;
 }
 
 void ScStaffPaintStaves(CDC& dc, const CRect& grid, const ScStaffUi* u,
@@ -5687,10 +5905,20 @@ void ScStaffPaintStaves(CDC& dc, const CRect& grid, const ScStaffUi* u,
 		const int rowH = ScStaffRowH(u, tr);
 		const int rowTop = yCursor;
 		yCursor += rowH;
-		if (!u->visible[tr]) {
-			if (rowTop + rowH >= grid.top && rowTop <= grid.bottom)
-				dc.FillSolidRect(grid.left, max(rowTop, staffOriginY), grid.Width(),
-					min(rowH, grid.bottom - max(rowTop, staffOriginY)), RGB(245, 246, 250));
+		if (rowH <= 0) continue;
+		if (!u->visible[tr] || u->folded[tr]) {
+			if (rowTop + rowH >= grid.top && rowTop <= grid.bottom) {
+				const int top = max(rowTop, staffOriginY);
+				const int h = min(rowH, grid.bottom - top);
+				dc.FillSolidRect(grid.left, top, grid.Width(), h,
+					u->folded[tr] ? RGB(232, 234, 240) : RGB(245, 246, 250));
+				if (u->folded[tr] && h > 8) {
+					dc.SetBkMode(TRANSPARENT);
+					dc.SetTextColor(RGB(120, 124, 136));
+					CRect lab(grid.left + 8, top, grid.left + 160, top + h);
+					dc.DrawText(u->names[tr], lab, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+				}
+			}
 			continue;
 		}
 		if (rowTop + rowH < staffOriginY) continue;
@@ -5707,13 +5935,18 @@ void ScStaffPaintStaves(CDC& dc, const CRect& grid, const ScStaffUi* u,
 		if (isCur)
 			dc.FillSolidRect(grid.left, rowTop, 6, rowH - 4, RGB(50, 120, 230));
 
-		/* SSW: Tone lane + Exc/RPN lane only in PART_GAUGE_H (not ledger pad) */
+		/* SSW: Tone lane + Exc/RPN lane. Either lane can collapse to a label. */
 		{
-			const int gaugeBot = rowTop + SC_PART_GAUGE_H;
+			const int gaugeH = ScStaffGaugeH(u, tr);
+			const int gaugeBot = rowTop + gaugeH;
 			const int toneTop = rowTop + SC_NAME_BAND_H;
-			const int toneBot = toneTop + SC_CTRL_LANE_H;
+			const int toneH = ScStaffToneLanePx(u, tr);
+			const int toneBot = toneTop + toneH;
 			const int excTop = toneBot;
-			const int excBot = gaugeBot;
+			const int excH = ScStaffExcLanePx(u, tr);
+			const int excBot = excTop + excH;
+			const int toneFold = (u->laneFold[tr] & 1) ? 1 : 0;
+			const int excFold = (u->laneFold[tr] & 2) ? 1 : 0;
 			const int toneCfg = ScStaffToneLaneConfigured(u, tr, isFm);
 			const int excUsed = ScStaffExcLaneUsed(ev, evCount, tr, isFm);
 			COLORREF toneBg, toneEdge, excBg, excEdge;
@@ -5727,15 +5960,23 @@ void ScStaffPaintStaves(CDC& dc, const CRect& grid, const ScStaffUi* u,
 			if (excBot > max(excTop, staffOriginY) && excTop < grid.bottom)
 				dc.FillSolidRect(grid.left, max(excTop, staffOriginY), grid.Width(),
 					min(excBot, grid.bottom) - max(excTop, staffOriginY), excBg);
-			/* Lane hint labels when empty */
+			/* Lane hint labels when empty and open */
 			dc.SetBkMode(TRANSPARENT);
-			if (!toneCfg) {
+			if (!toneCfg && !toneFold) {
 				dc.SetTextColor(RGB(200, 175, 140));
 				dc.TextOut(lineX0 + 4, toneTop + 4, isFm ? L"Tone / Voice" : L"Tone / Prog");
 			}
-			if (!excUsed) {
+			if (!excUsed && !excFold) {
 				dc.SetTextColor(RGB(150, 170, 200));
 				dc.TextOut(lineX0 + 4, excTop + 4, isFm ? L"Exc / EX" : L"Exc / RPN / SysEx");
+			}
+			if (toneFold) {
+				dc.SetTextColor(RGB(120, 124, 136));
+				dc.TextOut(lineX0 + 4, toneTop + 1, L"▶ Tone");
+			}
+			if (excFold) {
+				dc.SetTextColor(RGB(120, 124, 136));
+				dc.TextOut(lineX0 + 4, excTop + 1, L"▶ Exc");
 			}
 			/* Upper ledger (O7–O9): staff paper, not Exc strip */
 			if (staffTop > gaugeBot) {
@@ -5857,6 +6098,7 @@ void ScStaffPaintStaves(CDC& dc, const CRect& grid, const ScStaffUi* u,
 					bg = RGB(220, 245, 240); fg = RGB(20, 90, 80); edge = RGB(60, 150, 140);
 				} else
 					continue;
+				if ((lane == 0 && toneFold) || (lane == 1 && excFold)) continue;
 				int x = ScStaffTickToX(e.tick, u->scrollX, gridLeft, pxBeat, u, ev, evCount);
 				if (ScStaffIsStaffMarkKind(e.kind, isFm))
 					x += ScStaffMarkStackIndex(ev, evCount, i) * 12;
@@ -5871,7 +6113,8 @@ void ScStaffPaintStaves(CDC& dc, const CRect& grid, const ScStaffUi* u,
 				}
 				if (x < lineX0 - 40 || x > grid.right) continue;
 				CSize sz = dc.GetTextExtent(label);
-				const int chipH = SC_CTRL_LANE_H - 4;
+				const int lanePx = (lane == 0) ? toneH : excH;
+				const int chipH = max(10, lanePx - 4);
 				const int ly = (lane == 0) ? (toneTop + 2) : (excTop + 2);
 				CRect chip(x, ly, x + sz.cx + 10, ly + chipH);
 				const int selected = ScStaffSelHas(u, i);
@@ -5885,12 +6128,26 @@ void ScStaffPaintStaves(CDC& dc, const CRect& grid, const ScStaffUi* u,
 
 		/* Per-part CC bands (Reverb/Chorus/Expr/…) — SSW-style inline strips */
 		{
-			const int gaugeBot = rowTop + SC_PART_GAUGE_H;
+			const int gaugeBot = rowTop + ScStaffGaugeH(u, tr);
 			int yBand = gaugeBot;
 			uint8_t bandBuf[SC_STRIP_COLS_MAX];
 			for (int b = 0; b < SC_PBAND_KIND_COUNT; b++) {
-				if (!(u->partBandMask[tr] & (1 << b))) continue;
-				const int bh = ScStaffPartBandHeightPx(u, tr, b);
+				const int bh = ScStaffPartBandShownH(u, tr, b);
+				if (bh <= 0) continue;
+				if (u->bandFold[tr] & (1 << b)) {
+					if (yBand + bh >= staffOriginY && yBand < grid.bottom) {
+						const int top = max(yBand, staffOriginY);
+						dc.FillSolidRect(grid.left, top, grid.Width(), min(bh, grid.bottom - top), RGB(236, 238, 244));
+						dc.SetBkMode(TRANSPARENT);
+						dc.SetTextColor(RGB(120, 124, 136));
+						CRect lab(lineX0 + 4, top, lineX0 + 180, top + bh);
+						wchar_t cap[64];
+						_snwprintf_s(cap, _TRUNCATE, L"▶ %s", ScStaffPartBandName(b));
+						dc.DrawText(cap, lab, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+					}
+					yBand += bh;
+					continue;
+				}
 				if (yBand + bh < staffOriginY || yBand > grid.bottom) {
 					yBand += bh;
 					continue;
@@ -6304,6 +6561,7 @@ int ScStaffHitTrack(const CRect& trackRc, const ScStaffUi* u, CPoint pt)
 	int y = trackRc.top + ScStaffGridHeaderH(u) + 4 - u->scrollY;
 	for (int i = 0; i < u->trackCount; i++) {
 		const int rowH = ScStaffRowH(u, i);
+		if (rowH <= 0) continue;
 		if (pt.y >= y && pt.y < y + rowH) return i;
 		y += rowH;
 	}
@@ -6318,15 +6576,29 @@ int ScStaffHitGauge(const CRect& trackRc, const ScStaffUi* u, CPoint pt, int* ou
 	const int rowTop = ScStaffTrackRowTop(trackRc, u, tr);
 	if (rowTop < 0) return tr;
 	const int gy = pt.y - rowTop;
-	if (gy < 0 || gy >= SC_PART_GAUGE_H) return tr;
-	if (outZone) {
-		if (gy < SC_NAME_BAND_H) {
-			/* Name band: clef chip sits just right of the part name. */
+	if (u->folded[tr] || !u->visible[tr]) {
+		if (outZone && gy >= 0 && gy < SC_NAME_BAND_H) {
 			const int lx = pt.x - trackRc.left;
 			*outZone = (lx >= 96 && lx < 140) ? SC_GAUGE_CLEF : SC_GAUGE_NONE;
-		} else if (gy < SC_NAME_BAND_H + SC_CTRL_LANE_H) *outZone = SC_GAUGE_TONE;
-		else if (gy < SC_PART_GAUGE_H) *outZone = SC_GAUGE_PROG;
-		else *outZone = SC_GAUGE_NONE;
+		}
+		return tr;
+	}
+	const int toneH = ScStaffToneLanePx(u, tr);
+	const int excH = ScStaffExcLanePx(u, tr);
+	const int gaugeH = SC_NAME_BAND_H + toneH + excH;
+	if (gy < 0 || gy >= gaugeH) return tr;
+	if (outZone) {
+		const int lx = pt.x - trackRc.left;
+		if (gy < SC_NAME_BAND_H) {
+			*outZone = (lx >= 96 && lx < 140) ? SC_GAUGE_CLEF : SC_GAUGE_NONE;
+		} else if (gy < SC_NAME_BAND_H + toneH) {
+			/* Chevron folds the lane. The rest of an open lane still edits the tone. */
+			if ((u->laneFold[tr] & 1) || lx < 6 + SC_PART_FOLD_W) *outZone = SC_GAUGE_NONE;
+			else *outZone = SC_GAUGE_TONE;
+		} else if (gy < gaugeH) {
+			if ((u->laneFold[tr] & 2) || lx < 6 + SC_PART_FOLD_W) *outZone = SC_GAUGE_NONE;
+			else *outZone = SC_GAUGE_PROG;
+		} else *outZone = SC_GAUGE_NONE;
 	}
 	return tr;
 }
@@ -6356,7 +6628,7 @@ int ScStaffHitNote(const CRect& grid, const ScStaffUi* u, const ScEvent* ev, int
 		const int rowH = ScStaffRowH(u, tr);
 		const int rowTop = yCursor;
 		yCursor += rowH;
-		if (!u->visible[tr]) continue;
+		if (!u->visible[tr] || u->folded[tr]) continue;
 		if (pt.y < rowTop || pt.y >= rowTop + rowH) continue;
 		if (outTrack) *outTrack = tr;
 		const int staffTop = ScStaffRowStaffTop(u, tr, rowTop);
@@ -6611,7 +6883,7 @@ int ScStaffHitScoreCtrl(const CRect& grid, const ScStaffUi* u, const ScEvent* ev
 		const int rowH = ScStaffRowH(u, tr);
 		const int rowTop = yCursor;
 		yCursor += rowH;
-		if (!u->visible[tr]) continue;
+		if (!u->visible[tr] || u->folded[tr]) continue;
 		const int staffTop = ScStaffRowStaffTop(u, tr, rowTop);
 		const int noteTop = ScStaffRowNoteAreaTop(u, tr, rowTop);
 		if (pt.y < rowTop + 2 || pt.y >= noteTop) continue;
@@ -6686,9 +6958,15 @@ int ScStaffHitScoreCtrl(const CRect& grid, const ScStaffUi* u, const ScEvent* ev
 			int x = ScStaffTickToX(e.tick, u->scrollX, gridLeft, pxBeat, u, ev, evCount);
 			if (ScStaffIsStaffMarkKind(e.kind, isFm))
 				x += ScStaffMarkStackIndex(ev, evCount, i) * 12;
+			const int toneTop = rowTop + SC_NAME_BAND_H;
+			const int toneH = ScStaffToneLanePx(u, tr);
+			const int excTop = toneTop + toneH;
+			const int excH = ScStaffExcLanePx(u, tr);
+			if ((lane == 0 && (u->laneFold[tr] & 1)) || (lane == 1 && (u->laneFold[tr] & 2))) continue;
 			const int chipW = max(52, (int)wcslen(label) * 7 + 12);
-			const int ly = rowTop + SC_NAME_BAND_H + lane * SC_CTRL_LANE_H + 2;
-			CRect chip(x, ly, x + chipW, ly + SC_CTRL_LANE_H - 4);
+			const int ly = (lane == 0) ? (toneTop + 2) : (excTop + 2);
+			const int chipH = max(10, ((lane == 0) ? toneH : excH) - 4);
+			CRect chip(x, ly, x + chipW, ly + chipH);
 			if (chip.PtInRect(pt)) return i;
 		}
 		return -2; /* in strip but no chip — still a control zone */
@@ -6706,10 +6984,11 @@ int ScStaffPtInScoreCtrlStrip(const CRect& grid, const ScStaffUi* u, CPoint pt, 
 		const int rowH = ScStaffRowH(u, tr);
 		const int rowTop = yCursor;
 		yCursor += rowH;
-		if (!u->visible[tr]) continue;
+		if (!u->visible[tr] || u->folded[tr]) continue;
 		const int noteTop = ScStaffRowNoteAreaTop(u, tr, rowTop);
+		(void)noteTop;
 		/* Tone/Exc gauge chips only — not CC bands below the gauge. */
-		if (pt.y >= rowTop + SC_NAME_BAND_H && pt.y < rowTop + SC_PART_GAUGE_H) {
+		if (pt.y >= rowTop + SC_NAME_BAND_H && pt.y < rowTop + ScStaffGaugeH(u, tr)) {
 			if (outTrack) *outTrack = tr;
 			return 1;
 		}
@@ -6794,8 +7073,11 @@ void ScStaffRefreshPartEnabled(ScStaffUi* u, const ScMidiDoc* md, const ScFmDoc*
 	if (!u) return;
 	if (savedMask)
 		ScStaffApplyPartMask(u, savedMask);
-	else
+	else {
 		ScStaffAutoEnableUsedParts(u, md, fd, ev, evCount);
+		for (int i = 0; i < u->trackCount && i < 32; i++)
+			if (ScStaffDefaultOpenCh(u->isFmScore, i)) u->visible[i] = 1;
+	}
 }
 
 int ScStaffIsExtendedChannelView(const ScStaffUi* u)
@@ -6809,15 +7091,48 @@ int ScStaffIsExtendedChannelView(const ScStaffUi* u)
 void ScStaffSetChannelView16(ScStaffUi* u)
 {
 	if (!u) return;
-	for (int i = 0; i < u->trackCount; i++)
-		u->visible[i] = (i < 16) ? 1 : 0;
+	u->showCh32 = 0;
 }
 
 void ScStaffSetChannelViewAll(ScStaffUi* u)
 {
 	if (!u) return;
-	for (int i = 0; i < u->trackCount; i++)
-		u->visible[i] = 1;
+	u->showCh32 = 1;
+}
+
+void ScStaffCommitMarker(ScStaffUi* u, uint32_t tick)
+{
+	if (!u) return;
+	u->markerTick = tick;
+	if (u->previewActive) return;
+	u->playheadTick = tick;
+	u->playheadPos = (double)tick;
+	u->playheadFrom = u->playheadPos;
+	u->playheadAnchor = u->playheadPos;
+	u->playheadQpc = 0;
+}
+
+void ScStaffMoveMarkerToX(ScStaffUi* u, const CRect& grid, const ScEvent* ev, int evCount, int x)
+{
+	if (!u || u->previewActive) return;
+	if (x < grid.left || x > grid.right) return;
+	const int pxBeat = u->pxBeat > 0 ? u->pxBeat : SC_PX_BEAT_DEFAULT;
+	const uint32_t tick = ScStaffXToTick(x, u->scrollX, ScStaffGridLeftPx(grid.left, u, ev, evCount),
+		pxBeat, ScStaffPlaceQuant(u), u, ev, evCount);
+	ScStaffCommitMarker(u, tick);
+}
+
+void ScStaffRevealTrack(ScStaffUi* u, int track, int viewH)
+{
+	if (!u || track < 0 || track >= u->trackCount) return;
+	if (track >= 16) u->showCh32 = 1;
+	int y = 0;
+	for (int i = 0; i < track; i++)
+		y += ScStaffRowH(u, i);
+	if (viewH < 48) viewH = 48;
+	if (y < u->scrollY) u->scrollY = y;
+	else if (y + 28 > u->scrollY + viewH) u->scrollY = y;
+	if (u->scrollY < 0) u->scrollY = 0;
 }
 
 int ScStaffHitMuteSolo(const CRect& trackRc, const ScStaffUi* u, CPoint pt, int* outTrack)
@@ -6851,6 +7166,138 @@ int ScStaffHitPartEnable(const CRect& trackRc, const ScStaffUi* u, CPoint pt, in
 	return tr;
 }
 
+static int ScLaneChevronHit(int left, int top, int h, int folded, int gridSide, CPoint pt)
+{
+	if (h <= 0 || pt.y < top || pt.y >= top + h) return 0;
+	if (gridSide) return folded ? 1 : 0;
+	const int x0 = left + 6;
+	if (pt.x >= x0 && pt.x < x0 + SC_PART_FOLD_W) return 1;
+	if (folded && pt.x >= x0) return 1;
+	return 0;
+}
+
+static int ScStaffFoldKindAtRow(const ScStaffUi* u, int tr, int rowTop, int left, CPoint pt, int gridSide)
+{
+	if (!ScStaffChannelOpen(u, tr)) return -2;
+	const int toneTop = rowTop + SC_NAME_BAND_H;
+	const int toneH = ScStaffToneLanePx(u, tr);
+	const int excTop = toneTop + toneH;
+	const int excH = ScStaffExcLanePx(u, tr);
+	if (ScLaneChevronHit(left, toneTop, toneH, (u->laneFold[tr] & 1) ? 1 : 0, gridSide, pt)) return 0;
+	if (ScLaneChevronHit(left, excTop, excH, (u->laneFold[tr] & 2) ? 1 : 0, gridSide, pt)) return 1;
+	int yBand = rowTop + ScStaffGaugeH(u, tr);
+	for (int b = 0; b < SC_PBAND_KIND_COUNT; b++) {
+		const int bh = ScStaffPartBandShownH(u, tr, b);
+		if (bh <= 0) continue;
+		const int folded = (u->bandFold[tr] & (1 << b)) ? 1 : 0;
+		if (ScLaneChevronHit(left, yBand, bh, folded, gridSide, pt)) return 2 + b;
+		yBand += bh;
+	}
+	return -2;
+}
+
+int ScStaffHitPartFold(const CRect& trackRc, const ScStaffUi* u, CPoint pt, int* outTrack)
+{
+	if (outTrack) *outTrack = -1;
+	if (!u || !trackRc.PtInRect(pt)) return -1;
+	const int tr = ScStaffHitTrack(trackRc, u, pt);
+	if (tr < 0) return -1;
+	const int rowTop = ScStaffTrackRowTop(trackRc, u, tr);
+	if (rowTop < 0) return -1;
+	CRect foldRc(trackRc.left + SC_PART_ENABLE_W, rowTop + 1,
+		trackRc.left + SC_PART_ENABLE_W + SC_PART_FOLD_W, rowTop + 18);
+	if (!foldRc.PtInRect(pt)) return -1;
+	if (outTrack) *outTrack = tr;
+	return tr;
+}
+
+int ScStaffHitFoldTarget(const CRect& trackRc, const CRect& grid, const ScStaffUi* u, CPoint pt, int* outTrack, int* outKind)
+{
+	if (outTrack) *outTrack = -1;
+	if (outKind) *outKind = -1;
+	if (!u) return 0;
+	if (trackRc.Width() > 0 && trackRc.PtInRect(pt)) {
+		int tr = -1;
+		if (ScStaffHitPartFold(trackRc, u, pt, &tr) >= 0) {
+			if (outTrack) *outTrack = tr;
+			if (outKind) *outKind = -1;
+			return 1;
+		}
+		tr = ScStaffHitTrack(trackRc, u, pt);
+		if (tr < 0) return 0;
+		const int rowTop = ScStaffTrackRowTop(trackRc, u, tr);
+		if (rowTop < 0) return 0;
+		const int kind = ScStaffFoldKindAtRow(u, tr, rowTop, trackRc.left, pt, 0);
+		if (kind < -1) return 0;
+		if (outTrack) *outTrack = tr;
+		if (outKind) *outKind = kind;
+		return 1;
+	}
+	if (grid.Width() <= 0 || !grid.PtInRect(pt) || pt.y < ScStaffGridBodyTop(grid.top, u)) return 0;
+	int yCursor = ScStaffGridBodyTop(grid.top, u) - u->scrollY;
+	for (int tr = 0; tr < u->trackCount; tr++) {
+		const int rowH = ScStaffRowH(u, tr);
+		const int rowTop = yCursor;
+		yCursor += rowH;
+		if (pt.y < rowTop || pt.y >= rowTop + rowH) continue;
+		if (u->visible[tr] && u->folded[tr]) {
+			if (outTrack) *outTrack = tr;
+			if (outKind) *outKind = -1;
+			return 1;
+		}
+		const int kind = ScStaffFoldKindAtRow(u, tr, rowTop, grid.left, pt, 1);
+		if (kind < -1) return 0;
+		if (outTrack) *outTrack = tr;
+		if (outKind) *outKind = kind;
+		return 1;
+	}
+	return 0;
+}
+
+void ScStaffToggleFold(ScStaffUi* u, int track, int kind)
+{
+	if (!u || track < 0 || track >= 32) return;
+	if (kind < 0) {
+		u->folded[track] ^= 1;
+		return;
+	}
+	if (kind == 0) u->laneFold[track] ^= 1;
+	else if (kind == 1) u->laneFold[track] ^= 2;
+	else if (kind >= 2 && kind - 2 < SC_PBAND_KIND_COUNT)
+		u->bandFold[track] ^= (1 << (kind - 2));
+}
+
+void ScStaffFoldUnused(ScStaffUi* u, const ScEvent* ev, int evCount)
+{
+	if (!u) return;
+	for (int tr = 0; tr < u->trackCount && tr < 32; tr++) {
+		int used = 0;
+		for (int i = 0; ev && i < evCount; i++) {
+			if ((int)ev[i].ch != tr) continue;
+			const uint8_t k = ev[i].kind;
+			if (k == SC_EV_NOTE || k == SC_EV_FM_NOTE) { used = 1; break; }
+		}
+		if (!used) u->folded[tr] = 1;
+	}
+}
+
+void ScStaffSetAllFolded(ScStaffUi* u, int folded)
+{
+	if (!u) return;
+	for (int i = 0; i < u->trackCount && i < 32; i++)
+		u->folded[i] = folded ? 1 : 0;
+}
+
+void ScStaffApplyDefaultOpen(ScStaffUi* u)
+{
+	if (!u) return;
+	for (int i = 0; i < u->trackCount && i < 32; i++) {
+		const int open = ScStaffDefaultOpenCh(u->isFmScore, i);
+		u->folded[i] = open ? 0 : 1;
+		if (open) u->visible[i] = 1;
+	}
+}
+
 int ScStaffHitToneExcLane(const CRect& grid, const ScStaffUi* u, CPoint pt, int* outTrack, int* outLane,
 	const CRect* trackCol)
 {
@@ -6863,8 +7310,11 @@ int ScStaffHitToneExcLane(const CRect& grid, const ScStaffUi* u, CPoint pt, int*
 		const int rowTop = ScStaffTrackRowTop(*trackCol, u, tr);
 		if (rowTop < 0) return -1;
 		const int gy = pt.y - rowTop;
-		if (gy < SC_NAME_BAND_H || gy >= SC_PART_GAUGE_H) return -1;
-		const int lane = (gy < SC_NAME_BAND_H + SC_CTRL_LANE_H) ? 0 : 1;
+		const int toneH = ScStaffToneLanePx(u, tr);
+		const int gaugeH = ScStaffGaugeH(u, tr);
+		if (gy < SC_NAME_BAND_H || gy >= gaugeH) return -1;
+		const int lane = (gy < SC_NAME_BAND_H + toneH) ? 0 : 1;
+		if ((lane == 0 && (u->laneFold[tr] & 1)) || (lane == 1 && (u->laneFold[tr] & 2))) return -1;
 		if (outTrack) *outTrack = tr;
 		if (outLane) *outLane = lane;
 		return lane;
@@ -6875,10 +7325,13 @@ int ScStaffHitToneExcLane(const CRect& grid, const ScStaffUi* u, CPoint pt, int*
 		const int rowH = ScStaffRowH(u, tr);
 		const int rowTop = yCursor;
 		yCursor += rowH;
-		if (!u->visible[tr]) continue;
-		const int noteTop = ScStaffRowNoteAreaTop(u, tr, rowTop);
-		if (pt.y < rowTop + SC_NAME_BAND_H || pt.y >= noteTop) continue;
-		const int lane = (pt.y < rowTop + SC_NAME_BAND_H + SC_CTRL_LANE_H) ? 0 : 1;
+		if (!u->visible[tr] || u->folded[tr]) continue;
+		const int toneTop = rowTop + SC_NAME_BAND_H;
+		const int toneH = ScStaffToneLanePx(u, tr);
+		const int gaugeBot = rowTop + ScStaffGaugeH(u, tr);
+		if (pt.y < toneTop || pt.y >= gaugeBot) continue;
+		const int lane = (pt.y < toneTop + toneH) ? 0 : 1;
+		if ((lane == 0 && (u->laneFold[tr] & 1)) || (lane == 1 && (u->laneFold[tr] & 2))) continue;
 		if (outTrack) *outTrack = tr;
 		if (outLane) *outLane = lane;
 		return lane;
@@ -7448,11 +7901,11 @@ static int ScStaffPartBandLaneRect(const CRect& grid, const ScStaffUi* u, int tr
 		const int rowTop = yCursor;
 		yCursor += rowH;
 		if (tr != track) continue;
-		const int gaugeBot = rowTop + SC_PART_GAUGE_H;
+		const int gaugeBot = rowTop + ScStaffGaugeH(u, track);
 		int yBand = gaugeBot;
 		for (int b = 0; b < SC_PBAND_KIND_COUNT; b++) {
-			if (!(u->partBandMask[track] & (1 << b))) continue;
-			const int bh = ScStaffPartBandHeightPx(u, track, b);
+			const int bh = ScStaffPartBandShownH(u, track, b);
+			if (bh <= 0) continue;
 			if (b == band) {
 				outLane->SetRect(grid.left, yBand, grid.right, yBand + bh);
 				return 1;
@@ -7524,15 +7977,16 @@ int ScStaffHitPartBand(const CRect& grid, const ScStaffUi* u, CPoint pt, int* ou
 		const int rowH = ScStaffRowH(u, tr);
 		const int rowTop = yCursor;
 		yCursor += rowH;
-		if (!u->visible[tr]) continue;
+		if (!u->visible[tr] || u->folded[tr]) continue;
 		if (pt.y < rowTop || pt.y >= rowTop + rowH) continue;
-		const int gaugeBot = rowTop + SC_PART_GAUGE_H;
+		const int gaugeBot = rowTop + ScStaffGaugeH(u, tr);
 		const int bandsBot = gaugeBot + ScStaffPartBandsH(u, tr);
 		if (pt.y < gaugeBot || pt.y >= bandsBot) continue;
 		int yBand = gaugeBot;
 		for (int b = 0; b < SC_PBAND_KIND_COUNT; b++) {
-			if (!(u->partBandMask[tr] & (1 << b))) continue;
-			const int bh = ScStaffPartBandHeightPx(u, tr, b);
+			const int bh = ScStaffPartBandShownH(u, tr, b);
+			if (bh <= 0) continue;
+			if (u->bandFold[tr] & (1 << b)) { yBand += bh; continue; }
 			if (pt.y >= yBand && pt.y < yBand + bh) {
 				CRect lane(grid.left, yBand, grid.right, yBand + bh);
 				const int pxBeat = u->pxBeat > 0 ? u->pxBeat : SC_PX_BEAT_DEFAULT;
@@ -8248,150 +8702,268 @@ static double ScStaffTickFromSecF(double sec, int tempoT)
 	return sec * (bpm / 60.0) * (double)SC_PPQN;
 }
 
-/* エンジン位置はバッファ単位（おおよそ 1 秒に数回）でしか動かない。
-   その段差を、届いた間隔いっぱいに割り、描画のたびにバーを進める。 */
-static double GlideScorePos(ScStaffUi* u, double target, int tempoT)
+struct ScTempoPt {
+	uint32_t tick;
+	double bpm;
+};
+
+static int ScCollectTempoPts(const ScEvent* ev, int evCount, int fallbackTempoT, ScTempoPt* out, int maxOut)
+{
+	int n = 0;
+	if (ev && evCount > 0 && out && maxOut > 0) {
+		for (int i = 0; i < evCount; i++) {
+			if (ev[i].kind != SC_EV_TEMPO && ev[i].kind != SC_EV_FM_TEMPO) continue;
+			const int tval = (int)ev[i].a | ((int)ev[i].b << 8);
+			if (tval < 1) continue;
+			double bpm = (double)ScStaffBpmFromTempoT(tval);
+			if (bpm < 20.0) bpm = 20.0;
+			if (bpm > 400.0) bpm = 400.0;
+			int pos = n;
+			for (int j = 0; j < n; j++) {
+				if (out[j].tick == ev[i].tick) { out[j].bpm = bpm; pos = -1; break; }
+			}
+			if (pos >= 0 && n < maxOut) {
+				out[n].tick = ev[i].tick;
+				out[n].bpm = bpm;
+				n++;
+			}
+		}
+		for (int i = 1; i < n; i++) {
+			ScTempoPt k = out[i];
+			int j = i - 1;
+			while (j >= 0 && out[j].tick > k.tick) {
+				out[j + 1] = out[j];
+				j--;
+			}
+			out[j + 1] = k;
+		}
+	}
+	(void)fallbackTempoT;
+	return n;
+}
+
+static double ScTempoBpmAtPts(const ScTempoPt* pts, int n, uint32_t tick, int fallbackTempoT)
+{
+	double bpm = (double)ScStaffBpmFromTempoT(fallbackTempoT);
+	if (bpm < 20.0) bpm = 20.0;
+	if (bpm > 400.0) bpm = 400.0;
+	for (int i = 0; i < n; i++) {
+		if (pts[i].tick > tick) break;
+		bpm = pts[i].bpm;
+	}
+	return bpm;
+}
+
+/* Convert elapsed playback seconds (starting at originTick) into absolute score ticks using tempo map. */
+static double ScTickFromElapsedSecMap(double sec, uint32_t originTick,
+	const ScTempoPt* pts, int n, int fallbackTempoT)
+{
+	if (sec <= 0.0) return (double)originTick;
+	double curTick = (double)originTick;
+	double curBpm = ScTempoBpmAtPts(pts, n, originTick, fallbackTempoT);
+	double remSec = sec;
+	for (int i = 0; i < n; i++) {
+		if (pts[i].tick <= originTick) continue;
+		const double segTicks = (double)pts[i].tick - curTick;
+		if (segTicks > 0.0) {
+			const double segSec = (segTicks / (double)SC_PPQN) * (60.0 / curBpm);
+			if (remSec <= segSec) {
+				return curTick + remSec * (curBpm / 60.0) * (double)SC_PPQN;
+			}
+			remSec -= segSec;
+			curTick = (double)pts[i].tick;
+		}
+		curBpm = pts[i].bpm;
+	}
+	return curTick + remSec * (curBpm / 60.0) * (double)SC_PPQN;
+}
+
+/* Convert absolute score tick into elapsed seconds from originTick using tempo map. */
+static double ScSecFromTickMap(uint32_t targetTick, uint32_t originTick,
+	const ScTempoPt* pts, int n, int fallbackTempoT)
+{
+	if (targetTick <= originTick) return 0.0;
+	double curTick = (double)originTick;
+	double curBpm = ScTempoBpmAtPts(pts, n, originTick, fallbackTempoT);
+	double sec = 0.0;
+	for (int i = 0; i < n; i++) {
+		if (pts[i].tick <= originTick) continue;
+		if (pts[i].tick >= targetTick) break;
+		const double segTicks = (double)pts[i].tick - curTick;
+		if (segTicks > 0.0) {
+			sec += (segTicks / (double)SC_PPQN) * (60.0 / curBpm);
+			curTick = (double)pts[i].tick;
+		}
+		curBpm = pts[i].bpm;
+	}
+	const double tail = (double)targetTick - curTick;
+	if (tail > 0.0)
+		sec += (tail / (double)SC_PPQN) * (60.0 / curBpm);
+	return sec;
+}
+
+/* ゼロ遅延リアルタイム予測 + 滑らかPLL収束。
+   QPC経過時間×現在テンポで毎フレーム(60fps)滑らかに前進しつつ、
+   実聴時計(target)との微小ズレだけを柔らかく吸収してスピーカー実音とピタリ一致させる。 */
+static double GlideScorePos(ScStaffUi* u, double target, double curBpm)
 {
 	extern int playy;
 	LARGE_INTEGER freq, now;
-	if (!u || !QueryPerformanceFrequency(&freq) || freq.QuadPart <= 0)
+	if (!u || !QueryPerformanceFrequency(&freq) || freq.QuadPart <= 0) {
+		if (u) u->playheadPos = target;
 		return target;
+	}
 	QueryPerformanceCounter(&now);
-	if (playy == 0 || target + 1.0 < u->playheadPos) {
+	if (curBpm < 20.0) curBpm = 20.0;
+	if (curBpm > 400.0) curBpm = 400.0;
+
+	/* 未再生・初回・大きなシーク/ループ戻りは即スナップ */
+	if (playy == 0 || u->playheadQpc == 0) {
 		u->playheadFrom = target;
 		u->playheadAnchor = target;
-		u->playheadSpan = 0.05;
+		u->playheadSpan = 0.0;
 		u->playheadQpc = now.QuadPart;
 		u->playheadPos = target;
 		return target;
 	}
-	const double arrived = (u->playheadQpc > 0)
-		? (double)(now.QuadPart - u->playheadQpc) / (double)freq.QuadPart : 1.0;
-	const int fresh = (u->playheadQpc == 0 || fabs(target - u->playheadAnchor) > 0.35);
-	if (fresh) {
-		double span = (u->playheadQpc > 0) ? arrived : 0.20;
-		/* エンジンが既に毎フレーム進んでいるときは、そのまま追う。
-		   0.2 秒級の段差のときだけ、その間隔いっぱいに割り付ける。 */
-		if (u->playheadQpc > 0 && span <= 0.05) {
-			u->playheadFrom = target;
-			u->playheadAnchor = target;
-			u->playheadSpan = 0.05;
-			u->playheadQpc = now.QuadPart;
-			u->playheadPos = target;
-			return target;
-		}
-		if (span < 0.04) span = 0.04;
-		if (span > 0.40) span = 0.25;
-		u->playheadFrom = (u->playheadQpc == 0) ? target : u->playheadPos;
+	double dt = (double)(now.QuadPart - u->playheadQpc) / (double)freq.QuadPart;
+	if (dt < 0.0) dt = 0.0;
+	if (dt > 0.25) dt = 0.25;
+	u->playheadQpc = now.QuadPart;
+
+	/* 実測がまだ原点で止まっている（0小節リード中など）ときはそのまま原点に待機 */
+	const double ticksPerSec = (curBpm / 60.0) * (double)SC_PPQN;
+	const int targetMoved = (fabs(target - u->playheadAnchor) > 0.01);
+	if (targetMoved) {
 		u->playheadAnchor = target;
-		u->playheadSpan = span;
-		u->playheadQpc = now.QuadPart;
-		u->playheadPos = u->playheadFrom;
-		return u->playheadPos;
-	}
-	double span = u->playheadSpan;
-	if (span < 0.04) span = 0.04;
-	double t = arrived / span;
-	double pos;
-	if (t < 1.0) {
-		if (t < 0.0) t = 0.0;
-		pos = u->playheadFrom + (u->playheadAnchor - u->playheadFrom) * t;
+		u->playheadSpan = 0.0;
 	} else {
-		double extra = arrived - span;
-		if (extra < 0.0) extra = 0.0;
-		if (extra > 0.06) extra = 0.06;
-		const double bpm = (double)ScStaffBpmFromTempoT(tempoT);
-		pos = u->playheadAnchor + extra * (bpm / 60.0) * (double)SC_PPQN;
+		u->playheadSpan += dt;
+	}
+
+	/* リード待機中（target が原点付近で全く進んでいない）は先走らない */
+	if (target <= (double)u->previewOriginTick + 0.05 && u->playheadPos <= (double)u->previewOriginTick + 0.05) {
+		u->playheadPos = target;
+		return target;
+	}
+
+	/* オーディオ時計が 0.35 秒以上まったく動かない（停止/バッファ枯渇）ときは進み過ぎを止める */
+	double pred = u->playheadPos;
+	if (u->playheadSpan < 0.35)
+		pred += dt * ticksPerSec;
+
+	const double err = target - pred;
+	const double snapThresh = (double)SC_PPQN * 1.5;
+	double pos;
+	if (fabs(err) > snapThresh) {
+		pos = target;
+	} else if (err < 0.0 && err > -(double)SC_PPQN * 0.25) {
+		/* 微小な先走り：逆走させず、進み具合を少し緩めて柔らかく合わせる */
+		const double blend = 1.0 - exp(-dt / 0.12);
+		pos = pred + err * blend;
+		if (pos < u->playheadPos) pos = u->playheadPos;
+	} else {
+		/* 80ms 時定数で実聴時刻にピタリ収束 */
+		const double blend = 1.0 - exp(-dt / 0.08);
+		pos = pred + err * blend;
 	}
 	if (pos < 0.0) pos = 0.0;
 	u->playheadPos = pos;
 	return pos;
 }
 
-int ScStaffSyncPreviewPlayhead(ScStaffUi* u, int tempoT)
+int ScStaffSyncPreviewPlayheadEx(ScStaffUi* u, int tempoT, const ScEvent* ev, int evCount)
 {
 	if (!u || !u->previewActive) return 0;
+
+	extern int playy;
+	ScTempoPt pts[256];
+	const int nPts = ScCollectTempoPts(ev, evCount, tempoT, pts, 256);
+	const double originBpm = ScTempoBpmAtPts(pts, nPts, u->previewOriginTick, tempoT);
+
+	/* playy==0 の準備中だけ原点に待機（previewEngineSeen は ScStaffPreviewFinished 専用に維持） */
+	if (playy == 0) {
+		const double stay = (double)u->previewOriginTick;
+		const int changed = (fabs(stay - u->playheadPos) >= 0.1) || (u->playheadTick != u->previewOriginTick);
+		u->playheadPos = stay;
+		u->playheadAnchor = stay;
+		u->playheadFrom = stay;
+		u->playheadQpc = 0;
+		u->playheadTick = u->previewOriginTick;
+		return changed;
+	}
 
 	const double sec = OggGetGdiPlaybackTimeSec();
 	/* SMF の先頭 2分音符は 0小節（SysEx）。譜面の 1拍目はそこから。
 	   FM 譜面の試聴にこの引き算を掛けると、位置が 0 のままになる。 */
-	const double lead = (double)SC_PPQN * 2.0;
-	double raw = 0.0;
+	const double leadTicks = (double)SC_PPQN * 2.0;
+	const double leadSec = (2.0 * 60.0) / max(20.0, originBpm);
+	double raw = (double)u->previewOriginTick;
 
-	/* FM は FPY。VST の SMF ティックは別曲の残りで、先頭に張り付く。
-	   モニタと同じく出力ラグ（基準 900ms）だけ戻す。2拍の SysEx 引きはしない。 */
 	if (u->isFmScore) {
-		double s = sec;
-		s -= (double)OggGetPlaybackLagMs(900) / 1000.0;
+		/* FM (FPY): CFmMonitorDlg と同じく基準 900ms（DSキュー実測差分連動）の出力ラグを差し引く。
+		   FPY には 0小節リードが無いため leadSec は引かない。 */
+		const int lagMs = 900 + (OggGetPlaybackLagMs(700) - 700);
+		double s = sec - (double)lagMs / 1000.0;
 		if (s < 0.0) s = 0.0;
-		raw = (double)u->previewOriginTick + ScStaffTickFromSecF(s, tempoT);
-	} else if (u->previewWavMode) {
-		double smf = ScStaffTickFromSecF(sec > 0.0 ? sec : 0.0, tempoT);
-		if (smf < lead) smf = 0.0;
-		else smf -= lead;
-		raw = (double)u->previewOriginTick + smf;
+		raw = ScTickFromElapsedSecMap(s, u->previewOriginTick, pts, nPts, tempoT);
+	} else if (u->previewWavMode || g_scoreFmPreview) {
+		/* WAV 試聴または fm midi (KPI) 経路：CMidiMonitorDlg (mode==-3) と同じく 700ms 基準ラグ + 2拍リードを差し引く */
+		const int lagMs = OggGetPlaybackLagMs(700);
+		double s = sec - (double)lagMs / 1000.0 - leadSec;
+		if (s < 0.0) s = 0.0;
+		raw = ScTickFromElapsedSecMap(s, u->previewOriginTick, pts, nPts, tempoT);
 	} else {
-		/* スピーカーから実際に鳴っている位置とバーをピタリ一致させる：
-		   - ローカル VST (VstMidiRead 経路): VstMidiGetPlaySample() はデコード先端（DS未再生キュー込み）
-		     なので、DirectSound 実測未再生キュー(OggGetDsQueuedFrames) と VSTプラグイン遅延を差し引く。
-		   - リモート VST (プリフェッチ経路): ローカルの playSample は進まないが
-		     sec = OggGetGdiPlaybackTimeSec() がプリフェッチ＋DSキュー除去済みの実聴時刻なので
-		     プラグイン遅延のみ差し引く。 */
+		/* MIDI VST 経路（ローカル / リモート共通）：
+		   CWrdViewDlg / CMidiMonitorDlg と同じく OggGetGdiPlaybackTimeSec() を起点にし、
+		   出力パイプライン遅延（基準 900ms, DSキュー連動）と VST プラグイン遅延を差し引く。
+		   VstMidiGetPlaySample() はプリフェッチ/DS未再生キュー込みのデコード先端で先行するため
+		   時計には使わず、「ローカル VST がこの曲を鳴らしているか」の判定にのみ使う。 */
 		int have = 0;
-		extern int wavbit_sample_Hz;
 		const int vstSr = (VstMidiGetRate() > 0) ? VstMidiGetRate() : 44100;
-		const int srcSr = (wavbit_sample_Hz >= 8000) ? wavbit_sample_Hz : vstSr;
 		const __int64 latSmpl = (__int64)VstMidiGetLatencySamples();
+		const int lagMs = 900 + (OggGetPlaybackLagMs(700) - 700);
+		const double lagSec = (double)lagMs / 1000.0;
+		const double latSec = (double)latSmpl / (double)vstSr;
 		const __int64 playSmpl = VstMidiGetPlaySample();
-		__int64 heardSmpl = -1;
-		if (playSmpl > 0) {
-			__int64 qLag = OggGetDsQueuedFrames();
-			if (qLag >= 0) {
-				if (srcSr != vstSr)
-					qLag = (qLag * (__int64)vstSr + (srcSr / 2)) / (__int64)srcSr;
-			} else {
-				qLag = (__int64)vstSr * (__int64)OggGetPlaybackLagMs(700) / 1000;
-			}
-			heardSmpl = playSmpl - qLag - latSmpl;
-			if (heardSmpl < 0) heardSmpl = 0;
-		} else if (sec > 0.0) {
-			heardSmpl = (__int64)(sec * (double)vstSr + 0.5) - latSmpl;
-			if (heardSmpl < 0) heardSmpl = 0;
-		}
-		if (heardSmpl >= 0) {
+		if (playSmpl > 0 && sec > 0.0) {
+			double hs = (sec - lagSec) * (double)vstSr - (double)latSmpl;
+			const __int64 heardSmpl = (hs > 0.0) ? (__int64)(hs + 0.5) : 0;
 			double smf = 0.0;
 			if (VstMidiTickAtSampleF(heardSmpl, &smf)) {
-				if (smf < lead) smf = 0.0;
-				else smf -= lead;
-				raw = smf;
+				const int smfDiv = VstMidiGetDivision();
+				if (smfDiv > 0 && smfDiv != SC_PPQN)
+					smf = smf * (double)SC_PPQN / (double)smfDiv;
+				if (smf < leadTicks) smf = 0.0;
+				else smf -= leadTicks;
+				raw = (double)u->previewOriginTick + smf;
 				have = 1;
 			}
 		}
 		if (!have) {
-			double s = sec - (double)latSmpl / (double)vstSr;
+			double s = sec - lagSec - latSec - leadSec;
 			if (s < 0.0) s = 0.0;
-			double smf = ScStaffTickFromSecF(s, tempoT);
-			if (smf < lead) smf = 0.0;
-			else smf -= lead;
-			raw = smf;
+			raw = ScTickFromElapsedSecMap(s, u->previewOriginTick, pts, nPts, tempoT);
 		}
-		raw += (double)u->previewOriginTick;
 		if (u->markerSeekArmed && u->markerTick > 0 && sec <= 0.05)
 			raw = (double)u->markerTick;
 	}
 
+	const uint32_t curTickHint = (raw > 0.0 && raw < 4000000000.0) ? (uint32_t)raw : u->previewOriginTick;
+	const double curBpm = ScTempoBpmAtPts(pts, nPts, curTickHint, tempoT);
 	const double prevPos = u->playheadPos;
-	const double pos = GlideScorePos(u, raw, tempoT);
+	const double pos = GlideScorePos(u, raw, curBpm);
 	uint32_t tick = (pos > 4000000000.0) ? 4000000000u : (uint32_t)pos;
 
-	int changed = (tick != u->playheadTick) || (fabs(pos - prevPos) >= 0.12);
+	int changed = (tick != u->playheadTick) || (fabs(pos - prevPos) >= 0.05);
 	u->playheadTick = tick;
 
 	/* soft A-B loop in musical time */
 	if (u->loopATick >= 0 && u->loopBTick > u->loopATick &&
 		(int)tick >= u->loopBTick && og && ::IsWindow(og->GetSafeHwnd()) &&
 		og->m_time.GetSafeHwnd()) {
-		const double ta = ScStaffSecFromTick((uint32_t)u->loopATick, tempoT);
+		const double ta = ScSecFromTickMap((uint32_t)u->loopATick, u->previewOriginTick, pts, nPts, tempoT)
+			+ (u->isFmScore ? 0.0 : leadSec);
 		const int cur = og->m_time.GetPos();
 		if (sec > 0.05) {
 			int target = (int)((double)cur * (ta / sec) + 0.5);
@@ -8410,12 +8982,12 @@ int ScStaffSyncPreviewPlayhead(ScStaffUi* u, int tempoT)
 	/* one-shot seek to marker after playback begins */
 	if (u->markerSeekArmed && u->markerTick > 0 && sec > 0.05 &&
 		og && ::IsWindow(og->GetSafeHwnd()) && og->m_time.GetSafeHwnd()) {
-		const double tm = ScStaffSecFromTick(u->markerTick, tempoT);
+		const double tm = ScSecFromTickMap(u->markerTick, 0, pts, nPts, tempoT);
 		const int mx = og->m_time.GetMaxValue();
 		const int mn = og->m_time.GetMinValue();
 		if (mx > mn && tm > 0.01) {
-			const double total = ScStaffSecFromTick(
-				u->contentTicks > 0 ? (uint32_t)u->contentTicks : (uint32_t)(SC_PPQN * 64), tempoT);
+			const uint32_t endT = u->contentTicks > 0 ? (uint32_t)u->contentTicks : (uint32_t)(SC_PPQN * 64);
+			const double total = ScSecFromTickMap(endT, 0, pts, nPts, tempoT);
 			if (total > 0.1) {
 				int target = mn + (int)((tm / total) * (mx - mn) + 0.5);
 				if (target < mn) target = mn;
@@ -8429,27 +9001,50 @@ int ScStaffSyncPreviewPlayhead(ScStaffUi* u, int tempoT)
 		}
 	}
 
-	/* Keep playhead in view (follow scroll). */
-	const int clefMargin = ScStaffClefMarginPx(u, NULL, 0);
-	if (u->followViewW > clefMargin + 40 && u->pxBeat > 0) {
-		const int x = ScStaffTickToXFrac(u->playheadPos, 0, 0, u->pxBeat, NULL, NULL, 0);
-		const int viewInner = u->followViewW - clefMargin;
-		const int margin = viewInner / 3;
-		const int left = u->scrollX;
-		const int right = u->scrollX + viewInner;
-		if (x < left + margin || x > right - margin) {
-			int nx = x - margin;
-			if (nx < 0) nx = 0;
-			const int maxX = (u->contentTicks * u->pxBeat) / SC_PPQN;
-			if (maxX > viewInner && nx > maxX - viewInner)
-				nx = maxX - viewInner;
-			if (nx != u->scrollX) {
-				u->scrollX = nx;
-				changed = 1;
-			}
+	return changed;
+}
+
+int ScStaffSyncPreviewPlayhead(ScStaffUi* u, int tempoT)
+{
+	return ScStaffSyncPreviewPlayheadEx(u, tempoT, NULL, 0);
+}
+
+void ScStaffApplyFollowScrollSmooth(ScStaffUi* u, const ScEvent* ev, int evCount)
+{
+	if (!u || u->followMode <= 0 || u->followViewW <= 0) return;
+	const int pxBeat = u->pxBeat > 0 ? u->pxBeat : SC_PX_BEAT_DEFAULT;
+	const int clefMargin = ScStaffClefMarginPx(u, ev, evCount);
+	const int viewInner = max(80, u->followViewW - clefMargin);
+	const double pos = u->previewActive ? u->playheadPos : (double)u->playheadTick;
+	const int x = ScStaffTickToXFrac(pos, 0, 0, pxBeat, u, ev, evCount);
+	const uint32_t cTicks = u->contentTicks > 0 ? (uint32_t)u->contentTicks : (uint32_t)(SC_PPQN * SC_MEASURE_BEATS * SC_MEASURES_DEFAULT);
+	const int contentW = ScStaffScoreContentWidthPx(u, ev, evCount, cTicks);
+	const int maxScroll = max(0, contentW - u->followViewW);
+
+	int nx = u->scrollX;
+	if (u->followMode == 1) {
+		/* 連続スムーズ追従：赤ラインが左から35%の位置に滑らかに収まるようにイージング */
+		int target = x - (viewInner * 35) / 100;
+		if (target < 0) target = 0;
+		if (target > maxScroll) target = maxScroll;
+		const int diff = target - u->scrollX;
+		if (abs(diff) <= 1 || abs(diff) > (viewInner * 8) / 10) {
+			nx = target;
+		} else {
+			int step = (int)((double)diff * 0.22);
+			if (step == 0) step = (diff > 0) ? 1 : -1;
+			nx = u->scrollX + step;
+		}
+	} else if (u->followMode == 2) {
+		/* ページめくり：右端手前に来たら綺麗に次ページへ送る */
+		const int rightEdge = u->scrollX + viewInner - max(32, viewInner / 8);
+		if (x < u->scrollX + 8 || x > rightEdge) {
+			nx = x - max(24, viewInner / 10);
 		}
 	}
-	return changed;
+	if (nx < 0) nx = 0;
+	if (nx > maxScroll) nx = maxScroll;
+	u->scrollX = nx;
 }
 
 int ScStaffWriteCmdRollEq(double t0Sec, double t1Sec, int bandVal0, int bandVal1)
@@ -8671,10 +9266,85 @@ int ScStaffTempoBpmAt(const ScEvent* ev, int evCount, uint32_t tick)
 	return bpm;
 }
 
+static void ScStaffSetEvMidiPitch(ScEvent& e, int midi, int isFm)
+{
+	if (midi < 0) midi = 0;
+	if (midi > 127) midi = 127;
+	if (isFm || e.kind == SC_EV_FM_NOTE) {
+		int oct = midi / 12 - 1;
+		if (oct < 0) oct = 0;
+		if (oct > 9) oct = 9;
+		int sc = midi % 12;
+		e.kind = SC_EV_FM_NOTE;
+		e.a = (uint8_t)(((oct & 0x0F) << 4) | (sc & 0x0F));
+	} else {
+		e.kind = SC_EV_NOTE;
+		e.a = (uint8_t)midi;
+	}
+}
+
+static int ScStaffScaleVel(int vel, int num, int den)
+{
+	if (vel < 1) vel = 100;
+	if (vel > 127) vel = 127;
+	int v = (den > 0) ? (vel * num / den) : vel;
+	if (v < 1) v = 1;
+	if (v > 127) v = 127;
+	return v;
+}
+
+static int ScStaffIsWhiteKey(int midi)
+{
+	static const uint8_t w[12] = { 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1 };
+	int m = midi % 12;
+	if (m < 0) m += 12;
+	return w[m];
+}
+
+static int ScStaffIsPentaKey(int midi)
+{
+	static const uint8_t p[12] = { 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0 };
+	int m = midi % 12;
+	if (m < 0) m += 12;
+	return p[m];
+}
+
+static int ScStaffBuildGlissPitches(int fromPitch, int toPitch, int scaleKind, int* out, int cap)
+{
+	/* scaleKind: 0=white, 1=chromatic, 2=pentatonic. Excludes toPitch (caller plays main note). */
+	if (cap < 1 || fromPitch == toPitch) return 0;
+	int step = (toPitch > fromPitch) ? 1 : -1;
+	int n = 0;
+	for (int p = fromPitch; p != toPitch && n < cap; p += step) {
+		if (p < 0 || p > 127) continue;
+		if (p != fromPitch) {
+			if (scaleKind == 0 && !ScStaffIsWhiteKey(p)) continue;
+			if (scaleKind == 2 && !ScStaffIsPentaKey(p)) continue;
+		}
+		out[n++] = p;
+	}
+	return n;
+}
+
+static void ScStaffSortEvByTick(ScEvent* ev, int n)
+{
+	for (int i = 1; i < n; i++) {
+		ScEvent key = ev[i];
+		int j = i;
+		while (j > 0 && (ev[j - 1].tick > key.tick
+			|| (ev[j - 1].tick == key.tick && ev[j - 1].seq > key.seq))) {
+			ev[j] = ev[j - 1];
+			j--;
+		}
+		ev[j] = key;
+	}
+}
+
 int ScStaffStrumPreviewNotes(const ScEvent* ev, int evCount, const ScStaffUi* u,
-	ScStrumNote* out, int cap, int* chordCount)
+	ScStrumNote* out, int cap, int* chordCount, int* noteCountOut)
 {
 	if (chordCount) *chordCount = 0;
+	if (noteCountOut) *noteCountOut = 0;
 	if (!ev || !u || evCount < 1) return 0;
 	const int isFm = u->isFmScore ? 1 : 0;
 	const uint32_t split = (uint32_t)(SC_PPQN / 8);
@@ -8702,7 +9372,8 @@ int ScStaffStrumPreviewNotes(const ScEvent* ev, int evCount, const ScStaffUi* u,
 	} else if (u->selEv >= 0) {
 		pushIx(u->selEv);
 	}
-	if (n < 2) return 0;
+	if (noteCountOut) *noteCountOut = n;
+	if (n < 1) return 0;
 	for (int a = 1; a < n; a++) {
 		It key = it[a];
 		int b = a;
@@ -8756,15 +9427,24 @@ int ScStaffStrumPreviewNotes(const ScEvent* ev, int evCount, const ScStaffUi* u,
 		}
 		i = j;
 	}
+	if (written == 0 && n >= 1 && out && cap > 0) {
+		const ScEvent& e = ev[it[0].ix];
+		out[0].pitch = it[0].pitch;
+		out[0].vel = (e.b >= 1 && e.b <= 127) ? (int)e.b : 100;
+		out[0].dur = e.dur ? e.dur : (uint16_t)(SC_PPQN / 2);
+		written = 1;
+	}
 	if (chordCount) *chordCount = chords;
 	return written;
 }
 
-int ScStaffStrumSelected(ScEvent* ev, int evCount, ScStaffUi* u, const ScStrumOpt* opt, int apply)
+int ScStaffStrumSelected(ScEvent* ev, int* evCount, int evMax, ScStaffUi* u, const ScStrumOpt* opt, int apply)
 {
-	if (!ev || !u || !opt || evCount < 1) return 0;
+	if (!ev || !evCount || !u || !opt || *evCount < 1) return 0;
+	const int curN = *evCount;
+	const int mode = (opt->mode >= 0 && opt->mode < SC_ORN_COUNT) ? opt->mode : SC_ORN_STRUM;
 	int step = opt->stepTicks;
-	if (step < 3) step = 3;
+	if (step < 2) step = 2;
 	if (step > 24) step = 24;
 	int velPct = opt->velPct;
 	if (velPct < -20) velPct = -20;
@@ -8773,7 +9453,6 @@ int ScStaffStrumSelected(ScEvent* ev, int evCount, ScStaffUi* u, const ScStrumOp
 	if (dirMode < 0 || dirMode > 2) dirMode = 0;
 	const int keep = opt->keepLen ? 1 : 0;
 	const int isFm = u->isFmScore ? 1 : 0;
-	/* 32分（6tick）以上離れた音は別の打鍵。同時〜5tick以内だけを一つの和音にする。 */
 	const uint32_t split = (uint32_t)(SC_PPQN / 8);
 	if (split < 2) return 0;
 
@@ -8783,10 +9462,11 @@ int ScStaffStrumSelected(ScEvent* ev, int evCount, ScStaffUi* u, const ScStrumOp
 	int seen[SC_SEL_MAX];
 	int nSeen = 0;
 	auto pushIx = [&](int ix) {
-		if (ix < 0 || ix >= evCount || n >= SC_SEL_MAX) return;
+		if (ix < 0 || ix >= curN || n >= SC_SEL_MAX) return;
 		for (int s = 0; s < nSeen; s++) if (seen[s] == ix) return;
 		const ScEvent& e = ev[ix];
 		if (e.kind != SC_EV_NOTE && e.kind != SC_EV_FM_NOTE) return;
+		if (isFm && (int)e.ch == 6 && mode != SC_ORN_STRUM) return; /* FM RHY padは音高装飾しない */
 		const int pitch = ScStaffNotePitchKey(e, isFm, (int)e.ch);
 		if (pitch < 0) return;
 		if (nSeen < SC_SEL_MAX) seen[nSeen++] = ix;
@@ -8801,7 +9481,9 @@ int ScStaffStrumSelected(ScEvent* ev, int evCount, ScStaffUi* u, const ScStrumOp
 	} else if (u->selEv >= 0) {
 		pushIx(u->selEv);
 	}
-	if (n < 2) return 0;
+	if (n < 1) return 0;
+	if (mode == SC_ORN_STRUM && n < 2) return 0;
+
 	for (int a = 1; a < n; a++) {
 		It key = it[a];
 		int b = a;
@@ -8819,69 +9501,419 @@ int ScStaffStrumSelected(ScEvent* ev, int evCount, ScStaffUi* u, const ScStrumOp
 		it[b] = key;
 	}
 
-	int altN[32];
-	for (int i = 0; i < 32; i++) altN[i] = 0;
-	int touched = 0;
-	int i = 0;
-	while (i < n) {
+	uint32_t nextSeq = 1;
+	for (int k = 0; k < curN; k++)
+		if (ev[k].seq >= nextSeq) nextSeq = ev[k].seq + 1;
+
+	auto addEv = [&](const ScEvent& tmpl, uint32_t tick, uint16_t dur, int pitch, int vel) {
+		if (*evCount >= evMax) return;
+		ScEvent ne = tmpl;
+		ne.tick = tick;
+		ne.dur = dur < 1 ? 1 : dur;
+		ne.seq = nextSeq++;
+		ScStaffSetEvMidiPitch(ne, pitch, isFm);
+		if (ne.b >= 1 && ne.b <= 127) {
+			int v = vel;
+			if (v < 1) v = 1;
+			if (v > 127) v = 127;
+			ne.b = (uint8_t)v;
+		}
+		ev[(*evCount)++] = ne;
+	};
+
+	/* --- Mode 0: Classic Chord Strum (じゃらん 〰) --- */
+	if (mode == SC_ORN_STRUM) {
+		int altN[32];
+		memset(altN, 0, sizeof(altN));
+		int touched = 0;
+		for (int i = 0; i < n; ) {
+			int j = i + 1;
+			while (j < n && it[j].ch == it[j - 1].ch
+				&& it[j].tick >= it[j - 1].tick
+				&& (it[j].tick - it[j - 1].tick) < split)
+				j++;
+			const int gn = j - i;
+			if (gn >= 2) {
+				int ord[64];
+				int guse = gn > 64 ? 64 : gn;
+				for (int g = 0; g < guse; g++) ord[g] = i + g;
+				for (int a = 1; a < guse; a++) {
+					int key = ord[a];
+					int b = a;
+					while (b > 0 && (it[ord[b - 1]].pitch > it[key].pitch
+						|| (it[ord[b - 1]].pitch == it[key].pitch && it[ord[b - 1]].ix > it[key].ix))) {
+						ord[b] = ord[b - 1];
+						b--;
+					}
+					ord[b] = key;
+				}
+				int ch = it[i].ch;
+				if (ch < 0) ch = 0;
+				if (ch > 31) ch = 31;
+				int dir = dirMode;
+				if (dirMode == 2) dir = (altN[ch] & 1) ? 1 : 0;
+				altN[ch]++;
+				touched += guse;
+				if (apply) {
+					for (int r = 0; r < guse; r++) {
+						const int order = (dir == 1) ? (guse - 1 - r) : r;
+						const int delay = order * step;
+						ScEvent& e = ev[it[ord[r]].ix];
+						uint32_t dur = e.dur ? (uint32_t)e.dur : (uint32_t)(SC_PPQN / 4);
+						if (keep) {
+							uint32_t nt = e.tick + (uint32_t)delay;
+							if (nt < e.tick) nt = 0xFFFFFFFFu;
+							e.tick = nt;
+						} else {
+							uint32_t end = e.tick + dur;
+							uint32_t nt = e.tick + (uint32_t)delay;
+							if (nt < e.tick) nt = end > 0 ? end - 1 : e.tick;
+							if (nt + 1 > end) nt = end > 0 ? end - 1 : e.tick;
+							uint32_t nd = end - nt;
+							if (nd < 1) nd = 1;
+							if (nd > 65535u) nd = 65535u;
+							e.tick = nt;
+							e.dur = (uint16_t)nd;
+						}
+						if (velPct != 0 && guse > 1 && e.b >= 1 && e.b <= 127) {
+							int nv = ((int)e.b * (100 * (guse - 1) + velPct * order)) / (100 * (guse - 1));
+							if (nv < 1) nv = 1;
+							if (nv > 127) nv = 127;
+							e.b = (uint8_t)nv;
+						}
+					}
+				}
+			}
+			i = j;
+		}
+		if (apply && touched > 0) ScStaffSortEvByTick(ev, *evCount);
+		return touched;
+	}
+
+	/* Group simultaneous notes so single notes & chords are both handled cleanly. */
+	struct Grp { int start, cnt, ch; uint32_t tick; int loIx, hiIx; int loP, hiP; };
+	Grp grps[SC_SEL_MAX];
+	int nGrp = 0;
+	for (int i = 0; i < n && nGrp < SC_SEL_MAX; ) {
 		int j = i + 1;
 		while (j < n && it[j].ch == it[j - 1].ch
 			&& it[j].tick >= it[j - 1].tick
 			&& (it[j].tick - it[j - 1].tick) < split)
 			j++;
-		const int gn = j - i;
-		if (gn >= 2) {
-			int ord[64];
-			int guse = gn > 64 ? 64 : gn;
-			for (int g = 0; g < guse; g++) ord[g] = i + g;
-			for (int a = 1; a < guse; a++) {
-				int key = ord[a];
-				int b = a;
-				while (b > 0 && (it[ord[b - 1]].pitch > it[key].pitch
-					|| (it[ord[b - 1]].pitch == it[key].pitch && it[ord[b - 1]].ix > it[key].ix))) {
-					ord[b] = ord[b - 1];
-					b--;
+		Grp& g = grps[nGrp++];
+		g.start = i;
+		g.cnt = j - i;
+		g.ch = it[i].ch;
+		g.tick = it[i].tick;
+		g.loIx = it[i].ix; g.loP = it[i].pitch;
+		g.hiIx = it[i].ix; g.hiP = it[i].pitch;
+		for (int k = i + 1; k < j; k++) {
+			if (it[k].pitch < g.loP) { g.loP = it[k].pitch; g.loIx = it[k].ix; }
+			if (it[k].pitch > g.hiP) { g.hiP = it[k].pitch; g.hiIx = it[k].ix; }
+		}
+		i = j;
+	}
+
+	int ivSemi = opt->interval;
+	if (ivSemi <= 0) ivSemi = 2;
+	if (ivSemi > 12) ivSemi = 12;
+
+	int touched = 0;
+	int altN[32];
+	memset(altN, 0, sizeof(altN));
+
+	/* --- Mode 3: Glissando (グリッサンド) --- */
+	if (mode == SC_ORN_GLISS) {
+		const int gPreset = (opt->interval >= 0 && opt->interval <= 6) ? opt->interval : 0;
+		const int bridgeMode = (gPreset == 5 || gPreset == 6);
+		const int scaleKind = (gPreset == 1 || gPreset == 4 || gPreset == 6) ? 1 : (gPreset == 2 ? 2 : 0);
+		const int spanSemi = (gPreset == 3) ? 7 : ((gPreset == 4) ? 5 : 12);
+
+		if (bridgeMode && nGrp >= 2) {
+			for (int gi = 0; gi + 1 < nGrp; gi++) {
+				if (grps[gi].ch != grps[gi + 1].ch) continue;
+				int p0 = grps[gi].hiP;
+				int p1 = grps[gi + 1].hiP;
+				if (p0 == p1) continue;
+				int pitches[32];
+				int np = ScStaffBuildGlissPitches(p0, p1, scaleKind, pitches, 32);
+				if (np < 2) continue;
+				/* Exclude pitches[0] (already played by grps[gi]) */
+				int runN = np - 1;
+				uint32_t t0 = grps[gi].tick;
+				uint32_t t1 = grps[gi + 1].tick;
+				if (t1 <= t0 + 2) continue;
+				touched += runN;
+				if (apply) {
+					ScEvent& src = ev[grps[gi].hiIx];
+					ScEvent tmpl = src;
+					int baseVel = (src.b >= 1 && src.b <= 127) ? (int)src.b : 100;
+					uint32_t totalSpan = t1 - t0;
+					uint32_t runTicks = (uint32_t)(runN * step);
+					uint32_t runStart = (totalSpan > runTicks + 2) ? (t1 - runTicks) : (t0 + (totalSpan / (uint32_t)(runN + 1)));
+					uint32_t avail = (t1 > runStart) ? (t1 - runStart) : 1;
+					if (src.tick + (uint32_t)src.dur > runStart && runStart > src.tick) {
+						uint32_t nd = runStart - src.tick;
+						src.dur = (uint16_t)(nd < 1 ? 1 : (nd > 65535u ? 65535u : nd));
+					}
+					for (int k = 0; k < runN; k++) {
+						uint32_t nt = runStart + (uint32_t)((uint64_t)k * avail / (uint32_t)runN);
+						uint32_t nxt = runStart + (uint32_t)((uint64_t)(k + 1) * avail / (uint32_t)runN);
+						uint32_t nd = (nxt > nt) ? (nxt - nt) : 1;
+						int v = ScStaffScaleVel(baseVel, 82 + (velPct * (k + 1)) / runN, 100);
+						addEv(tmpl, nt, (uint16_t)(nd > 65535u ? 65535u : nd), pitches[k + 1], v);
+					}
 				}
-				ord[b] = key;
 			}
-			int ch = it[i].ch;
+			if (touched > 0) {
+				if (apply) {
+					ScStaffSortEvByTick(ev, *evCount);
+					ScStaffSelClear(u);
+				}
+				return touched;
+			}
+		}
+
+		/* Sweep into each selected group (single note or chord) */
+		for (int gi = 0; gi < nGrp; gi++) {
+			int ch = grps[gi].ch;
 			if (ch < 0) ch = 0;
 			if (ch > 31) ch = 31;
 			int dir = dirMode;
 			if (dirMode == 2) dir = (altN[ch] & 1) ? 1 : 0;
 			altN[ch]++;
-			touched += guse;
+			int targetP = (dir == 1) ? grps[gi].loP : grps[gi].hiP;
+			int fromP = (dir == 1) ? (targetP + spanSemi) : (targetP - spanSemi);
+			if (fromP < 0) fromP = 0;
+			if (fromP > 127) fromP = 127;
+			int pitches[24];
+			int np = ScStaffBuildGlissPitches(fromP, targetP, scaleKind, pitches, 16);
+			if (np < 1) continue;
+			touched += np;
 			if (apply) {
-				for (int r = 0; r < guse; r++) {
-					const int order = (dir == 1) ? (guse - 1 - r) : r;
-					const int delay = order * step;
-					ScEvent& e = ev[it[ord[r]].ix];
-					uint32_t dur = e.dur ? (uint32_t)e.dur : (uint32_t)(SC_PPQN / 4);
-					if (keep) {
-						uint32_t nt = e.tick + (uint32_t)delay;
-						if (nt < e.tick) nt = 0xFFFFFFFFu;
-						e.tick = nt;
-					} else {
-						uint32_t end = e.tick + dur;
-						uint32_t nt = e.tick + (uint32_t)delay;
-						if (nt < e.tick) nt = end > 0 ? end - 1 : e.tick;
-						if (nt + 1 > end) nt = end > 0 ? end - 1 : e.tick;
-						uint32_t nd = end - nt;
-						if (nd < 1) nd = 1;
-						if (nd > 65535u) nd = 65535u;
-						e.tick = nt;
-						e.dur = (uint16_t)nd;
+				ScEvent& mainE = ev[(dir == 1) ? grps[gi].loIx : grps[gi].hiIx];
+				ScEvent tmpl = mainE;
+				uint32_t origTick = mainE.tick;
+				uint32_t origDur = mainE.dur ? (uint32_t)mainE.dur : (uint32_t)(SC_PPQN / 2);
+				int baseVel = (mainE.b >= 1 && mainE.b <= 127) ? (int)mainE.b : 100;
+				uint32_t gStep = (uint32_t)step;
+				if (!keep) {
+					uint32_t maxRun = (origDur > 4) ? (origDur * 3 / 4) : origDur;
+					if (gStep * (uint32_t)np > maxRun && np > 0) {
+						gStep = maxRun / (uint32_t)np;
+						if (gStep < 1) gStep = 1;
 					}
-					if (velPct != 0 && guse > 1 && e.b >= 1 && e.b <= 127) {
-						int nv = ((int)e.b * (100 * (guse - 1) + velPct * order)) / (100 * (guse - 1));
-						if (nv < 1) nv = 1;
-						if (nv > 127) nv = 127;
-						e.b = (uint8_t)nv;
+				}
+				uint32_t runLen = gStep * (uint32_t)np;
+				int preBeat = (keep && origTick >= runLen) ? 1 : 0;
+				uint32_t startT = preBeat ? (origTick - runLen) : origTick;
+				for (int k = 0; k < np; k++) {
+					uint32_t nt = startT + (uint32_t)k * gStep;
+					int pct = 74 + (20 * k) / (np > 1 ? np - 1 : 1) + (velPct * k) / (np > 1 ? np - 1 : 1);
+					addEv(tmpl, nt, (uint16_t)gStep, pitches[k], ScStaffScaleVel(baseVel, pct, 100));
+				}
+				if (!preBeat) {
+					uint32_t endT = origTick + origDur;
+					uint32_t newMainT = startT + runLen;
+					if (newMainT >= endT) newMainT = (endT > 1) ? (endT - 1) : origTick;
+					uint32_t newMainD = (endT > newMainT) ? (endT - newMainT) : 1;
+					for (int k = grps[gi].start; k < grps[gi].start + grps[gi].cnt; k++) {
+						ScEvent& ge = ev[it[k].ix];
+						ge.tick = newMainT;
+						ge.dur = (uint16_t)(newMainD > 65535u ? 65535u : newMainD);
 					}
 				}
 			}
 		}
-		i = j;
+		if (apply && touched > 0) {
+			ScStaffSortEvByTick(ev, *evCount);
+			ScStaffSelClear(u);
+		}
+		return touched;
+	}
+
+	/* --- Mode 8: Single Note -> Chord Roll (単音→じゃらん和音 〰) --- */
+	if (mode == SC_ORN_CHORD_ROLL) {
+		static const int8_t kChordIv[8][5] = {
+			{ 0, 4, 7, 12, -1 }, /* 0: Major */
+			{ 0, 3, 7, 12, -1 }, /* 1: Minor */
+			{ 0, 4, 7, 11, -1 }, /* 2: Maj7 */
+			{ 0, 3, 7, 10, -1 }, /* 3: Min7 */
+			{ 0, 4, 7, 10, -1 }, /* 4: Dom7 */
+			{ 0, 5, 7, 12, -1 }, /* 5: Sus4 */
+			{ 0, 4, 5, 7, 11 },  /* 6: Ryukyu / Okinawa */
+			{ 0, 7, 12, 19, -1 },/* 7: Power / Open 5th */
+		};
+		int cIdx = (opt->interval >= 0 && opt->interval < 8) ? opt->interval : 0;
+		int chordLen = 0;
+		while (chordLen < 5 && kChordIv[cIdx][chordLen] >= 0) chordLen++;
+		for (int gi = 0; gi < nGrp; gi++) {
+			int ch = grps[gi].ch;
+			if (ch < 0) ch = 0;
+			if (ch > 31) ch = 31;
+			int dir = dirMode;
+			if (dirMode == 2) dir = (altN[ch] & 1) ? 1 : 0;
+			altN[ch]++;
+			touched += chordLen;
+			if (apply) {
+				ScEvent& rootE = ev[grps[gi].loIx];
+				ScEvent tmpl = rootE;
+				int rootP = grps[gi].loP;
+				uint32_t origTick = rootE.tick;
+				uint32_t origDur = rootE.dur ? (uint32_t)rootE.dur : (uint32_t)(SC_PPQN / 2);
+				int baseVel = (rootE.b >= 1 && rootE.b <= 127) ? (int)rootE.b : 100;
+				for (int r = 0; r < chordLen; r++) {
+					int order = (dir == 1) ? (chordLen - 1 - r) : r;
+					uint32_t delay = (uint32_t)(order * step);
+					uint32_t nt = origTick + delay;
+					uint32_t nd = origDur;
+					if (!keep) {
+						uint32_t endT = origTick + origDur;
+						if (nt + 1 > endT) nt = (endT > 1) ? (endT - 1) : origTick;
+						nd = (endT > nt) ? (endT - nt) : 1;
+					}
+					int v = baseVel;
+					if (velPct != 0 && chordLen > 1)
+						v = ScStaffScaleVel(baseVel, 100 * (chordLen - 1) + velPct * order, 100 * (chordLen - 1));
+					if (r == 0) {
+						rootE.tick = nt;
+						rootE.dur = (uint16_t)(nd > 65535u ? 65535u : nd);
+						if (rootE.b >= 1 && rootE.b <= 127) rootE.b = (uint8_t)v;
+					} else {
+						addEv(tmpl, nt, (uint16_t)(nd > 65535u ? 65535u : nd), rootP + kChordIv[cIdx][r], v);
+					}
+				}
+			}
+		}
+		if (apply && touched > 0) {
+			ScStaffSortEvByTick(ev, *evCount);
+			ScStaffSelClear(u);
+		}
+		return touched;
+	}
+
+	/* --- Modes 1, 2, 4, 5, 6, 7: Grace1, Grace2, Mordent Up/Down, Trill, Turn --- */
+	for (int i = 0; i < n; i++) {
+		ScEvent& e = ev[it[i].ix];
+		ScEvent tmpl = e;
+		uint32_t origTick = e.tick;
+		uint32_t origDur = e.dur ? (uint32_t)e.dur : (uint32_t)(SC_PPQN / 2);
+		int mainP = it[i].pitch;
+		int baseVel = (e.b >= 1 && e.b <= 127) ? (int)e.b : 100;
+		int ch = it[i].ch;
+		if (ch < 0) ch = 0;
+		if (ch > 31) ch = 31;
+		int dir = dirMode;
+		if (dirMode == 2 && (mode == SC_ORN_GRACE1 || mode == SC_ORN_TRILL || mode == SC_ORN_TURN))
+			dir = (altN[ch] & 1) ? 1 : 0;
+		altN[ch]++;
+
+		if (mode == SC_ORN_GRACE1 || mode == SC_ORN_GRACE2) {
+			int gCount = (mode == SC_ORN_GRACE2) ? 2 : 1;
+			int gP[2] = { mainP, mainP };
+			if (mode == SC_ORN_GRACE1) {
+				gP[0] = (dir == 1) ? (mainP + ivSemi) : (mainP - ivSemi);
+			} else {
+				if (dirMode == 1) { gP[0] = mainP + ivSemi * 2; gP[1] = mainP + ivSemi; }
+				else if (dirMode == 2) { gP[0] = mainP - ivSemi; gP[1] = mainP + ivSemi; }
+				else { gP[0] = mainP - ivSemi * 2; gP[1] = mainP - ivSemi; }
+			}
+			touched++;
+			if (apply) {
+				uint32_t gStep = (uint32_t)step;
+				if (!keep && gStep * (uint32_t)gCount >= origDur) {
+					gStep = (origDur > (uint32_t)(gCount + 1)) ? (origDur / (uint32_t)(gCount + 2)) : 1;
+					if (gStep < 1) gStep = 1;
+				}
+				uint32_t totalG = gStep * (uint32_t)gCount;
+				int preBeat = (keep && origTick >= totalG) ? 1 : 0;
+				uint32_t tStart = preBeat ? (origTick - totalG) : origTick;
+				for (int g = 0; g < gCount; g++) {
+					int gv = ScStaffScaleVel(baseVel, 82 + velPct / 2 + g * 5, 100);
+					addEv(tmpl, tStart + (uint32_t)g * gStep, (uint16_t)gStep, gP[g], gv);
+				}
+				if (!preBeat) {
+					uint32_t endT = origTick + origDur;
+					uint32_t nt = origTick + totalG;
+					if (nt >= endT) nt = (endT > 1) ? (endT - 1) : origTick;
+					uint32_t nd = (endT > nt) ? (endT - nt) : 1;
+					e.tick = nt;
+					e.dur = (uint16_t)(nd > 65535u ? 65535u : nd);
+				}
+			}
+		} else if (mode == SC_ORN_MORDENT_UP || mode == SC_ORN_MORDENT_DN) {
+			int auxP = (mode == SC_ORN_MORDENT_UP) ? (mainP + ivSemi) : (mainP - ivSemi);
+			touched++;
+			if (apply) {
+				uint32_t mStep = (uint32_t)step;
+				if (mStep * 2 >= origDur) mStep = (origDur > 3) ? (origDur / 3) : 1;
+				if (mStep < 1) mStep = 1;
+				uint32_t endT = origTick + origDur;
+				uint32_t t1 = origTick + mStep;
+				uint32_t t2 = origTick + mStep * 2;
+				e.dur = (uint16_t)mStep;
+				addEv(tmpl, t1, (uint16_t)mStep, auxP, ScStaffScaleVel(baseVel, 88 + velPct / 2, 100));
+				if (t2 < endT) {
+					uint32_t rem = endT - t2;
+					addEv(tmpl, t2, (uint16_t)(rem > 65535u ? 65535u : rem), mainP, ScStaffScaleVel(baseVel, 100 + velPct / 2, 100));
+				}
+			}
+		} else if (mode == SC_ORN_TURN) {
+			int hiP = mainP + ivSemi;
+			int loP = mainP - ivSemi;
+			int seqP[4] = { (dir == 1) ? loP : hiP, mainP, (dir == 1) ? hiP : loP, mainP };
+			touched++;
+			if (apply) {
+				uint32_t tStep = (uint32_t)step;
+				if (tStep * 3 >= origDur) tStep = (origDur > 4) ? (origDur / 4) : 1;
+				if (tStep < 1) tStep = 1;
+				uint32_t endT = origTick + origDur;
+				ScStaffSetEvMidiPitch(e, seqP[0], isFm);
+				e.dur = (uint16_t)tStep;
+				if (e.b >= 1 && e.b <= 127) e.b = (uint8_t)ScStaffScaleVel(baseVel, 90, 100);
+				for (int s = 1; s < 4; s++) {
+					uint32_t ts = origTick + (uint32_t)s * tStep;
+					if (ts >= endT) break;
+					uint32_t td = (s == 3) ? (endT - ts) : tStep;
+					if (ts + td > endT) td = endT - ts;
+					int sv = ScStaffScaleVel(baseVel, (s == 3 ? 100 : 88) + (velPct * s) / 3, 100);
+					addEv(tmpl, ts, (uint16_t)(td > 65535u ? 65535u : td), seqP[s], sv);
+				}
+			}
+		} else if (mode == SC_ORN_TRILL) {
+			int auxP = (dir == 1) ? (mainP - ivSemi) : (mainP + ivSemi);
+			touched++;
+			if (apply) {
+				uint32_t tStep = (uint32_t)step;
+				if (tStep < 2) tStep = 2;
+				int count = (int)(origDur / tStep);
+				if (count < 2) {
+					count = 2;
+					tStep = (origDur >= 2) ? (origDur / 2) : 1;
+				}
+				if (count > 32) {
+					count = 32;
+					tStep = origDur / 32;
+					if (tStep < 1) tStep = 1;
+				}
+				uint32_t endT = origTick + origDur;
+				e.dur = (uint16_t)tStep;
+				for (int s = 1; s < count; s++) {
+					uint32_t ts = origTick + (uint32_t)s * tStep;
+					if (ts >= endT) break;
+					uint32_t td = (s == count - 1) ? (endT - ts) : tStep;
+					if (ts + td > endT) td = endT - ts;
+					int p = (s & 1) ? auxP : mainP;
+					int sv = ScStaffScaleVel(baseVel, (s & 1 ? 88 : 96) + (velPct * s) / count, 100);
+					addEv(tmpl, ts, (uint16_t)(td > 65535u ? 65535u : td), p, sv);
+				}
+			}
+		}
+	}
+
+	if (apply && touched > 0) {
+		ScStaffSortEvByTick(ev, *evCount);
+		ScStaffSelClear(u);
 	}
 	return touched;
 }

@@ -203,6 +203,20 @@ int ScDeleteNotesInRange(ScEvent* ev, int* evCount, int part, uint32_t t0, uint3
 	return n;
 }
 
+static void SortEventsByTickSeq(ScEvent* ev, int evCount)
+{
+	if (!ev || evCount < 2) return;
+	for (int i = 1; i < evCount; i++) {
+		ScEvent key = ev[i];
+		int j = i - 1;
+		while (j >= 0 && (ev[j].tick > key.tick || (ev[j].tick == key.tick && ev[j].seq > key.seq))) {
+			ev[j + 1] = ev[j];
+			j--;
+		}
+		ev[j + 1] = key;
+	}
+}
+
 int ScArrangeApply(ScEvent* ev, int* evCount, const ScStaffUi* u, int part,
 	int scope, int preset, int strength)
 {
@@ -211,45 +225,80 @@ int ScArrangeApply(ScEvent* ev, int* evCount, const ScStaffUi* u, int part,
 	if (strength > 100) strength = 100;
 	const int amt = strength;
 	int changed = 0;
-	const int isDrumPart = (part == 9) || (u->clef[part] == 3);
+	int tickMoved = 0;
+
+	/* 未選択のまま SC_ARR_SEL が渡された場合は現在パートへフォールバック */
+	const int hasSel = (u->nSel > 0 || u->selEv >= 0) ? 1 : 0;
+	const int effScope = (scope == SC_ARR_SEL && !hasSel) ? SC_ARR_PART : scope;
 
 	for (int i = 0; i < *evCount; i++) {
 		ScEvent& e = ev[i];
-		if (!InScope(e, i, u, part, scope)) continue;
-		if (preset == SC_ARR_HUMANIZE || (preset == SC_ARR_DRUM_HUMAN && isDrumPart)) {
-			int dv = RandSigned(amt * 12 / 100);
-			int v = (int)e.b + dv;
+		if (!InScope(e, i, u, part, effScope)) continue;
+		const int ch = (int)e.ch;
+		const int isDrum = (!u->isFmScore && (ch == 9 || (ch >= 0 && ch < 32 && u->clef[ch] == 3)))
+			|| (u->isFmScore && ch == 6);
+		int baseVel = (int)e.b;
+		if (baseVel < 1) baseVel = 100;
+		if (baseVel > 127) baseVel = 127;
+
+		if (preset == SC_ARR_HUMANIZE || (preset == SC_ARR_DRUM_HUMAN && isDrum)) {
+			int dv = RandSigned(max(2, amt * 12 / 100));
+			int v = baseVel + dv;
 			if (preset == SC_ARR_DRUM_HUMAN) {
-				/* BD quieter accents, HH more variance */
-				if (e.a == 36 || e.a == 35) v = 90 + RandSigned(amt / 8);      /* kick */
-				else if (e.a == 38 || e.a == 40) v = 100 + RandSigned(amt / 6); /* snare */
-				else if (e.a >= 42 && e.a <= 46) v = 70 + RandSigned(amt / 4); /* hats */
+				const int beatPos = (int)(e.tick % (uint32_t)SC_PPQN);
+				const int onBeat = (beatPos < SC_PPQN / 8 || beatPos > SC_PPQN - SC_PPQN / 8) ? 1 : 0;
+				if (e.a == 36 || e.a == 35)
+					v = (onBeat ? 104 : 88) + RandSigned(max(2, amt / 8)); /* kick */
+				else if (e.a == 38 || e.a == 40)
+					v = (onBeat ? 108 : 84) + RandSigned(max(2, amt / 6)); /* snare */
+				else if (e.a >= 42 && e.a <= 46)
+					v = (onBeat ? 82 : 62) + RandSigned(max(3, amt / 4)); /* hats */
+				else
+					v = baseVel + RandSigned(max(2, amt / 6));
 			}
-			if (v < 1) v = 1; if (v > 127) v = 127;
+			if (v < 1) v = 1;
+			if (v > 127) v = 127;
 			e.b = (uint8_t)v;
 			int g = (e.c >= 1 && e.c <= 100) ? e.c : 100;
-			g += RandSigned(amt / 10);
-			if (g < 20) g = 20; if (g > 100) g = 100;
+			g += RandSigned(max(1, amt / 10));
+			if (g < 25) g = 25;
+			if (g > 100) g = 100;
 			e.c = (uint8_t)g;
 			changed++;
 		} else if (preset == SC_ARR_PUSH_PULL) {
-			int dt = RandSigned(amt * SC_PPQN / 400);
+			/* 拍内位置に応じた自然なグルーヴ（表拍はタイト、裏拍/弱拍は微小に前ノリ・後ノリ） */
+			const int maxShift = max(1, min(3, (amt * SC_PPQN) / 1400 + 1));
+			const int sub = (int)(e.tick % (uint32_t)SC_PPQN);
+			int dt = 0;
+			if (sub == 0) {
+				dt = RandSigned(1);
+			} else if (sub == SC_PPQN / 2) {
+				/* 8分裏拍をわずかにレイドバック（＋側） */
+				dt = maxShift + RandSigned(1);
+			} else {
+				dt = RandSigned(maxShift);
+			}
 			int64_t t = (int64_t)e.tick + dt;
 			if (t < 0) t = 0;
-			e.tick = (uint32_t)t;
+			if ((uint32_t)t != e.tick) {
+				e.tick = (uint32_t)t;
+				tickMoved = 1;
+			}
 			changed++;
-		} else if (preset == SC_ARR_EXP_WAVE || (preset == SC_ARR_DRUM_HUMAN && !isDrumPart)) {
-			/* bake into note vel as stand-in for exp when no strip rewrite here */
-			double ph = (double)e.tick / (double)SC_PPQN;
-			int wave = (int)(sin(ph * 0.5) * (amt * 20 / 100));
-			int v = (int)e.b + wave;
-			if (v < 1) v = 1; if (v > 127) v = 127;
+		} else if (preset == SC_ARR_EXP_WAVE || (preset == SC_ARR_DRUM_HUMAN && !isDrum)) {
+			/* 4小節周期の滑らかなクレッシェンド/デクレッシェンド起伏 */
+			const double bar = (double)e.tick / (double)(SC_PPQN * 4);
+			const int amp = max(4, (amt * 22) / 100);
+			const int wave = (int)floor(sin(bar * 3.141592653589793 * 0.5) * (double)amp + 0.5);
+			int v = baseVel + wave;
+			if (v < 15) v = 15;
+			if (v > 127) v = 127;
 			e.b = (uint8_t)v;
 			changed++;
-		} else if (preset == SC_ARR_DRUM_HUMAN) {
-			/* non-drum fallthrough already handled */
 		}
 	}
+	if (tickMoved)
+		SortEventsByTickSeq(ev, *evCount);
 	return changed;
 }
 

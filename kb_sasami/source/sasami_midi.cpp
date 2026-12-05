@@ -625,13 +625,54 @@ static void SmfTrackTitle(int port, int ch, int nports, char* dst, int cap)
 			cnt++;
 		}
 	}
-	const int drum = (ch == 9) || (msb == 127);
-	const char* role = "Chord";
+	int lo = 127, hi = 0, inKit = 0, maxPoly = 1, run = 0;
+	uint32_t runTick = 0xFFFFFFFFu;
+	for (int i = 0; i < s_evCount; i++) {
+		const MidiEv& e = s_evs[i];
+		if (e.len < 3 || (e.port ? 1 : 0) != port) continue;
+		const uint8_t st = e.bytes[0];
+		if ((st & 0xF0) != 0x90 || (st & 0x0F) != ch || e.bytes[2] == 0) continue;
+		const int n = e.bytes[1] & 127;
+		if (n < lo) lo = n;
+		if (n > hi) hi = n;
+		if (n >= 35 && n <= 81) inKit++;
+		if (e.tick != runTick) {
+			if (run > maxPoly) maxPoly = run;
+			run = 1;
+			runTick = e.tick;
+		} else run++;
+	}
+	if (run > maxPoly) maxPoly = run;
+	const int avg = cnt > 0 ? sum / cnt : 60;
+	const int kitRatio = cnt > 0 ? (inKit * 100) / cnt : 0;
+	/* ch10（0始まり 9）は GM キット。ch11 はキット1。バンク 120 以上もドラム。 */
+	const int drum = (ch == 9) || (msb >= 120)
+		|| (ch == 10 && kitRatio >= 65 && lo >= 27 && hi <= 87);
+	const char* role = "Melody";
 	if (drum) role = "Drum";
-	else if ((pc >= 32 && pc <= 39) || (cnt > 0 && sum / cnt < 50)) role = "Bass";
+	else if (!havePc) {
+		if (avg < 46) role = "Bass";
+		else if (maxPoly >= 3) role = "Chord";
+		else if (avg >= 74) role = "Lead";
+	} else if (pc >= 112 && pc <= 119) role = "Perc";
+	else if (pc >= 8 && pc <= 15) role = "Mallet";
+	else if ((pc >= 32 && pc <= 39) || avg < 46) role = "Bass";
+	else if (pc >= 80 && pc <= 87) role = "Lead";
 	else if (pc >= 88 && pc <= 95) role = "Pad";
-	else if (cnt > 0 && sum / cnt >= 74) role = "Lead";
-	else if (pc >= 24 && pc <= 31) role = "Guitar";
+	else if (pc >= 52 && pc <= 54) role = "Choir";
+	else if (pc >= 48 && pc <= 55) role = "Ensemble";
+	else if (pc >= 40 && pc <= 47) role = "Strings";
+	else if (pc >= 56 && pc <= 63) role = "Brass";
+	else if (pc >= 64 && pc <= 71) role = "Reed";
+	else if (pc >= 72 && pc <= 79) role = "Pipe";
+	else if (pc >= 96 && pc <= 103) role = "FX";
+	else if (pc >= 104 && pc <= 111) role = "Ethnic";
+	else if (pc >= 120 && pc <= 127) role = "SFX";
+	else if (pc <= 7) role = (maxPoly >= 3) ? "Chord" : "Piano";
+	else if (pc <= 23) role = (maxPoly >= 3) ? "Chord" : "Organ";
+	else if (pc <= 31) role = (maxPoly >= 3) ? "Chord" : "Guitar";
+	else if (maxPoly >= 3) role = "Chord";
+	else if (avg >= 74) role = "Lead";
 	char tone[24];
 	tone[0] = 0;
 	NmEnsure();

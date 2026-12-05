@@ -656,11 +656,10 @@ BOOL CSasamiMidiScoreDlg::OnInitDialog()
 	m_ui.markerSolidTrack = m_curCh;
 	m_ui.pasteInsert = 0;
 	UpdateNoteCursor();
-	RefreshProgLabels();
 	ScStaffDrawCursorsInit(&m_drawCursors);
 	RefreshStrip();
-	LayoutChrome();
 	RestoreUiGeom();
+	LayoutChrome();
 	RefreshPartEnabled();
 	UpdateHelpBar();
 	::SendMessage(m_hWnd, WM_SETREDRAW, TRUE, 0);
@@ -734,97 +733,151 @@ void CSasamiMidiScoreDlg::OnCbnPasteMode()
 
 void CSasamiMidiScoreDlg::SetupTooltips()
 {
-	if (!CCustomControlUtility::BeginDialogToolTip(m_tooltip, this, TTS_NOPREFIX)) return;
-	auto tip = [&](CWnd& w, LPCWSTR s) { if (w.GetSafeHwnd()) m_tooltip.AddTool(&w, s); };
-	tip(m_btnOpen, LL14(L"MPY/MPW/MMLを開く（テキスト作曲で再編集）", L"Open MPY/MPW/MML — re-edit via text composer", L"Ouvrir MPY/MPW/MML", L"Apri MPY/MPW/MML", L"Abrir MPY/MPW/MML",
-		L"MPY/MPW/MML 열기", L"打开 MPY/MPW/MML", L"فتح MPY/MPW/MML", L"Открыть MPY/MPW/MML", L"MPY/MPW/MML öffnen", L"Abrir MPY/MPW/MML", L"MPY/MPW/MML openen", L"Otwórz MPY/MPW/MML", L"MPY/MPW/MML aç"));
-	tip(m_btnSave, LL14(L".mpw2 / .mpsmv として保存（VST binds → mpsmv）", L"Save As .mpw2 / .mpsmv (VST binds → mpsmv)", L"Enregistrer .mpw2 / .mpsmv", L"Salva .mpw2 / .mpsmv", L"Guardar .mpw2 / .mpsmv",
+	if (!CCustomControlUtility::BeginDialogToolTip(m_tooltip, this, TTS_ALWAYSTIP | TTS_NOPREFIX)) return;
+	m_tooltip.SetDelayTime(TTDT_INITIAL, 300);
+	m_tooltip.SetDelayTime(TTDT_RESHOW, 80);
+	m_tooltip.SetWindowPos(&CWnd::wndTopMost, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+	auto tip = [&](CWnd& w, LPCWSTR s) {
+		if (!w.GetSafeHwnd() || !s || !s[0]) return;
+		wchar_t cls[32] = {};
+		::GetClassNameW(w.GetSafeHwnd(), cls, 32);
+		if (_wcsicmp(cls, L"Static") == 0)
+			w.ModifyStyle(0, SS_NOTIFY);
+		m_tooltip.AddTool(&w, s);
+		if (HWND hChild = ::GetWindow(w.GetSafeHwnd(), GW_CHILD)) {
+			if (CWnd* cw = CWnd::FromHandle(hChild))
+				m_tooltip.AddTool(cw, s);
+		}
+	};
+	tip(m_btnOpen, LL14(L"曲ファイル（MPY/MPW/MML/MIDI）を開きます", L"Open song file (MPY/MPW/MML/MIDI)", L"Ouvrir un fichier (MPY/MPW/MML/MIDI)", L"Apri file (MPY/MPW/MML/MIDI)", L"Abrir archivo (MPY/MPW/MML/MIDI)",
+		L"곡 파일(MPY/MPW/MML/MIDI) 열기", L"打开乐曲文件（MPY/MPW/MML/MIDI）", L"فتح ملف (MPY/MPW/MML/MIDI)", L"Открыть файл (MPY/MPW/MML/MIDI)", L"Songdatei öffnen (MPY/MPW/MML/MIDI)", L"Abrir arquivo (MPY/MPW/MML/MIDI)", L"Bestand openen (MPY/MPW/MML/MIDI)", L"Otwórz plik (MPY/MPW/MML/MIDI)", L"Dosya aç (MPY/MPW/MML/MIDI)"));
+	tip(m_btnSave, LL14(L"現在の譜面を .mpw2 / .mpsmv 形式で保存します（VST設定込み）", L"Save score as .mpw2 / .mpsmv (includes VST binds)", L"Enregistrer .mpw2 / .mpsmv", L"Salva .mpw2 / .mpsmv", L"Guardar .mpw2 / .mpsmv",
 		L".mpw2 / .mpsmv로 저장", L"另存为 .mpw2 / .mpsmv", L"حفظ .mpw2 / .mpsmv", L"Сохранить .mpw2 / .mpsmv", L"Speichern als .mpw2 / .mpsmv", L"Salvar .mpw2 / .mpsmv", L"Opslaan als .mpw2 / .mpsmv", L"Zapisz jako .mpw2 / .mpsmv", L".mpw2 / .mpsmv kaydet"));
-	tip(m_btnNew, LL14(L"新規 — 譜面とテキストセッションをクリア", L"New — clear score and text session", L"Nouveau — effacer", L"Nuovo — svuota", L"Nuevo — limpiar",
+	tip(m_btnNew, LL14(L"新しい白紙の譜面を作ります（譜面とテキストを初期化）", L"New — clear score and text session", L"Nouveau — effacer", L"Nuovo — svuota", L"Nuevo — limpiar",
 		L"새로 — 악보/텍스트 지우기", L"新建 — 清空谱面与文本", L"جديد — مسح", L"Новый — очистить", L"Neu — leeren", L"Novo — limpar", L"Nieuw — wissen", L"Nowy — wyczyść", L"Yeni — temizle"));
-	tip(m_outLbl, LL14(L"試し再生の音源。最初は未接続。GS/XG は設定の VST を全32chへ", L"Preview output. Starts disconnected. GS/XG copies the VST from Settings onto all 32 parts", L"Sortie d'aperçu. Déconnecté au départ. GS/XG copie le VST des réglages sur 32 parties", L"Uscita anteprima. Parte scollegata. GS/XG copia il VST delle impostazioni su 32 parti", L"Salida de vista previa. Empieza sin conexión. GS/XG copia el VST de los ajustes a 32 partes",
-		L"미리듣기 음원. 처음은 미연결. GS/XG는 설정의 VST를 32파트에", L"试听音源。最初未连接。GS/XG 把设置里的 VST 套到全部 32 声部", L"خرج المعاينة. يبدأ غير متصل. GS/XG ينسخ VST من الإعدادات إلى 32 جزءًا", L"Выход превью. Сначала не подключено. GS/XG копирует VST из настроек на все 32 партии", L"Vorschau-Ausgang. Startet unverbunden. GS/XG setzt das VST aus den Einstellungen auf alle 32 Parts", L"Saída da prévia. Começa desligada. GS/XG copia o VST das definições para 32 partes", L"Uitgang van het voorbeeld. Begint niet verbonden. GS/XG zet de VST uit de instellingen op alle 32 partijen", L"Wyjście podglądu. Start bez połączenia. GS/XG kopiuje VST z ustawień na 32 partie", L"Önizleme çıkışı. Başta bağlı değil. GS/XG, ayarlardaki VST'yi 32 partiye yazar"));
-	tip(m_out, LL14(L"未接続 / GS VST / XG VST / fm midi / MIDI Mapper", L"Not connected / GS VST / XG VST / fm midi / MIDI Mapper", L"Non connecté / GS VST / XG VST / fm midi / MIDI Mapper", L"Non collegato / GS VST / XG VST / fm midi / MIDI Mapper", L"Sin conexión / GS VST / XG VST / fm midi / MIDI Mapper",
-		L"미연결 / GS VST / XG VST / fm midi / MIDI Mapper", L"未连接 / GS VST / XG VST / fm midi / MIDI Mapper", L"غير متصل / GS VST / XG VST / fm midi / MIDI Mapper", L"Не подключено / GS VST / XG VST / fm midi / MIDI Mapper", L"Nicht verbunden / GS VST / XG VST / fm midi / MIDI Mapper", L"Desligado / GS VST / XG VST / fm midi / MIDI Mapper", L"Niet verbonden / GS VST / XG VST / fm midi / MIDI Mapper", L"Niepołączone / GS VST / XG VST / fm midi / MIDI Mapper", L"Bağlı değil / GS VST / XG VST / fm midi / MIDI Mapper"));
-	tip(m_btnPlay, LL14(L"マーカーからプレビュー（Space=再生/停止）", L"Preview from marker (Space = play/stop)", L"Aperçu depuis le marqueur (Espace)", L"Anteprima dal marcatore (Spazio)", L"Vista previa desde marcador (Espacio)",
-		L"마커부터 미리듣기 (Space)", L"从标记预览（Space）", L"معاينة من العلامة (Space)", L"Превью с маркера (Space)", L"Vorschau ab Markierung (Leertaste)", L"Prévia do marcador (Espaço)", L"Voorbeeld vanaf markering (Spatie)", L"Podgląd od znacznika (Spacja)", L"İşaretten önizle (Space)"));
-	tip(m_btnRangePlay, LL14(L"選択範囲（無ければ現在小節）を全パートで即試聴（Shift+Space）", L"Instant range preview — selection or current bar, all parts (Shift+Space)", L"Aperçu plage immédiat (Shift+Espace)", L"Anteprima intervallo (Shift+Spazio)", L"Vista previa de rango (Shift+Espacio)",
-		L"범위 즉시 재생 (Shift+Space)", L"范围即听（Shift+Space）", L"معاينة النطاق (Shift+Space)", L"Превью диапазона (Shift+Space)", L"Bereich sofort (Umschalt+Leer)", L"Prévia do intervalo (Shift+Espaço)", L"Bereik direct (Shift+Spatie)", L"Podgląd zakresu (Shift+Spacja)", L"Aralık önizleme (Shift+Space)"));
-	tip(m_btnBarPrev, LL14(L"前の小節（PageUp / [）", L"Previous bar (PageUp / [)", L"Mesure précédente (Page préc. / [)", L"Battuta precedente (Pag↑ / [)", L"Compás anterior (Re Pág / [)",
-		L"이전 마디 (PageUp / [)", L"上一小节 (PageUp / [)", L"المازورة السابقة", L"Предыдущий такт", L"Vorheriger Takt (Bild↑ / [)", L"Compasso anterior", L"Vorige maat", L"Poprzedni takt", L"Önceki ölçü"));
-	tip(m_btnBarNext, LL14(L"次の小節（PageDown / ]）", L"Next bar (PageDown / ])", L"Mesure suivante (Page suiv. / ])", L"Battuta successiva (Pag↓ / ])", L"Compás siguiente (Av Pág / ])",
-		L"다음 마디 (PageDown / ])", L"下一小节 (PageDown / ])", L"المازورة التالية", L"Следующий такт", L"Nächster Takt (Bild↓ / ])", L"Compasso seguinte", L"Volgende maat", L"Następny takt", L"Sonraki ölçü"));
-	tip(m_btnBarGo, LL14(L"小節番号へジャンプ（Ctrl+G）", L"Jump to bar number (Ctrl+G)", L"Aller à la mesure (Ctrl+G)", L"Vai alla battuta (Ctrl+G)", L"Ir al compás (Ctrl+G)",
-		L"마디로 이동 (Ctrl+G)", L"跳到小节 (Ctrl+G)", L"الانتقال إلى المازورة", L"Перейти к такту", L"Zum Takt (Strg+G)", L"Ir ao compasso", L"Ga naar maat", L"Idź do taktu", L"Ölçüye git"));
-	tip(m_edBar, LL14(L"小節番号。Enter で移動", L"Bar number. Enter jumps", L"Numéro de mesure. Entrée pour aller", L"Numero battuta. Invio per andare", L"Número de compás. Intro para ir",
-		L"마디 번호. Enter로 이동", L"小节号。Enter 跳转", L"رقم المازورة", L"Номер такта", L"Taktnummer. Eingabe springt", L"Número do compasso", L"Maatnummer", L"Numer taktu", L"Ölçü numarası"));
-	tip(m_btnMute, LL14(L"現在パートをミュート（M）", L"Mute current part (M)", L"Muet la partie (M)", L"Muto la parte (M)", L"Silenciar parte (M)",
-		L"현재 파트 뮤트 (M)", L"静音当前声部 (M)", L"كتم الجزء (M)", L"Мьют партии (M)", L"Part stumm (M)", L"Mudo da parte (M)", L"Part dempen (M)", L"Wycisz partię (M)", L"Partiyi sessiz (M)"));
-	tip(m_btnSolo, LL14(L"現在パートをソロ（S）", L"Solo current part (S)", L"Solo la partie (S)", L"Solo la parte (S)", L"Solo de la parte (S)",
-		L"현재 파트 솔로 (S)", L"独奏当前声部 (S)", L"منفرد الجزء (S)", L"Соло партии (S)", L"Part solo (S)", L"Solo da parte (S)", L"Part solo (S)", L"Solo partii (S)", L"Parti solo (S)"));
-	tip(m_btnMore, LL14(L"詳細パネル（MIDI In / CC / プロパティ）の表示切替", L"Toggle detail panel (MIDI In / CC / properties)", L"Panneau détails", L"Pannello dettagli", L"Panel de detalles",
-		L"상세 패널 전환", L"切换详细面板", L"لوحة التفاصيل", L"Панель подробностей", L"Detailleiste umschalten", L"Painel de detalhes", L"Detailpaneel", L"Panel szczegółów", L"Ayrıntı paneli"));
-	tip(m_infoBar, LL14(L"小節・拍子・テンポ・調・パート・選択の現在位置", L"Current bar, meter, tempo, key, part, selection", L"Position actuelle", L"Posizione attuale", L"Posición actual",
-		L"현재 위치 정보", L"当前位置信息", L"الموضع الحالي", L"Текущая позиция", L"Aktuelle Position", L"Posição atual", L"Huidige positie", L"Bieżąca pozycja", L"Geçerli konum"));
-	tip(m_btnExport, LL14(L"コンパイルMIDIからオーディオ書き出し", L"Audio export from compiled MIDI", L"Export audio depuis MIDI compilé", L"Esporta audio da MIDI compilato", L"Exportar audio desde MIDI compilado",
-		L"컴파일 MIDI에서 오디오보내기", L"从编译MIDI导出音频", L"تصدير صوت من MIDI", L"Экспорт аудио из MIDI", L"Audio-Export aus MIDI", L"Exportar áudio do MIDI", L"Audio exporteren uit MIDI", L"Eksport audio z MIDI", L"MIDI'den ses dışa aktar"));
-	tip(m_btnPencil, LL14(L"音符ツール — 五線に音符・休符を配置（CCレーン描画は下の「鉛筆/直線/曲線」コンボ）", L"Note tool — place notes/rests on staff (CC lanes use Pencil/Line/Curve combo below)", L"Notes — portée (CC = combo)", L"Note — pentagramma (CC = combo)", L"Notas — pentagrama (CC = combo)",
-		L"음표 — 보표 (CC는 아래 콤보)", L"音符 — 五线谱（CC用下方组合框）", L"نغمات", L"Ноты", L"Noten", L"Notas", L"Noten", L"Nuty", L"Nota"));
-	tip(m_btnErase, LL14(L"消しゴム — クリック/ドラッグで削除", L"Eraser — click or drag over notes to delete", L"Gomme — clic/glisser pour supprimer", L"Gomma — clic/trascina per cancellare", L"Borrar — clic/arrastrar para borrar",
-		L"지우개 — 클릭/드래그 삭제", L"橡皮 — 点击/拖动删除", L"ممحاة — انقر/اسحب للحذف", L"Ластик — клик/перетаскивание", L"Radierer — Klick/Ziehen löscht", L"Borracha — clique/arraste", L"Gum — klik/sleep wissen", L"Gumka — klik/przeciągnij", L"Silgi — tıkla/sürükle"));
-	tip(m_btnSel, LL14(L"選択 — クリック/ドラッグ、Deleteで削除", L"Select — click/drag notes or strip chips; Delete removes", L"Sélection — clic/glisser; Suppr", L"Selezione — clic/trascina; Canc", L"Seleccionar — clic/arrastrar; Supr",
-		L"선택 — 클릭/드래그, Delete 삭제", L"选择 — 点击/拖动；Delete删除", L"تحديد — نقر/سحب؛ Delete", L"Выбор — клик/перетаскивание; Delete", L"Auswahl — Klick/Ziehen; Entf", L"Selecionar — clique/arraste; Del", L"Selecteren — klik/sleep; Del", L"Zaznacz — klik/przeciągnij; Del", L"Seç — tıkla/sürükle; Del"));
-	tip(m_pasteMode, LL14(L"ペースト: 上書き / 挿入（Ctrl+Shift+V=常に挿入）", L"Paste: overwrite / insert (Ctrl+Shift+V=always insert)", L"Coller: écraser / insérer (Ctrl+Shift+V)", L"Incolla: sovrascrivi / inserisci (Ctrl+Shift+V)", L"Pegar: sobrescribir / insertar (Ctrl+Shift+V)",
-		L"붙여넣기: 덮어쓰기/삽입 (Ctrl+Shift+V)", L"粘贴：覆盖/插入（Ctrl+Shift+V）", L"لصق: استبدال/إدراج (Ctrl+Shift+V)", L"Вставка: замена/вставка (Ctrl+Shift+V)", L"Einfügen: überschreiben/einfügen (Ctrl+Shift+V)", L"Colar: sobrescrever/inserir (Ctrl+Shift+V)", L"Plakken: overschrijven/invoegen (Ctrl+Shift+V)", L"Wklej: nadpisz/wstaw (Ctrl+Shift+V)", L"Yapıştır: üzerine yaz/ekle (Ctrl+Shift+V)"));
-	tip(m_btnPal, LL14(L"音価パレット", L"Note duration palette", L"Palette de durées", L"Tavolozza durate", L"Paleta de duraciones",
-		L"음가 팔레트", L"时值调色板", L"لوحة المدد", L"Палитра длительностей", L"Notenwerte-Palette", L"Paleta de durações", L"Duur-palet", L"Paleta wartości", L"Süre paleti"));
-	tip(m_btnTempo, LL14(L"テンポ — 赤マーカー位置から次の変化点まで BPM を一括設定", L"Tempo — set BPM at red marker through next tempo change", L"Tempo — BPM au marqueur", L"Tempo — BPM al marcatore", L"Tempo — BPM en marcador",
-		L"템포 — 마커부터 BPM", L"速度 — 红标记到下一变化点", L"إيقاع", L"Темп", L"Tempo", L"Tempo", L"Tempo", L"Tempo", L"Tempo"));
-	tip(m_btnHelp, LL14(L"コマンド説明・譜面操作ガイド", L"Command help and score guide", L"Aide commandes / partition", L"Guida comandi / partitura", L"Ayuda comandos / partitura",
-		L"명령 설명·악보 가이드", L"命令说明与谱面指南", L"دليل الأوامر والدرجات", L"Справка по командам и партитуре", L"Befehls-/Partiturhilfe", L"Ajuda de comandos / partitura", L"Commando-/partituurhulp", L"Pomoc: komendy / partytura", L"Komut / parti yardımı"));
-	tip(m_btnText, LL14(L"テキスト作曲を開く（MIDI/MICP MML）", L"Open text composer (MIDI/MICP MML)", L"Ouvrir compositeur texte", L"Apri compositore testo", L"Abrir compositor de texto",
-		L"텍스트 작곡 열기", L"打开文本作曲", L"فتح مؤلف النص", L"Открыть текстовый композер", L"Textkomponist öffnen", L"Abrir compositor de texto", L"Tekstcomponist openen", L"Otwórz kompozytor tekstowy", L"Metin besteciyi aç"));
-	tip(m_btnFx, LL14(L"インサートFX — VSTエフェクトチェーン", L"Insert FX — VST effect chain (@VSTFX)", L"Insert FX — chaîne VST", L"Insert FX — catena VST", L"Insert FX — cadena VST",
-		L"인서트 FX — VST 이펙트", L"插入FX — VST效果链", L"إدراج FX — سلسلة VST", L"Insert FX — цепочка VST", L"Insert FX — VST-Kette", L"Insert FX — cadeia VST", L"Insert FX — VST-keten", L"Insert FX — łańcuch VST", L"Insert FX — VST zinciri"));
-	tip(m_btnMark, LL14(L"マーカー — ルーラークリックで再生位置", L"Mark tool — ruler click sets play-from marker", L"Marqueur — clic règle", L"Marcatore — clic righello", L"Marcador — clic regla",
-		L"마커 — 눈금자 클릭", L"标记 — 点标尺", L"علامة — نقر المسطرة", L"Маркер — клик по линейке", L"Markierung — Klick Lineal", L"Marcador — clique régua", L"Markering — klik liniaal", L"Znacznik — klik linijki", L"İşaret — cetvele tıkla"));
-	tip(m_btnShowAll, LL14(L"全32 MIDIチャンネルを表示", L"Show all 32 MIDI channels on staff", L"Afficher les 32 canaux MIDI", L"Mostra tutti i 32 canali MIDI", L"Mostrar los 32 canales MIDI",
+	tip(m_outLbl, LL14(L"プレビュー再生に使う音源を選びます。最初は未接続です（GS/XG は設定の VST を全32chへ自動割当）", L"Preview output. Starts disconnected. GS/XG assigns the configured VST to all 32 parts", L"Sortie d'aperçu", L"Uscita anteprima", L"Salida de vista previa",
+		L"미리듣기 음원 선택", L"选择试听音源", L"خرج المعاينة", L"Выход превью", L"Vorschau-Ausgang", L"Saída da prévia", L"Uitgang voorbeeld", L"Wyjście podglądu", L"Önizleme çıkışı"));
+	tip(m_out, LL14(L"再生する音源: 未接続 / GS VST / XG VST / fm midi / MIDI Mapper", L"Playback synth: Not connected / GS VST / XG VST / fm midi / MIDI Mapper", L"Synthé: Non connecté / GS / XG / fm midi / MIDI Mapper", L"Synth: Non collegato / GS / XG / fm midi / MIDI Mapper", L"Sinte: Sin conexión / GS / XG / fm midi / MIDI Mapper",
+		L"음원: 미연결 / GS VST / XG VST / fm midi / MIDI Mapper", L"音源：未连接 / GS VST / XG VST / fm midi / MIDI Mapper", L"غير متصل / GS VST / XG VST / fm midi / MIDI Mapper", L"Не подключено / GS VST / XG VST / fm midi / MIDI Mapper", L"Nicht verbunden / GS VST / XG VST / fm midi / MIDI Mapper", L"Desligado / GS VST / XG VST / fm midi / MIDI Mapper", L"Niet verbonden / GS VST / XG VST / fm midi / MIDI Mapper", L"Niepołączone / GS VST / XG VST / fm midi / MIDI Mapper", L"Bağlı değil / GS VST / XG VST / fm midi / MIDI Mapper"));
+	tip(m_gsMapLbl, LL14(L"音源規格モード（GS SC-88 / SC-88Pro / XG / GM2 等）を切り替えます", L"Synth standard / tone map mode (GS SC-88 / SC-88Pro / XG / GM2 etc.)", L"Mode banque de sons", L"Modalità mappa timbri", L"Modo mapa de tonos",
+		L"음원 규격 모드 (GS/XG/GM2 등)", L"音色映射模式（GS/XG/GM2等）", L"وضع خريطة الأصوات", L"Режим карты тембров", L"Klangkarten-Modus", L"Modo mapa de timbres", L"Klankkaart-modus", L"Tryb mapy barw", L"Ses haritası modu"));
+	tip(m_gsMap, LL14(L"音色マップ切替: 音源に合わせた音色名とバンク番号を使います", L"Select tone map (GM / GS SC-55 / SC-88 / SC-88Pro / XG etc.)", L"Sélectionner la banque de sons", L"Seleziona mappa timbri", L"Seleccionar mapa de tonos",
+		L"음원 규격에 맞는 음색 맵을 선택합니다", L"选择匹配音源的音色表", L"اختر خريطة الأصوات", L"Выбор карты тембров", L"Klangkarte wählen", L"Escolher mapa de timbres", L"Klankkaart kiezen", L"Wybierz mapę barw", L"Ses haritasını seç"));
+	tip(m_btnPlay, LL14(L"赤いマーカー位置から曲を再生／停止します（Spaceキーでも操作可能）", L"Play or stop preview from the red marker (Space)", L"Lecture/arrêt depuis le marqueur (Espace)", L"Play/stop dal marcatore (Spazio)", L"Reproducir/detener desde marcador (Espacio)",
+		L"마커부터 재생/정지 (Space)", L"从红标记播放/停止（Space）", L"تشغيل/إيقاف من العلامة (Space)", L"Старт/стоп с маркера (Space)", L"Ab Markierung abspielen/stoppen (Leertaste)", L"Tocar/parar do marcador (Espaço)", L"Afspelen/stoppen vanaf markering (Spatie)", L"Odtwórz/zatrzymaj od znacznika (Spacja)", L"İşaretten çal/dur (Space)"));
+	tip(m_btnRangePlay, LL14(L"選択中の範囲（未選択なら今いる小節）だけを全パートですぐ試聴します（Shift+Space）", L"Instant preview of selected range or current bar across all parts (Shift+Space)", L"Aperçu plage immédiat (Shift+Espace)", L"Anteprima intervallo (Shift+Spazio)", L"Vista previa de rango (Shift+Espacio)",
+		L"선택 범위(또는 현재 마디) 즉시 재생 (Shift+Space)", L"就地试听选区或当前小节（Shift+Space）", L"معاينة النطاق (Shift+Space)", L"Превью диапазона (Shift+Space)", L"Bereich sofort anhören (Umschalt+Leer)", L"Prévia do intervalo (Shift+Espaço)", L"Bereik direct afspelen (Shift+Spatie)", L"Podgląd zakresu (Shift+Spacja)", L"Aralık önizleme (Shift+Space)"));
+	tip(m_btnLoopA, LL14(L"繰り返し再生の開始位置（A点）を今のマーカー位置に設定します", L"Set A-B repeat loop start (point A) at the current marker", L"Définir début boucle A", L"Imposta inizio loop A", L"Fijar inicio bucle A",
+		L"반복 재생 시작(A) 위치 설정", L"将当前标记设为循环起点 A", L"تعيين بداية الحلقة A", L"Задать начало цикла A", L"Schleifenstart A setzen", L"Definir início loop A", L"Lusbegin A instellen", L"Ustaw początek pętli A", L"Döngü başlangıcı A"));
+	tip(m_btnLoopB, LL14(L"繰り返し再生の終了位置（B点）を今のマーカー位置に設定します", L"Set A-B repeat loop end (point B) at the current marker", L"Définir fin boucle B", L"Imposta fine loop B", L"Fijar fin bucle B",
+		L"반복 재생 끝(B) 위치 설정", L"将当前标记设为循环终点 B", L"تعيين نهاية الحلقة B", L"Задать конец цикла B", L"Schleifenende B setzen", L"Definir fim loop B", L"Luseinde B instellen", L"Ustaw koniec pętli B", L"Döngü sonu B"));
+	tip(m_btnLoopClr, LL14(L"設定した A-B 繰り返し再生区間を解除します", L"Clear A-B repeat loop range", L"Effacer la boucle A-B", L"Cancella loop A-B", L"Borrar bucle A-B",
+		L"A-B 반복 구간 해제", L"清除 A-B 循环区间", L"مسح حلقة A-B", L"Сбросить цикл A-B", L"A-B-Schleife löschen", L"Limpar loop A-B", L"A-B-lus wissen", L"Wyczyść pętlę A-B", L"A-B döngüsünü temizle"));
+	tip(m_btnBarPrev, LL14(L"1つ前の小節へ移動します（PageUp / [ キー）", L"Jump to previous bar (PageUp / [)", L"Mesure précédente (Page préc. / [)", L"Battuta precedente (Pag↑ / [)", L"Compás anterior (Re Pág / [)",
+		L"이전 마디로 이동 (PageUp / [)", L"跳到上一小节 (PageUp / [)", L"المازورة السابقة", L"Предыдущий такт", L"Vorheriger Takt (Bild↑ / [)", L"Compasso anterior", L"Vorige maat", L"Poprzedni takt", L"Önceki ölçü"));
+	tip(m_btnBarNext, LL14(L"1つ次の小節へ移動します（PageDown / ] キー）", L"Jump to next bar (PageDown / ])", L"Mesure suivante (Page suiv. / ])", L"Battuta successiva (Pag↓ / ])", L"Compás siguiente (Av Pág / ])",
+		L"다음 마디로 이동 (PageDown / ])", L"跳到下一小节 (PageDown / ])", L"المازورة التالية", L"Следующий такт", L"Nächster Takt (Bild↓ / ])", L"Compasso seguinte", L"Volgende maat", L"Następny takt", L"Sonraki ölçü"));
+	tip(m_btnBarGo, LL14(L"入力した小節番号へジャンプします（Ctrl+G でも移動可能）", L"Jump to entered bar number (Ctrl+G)", L"Aller à la mesure (Ctrl+G)", L"Vai alla battuta (Ctrl+G)", L"Ir al compás (Ctrl+G)",
+		L"지정한 마디로 이동 (Ctrl+G)", L"跳转到指定小节 (Ctrl+G)", L"الانتقال إلى المازورة", L"Перейти к такту", L"Zum Takt springen (Strg+G)", L"Ir ao compasso", L"Ga naar maat", L"Idź do taktu", L"Ölçüye git"));
+	tip(m_edBar, LL14(L"移動したい小節番号を入力して Enter キーでジャンプします", L"Type a bar number and press Enter to jump", L"Numéro de mesure + Entrée", L"Numero battuta + Invio", L"Número de compás + Intro",
+		L"마디 번호 입력 후 Enter", L"输入小节号按 Enter 跳转", L"رقم المازورة", L"Номер такта + Enter", L"Taktnummer + Eingabe", L"Número do compasso", L"Maatnummer + Enter", L"Numer taktu + Enter", L"Ölçü numarası + Enter"));
+	tip(m_btnMute, LL14(L"現在選択中のパートを一時的に消音（ミュート）します（Mキー）", L"Mute/unmute the current part (M)", L"Couper/activer la partie (M)", L"Muto la parte (M)", L"Silenciar parte (M)",
+		L"현재 파트 음소거 (M)", L"静音当前声部 (M)", L"كتم الجزء (M)", L"Мьют партии (M)", L"Part stummschalten (M)", L"Mudo da parte (M)", L"Part dempen (M)", L"Wycisz partię (M)", L"Partiyi sessize al (M)"));
+	tip(m_btnSolo, LL14(L"現在選択中のパートだけを単独再生（ソロ）します（Sキー）", L"Solo/unsolo the current part (S)", L"Solo de la partie (S)", L"Solo la parte (S)", L"Solo de la parte (S)",
+		L"현재 파트만 독주 (S)", L"独奏当前声部 (S)", L"منفرد الجزء (S)", L"Соло партии (S)", L"Part solo (S)", L"Solo da parte (S)", L"Part solo (S)", L"Solo partii (S)", L"Parti solo (S)"));
+	tip(m_btnMore, LL14(L"詳細パネル（MIDIキーボード入力・CCレーン・和音・FX等）を開閉します", L"Show or hide the detail panel (MIDI In, CC lanes, chords, FX, properties)", L"Afficher/masquer le panneau détails", L"Mostra/nascondi dettagli", L"Mostrar/ocultar detalles",
+		L"상세 패널(MIDI In/CC/화음/FX) 열기/닫기", L"展开或收起详细面板（MIDI输入/CC/和弦/FX）", L"تبديل لوحة التفاصيل", L"Показать/скрыть панель подробностей", L"Detailleiste ein-/ausblenden", L"Mostrar/ocultar detalhes", L"Detailpaneel tonen/verbergen", L"Pokaż/ukryj panel szczegółów", L"Ayrıntı panelini aç/kapat"));
+	tip(m_infoBar, LL14(L"現在の小節・拍子・テンポ・調・編集パート・選択音符数をリアルタイム表示します", L"Shows current bar, meter, BPM, key, part, and selection count", L"Barre d'informations de position", L"Barra informazioni posizione", L"Barra de estado de posición",
+		L"현재 마디·박자·템포·조·파트·선택 정보", L"实时显示小节、拍号、速度、调号、声部与选中数", L"شريط المعلومات الحالية", L"Текущая позиция, темп, размер и партия", L"Aktuelle Position, Takt, BPM, Tonart, Part", L"Barra de posição atual", L"Huidige positie en status", L"Bieżąca pozycja i stan", L"Geçerli konum çubuğu"));
+	tip(m_btnExport, LL14(L"この曲を WAV / MP3 / FLAC などの音声ファイルに書き出します", L"Render and export this song to an audio file (WAV/MP3/FLAC etc.)", L"Exporter en fichier audio", L"Esporta in file audio", L"Exportar a archivo de audio",
+		L"WAV/MP3 등 오디오 파일로 내보내기", L"将乐曲导出为 WAV/MP3 等音频文件", L"تصدير كملف صوتي", L"Экспорт песни в аудиофайл", L"Song als Audiodatei exportieren", L"Exportar para arquivo de áudio", L"Exporteren als audiobestand", L"Eksportuj do pliku audio", L"Ses dosyası olarak dışa aktar"));
+	tip(m_btnPencil, LL14(L"音符ツール — 五線譜をクリックして音符や休符を配置します（配置時に試聴発音）", L"Note tool — click on the staff to place notes/rests (auditions on click)", L"Outil note — placer des notes sur la portée", L"Strumento nota — posiziona note sul pentagramma", L"Herramienta nota — colocar notas en el pentagrama",
+		L"음표 도구 — 보표를 클릭해 음표/쉼표 입력", L"音符工具 — 点击五线谱放置音符或休止符", L"أداة النغمات — انقر لوضع نغمات", L"Инструмент нот — клик по нотоносцу ставит ноты", L"Notenwerkzeug — Klick setzt Noten/Pausen", L"Ferramenta nota — clique para colocar notas", L"Nootgereedschap — klik om noten te plaatsen", L"Narzędzie nut — kliknij aby wstawić nuty", L"Nota aracı — porteye tıklayarak nota ekle"));
+	tip(m_btnErase, LL14(L"消しゴムツール — クリックまたはドラッグで音符を削除します", L"Eraser tool — click or drag over notes to delete them", L"Gomme — clic/glisser pour supprimer", L"Gomma — clic/trascina per cancellare", L"Borrador — clic/arrastrar para borrar",
+		L"지우개 — 클릭/드래그로 음표 삭제", L"橡皮工具 — 点击或拖动删除音符", L"ممحاة — انقر/اسحب للحذف", L"Ластик — клик/перетаскивание удаляет ноты", L"Radierer — Klick/Ziehen löscht Noten", L"Borracha — clique/arraste para apagar", L"Gum — klik/sleep om te wissen", L"Gumka — klik/przeciągnij aby usunąć", L"Silgi — tıkla/sürükle ile sil"));
+	tip(m_btnSel, LL14(L"選択ツール — 音符の選択・移動・ドラッグ範囲選択ができます（Deleteで削除、Ctrl+C/Vでコピー貼付）", L"Select tool — click/drag to select or move notes (Delete removes, Ctrl+C/V copies)", L"Sélection — cliquer/glisser, Suppr, Ctrl+C/V", L"Selezione — clic/trascina, Canc, Ctrl+C/V", L"Seleccionar — clic/arrastrar, Supr, Ctrl+C/V",
+		L"선택 도구 — 음표 선택·이동·범위 지정 (Delete 삭제)", L"选择工具 — 点击或框选/移动音符（Delete删除）", L"تحديد — نقر/سحب وتحريك النغمات", L"Выбор — выделение и перемещение нот", L"Auswahl — Noten markieren/verschieben (Entf löscht)", L"Selecionar — clicar/arrastar e mover notas", L"Selecteren — klik/sleep noten (Del wist)", L"Zaznaczanie — wybieraj/przesuwaj nuty", L"Seçim aracı — notaları seç/taşı"));
+	tip(m_btnPal, LL14(L"音符パレット窓を開閉します（全音符〜32分音符・連符・記号を一覧選択）", L"Toggle floating Note Palette window (durations, tuplets, markings)", L"Afficher/masquer la palette de notes", L"Mostra/nascondi tavolozza note", L"Mostrar/ocultar paleta de notas",
+		L"음표 팔레트 창 열기/닫기", L"打开或关闭音符调色板窗口", L"لوحة النغمات", L"Палитра нот и длительностей", L"Notenpalette ein-/ausblenden", L"Paleta de notas", L"Notenpalet tonen/verbergen", L"Paleta nut", L"Nota paleti"));
+	tip(m_btnTempo, LL14(L"テンポ設定 — 赤いマーカー位置から次のテンポ変化まで曲の速さ（BPM）を変更します", L"Tempo tool — change BPM from the red marker to the next tempo change", L"Tempo — modifier le BPM au marqueur", L"Tempo — cambia BPM al marcatore", L"Tempo — cambiar BPM en el marcador",
+		L"템포 — 마커 위치부터 BPM 변경", L"速度 — 从红标记起修改曲速 BPM", L"إيقاع — تغيير BPM", L"Темп — задать BPM от маркера", L"Tempo — BPM ab Markierung setzen", L"Tempo — alterar BPM no marcador", L"Tempo — BPM wijzigen", L"Tempo — zmień BPM od znacznika", L"Tempo — işaretten BPM ayarla"));
+	tip(m_btnKey, LL14(L"画面ピアノ鍵盤を開きます（マウスやPCキーボードで音色を確認しながら弾けます）", L"Open on-screen piano keyboard to audition tones with mouse or PC keys", L"Ouvrir le clavier virtuel", L"Apri tastiera virtuale", L"Abrir teclado en pantalla",
+		L"화면 건반 열기 (음색 확인 및 연주)", L"打开屏幕钢琴键盘（可点击试音）", L"فتح لوحة مفاتيح البيانو", L"Открыть экранную клавиатуру", L"Bildschirmtastatur öffnen", L"Abrir teclado na tela", L"Schermtoetsenbord openen", L"Otwórz klawiaturę ekranową", L"Ekran klavyesini aç"));
+	tip(m_dvWhole, LL14(L"全音符（4拍分・ショートカット: 1）", L"Whole note (4 beats · key 1)", L"Ronde (1)", L"Semibreve (1)", L"Redonda (1)", L"온음표 (1)", L"全音符（1）", L"كاملة (1)", L"Целая (1)", L"Ganze Note (1)", L"Semibreve (1)", L"Hele noot (1)", L"Cała nuta (1)", L"Birlik nota (1)"));
+	tip(m_dvHalf, LL14(L"2分音符（2拍分・ショートカット: 2）", L"Half note (2 beats · key 2)", L"Blanche (2)", L"Minima (2)", L"Blanca (2)", L"2분음표 (2)", L"二分音符（2）", L"بيضاء (2)", L"Половинная (2)", L"Halbe Note (2)", L"Mínima (2)", L"Halve noot (2)", L"Półnuta (2)", L"İkilik nota (2)"));
+	tip(m_dvQuarter, LL14(L"4分音符（1拍分・ショートカット: 3）", L"Quarter note (1 beat · key 3)", L"Noire (3)", L"Semiminima (3)", L"Negra (3)", L"4분음표 (3)", L"四分音符（3）", L"سوداء (3)", L"Четвертная (3)", L"Viertelnote (3)", L"Semínima (3)", L"Kwartnoot (3)", L"Ćwierćnuta (3)", L"Dörtlük nota (3)"));
+	tip(m_dv8, LL14(L"8分音符（半拍・ショートカット: 4）", L"8th note (half beat · key 4)", L"Croche (4)", L"Croma (4)", L"Corchea (4)", L"8분음표 (4)", L"八分音符（4）", L"ذات سن (4)", L"Восьмая (4)", L"Achtelnote (4)", L"Colcheia (4)", L"Achtste noot (4)", L"Ósemka (4)", L"Sekizlik nota (4)"));
+	tip(m_dv16, LL14(L"16分音符（1/4拍・ショートカット: 5）", L"16th note (1/4 beat · key 5)", L"Double croche (5)", L"Semicroma (5)", L"Semicorchea (5)", L"16분음표 (5)", L"十六分音符（5）", L"ذات سنين (5)", L"Шестнадцатая (5)", L"Sechzehntelnote (5)", L"Semicolcheia (5)", L"Zestiende noot (5)", L"Szesnastka (5)", L"Onaltılık nota (5)"));
+	tip(m_dv32, LL14(L"32分音符（1/8拍・ショートカット: 6）", L"32nd note (1/8 beat · key 6)", L"Triple croche (6)", L"Biscroma (6)", L"Fusa (6)", L"32분음표 (6)", L"三十二分音符（6）", L"ذات 3 أسنان (6)", L"Тридцать вторая (6)", L"Zweiunddreißigstel (6)", L"Fusa (6)", L"Tweeëndertigste (6)", L"Trzydziestka druga (6)", L"Otuzikilik nota (6)"));
+	tip(m_dvDot, LL14(L"付点（長さを1.5倍にします・ショートカット: .）", L"Dotted note (1.5× duration · key .)", L"Note pointée (.)", L"Nota puntata (.)", L"Nota con puntillo (.)", L"점음표 (.)", L"附点（.）", L"منقطة (.)", L"С точкой (.)", L"Punktiert (.)", L"Pontuada (.)", L"Gepunteerd (.)", L"Z kropką (.)", L"Noktalı (.)"));
+	tip(m_dvTriplet, LL14(L"三連符（3つで2個分の長さにします）", L"Triplet (3 notes in the time of 2)", L"Triolet", L"Terzina", L"Tresillo", L"셋잇단음표", L"三连音", L"ثلاثي", L"Триоль", L"Triole", L"Tercina", L"Triool", L"Triola", L"Üçleme"));
+	tip(m_dvRest, LL14(L"休符モード切替 — ONで音符の代わりに休符を入力します（Rキー）", L"Rest mode — place rests instead of notes (R)", L"Mode silence (R)", L"Modalità pausa (R)", L"Modo silencio (R)", L"쉼표 입력 모드 (R)", L"休止符模式（R）", L"وضع السكتة (R)", L"Режим паузы (R)", L"Pausenmodus (R)", L"Modo pausa (R)", L"Rustmodus (R)", L"Tryb pauzy (R)", L"Sus modu (R)"));
+	tip(m_dvTie, LL14(L"選択中の同じ高さの音符をタイでつなぎます（Ctrl+T）", L"Tie selected same-pitch notes together (Ctrl+T)", L"Lier les notes sélectionnées (Ctrl+T)", L"Lega note selezionate (Ctrl+T)", L"Ligar notas seleccionadas (Ctrl+T)", L"선택 음표를 타이로 연결 (Ctrl+T)", L"用连音线连接选中音符（Ctrl+T）", L"ربط النغمات (Ctrl+T)", L"Связать выбранные ноты лигой (Ctrl+T)", L"Noten mit Bindebogen verbinden (Strg+T)", L"Ligar notas (Ctrl+T)", L"Noten verbinden (Ctrl+T)", L"Połącz łukiem (Ctrl+T)", L"Notaları bağla (Ctrl+T)"));
+	tip(m_accSharp, LL14(L"シャープ（♯）— 入力する音の高さを半音上げます", L"Sharp (#) — raise placed note by a semitone", L"Dièse (#)", L"Diesis (#)", L"Sostenido (#)", L"샵 (#) — 반음 올림", L"升号（♯）— 升高半音", L"دييز (#)", L"Диез (#)", L"Kreuz (#)", L"Sustenido (#)", L"Kruis (#)", L"Krzyżyk (#)", L"Diyez (#)"));
+	tip(m_accNatural, LL14(L"ナチュラル（♮）— 調号の♯/♭を打ち消して元の音にします", L"Natural (♮) — cancel key signature accidental", L"Bécarre (♮)", L"Bequadro (♮)", L"Becuadro (♮)", L"내추럴 (♮) — 제자리표", L"还原号（♮）", L"بيكار (♮)", L"Бекар (♮)", L"Auflösungszeichen (♮)", L"Bequadro (♮)", L"Herstellingsteken (♮)", L"Kasownik (♮)", L"Natürel (♮)"));
+	tip(m_accFlat, LL14(L"フラット（♭）— 入力する音の高さを半音下げます", L"Flat (♭) — lower placed note by a semitone", L"Bémol (♭)", L"Bemolle (♭)", L"Bemol (♭)", L"플랫 (♭) — 반음 내림", L"降号（♭）— 降低半音", L"بيمول (♭)", L"Бемоль (♭)", L"Be (♭)", L"Bemol (♭)", L"Mol (♭)", L"Bemol (♭)", L"Bemol (♭)"));
+	tip(m_btnKeySig, LL14(L"曲の調号（ハ長調・イ短調・♯/♭の数）を設定します", L"Set key signature (C major, G major, etc.)", L"Définir l'armure", L"Imposta armatura di chiave", L"Fijar armadura", L"곡의 조표 설정", L"设置调号", L"دليل المقام", L"Задать тональность", L"Tonart / Vorzeichen setzen", L"Definir armadura", L"Toonsoort instellen", L"Ustaw tonację", L"Armatür ayarla"));
+	tip(m_snap, LL14(L"入力スナップ — 音符を置くタイミングの最小単位（音価自動 / 16分 / 8分など）", L"Snap grid — timing resolution for placing and moving notes", L"Grille de magnétisme", L"Griglia di aggancio", L"Cuadrícula de ajuste", L"입력 스냅 격자 단위", L"输入吸附网格精度", L"شبكة المحاذاة", L"Сетка привязки", L"Einrast-Raster", L"Grade de encaixe", L"Uitlijnraster", L"Siatka przyciągania", L"Izgara yapışması"));
+	tip(m_zoom, LL14(L"譜面の横幅ズーム（50%〜200%）を変更します", L"Horizontal zoom of the score (50%–200%)", L"Zoom horizontal de la partition", L"Zoom orizzontale", L"Zoom horizontal", L"악보 가로 확대/축소", L"乐谱横向缩放", L"تكبير أفقي", L"Горизонтальный масштаб", L"Horizontaler Zoom", L"Zoom horizontal", L"Horizontale zoom", L"Powiększenie poziome", L"Yatay yakınlaştırma"));
+	tip(m_pasteMode, LL14(L"貼り付け方式: 上書き / 挿入（Ctrl+Shift+V は常に挿入）", L"Paste mode: Overwrite / Insert (Ctrl+Shift+V always inserts)", L"Coller: écraser / insérer", L"Incolla: sovrascrivi / inserisci", L"Pegar: sobrescribir / insertar",
+		L"붙여넣기: 덮어쓰기/삽입", L"粘贴：覆盖/插入", L"لصق: استبدال/إدراج", L"Вставка: замена/вставка", L"Einfügen: überschreiben/einfügen", L"Colar: sobrescrever/inserir", L"Plakken: overschrijven/invoegen", L"Wklej: nadpisz/wstaw", L"Yapıştır: üzerine yaz/ekle"));
+	tip(m_btnHelp, LL14(L"初心者向け操作ガイド・ショートカット一覧・コマンド説明を開きます", L"Open beginner score guide, shortcuts, and command reference", L"Ouvrir le guide et l'aide", L"Apri guida e comandi", L"Abrir guía y comandos",
+		L"초보자 가이드·단축키·명령 설명", L"打开操作指南与命令说明", L"دليل الأوامر والدرجات", L"Справка по командам и партитуре", L"Bedienungsanleitung & Befehle", L"Ajuda de comandos / partitura", L"Handleiding & commando's", L"Pomoc i skróty", L"Yardım ve kısayollar"));
+	tip(m_btnText, LL14(L"テキスト作曲ウィンドウ（MMLエディタ）を開きます", L"Open Text Composer window (MIDI/MICP MML editor)", L"Ouvrir le compositeur texte", L"Apri compositore testo", L"Abrir compositor de texto",
+		L"텍스트 작곡 창(MML) 열기", L"打开文本作曲窗口（MML）", L"فتح مؤلف النص", L"Открыть текстовый композер", L"Textkomponist öffnen", L"Abrir compositor de texto", L"Tekstcomponist openen", L"Otwórz kompozytor tekstowy", L"Metin besteciyi aç"));
+	tip(m_btnFx, LL14(L"インサートFX — 選択パートに VST エフェクト（リバーブ・EQ等）を挿します", L"Insert FX — attach VST effects to the current part (@VSTFX)", L"Insert FX — effets VST", L"Insert FX — effetti VST", L"Insert FX — efectos VST",
+		L"인서트 FX — VST 이펙트 연결", L"插入FX — 添加 VST 效果器", L"إدراج FX — مؤثرات VST", L"Insert FX — VST-эффекты", L"Insert FX — VST-Effekte", L"Insert FX — efeitos VST", L"Insert FX — VST-effecten", L"Insert FX — efekty VST", L"Insert FX — VST efektleri"));
+	tip(m_btnMark, LL14(L"マーカーツール — 上部ルーラーをクリックした位置に赤い再生開始ラインを置きます", L"Mark tool — click ruler to move the red playback start marker", L"Marqueur — clic règle", L"Marcatore — clic righello", L"Marcador — clic regla",
+		L"마커 — 눈금자 클릭으로 재생 시작 위치 지정", L"标记 — 点击标尺设置红线播放起点", L"علامة — نقر المسطرة", L"Маркер — клик по линейке", L"Markierung — Klick auf Lineal", L"Marcador — clique na régua", L"Markering — klik op liniaal", L"Znacznik — klik na linijkę", L"İşaret — cetvele tıkla"));
+	tip(m_btnShowAll, LL14(L"全32 MIDIチャンネルを五線譜にまとめて表示／戻す切替をします", L"Show all 32 MIDI channels on the staff", L"Afficher les 32 canaux MIDI", L"Mostra tutti i 32 canali MIDI", L"Mostrar los 32 canales MIDI",
 		L"MIDI 32채널 모두 표시", L"显示全部32个MIDI通道", L"إظهار كل 32 قناة MIDI", L"Показать все 32 MIDI-канала", L"Alle 32 MIDI-Kanäle zeigen", L"Mostrar os 32 canais MIDI", L"Toon alle 32 MIDI-kanalen", L"Pokaż wszystkie 32 kanały MIDI", L"32 MIDI kanalını göster"));
-	tip(m_ch, LL14(L"編集対象チャンネル (MIDI 1–32)", L"Edit target channel (MIDI 1–32)", L"Canal cible (MIDI 1–32)", L"Canale destinazione (MIDI 1–32)", L"Canal objetivo (MIDI 1–32)",
-		L"편집 채널 (MIDI 1–32)", L"编辑通道 (MIDI 1–32)", L"قناة التحرير (MIDI 1–32)", L"Канал правки (MIDI 1–32)", L"Zielkanal (MIDI 1–32)", L"Canal de edição (MIDI 1–32)", L"Bewerkkanaal (MIDI 1–32)", L"Kanał edycji (MIDI 1–32)", L"Düzenleme kanalı (MIDI 1–32)"));
-	tip(m_stripKind0, LL14(L"レーン1の種類: Exp/Vol/Pitch/Gate/Pan", L"Lane 1 kind: Exp/Vol/Pitch/Gate/Pan", L"Type piste 1: Exp/Vol/Pitch/Gate/Pan", L"Tipo corsia 1: Exp/Vol/Pitch/Gate/Pan", L"Tipo pista 1: Exp/Vol/Pitch/Gate/Pan",
-		L"레인1 종류: Exp/Vol/Pitch/Gate/Pan", L"车道1类型: Exp/Vol/Pitch/Gate/Pan", L"نوع الممر 1: Exp/Vol/Pitch/Gate/Pan", L"Тип дорожки 1: Exp/Vol/Pitch/Gate/Pan", L"Spur 1-Art: Exp/Vol/Pitch/Gate/Pan", L"Tipo faixa 1: Exp/Vol/Pitch/Gate/Pan", L"Baan 1-soort: Exp/Vol/Pitch/Gate/Pan", L"Rodzaj toru 1: Exp/Vol/Pitch/Gate/Pan", L"Şerit 1 türü: Exp/Vol/Pitch/Gate/Pan"));
-	tip(m_stripKind1, LL14(L"レーン2の種類: Exp/Vol/Pitch/Gate/Pan", L"Lane 2 kind: Exp/Vol/Pitch/Gate/Pan", L"Type piste 2", L"Tipo corsia 2", L"Tipo pista 2",
-		L"레인2 종류", L"车道2类型", L"نوع الممر 2", L"Тип дорожки 2", L"Spur 2-Art", L"Tipo faixa 2", L"Baan 2-soort", L"Rodzaj toru 2", L"Şerit 2 türü"));
-	tip(m_stripKind2, LL14(L"レーン3の種類: Exp/Vol/Pitch/Gate/Pan", L"Lane 3 kind: Exp/Vol/Pitch/Gate/Pan", L"Type piste 3", L"Tipo corsia 3", L"Tipo pista 3",
-		L"레인3 종류", L"车道3类型", L"نوع الممر 3", L"Тип дорожки 3", L"Spur 3-Art", L"Tipo faixa 3", L"Baan 3-soort", L"Rodzaj toru 3", L"Şerit 3 türü"));
-	tip(m_stripDraw, LL14(L"CCレーン描画: 自由/直線/曲線/サイン/水平/ランダム/階段/のこぎり", L"CC lane draw: Free/Straight/Curve/Sine/Flat/Random/Step/Saw", L"Dessin CC", L"Disegno CC", L"Dibujo CC",
-		L"스트립 그리기: 연필/직선/곡선", L"条带绘制: 铅笔/直线/曲线", L"رسم الشريط: قلم/خط/منحنى", L"Рисование полосы: карандаш/линия/кривая", L"Strip-Zeichnung: Stift/Linie/Kurve", L"Desenho faixa: Lápis/Linha/Curva", L"Strooktekenen: Potlood/Lijn/Kromme", L"Rysowanie pasa: Ołówek/Linia/Krzywa", L"Şerit çizimi: Kalem/Çizgi/Eğri"));
-	tip(m_stripLanes, LL14(L"CCレーン数: なし / ×1 / ×2 / ×3（パート別）", L"CC lane count: none / ×1 / ×2 / ×3 (per part)", L"Nb pistes CC: aucune / ×1–3", L"N. corsie CC: nessuna / ×1–3", L"Nº pistas CC: ninguna / ×1–3",
-		L"CC 레인 수: 없음 / ×1–3 (파트별)", L"CC车道数: 无 / ×1–3（按声部）", L"عدد ممرات CC: بلا / ×1–3", L"Число CC-дорожек: нет / ×1–3", L"CC-Spuren: keine / ×1–3", L"Nº faixas CC: nenhuma / ×1–3", L"CC-banen: geen / ×1–3", L"Liczba torów CC: brak / ×1–3", L"CC şerit sayısı: yok / ×1–3"));
-	tip(m_stripStep, LL14(L"ストリップ横解像度: 4分〜64分", L"Strip horizontal resolution: 1/4–1/64", L"Résolution horizontale: 1/4–1/64", L"Risoluzione orizzontale: 1/4–1/64", L"Resolución horizontal: 1/4–1/64",
-		L"스트립 가로 해상도: 1/4–1/64", L"条带横向分辨率: 1/4–1/64", L"دقة أفقية: 1/4–1/64", L"Гор. разрешение: 1/4–1/64", L"Horiz. Auflösung: 1/4–1/64", L"Resolução horizontal: 1/4–1/64", L"Horiz. resolutie: 1/4–1/64", L"Rozdzielczość pozioma: 1/4–1/64", L"Yatay çözünürlük: 1/4–1/64"));
-	tip(m_status, LL14(L"Space=マーカーから再生/停止 · 鉛筆で配置時発音 · Select+Delete", L"Space=play/stop from marker · Pencil auditions · Select+Delete", L"Espace=lecture/arrêt · Crayon audition · Sélection+Suppr", L"Spazio=play/stop · Matita audizione · Selezione+Canc", L"Espacio=play/stop · Lápiz audición · Seleccionar+Supr",
-		L"Space=마커 재생/정지 · 연필 미리듣기 · 선택+Delete", L"Space=从标记播放/停止 · 铅笔试听 · 选择+Delete", L"Space=تشغيل/إيقاف · قلم يسمع · تحديد+Delete", L"Space=старт/стоп · Карандаш озвучивает · Выбор+Delete", L"Leertaste=Play/Stop · Stift hörbar · Auswahl+Entf", L"Espaço=play/parar · Lápis audiciona · Selecionar+Del", L"Spatie=play/stop · Potlood auditeert · Selecteren+Del", L"Spacja=play/stop · Ołówek gra · Zaznacz+Del", L"Space=çal/dur · Kalem duyulur · Seç+Del"));
-	tip(m_midiInDev, LL14(L"譜面専用 MIDI In デバイス（Host Inとは別）", L"Score MIDI In device (independent of Host In)", L"Périphérique MIDI In partition", L"Dispositivo MIDI In partitura", L"Dispositivo MIDI In partitura",
-		L"악보 전용 MIDI In", L"谱面专用 MIDI In", L"جهاز MIDI In للنوتة", L"MIDI In партитуры", L"Partitur-MIDI-In", L"MIDI In da partitura", L"Partituur-MIDI-In", L"MIDI In partytury", L"Parti MIDI In"));
-	tip(m_midiInCh, LL14(L"MIDI In チャンネルフィルタ (All / 1–16)", L"MIDI In channel filter (All / 1–16)", L"Filtre canal MIDI In", L"Filtro canale MIDI In", L"Filtro canal MIDI In",
-		L"MIDI In 채널 필터", L"MIDI In 通道过滤", L"مرشح قناة MIDI In", L"Фильтр канала MIDI In", L"MIDI-In-Kanalfilter", L"Filtro de canal MIDI In", L"MIDI-In-kanaalfilter", L"Filtr kanału MIDI In", L"MIDI In kanal filtresi"));
-	tip(m_midiInMode, LL14(L"OFF / Step入力 / Realtime録音", L"OFF / Step entry / Realtime record", L"OFF / Pas / Temps réel", L"OFF / Step / Realtime", L"OFF / Paso / Tiempo real",
-		L"OFF / 스텝 / 실시간", L"关 / 步进 / 实时", L"OFF / خطوة / فوري", L"OFF / Шаг / Реалтайм", L"AUS / Schritt / Echtzeit", L"OFF / Passo / Tempo real", L"UIT / Stap / Realtime", L"WYŁ / Krok / Realtime", L"KAPALI / Adım / Gerçek zaman"));
-	tip(m_follow, LL14(L"再生ヘッド追従: OFF / 中央 / ページ", L"Playhead follow: OFF / Center / Page", L"Suivi tête: OFF / Centre / Page", L"Segui playhead: OFF / Centro / Pagina", L"Seguir playhead: OFF / Centro / Página",
-		L"재생헤드 추종", L"播放头跟随", L"تتبع رأس التشغيل", L"Следование за курсором", L"Playhead-Folge", L"Seguir playhead", L"Playhead volgen", L"Śledzenie playhead", L"Playhead takibi"));
-	tip(m_btnArr, LL14(L"アレンジプリセット（Humanize等）", L"Arrange presets (Humanize etc.)", L"Préréglages arrange", L"Preset arrange", L"Presets arrange",
-		L"어레인지 프리셋", L"编曲预设", L"إعدادات الترتيب", L"Пресеты аранжировки", L"Arrange-Presets", L"Presets de arranjo", L"Arrange-presets", L"Presety aranżacji", L"Arrange önayarları"));
-	tip(m_btnLayout, LL14(L"譜表 — 拍子・調号・移調（マーカー位置の小節頭）", L"Layout — meter, key, transpose (marker bar line)", L"Portée — mesure, armure, transposition", L"Impag. — misura, armatura, trasposizione", L"Layout — compás, armadura, transposición",
-		L"보표 — 박자·조표·이조", L"谱表 — 拍号·调号·移调", L"تخطيط — إيقاع ونقل", L"Партитура — размер, тональность", L"Notation — Takt, Tonart, Transponieren", L"Layout — compasso, armadura", L"Layout — maat, toonsoort", L"Układ — metrum, tonacja", L"Düzen — ölçü, armatür, transpoz"));
-	tip(m_btnChord, LL14(L"和音タイプを選ぶとレ点が付き、外すまで鉛筆配置が和音のまま。ホバーも和音表示", L"Pick a chord type (check sticks until unchecked). Pencil places full chords; hover matches.", L"Type d'accord sticky", L"Tipo accordo sticky", L"Tipo de acorde sticky",
-		L"화음 유형 선택 시 체크 유지", L"选和弦类型后勾选保持", L"نوع الوتر يبقى محدداً", L"Тип аккорда с галочкой", L"Akkordtyp bleibt angehakt", L"Tipo de acorde fica marcado", L"Akkoordtype blijft aangevinkt", L"Typ akordu zostaje zaznaczony", L"Akor tipi isaretli kalir"));
-	tip(m_btnPatt, LL14(L"パターンを選ぶとレ点が付き、外すまでクリックで配置。ホバーもパターン表示", L"Pick a pattern (check sticks until unchecked). Click places it; hover shows the rhythm.", L"Motif sticky", L"Pattern sticky", L"Patrón sticky",
-		L"패턴 선택 시 체크 유지", L"选型后勾选保持", L"النمط يبقى محدداً", L"Паттерн с галочкой", L"Muster bleibt angehakt", L"Padrão fica marcado", L"Patroon blijft aangevinkt", L"Wzorzec zostaje zaznaczony", L"Desen isaretli kalir"));
-	tip(m_btnRoll, LL14(L"ピアノロール分割表示＋別窓", L"Piano roll split + floating window", L"Piano roll split + fenêtre", L"Piano roll split + finestra", L"Piano roll split + ventana",
-		L"피아노 롤 분할+창", L"钢琴卷帘分割+浮动窗", L"رول بيانو مقسوم+نافذة", L"Пианоролл split+окно", L"Klavierrolle Split+Fenster", L"Piano roll split+janela", L"Piano-roll split+venster", L"Rolka split+okno", L"Piyano rulosu split+pencere"));
-	CCustomControlUtility::FinalizeDialogToolTip(m_tooltip);
+	tip(m_ch, LL14(L"今編集している MIDI チャンネル（1〜32）を切り替えます（Tabキーでも移動）", L"Select active MIDI channel to edit (1–32 · Tab switches)", L"Canal MIDI cible (1–32)", L"Canale MIDI (1–32)", L"Canal MIDI (1–32)",
+		L"편집 채널 선택 (MIDI 1–32)", L"切换当前编辑声部 (MIDI 1–32)", L"قناة التحرير (MIDI 1–32)", L"Канал правки (MIDI 1–32)", L"Zielkanal (MIDI 1–32)", L"Canal de edição (MIDI 1–32)", L"Bewerkkanaal (MIDI 1–32)", L"Kanał edycji (MIDI 1–32)", L"Düzenleme kanalı (MIDI 1–32)"));
+	tip(m_stripKind0, LL14(L"CCレーン1の種類（強弱 Exp / 音量 Vol / ピッチ / ゲート / パン等）", L"CC lane 1 parameter: Exp / Vol / Pitch / Gate / Pan etc.", L"Paramètre piste CC 1", L"Parametro corsia CC 1", L"Parámetro pista CC 1",
+		L"CC 레인 1 종류", L"CC车道1类型", L"نوع الممر 1", L"Параметр дорожки 1", L"CC-Spur 1 Typ", L"Tipo faixa CC 1", L"CC-baan 1 soort", L"Typ toru CC 1", L"CC şerit 1 türü"));
+	tip(m_stripKind1, LL14(L"CCレーン2の種類（強弱 Exp / 音量 Vol / ピッチ / ゲート / パン等）", L"CC lane 2 parameter", L"Paramètre piste CC 2", L"Parametro corsia CC 2", L"Parámetro pista CC 2",
+		L"CC 레인 2 종류", L"CC车道2类型", L"نوع الممر 2", L"Параметр дорожки 2", L"CC-Spur 2 Typ", L"Tipo faixa CC 2", L"CC-baan 2 soort", L"Typ toru CC 2", L"CC şerit 2 türü"));
+	tip(m_stripKind2, LL14(L"CCレーン3の種類（強弱 Exp / 音量 Vol / ピッチ / ゲート / パン等）", L"CC lane 3 parameter", L"Paramètre piste CC 3", L"Parametro corsia CC 3", L"Parámetro pista CC 3",
+		L"CC 레인 3 종류", L"CC车道3类型", L"نوع الممر 3", L"Параметр дорожки 3", L"CC-Spur 3 Typ", L"Tipo faixa CC 3", L"CC-baan 3 soort", L"Typ toru CC 3", L"CC şerit 3 türü"));
+	tip(m_stripHgt0, LL14(L"CCレーン1の縦の高さ（小 / 中 / 大）", L"CC lane 1 height", L"Hauteur piste 1", L"Altezza corsia 1", L"Altura pista 1", L"레인1 높이", L"车道1高度", L"ارتفاع 1", L"Высота дорожки 1", L"Spur 1 Höhe", L"Altura 1", L"Hoogte 1", L"Wysokość 1", L"Şerit 1 yüksekliği"));
+	tip(m_stripHgt1, LL14(L"CCレーン2の縦の高さ（小 / 中 / 大）", L"CC lane 2 height", L"Hauteur piste 2", L"Altezza corsia 2", L"Altura pista 2", L"레인2 높이", L"车道2高度", L"ارتفاع 2", L"Высота дорожки 2", L"Spur 2 Höhe", L"Altura 2", L"Hoogte 2", L"Wysokość 2", L"Şerit 2 yüksekliği"));
+	tip(m_stripHgt2, LL14(L"CCレーン3の縦の高さ（小 / 中 / 大）", L"CC lane 3 height", L"Hauteur piste 3", L"Altezza corsia 3", L"Altura pista 3", L"레인3 높이", L"车道3高度", L"ارتفاع 3", L"Высота дорожки 3", L"Spur 3 Höhe", L"Altura 3", L"Hoogte 3", L"Wysokość 3", L"Şerit 3 yüksekliği"));
+	tip(m_stripDraw, LL14(L"CCレーンの描き方（自由・直線・曲線・サイン波・水平・ランダム等）", L"CC lane draw shape: Free / Straight / Curve / Sine / Flat / Random / Step / Saw", L"Forme de tracé CC", L"Forma disegno CC", L"Forma de dibujo CC",
+		L"CC 그리기 방식", L"CC绘制形状", L"رسم الشريط", L"Режим рисования CC", L"CC-Zeichenform", L"Forma desenho CC", L"CC-tekenvorm", L"Tryb rysowania CC", L"CC çizim şekli"));
+	tip(m_stripLanes, LL14(L"五線譜の下に表示するCCレーンの数（なし / ×1 / ×2 / ×3）", L"Number of CC lanes shown below the staff (0–3)", L"Nombre de pistes CC (0–3)", L"Numero corsie CC (0–3)", L"Número de pistas CC (0–3)",
+		L"CC 레인 개수 (없음/×1~3)", L"CC车道数量（无/×1~3）", L"عدد ممرات CC", L"Число CC-дорожек (0–3)", L"Anzahl CC-Spuren (0–3)", L"Número de faixas CC", L"Aantal CC-banen", L"Liczba torów CC", L"CC şerit sayısı"));
+	tip(m_stripStep, LL14(L"CCレーンを描くときの横解像度（4分〜64分音符）", L"Horizontal grid resolution for CC lane drawing (1/4–1/64)", L"Résolution CC (1/4–1/64)", L"Risoluzione CC (1/4–1/64)", L"Resolución CC (1/4–1/64)",
+		L"CC 가로 해상도 (1/4~1/64)", L"CC横向分辨率（1/4~1/64）", L"دقة CC", L"Разрешение CC (1/4–1/64)", L"CC-Auflösung (1/4–1/64)", L"Resolução CC", L"CC-resolutie", L"Rozdzielczość CC", L"CC çözünürlüğü"));
+	tip(m_edNote, LL14(L"選択音符のMIDIノート番号（60 = 中央ド C4）", L"Selected note MIDI pitch number (60 = middle C4)", L"Numéro de note MIDI (60=C4)", L"Numero nota MIDI (60=C4)", L"Número de nota MIDI (60=C4)", L"MIDI 음높이 번호 (60=C4)", L"MIDI音高编号（60=C4）", L"رقم النغمة", L"Номер ноты MIDI (60=C4)", L"MIDI-Notennummer (60=C4)", L"Nota MIDI (60=C4)", L"MIDI-nootnummer (60=C4)", L"Numer nuty MIDI (60=C4)", L"MIDI nota no (60=C4)"));
+	tip(m_edGt, LL14(L"選択音符のゲート（音の伸び %。小さいとスタッカート、100で一杯）", L"Selected note gate length % (smaller = staccato, 100 = full)", L"Gate % de la note", L"Gate % della nota", L"Gate % de la nota", L"게이트 길이 %", L"音符时值比例 %", L"طول البوابة %", L"Длина звучания %", L"Gate-Länge %", L"Gate %", L"Gate %", L"Gate %", L"Gate %"));
+	tip(m_edVel, LL14(L"選択音符のベロシティ（音の強さ 1〜127）", L"Selected note velocity / loudness (1–127)", L"Vélocité (1–127)", L"Velocity (1–127)", L"Velocidad (1–127)", L"벨로시티(세기 1~127)", L"音符力度（1~127）", L"السرعة (1–127)", L"Велосити (1–127)", L"Anschlagstärke (1–127)", L"Velocidade (1–127)", L"Aanslagsterkte (1–127)", L"Siła uderzenia (1–127)", L"Hız/şiddet (1–127)"));
+	tip(m_btnPropUpd, LL14(L"入力した音高・ゲート・強さを選択中の音符へ反映します", L"Apply Note / Gate / Vel values to selected note(s)", L"Appliquer aux notes sélectionnées", L"Applica alle note selezionate", L"Aplicar a notas seleccionadas", L"선택 음표에 속성 적용", L"应用到选中音符", L"تطبيق على المحدد", L"Применить к выбранным нотам", L"Auf markierte Noten anwenden", L"Aplicar às notas", L"Toepassen op selectie", L"Zastosuj do zaznaczonych", L"Seçili notalara uygula"));
+	tip(m_qkVel, LL14(L"選択音符の強さ（ベロシティ 1〜127）。Enter または適用で反映", L"Quick edit velocity (1–127) for selected notes — press Enter or Apply", L"Vélocité rapide (1–127)", L"Velocity rapida (1–127)", L"Velocidad rápida (1–127)", L"빠른 세기(1~127) 편집", L"快速修改力度（1~127）", L"تعديل سريع للسرعة", L"Быстрая правка велосити", L"Schnell-Velocity (1–127)", L"Velocidade rápida", L"Snelle aanslag", L"Szybka głośność", L"Hızlı şiddet"));
+	tip(m_qkGate, LL14(L"選択音符の長さ割合（ゲート %）。Enter または適用で反映", L"Quick edit gate % for selected notes — press Enter or Apply", L"Gate % rapide", L"Gate % rapido", L"Gate % rápido", L"빠른 게이트 % 편집", L"快速修改音长比例 %", L"تعديل سريع للبوابة", L"Быстрая правка Gate %", L"Schnell-Gate %", L"Gate % rápido", L"Snelle gate %", L"Szybki gate %", L"Hızlı gate %"));
+	tip(m_qkPan, LL14(L"選択位置の左右定位（パン 0=左 / 64=中央 / 127=右）", L"Quick edit stereo pan (0=Left, 64=Center, 127=Right)", L"Pan rapide (0=G, 64=C, 127=D)", L"Pan rapido (0–127)", L"Pan rápido (0–127)", L"빠른 좌우 팬 (0~127)", L"快速修改声像（0左/64中/127右）", L"تعديل سريع للبان", L"Быстрая правка панорамы", L"Schnell-Pan (0–127)", L"Pan rápido", L"Snelle pan", L"Szybka panorama", L"Hızlı pan"));
+	tip(m_qkVol, LL14(L"選択位置のパート音量（ボリューム 0〜127）", L"Quick edit channel volume (0–127)", L"Volume rapide (0–127)", L"Volume rapido (0–127)", L"Volumen rápido (0–127)", L"빠른 볼륨 (0~127)", L"快速修改音量（0~127）", L"تعديل سريع للصوت", L"Быстрая правка громкости", L"Schnell-Lautstärke (0–127)", L"Volume rápido", L"Snel volume", L"Szybka głośność", L"Hızlı ses"));
+	tip(m_qkApply, LL14(L"クイック編集バーの数値を選択中の音符へまとめて反映します", L"Apply quick-bar values to all selected notes", L"Appliquer les valeurs rapides", L"Applica valori rapidi", L"Aplicar valores rápidos", L"빠른 편집 값을 선택 음표에 적용", L"将快速编辑值应用到选中音符", L"تطبيق القيم السريعة", L"Применить быстрые значения", L"Schnellwerte anwenden", L"Aplicar valores rápidos", L"Snelwaarden toepassen", L"Zastosuj szybkie wartości", L"Hızlı değerleri uygula"));
+	tip(m_status, LL14(L"操作結果やヒントを表示します（Space=再生/停止 · 音符クリック試聴 · Delete=削除）", L"Status & tips (Space=play/stop · click to audition · Delete removes)", L"État et astuces", L"Stato e suggerimenti", L"Estado y consejos",
+		L"상태 및 조작 힌트", L"状态与操作提示", L"الحالة والتلميحات", L"Состояние и подсказки", L"Status & Hinweise", L"Estado e dicas", L"Status & tips", L"Status i wskazówki", L"Durum ve ipuçları"));
+	tip(m_midiInDev, LL14(L"外付け MIDI キーボード入力デバイスを選びます", L"External MIDI keyboard input device for score entry", L"Périphérique MIDI In", L"Dispositivo MIDI In", L"Dispositivo MIDI In",
+		L"MIDI 건반 입력 장치 선택", L"选择外接 MIDI 键盘输入设备", L"جهاز MIDI In", L"Устройство MIDI In", L"MIDI-In-Gerät", L"Dispositivo MIDI In", L"MIDI-In-apparaat", L"Urządzenie MIDI In", L"MIDI In cihazı"));
+	tip(m_midiInCh, LL14(L"MIDI キーボードから受け取るチャンネル（All / 1〜16）", L"MIDI In channel filter (All / 1–16)", L"Filtre canal MIDI In", L"Filtro canale MIDI In", L"Filtro canal MIDI In",
+		L"MIDI In 채널 필터", L"MIDI In 通道过滤", L"مرشح قناة MIDI In", L"Фильтр канала MIDI In", L"MIDI-In-Kanalfilter", L"Filtro canal MIDI In", L"MIDI-In kanaalfilter", L"Filtr kanału MIDI In", L"MIDI In kanal filtresi"));
+	tip(m_midiInMode, LL14(L"MIDI 入力モード: OFF / Step(1音ずつ入力) / Realtime(演奏録音)", L"MIDI input mode: OFF / Step entry / Realtime recording", L"Mode MIDI: OFF / Pas / Temps réel", L"Modalità MIDI: OFF / Step / Realtime", L"Modo MIDI: OFF / Paso / Tiempo real",
+		L"MIDI 입력: OFF / 스텝 / 실시간", L"MIDI输入：关 / 步进 / 实时录音", L"وضع MIDI In", L"Режим MIDI: OFF / Шаг / Реалтайм", L"MIDI-Modus: AUS / Schritt / Echtzeit", L"Modo MIDI: OFF / Passo / Real", L"MIDI-modus: UIT / Stap / Realtime", L"Tryb MIDI: WYŁ / Krok / Realtime", L"MIDI modu: KAPALI / Adım / Canlı"));
+	tip(m_follow, LL14(L"再生中の画面スクロール追従: OFF / 中央追従（滑らか） / ページ送り", L"Playback auto-scroll: OFF / Smooth center follow / Page turn", L"Suivi de lecture: OFF / Centre / Page", L"Segui riproduzione: OFF / Centro / Pagina", L"Seguir reproducción: OFF / Centro / Página",
+		L"재생 중 자동 스크롤: OFF / 중앙 / 페이지", L"播放自动跟随：关 / 平滑居中 / 翻页", L"تتبع التشغيل التلقائي", L"Автопрокрутка: OFF / Центр / Страница", L"Auto-Scroll: AUS / Mitte / Seite", L"Auto-scroll: OFF / Centro / Página", L"Auto-scroll: UIT / Midden / Pagina", L"Auto-przewijanie: WYŁ / Środek / Strona", L"Otomatik kaydır: KAPALI / Orta / Sayfa"));
+	tip(m_btnArr, LL14(L"アレンジメニュー — 自動伴奏や、ヒューマナイズ・グルーヴ等の表情付けを適用します", L"Arrange menu — auto accompaniment and expression presets (Humanize, Groove, etc.)", L"Menu Arrange — accompagnement auto et humanisation", L"Menu Arrange — accompagnamento auto e umanizzazione", L"Menú Arrange — acompañamiento auto y humanización",
+		L"어레인지 메뉴 — 자동 반주 및 휴머나이즈/그루브", L"编曲菜单 — 自动伴奏及人性化/律动等表情预设", L"قائمة الترتيب والمرافقة التلقائية", L"Меню аранжировки — автоаккомпанемент и гуманизация", L"Arrange-Menü — Auto-Begleitung & Humanize", L"Menu Arranjo — acompanhamento e humanização", L"Arrange-menu — begeleiding en humanize", L"Menu aranżacji — akompaniament i humanizacja", L"Arrange menüsü — otomatik eşlik ve humanize"));
+	tip(m_btnLayout, LL14(L"譜表パレット — 拍子（4/4・3/4等）・調号・移調を設定します", L"Layout palette — set meter, key signature, and transpose", L"Palette portée — mesure, armure, transposition", L"Tavolozza impaginazione — misura, tonalità", L"Paleta diseño — compás, armadura, transposición",
+		L"보표 팔레트 — 박자·조표·이조 설정", L"谱表设置 — 拍号、调号与移调", L"تخطيط — إيقاع ونقل", L"Партитура — размер, тональность, транспонирование", L"Notation — Takt, Tonart, Transponieren", L"Layout — compasso, armadura", L"Layout — maat, toonsoort", L"Układ — metrum, tonacja", L"Düzen — ölçü, armatür, transpoz"));
+	tip(m_btnChord, LL14(L"和音入力メニュー — 選んだ和音タイプで1クリック和音入力やコード記号配置ができます", L"Chord menu — sticky chord placement, expand selection to chords, or enter chord symbol", L"Menu accords — saisie d'accords", L"Menu accordi — inserimento accordi", L"Menú acordes — entrada de acordes",
+		L"화음 입력 메뉴 — 원클릭 화음 입력/코드 기호", L"和弦菜单 — 单击输入和弦或按记号生成", L"قائمة الأوتار", L"Меню аккордов — ввод аккордов", L"Akkord-Menü — Akkordeingabe", L"Menu acordes", L"Akkoordmenu", L"Menu akordów", L"Akor menüsü"));
+	tip(m_btnPatt, LL14(L"リズムパターンメニュー — 選んだリズム型を1クリックで自動配置します", L"Pattern menu — click on the staff to stamp rhythm patterns", L"Menu motifs rythmiques", L"Menu pattern ritmici", L"Menú patrones rítmicos",
+		L"리듬 패턴 메뉴 — 클릭으로 리듬형 배치", L"节奏型菜单 — 单击自动铺设节奏型", L"قائمة الأنماط الإيقاعية", L"Меню ритм-паттернов", L"Rhythmusmuster-Menü", L"Menu padrões rítmicos", L"Ritme-patronen", L"Menu wzorców rytmicznych", L"Ritim deseni menüsü"));
+	tip(m_btnRoll, LL14(L"ピアノロールを開きます（音の長さや高さを棒グラフで直感的に編集）", L"Open Piano Roll editor (edit note lengths and pitches visually)", L"Ouvrir le Piano Roll", L"Apri Piano Roll", L"Abrir Piano Roll",
+		L"피아노 롤 창 열기", L"打开钢琴卷帘编辑器", L"فتح رول البيانو", L"Открыть Пианоролл", L"Klavierrolle öffnen", L"Abrir Piano Roll", L"Piano-roll openen", L"Otwórz Piano Roll", L"Piyano rulosunu aç"));
+	CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 460, 15000);
 }
 
 void CSasamiMidiScoreDlg::LayoutChrome()
@@ -864,7 +917,7 @@ void CSasamiMidiScoreDlg::LayoutChrome()
 	auto groupGap = [&]() { x += 10; };
 	const int detail = m_chromeDetail ? 1 : 0;
 
-	/* 1行目: ファイル / 再生 / 位置 / アレンジ / 表示 */
+	/* 1行目: ファイル ｜ 再生・ループ・追従 ｜ アレンジ・ビュー・書き出し ｜ 詳細・ヘルプ */
 	vis(m_btnOpen, 1); vis(m_btnSave, 1); vis(m_btnNew, 1);
 	vis(m_btnPlay, 1); vis(m_btnRangePlay, 1); vis(m_btnExport, 1);
 	vis(m_btnMark, 1); vis(m_btnLoopA, 1); vis(m_btnLoopB, 1); vis(m_btnLoopClr, 1);
@@ -872,24 +925,26 @@ void CSasamiMidiScoreDlg::LayoutChrome()
 	vis(m_btnText, 1); vis(m_btnRoll, 1); vis(m_btnHelp, 1); vis(m_btnMore, 1);
 	place(m_btnOpen, 56); place(m_btnSave, 56); place(m_btnNew, 56);
 	groupGap();
-	place(m_btnPlay, 80); place(m_btnRangePlay, 72); place(m_btnExport, 64);
+	place(m_btnPlay, 84); place(m_btnRangePlay, 76);
 	groupGap();
-	place(m_btnMark, 44); place(m_btnLoopA, 26); place(m_btnLoopB, 26); place(m_btnLoopClr, 48);
+	place(m_btnMark, 48); place(m_btnLoopA, 26); place(m_btnLoopB, 26); place(m_btnLoopClr, 48);
 	if (m_follow.GetSafeHwnd()) {
-		if (x > pad && x + 88 > right) { y += btnH + 4; x = pad; }
-		m_follow.MoveWindow(x, y, 88, btnH); x += 94;
+		if (x > pad && x + 92 > right) { y += btnH + 4; x = pad; }
+		m_follow.MoveWindow(x, y, 92, btnH); x += 98;
 	}
 	groupGap();
-	place(m_btnArr, 64);
-	place(m_btnShowAll, 48);
-	place(m_btnText, 64);
+	place(m_btnArr, 68);
 	place(m_btnRoll, 88);
-	place(m_btnHelp, 56);
-	place(m_btnMore, 64);
+	place(m_btnText, 64);
+	place(m_btnShowAll, 50);
+	place(m_btnExport, 68);
+	groupGap();
+	place(m_btnMore, 60);
+	place(m_btnHelp, 52);
 	y += btnH + 6;
 	x = pad;
 
-	/* 2行目: 音源（全32ch） / 入力ツール / 音価 / 臨時記号 / スナップ・ズーム / パート / 小節ナビ */
+	/* 2行目: 音源（全32ch） ｜ 入力ツール（標準DAW順: 選択→音符→消去） ｜ 音価 ｜ 臨時記号・スナップ・ズーム ｜ パート ｜ 小節ナビ */
 	if (m_outLbl.GetSafeHwnd()) {
 		if (x > pad && x + 64 > right) { y += btnH + 4; x = pad; }
 		m_outLbl.MoveWindow(x, y + 4, 60, 20);
@@ -912,9 +967,9 @@ void CSasamiMidiScoreDlg::LayoutChrome()
 		x += 154;
 		groupGap();
 	}
-	vis(m_btnPencil, 1); vis(m_btnErase, 1); vis(m_btnSel, 1);
+	vis(m_btnSel, 1); vis(m_btnPencil, 1); vis(m_btnErase, 1);
 	vis(m_btnPal, 1); vis(m_btnTempo, 1); vis(m_btnKey, 1);
-	place(m_btnPencil, 56); place(m_btnErase, 64); place(m_btnSel, 56);
+	place(m_btnSel, 56); place(m_btnPencil, 56); place(m_btnErase, 64);
 	place(m_btnPal, 56); place(m_btnTempo, 56); place(m_btnKey, 56);
 	groupGap();
 	place(m_dvWhole, 26); place(m_dvHalf, 26); place(m_dvQuarter, 26);
@@ -2229,7 +2284,6 @@ LRESULT CSasamiMidiScoreDlg::OnDeferredSession(WPARAM, LPARAM)
 	ScStaffUpdateContentExtent(&m_ui, m_doc.ev, m_doc.evCount);
 	if (m_bodyRc.Width() > 0)
 		InvalidateRect(m_bodyRc, FALSE);
-	UpdateWindow();
 	PostMessage(WM_APP + 61, 0, 0);
 	return 0;
 }
@@ -2248,7 +2302,7 @@ LRESULT CSasamiMidiScoreDlg::OnDeferredInit(WPARAM, LPARAM)
 	/* Start ednotify poll only after the window is fully up (not during Create). */
 	VstLiveEditorSetNotifyHwnd(m_hWnd);
 	SetTimer(9122, 250, NULL);
-	SetTimer(9125, 1, NULL);
+	SetTimer(9125, 50, NULL);
 	return 0;
 }
 
@@ -2571,6 +2625,14 @@ void CSasamiMidiScoreDlg::OnLButtonDown(UINT nFlags, CPoint point)
 	}
 	int lane = 0, col = 0, val = 0;
 	int bandTr = 0, bandKind = 0, bandCol = 0, bandVal = 0, tempoCol = 0, tempoBpm = 0;
+	int foldTr = -1, foldKind = -1;
+	if (ScStaffHitFoldTarget(m_trackRc, m_gridRc, &m_ui, point, &foldTr, &foldKind)) {
+		ScStaffToggleFold(&m_ui, foldTr, foldKind);
+		if (foldKind < 0 && foldTr >= 0 && !m_ui.folded[foldTr]) m_ui.visible[foldTr] = 1;
+		UpdateScrollBars();
+		InvalidateRect(m_bodyRc, FALSE);
+		return;
+	}
 	if (ScStaffHitGlobalTempoBand(m_gridRc, &m_ui, point, &tempoCol, &tempoBpm, m_doc.ev, m_doc.evCount)) {
 		ScStaffEnsureGlobalTempoFromDoc(&m_ui, m_doc.ev, m_doc.evCount, ScStaffBpmFromTempoT(m_doc.tempoT));
 		m_ui.globalTempoStrip[tempoCol] = (uint8_t)tempoBpm;
@@ -2623,13 +2685,15 @@ void CSasamiMidiScoreDlg::OnLButtonDown(UINT nFlags, CPoint point)
 		} else {
 			m_ui.rulerDragOn = 1;
 			m_ui.rulerT0 = m_ui.rulerT1 = rulerTick;
-			m_ui.markerTick = rulerTick;
+			ScStaffCommitMarker(&m_ui, rulerTick);
 			SetCapture();
 		}
 		m_ui.transportMode = 0;
 		InvalidateRect(m_bodyRc, FALSE);
 		return;
 	}
+	if (m_gridRc.PtInRect(point) && point.y >= ScStaffGridBodyTop(m_gridRc.top, &m_ui))
+		ScStaffMoveMarkerToX(&m_ui, m_gridRc, m_doc.ev, m_doc.evCount, point.x);
 	int snapTr = -1;
 	if (ScStaffSnapMarkerToToneExcClick(m_gridRc, m_trackRc, &m_ui, m_doc.ev, m_doc.evCount, point, &snapTr)) {
 		m_curCh = snapTr;
@@ -3127,11 +3191,15 @@ void CSasamiMidiScoreDlg::OnCbnSelchangeCh()
 		ScStaffSavePartStrip(&m_ui, m_curCh);
 		m_curCh = s;
 		m_ui.visible[s] = 1;
+		m_ui.markerSolidTrack = s;
+		if (m_ui.folded[s]) m_ui.folded[s] = 0;
+		ScStaffRevealTrack(&m_ui, s, m_gridRc.Height());
 		ScStaffLoadPartStrip(&m_ui, m_curCh);
 		SyncStripCombos();
 		m_ui.helpTopic = SC_HELP_CH_PART;
 		RefreshStrip();
 		LayoutChrome();
+		UpdateScrollBars();
 		InvalidateRect(m_bodyRc, FALSE);
 		UpdateHelpBar();
 	}
@@ -4280,7 +4348,7 @@ void CSasamiMidiScoreDlg::RefreshPartEnabled()
 {
 	ScStaffRefreshPartEnabled(&m_ui, &m_doc, NULL, m_doc.ev, m_doc.evCount, savedata.sasamiMidiPartMask);
 	if (m_btnShowAll.GetSafeHwnd())
-		m_btnShowAll.SetWindowText(ScStaffIsExtendedChannelView(&m_ui) ? L"16ch" : L"32ch");
+		m_btnShowAll.SetWindowText(m_ui.showCh32 ? L"16ch" : L"32ch");
 	UpdateScrollBars();
 }
 
@@ -4779,15 +4847,11 @@ void CSasamiMidiScoreDlg::OnBnClickedLoopClr()
 
 void CSasamiMidiScoreDlg::OnBnClickedShowAll()
 {
-	if (ScStaffIsExtendedChannelView(&m_ui))
-		ScStaffSetChannelView16(&m_ui);
-	else
-		ScStaffSetChannelViewAll(&m_ui);
-	savedata.sasamiMidiPartMask = ScStaffPackPartMask(&m_ui);
-	m_btnShowAll.SetWindowText(ScStaffIsExtendedChannelView(&m_ui) ? L"16ch" : L"32ch");
+	m_ui.showCh32 ^= 1;
+	m_btnShowAll.SetWindowText(m_ui.showCh32 ? L"16ch" : L"32ch");
 	UpdateScrollBars();
 	InvalidateRect(m_bodyRc, FALSE);
-	m_status.SetWindowText(ScStaffIsExtendedChannelView(&m_ui)
+	m_status.SetWindowText(m_ui.showCh32
 		? CString(LL14(L"全32 MIDIチャンネル表示", L"Showing all MIDI 1-32", L"Canaux MIDI 1-32", L"Canali MIDI 1-32", L"Canales MIDI 1-32",
 			L"MIDI 1-32 표시", L"显示全部 MIDI 1-32", L"MIDI 1-32", L"MIDI 1-32", L"Alle MIDI 1-32", L"MIDI 1-32", L"MIDI 1-32", L"MIDI 1-32", L"MIDI 1-32"))
 		: CString(LL14(L"MIDI 1-16 表示", L"Showing MIDI 1-16", L"MIDI 1-16", L"MIDI 1-16", L"MIDI 1-16",
@@ -4808,7 +4872,7 @@ void CSasamiMidiScoreDlg::OnBnClickedFx()
 void CSasamiMidiScoreDlg::PumpPreviewTick()
 {
 	if (!m_ui.previewActive && !ScStaffPreviewIsRunning()) return;
-	if (ScStaffSyncPreviewPlayhead(&m_ui, m_doc.tempoT)) {
+	if (ScStaffSyncPreviewPlayheadEx(&m_ui, m_doc.tempoT, m_doc.ev, m_doc.evCount)) {
 		const int sx = m_ui.scrollX;
 		const int sy = m_ui.scrollY;
 		ApplyFollowScroll();
@@ -4826,15 +4890,15 @@ void CSasamiMidiScoreDlg::PumpPreviewTick()
 void CSasamiMidiScoreDlg::OnTimer(UINT_PTR nIDEvent)
 {
 	if (nIDEvent == kScPreviewTimer) {
-		if (ScStaffSyncPreviewPlayhead(&m_ui, m_doc.tempoT)) {
+		const uint32_t prevTk = m_ui.playheadTick;
+		if (ScStaffSyncPreviewPlayheadEx(&m_ui, m_doc.tempoT, m_doc.ev, m_doc.evCount)) {
 			const int sx = m_ui.scrollX;
 			const int sy = m_ui.scrollY;
-			const uint32_t tk = m_ui.playheadTick;
 			ApplyFollowScroll();
 			ApplyMuteSoloToLive();
 			if (m_ui.scrollX != sx || m_ui.scrollY != sy)
 				UpdateScrollBars();
-			if ((tk / (uint32_t)(SC_PPQN / 4)) != (m_ui.playheadTick / (uint32_t)(SC_PPQN / 4)))
+			if ((prevTk / (uint32_t)(SC_PPQN / 4)) != (m_ui.playheadTick / (uint32_t)(SC_PPQN / 4)))
 				UpdateInfoBar();
 			InvalidateRect(m_bodyRc, FALSE);
 			if (m_ui.showRollSplit) InvalidateRect(m_rollRc, FALSE);
@@ -5034,8 +5098,7 @@ void CSasamiMidiScoreDlg::ImportStandardMidi(const wchar_t* pathOpt)
 		}
 		if (!hi && m_doc.bind.dualPort) hi = 1;
 		if (hi) {
-			ScStaffSetChannelViewAll(&m_ui);
-			savedata.sasamiMidiPartMask = ScStaffPackPartMask(&m_ui);
+			m_ui.showCh32 = 1;
 			if (m_btnShowAll.GetSafeHwnd())
 				m_btnShowAll.SetWindowText(L"16ch");
 			UpdateScrollBars();
@@ -5235,36 +5298,55 @@ void CSasamiMidiScoreDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 	CCustomPopupMenu* play = menu.AddSubMenu(LL14(
 		L"再生", L"Playback", L"Lecture", L"Riproduzione", L"Reproducción",
 		L"재생", L"播放", L"تشغيل", L"Воспроизведение", L"Wiedergabe",
-		L"Reprodução", L"Afspelen", L"Odtwarzanie", L"Çalma"));
+		L"Reprodução", L"Afspelen", L"Odtwarzanie", L"Çalma"),
+		LL14(L"再生・範囲試聴・小節移動・A-B繰り返し再生の設定", L"Playback, range preview, bar jump, and A-B loop controls",
+			L"Lecture, plage, saut de mesure et boucle A-B", L"Riproduzione, intervallo, salto battuta e loop A-B", L"Reproducción, rango, salto y bucle A-B",
+			L"재생·범위 시청·마디 이동·A-B 루프", L"播放、范围试听、跳转小节与 A-B 循环", L"التشغيل والقفز والحلقة", L"Воспроизведение, переход и цикл A-B", L"Wiedergabe, Taktsprung & A-B-Schleife",
+			L"Reprodução, salto e loop A-B", L"Afspelen, maatsprong en A-B-lus", L"Odtwarzanie, skok i pętla A-B", L"Çalma, atlama ve A-B döngüsü"));
 	play->AddCommand(IDC_SASAMI_MIDI_PLAY, LL14(
 		L"マーカーから再生\tSpace", L"Play from marker\tSpace", L"Lecture depuis le marqueur\tEspace", L"Play dal marcatore\tSpazio", L"Reproducir desde marcador\tEspacio",
 		L"마커부터 재생\tSpace", L"从标记播放\tSpace", L"تشغيل من العلامة\tSpace", L"Играть с маркера\tSpace", L"Ab Markierung\tLeertaste",
-		L"Tocar do marcador\tEspaço", L"Spelen vanaf markering\tSpatie", L"Odtwórz od znacznika\tSpacja", L"İşaretten çal\tSpace"));
+		L"Tocar do marcador\tEspaço", L"Spelen vanaf markering\tSpatie", L"Odtwórz od znacznika\tSpacja", L"İşaretten çal\tSpace"),
+		LL14(L"赤いマーカー位置から曲を再生（または停止）します", L"Play or stop the song starting from the red marker",
+			L"Lire/arrêter depuis le marqueur rouge", L"Riproduci/ferma dal marcatore", L"Reproducir/detener desde marcador", L"빨간 마커 위치부터 재생/정지", L"从红线标记处播放或停止", L"تشغيل من العلامة الحمراء", L"Воспроизвести с красного маркера", L"Ab roter Markierung starten/stoppen", L"Tocar do marcador vermelho", L"Afspelen vanaf rode markering", L"Odtwórz od czerwonego znacznika", L"Kırmızı işaretten çal/dur"));
 	play->AddCommand(9089, LL14(
 		L"範囲をその場再生\tShift+Space", L"Preview range here\tShift+Space", L"Aperçu de la plage\tShift+Espace", L"Anteprima intervallo\tShift+Spazio", L"Vista previa del rango\tShift+Espacio",
 		L"범위 즉시 재생\tShift+Space", L"就地试听范围\tShift+Space", L"معاينة النطاق\tShift+Space", L"Прослушать диапазон\tShift+Space", L"Bereich sofort anhören\tUmschalt+Leer",
-		L"Prévia do intervalo\tShift+Espaço", L"Bereik direct beluisteren\tShift+Spatie", L"Odsłuchaj zakres\tShift+Spacja", L"Aralığı burada çal\tShift+Space"));
+		L"Prévia do intervalo\tShift+Espaço", L"Bereik direct beluisteren\tShift+Spatie", L"Odsłuchaj zakres\tShift+Spacja", L"Aralığı burada çal\tShift+Space"),
+		LL14(L"選択中の範囲（無ければ現在の小節）だけを全パートですぐ聴きます", L"Audition only the selected range (or current bar) with all parts",
+			L"Écouter seulement la sélection ou la mesure courante", L"Ascolta solo l'intervallo o la battuta corrente", L"Escuchar solo la selección o el compás actual", L"선택 범위나 현재 마디만 바로 듣습니다", L"仅试听选区或当前小节", L"معاينة النطاق فقط", L"Прослушать только выделение или текущий такт", L"Nur Auswahl oder aktuellen Takt anhören", L"Ouvir apenas a seleção ou compasso", L"Alleen selectie of maat beluisteren", L"Odsłuchaj tylko zaznaczenie lub takt", L"Sadece seçimi veya ölçüyü dinle"));
 	play->AddCommand(9090, LL14(
 		L"小節へジャンプ…\tCtrl+G", L"Go to bar…\tCtrl+G", L"Aller à la mesure…\tCtrl+G", L"Vai alla battuta…\tCtrl+G", L"Ir al compás…\tCtrl+G",
 		L"마디로 이동…\tCtrl+G", L"跳到小节…\tCtrl+G", L"الانتقال إلى المازورة…\tCtrl+G", L"К такту…\tCtrl+G", L"Zum Takt…\tStrg+G",
-		L"Ir ao compasso…\tCtrl+G", L"Ga naar maat…\tCtrl+G", L"Idź do taktu…\tCtrl+G", L"Ölçüye git…\tCtrl+G"));
+		L"Ir ao compasso…\tCtrl+G", L"Ga naar maat…\tCtrl+G", L"Idź do taktu…\tCtrl+G", L"Ölçüye git…\tCtrl+G"),
+		LL14(L"指定した小節番号へ画面とマーカーを一気に移動します", L"Jump directly to any bar number",
+			L"Sauter à un numéro de mesure", L"Salta a una battuta", L"Saltar a un número de compás", L"지정한 마디 번호로 이동합니다", L"直接跳转到指定小节号", L"القفز إلى رقم مازورة", L"Перейти к указанному такту", L"Direkt zu einem Takt springen", L"Ir para um número de compasso", L"Direct naar maatnummer springen", L"Przejdź do numeru taktu", L"Belirli ölçü numarasına atla"));
+	play->AddSeparator();
 	play->AddCommand(9025, LL14(
 		L"再生ループAをここへ", L"Set preview loop A here", L"Boucle A d'aperçu ici", L"Loop A anteprima qui", L"Bucle A de vista aquí",
 		L"미리듣기 루프 A 여기로", L"预览循环A到此处", L"حلقة A هنا", L"Превью A сюда", L"Vorschau-Schleife A hier",
-		L"Loop A de prévia aqui", L"Voorbeeld-lus A hier", L"Podgląd pętli A tutaj", L"Önizleme döngü A buraya"));
+		L"Loop A de prévia aqui", L"Voorbeeld-lus A hier", L"Podgląd pętli A tutaj", L"Önizleme döngü A buraya"),
+		LL14(L"右クリックした位置を A-B 繰り返し再生の開始点（A）にします", L"Set clicked position as A-B repeat loop start (A)",
+			L"Définir ce point comme début de boucle A", L"Imposta questo punto come inizio loop A", L"Fijar este punto como inicio A", L"클릭한 위치를 반복 시작점 A로 설정", L"将此处设为 A-B 循环起点", L"تعيين بداية الحلقة A هنا", L"Установить начало цикла A здесь", L"Diese Stelle als Schleifenstart A setzen", L"Definir início do loop A aqui", L"Lusbegin A hier plaatsen", L"Ustaw początek pętli A tutaj", L"Döngü başlangıcı A'yı buraya koy"));
 	play->AddCommand(9026, LL14(
 		L"再生ループBをここへ", L"Set preview loop B here", L"Boucle B d'aperçu ici", L"Loop B anteprima qui", L"Bucle B de vista aquí",
 		L"미리듣기 루프 B 여기로", L"预览循环B到此处", L"حلقة B هنا", L"Превью B сюда", L"Vorschau-Schleife B hier",
-		L"Loop B de prévia aqui", L"Voorbeeld-lus B hier", L"Podgląd pętli B tutaj", L"Önizleme döngü B buraya"));
+		L"Loop B de prévia aqui", L"Voorbeeld-lus B hier", L"Podgląd pętli B tutaj", L"Önizleme döngü B buraya"),
+		LL14(L"右クリックした位置を A-B 繰り返し再生の終了点（B）にします", L"Set clicked position as A-B repeat loop end (B)",
+			L"Définir ce point comme fin de boucle B", L"Imposta questo punto come fine loop B", L"Fijar este punto como fin B", L"클릭한 위치를 반복 끝점 B로 설정", L"将此处设为 A-B 循环终点", L"تعيين نهاية الحلقة B هنا", L"Установить конец цикла B здесь", L"Diese Stelle als Schleifenende B setzen", L"Definir fim do loop B aqui", L"Luseinde B hier plaatsen", L"Ustaw koniec pętli B tutaj", L"Döngü sonu B'yi buraya koy"));
 	if (tr >= 0) {
 		CCustomPopupMenu* part = menu.AddSubMenu(LL14(
 			L"パート", L"Part", L"Partie", L"Parte", L"Parte",
 			L"파트", L"声部", L"جزء", L"Партия", L"Part",
-			L"Parte", L"Partij", L"Partia", L"Parti"));
+			L"Parte", L"Partij", L"Partia", L"Parti"),
+			LL14(L"このチャンネルの音色・VST・FX・ミュート・ソロ・譜表を設定します", L"Configure tone, VST, FX, mute/solo, and clef for this part",
+				L"Timbre, VST, FX, muet/solo et clé de cette partie", L"Timbro, VST, FX, muto/solo e chiave", L"Timbre, VST, FX, silenciar/solo y clave", L"이 파트의 음색·VST·FX·뮤트·보표 설정", L"设置该声部的音色、VST、FX、静音与谱号", L"إعدادات الصوت والجزء", L"Настройки тембра, VST, FX и ключа партии", L"Klang, VST, FX, Mute/Solo & Schlüssel", L"Timbre, VST, FX, mudo/solo e clave", L"Klank, VST, FX, dempen en sleutel", L"Barwa, VST, FX, wyciszenie i klucz", L"Tını, VST, FX, sessiz/solo ve anahtar"));
 		part->AddCommand(9010, LL14(
 			L"音色設定…", L"Tone settings…", L"Réglage du timbre…", L"Impostazioni timbro…", L"Ajustes de timbre…",
 			L"음색 설정…", L"音色设置…", L"إعدادات الطابع…", L"Настройки тембра…", L"Klang-Einstellungen…",
-			L"Ajustes de timbre…", L"Klankinstellungen…", L"Ustawienia barwy…", L"Tını ayarları…"));
+			L"Ajustes de timbre…", L"Klankinstellungen…", L"Ustawienia barwy…", L"Tını ayarları…"),
+			LL14(L"このパートの楽器（ピアノ・ギター・ストリングス等）やバンク番号を選びます", L"Choose instrument / program and bank number for this part",
+				L"Choisir l'instrument de cette partie", L"Scegli strumento e banco", L"Elegir instrumento y banco", L"악기(음색)와 뱅크 번호 선택", L"选择该声部的乐器音色与音色库", L"اختيار الآلة الموسيقية", L"Выбрать инструмент и банк тембров", L"Instrument und Bank für diesen Part wählen", L"Escolher instrumento e banco", L"Instrument en bank kiezen", L"Wybierz instrument i bank", L"Enstrüman ve bank seç"));
 		{
 			wchar_t livePath[520];
 			livePath[0] = 0;
@@ -5276,79 +5358,124 @@ void CSasamiMidiScoreDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 				part->AddCommand(9014, LL14(
 					L"VST2に戻す", L"Return to VST2", L"Revenir au VST2", L"Torna al VST2", L"Volver a VST2",
 					L"VST2로 되돌리기", L"回到 VST2", L"العودة إلى VST2", L"Вернуться на VST2", L"Zurück zu VST2",
-					L"Voltar ao VST2", L"Terug naar VST2", L"Wróć do VST2", L"VST2'ye dön"));
+					L"Voltar ao VST2", L"Terug naar VST2", L"Wróć do VST2", L"VST2'ye dön"),
+					LL14(L"このパートの音源を VST3 から設定済みの VST2 音源へ戻します", L"Switch this part back from VST3 to the configured VST2 synth",
+						L"Revenir au VST2 configuré", L"Torna al VST2", L"Volver a VST2", L"VST3에서 기본 VST2로 복귀", L"从 VST3 切换回默认 VST2", L"العودة إلى VST2", L"Вернуть этот канал с VST3 на VST2", L"Von VST3 auf VST2 zurückschalten", L"Voltar ao VST2", L"Terug naar VST2", L"Powrót do VST2", L"VST2'ye geri dön"));
 			}
 		}
 		part->AddCommand(9011, LL14(
 			L"Exc / RPN / SysEx…", L"Exc / RPN / SysEx…", L"Exc / RPN / SysEx…", L"Exc / RPN / SysEx…", L"Exc / RPN / SysEx…",
 			L"Exc / RPN / SysEx…", L"Exc / RPN / SysEx…", L"Exc / RPN / SysEx…", L"Exc / RPN / SysEx…", L"Exc / RPN / SysEx…",
-			L"Exc / RPN / SysEx…", L"Exc / RPN / SysEx…", L"Exc / RPN / SysEx…", L"Exc / RPN / SysEx…"));
+			L"Exc / RPN / SysEx…", L"Exc / RPN / SysEx…", L"Exc / RPN / SysEx…", L"Exc / RPN / SysEx…"),
+			LL14(L"GS/XG 音源の詳細パラメータ（ピッチベンド幅・リバーブ・SysEx等）を設定します", L"Insert GS/XG Exclusive, RPN (pitch bend range etc.), or SysEx messages",
+				L"Paramètres GS/XG RPN / SysEx", L"Parametri GS/XG RPN / SysEx", L"Parámetros GS/XG RPN / SysEx", L"GS/XG 상세 파라미터(RPN/SysEx) 설정", L"插入 GS/XG 专属参数、RPN 或 SysEx", L"إعدادات RPN و SysEx", L"Вставить команды RPN / SysEx", L"GS/XG RPN / SysEx einfügen", L"Inserir RPN / SysEx", L"RPN / SysEx invoegen", L"Wstaw RPN / SysEx", L"RPN / SysEx ekle"));
 		part->AddCommand(9012, LL14(
 			L"Insert FX（VSTエフェクト）…", L"Insert FX (VST effect)…", L"Insert FX…", L"Insert FX…", L"Insert FX…",
 			L"Insert FX…", L"Insert FX…", L"Insert FX…", L"Insert FX…", L"Insert FX…",
-			L"Insert FX…", L"Insert FX…", L"Insert FX…", L"Insert FX…"));
+			L"Insert FX…", L"Insert FX…", L"Insert FX…", L"Insert FX…"),
+			LL14(L"このパートにリバーブやディストーションなどの VST エフェクトを挿します", L"Attach VST audio effects (reverb, EQ, distortion, etc.) to this part",
+				L"Ajouter des effets VST à cette partie", L"Aggiungi effetti VST", L"Añadir efectos VST", L"이 파트에 VST 이펙트 추가", L"为该声部添加 VST 效果器", L"إضافة مؤثرات VST", L"Добавить VST-эффекты к партии", L"VST-Effekte für diesen Part einbinden", L"Adicionar efeitos VST", L"VST-effecten toevoegen", L"Dodaj efekty VST", L"VST efektleri ekle"));
 		CCustomPopupMenu* mark = menu.AddSubMenu(LL14(
 			L"マーク", L"Marks", L"Marques", L"Segni", L"Marcas",
 			L"마크", L"标记", L"علامات", L"Знаки", L"Zeichen",
-			L"Marcas", L"Markeringen", L"Znaki", L"İşaretler"));
+			L"Marcas", L"Markeringen", L"Znaki", L"İşaretler"),
+			LL14(L"繰り返し記号（|: :|）・サスティンペダル・ジャンプ記号（Q/J）を置きます", L"Insert repeat loops, sustain pedal, and Q/J jump marks",
+				L"Boucles, pédale et marques de saut Q/J", L"Loop, pedale e segni Q/J", L"Bucles, pedal y marcas Q/J", L"반복·페달·점프(Q/J) 마크 삽입", L"插入反复记号、踏板和 Q/J 跳转标记", L"إدراج علامات التكرار والدواسة", L"Вставить знаки повтора, педали и Q/J", L"Wiederholungen, Pedal & Sprungmarken", L"Loops, pedal e marcas Q/J", L"Herhalingen, pedaal en Q/J", L"Pętle, pedał i znaki Q/J", L"Döngü, pedal ve Q/J işaretleri"));
 		mark->AddCommand(9020, LL14(
 			L"ループ開始 (|:n)…", L"Loop start (|:n)…", L"Début de boucle (|:n)…", L"Inizio loop (|:n)…", L"Inicio de bucle (|:n)…",
 			L"루프 시작 (|:n)…", L"循环开始 (|:n)…", L"بداية الحلقة (|:n)…", L"Начало цикла (|:n)…", L"Schleifenstart (|:n)…",
-			L"Início do loop (|:n)…", L"Lusbegin (|:n)…", L"Początek pętli (|:n)…", L"Döngü başlangıcı (|:n)…"));
+			L"Início do loop (|:n)…", L"Lusbegin (|:n)…", L"Początek pętli (|:n)…", L"Döngü başlangıcı (|:n)…"),
+			LL14(L"楽譜内の繰り返し開始記号 |: を置き、繰り返し回数を指定します", L"Place repeat loop start |: with repeat count",
+				L"Placer début de répétition |:", L"Inserisci inizio ripetizione |:", L"Colocar inicio de repetición |:", L"악보 반복 시작 기호 |: 배치", L"放置反复开始记号 |:", L"بداية التكرار |:", L"Поставить начало повтора |:", L"Wiederholungsanfang |: setzen", L"Início de repetição |:", L"Herhalingsbegin |:", L"Początek powtórzenia |:", L"Tekrar başlangıcı |:"));
 		mark->AddCommand(9021, LL14(
 			L"ループ終了 (:|)", L"Loop end (:|)", L"Fin de boucle (:|)", L"Fine loop (:|)", L"Fin de bucle (:|)",
 			L"루프 끝 (:|)", L"循环结束 (:|)", L"نهاية الحلقة (:|)", L"Конец цикла (:|)", L"Schleifenende (:|)",
-			L"Fim do loop (:|)", L"Luseinde (:|)", L"Koniec pętli (:|)", L"Döngü sonu (:|)"));
+			L"Fim do loop (:|)", L"Luseinde (:|)", L"Koniec pętli (:|)", L"Döngü sonu (:|)"),
+			LL14(L"楽譜内の繰り返し終了記号 :| を置きます（|: と対になります）", L"Place repeat loop end :| (pairs with |:)",
+				L"Placer fin de répétition :|", L"Inserisci fine ripetizione :|", L"Colocar fin de repetición :|", L"악보 반복 끝 기호 :| 배치", L"放置反复结束记号 :|", L"نهاية التكرار :|", L"Поставить конец повтора :|", L"Wiederholungsende :| setzen", L"Fim de repetição :|", L"Herhalingseinde :|", L"Koniec powtórzenia :|", L"Tekrar sonu :|"));
 		mark->AddCommand(9027, LL14(
 			L"ペダルON (Ped.)", L"Pedal ON (Ped.)", L"Pédale ON", L"Pedale ON", L"Pedal ON",
 			L"페달 ON", L"踏板ON", L"دواسة ON", L"Педаль ON", L"Pedal ON",
-			L"Pedal ON", L"Pedaal ON", L"Pedał ON", L"Pedal ON"));
+			L"Pedal ON", L"Pedaal ON", L"Pedał ON", L"Pedal ON"),
+			LL14(L"ピアノのサスティンペダルを踏み込み、音を響かせ続けます（CC64=127）", L"Press sustain pedal to hold notes (CC64=127)",
+				L"Enfoncer la pédale de sustain (CC64=127)", L"Premi pedale sustain (CC64=127)", L"Pisar pedal sustain (CC64=127)", L"서스테인 페달 밟기 (CC64=127)", L"踩下延音踏板（CC64=127）", L"ضغط دواسة الاستدامة", L"Нажать педаль сустейна (CC64=127)", L"Haltepedal drücken (CC64=127)", L"Pressionar pedal sustain", L"Sustainpedaal indrukken", L"Naciśnij pedał sustain", L"Sustain pedalına bas"));
 		mark->AddCommand(9028, LL14(
 			L"ペダルOFF (＊)", L"Pedal OFF (＊)", L"Pédale OFF", L"Pedale OFF", L"Pedal OFF",
 			L"페달 OFF", L"踏板OFF", L"دواسة OFF", L"Педаль OFF", L"Pedal OFF",
-			L"Pedal OFF", L"Pedaal OFF", L"Pedał OFF", L"Pedal OFF"));
+			L"Pedal OFF", L"Pedaal OFF", L"Pedał OFF", L"Pedal OFF"),
+			LL14(L"サスティンペダルを離して残響を止めます（CC64=0）", L"Release sustain pedal (CC64=0)",
+				L"Relâcher la pédale de sustain (CC64=0)", L"Rilascia pedale sustain (CC64=0)", L"Soltar pedal sustain (CC64=0)", L"서스테인 페달 떼기 (CC64=0)", L"松开延音踏板（CC64=0）", L"رفع دواسة الاستدامة", L"Отпустить педаль сустейна (CC64=0)", L"Haltepedal loslassen (CC64=0)", L"Soltar pedal sustain", L"Sustainpedaal loslaten", L"Zwolnij pedał sustain", L"Sustain pedalını bırak"));
 		if (markEv >= 0 && markEv < m_doc.evCount && m_doc.ev[markEv].kind == SC_EV_FM_LOOP_START) {
 			mark->AddCommand(9029, LL14(
 				L"ループ回数を変更…", L"Change loop count…", L"Changer le nombre…", L"Cambia ripetizioni…", L"Cambiar repeticiones…",
 				L"루프 횟수 변경…", L"更改循环次数…", L"تغيير العدد…", L"Изменить число…", L"Wiederholungen ändern…",
-				L"Alterar contagem…", L"Herhalingen wijzigen…", L"Zmień liczbę…", L"Tekrar sayısını değiştir…"));
+				L"Alterar contagem…", L"Herhalingen wijzigen…", L"Zmień liczbę…", L"Tekrar sayısını değiştir…"),
+				LL14(L"この繰り返し記号 |: の再生回数を変更します", L"Edit repeat count of this |: loop mark",
+					L"Modifier le nombre de répétitions", L"Modifica numero ripetizioni", L"Editar número de repeticiones", L"이 루프의 반복 횟수 수정", L"修改此反复记号的次数", L"تغيير عدد التكرار", L"Изменить число повторов", L"Wiederholungszahl ändern", L"Alterar número de repetições", L"Herhalingsaantal wijzigen", L"Zmień liczbę powtórzeń", L"Tekrar sayısını düzenle"));
 		}
 		mark->AddCommand(9022, LL14(
 			L"Qマーク（ジャンプ着地）", L"Q mark (jump land)", L"Marque Q (atterrissage)", L"Segno Q (atterraggio)", L"Marca Q (aterrizaje)",
 			L"Q 마크 (점프 착지)", L"Q标记（跳转着陆）", L"علامة Q", L"Метка Q", L"Q-Marke (Sprungziel)",
-			L"Marca Q (pouso)", L"Q-markering", L"Znacznik Q", L"Q işareti"));
+			L"Marca Q (pouso)", L"Q-markering", L"Znacznik Q", L"Q işareti"),
+			LL14(L"ゲームBGMの無限ループ戻り先（Q位置）を設定します", L"Set BGM loop return point (Q target for J jump)",
+				L"Point de retour de boucle BGM (Q)", L"Punto di ritorno loop BGM (Q)", L"Punto de retorno de bucle BGM (Q)", L"무한 루프 돌아올 위치(Q) 지정", L"设置 BGM 循环返回点（Q）", L"نقطة عودة الحلقة Q", L"Точка возврата цикла BGM (Q)", L"Rücksprungziel für Endlosschleife (Q)", L"Ponto de retorno de loop (Q)", L"Terugkeerpunt lus (Q)", L"Punkt powrotu pętli (Q)", L"Döngü dönüş noktası (Q)"));
 		mark->AddCommand(9023, LL14(
 			L"Jジャンプ", L"J jump", L"Saut J", L"Salto J", L"Salto J",
 			L"J 점프", L"J跳转", L"قفزة J", L"Прыжок J", L"J-Sprung",
-			L"Salto J", L"J-sprong", L"Skok J", L"J atlayışı"));
+			L"Salto J", L"J-sprong", L"Skok J", L"J atlayışı"),
+			LL14(L"ここへ到達したら Q マークへ戻ってループ再生し続けます", L"Jump back to Q mark when playback reaches this point",
+				L"Revenir à la marque Q ici", L"Torna al segno Q qui", L"Volver a la marca Q aquí", L"여기 도달 시 Q 마크로 점프", L"播放到此处时跳回 Q 标记循环", L"العودة إلى Q هنا", L"Переход обратно к метке Q", L"Hier zur Q-Marke zurückspringen", L"Voltar para a marca Q aqui", L"Terugspringen naar Q", L"Skocz z powrotem do Q", L"Burada Q işaretine dön"));
 		CCustomPopupMenu* notate = menu.AddSubMenu(LL14(
 			L"記譜", L"Notation", L"Notation", L"Notazione", L"Notación",
 			L"기보", L"记谱", L"تدوين", L"Нотация", L"Notation",
-			L"Notação", L"Notatie", L"Notacja", L"Yazım"));
-		notate->AddCommand(9030, LL14(L"符尾↑", L"Stem up", L"Hampe haut", L"Gambo su", L"Plica arriba", L"부호↑", L"符干上", L"ساق أعلى", L"Штиль ↑", L"Hals oben", L"Haste ↑", L"Stok omhoog", L"Ogon ↑", L"Gövde ↑"));
-		notate->AddCommand(9031, LL14(L"符尾↓", L"Stem down", L"Hampe bas", L"Gambo giù", L"Plica abajo", L"부호↓", L"符干下", L"ساق أسفل", L"Штиль ↓", L"Hals unten", L"Haste ↓", L"Stok omlaag", L"Ogon ↓", L"Gövde ↓"));
-		notate->AddCommand(9032, LL14(L"ビーム切断", L"Break beam", L"Couper ligature", L"Spezza travatura", L"Romper barra", L"빔 끊기", L"断开符杠", L"قطع العارضة", L"Разорвать вязь", L"Balken trennen", L"Quebrar barra", L"Balk breken", L"Przerwij belkę", L"Kirişi kes"));
-		notate->AddCommand(9033, LL14(L"スラー開始", L"Slur start", L"Début liaison", L"Inizio legatura", L"Inicio ligadura", L"슬러 시작", L"连线开始", L"بداية الربط", L"Начало лиги", L"Bogen Anfang", L"Início ligadura", L"Boog start", L"Początek łuku", L"Bağ başlangıç"));
-		notate->AddCommand(9034, LL14(L"スラー終了", L"Slur end", L"Fin liaison", L"Fine legatura", L"Fin ligadura", L"슬러 끝", L"连线结束", L"نهاية الربط", L"Конец лиги", L"Bogen Ende", L"Fim ligadura", L"Boog einde", L"Koniec łuku", L"Bağ sonu"));
-		notate->AddCommand(9035, LL14(L"クレッシェンド", L"Crescendo", L"Crescendo", L"Crescendo", L"Crescendo", L"크레셴도", L"渐强", L"cresc", L"Крещендо", L"Crescendo", L"Crescendo", L"Crescendo", L"Crescendo", L"Crescendo"));
-		notate->AddCommand(9036, LL14(L"デクレッシェンド", L"Diminuendo", L"Diminuendo", L"Diminuendo", L"Diminuendo", L"디미누엔도", L"渐弱", L"dim", L"Диминуэндо", L"Diminuendo", L"Diminuendo", L"Diminuendo", L"Diminuendo", L"Diminuendo"));
-		notate->AddCommand(9037, LL14(L"調号…", L"Key signature…", L"Armature…", L"Armatura…", L"Armadura…", L"조표…", L"调号…", L"دليل…", L"Тональность…", L"Vorzeichen…", L"Armadura…", L"Toonsoort…", L"Tonacja…", L"Armatür…"));
+			L"Notação", L"Notatie", L"Notacja", L"Yazım"),
+			LL14(L"符尾の向き・ビーム・スラー・強弱記号・調号・拍子を整えます", L"Adjust stem direction, beams, slurs, dynamics, key signature, and meter",
+				L"Hampes, ligatures, liaisons, nuances, armure", L"Gambi, travature, legature, dinamiche", L"Plicas, barras, ligaduras, matices", L"음표 기둥·슬러·강약·조표·박자 설정", L"调整符干、连线、渐强渐弱、调号与拍号", L"ضبط التدوين الموسيقي", L"Штили, лиги, динамика, тональность, размер", L"Hälse, Balken, Bögen, Dynamik, Takt", L"Hastes, ligaduras, dinâmica e compasso", L"Stokken, bogen, dynamiek en maat", L"Ogonki, łuki, dynamika i metrum", L"Gövde, bağ, dinamik ve ölçü"));
+		notate->AddCommand(9030, LL14(L"符尾↑", L"Stem up", L"Hampe haut", L"Gambo su", L"Plica arriba", L"부호↑", L"符干上", L"ساق أعلى", L"Штиль ↑", L"Hals oben", L"Haste ↑", L"Stok omhoog", L"Ogon ↑", L"Gövde ↑"),
+			LL14(L"選択中の音符の棒（符尾）を上向きにします", L"Force selected note stems upward", L"Hampes vers le haut", L"Gambi verso l'alto", L"Plicas hacia arriba", L"선택 음표 기둥을 위로", L"将选中音符的符干朝上", L"توجيه الساق لأعلى", L"Направить штили вверх", L"Notenhälse nach oben", L"Hastes para cima", L"Stokken omhoog", L"Ogonki w górę", L"Gövdeleri yukarı al"));
+		notate->AddCommand(9031, LL14(L"符尾↓", L"Stem down", L"Hampe bas", L"Gambo giù", L"Plica abajo", L"부호↓", L"符干下", L"ساق أسفل", L"Штиль ↓", L"Hals unten", L"Haste ↓", L"Stok omlaag", L"Ogon ↓", L"Gövde ↓"),
+			LL14(L"選択中の音符の棒（符尾）を下向きにします", L"Force selected note stems downward", L"Hampes vers le bas", L"Gambi verso il basso", L"Plicas hacia abajo", L"선택 음표 기둥을 아래로", L"将选中音符的符干朝下", L"توجيه الساق لأسفل", L"Направить штили вниз", L"Notenhälse nach unten", L"Hastes para baixo", L"Stokken omlaag", L"Ogonki w dół", L"Gövdeleri aşağı al"));
+		notate->AddCommand(9032, LL14(L"ビーム切断", L"Break beam", L"Couper ligature", L"Spezza travatura", L"Romper barra", L"빔 끊기", L"断开符杠", L"قطع العارضة", L"Разорвать вязь", L"Balken trennen", L"Quebrar barra", L"Balk breken", L"Przerwij belkę", L"Kirişi kes"),
+			LL14(L"8分・16分音符をつなぐ横線（連桁）をここで切り離します", L"Split beamed 8th/16th notes at the selected note", L"Séparer les croches liées", L"Spezza collegamento crome", L"Separar corcheas unidas", L"이어진 8/16분음표 묶음 끊기", L"在此处断开连音符杠", L"فصل العارضة", L"Разорвать ребро вязки", L"Balkengruppe trennen", L"Separar feixe", L"Waardestreep splitsen", L"Rozdziel belkowanie", L"Kiriş grubunu böl"));
+		notate->AddCommand(9033, LL14(L"スラー開始", L"Slur start", L"Début liaison", L"Inizio legatura", L"Inicio ligadura", L"슬러 시작", L"连线开始", L"بداية الربط", L"Начало лиги", L"Bogen Anfang", L"Início ligadura", L"Boog start", L"Początek łuku", L"Bağ başlangıç"),
+			LL14(L"滑らかに繋げて演奏するスラー記号の開始点を置きます", L"Place slur start marking at this position", L"Début de liaison d'expression", L"Inizio legatura espressiva", L"Inicio de ligadura", L"슬러(이음줄) 시작 배치", L"放置连线开始记号", L"بداية القوس", L"Начало фразировочной лиги", L"Legatobogen beginnen", L"Início da ligadura", L"Start legatoboog", L"Początek łuku legato", L"Bağ başlangıcı koy"));
+		notate->AddCommand(9034, LL14(L"スラー終了", L"Slur end", L"Fin liaison", L"Fine legatura", L"Fin ligadura", L"슬러 끝", L"连线结束", L"نهاية الربط", L"Конец лиги", L"Bogen Ende", L"Fim ligadura", L"Boog einde", L"Koniec łuku", L"Bağ sonu"),
+			LL14(L"スラー記号の終了点を置きます", L"Place slur end marking at this position", L"Fin de liaison d'expression", L"Fine legatura espressiva", L"Fin de ligadura", L"슬러(이음줄) 끝 배치", L"放置连线结束记号", L"نهاية القوس", L"Конец фразировочной лиги", L"Legatobogen beenden", L"Fim da ligadura", L"Einde legatoboog", L"Koniec łuku legato", L"Bağ sonu koy"));
+		notate->AddCommand(9035, LL14(L"クレッシェンド", L"Crescendo", L"Crescendo", L"Crescendo", L"Crescendo", L"크레셴도", L"渐强", L"cresc", L"Крещендо", L"Crescendo", L"Crescendo", L"Crescendo", L"Crescendo", L"Crescendo"),
+			LL14(L"だんだん強くする記号（cresc.）を置きます", L"Insert crescendo (<) hairpin mark", L"Insérer un crescendo", L"Inserisci crescendo", L"Insertar crescendo", L"점점 세게(cresc.) 기호 배치", L"放置渐强记号", L"علامة تصاعد الصوت", L"Вставить крещендо", L"Crescendo einfügen", L"Inserir crescendo", L"Crescendo invoegen", L"Wstaw crescendo", L"Crescendo ekle"));
+		notate->AddCommand(9036, LL14(L"デクレッシェンド", L"Diminuendo", L"Diminuendo", L"Diminuendo", L"Diminuendo", L"디미누엔도", L"渐弱", L"dim", L"Диминуэндо", L"Diminuendo", L"Diminuendo", L"Diminuendo", L"Diminuendo", L"Diminuendo"),
+			LL14(L"だんだん弱くする記号（dim.）を置きます", L"Insert diminuendo (>) hairpin mark", L"Insérer un diminuendo", L"Inserisci diminuendo", L"Insertar diminuendo", L"점점 여리게(dim.) 기호 배치", L"放置渐弱记号", L"علامة خفوت الصوت", L"Вставить диминуэндо", L"Diminuendo einfügen", L"Inserir diminuendo", L"Diminuendo invoegen", L"Wstaw diminuendo", L"Diminuendo ekle"));
+		notate->AddCommand(9037, LL14(L"調号…", L"Key signature…", L"Armature…", L"Armatura…", L"Armadura…", L"조표…", L"调号…", L"دليل…", L"Тональность…", L"Vorzeichen…", L"Armadura…", L"Toonsoort…", L"Tonacja…", L"Armatür…"),
+			LL14(L"この位置以降の調号（ハ長調・ト長調など♯/♭の数）を設定します", L"Set key signature from this bar onward", L"Définir l'armure", L"Imposta armatura", L"Fijar armadura", L"이 위치부터 조표 설정", L"设置此处的调号", L"تعيين دليل المقام", L"Задать тональность", L"Vorzeichen setzen", L"Definir armadura", L"Toonsoort instellen", L"Ustaw tonację", L"Armatür ayarla"));
 		notate->AddCommand(9040, LL14(L"拍子・移調…", L"Meter / transpose…", L"Mesure / transposition…", L"Misura / trasposizione…", L"Compás / transposición…",
-			L"박자·이조…", L"拍号·移调…", L"إيقاع / نقل…", L"Размер / трансп.…", L"Takt / Transponieren…", L"Compasso / transpor…", L"Maat / transp.…", L"Metrum / transp.…", L"Ölçü / transp.…"));
+			L"박자·이조…", L"拍号·移调…", L"إيقاع / نقل…", L"Размер / трансп.…", L"Takt / Transponieren…", L"Compasso / transpor…", L"Maat / transp.…", L"Metrum / transp.…", L"Ölçü / transp.…"),
+			LL14(L"拍子（4/4・3/4・6/8等）や曲の移調を開いて設定します", L"Open layout palette to change meter or transpose notes", L"Changer la mesure ou transposer", L"Cambia misura o trasponi", L"Cambiar compás o transponer", L"박자 변경 및 이조 설정", L"修改拍号或进行移调", L"تغيير الإيقاع أو النقل", L"Изменить размер или транспонировать", L"Taktart ändern oder transponieren", L"Alterar compasso ou transpor", L"Maat wijzigen of transponeren", L"Zmień metrum lub transponuj", L"Ölçü veya transpoze ayarla"));
 		CCustomPopupMenu* rec = menu.AddSubMenu(LL14(
 			L"録音", L"Record", L"Enregistrement", L"Registrazione", L"Grabación",
 			L"녹음", L"录音", L"تسجيل", L"Запись", L"Aufnahme",
-			L"Gravação", L"Opname", L"Nagrywanie", L"Kayıt"));
-		rec->AddCheck(9050, LL14(L"メトロノーム", L"Metronome", L"Métronome", L"Metronomo", L"Metrónomo", L"메트로놈", L"节拍器", L"مترونوم", L"Метроном", L"Metronom", L"Metrônomo", L"Metronoom", L"Metronom", L"Metronom"), m_midiIn.metroOn);
-		rec->AddCheck(9051, LL14(L"オーバーダブ", L"Overdub", L"Overdub", L"Overdub", L"Overdub", L"오버더빙", L"叠加录音", L"تسجيل فوق", L"Овердаб", L"Overdub", L"Overdub", L"Overdub", L"Overdub", L"Overdub"), m_midiIn.overdub);
-		rec->AddCheck(9052, LL14(L"クオンタイズOFF", L"Quant OFF", L"Quant OFF", L"Quant OFF", L"Cuant OFF", L"양자화 OFF", L"量化关", L"كمية OFF", L"Квант OFF", L"Quant AUS", L"Quant OFF", L"Quant UIT", L"Kwant OFF", L"Quant KAPALI"), m_midiIn.quant == SC_QUANT_OFF);
-		rec->AddCheck(9053, LL14(L"クオンタイズ弱", L"Quant Weak", L"Quant faible", L"Quant debole", L"Cuant suave", L"양자화 약", L"量化弱", L"كمية ضعيفة", L"Квант слаб.", L"Quant schwach", L"Quant fraco", L"Quant zwak", L"Kwant słaby", L"Quant zayıf"), m_midiIn.quant == SC_QUANT_WEAK);
-		rec->AddCheck(9054, LL14(L"クオンタイズ強", L"Quant Strong", L"Quant fort", L"Quant forte", L"Cuant fuerte", L"양자화 강", L"量化强", L"كمية قوية", L"Квант сильн.", L"Quant stark", L"Quant forte", L"Quant sterk", L"Kwant silny", L"Quant güçlü"), m_midiIn.quant == SC_QUANT_STRONG);
-		rec->AddCheck(9055, LL14(L"スイング", L"Quant Swing", L"Swing", L"Swing", L"Swing", L"스윙", L"摇摆", L"سوينغ", L"Свинг", L"Swing", L"Swing", L"Swing", L"Swing", L"Swing"), m_midiIn.quant == SC_QUANT_SWING);
-		rec->AddCheck(9056, LL14(L"ベロシティ線形", L"Vel Linear", L"Vel linéaire", L"Vel lineare", L"Vel lineal", L"벨로시티 선형", L"力度线性", L"سرعة خطية", L"Ве. линейн.", L"Vel linear", L"Vel linear", L"Vel lineair", L"Vel liniowa", L"Vel doğrusal"), m_midiIn.velCurve == SC_VEL_LINEAR);
-		rec->AddCheck(9057, LL14(L"ベロシティ軟", L"Vel Soft", L"Vel douce", L"Vel morbida", L"Vel suave", L"벨로시티 소프트", L"力度柔和", L"سرعة ناعمة", L"Vel мягк.", L"Vel weich", L"Vel suave", L"Vel zacht", L"Vel miękka", L"Vel yumuşak"), m_midiIn.velCurve == SC_VEL_SOFT);
-		rec->AddCheck(9058, LL14(L"ベロシティ固定", L"Vel Fixed", L"Vel fixe", L"Vel fissa", L"Vel fija", L"벨로시티 고정", L"力度固定", L"سرعة ثابتة", L"Vel фикс.", L"Vel fest", L"Vel fixa", L"Vel vast", L"Vel stała", L"Vel sabit"), m_midiIn.velCurve == SC_VEL_FIXED);
-		notate->AddCheck(9039, LL14(L"グリッド強調", L"Grid emphasis", L"Grille", L"Griglia", L"Cuadrícula", L"그리드 강조", L"网格强调", L"شبكة", L"Сетка", L"Raster", L"Grade", L"Raster", L"Siatka", L"Izgara"), m_ui.gridEmph);
+			L"Gravação", L"Opname", L"Nagrywanie", L"Kayıt"),
+			LL14(L"MIDIキーボード録音時のメトロノーム・クオンタイズ・強弱カーブ設定", L"MIDI keyboard recording settings: metronome, quantize, velocity curve",
+				L"Réglages d'enregistrement MIDI", L"Impostazioni registrazione MIDI", L"Ajustes de grabación MIDI", L"MIDI 녹음 메트로놈·양자화·벨로시티 설정", L"MIDI 录音节拍器、量化与力度曲线设置", L"إعدادات تسجيل MIDI", L"Настройки записи MIDI", L"MIDI-Aufnahme-Optionen", L"Opções de gravação MIDI", L"MIDI-opname-instellingen", L"Ustawienia nagrywania MIDI", L"MIDI kayıt ayarları"));
+		rec->AddCheck(9050, LL14(L"メトロノーム", L"Metronome", L"Métronome", L"Metronomo", L"Metrónomo", L"메트로놈", L"节拍器", L"مترونوم", L"Метроном", L"Metronom", L"Metrônomo", L"Metronoom", L"Metronom", L"Metronom"), m_midiIn.metroOn,
+			LL14(L"リアルタイム録音中にクリック音を鳴らしてリズムを取りやすくします", L"Play click track during realtime MIDI recording", L"Clic pendant l'enregistrement", L"Click durante la registrazione", L"Clic durante la grabación", L"녹음 중 박자 클릭음 재생", L"实时录音时播放节拍器滴答声", L"تشغيل صوت المترونوم", L"Щелчки метронома при записи", L"Klick bei Aufnahme abspielen", L"Clique durante gravação", L"Klik tijdens opname", L"Klik podczas nagrywania", L"Kayıtta metronom çal"));
+		rec->AddCheck(9051, LL14(L"オーバーダブ", L"Overdub", L"Overdub", L"Overdub", L"Overdub", L"오버더빙", L"叠加录音", L"تسجيل فوق", L"Овердаб", L"Overdub", L"Overdub", L"Overdub", L"Overdub", L"Overdub"), m_midiIn.overdub,
+			LL14(L"既存の音符を消さずに上から新しい演奏を重ね録りします", L"Layer newly recorded notes on top of existing notes", L"Superposer sans effacer", L"Sovraincidi senza cancellare", L"Grabar encima sin borrar", L"기존 음표를 지우지 않고 덧녹음", L"不清除旧音符直接叠加录制", L"تسجيل فوق النغمات الموجودة", L"Записывать поверх существующих нот", L"Über bestehende Noten aufnehmen", L"Gravar por cima", L"Over bestaande noten opnemen", L"Nagrywaj na istniejących nutach", L"Mevcut notaların üstüne kaydet"));
+		rec->AddCheck(9052, LL14(L"クオンタイズOFF", L"Quant OFF", L"Quant OFF", L"Quant OFF", L"Cuant OFF", L"양자화 OFF", L"量化关", L"كمية OFF", L"Квант OFF", L"Quant AUS", L"Quant OFF", L"Quant UIT", L"Kwant OFF", L"Quant KAPALI"), m_midiIn.quant == SC_QUANT_OFF,
+			LL14(L"弾いた通りのタイミングでそのまま録音します（補正なし）", L"Record exact timing with no grid snapping", L"Enregistrer sans correction", L"Registra senza quantizzazione", L"Grabar sin cuantización", L"타이밍 보정 없이 그대로 녹음", L"不校正节奏按原样录制", L"بدون تصحيح توقيت", L"Без выравнивания по сетке", L"Ohne Rasterkorrektur aufnehmen", L"Sem quantização", L"Zonder kwantisatie", L"Bez kwantyzacji", L"Zaman düzeltme kapalı"));
+		rec->AddCheck(9053, LL14(L"クオンタイズ弱", L"Quant Weak", L"Quant faible", L"Quant debole", L"Cuant suave", L"양자화 약", L"量化弱", L"كمية ضعيفة", L"Квант слаб.", L"Quant schwach", L"Quant fraco", L"Quant zwak", L"Kwant słaby", L"Quant zayıf"), m_midiIn.quant == SC_QUANT_WEAK,
+			LL14(L"人間味を残しつつ少しだけ拍のグリッドへ寄せます", L"Gently pull recorded notes partway toward the grid", L"Correction légère", L"Correzione leggera", L"Corrección suave", L"자연스러움을 유지하며 약하게 보정", L"轻度对齐网格保留演奏感", L"محاذاة خفيفة", L"Мягкое выравнивание по сетке", L"Leicht zum Raster ziehen", L"Quantização suave", L"Lichte kwantisatie", L"Słaba kwantyzacja", L"Hafif zaman düzeltme"));
+		rec->AddCheck(9054, LL14(L"クオンタイズ強", L"Quant Strong", L"Quant fort", L"Quant forte", L"Cuant fuerte", L"양자화 강", L"量化强", L"كمية قوية", L"Квант сильн.", L"Quant stark", L"Quant forte", L"Quant sterk", L"Kwant silny", L"Quant güçlü"), m_midiIn.quant == SC_QUANT_STRONG,
+			LL14(L"録音した音符をきっちり拍のグリッドに揃えます", L"Snap recorded notes tightly onto the beat grid", L"Alignement strict sur la grille", L"Allineamento preciso", L"Ajuste exacto a la rejilla", L"박자 격자에 정확히 맞춤", L"严格对齐节拍网格", L"محاذاة دقيقة للشبكة", L"Точная привязка к сетке", L"Exakt am Raster ausrichten", L"Quantização forte", L"Sterke kwantisatie", L"Silna kwantyzacja", L"Tam ızgara hizalama"));
+		rec->AddCheck(9055, LL14(L"スイング", L"Quant Swing", L"Swing", L"Swing", L"Swing", L"스윙", L"摇摆", L"سوينغ", L"Свинг", L"Swing", L"Swing", L"Swing", L"Swing", L"Swing"), m_midiIn.quant == SC_QUANT_SWING,
+			LL14(L"ジャズやシャッフル風に跳ねたリズムへ揃えます", L"Quantize with a swung/shuffled groove", L"Quantification swing", L"Quantizzazione swing", L"Cuantización swing", L"스윙 리듬으로 보정", L"按摇摆律动对齐", L"إيقاع سوينغ", L"Выравнивание со свингом", L"Mit Swing-Groove quantisieren", L"Quantização swing", L"Swing-kwantisatie", L"Kwantyzacja swing", L"Swing ritmine hizala"));
+		rec->AddCheck(9056, LL14(L"ベロシティ線形", L"Vel Linear", L"Vel linéaire", L"Vel lineare", L"Vel lineal", L"벨로시티 선형", L"力度线性", L"سرعة خطية", L"Ве. линейн.", L"Vel linear", L"Vel linear", L"Vel lineair", L"Vel liniowa", L"Vel doğrusal"), m_midiIn.velCurve == SC_VEL_LINEAR,
+			LL14(L"鍵盤を弾いた強さをそのまま録音します", L"Record keyboard velocity as played", L"Vélocité telle que jouée", L"Velocity lineare", L"Velocidad tal como se toca", L"건반 세기 그대로 기록", L"按实际弹奏力度录制", L"تسجيل السرعة كما هي", L"Линейная кривая велосити", L"Anschlagstärke unverändert", L"Velocidade linear", L"Lineaire aanslag", L"Liniowa dynamika", L"Doğrusal şiddet"));
+		rec->AddCheck(9057, LL14(L"ベロシティ軟", L"Vel Soft", L"Vel douce", L"Vel morbida", L"Vel suave", L"벨로시티 소프트", L"力度柔和", L"سرعة ناعمة", L"Vel мягк.", L"Vel weich", L"Vel suave", L"Vel zacht", L"Vel miękka", L"Vel yumuşak"), m_midiIn.velCurve == SC_VEL_SOFT,
+			LL14(L"弱く弾いても音が出やすい柔らかい強弱カーブにします", L"Soft velocity curve — easier to reach comfortable volume", L"Courbe douce", L"Curva morbida", L"Curva suave", L"부드러운 벨로시티 커브", L"柔和力度曲线", L"منحنى سرعة ناعم", L"Мягкая кривая велосити", L"Weiche Anschlagskurve", L"Curva suave", L"Zachte aanslagcurve", L"Miękka krzywa dynamiki", L"Yumuşak şiddet eğrisi"));
+		rec->AddCheck(9058, LL14(L"ベロシティ固定", L"Vel Fixed", L"Vel fixe", L"Vel fissa", L"Vel fija", L"벨로시티 고정", L"力度固定", L"سرعة ثابتة", L"Vel фикс.", L"Vel fest", L"Vel fixa", L"Vel vast", L"Vel stała", L"Vel sabit"), m_midiIn.velCurve == SC_VEL_FIXED,
+			LL14(L"弾く強さに関係なく一定の音量で揃えて録音します", L"Record every note at a fixed uniform velocity", L"Vélocité fixe", L"Velocity fissa", L"Velocidad fija", L"일정한 세기로 고정 녹음", L"以固定统一力度录制", L"سرعة ثابتة", L"Фиксированная велосити", L"Feste Anschlagstärke", L"Velocidade fixa", L"Vaste aanslagsterkte", L"Stała głośność", L"Sabit şiddet"));
+		notate->AddCheck(9039, LL14(L"グリッド強調", L"Grid emphasis", L"Grille", L"Griglia", L"Cuadrícula", L"그리드 강조", L"网格强调", L"شبكة", L"Сетка", L"Raster", L"Grade", L"Raster", L"Siatka", L"Izgara"), m_ui.gridEmph,
+			LL14(L"拍の縦線をくっきり表示して音符の位置を見やすくします", L"Draw clearer beat grid lines on the staff", L"Afficher les lignes de temps plus nettement", L"Evidenzia la griglia dei battiti", L"Resaltar la cuadrícula", L"박자 세로선 강조 표시", L"加粗显示节拍网格线", L"توضيح خطوط الشبكة", L"Подчеркнуть сетку долей", L"Taktraster hervorheben", L"Destacar grade de batidas", L"Maatgrid benadrukken", L"Podkreśl siatkę taktów", L"Izgara çizgilerini belirginleştir"));
 		if (delN > 1) {
 			for (int di = 0; di < delN; di++) {
 				const int ei = delMarks[di];
@@ -5374,109 +5501,157 @@ void CSasamiMidiScoreDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 					lab.Format(L"%s J", del);
 				else
 					lab.Format(L"%s #%d", del, di + 1);
-				menu.AddCommand(9100 + di, lab);
+				menu.AddCommand(9100 + di, lab, LL14(L"この位置に置かれた記号を削除します", L"Delete this mark at the clicked position", L"Supprimer cette marque", L"Elimina questo segno", L"Eliminar esta marca", L"이 마크를 삭제합니다", L"删除此处的标记", L"حذف هذه العلامة", L"Удалить эту метку", L"Dieses Zeichen löschen", L"Apagar esta marca", L"Deze markering verwijderen", L"Usuń ten znak", L"Bu işareti sil"));
 			}
 			menu.AddCommand(9120, LL14(
 			L"重なっているマークをすべて削除", L"Delete all overlapping marks", L"Supprimer toutes les marques superposées", L"Elimina tutti i segni sovrapposti", L"Borrar todas las marcas superpuestas",
 			L"겹친 마크 모두 삭제", L"删除所有重叠标记", L"حذف كل العلامات المتداخلة", L"Удалить все совпадающие знаки", L"Alle überlappenden Zeichen löschen",
-			L"Apagar todas as marcas sobrepostas", L"Alle overlappende markeringen wissen", L"Usuń wszystkie nachodzące znaki", L"Çakışan tüm işaretleri sil"));
+			L"Apagar todas as marcas sobrepostas", L"Alle overlappende markeringen wissen", L"Usuń wszystkie nachodzące znaki", L"Çakışan tüm işaretleri sil"),
+			LL14(L"この位置に重なって置かれている記号をすべて一括削除します", L"Remove every mark stacked at this tick", L"Tout supprimer ici", L"Elimina tutti i segni qui", L"Borrar todas las marcas aquí", L"겹친 마크를 한 번에 삭제", L"一次性删除此处全部重叠标记", L"حذف جميع العلامات هنا", L"Удалить все знаки в этой точке", L"Alle Zeichen an dieser Stelle entfernen", L"Remover todas as marcas aqui", L"Alle markeringen hier verwijderen", L"Usuń wszystkie znaki w tym miejscu", L"Buradaki tüm işaretleri sil"));
 		} else if (markEv >= 0) {
 			menu.AddCommand(9024, LL14(
 				L"このマークを削除", L"Delete this mark", L"Supprimer cette marque", L"Elimina questo segno", L"Eliminar esta marca",
 				L"이 마크 삭제", L"删除此标记", L"حذف هذه العلامة", L"Удалить метку", L"Marke löschen",
-				L"Excluir esta marca", L"Markering verwijderen", L"Usuń znacznik", L"Bu işareti sil"));
+				L"Excluir esta marca", L"Markering verwijderen", L"Usuń znacznik", L"Bu işareti sil"),
+				LL14(L"右クリックしたマークを削除します", L"Remove the clicked mark", L"Supprimer la marque", L"Elimina il segno", L"Borrar la marca", L"클릭한 마크 삭제", L"删除点击的标记", L"حذف العلامة", L"Удалить метку", L"Markierung entfernen", L"Remover marca", L"Markering verwijderen", L"Usuń znak", L"İşareti sil"));
 		}
+		part->AddSeparator();
 		part->AddCommand(9001, m_ui.mute[tr]
 			? CString(LL14(L"ミュート解除", L"Unmute", L"Réactiver", L"Riattiva", L"Activar", L"음소거 해제", L"取消静音", L"إلغاء كتم", L"Включить звук", L"Stummschaltung aus", L"Ativar som", L"Dempen uit", L"Włącz dźwięk", L"Sessizi aç"))
-			: CString(LL14(L"ミュート", L"Mute", L"Muet", L"Muto", L"Silenciar", L"음소거", L"静音", L"كتم", L"Выкл. звук", L"Stumm", L"Mudo", L"Dempen", L"Wycisz", L"Sessiz")));
+			: CString(LL14(L"ミュート", L"Mute", L"Muet", L"Muto", L"Silenciar", L"음소거", L"静音", L"كتم", L"Выкл. звук", L"Stumm", L"Mudo", L"Dempen", L"Wycisz", L"Sessiz")),
+			LL14(L"このパートの音を一時的に消音／復活させます", L"Mute or unmute this part during playback", L"Couper ou réactiver cette partie", L"Silenzia o riattiva questa parte", L"Silenciar o activar esta parte", L"이 파트를 음소거/해제", L"静音或恢复该声部", L"كتم أو تشغيل هذا الجزء", L"Отключить или включить звук партии", L"Diesen Part stumm/aktiv schalten", L"Silenciar ou ativar parte", L"Partij dempen of activeren", L"Wycisz lub włącz partię", L"Bu partiyi sessize al/aç"));
 		part->AddCommand(9002, m_ui.solo[tr]
 			? CString(LL14(L"ソロ解除", L"Unsolo", L"Désolo", L"Togli solo", L"Quitar solo", L"솔로 해제", L"取消独奏", L"إلغاء منفرد", L"Снять соло", L"Solo aus", L"Tirar solo", L"Solo uit", L"Wyłącz solo", L"Soloyu kapat"))
-			: CString(LL14(L"ソロ", L"Solo", L"Solo", L"Solo", L"Solo", L"솔로", L"独奏", L"منفرد", L"Соло", L"Solo", L"Solo", L"Solo", L"Solo", L"Solo")));
+			: CString(LL14(L"ソロ", L"Solo", L"Solo", L"Solo", L"Solo", L"솔로", L"独奏", L"منفرد", L"Соло", L"Solo", L"Solo", L"Solo", L"Solo", L"Solo")),
+			LL14(L"このパートだけを単独で聴きます（他のパートを消音）", L"Listen to this part alone", L"Écouter cette partie seule", L"Ascolta solo questa parte", L"Escuchar solo esta parte", L"이 파트만 단독 재생", L"仅独奏该声部", L"سماع هذا الجزء وحده", L"Слушать только эту партию", L"Nur diesen Part hören", L"Ouvir apenas esta parte", L"Alleen deze partij horen", L"Słuchaj tylko tej partii", L"Sadece bu partiyi dinle"));
 		if (VstLivePartIsLoaded(tr + 1)) {
 			part->AddCommand(9003, LL14(
 				L"VST詳細…", L"VST details…", L"Détails VST…", L"Dettagli VST…", L"Detalles VST…",
 				L"VST 상세…", L"VST详情…", L"تفاصيل VST…", L"Сведения VST…", L"VST-Details…",
-				L"Detalhes VST…", L"VST-details…", L"Szczegóły VST…", L"VST ayrıntıları…"));
+				L"Detalhes VST…", L"VST-details…", L"Szczegóły VST…", L"VST ayrıntıları…"),
+				LL14(L"このパートに読み込まれている VST 音源の設定画面を開きます", L"Open the loaded VST synth editor window for this part", L"Ouvrir l'éditeur VST", L"Apri editor VST", L"Abrir editor VST", L"VST 음원 설정 창 열기", L"打开该声部的 VST 音源界面", L"فتح نافذة VST", L"Открыть окно VST-плагина", L"VST-Fenster öffnen", L"Abrir editor VST", L"VST-editor openen", L"Otwórz edytor VST", L"VST penceresini aç"));
 		}
 		part->AddCommand(9004, m_ui.visible[tr]
 			? CString(LL14(L"パートを無効（譜面から外す）", L"Disable part (hide from score)", L"Désactiver la partie", L"Disattiva parte", L"Desactivar parte", L"Disable part", L"禁用声部", L"Disable part", L"Отключить парту", L"Part deaktivieren", L"Desativar parte", L"Part uitschakelen", L"Wyłącz part", L"Parti devre dışı"))
-			: CString(LL14(L"パートを有効（譜面に表示）", L"Enable part (show on score)", L"Activer la partie", L"Attiva parte", L"Activar parte", L"Enable part", L"启用声部", L"Enable part", L"Включить парту", L"Part aktivieren", L"Ativar parte", L"Part inschakelen", L"Włącz part", L"Parti etkinleştir")));
+			: CString(LL14(L"パートを有効（譜面に表示）", L"Enable part (show on score)", L"Activer la partie", L"Attiva parte", L"Activar parte", L"Enable part", L"启用声部", L"Enable part", L"Включить парту", L"Part aktivieren", L"Ativar parte", L"Part inschakelen", L"Włącz part", L"Parti etkinleştir")),
+			LL14(L"このパートを五線譜の表示対象に含めるか切り替えます", L"Show or hide this part on the score", L"Afficher/masquer cette partie", L"Mostra/nascondi parte", L"Mostrar/ocultar parte", L"악보에서 이 파트 표시/숨김", L"在五线谱中显示或隐藏该声部", L"إظهار أو إخفاء الجزء", L"Показать или скрыть партию на партитуре", L"Part in der Partitur zeigen/verbergen", L"Mostrar/ocultar parte", L"Partij tonen/verbergen", L"Pokaż/ukryj partię", L"Partiyi göster/gizle"));
+		part->AddCommand(9071, m_ui.folded[tr]
+			? CString(LL14(L"このチャンネルを開く", L"Expand this channel", L"Déplier ce canal", L"Espandi questo canale", L"Expandir este canal", L"이 채널 펼치기", L"展开此通道", L"توسيع القناة", L"Развернуть канал", L"Kanal aufklappen", L"Expandir este canal", L"Kanaal uitklappen", L"Rozwiń kanał", L"Kanalı aç"))
+			: CString(LL14(L"このチャンネルを畳む", L"Collapse this channel", L"Replier ce canal", L"Comprimi questo canale", L"Plegar este canal", L"이 채널 접기", L"折叠此通道", L"طي القناة", L"Свернуть канал", L"Kanal einklappen", L"Recolher este canal", L"Kanaal inklappen", L"Zwiń kanał", L"Kanalı kapat")),
+			LL14(L"五線と音色・制御・バンドをまとめて畳み、名前だけ残します。音は鳴ります", L"Collapse the staff and every lane to the name. Playback stays", L"Replier la portée. La lecture continue", L"Comprimi il rigo. La riproduzione resta", L"Plegar el pentagrama. El sonido sigue", L"보표와 레인을 접습니다. 재생은 유지", L"收起谱表和各行。播放保留", L"طي المدرج. التشغيل يبقى", L"Свернуть стан. Звук остаётся", L"Notensystem einklappen. Wiedergabe bleibt", L"Recolher a pauta. O som continua", L"Notenbalk inklappen. Geluid blijft", L"Zwiń pięciolinię. Dźwięk zostaje", L"Porteyi kapat. Ses sürer"));
+		part->AddCommand(9072, LL14(L"音符のないチャンネルを畳む", L"Collapse channels with no notes", L"Replier les canaux sans notes", L"Comprimi i canali senza note", L"Plegar canales sin notas", L"음 없는 채널 접기", L"折叠没有音符的通道", L"طي القنوات بلا نغمات", L"Свернуть каналы без нот", L"Kanäle ohne Noten einklappen", L"Recolher canais sem notas", L"Kanalen zonder noten inklappen", L"Zwiń kanały bez nut", L"Notasız kanalları kapat"),
+			LL14(L"音符が無いチャンネルだけを名前一行にします", L"Fold only channels that contain no notes", L"Replier seulement les canaux vides", L"Solo i canali senza note", L"Solo canales sin notas", L"음이 없는 채널만 접기", L"只折叠没有音符的通道", L"القنوات الفارغة فقط", L"Только каналы без нот", L"Nur Kanäle ohne Noten", L"Só canais sem notas", L"Alleen kanalen zonder noten", L"Tylko kanały bez nut", L"Yalnızca notasız kanallar"));
+		part->AddCommand(9073, LL14(L"すべてのチャンネルを開く", L"Expand every channel", L"Déplier tous les canaux", L"Espandi tutti i canali", L"Expandir todos los canales", L"모든 채널 펼치기", L"展开全部通道", L"توسيع كل القنوات", L"Развернуть все каналы", L"Alle Kanäle aufklappen", L"Expandir todos os canais", L"Alle kanalen uitklappen", L"Rozwiń wszystkie kanały", L"Tüm kanalları aç"),
+			LL14(L"畳んであるチャンネルをすべて五線まで開きます", L"Open every collapsed channel back to its staff", L"Tout déplier", L"Espandi tutto", L"Expandir todo", L"모두 펼치기", L"全部展开", L"توسيع الكل", L"Развернуть всё", L"Alles aufklappen", L"Expandir tudo", L"Alles uitklappen", L"Rozwiń wszystko", L"Tümünü aç"));
+		part->AddCommand(9074, LL14(L"1・2・3・4・10 だけ開く", L"Show channels 1, 2, 3, 4 and 10", L"Afficher 1, 2, 3, 4 et 10", L"Mostra 1, 2, 3, 4 e 10", L"Mostrar 1, 2, 3, 4 y 10", L"1, 2, 3, 4, 10만 펼치기", L"只展开 1、2、3、4、10", L"إظهار 1 و2 و3 و4 و10", L"Показать 1, 2, 3, 4 и 10", L"1, 2, 3, 4 und 10 zeigen", L"Mostrar 1, 2, 3, 4 e 10", L"Toon 1, 2, 3, 4 en 10", L"Pokaż 1, 2, 3, 4 i 10", L"1, 2, 3, 4 ve 10'u göster"),
+			LL14(L"よく使うチャンネルだけ五線を出し、ほかは名前一行に畳みます", L"Open the usual channels and collapse the rest to a name", L"Ouvrir les canaux usuels", L"Apri i canali usuali", L"Abrir los canales habituales", L"자주 쓰는 채널만 펼치기", L"只展开常用通道", L"القنوات المعتادة فقط", L"Только обычные каналы", L"Nur die üblichen Kanäle", L"Só os canais habituais", L"Alleen de gewone kanalen", L"Tylko zwykłe kanały", L"Yalnızca olağan kanallar"));
+		part->AddSeparator();
 		part->AddCommand(9005,
 			m_ui.clefAuto[tr] ? L"譜表: 自動→ト音"
 			: (m_ui.clef[tr] == 0 ? L"譜表: ト音→ヘ音"
 			: (m_ui.clef[tr] == 1 ? L"譜表: ヘ音→大譜表"
 			: (m_ui.clef[tr] == 2 ? L"譜表: 大譜表→ドラム"
-			: L"譜表: ドラム→自動"))));
+			: L"譜表: ドラム→自動"))),
+			LL14(L"このパートの五線譜表示（自動 / ト音 / ヘ音 / 大譜表 / ドラム）を順送りします", L"Cycle clef style for this part: Auto / Treble / Bass / Grand / Drum",
+				L"Changer le type de clé de cette partie", L"Cambia chiave della parte", L"Cambiar clave de esta parte", L"이 파트의 보표(자동/높은/낮은/대보표/드럼) 전환", L"切换该声部的谱号样式", L"تغيير مفتاح المدرج", L"Переключить ключ партии", L"Schlüssel für diesen Part wechseln", L"Alternar clave da parte", L"Sleutel van partij wisselen", L"Zmień klucz partii", L"Parti anahtarını değiştir"));
 		if (ScMidiPartIsDrum(m_doc.ev, m_doc.evCount, tr, 0)) {
 			part->AddCommand(9013, LL14(
 				L"メロディパートにする（リズム解除）", L"Make melodic (clear rhythm)", L"Partie mélodique (ôter rythme)", L"Parti melodica (togli ritmo)", L"Parte melódica (quitar ritmo)",
 				L"멜로디 파트로 (리듬 해제)", L"改为旋律（解除节奏）", L"جزء لحني (إلغاء الإيقاع)", L"Мелодическая партия (снять ритм)", L"Melodisch (Rhythmus aus)",
-				L"Parte melódica (tirar ritmo)", L"Melodisch (ritme uit)", L"Partia melodyczna (wyłącz rytm)", L"Melodik parti (ritmi kapat)"));
+				L"Parte melódica (tirar ritmo)", L"Melodisch (ritme uit)", L"Partia melodyczna (wyłącz rytm)", L"Melodik parti (ritmi kapat)"),
+				LL14(L"ドラム設定を解除して通常のメロディ楽器パートに戻します", L"Switch from drum kit back to a melodic instrument part",
+					L"Revenir en partie mélodique", L"Torna a parte melodica", L"Volver a parte melódica", L"일반 멜로디 파트로 되돌림", L"解除鼓组改回普通旋律声部", L"تحويل لجزء لحني", L"Вернуть мелодический режим", L"Zurück zu Melodie-Part", L"Voltar a parte melódica", L"Terug naar melodisch", L"Zmień na partię melodyczną", L"Melodik partiye çevir"));
 		} else {
 			part->AddCommand(9013, LL14(
 				L"ドラムパートにする（GS/XGリズム）", L"Make drum part (GS/XG rhythm)", L"Partie batterie (rythme GS/XG)", L"Parti batteria (ritmo GS/XG)", L"Parte batería (ritmo GS/XG)",
 				L"드럼 파트로 (GS/XG 리듬)", L"改为鼓组（GS/XG节奏）", L"جزء طبول (إيقاع GS/XG)", L"Ударная партия (ритм GS/XG)", L"Drum-Part (GS/XG-Rhythmus)",
-				L"Parte bateria (ritmo GS/XG)", L"Drum-partij (GS/XG-ritme)", L"Partia perkusji (rytm GS/XG)", L"Davul parti (GS/XG ritim)"));
+				L"Parte bateria (ritmo GS/XG)", L"Drum-partij (GS/XG-ritme)", L"Partia perkusji (rytm GS/XG)", L"Davul parti (GS/XG ritim)"),
+				LL14(L"このチャンネルをドラムキット専用パート（GS/XGリズム）にします", L"Configure this channel as a GS/XG drum kit part",
+					L"Passer ce canal en batterie GS/XG", L"Imposta canale come batteria", L"Convertir en parte de batería", L"이 채널을 드럼 파트로 설정", L"将该声部设为 GS/XG 鼓组", L"تحويل إلى جزء طبول", L"Сделать канал ударным (GS/XG)", L"Diesen Kanal als Drum-Part nutzen", L"Definir como bateria", L"Als drumpartij instellen", L"Ustaw jako perkusję", L"Davul partisi yap"));
 		}
 		part->AddCommand(9007, LL14(
 			L"全トラックを大譜表に", L"All tracks → grand staff", L"Toutes les pistes → grande portée", L"Tutte le tracce → pentagramma grande", L"Todas las pistas → gran pentagrama",
 			L"모든 트랙 → 대보표", L"全部轨道→大谱表", L"كل المسارات → مدرج كبير", L"Все дорожки → большой стан", L"Alle Spuren → Akkolade",
-			L"Todas as faixas → pauta grande", L"Alle tracks → groot notenbalk", L"Wszystkie ścieżki → wielka pięciolinia", L"Tüm parçalar → büyük porte"));
+			L"Todas as faixas → pauta grande", L"Alle tracks → groot notenbalk", L"Wszystkie ścieżki → wielka pięciolinia", L"Tüm parçalar → büyük porte"),
+			LL14(L"全パートをピアノ用の2段譜（大譜表）表示に揃えます", L"Switch every track to grand staff (treble + bass)", L"Toutes les pistes en grande portée", L"Tutte in pentagramma grande", L"Todas en gran pentagrama", L"모든 트랙을 대보표로 표시", L"全部声部改为钢琴大谱表", L"الكل إلى مدرج كبير", L"Все партии в большой нотоносец", L"Alle Spuren als Akkolade", L"Todas em pauta grande", L"Alle sporen op groot notenbalk", L"Wszystkie jako wielka pięciolinia", L"Tümünü büyük porteye al"));
 		part->AddCommand(9008, LL14(
 			L"全トラックをト音に", L"All tracks → treble", L"Toutes les pistes → clé de sol", L"Tutte le tracce → chiave di violino", L"Todas las pistas → clave de sol",
 			L"모든 트랙 → 높은음자리", L"全部轨道→高音谱号", L"كل المسارات → مفتاح صول", L"Все дорожки → скрипичный ключ", L"Alle Spuren → Violinschlüssel",
-			L"Todas as faixas → clave de sol", L"Alle tracks → vioolsleutel", L"Wszystkie ścieżki → klucz wiolinowy", L"Tüm parçalar → sol anahtarı"));
+			L"Todas as faixas → clave de sol", L"Alle tracks → vioolsleutel", L"Wszystkie ścieżki → klucz wiolinowy", L"Tüm parçalar → sol anahtarı"),
+			LL14(L"全パートを1段のト音記号譜表に揃えます", L"Switch every track to treble clef", L"Toutes les pistes en clé de sol", L"Tutte in chiave di sol", L"Todas en clave de sol", L"모든 트랙을 높은음자리표로", L"全部声部改为高音谱号", L"الكل إلى مفتاح صول", L"Все партии в скрипичный ключ", L"Alle Spuren im Violinschlüssel", L"Todas em clave de sol", L"Alle sporen in vioolsleutel", L"Wszystkie w kluczu wiolinowym", L"Tümünü sol anahtarına al"));
 		part->AddCommand(9009, LL14(
 			L"全トラックをドラム(キット)に", L"All tracks → drum/kit", L"Toutes les pistes → batterie", L"Tutte le tracce → batteria", L"Todas las pistas → batería",
 			L"모든 트랙 → 드럼/키트", L"全部轨道→鼓组", L"كل المسارات → طبول", L"Все дорожки → ударные", L"Alle Spuren → Drum/Kit",
-			L"Todas as faixas → bateria", L"Alle tracks → drum/kit", L"Wszystkie ścieżki → perkusja", L"Tüm parçalar → davul/kit"));
+			L"Todas as faixas → bateria", L"Alle tracks → drum/kit", L"Wszystkie ścieżki → perkusja", L"Tüm parçalar → davul/kit"),
+			LL14(L"全パートをドラム譜表表示にします", L"Switch every track to drum clef view", L"Toutes les pistes en batterie", L"Tutte in batteria", L"Todas en batería", L"모든 트랙을 드럼 보표로", L"全部声部改为鼓谱视图", L"الكل إلى طبول", L"Все партии в вид ударных", L"Alle Spuren als Drum-Ansicht", L"Todas em bateria", L"Alle sporen als drum", L"Wszystkie jako perkusja", L"Tümünü davul görünümüne al"));
 		menu.AddSeparator();
 	}
 	menu.AddCommand(9130, LL14(
-		L"ストラム（発音ずらし）…", L"Strum (stagger attacks)…", L"Strum (décaler l'attaque)…", L"Strum (attacco scaglionato)…", L"Strum (escalonar ataque)…",
-		L"스트럼 (발음 어긋내기)…", L"扫弦（错开发音）…", L"سترام (تأخير النغمة)…", L"Струм (сдвиг атаки)…", L"Strum (Anschlag staffeln)…",
-		L"Strum (atrasar ataque)…", L"Strum (aanzet spreiden)…", L"Strum (rozsunąć atak)…", L"Strum (vuruşu kaydır)…"));
+		L"装飾音・ストラム（じゃらん／前打音／グリッサンド）…", L"Ornaments & Strum (Grace / Gliss / Roll)…", L"Ornements & Strum…", L"Abbellimenti & Strum…", L"Adornos y Strum…",
+		L"장식음·스트럼 (전타음/글리산도)…", L"装饰音与扫弦（前打音/滑音/颤音）…", L"زخرفة وسترام…", L"Украшения и струм…", L"Verzierungen & Strum…",
+		L"Ornamentos e Strum…", L"Versieringen & Strum…", L"Ozdobniki i Strum…", L"Süslemeler ve Strum…"),
+		LL14(L"単音・和音・選択範囲に、じゃらん・前打音・複前打音・グリッサンド・モルデント・トリル・ターンを適用します", L"Apply strum, grace notes, glissando, mordent, trill, turn, or chord roll to selected notes",
+			L"Appliquer strum, appoggiature, glissando, trille…", L"Applica strum, acciaccatura, glissando, trillo…", L"Aplicar strum, apoyatura, glissando, trino…", L"단음/화음/선택 범위에 스트럼·전타음·글리산도·트릴 적용", L"对单音、和弦或选区应用扫弦、前打音、滑音、波音或颤音", L"تطبيق السترام والزخرفة والجليساندو", L"Применить струм, форшлаги, глиссандо или трель", L"Strum, Vorschlag, Glissando, Triller anwenden", L"Aplicar strum, apojatura, glissando ou trinado", L"Strum, voorslag, glissando of triller toepassen", L"Zastosuj strum, przednutkę, glissando lub tryl", L"Strum, çarpma, glissando veya tril uygula"));
 	menu.AddCommand(9006, LL14(
 		L"選択モード（鉛筆解除）", L"Select mode (exit pencil)", L"Mode selection", L"Modalita selezione", L"Modo seleccion",
-		L"Select mode", L"选择模式", L"Select mode", L"Select mode", L"Auswahlmodus", L"Modo selecao", L"Selectiemodus", L"Tryb zaznaczania", L"Secim modu"));
+		L"Select mode", L"选择模式", L"Select mode", L"Select mode", L"Auswahlmodus", L"Modo selecao", L"Selectiemodus", L"Tryb zaznaczania", L"Secim modu"),
+		LL14(L"音符入力（鉛筆）を終了して選択ツールへ切り替えます", L"Leave pencil mode and switch to the Select tool",
+			L"Revenir à l'outil sélection", L"Torna allo strumento selezione", L"Volver a la herramienta selección", L"연필 모드를 끝내고 선택 도구로 전환", L"退出音符输入切回选择工具", L"العودة لأداة التحديد", L"Перейти в режим выбора", L"Zum Auswahlwerkzeug wechseln", L"Voltar ao modo seleção", L"Naar selectiegereedschap", L"Przejdź do zaznaczania", L"Seçim moduna geç"));
 	if (m_ui.selRangeValid || m_ui.nSel > 0 || m_ui.selEv >= 0) {
 		menu.AddCommand(9060, LL14(
 			L"範囲に空白を挿入（後ろずらし）\tCtrl+Shift+I", L"Insert blank in range (shift later)\tCtrl+Shift+I", L"Insérer vide (décaler)\tCtrl+Shift+I", L"Inserisci vuoto (sposta)\tCtrl+Shift+I", L"Insertar vacío (desplazar)\tCtrl+Shift+I",
 			L"범위에 빈 구간 삽입 (뒤로 밀기)\tCtrl+Shift+I", L"在范围内插入空白（后移）\tCtrl+Shift+I", L"إدراج فراغ\tCtrl+Shift+I", L"Вставить пустоту\tCtrl+Shift+I", L"Leerraum einfügen (nach rechts)\tCtrl+Shift+I",
-			L"Inserir vazio (deslocar)\tCtrl+Shift+I", L"Leeg invoegen (opschuiven)\tCtrl+Shift+I", L"Wstaw pustkę (przesuń)\tCtrl+Shift+I", L"Boş ekle (kaydır)\tCtrl+Shift+I"));
+			L"Inserir vazio (deslocar)\tCtrl+Shift+I", L"Leeg invoegen (opschuiven)\tCtrl+Shift+I", L"Wstaw pustkę (przesuń)\tCtrl+Shift+I", L"Boş ekle (kaydır)\tCtrl+Shift+I"),
+			LL14(L"選択した長さぶんの空白を挿入し、それ以降の音符を後ろへずらします", L"Insert empty space of the selected length and push following notes right",
+				L"Insérer un espace vide et décaler la suite", L"Inserisci spazio e sposta il resto", L"Insertar espacio y desplazar el resto", L"선택한 길이만큼 빈 공간을 넣고 뒤 음표를 밉니다", L"插入选区长度的空白并将后续音符后移", L"إدراج فراغ وإزاحة ما بعده", L"Вставить паузу и сдвинуть остальные ноты", L"Leerraum einfügen und Rest verschieben", L"Inserir espaço e deslocar", L"Ruimte invoegen en opschuiven", L"Wstaw przerwę i przesuń resztę", L"Boşluk ekle ve sonrasını kaydır"));
 	}
-	menu.AddCommand(IDC_SASAMI_MIDI_SHOWALL, LL14(
+	menu.AddSeparator();
+	CCustomPopupMenu* ioMenu = menu.AddSubMenu(LL14(
+		L"ファイル・表示", L"File & View", L"Fichier & Vue", L"File e Vista", L"Archivo y Vista",
+		L"파일·표시", L"文件与视图", L"ملف وعرض", L"Файл и вид", L"Datei & Ansicht",
+		L"Arquivo e Visão", L"Bestand & Beeld", L"Plik i Widok", L"Dosya ve Görünüm"),
+		LL14(L"全32ch表示・音声書き出し・標準MIDIファイル(.mid)の読み込み/書き出し", L"Show all 32ch, audio export, and standard MIDI (.mid) import/export",
+			L"Afficher 32ch, export audio, import/export MIDI", L"Mostra 32ch, esporta audio, MIDI", L"Ver 32ch, exportar audio, MIDI", L"32ch 표시·오디오 내보내기·표준 MIDI 입출력", L"全32通道显示、音频导出与标准 MIDI 导入导出", L"عرض 32 قناة وتصدير الصوت و MIDI", L"Все 32ch, экспорт аудио и MIDI", L"Alle 32ch, Audio- & MIDI-Export", L"32ch, exportar áudio e MIDI", L"32ch, audio- en MIDI-export", L"32ch, eksport audio i MIDI", L"32ch, ses ve MIDI dışa aktarma"));
+	ioMenu->AddCommand(IDC_SASAMI_MIDI_SHOWALL, LL14(
 		L"MIDI1-32をすべて表示", L"Show all MIDI 1-32", L"Afficher MIDI 1-32", L"Mostra MIDI 1-32", L"Mostrar MIDI 1-32",
-		L"Show MIDI 1-32", L"显示全部MIDI1-32", L"Show MIDI 1-32", L"Show MIDI 1-32", L"Alle MIDI 1-32", L"Mostrar MIDI 1-32", L"Toon MIDI 1-32", L"Pokaz MIDI 1-32", L"MIDI 1-32 tumu"));
-	menu.AddCommand(IDC_SASAMI_MIDI_EXPORT, LL14(
+		L"Show MIDI 1-32", L"显示全部MIDI1-32", L"Show MIDI 1-32", L"Show MIDI 1-32", L"Alle MIDI 1-32", L"Mostrar MIDI 1-32", L"Toon MIDI 1-32", L"Pokaz MIDI 1-32", L"MIDI 1-32 tumu"),
+		LL14(L"隠れているチャンネルも含めて MIDI 1〜32 をすべて譜面に表示します", L"Display all 32 MIDI channels on the staff",
+			L"Afficher tous les 32 canaux MIDI", L"Mostra tutti i 32 canali", L"Mostrar los 32 canales", L"숨겨진 채널까지 모두 표시", L"显示全部 32 个 MIDI 通道", L"إظهار كل القنوات", L"Показать все 32 канала", L"Alle 32 MIDI-Kanäle anzeigen", L"Mostrar todos os 32 canais", L"Alle 32 kanalen tonen", L"Pokaż wszystkie 32 kanały", L"32 kanalın tümünü göster"));
+	ioMenu->AddSeparator();
+	ioMenu->AddCommand(IDC_SASAMI_MIDI_EXPORT, LL14(
 		L"音声書き出し…", L"Audio export...", L"Export audio...", L"Esporta audio...", L"Exportar audio...",
-		L"Audio export...", L"导出音频...", L"Audio export...", L"Audio export...", L"Audio export...", L"Exportar audio...", L"Audio exporteren...", L"Eksport audio...", L"Ses disa aktar..."));
-	menu.AddCommand(9087, LL14(
+		L"Audio export...", L"导出音频...", L"Audio export...", L"Audio export...", L"Audio export...", L"Exportar audio...", L"Audio exporteren...", L"Eksport audio...", L"Ses disa aktar..."),
+		LL14(L"この曲を WAV / MP3 / FLAC 等の音声ファイルとして保存します", L"Render and export the song as an audio file",
+			L"Exporter en WAV/MP3/FLAC", L"Esporta come file audio", L"Exportar como audio", L"WAV/MP3 등 오디오 파일로 저장", L"渲染并导出为音频文件", L"تصدير كملف صوتي", L"Сохранить как аудиофайл", L"Als Audiodatei speichern", L"Exportar como áudio", L"Opslaan als audio", L"Zapisz jako audio", L"Ses dosyası olarak kaydet"));
+	ioMenu->AddCommand(9087, LL14(
 		L"標準MIDIから取り込む…", L"Import standard MIDI…", L"Importer un MIDI standard…", L"Importa MIDI standard…", L"Importar MIDI estándar…",
 		L"표준 MIDI 가져오기…", L"导入标准MIDI…", L"استيراد MIDI قياسي…", L"Импорт стандартного MIDI…", L"Standard-MIDI importieren…",
-		L"Importar MIDI padrão…", L"Standaard-MIDI importeren…", L"Importuj standardowe MIDI…", L"Standart MIDI içe aktar…"));
-	menu.AddCommand(9088, LL14(
+		L"Importar MIDI padrão…", L"Standaard-MIDI importeren…", L"Importuj standardowe MIDI…", L"Standart MIDI içe aktar…"),
+		LL14(L"一般的な .mid（標準MIDIファイル）をこの譜面へ読み込みます", L"Load a standard .mid file into the score",
+			L"Importer un fichier .mid standard", L"Importa file .mid standard", L"Importar archivo .mid estándar", L"표준 .mid 파일을 악보로 불러옵니다", L"将标准 .mid 文件导入到谱面", L"استيراد ملف .mid قياسي", L"Загрузить стандартный .mid файл", L"Standard-.mid-Datei laden", L"Importar arquivo .mid", L"Standaard .mid importeren", L"Importuj plik .mid", L"Standart .mid dosyası yükle"));
+	ioMenu->AddCommand(9088, LL14(
 		L"標準MIDIに書き出す…", L"Export standard MIDI…", L"Exporter MIDI standard…", L"Esporta MIDI standard…", L"Exportar MIDI estándar…",
 		L"표준 MIDI로 내보내기…", L"导出标准MIDI…", L"تصدير MIDI قياسي…", L"Экспорт стандартного MIDI…", L"Standard-MIDI exportieren…",
 		L"Exportar MIDI padrão…", L"Standaard-MIDI exporteren…", L"Eksportuj standardowe MIDI…", L"Standart MIDI dışa aktar…"),
-		LL14(L"最長トラックに J があるときはループ回数を指定します。無いときは1回で、ループマーカーは付きません",
-			L"If the longest track has J, choose the loop count. Otherwise one pass, with no loop markers",
-			L"Si la piste la plus longue a un J, choisir les boucles. Sinon un passage, sans marqueurs",
-			L"Se la traccia più lunga ha J, scegli i cicli. Altrimenti un passaggio, senza marcatori",
-			L"Si la pista más larga tiene J, elige las repeticiones. Si no, una pasada, sin marcadores",
-			L"가장 긴 트랙에 J가 있으면 반복 횟수를 지정합니다. 없으면 1회이며 루프 마커는 없습니다",
-			L"最长轨有 J 时可指定循环次数。没有则只写一遍，不加循环标记",
-			L"إذا كان أطول مسار فيه J فاختر عدد التكرار. وإلا مرة واحدة بلا علامات حلقة",
-			L"Если у самой длинной дорожки есть J, укажите число повторов. Иначе один проход без маркеров",
-			L"Hat die längste Spur ein J, Wiederholungen wählen. Sonst ein Durchlauf ohne Marker",
-			L"Se a faixa mais longa tiver J, escolha as repetições. Senão uma vez, sem marcadores",
-			L"Heeft de langste track een J, kies de herhalingen. Anders één keer, zonder markeringen",
-			L"Jeśli najdłuższa ścieżka ma J, podaj liczbę powtórzeń. Inaczej raz, bez markerów",
-			L"En uzun kanalda J varsa tekrar sayısını seçin. Yoksa bir kez, döngü işareti yok"));
-	menu.AddSeparator();
+		LL14(L"他のDAWでも開ける標準MIDI(.mid)を書き出します。最長トラックに J があるときはループ回数を指定できます",
+			L"Export standard .mid file. If the longest track has J, choose loop count; otherwise one pass without loop markers",
+			L"Exporter en .mid standard (boucles si J présent)",
+			L"Esporta .mid standard (cicli se presente J)",
+			L"Exportar .mid estándar (bucles si hay J)",
+			L"표준 .mid 파일로 내보냅니다 (J가 있으면 반복 횟수 지정)",
+			L"导出标准 .mid 文件（最长轨有 J 时可指定循环次数）",
+			L"تصدير ملف .mid قياسي",
+			L"Экспорт стандартного .mid (с выбором повторов при наличии J)",
+			L"Standard-.mid exportieren (Wiederholungen wenn J vorhanden)",
+			L"Exportar .mid padrão",
+			L"Standaard .mid exporteren",
+			L"Eksportuj standardowy plik .mid",
+			L"Standart .mid dışa aktar"));
 	menu.AddCommand(IDC_SASAMI_MIDI_HELP, LL14(
 		L"ヘルプ", L"Help", L"Aide", L"Guida", L"Ayuda",
-		L"Help", L"帮助", L"Help", L"Help", L"Hilfe", L"Ajuda", L"Help", L"Pomoc", L"Yardim"));
+		L"Help", L"帮助", L"Help", L"Help", L"Hilfe", L"Ajuda", L"Help", L"Pomoc", L"Yardim"),
+		LL14(L"譜面の操作方法・ショートカット・コマンド一覧を開きます", L"Open score user guide, shortcuts, and command reference",
+			L"Ouvrir l'aide et les raccourcis", L"Apri guida e scorciatoie", L"Abrir ayuda y atajos", L"악보 사용법과 단축키 도움말 열기", L"打开操作指南与快捷键说明", L"فتح دليل الاستخدام", L"Открыть справку и горячие клавиши", L"Hilfe und Tastenkürzel öffnen", L"Abrir ajuda e atalhos", L"Help en sneltoetsen openen", L"Otwórz pomoc i skróty", L"Yardım ve kısayolları aç"));
 	const UINT cmd = menu.Track(point, this);
 	if (cmd == 9087) {
 		ImportStandardMidi(NULL);
@@ -5634,18 +5809,20 @@ void CSasamiMidiScoreDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 		PushDocToText();
 		InvalidateRect(m_bodyRc, FALSE);
 	}
-	else if (tr >= 0 && cmd == 9025) {
+	else if (cmd == 9025) {
 		m_ui.loopATick = (int)atTick;
 		if (m_ui.loopBTick >= 0 && m_ui.loopBTick <= m_ui.loopATick)
 			m_ui.loopBTick = -1;
 		InvalidateRect(m_bodyRc, FALSE);
+		RefreshBoundRoll();
 	}
-	else if (tr >= 0 && cmd == 9026) {
+	else if (cmd == 9026) {
 		m_ui.loopBTick = (int)atTick;
 		if (m_ui.loopATick < 0) m_ui.loopATick = 0;
 		if (m_ui.loopBTick <= m_ui.loopATick)
 			m_ui.loopBTick = m_ui.loopATick + SC_PPQN * SC_MEASURE_BEATS;
 		InvalidateRect(m_bodyRc, FALSE);
+		RefreshBoundRoll();
 	}
 	else if (tr >= 0 && cmd == 9001) {
 		m_ui.mute[tr] ^= 1;
@@ -5661,6 +5838,28 @@ void CSasamiMidiScoreDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 	}
 	else if (tr >= 0 && cmd == 9004) {
 		m_ui.visible[tr] = m_ui.visible[tr] ? 0 : 1;
+		savedata.sasamiMidiPartMask = ScStaffPackPartMask(&m_ui);
+		UpdateScrollBars();
+		InvalidateRect(m_bodyRc, FALSE);
+	}
+	else if (tr >= 0 && cmd == 9071) {
+		ScStaffToggleFold(&m_ui, tr, -1);
+		if (!m_ui.folded[tr]) m_ui.visible[tr] = 1;
+		UpdateScrollBars();
+		InvalidateRect(m_bodyRc, FALSE);
+	}
+	else if (cmd == 9072) {
+		ScStaffFoldUnused(&m_ui, m_doc.ev, m_doc.evCount);
+		UpdateScrollBars();
+		InvalidateRect(m_bodyRc, FALSE);
+	}
+	else if (cmd == 9073) {
+		ScStaffSetAllFolded(&m_ui, 0);
+		UpdateScrollBars();
+		InvalidateRect(m_bodyRc, FALSE);
+	}
+	else if (cmd == 9074) {
+		ScStaffApplyDefaultOpen(&m_ui);
 		savedata.sasamiMidiPartMask = ScStaffPackPartMask(&m_ui);
 		UpdateScrollBars();
 		InvalidateRect(m_bodyRc, FALSE);
@@ -5696,6 +5895,7 @@ void CSasamiMidiScoreDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 			else if (cmd == 9031) m_doc.ev[i].flags = (uint8_t)((m_doc.ev[i].flags & ~SC_EF_STEM_MASK) | SC_EF_STEM_DOWN);
 			else m_doc.ev[i].flags |= SC_EF_BEAM_BREAK;
 		}
+		PushDocToText();
 		InvalidateRect(m_bodyRc, FALSE);
 	}
 	else if (cmd == 9033 || cmd == 9034) {
@@ -5763,35 +5963,46 @@ void CSasamiMidiScoreDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 		InvalidateRect(m_bodyRc, FALSE);
 	}
 	else if (cmd == 9130) {
+		if (m_ui.nSel < 1 && m_ui.selRangeValid && m_ui.selRangeT1 > m_ui.selRangeT0) {
+			ScStaffSelClear(&m_ui);
+			for (int i = 0; i < m_doc.evCount && m_ui.nSel < SC_SEL_MAX; i++) {
+				const ScEvent& e = m_doc.ev[i];
+				if (e.kind == SC_EV_NOTE && e.tick >= m_ui.selRangeT0 && e.tick < m_ui.selRangeT1)
+					ScStaffSelAdd(&m_ui, i);
+			}
+		}
 		int nNotes = m_ui.nSel;
 		if (nNotes < 1 && m_ui.selEv >= 0) nNotes = 1;
-		if (nNotes < 2) {
+		if (nNotes < 1) {
 			m_status.SetWindowText(LL14(
-				L"同じ始まりの音符を2つ以上選んでください", L"Select 2 or more notes that start together", L"Sélectionnez 2 notes qui partent ensemble", L"Seleziona 2 note che partono insieme", L"Selecciona 2 notas que empiecen juntas",
-				L"같이 시작하는 음을 2개 이상 선택", L"请选择2个以上同时开始的音", L"اختر نغمتين تبدآن معاً", L"Выберите 2 ноты с общим стартом", L"Mindestens 2 Noten mit gleichem Start wählen",
-				L"Selecione 2 notas que começam juntas", L"Selecteer 2 noten met dezelfde start", L"Wybierz 2 nuty o wspólnym starcie", L"Aynı anda başlayan 2 nota seçin"));
+				L"装飾音・ストラムを適用する音符を1つ以上選んでください", L"Select at least 1 note or chord first", L"Sélectionnez au moins 1 note", L"Seleziona almeno 1 nota", L"Selecciona al menos 1 nota",
+				L"적용할 음표를 1개 이상 선택하세요", L"请至少选择1个音符或和弦", L"اختر نغمة واحدة على الأقل", L"Выберите хотя бы 1 ноту", L"Mindestens 1 Note wählen",
+				L"Selecione pelo menos 1 nota", L"Selecteer minstens 1 noot", L"Wybierz co najmniej 1 nutę", L"En az 1 nota seçin"));
 		} else {
 			uint32_t at = m_ui.markerTick;
 			if (m_ui.nSel > 0 && m_ui.selList[0] >= 0 && m_ui.selList[0] < m_doc.evCount)
 				at = m_doc.ev[m_ui.selList[0]].tick;
+			else if (m_ui.selEv >= 0 && m_ui.selEv < m_doc.evCount)
+				at = m_doc.ev[m_ui.selEv].tick;
 			ScStrumOpt opt;
 			if (CSasamiStrumDlg::Ask(this, ScStaffTempoBpmAt(m_doc.ev, m_doc.evCount, at), m_doc.ev, m_doc.evCount, &m_ui, &opt) == IDOK) {
-				if (!ScStaffStrumSelected(m_doc.ev, m_doc.evCount, &m_ui, &opt, 0)) {
+				if (!ScStaffStrumSelected(m_doc.ev, &m_doc.evCount, SC_EV_MAX, &m_ui, &opt, 0)) {
 					m_status.SetWindowText(LL14(
-						L"始まりが揃った和音がありません（32分より離れた音は別の打鍵です）", L"No chord shares a start (notes a 32nd apart stay separate)", L"Aucun accord au même départ", L"Nessun accordo con lo stesso attacco", L"No hay acorde con el mismo ataque",
-						L"시작이 같은 화음이 없습니다", L"没有同时开始的和弦", L"لا يوجد كورد بنفس البداية", L"Нет аккорда с общим стартом", L"Kein Akkord mit gleichem Start",
-						L"Nenhum acorde com o mesmo ataque", L"Geen akkoord met dezelfde start", L"Brak akordu o wspólnym starcie", L"Aynı başlangıçlı akor yok"));
+						L"対象となる和音／音符がありません（単音には前打音・グリッサンド・単音→じゃらん和音等を選んでください）", L"No matching target (for single notes choose Grace / Gliss / Chord Roll)", L"Aucune cible", L"Nessun obiettivo", L"Sin objetivo",
+						L"적용할 대상이 없습니다", L"没有可应用的目标音符/和弦", L"لا يوجد هدف مطابق", L"Нет подходящих нот", L"Kein passendes Ziel",
+						L"Sem alvo compatível", L"Geen passend doel", L"Brak pasującego celu", L"Uygun hedef yok"));
 				} else {
 					HistPush();
-					ScStaffStrumSelected(m_doc.ev, m_doc.evCount, &m_ui, &opt, 1);
+					ScStaffStrumSelected(m_doc.ev, &m_doc.evCount, SC_EV_MAX, &m_ui, &opt, 1);
 					ScStaffUpdateContentExtent(&m_ui, m_doc.ev, m_doc.evCount);
 					RefreshStrip();
 					PushDocToText();
+					RefreshBoundRoll();
 					InvalidateRect(m_bodyRc, FALSE);
 					m_status.SetWindowText(LL14(
-						L"ストラムを適用しました（元に戻すで復帰）", L"Strum applied (Undo restores the grid)", L"Strum appliqué (Annuler restaure)", L"Strum applicato (Annulla ripristina)", L"Strum aplicado (Deshacer restaura)",
-						L"스트럼 적용 (실행 취소로 복귀)", L"已扫弦（撤销可恢复）", L"تم السترام (التراجع يعيد)", L"Струм применён (Отмена вернёт)", L"Strum angewandt (Rückgängig stellt her)",
-						L"Strum aplicado (Desfazer restaura)", L"Strum toegepast (Ongedaan maken herstelt)", L"Strum zastosowany (Cofnij przywraca)", L"Strum uygulandı (Geri al döndürür)"));
+						L"装飾音・ストラムを適用しました（元に戻すで復帰）", L"Ornament / Strum applied (Undo restores)", L"Ornement / Strum appliqué", L"Abbellimento / Strum applicato", L"Adorno / Strum aplicado",
+						L"장식음·스트럼 적용 (실행 취소로 복귀)", L"已应用装饰音/扫弦（撤销可恢复）", L"تم تطبيق الزخرفة / السترام", L"Украшение / струм применено", L"Verzierung / Strum angewandt",
+						L"Ornamento / Strum aplicado", L"Versiering / Strum toegepast", L"Ozdobnik / Strum zastosowany", L"Süsleme / Strum uygulandı"));
 				}
 			}
 		}
@@ -6256,21 +6467,7 @@ void CSasamiMidiScoreDlg::OnCbnFollow()
 
 void CSasamiMidiScoreDlg::ApplyFollowScroll()
 {
-	if (m_ui.followMode <= 0 || m_ui.followViewW <= 0) return;
-	const int pxBeat = m_ui.pxBeat > 0 ? m_ui.pxBeat : SC_PX_BEAT_DEFAULT;
-	const int margin = ScStaffClefMarginPx(&m_ui, m_doc.ev, m_doc.evCount);
-	const int x = (int)((m_ui.playheadTick * (uint32_t)pxBeat) / SC_PPQN) + margin;
-	if (m_ui.followMode == 1) {
-		/* 毎フレーム中央へ寄せると譜面全体を描き直す。四分の一はみ出してから戻す。 */
-		const int view = m_ui.followViewW;
-		const int center = m_ui.scrollX + view / 2;
-		const int slack = view / 4;
-		if (x < center - slack || x > center + slack)
-			m_ui.scrollX = max(0, x - view / 2);
-	} else if (m_ui.followMode == 2) {
-		if (x < m_ui.scrollX + margin || x > m_ui.scrollX + m_ui.followViewW - 40)
-			m_ui.scrollX = max(0, x - 40);
-	}
+	ScStaffApplyFollowScrollSmooth(&m_ui, m_doc.ev, m_doc.evCount);
 }
 
 void CSasamiMidiScoreDlg::ApplyMuteSoloToLive()
@@ -6824,36 +7021,109 @@ void CSasamiMidiScoreDlg::OpenAutoArrange()
 	}
 }
 
+static const wchar_t* ScArrangePresetTip(int preset)
+{
+	switch (preset) {
+	case SC_ARR_HUMANIZE: return LL14(
+		L"音の強さ（ベロシティ）と長さに自然な揺らぎを付けます（未選択なら現在パートに適用）",
+		L"Add natural variation to velocity and gate length (applies to current part if nothing selected)",
+		L"Ajouter des nuances naturelles de vélocité et durée", L"Aggiungi variazioni naturali a dinamica e durata", L"Añadir variación natural de velocidad y duración",
+		L"벨로시티와 길이에 자연스러운 흔들림 추가", L"为力度和时值添加自然起伏", L"إضافة تنوع طبيعي للسرعة والمدة",
+		L"Добавить естественные нюансы громкости и длительности", L"Natürliche Schwankungen für Dynamik und Länge",
+		L"Adicionar variação natural de velocidade e duração", L"Natuurlijke variatie in aanslag en lengte",
+		L"Dodaj naturalne wahania dynamiki i długości", L"Hız ve uzunluğa doğal çeşitlilik ekle");
+	case SC_ARR_PUSH_PULL: return LL14(
+		L"発音タイミングを拍に合わせてわずかに前後させ、ノリ（グルーヴ）を出します",
+		L"Subtly nudge note timing ahead/behind the beat for natural groove",
+		L"Décaler subtilement le timing pour un groove naturel", L"Sposta leggermente il timing per groove naturale", L"Desplazar levemente el tiempo para groove natural",
+		L"박자에 맞춰 타이밍을 미세하게 앞뒤로 밀어 그루브 생성", L"按拍位微调发声时机营造律动", L"إزاحة التوقيت قليلاً لإضافة إيقاع حي",
+		L"Слегка сдвигать тайминг для живого грува", L"Timing dezent vor/hinter den Schlag schieben",
+		L"Deslocar sutilmente o tempo para groove natural", L"Timing subtiel verschuiven voor groove",
+		L"Subtelnie przesuń czas dla naturalnego groove'u", L"Doğal groove için zamanlamayı hafifçe kaydır");
+	case SC_ARR_EXP_WAVE: return LL14(
+		L"4小節周期で強弱のうねり（クレッシェンド／デクレッシェンド）を付けます",
+		L"Shape velocity with a smooth 4-bar crescendo/decrescendo swell",
+		L"Créer une vague de dynamique sur 4 mesures", L"Crea un'onda dinamica su 4 battute", L"Crear onda dinámica suave cada 4 compases",
+		L"4마디 주기로 강약의 물결을 만듭니다", L"按4小节周期塑造强弱起伏", L"تشكيل تموج ديناميكي كل 4 موازير",
+		L"Плавная волна динамики на 4 такта", L"Weiche 4-Takt-Dynamikwelle erzeugen",
+		L"Criar onda suave de dinâmica a cada 4 compassos", L"Vloeiende dynamiekgolf over 4 maten",
+		L"Płynna fala dynamiki co 4 takty", L"4 ölçülük yumuşak dinamik dalga oluştur");
+	case SC_ARR_DRUM_HUMAN: return LL14(
+		L"ドラムのキック・スネア・ハイハットに強弱アクセントと実演の揺らぎを付けます",
+		L"Humanize drum kit velocities (kick, snare, hi-hat accents and feel)",
+		L"Humaniser la batterie (grosse caisse, caisse claire, charleston)", L"Umanizza batteria (cassa, rullante, charleston)", L"Humanizar batería (bombo, caja, charles)",
+		L"드럼 킥·스네어·하이햇에 실연 강약과 느낌을 부여", L"为底鼓/军鼓/踩镲赋予真人强弱感", L"إضفاء طابع حي على الطبول",
+		L"Оживить барабаны (бочка, малый, хай-хэт)", L"Schlagzeug-Dynamik (Kick, Snare, Hi-Hat) beleben",
+		L"Humanizar bateria (bumbo, caixa, chimbal)", L"Drums realistischer maken (kick, snare, hi-hat)",
+		L"Ożyw dynamikę perkusji (stopa, werbel, hi-hat)", L"Davula canlı dinamik hissi ver");
+	default: return L"";
+	}
+}
+
 void CSasamiMidiScoreDlg::OnBnClickedArr()
 {
 	static int s_lastPreset = SC_ARR_HUMANIZE;
 	CCustomPopupMenu menu;
 	menu.SetAeroMode(FALSE);
 	menu.AddCommand(9550, LL14(L"自動伴奏…", L"Auto accompaniment…", L"Accompagnement auto…", L"Accompagnamento auto…", L"Acompañamiento auto…",
-		L"자동 반주…", L"自动伴奏…", L"مرافقة تلقائية…", L"Автоаккомпанемент…", L"Auto-Begleitung…", L"Acompanhamento auto…", L"Auto-begeleiding…", L"Automatyczny akompaniament…", L"Otomatik eşlik…"));
+		L"자동 반주…", L"自动伴奏…", L"مرافقة تلقائية…", L"Автоаккомпанемент…", L"Auto-Begleitung…", L"Acompanhamento auto…", L"Auto-begeleiding…", L"Automatyczny akompaniament…", L"Otomatik eşlik…"),
+		LL14(L"ジャンル・構成を選んでイントロ〜エンディングまでの自動伴奏を生成します", L"Generate full intro-to-ending accompaniment by genre and style",
+			L"Générer un accompagnement complet selon le genre", L"Genera accompagnamento completo per genere", L"Generar acompañamiento completo por género",
+			L"장르와 구성을 선택해 자동 반주를 생성합니다", L"选择曲风和结构自动生成完整伴奏", L"توليد مرافقة موسيقية كاملة",
+			L"Создать автоаккомпанемент по стилю", L"Vollständige Begleitung nach Stil erzeugen", L"Gerar acompanhamento completo por estilo", L"Volledige begeleiding op stijl genereren", L"Wygeneruj pełny akompaniament", L"Tarza göre otomatik eşlik üret"));
 	menu.AddSeparator();
 	for (int i = 0; i < SC_ARR_COUNT; i++)
-		menu.AddCommand(9200 + i, ScArrangePresetName(i));
+		menu.AddCheck(9200 + i, ScArrangePresetName(i), s_lastPreset == i, ScArrangePresetTip(i));
 	menu.AddSeparator();
-	menu.AddCommand(9210, LL14(L"選択に適用", L"Apply to selection", L"Sélection", L"Selezione", L"Selección", L"선택", L"选区", L"تحديد", L"Выделение", L"Auswahl", L"Seleção", L"Selectie", L"Zaznaczenie", L"Seçim"));
-	menu.AddCommand(9211, LL14(L"パートに適用", L"Apply to part", L"Partie", L"Parte", L"Parte", L"파트", L"声部", L"جزء", L"Партия", L"Part", L"Parte", L"Partij", L"Partia", L"Parti"));
-	menu.AddCommand(9212, LL14(L"全体に適用", L"Apply to all", L"Tout", L"Tutto", L"Todo", L"전체", L"全部", L"الكل", L"Всё", L"Alles", L"Tudo", L"Alles", L"Wszystko", L"Tümü"));
+	menu.AddCommand(9210, LL14(L"選択に適用", L"Apply to selection", L"Sélection", L"Selezione", L"Selección", L"선택", L"选区", L"تحديد", L"Выделение", L"Auswahl", L"Seleção", L"Selectie", L"Zaznaczenie", L"Seçim"),
+		LL14(L"現在チェック中の表情付けを選択音符に適用します（未選択なら現在パート）", L"Apply checked preset to selected notes (or current part if none selected)",
+			L"Appliquer à la sélection", L"Applica alla selezione", L"Aplicar a la selección", L"선택 음표에 적용", L"应用到选区", L"تطبيق على التحديد", L"Применить к выделению", L"Auf Auswahl anwenden", L"Aplicar à seleção", L"Op selectie toepassen", L"Zastosuj do zaznaczenia", L"Seçime uygula"));
+	menu.AddCommand(9211, LL14(L"パートに適用", L"Apply to part", L"Partie", L"Parte", L"Parte", L"파트", L"声部", L"جزء", L"Партия", L"Part", L"Parte", L"Partij", L"Partia", L"Parti"),
+		LL14(L"現在チェック中の表情付けを今のパート全体に適用します", L"Apply checked preset to all notes in the current part",
+			L"Appliquer à la partie", L"Applica alla parte", L"Aplicar a la parte", L"현재 파트 전체에 적용", L"应用到当前声部", L"تطبيق على الجزء", L"Применить к партии", L"Auf aktuellen Part anwenden", L"Aplicar à parte", L"Op huidige partij toepassen", L"Zastosuj do partii", L"Geçerli partiye uygula"));
+	menu.AddCommand(9212, LL14(L"全体に適用", L"Apply to all", L"Tout", L"Tutto", L"Todo", L"전체", L"全部", L"الكل", L"Всё", L"Alles", L"Tudo", L"Alles", L"Wszystko", L"Tümü"),
+		LL14(L"現在チェック中の表情付けを全パートのすべての音符に適用します", L"Apply checked preset to every note across all parts",
+			L"Appliquer à tout", L"Applica a tutto", L"Aplicar a todo", L"모든 파트 전체에 적용", L"应用到全部声部", L"تطبيق على الكل", L"Применить ко всем партиям", L"Auf alle Parts anwenden", L"Aplicar a tudo", L"Op alles toepassen", L"Zastosuj do całości", L"Tümüne uygula"));
 	CPoint pt; GetCursorPos(&pt);
 	const UINT cmd = menu.Track(pt, this);
 	if (cmd == 9550) {
 		OpenAutoArrange();
 		return;
 	}
+	int runScope = -1;
+	int runStrength = 60;
 	if (cmd >= 9200 && cmd < 9200 + (UINT)SC_ARR_COUNT) {
 		s_lastPreset = (int)(cmd - 9200);
-		HistPush();
-		ScArrangeApply(m_doc.ev, &m_doc.evCount, &m_ui, m_curCh, SC_ARR_SEL, s_lastPreset, 60);
-		InvalidateRect(m_bodyRc, FALSE);
-		m_status.SetWindowText(ScArrangePresetName(s_lastPreset));
+		runScope = SC_ARR_SEL; /* 未選択時は ScArrangeApply 内で現在パートへ自動フォールバック */
+		runStrength = 60;
 	} else if (cmd >= 9210 && cmd <= 9212) {
+		runScope = (int)(cmd - 9210);
+		runStrength = 60;
+	}
+	if (runScope >= 0) {
 		HistPush();
-		ScArrangeApply(m_doc.ev, &m_doc.evCount, &m_ui, m_curCh, (int)(cmd - 9210), s_lastPreset, 55);
+		const int n = ScArrangeApply(m_doc.ev, &m_doc.evCount, &m_ui, m_curCh, runScope, s_lastPreset, runStrength);
+		ScStaffUpdateContentExtent(&m_ui, m_doc.ev, m_doc.evCount);
+		RefreshStrip();
+		PushDocToText();
+		RefreshBoundRoll();
 		InvalidateRect(m_bodyRc, FALSE);
+		CString st;
+		if (n > 0)
+			st.Format(LL14(L"%s: %d音に適用（Ctrl+Zで戻せます）", L"%s: applied to %d notes (Ctrl+Z to undo)",
+				L"%s : appliqué à %d notes", L"%s: applicato a %d note", L"%s: aplicado a %d notas",
+				L"%s: %d음에 적용", L"%s：已应用到 %d 个音符", L"%s: طُبّق على %d نغمة",
+				L"%s: применено к %d нотам", L"%s: auf %d Noten angewandt", L"%s: aplicado a %d notas",
+				L"%s: toegepast op %d noten", L"%s: zastosowano do %d nut", L"%s: %d notaya uygulandı"),
+				ScArrangePresetName(s_lastPreset), n);
+		else
+			st.Format(LL14(L"%s: 対象の音符がありません（先に音符を入力してください）", L"%s: no notes in scope",
+				L"%s : aucune note ciblée", L"%s: nessuna nota trovata", L"%s: sin notas en el ámbito",
+				L"%s: 대상 음표가 없습니다", L"%s：没有目标音符", L"%s: لا توجد نغمات",
+				L"%s: нет нот в области", L"%s: keine Noten im Bereich", L"%s: sem notas no alvo",
+				L"%s: geen noten gevonden", L"%s: brak nut w zakresie", L"%s: hedef nota yok"),
+				ScArrangePresetName(s_lastPreset));
+		m_status.SetWindowText(st);
 	}
 }
 
@@ -6862,10 +7132,18 @@ void CSasamiMidiScoreDlg::OnBnClickedChord()
 	CCustomPopupMenu menu;
 	menu.SetAeroMode(FALSE);
 	for (int i = 0; i < SC_CHORD_TYPE_COUNT; i++)
-		menu.AddCheck(9300 + i, ScChordTypeName(i), m_ui.chordMode && m_ui.chordType == i);
+		menu.AddCheck(9300 + i, ScChordTypeName(i), m_ui.chordMode && m_ui.chordType == i,
+			LL14(L"選ぶとチェックが付き、譜面をクリックした音の高さからこの和音を1クリック配置します（再選択でOFF）",
+				L"Check to stamp this chord type on every staff click (click again to turn OFF)",
+				L"Cocher pour poser cet accord en un clic", L"Spunta per inserire questo accordo con un clic", L"Marcar para colocar este acorde al hacer clic",
+				L"선택하면 클릭할 때마다 이 화음을 배치합니다", L"勾选后每次点击谱面都会放置此和弦", L"انقر لوضع هذا الوتر", L"Ставить этот аккорд одним кликом", L"Bei jedem Klick diesen Akkord setzen", L"Marque para colocar este acorde ao clicar", L"Vink aan om dit akkoord met één klik te plaatsen", L"Zaznacz aby wstawiać ten akord kliknięciem", L"Her tıklamada bu akoru yerleştirmek için seç"));
 	menu.AddSeparator();
-	menu.AddCommand(9320, LL14(L"選択を和音化", L"Expand selection", L"Étendre sélection", L"Espandi selezione", L"Expandir selección", L"선택 화음화", L"选区成和弦", L"توسيع", L"Расширить", L"Auswahl erweitern", L"Expandir", L"Uitbreiden", L"Rozszerz", L"Seçimi genişlet"));
-	menu.AddCommand(9321, LL14(L"コード記号…", L"From symbol…", L"Symbole…", L"Simbolo…", L"Símbolo…", L"코드 기호…", L"和弦记号…", L"رمز…", L"Символ…", L"Symbol…", L"Símbolo…", L"Symbool…", L"Symbol…", L"Sembol…"));
+	menu.AddCommand(9320, LL14(L"選択を和音化", L"Expand selection", L"Étendre sélection", L"Espandi selezione", L"Expandir selección", L"선택 화음화", L"选区成和弦", L"توسيع", L"Расширить", L"Auswahl erweitern", L"Expandir", L"Uitbreiden", L"Rozszerz", L"Seçimi genişlet"),
+		LL14(L"選択中の単音に構成音を足して和音にします（未選択なら現在パート全体）", L"Add chord tones above selected notes (or whole current part)",
+			L"Transformer les notes sélectionnées en accords", L"Espandi le note selezionate in accordi", L"Convertir notas seleccionadas en acordes", L"선택한 단음에 화음 구성음을 추가합니다", L"将选中单音扩展为和弦", L"توسيع النغمات المحددة لأوتار", L"Превратить выбранные ноты в аккорды", L"Markierte Noten zu Akkorden erweitern", L"Transformar notas em acordes", L"Geselecteerde noten uitbreiden tot akkoorden", L"Rozwiń zaznaczone nuty w akordy", L"Seçili notaları akora dönüştür"));
+	menu.AddCommand(9321, LL14(L"コード記号…", L"From symbol…", L"Symbole…", L"Simbolo…", L"Símbolo…", L"코드 기호…", L"和弦记号…", L"رمز…", L"Символ…", L"Symbol…", L"Símbolo…", L"Symbool…", L"Symbol…", L"Sembol…"),
+		LL14(L"「C」「Am7」「G7」などのコード名を入力して赤いマーカー位置に和音を配置します", L"Type a chord symbol like C, Am7, G7 and place it at the red marker",
+			L"Saisir un symbole d'accord (C, Am7, G7…)", L"Inserisci un simbolo di accordo (C, Am7, G7…)", L"Escribir un símbolo de acorde (C, Am7, G7…)", L"C, Am7, G7 같은 코드 이름을 입력해 배치", L"输入 C/Am7/G7 等和弦名在红标记处生成", L"إدخال رمز وتر مثل C أو Am7", L"Ввести символ аккорда (C, Am7, G7…)", L"Akkordsymbol (C, Am7, G7…) eingeben", L"Digitar símbolo de acorde (C, Am7, G7…)", L"Akkoordsymbool invoeren (C, Am7, G7…)", L"Wpisz symbol akordu (C, Am7, G7…)", L"Akor sembolü gir (C, Am7, G7…)"));
 	CPoint pt; GetCursorPos(&pt);
 	const UINT cmd = menu.Track(pt, this);
 	if (cmd >= 9300 && cmd < 9300 + (UINT)SC_CHORD_TYPE_COUNT) {
@@ -6900,6 +7178,9 @@ void CSasamiMidiScoreDlg::OnBnClickedChord()
 			}
 		}
 		ScChordExpandNotes(m_doc.ev, &m_doc.evCount, SC_EV_MAX, m_curCh, t0, t1, m_ui.chordType, m_ui.chordVoices);
+		ScStaffUpdateContentExtent(&m_ui, m_doc.ev, m_doc.evCount);
+		PushDocToText();
+		RefreshBoundRoll();
 		InvalidateRect(m_bodyRc, FALSE);
 	} else if (cmd == 9321) {
 		wchar_t symBuf[64] = L"C";
@@ -6909,6 +7190,9 @@ void CSasamiMidiScoreDlg::OnBnClickedChord()
 			HistPush();
 			ScChordFromSymbol(m_doc.ev, &m_doc.evCount, SC_EV_MAX, m_curCh,
 				m_ui.markerTick, m_ui.placeDur > 0 ? m_ui.placeDur : SC_PPQN, 100, symBuf, 4);
+			ScStaffUpdateContentExtent(&m_ui, m_doc.ev, m_doc.evCount);
+			PushDocToText();
+			RefreshBoundRoll();
 			InvalidateRect(m_bodyRc, FALSE);
 		}
 	}
@@ -6919,7 +7203,11 @@ void CSasamiMidiScoreDlg::OnBnClickedPatt()
 	CCustomPopupMenu menu;
 	menu.SetAeroMode(FALSE);
 	for (int i = 0; i < SC_PAT_COUNT; i++)
-		menu.AddCheck(9400 + i, ScPatternName(i), m_ui.patternMode && m_ui.patternId == i);
+		menu.AddCheck(9400 + i, ScPatternName(i), m_ui.patternMode && m_ui.patternId == i,
+			LL14(L"選ぶとチェックが付き、譜面をクリックした位置にこのリズムパターンを配置します（再選択でOFF）",
+				L"Check to stamp this rhythm pattern on every staff click (click again to turn OFF)",
+				L"Cocher pour poser ce motif en un clic", L"Spunta per inserire questo pattern con un clic", L"Marcar para colocar este patrón al hacer clic",
+				L"선택하면 클릭할 때마다 이 리듬 패턴을 배치합니다", L"勾选后每次点击谱面都会放置此节奏型", L"انقر لوضع هذا النمط", L"Ставить этот ритм-паттерн одним кликом", L"Bei jedem Klick dieses Muster setzen", L"Marque para colocar este padrão ao clicar", L"Vink aan om dit patroon met één klik te plaatsen", L"Zaznacz aby wstawiać ten wzorzec kliknięciem", L"Her tıklamada bu deseni yerleştirmek için seç"));
 	CPoint pt; GetCursorPos(&pt);
 	const UINT cmd = menu.Track(pt, this);
 	if (cmd >= 9400 && cmd < 9400 + (UINT)SC_PAT_COUNT) {
