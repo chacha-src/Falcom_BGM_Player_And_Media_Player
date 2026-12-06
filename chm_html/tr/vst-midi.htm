@@ -1,0 +1,74 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>.mid dosyasını VST ile çalma</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/vst-midi.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/vst-midi.htm">English</a> &nbsp;|&nbsp; <a href="../fr/vst-midi.htm">Français</a> &nbsp;|&nbsp; <a href="../it/vst-midi.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/vst-midi.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/vst-midi.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/vst-midi.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/vst-midi.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/vst-midi.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/vst-midi.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/vst-midi.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/vst-midi.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/vst-midi.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>.mid dosyasını VST ile çalma</h1>
+
+<p class="lead">Çalma listesine konan .mid (veya .midi / .kar / .rmi), SOUND Canvas VA ve S-YXG50 gibi VST ses kaynaklarıyla çalınabilir. Gerçek zamanlı tuş çalan <a href="vst.htm">VST ana bilgisayarıyla çalgı çalma</a>dan ayrıdır; "parça dosyasını VST ile icra etmek" ayarıdır.</p>
+<div class="shot">
+<img src="../img/vst-host.png" alt="VST ana bilgisayarında MIDI girişi ve part">
+<p class="cap">VST ana bilgisayarında MIDI girişi ve part</p>
+</div>
+<h2>Hazırlık (işleme ayarları)</h2>
+<ol>
+<li><a href="render.htm">İşleme ayarları</a>nı açın.</li>
+<li>"MIDI çalma"da <b>VST öncelikli</b> seçin (KPI öncelikli kalırsa VST yanına geçmez).</li>
+<li>"GS VST"ye GS ses kaynağının (SC-VA vb.) dosyasını veya klasörünü belirtin.</li>
+<li>"XG VST"ye XG ses kaynağını (S-YXG50 vb.) belirtin.</li>
+<li>Gerekirse "Yeniden" ile eklenti yeniden aranır. "VST eklentileri aranıyor…" bekleme ekranı çıkabilir.</li>
+</ol>
+<h2>GS ile XG'nin hangisinin kullanılacağı</h2>
+<ul>
+<li>Parçanın içinde <b>XG System On</b> (XG sıfırlama) varsa → <b>XG VST</b></li>
+<li>O yoksa → <b>GS VST</b></li>
+<li>Yalnızca biri belirtilmişse belirtilen tarafla hem GS hem XG çalınır.</li>
+<li>İkisi de boşsa Windows MIDI çıkışı olur. Ses kaynağı olmadığı için bu oynatıcı tarafında sessizdir ama parça sonuna kadar ilerler.</li>
+</ul>
+<h2>32 part (Port A / Port B)</h2>
+<p>32 partlık parça, ilk 16 part ile son 16 partı ayrı ses kaynaklarında çalar. Davulun hangi part olduğu parçanın belirtimine uyar. <a href="midi-monitor.htm">MIDI izleyici</a>deki A01–A16 / B01–B16 de aynı ayrımdır.</p>
+<h2>Çalmayı deneme</h2>
+<ol>
+<li>.mid dosyasını çalma listesine koyun.</li>
+<li>Çift tıklayın (veya oynatın).</li>
+<li>Şeritte <code>file:mid VST (32)</code> veya <code>file:mid VST (64)</code> gibi çıkarsa VST üzerinden çalıyordur. VST yoksa <code>file:mid MIDI Mapper</code> olur.</li>
+<li>Çalma (veya <a href="crossfade.htm">Sürekli çalma çapraz geçişi</a>nin ön okuması) başlayınca çalma listesinin işaretine yeşil <b>LR</b> (vb.) eklenir. MIDI başlıktan kanal anlaşılmadığı için açıldıktan sonra kesinleşir.</li>
+</ol>
+<p>İcra süresi tempo değişimini de katarak çıkar. Parçadan sonra biraz yankı kalabilir.</p>
+<h2>İcrayı izleme</h2>
+<p>Çalarken <a href="midi-monitor.htm">MIDI izleyici</a> açılınca 32 partın ses rengi, ses düzeyi ve efekti gerçek zamanlı görülür. <a href="pianoroll.htm">Piyano rulosunda sesi görme</a> ile yan yana elverişlidir.</p>
+<h2>Gövde x64, eklenti tarafının farkı ogghost32</h2>
+<p>Oynatıcı gövdesi x64'tür. 64 bit VST (SC-VA x64 vb.) gövde tarafından doğrudan okunur, yalnızca 32 bit VST x86 IPC'yi kaldırır. Proje adı KpiHost32, dosya adı <code>ogghost32.exe</code>dir. Yürütülebilir dosyayla aynı yere koyun. "Ana bilgisayar açılamadı" çıkarsa önce onun varlığına bakın. <a href="kpi.htm">KPI eklentileriyle biçim ekleme</a> ile aynı düzendir.</p>
+<h2>VST ana bilgisayarından farkı</h2>
+<table class="grid">
+<tr><th></th><th>Bu sayfa (.mid çalma)</th><th>VST ana bilgisayarı</th></tr>
+<tr><td>Amaç</td><td>Çalma listesindeki SMF'yi çalar</td><td>Tuştan gerçek zamanlı çalar</td></tr>
+<tr><td>Nasıl açılır</td><td>İşleme ayarlarındaki GS/XG VST</td><td>Alt sıradaki "VST" düğmesi</td></tr>
+<tr><td>Ayarın yeri</td><td>GS VST / XG VST / VST öncelikli</td><td>Bağlantı tuvali ve hazır ayar</td></tr>
+</table>
+<div class="tip"><span class="label">İpucu</span>
+<p>Proje klasöründe .mid yoksa "MIDI bulunamadı. Aynı klasöre .mid dışa aktarın." çıkabilir.</p>
+</div>
+<div class="note"><span class="label">Not</span>
+<p>"VST MIDI açılamadı." çıkarsa belirtilen DLL yolu, 32 bit ile 64 bit uyuşmazlığı ve <code>ogghost32.exe</code> varlığı sırayla doğrulanır.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="render.htm">İşleme ayarları</a></li><li><a href="midi-monitor.htm">FM/MIDI izleyici</a></li><li><a href="vst.htm">VST ana bilgisayarıyla çalgı çalma</a></li><li><a href="kpi.htm">KPI eklentileriyle biçim ekleme</a></li><li><a href="playlist.htm">Çalma listesini kullanma</a></li><li><a href="crossfade.htm">Sürekli çalma çapraz geçişi</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="vst.htm">VST ana bilgisayarıyla çalgı çalma</a></span>
+<span class="next">Sonraki: <a href="remote.htm">Telefondan veya bilgisayardan kumanda</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pt">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Extra: som de máquinas antigas</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Conteúdo</a></div>
+<div class="langbar"><a href="../ja/cemu.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/cemu.htm">English</a> &nbsp;|&nbsp; <a href="../fr/cemu.htm">Français</a> &nbsp;|&nbsp; <a href="../it/cemu.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/cemu.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/cemu.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/cemu.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/cemu.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/cemu.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/cemu.htm">Deutsch</a> &nbsp;|&nbsp; <b>Português</b> &nbsp;|&nbsp; <a href="../nl/cemu.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/cemu.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/cemu.htm">Türkçe</a></div>
+
+<h1>Extra: som de máquinas antigas</h1>
+
+<p class="lead">É um extra que, a partir da tela do reprodutor de mídia, reproduz dados musicais feitos para computadores e placas de arcade antigos (muitas vezes um zip reunido). Não é para mover a tela do jogo: toca <b>só o som</b> dentro deste player. Como numa faixa comum, lista, barra de posição e equalizador podem ser usados.</p>
+<h2>O que é</h2>
+<p>A máquina antiga tinha, dentro do computador ou da placa de jogo, «uma peça que produz som». Este extra imita o movimento dessa peça e faz a música da época sair pelo alto-falante. É um quadro separado do labirinto, da corrida e das táticas da tela, e fica mais perto de «mais um jeito de reproduzir».</p>
+<ul>
+<li>O jogo em si não roda. É só o som.</li>
+<li>É uma rota diferente do BGM lido da pasta de instalação das obras da Falcom (<a href="folder-setup.htm">Configurar a pasta do jogo</a>).</li>
+<li>Ao pôr na lista um pacote compatível, a marca e o título entram e dá para reproduzir.</li>
+<li>A tabela de CPU e fonte de som traz só os zip que se confirmou que soam agora. <a href="cemu-pc98.htm">PC-98</a>, <a href="cemu-pc88.htm">PC-88</a>, <a href="cemu-x68k.htm">X68000</a>, <a href="cemu-x1.htm">X1</a>, <a href="cemu-msx.htm">MSX</a>, <a href="cemu-fm7.htm">FM-7</a>, <a href="cemu-pcat.htm">PC/AT</a>, <a href="cemu-arcade.htm">Arcade</a>.</li>
+</ul>
+<h2>O que preparar</h2>
+<ol>
+<li>É preciso haver <code>arcdata.zip</code> no mesmo lugar do executável (oggYSEDbgm e outros). É a lista para saber «qual pacote é de qual máquina». Sem ele, mesmo soltando o zip, a faixa não é identificada.</li>
+<li>Também perto do executável há a pasta <code>data</code>, e dentro dela o lugar de cada máquina (exemplo: <code>data\pc98</code>, <code>data\x68k</code>, <code>data\roms</code>).</li>
+<li>Coloque nesse lugar o zip que contém a faixa que você quer ouvir. Arrastar o que já está lá, como está, também serve.</li>
+</ol>
+<p>O nome da pasta tem mais ou menos o sentido abaixo. Mesmo sem o conjunto completo, dá para ouvir só com o que você tem.</p>
+<table class="grid">
+<tr><th>Exemplo de pasta</th><th>De que máquina é o som</th></tr>
+<tr><td><a href="cemu-pc98.htm">pc98 / pc9821</a></td><td>PC-9800. Faixas cujo catálogo no FM TOWNS é pc98vx também ficam aqui</td></tr>
+<tr><td><a href="cemu-pc88.htm">pc88 / pc88va</a></td><td>PC-8800. VA é o V30</td></tr>
+<tr><td><a href="cemu-x68k.htm">x68k</a></td><td>X68000. 68000 e OPM</td></tr>
+<tr><td><a href="cemu-fm7.htm">fm7</a></td><td>FM-7 (PSG) e FM77AV (OPN)</td></tr>
+<tr><td><a href="cemu-msx.htm">msx</a> / <a href="cemu-x1.htm">x1</a> / <a href="cemu-pcat.htm">pc</a></td><td>MSX, X1 e PC DOS (PC/AT)</td></tr>
+<tr><td><a href="cemu-arcade.htm">roms</a></td><td>Som de placa de arcade</td></tr>
+</table>
+<div class="note"><span class="label">Nota</span>
+<p>O <code>roms</code> de arcade mistura formatos. Mesmo listado, há o que ainda não produz som. Se não soar, entenda que aquele título ainda está fora deste extra.</p>
+</div>
+<h2>Como ouvir</h2>
+<ol>
+<li>Abra a tela do reprodutor de mídia.</li>
+<li>Arraste o zip do Explorador de Arquivos e solte na lista, ou dê um clique duplo numa linha que já está na lista.</li>
+<li>Se a faixa começar, deu certo. Quando um zip tem várias faixas, elas se enfileiram com número ou nome.</li>
+</ol>
+<p>Durante a reprodução, as mesmas ferramentas das outras músicas podem ser usadas.</p>
+<ul>
+<li>Mover a posição em <a href="mp-seek.htm">Como ler a barra de posição</a></li>
+<li>Mudar o gosto do timbre em <a href="eq.htm">Equalizador e modelos de ambiente</a></li>
+<li><a href="tempo-pitch.htm">Alterar andamento e altura</a></li>
+<li>Guardar em arquivo com <a href="export.htm">Exportação de áudio (WAV / mp3 / FLAC)</a></li>
+<li>Ver o estado em <a href="analyzer.htm">Analisador de forma de onda e frequência</a> ou <a href="midi-monitor.htm">Monitor MIDI</a> (conforme o modo de tocar, o monitor MIDI se move)</li>
+</ul>
+<h2>Escolher o modo de tocar (som interno / MIDI)</h2>
+<p>Conforme o título, dá para escolher um modo de tocar como os abaixo. O botão direito na linha da lista mostra o item do tipo de som.</p>
+<dl>
+<dt>Tocar com o chip de som interno</dt>
+<dd>É o som eletrônico em si, próximo do computador ou da placa da época. A marca pode trazer <code>[OPNA]</code>, <code>[OPN]</code>, <code>[OPM]</code> e outros. O nome é como um apelido da peça, e não é preciso decorar. Quando quiser «o som eletrônico de jogo», é este.</dd>
+<dt>Tocar em MIDI</dt>
+<dd>É a rota que emite a indicação da faixa como MIDI e ouve em <a href="vst-midi.htm">Tocar .mid com instrumento VST</a> ou na fonte de som do KPI. A marca fica <code>[MIDI]</code>. Combina quando você quer ouvir no timbre de um instrumento de software, ou juntar com partitura e monitor.</dd>
+</dl>
+<p>Qual dos dois pode ser usado muda conforme o título. Quando não dá para escolher, significa que aquele título tem um modo de tocar só. Ao trocar, se a faixa que você ouve agora for do mesmo pacote, ela é ouvida de novo sozinha.</p>
+<div class="tip"><span class="label">Dica</span>
+<p>Na dúvida, ouça primeiro como está, no padrão. Muitas vezes basta: interno se preferir o som eletrônico, MIDI se quiser suavizar ou trocar o instrumento.</p>
+</div>
+<h2>Diferença em relação ao BGM da Falcom</h2>
+<table class="grid">
+<tr><th>Item</th><th>Em torno da tela de BGM da Falcom</th><th>Este extra</th></tr>
+<tr><td>Material principal</td><td>Arquivos da pasta de instalação do jogo</td><td>Pacote zip sob <code>data</code></td></tr>
+<tr><td>Objetivo</td><td>Ouvir as faixas da obra com loop</td><td>Saborear o som da máquina antiga como está</td></tr>
+<tr><td>Tela</td><td>A tela dedicada da lista de títulos também pode ser usada</td><td>O centro é a lista do reprodutor de mídia</td></tr>
+<tr><td>Ajuste</td><td><a href="folder-setup.htm">Configurar a pasta do jogo</a></td><td><code>arcdata.zip</code> e a pasta <code>data</code></td></tr>
+</table>
+<h2>Quando não dá certo</h2>
+<dl>
+<dt>O zip foi solto e não soa, ou dá erro</dt>
+<dd>Confira se <code>arcdata.zip</code> está ao lado do executável e se o nome do pacote bate com a lista. Um zip com outro nome, ou um cujo miolo só foi trocado, às vezes não pode ser identificado.</dd>
+<dt>Soa um instante e para, ou fica mudo</dt>
+<dd>Experimente trocar o modo de tocar (interno / MIDI). No MIDI, olhe também a preferência de instrumento em <a href="render.htm">Configurações de renderização</a> e a preparação do VST / KPI.</dd>
+<dt>A faixa de arcade não sai de jeito nenhum</dt>
+<dd>Pode ser uma placa que este extra ainda não trata. Fica mais claro experimentar a partir da família de PC (PC-98, X68000 e outros).</dd>
+<dt>Fica instável ao sair ou ao trocar de faixa</dt>
+<dd>É seguro parar a reprodução e então fechar a janela. Atualizar para a versão mais nova às vezes corrige falhas em torno da liberação. Veja também <a href="update.htm">Verificar atualizações</a>.</dd>
+</dl>
+<div class="note"><span class="label">Nota</span>
+<p>Este extra não promete que «todo software antigo soa». Há o que está na lista e não produz som, e o que só avança até o meio. O alcance que se pode aproveitar cresce conforme a versão.</p>
+</div>
+<div class="tip"><span class="label">Dica</span>
+<p>Como um arquivo de música comum, dá para enfileirar na lista e experimentar o clima de sem intervalo e de crossfade. O jeito de a faixa acabar muda conforme o título, então a sensação de loop depende de <a href="details.htm">Detalhes da reprodução</a> e da própria construção da faixa.</p>
+</div>
+<h2>Créditos</h2>
+<p>Em torno do som deste extra, usamos os trabalhos abaixo. Há outros que não cabem aqui. Agradecemos a todos os autores.</p>
+<ul>
+<li>Neko Project II / np2kai (equipe de desenvolvimento do NP2) — em torno da CPU da família PC-98</li>
+<li>Musashi (Karl Stenerud) — em torno da CPU da família 68000</li>
+<li>fmgen (cisc) — em torno da fonte FM</li>
+<li>ymfm (Aaron Giles) — em torno dos chips de som da família YM</li>
+<li>MAME e os trabalhos de cada autor (chips de som, CPU e outros. Muitos são da família BSD)</li>
+<li>Os dados da lista de faixas consultam o formato de catálogo da família hoot</li>
+</ul>
+<div class="related"><span class="label">Ver também</span><ul><li><a href="games.htm">Brincadeiras extras</a></li><li><a href="formats.htm">Formatos e títulos compatíveis</a></li><li><a href="cemu-pc98.htm">CEmu：PC-98</a></li><li><a href="cemu-pc88.htm">CEmu：PC-88</a></li><li><a href="cemu-arcade.htm">CEmu: Arcade</a></li><li><a href="playlist.htm">Usar a lista de reprodução</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="race.htm">Extra: corrida aérea</a></span>
+<span class="next">Seguinte: <a href="tactics.htm">Táticas de verdade «Raira X»</a> &#187;</span>
+<span class="up"><a href="index.htm">Conteúdo</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reprodutor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

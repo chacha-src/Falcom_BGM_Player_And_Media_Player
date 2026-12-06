@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Jak czytać pasek przewijania</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Spis treści</a></div>
+<div class="langbar"><a href="../ja/mp-seek.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/mp-seek.htm">English</a> &nbsp;|&nbsp; <a href="../fr/mp-seek.htm">Français</a> &nbsp;|&nbsp; <a href="../it/mp-seek.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/mp-seek.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/mp-seek.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/mp-seek.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/mp-seek.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/mp-seek.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/mp-seek.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/mp-seek.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/mp-seek.htm">Nederlands</a> &nbsp;|&nbsp; <b>Polski</b> &nbsp;|&nbsp; <a href="../tr/mp-seek.htm">Türkçe</a></div>
+
+<h1>Jak czytać pasek przewijania</h1>
+
+<p class="lead">Pasek przewijania to nie tylko suwak pozycji. Nakłada się na nim kilka warstw informacji, a gdy wiesz, jak je czytać, od razu widać, co w utworze gdzie leży.</p>
+<h2>Nakładające się warstwy</h2>
+<pre class="fig">┌────────────────────────────────────────────────────────┐
+│ Przegląd fali (najgłębsza warstwa)                     │
+│ ┃ ┃ ┃ ┃   Siatka uderzeń (Alt+przeciągnij, żeby zgrać) │
+│ ┊ ┊ ┊      Znaczniki LRC, jasnoniebieskie (klik = skok)│
+│ ████ róż = pętla ██   nieb. A──nieb. B    ♥ pozycja    │
+└────────────────────────────────────────────────────────┘</pre>
+<dl>
+<dt>Przegląd fali</dt>
+<dd>To kształt głośności utworu. Wypełnia się na bieżąco w trakcie odtwarzania. Dla pliku WAV zastępuje go podgląd całego pliku. Prawy przycisk włącza i wyłącza warstwę.</dd>
+<dt>Siatka uderzeń</dt>
+<dd>Cienkie pionowe kreski pokazują pozycję uderzeń. Podstawą jest tempo zmierzone w <a href="bpm.htm">Pomiar BPM</a>. Gdy kreski nie trafiają w prawdziwe uderzenia, przeciągnij po pasku z wciśniętym <kbd>Alt</kbd>, żeby poprawić przesunięcie. Ta korekta jest pamiętana dla utworu razem z BPM i tonacją.</dd>
+<dt>Znaczniki LRC</dt>
+<dd>Czasy z pliku tekstu są cienkimi jasnoniebieskimi kreskami. Kliknięcie skacze na początek tej linijki. Przydają się też jako kandydaci na punkty A-B. Najechanie na kreskę otwiera lupę powiększającą okolicę.</dd>
+<dt>Zakres pętli (różowy)</dt>
+<dd>To zakres pętli BGM z gry. Widać go jako różowy pas i uchwyty. Zaznaczenie blokady unieruchamia uchwyty, więc nie przesuniesz ich przypadkiem (domyślnie są zablokowane).</dd>
+<dt>Zakres A-B (niebieski)</dt>
+<dd>To zakres powtórzeń, który ustawiasz sam. Ma inny kolor i inne uchwyty niż pętla, więc się nie mieszają.</dd>
+<dt>Wstęga analizatora widma</dt>
+<dd>Nad paskiem przewijania leży cienki wykres częstotliwości. Wzrokiem śledzisz, gdzie utwór się rozkręca.</dd>
+</dl>
+<h2>Co da się zrobić myszą</h2>
+<ul>
+<li><b>Kliknięcie</b> …… skok do tego miejsca.</li>
+<li><b>Najechanie</b> …… w dymku pojawia się czas tego miejsca.</li>
+<li><b>Przeciągnięcie</b> …… przesuwa uchwyty pętli albo A-B.</li>
+<li><kbd>Alt</kbd>+<b>przeciągnięcie</b> …… przesuwa siatkę uderzeń.</li>
+<li><b>Prawy przycisk</b> …… dokładna regulacja skoku, pętli i A-B, ustawienie punktu A i B, dodanie znacznika oraz włączanie i wyłączanie fali.</li>
+</ul>
+<h2>Liczba powtórzeń A-B</h2>
+<p>Gdy zakres A-B się powtarza, liczba okrążeń jest liczbą po <code>L</code>. To punkt odniesienia, gdy chcesz powtarzać frazę, aż ją zapamiętasz.</p>
+<div class="tip"><span class="label">Wskazówka</span>
+<p>Gdy fala na pasku jest zbyt drobna, otwórz <a href="analyzer.htm">Analizator fali i częstotliwości</a>. Tam jednocześnie widać dużą falę przewijaną w poziomie i charakterystykę częstotliwości.</p>
+</div>
+<div class="note"><span class="label">Uwaga</span>
+<p>Siatka uderzeń i tonacja są zapisywane dla każdego utworu w <code>SongParams.dat</code> i wracają przy następnym odtworzeniu. Gdy wydaje Ci się, że już to regulowałeś, sprawdź stan ustawień utworu (★) w <a href="fileinfo.htm">Podgląd i poprawki informacji o pliku</a>.</p>
+</div>
+<div class="related"><span class="label">Zobacz też</span><ul><li><a href="mp-cues.htm">Znaczniki, A-B i tempo do ćwiczeń</a></li><li><a href="bpm.htm">Pomiar BPM</a></li><li><a href="lyrics.htm">Wyświetlanie tekstu utworu</a></li><li><a href="analyzer.htm">Analizator fali i częstotliwości</a></li><li><a href="details.htm">Szczegóły odtwarzania</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Wstecz: <a href="mp-transport.htm">Odtwarzanie, zatrzymanie i głośność</a></span>
+<span class="next">Dalej: <a href="mp-cues.htm">Znaczniki, A-B i tempo do ćwiczeń</a> &#187;</span>
+<span class="up"><a href="index.htm">Spis treści</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Odtwarzacz „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

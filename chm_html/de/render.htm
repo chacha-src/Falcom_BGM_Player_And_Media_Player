@@ -1,0 +1,86 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="de">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Render-Einstellungen</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhalt</a></div>
+<div class="langbar"><a href="../ja/render.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/render.htm">English</a> &nbsp;|&nbsp; <a href="../fr/render.htm">Français</a> &nbsp;|&nbsp; <a href="../it/render.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/render.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/render.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/render.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/render.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/render.htm">Русский</a> &nbsp;|&nbsp; <b>Deutsch</b> &nbsp;|&nbsp; <a href="../pt/render.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/render.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/render.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/render.htm">Türkçe</a></div>
+
+<h1>Render-Einstellungen</h1>
+
+<p class="lead">Die Render-Einstellungen sind das Fundament dieses Programms. „Kein Ton“, „der Ton reißt ab“, „die Schrift soll größer sein“: das meiste löst sich hier.</p>
+<h2>Der Tonausgang</h2>
+<dl>
+<dt>Wiedergabegerät</dt>
+<dd>Welcher Lautsprecher oder welches Kopfhörerset den Ton ausgibt. Kommt kein Ton, prüfen Sie zuerst hier.</dd>
+<dt>Puffer</dt>
+<dd>Wie viel Ton vorgehalten wird. Größer reißt seltener ab, kleiner reagiert schneller. Reißt der Ton ab, vergrößern Sie den Puffer.</dd>
+<dt>Bittiefe</dt>
+<dd>Die Feinheit der Ausgabe. Unterstützt werden auch Upscaling von Abtastrate und Bittiefe sowie Mehrkanalausgabe.</dd>
+</dl>
+<h2>Das Mikrofon</h2>
+<p>Das Aufnahmegerät für den Mikrofonmix von <a href="wav-save.htm">Als WAV speichern</a> wählen Sie hier.</p>
+<h2>Zur Anzeige</h2>
+<dl>
+<dt>Sprache</dt>
+<dd>14 Sprachen: Japanisch, Englisch, Französisch, Italienisch, Spanisch, Koreanisch, Chinesisch, Arabisch, Russisch, Deutsch, Portugiesisch, Niederländisch, Polnisch und Türkisch.</dd>
+<dt>Schrift</dt>
+<dd>Die Schrift der Ansicht lässt sich ändern. Wählen Sie eine gut lesbare Größe.</dd>
+<dt>Tonleiter des Spektrums</dt>
+<dd>Wie die Skala der Frequenzanzeige geteilt wird. Das Aussehen von <a href="analyzer.htm">Wellenform- und Spektrumanalysator</a> ändert sich.</dd>
+</dl>
+<h2>Dateizuordnungen</h2>
+<p>Erweiterungen lassen sich so binden, dass ein Doppelklick im Explorer dieses Programm öffnet.</p>
+<ul>
+<li><b>Audio</b> …… mp3, flac, ogg, wav und weitere</li>
+<li><b>Video</b> …… avi, mp4, mkv, wmv, mov, webm und weitere</li>
+<li><b>Wiedergabeliste</b> …… m3u und weitere</li>
+</ul>
+<h2>Rückfrage zum Startmodus</h2>
+<p>Ob beim Start „Mit welchem Bildschirm möchten Sie starten?“ erscheint, lässt sich hier wieder einschalten. Siehe <a href="modes.htm">Die zwei Bildschirmmodi</a>.</p>
+<h2>MIDI-Wiedergabe und VST-Quellen</h2>
+<dl>
+<dt>MIDI-Wiedergabe (KPI zuerst / VST zuerst)</dt>
+<dd>Ob eine .mid der Liste über kpi gelesen oder über VST gespielt wird. Die Schritte für VST stehen unter <a href="vst-midi.htm">.mid über einen VST abspielen</a>.</dd>
+<dt>GS VST</dt>
+<dd>Das VST für GS, etwa SC-VA. Für SMF ohne XG-Reset. Ist es leer, gilt die XG-Seite. Sind beide leer, gilt der MIDI-Mapper.</dd>
+<dt>XG VST</dt>
+<dd>Das VST für XG, etwa S-YXG50. Für SMF mit XG System On. Ist es leer, gilt die GS-Seite.</dd>
+<dt>MIDI-Ausgang</dt>
+<dd>Das Ziel an Hardware oder MIDI-Mapper, wenn GS-VST und XG-VST beide leer sind.</dd>
+<dt>Erneut</dt>
+<dd>Sucht VST aus dem angegebenen Ordner oder der DLL neu.</dd>
+</dl>
+<h2>Automatische Aktualisierung</h2>
+<p>Ganz unten ändern Sie, wie die Prüfung des offiziellen ZIP erscheint. Der Ablauf steht unter <a href="update.htm">Nach Updates suchen</a>.</p>
+<dl>
+<dt>Nicht mehr fragen</dt>
+<dd>Antworten Sie mit Ja oder Nein, während dies an ist, erscheint die Rückfrage beim nächsten Start nicht. Nehmen Sie das Häkchen weg, wird beim nächsten Start wieder gefragt.</dd>
+<dt>Ja / Nein</dt>
+<dd>„Ja“ legt eine neuere Fassung beim nächsten Start von selbst hinein. „Nein“ legt auch beim nächsten Start nichts hinein. Die regelmäßige Prüfung während des Spielens legt in beiden Fällen nichts von selbst hinein.</dd>
+<dt>Update prüfen</dt>
+<dd>Sieht jetzt nach dem offiziellen ZIP. Gibt es ein neueres, erscheint der Dialog. Ob „Nicht mehr fragen“ an oder aus ist, spielt dabei keine Rolle. Liegt eine neuere Fassung vor, steht neben der Schaltfläche „(Update vorhanden)“.</dd>
+</dl>
+<div class="tip"><span class="label">Tipp</span>
+<p>Die Schaltfläche „?“ zeigt die Abbildung nur für diese Ansicht, den Render Guide. So ist zu sehen, welches Feld worauf wirkt.</p>
+</div>
+<div class="note"><span class="label">Hinweis</span>
+<p>Ist nur diese Anwendung im Mixer von Windows stumm, erscheint beim Start eine Warnung. Kommt auch nach dem Prüfen der Einstellungen kein Ton, sehen Sie im Lautstärkemixer von Windows nach.</p>
+</div>
+<div class="related"><span class="label">Siehe auch</span><ul><li><a href="first-start.htm">Beim ersten Start</a></li><li><a href="vst-midi.htm">.mid über einen VST abspielen</a></li><li><a href="midi-monitor.htm">FM/MIDI-Monitor</a></li><li><a href="mirror.htm">Ton zugleich an einen zweiten Lautsprecher</a></li><li><a href="help-buttons.htm">Die „?“-Anleitung auf jedem Fenster</a></li><li><a href="update.htm">Nach Updates suchen</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Zurück: <a href="kpi.htm">Formate mit KPI-Plug-ins erweitern</a></span>
+<span class="next">Weiter: <a href="tools.htm">Die Begleitwerkzeuge</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhalt</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Medienplayer „Raira“ (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

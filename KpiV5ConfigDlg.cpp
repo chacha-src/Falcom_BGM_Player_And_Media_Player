@@ -38,7 +38,7 @@ BOOL CKpiV5ConfigDlg::OnInitDialog()
 	SetWindowText(LL14(
 		L"KPI ver5 専用パラメータ設定",
 		L"KPI ver5 Dedicated Parameters",
-		L"Parametres dedies KPI ver5",
+		L"Paramètres dédiés KPI ver5",
 		L"Parametri dedicati KPI ver5",
 		L"Parametros dedicados KPI ver5",
 		L"KPI ver5 전용 매개변수",
@@ -91,7 +91,7 @@ BOOL CKpiV5ConfigDlg::OnInitDialog()
 		L"关闭",
 		L"إغلاق",
 		L"Закрыть",
-		L"Schliessen",
+		L"Schließen",
 		L"Fechar",
 		L"Sluiten",
 		L"Zamknij",

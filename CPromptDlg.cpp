@@ -47,7 +47,7 @@ BOOL CPrmHelpDlg::OnInitDialog()
 		L"Przewodnik Prompt", L"Prompt kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 
@@ -118,7 +118,7 @@ void CPrmHelpDlg::OnPaint()
 		L"带时间命令在播放中改音。卷轴与提示共享同一命令列。",
 		L"أوامر موقوتة أثناء التشغيل. الرول والموجه يشتركان في القائمة.",
 		L"Команды по времени меняют звук. Ролл и промпт делят список.",
-		L"Zeitbefehle aendern den Klang. Roll und Prompt teilen die Liste.",
+		L"Zeitbefehle ändern den Klang. Roll und Prompt teilen die Liste.",
 		L"Comandos com tempo mudam o som. Roll e prompt partilham a lista.",
 		L"Getimede opdrachten wijzigen geluid. Roll en prompt delen de lijst.",
 		L"Komendy czasowe zmieniają dźwięk. Roll i prompt współdzielą listę.",
@@ -331,31 +331,7 @@ static CString MpPromptLegendText()
 		L"[Ex2] @p1:50[100]  @d2:00[80]  @sb1:30  @br2:00\r\n"
 		L"[Ex3] @t0-30[100-80]  … tempo 100→80% over 30s from the start\r\n"
 		L"[Ex4] @E30[12] @F30-1:00[0-160]  … env #12 at 30s, amount 0→160 from 30s to 1:00",
-		L"━━ Utilisation ━━\r\n"
-		L"1. Saisissez des commandes dans le champ ci-dessus (plusieurs lignes possibles, plusieurs @ par ligne)\r\n"
-		L"2. [Executer] pour analyser et activer → applique automatiquement a l'heure pendant la lecture\r\n"
-		L"3. [Arreter]=arrete l'application (garde les valeurs)  [Reinitialiser]=revient a l'etat initial  [Effacer]=efface le texte\r\n"
-		L"※ Les heures utilisent la meme horloge que le lecteur / la banniere (GDI)\r\n"
-		L"※ Applique via l'anticipation DS, donc le changement s'entend a l'heure indiquee\r\n"
-		L"\r\n"
-		L"[Format] @<cmd><heure>[-<fin>][<val>[-<valFin>]]\r\n"
-		L"[Periode] %<cmd><periode><debut[-fin]>[val]  … repetition (@ etendu). Ex: %N1:00<20-40>[100-120]\r\n"
-		L"[Heure] sec(50) ou min:sec(1:20). Ex : 1:20 = 80 sec\r\n"
-		L"[Valeur] normalement 0-200 (100=original). Deux valeurs dans [] = rampe lineaire du debut a la fin\r\n"
-		L"[Base] p=hauteur  t=tempo  d=volume DirectSound\r\n"
-		L"[Bandes EQ] (minuscules a-o = les 15 bandes de l'egaliseur)\r\n"
-		L"  a=25 b=40 c=63 d=100 e=160 f=250 g=400 h=630 i=1k\r\n"
-		L"  j=1.6k k=2.5k l=4k m=6.3k n=10k o=16k (Hz)\r\n"
-		L"[Controles EQ] (majuscules M/N/K/I/S/E/F)\r\n"
-		L"  M=Master N=Clarte K=Balance(aigu/grave) I=Densite S=Stereo\r\n"
-		L"  E=No d'environnement(0-100, 0=aucun)  F=Intensite d'environnement(0-200, meme curseur EQ)\r\n"
-		L"  (compat : la minuscule s = aussi Stereo. Les presets sb/sl ont 2 lettres. Les minuscules e/f sont des bandes)\r\n"
-		L"[Effets] r=Reverb  c=Chorus  y=Delay\r\n"
-		L"[Presets] sb=melancolique  br=lumineux  sl=lent  fa=rapide (sans valeur)\r\n"
-		L"[Ex1] @p50-1:20[100-120]  … hauteur 100→120% de 50s a 1:20\r\n"
-		L"[Ex2] @p1:50[100]  @d2:00[80]  @sb1:30  @br2:00\r\n"
-		L"[Ex3] @t0-30[100-80]  … tempo 100→80% sur 30s depuis le debut\r\n"
-		L"[Ex4] @E30[12] @F30-1:00[0-160]  … env #12 a 30s, intensite 0→160 de 30s a 1:00",
+		L"━━ Utilisation ━━\r\n1. Saisissez des commandes dans le champ ci-dessus (plusieurs lignes possibles, plusieurs @ par ligne)\r\n2. [Exécuter] pour analyser et activer → applique automatiquement à l'heure pendant la lecture\r\n3. [Arrêter]=arrete l'application (garde les valeurs)  [Réinitialiser]=revient à l'etat initial  [Effacer]=efface le texte\r\n※ Les heures utilisent la meme horloge que le lecteur / la banniere (GDI)\r\n※ Applique via l'anticipation DS, donc le changement s'entend à l'heure indiquee\r\n\r\n[Format] @<cmd><heure>[-<fin>][<val>[-<valFin>]]\r\n[Période] %<cmd><période><debut[-fin]>[val]  … repetition (@ étendu). Ex: %N1:00<20-40>[100-120]\r\n[Heure] sec(50) ou min:sec(1:20). Ex : 1:20 = 80 sec\r\n[Valeur] normalement 0-200 (100=original). Deux valeurs dans [] = rampe lineaire du debut à la fin\r\n[Base] p=hauteur  t=tempo  d=volume DirectSound\r\n[Bandes EQ] (minuscules a-o = les 15 bandes de l'égaliseur)\r\n  a=25 b=40 c=63 d=100 e=160 f=250 g=400 h=630 i=1k\r\n  j=1.6k k=2.5k l=4k m=6.3k n=10k o=16k (Hz)\r\n[Contrôles EQ] (majuscules M/N/K/I/S/E/F)\r\n  M=Master N=Clarte K=Balance(aigu/grave) I=Densite S=Stéréo\r\n  E=No d'environnement(0-100, 0=aucun)  F=Intensite d'environnement(0-200, meme curseur EQ)\r\n  (compat : la minuscule s = aussi Stéréo. Les presets sb/sl ont 2 lettres. Les minuscules e/f sont des bandes)\r\n[Effets] r=Reverb  c=Chorus  y=Delay\r\n[Presets] sb=melancolique  br=lumineux  sl=lent  fa=rapide (sans valeur)\r\n[Ex1] @p50-1:20[100-120]  … hauteur 100→120% de 50s a 1:20\r\n[Ex2] @p1:50[100]  @d2:00[80]  @sb1:30  @br2:00\r\n[Ex3] @t0-30[100-80]  … tempo 100→80% sur 30s depuis le debut\r\n[Ex4] @E30[12] @F30-1:00[0-160]  … env #12 a 30s, intensite 0→160 de 30s a 1:00",
 		L"━━ Uso ━━\r\n"
 		L"1. Scrivi i comandi nel campo sopra (piu righe consentite, piu @ per riga)\r\n"
 		L"2. [Esegui] per analizzare e attivare → applicato automaticamente all'orario durante la riproduzione\r\n"
@@ -381,31 +357,7 @@ static CString MpPromptLegendText()
 		L"[Es2] @p1:50[100]  @d2:00[80]  @sb1:30  @br2:00\r\n"
 		L"[Es3] @t0-30[100-80]  … tempo 100→80% in 30s dall'inizio\r\n"
 		L"[Es4] @E30[12] @F30-1:00[0-160]  … ambiente #12 a 30s, intensita 0→160 da 30s a 1:00",
-		L"━━ Uso ━━\r\n"
-		L"1. Escriba comandos en el campo de arriba (varias lineas posibles, varios @ por linea)\r\n"
-		L"2. [Ejecutar] para analizar y activar → se aplica automaticamente a la hora durante la reproduccion\r\n"
-		L"3. [Detener]=detiene la aplicacion (mantiene valores)  [Restablecer]=vuelve al estado inicial  [Borrar]=borra el texto\r\n"
-		L"※ Las horas usan el mismo reloj que el reproductor / banner (GDI)\r\n"
-		L"※ Se aplica mediante la anticipacion DS, asi que el cambio se oye a la hora indicada\r\n"
-		L"\r\n"
-		L"[Formato] @<cmd><tiempo>[-<fin>][<val>[-<finVal>]]\r\n"
-		L"[Periodo] %<cmd><periodo><inicio[-fin]>[val]  … repeticion (extension @). Ej: %N1:00<20-40>[100-120]\r\n"
-		L"[Tiempo] seg(50) o min:seg(1:20). Ej: 1:20 = 80 seg\r\n"
-		L"[Valor] normalmente 0-200 (100=original). Dos valores en [] = rampa lineal de inicio a fin\r\n"
-		L"[Basico] p=tono  t=tempo  d=volumen DirectSound\r\n"
-		L"[Bandas EQ] (minusculas a-o = las 15 bandas del ecualizador)\r\n"
-		L"  a=25 b=40 c=63 d=100 e=160 f=250 g=400 h=630 i=1k\r\n"
-		L"  j=1.6k k=2.5k l=4k m=6.3k n=10k o=16k (Hz)\r\n"
-		L"[Controles EQ] (mayusculas M/N/K/I/S/E/F)\r\n"
-		L"  M=Master N=Claridad K=Balance(agudos/graves) I=Densidad S=Estereo\r\n"
-		L"  E=N. de entorno(0-100, 0=ninguno)  F=Intensidad de entorno(0-200, mismo slider EQ)\r\n"
-		L"  (compat: la minuscula s = tambien Estereo. Los preajustes sb/sl tienen 2 letras. Las minusculas e/f son bandas)\r\n"
-		L"[Efectos] r=Reverb  c=Chorus  y=Delay\r\n"
-		L"[Preajustes] sb=melancolico  br=brillante  sl=lento  fa=rapido (sin valor)\r\n"
-		L"[Ej1] @p50-1:20[100-120]  … tono 100→120% de 50s a 1:20\r\n"
-		L"[Ej2] @p1:50[100]  @d2:00[80]  @sb1:30  @br2:00\r\n"
-		L"[Ej3] @t0-30[100-80]  … tempo 100→80% en 30s desde el inicio\r\n"
-		L"[Ej4] @E30[12] @F30-1:00[0-160]  … entorno #12 a 30s, intensidad 0→160 de 30s a 1:00",
+		L"━━ Uso ━━\r\n1. Escriba comandos en el campo de arriba (varias lineas posibles, varios @ por linea)\r\n2. [Ejecutar] para analizar y activar → se aplica automaticamente a la hora durante la reproducción\r\n3. [Detener]=detiene la aplicacion (mantiene valores)  [Restablecer]=vuelve al estado inicial  [Borrar]=borra el texto\r\n※ Las horas usan el mismo reloj que el reproductor / banner (GDI)\r\n※ Se aplica mediante la anticipacion DS, asi que el cambio se oye a la hora indicada\r\n\r\n[Formato] @<cmd><tiempo>[-<fin>][<val>[-<finVal>]]\r\n[Periodo] %<cmd><periodo><inicio[-fin]>[val]  … repeticion (extension @). Ej: %N1:00<20-40>[100-120]\r\n[Tiempo] seg(50) o min:seg(1:20). Ej: 1:20 = 80 seg\r\n[Valor] normalmente 0-200 (100=original). Dos valores en [] = rampa lineal de inicio a fin\r\n[Basico] p=tono  t=tempo  d=volumen DirectSound\r\n[Bandas EQ] (minusculas a-o = las 15 bandas del ecualizador)\r\n  a=25 b=40 c=63 d=100 e=160 f=250 g=400 h=630 i=1k\r\n  j=1.6k k=2.5k l=4k m=6.3k n=10k o=16k (Hz)\r\n[Controles EQ] (mayusculas M/N/K/I/S/E/F)\r\n  M=Master N=Claridad K=Balance(agudos/graves) I=Densidad S=Estereo\r\n  E=N. de entorno(0-100, 0=ninguno)  F=Intensidad de entorno(0-200, mismo slider EQ)\r\n  (compat: la minuscula s = también Estereo. Los preajustes sb/sl tienen 2 letras. Las minusculas e/f son bandas)\r\n[Efectos] r=Reverb  c=Chorus  y=Delay\r\n[Preajustes] sb=melancolico  br=brillante  sl=lento  fa=rápido (sin valor)\r\n[Ej1] @p50-1:20[100-120]  … tono 100→120% de 50s a 1:20\r\n[Ej2] @p1:50[100]  @d2:00[80]  @sb1:30  @br2:00\r\n[Ej3] @t0-30[100-80]  … tempo 100→80% en 30s desde el inicio\r\n[Ej4] @E30[12] @F30-1:00[0-160]  … entorno #12 a 30s, intensidad 0→160 de 30s a 1:00",
 		L"━━ 사용법 ━━\r\n"
 		L"1. 위 입력란에 명령을 씁니다 (여러 줄 가능, 한 줄에 여러 @ 가능)\r\n"
 		L"2. [실행]으로 해석·활성화 → 재생 중 시각이 되면 자동 적용\r\n"
@@ -506,56 +458,8 @@ static CString MpPromptLegendText()
 		L"[Пример2] @p1:50[100]  @d2:00[80]  @sb1:30  @br2:00\r\n"
 		L"[Пример3] @t0-30[100-80]  … темп 100→80% за 30с от начала\r\n"
 		L"[Пример4] @E30[12] @F30-1:00[0-160]  … среда #12 на 30с, интенсивность 0→160 с 30с до 1:00",
-		L"━━ Bedienung ━━\r\n"
-		L"1. Befehle in das Feld oben eingeben (mehrere Zeilen moglich, mehrere @ pro Zeile)\r\n"
-		L"2. [Ausfuhren] zum Parsen & Aktivieren → wird wahrend der Wiedergabe zur Zeit automatisch angewendet\r\n"
-		L"3. [Stopp]=Anwendung stoppen (Werte behalten)  [Zurucksetzen]=vor Ausfuhrung zuruck  [Loschen]=Text leeren\r\n"
-		L"※ Zeiten nutzen dieselbe Uhr wie Player · Banner (GDI)\r\n"
-		L"※ Wird per DS-Vorausschau vorgezogen, daher horbar zur angegebenen Sekunde\r\n"
-		L"\r\n"
-		L"[Format] @<cmd><Zeit>[-<Ende>][<Wert>[-<EndWert>]]\r\n"
-		L"[Periode] %<cmd><Periode><Start[-Ende]>[Wert]  … Wiederholung (@). z.B.: %N1:00<20-40>[100-120]\r\n"
-		L"[Zeit] Sek(50) oder Min:Sek(1:20). z.B.: 1:20 = 80 Sek\r\n"
-		L"[Wert] normal 0-200 (100=Original). Zwei Werte in [] = lineare Rampe von Anfang bis Ende\r\n"
-		L"[Basis] p=Tonhohe  t=Tempo  d=DirectSound-Lautstarke\r\n"
-		L"[EQ-Bander] (Kleinbuchstaben a-o = die 15 Equalizer-Bander)\r\n"
-		L"  a=25 b=40 c=63 d=100 e=160 f=250 g=400 h=630 i=1k\r\n"
-		L"  j=1.6k k=2.5k l=4k m=6.3k n=10k o=16k (Hz)\r\n"
-		L"[EQ-Regler] (Grossbuchstaben M/N/K/I/S/E/F)\r\n"
-		L"  M=Master N=Klarheit K=Balance(hoch/tief) I=Dichte S=Stereo\r\n"
-		L"  E=Umgebungsnr.(0-100, 0=keine)  F=Umgebungsstarke(0-200, wie EQ-Schieber)\r\n"
-		L"  (kompat.: Kleinbuchstabe s ist auch Stereo. sb/sl-Presets haben 2 Buchstaben. Kleinbuchstaben e/f sind Bander)\r\n"
-		L"[Effekte] r=Reverb  c=Chorus  y=Delay\r\n"
-		L"[Presets] sb=trube  br=hell  sl=langsam  fa=schnell (kein Wert)\r\n"
-		L"[Bsp1] @p50-1:20[100-120]  … Tonhohe 100→120% von 50s bis 1:20\r\n"
-		L"[Bsp2] @p1:50[100]  @d2:00[80]  @sb1:30  @br2:00\r\n"
-		L"[Bsp3] @t0-30[100-80]  … Tempo 100→80% uber 30s ab Beginn\r\n"
-		L"[Bsp4] @E30[12] @F30-1:00[0-160]  … Umgebung #12 bei 30s, Starke 0→160 von 30s bis 1:00",
-		L"━━ Como usar ━━\r\n"
-		L"1. Escreva comandos no campo acima (varias linhas possiveis, varios @ por linha)\r\n"
-		L"2. [Executar] para analisar e ativar → aplicado automaticamente na hora durante a reproducao\r\n"
-		L"3. [Parar]=para a aplicacao (mantem valores)  [Redefinir]=volta ao estado inicial  [Limpar]=apaga o texto\r\n"
-		L"※ Os horarios usam o mesmo relogio do player · banner (GDI)\r\n"
-		L"※ Aplicado via antecipacao do DS, entao a troca e ouvida no segundo indicado\r\n"
-		L"\r\n"
-		L"[Formato] @<cmd><tempo>[-<fim>][<val>[-<valFim>]]\r\n"
-		L"[Periodo] %<cmd><periodo><inicio[-fim]>[val]  … repeticao (@). Ex: %N1:00<20-40>[100-120]\r\n"
-		L"[Tempo] seg(50) ou min:seg(1:20). Ex: 1:20 = 80 seg\r\n"
-		L"[Valor] normalmente 0-200 (100=original). Dois valores em [] = rampa linear do inicio ao fim\r\n"
-		L"[Basico] p=tom  t=andamento  d=volume DirectSound\r\n"
-		L"[Bandas EQ] (minusculas a-o = as 15 bandas do equalizador)\r\n"
-		L"  a=25 b=40 c=63 d=100 e=160 f=250 g=400 h=630 i=1k\r\n"
-		L"  j=1.6k k=2.5k l=4k m=6.3k n=10k o=16k (Hz)\r\n"
-		L"[Controles EQ] (maiusculas M/N/K/I/S/E/F)\r\n"
-		L"  M=Master N=Nitidez K=Balanco(agudo/grave) I=Densidade S=Estereo\r\n"
-		L"  E=N. de ambiente(0-100, 0=nenhum)  F=Intensidade de ambiente(0-200, mesmo slider EQ)\r\n"
-		L"  (compat: a minuscula s tambem e Estereo. Os presets sb/sl tem 2 letras. As minusculas e/f sao bandas)\r\n"
-		L"[Efeitos] r=Reverb  c=Chorus  y=Delay\r\n"
-		L"[Presets] sb=melancolico  br=brilhante  sl=lento  fa=rapido (sem valor)\r\n"
-		L"[Ex1] @p50-1:20[100-120]  … tom 100→120% de 50s a 1:20\r\n"
-		L"[Ex2] @p1:50[100]  @d2:00[80]  @sb1:30  @br2:00\r\n"
-		L"[Ex3] @t0-30[100-80]  … andamento 100→80% em 30s desde o inicio\r\n"
-		L"[Ex4] @E30[12] @F30-1:00[0-160]  … ambiente #12 aos 30s, intensidade 0→160 de 30s a 1:00",
+		L"━━ Bedienung ━━\r\n1. Befehle in das Feld oben eingeben (mehrere Zeilen moglich, mehrere @ pro Zeile)\r\n2. [Ausführen] zum Parsen & Aktivieren → wird wahrend der Wiedergabe zur Zeit automatisch angewendet\r\n3. [Stopp]=Anwendung stoppen (Werte behalten)  [Zurücksetzen]=vor Ausfuhrung zurück  [Löschen]=Text leeren\r\n※ Zeiten nutzen dieselbe Uhr wie Player · Banner (GDI)\r\n※ Wird per DS-Vorausschau vorgezogen, daher horbar zur angegebenen Sekunde\r\n\r\n[Format] @<cmd><Zeit>[-<Ende>][<Wert>[-<EndWert>]]\r\n[Periode] %<cmd><Periode><Start[-Ende]>[Wert]  … Wiederholung (@). z.B.: %N1:00<20-40>[100-120]\r\n[Zeit] Sek(50) oder Min:Sek(1:20). z.B.: 1:20 = 80 Sek\r\n[Wert] normal 0-200 (100=Original). Zwei Werte in [] = lineare Rampe von Anfang bis Ende\r\n[Basis] p=Tonhöhe  t=Tempo  d=DirectSound-Lautstärke\r\n[EQ-Bander] (Kleinbuchstaben a-o = die 15 Equalizer-Bander)\r\n  a=25 b=40 c=63 d=100 e=160 f=250 g=400 h=630 i=1k\r\n  j=1.6k k=2.5k l=4k m=6.3k n=10k o=16k (Hz)\r\n[EQ-Regler] (Grossbuchstaben M/N/K/I/S/E/F)\r\n  M=Master N=Klarheit K=Balance(hoch/tief) I=Dichte S=Stereo\r\n  E=Umgebungsnr.(0-100, 0=keine)  F=Umgebungsstarke(0-200, wie EQ-Schieber)\r\n  (kompat.: Kleinbuchstabe s ist auch Stereo. sb/sl-Presets haben 2 Buchstaben. Kleinbuchstaben e/f sind Bander)\r\n[Effekte] r=Reverb  c=Chorus  y=Delay\r\n[Presets] sb=trube  br=hell  sl=langsam  fa=schnell (kein Wert)\r\n[Bsp1] @p50-1:20[100-120]  … Tonhöhe 100→120% von 50s bis 1:20\r\n[Bsp2] @p1:50[100]  @d2:00[80]  @sb1:30  @br2:00\r\n[Bsp3] @t0-30[100-80]  … Tempo 100→80% über 30s ab Beginn\r\n[Bsp4] @E30[12] @F30-1:00[0-160]  … Umgebung #12 bei 30s, Starke 0→160 von 30s bis 1:00",
+		L"━━ Como usar ━━\r\n1. Escreva comandos no campo acima (varias linhas possiveis, varios @ por linha)\r\n2. [Executar] para analisar e ativar → aplicado automaticamente na hora durante a reprodução\r\n3. [Parar]=para a aplicacao (mantem valores)  [Redefinir]=volta ao estado inicial  [Limpar]=apaga o texto\r\n※ Os horarios usam o mesmo relogio do player · banner (GDI)\r\n※ Aplicado via antecipacao do DS, entao a troca e ouvida no segundo indicado\r\n\r\n[Formato] @<cmd><tempo>[-<fim>][<val>[-<valFim>]]\r\n[Periodo] %<cmd><período><inicio[-fim]>[val]  … repeticao (@). Ex: %N1:00<20-40>[100-120]\r\n[Tempo] seg(50) ou min:seg(1:20). Ex: 1:20 = 80 seg\r\n[Valor] normalmente 0-200 (100=original). Dois valores em [] = rampa linear do inicio ao fim\r\n[Basico] p=tom  t=andamento  d=volume DirectSound\r\n[Bandas EQ] (minusculas a-o = as 15 bandas do equalizador)\r\n  a=25 b=40 c=63 d=100 e=160 f=250 g=400 h=630 i=1k\r\n  j=1.6k k=2.5k l=4k m=6.3k n=10k o=16k (Hz)\r\n[Controles EQ] (maiusculas M/N/K/I/S/E/F)\r\n  M=Master N=Nitidez K=Balanco(agudo/grave) I=Densidade S=Estereo\r\n  E=N. de ambiente(0-100, 0=nenhum)  F=Intensidade de ambiente(0-200, mesmo slider EQ)\r\n  (compat: a minuscula s também e Estereo. Os presets sb/sl tem 2 letras. As minusculas e/f sao bandas)\r\n[Efeitos] r=Reverb  c=Chorus  y=Delay\r\n[Presets] sb=melancolico  br=brilhante  sl=lento  fa=rapido (sem valor)\r\n[Ex1] @p50-1:20[100-120]  … tom 100→120% de 50s a 1:20\r\n[Ex2] @p1:50[100]  @d2:00[80]  @sb1:30  @br2:00\r\n[Ex3] @t0-30[100-80]  … andamento 100→80% em 30s desde o inicio\r\n[Ex4] @E30[12] @F30-1:00[0-160]  … ambiente #12 aos 30s, intensidade 0→160 de 30s a 1:00",
 		L"━━ Gebruik ━━\r\n"
 		L"1. Typ opdrachten in het veld hierboven (meerdere regels mogelijk, meerdere @ per regel)\r\n"
 		L"2. [Uitvoeren] om te parsen en activeren → automatisch toegepast op tijd tijdens afspelen\r\n"
@@ -581,56 +485,8 @@ static CString MpPromptLegendText()
 		L"[Vb2] @p1:50[100]  @d2:00[80]  @sb1:30  @br2:00\r\n"
 		L"[Vb3] @t0-30[100-80]  … tempo 100→80% over 30s vanaf begin\r\n"
 		L"[Vb4] @E30[12] @F30-1:00[0-160]  … omgeving #12 op 30s, sterkte 0→160 van 30s tot 1:00",
-		L"━━ Obsluga ━━\r\n"
-		L"1. Wpisz polecenia w polu powyzej (mozna wiele wierszy, wiele @ w wierszu)\r\n"
-		L"2. [Wykonaj] analizuje i wlacza → stosowane automatycznie o czasie podczas odtwarzania\r\n"
-		L"3. [Zatrzymaj]=zatrzymuje stosowanie (zachowuje wartosci)  [Resetuj]=powrot do stanu sprzed  [Wyczysc]=usuwa tekst\r\n"
-		L"※ Czasy uzywaja tego samego zegara co odtwarzacz · baner (GDI)\r\n"
-		L"※ Stosowane z wyprzedzeniem bufora DS, wiec slychac zmiane w podanej sekundzie\r\n"
-		L"\r\n"
-		L"[Format] @<cmd><czas>[-<koniec>][<wart>[-<wartKonc>]]\r\n"
-		L"[Okres] %<cmd><okres><pocz[-kon]>[wart]  … powtarzanie (@). Np.: %N1:00<20-40>[100-120]\r\n"
-		L"[Czas] sek(50) lub min:sek(1:20). Np.: 1:20 = 80 sek\r\n"
-		L"[Wartosc] zwykle 0-200 (100=oryginal). Dwie wartosci w [] = liniowa rampa od poczatku do konca\r\n"
-		L"[Podstawy] p=wysokosc  t=tempo  d=glosnosc DirectSound\r\n"
-		L"[Pasma EQ] (male litery a-o = 15 pasm korektora)\r\n"
-		L"  a=25 b=40 c=63 d=100 e=160 f=250 g=400 h=630 i=1k\r\n"
-		L"  j=1.6k k=2.5k l=4k m=6.3k n=10k o=16k (Hz)\r\n"
-		L"[Regulacje EQ] (wielkie litery M/N/K/I/S/E/F)\r\n"
-		L"  M=Master N=Wyrazistosc K=Balans(wysokie/niskie) I=Gestosc S=Stereo\r\n"
-		L"  E=Numer srodowiska(0-100, 0=brak)  F=Intensywnosc srodowiska(0-200, jak suwak EQ)\r\n"
-		L"  (kompat.: mala litera s to tez Stereo. Presety sb/sl maja 2 litery. Male litery e/f to pasma)\r\n"
-		L"[Efekty] r=Reverb  c=Chorus  y=Delay\r\n"
-		L"[Presety] sb=smutno  br=jasno  sl=wolno  fa=szybko (bez wartosci)\r\n"
-		L"[Prz1] @p50-1:20[100-120]  … wysokosc 100→120% od 50s do 1:20\r\n"
-		L"[Prz2] @p1:50[100]  @d2:00[80]  @sb1:30  @br2:00\r\n"
-		L"[Prz3] @t0-30[100-80]  … tempo 100→80% w 30s od poczatku\r\n"
-		L"[Prz4] @E30[12] @F30-1:00[0-160]  … srodowisko #12 na 30s, intensywnosc 0→160 od 30s do 1:00",
-		L"━━ Kullanim ━━\r\n"
-		L"1. Yukaridaki alana komut yazin (birden fazla satir olabilir, satirda birden fazla @ olabilir)\r\n"
-		L"2. [Calistir] ayristirir ve etkinlestirir → oynatma sirasinda zamani gelince otomatik uygulanir\r\n"
-		L"3. [Durdur]=uygulamayi durdurur (degerleri korur)  [Sifirla]=calistirmadan onceki hale doner  [Temizle]=metni siler\r\n"
-		L"※ Zamanlar oynaticiyla · afisle (GDI) ayni saati kullanir\r\n"
-		L"※ DS on okuma payi kadar one alinir, boylece belirtilen saniyede duyulur\r\n"
-		L"\r\n"
-		L"[Bicim] @<cmd><zaman>[-<bitis>][<deger>[-<bitisDeger>]]\r\n"
-		L"[Donem] %<cmd><donem><bas[-bit]>[deger]  … tekrar (@). Or: %N1:00<20-40>[100-120]\r\n"
-		L"[Zaman] sn(50) veya dk:sn(1:20). Or: 1:20 = 80 sn\r\n"
-		L"[Deger] genelde 0-200 (100=orijinal). [] icinde iki deger = basdan sona dogrusal gecis\r\n"
-		L"[Temel] p=perde  t=tempo  d=DirectSound ses\r\n"
-		L"[EQ bantlari] (kucuk harf a-o = 15 ekolayzer bandi)\r\n"
-		L"  a=25 b=40 c=63 d=100 e=160 f=250 g=400 h=630 i=1k\r\n"
-		L"  j=1.6k k=2.5k l=4k m=6.3k n=10k o=16k (Hz)\r\n"
-		L"[EQ ogeleri] (buyuk harf M/N/K/I/S/E/F)\r\n"
-		L"  M=Master N=Netlik K=Denge(tiz/bas) I=Yogunluk S=Stereo\r\n"
-		L"  E=Ortam no(0-100, 0=yok)  F=Ortam miktari(0-200, EQ kaydirici ile ayni)\r\n"
-		L"  (uyum: kucuk s de Stereo. sb/sl on ayarlari 2 harf. kucuk e/f bantlardir)\r\n"
-		L"[Efektler] r=Reverb  c=Chorus  y=Delay\r\n"
-		L"[On ayarlar] sb=huzunlu  br=parlak  sl=yavas  fa=hizli (deger gerekmez)\r\n"
-		L"[Or1] @p50-1:20[100-120]  … perde 100→120% 50sn-1:20 arasi\r\n"
-		L"[Or2] @p1:50[100]  @d2:00[80]  @sb1:30  @br2:00\r\n"
-		L"[Or3] @t0-30[100-80]  … basindan itibaren 30sn'de tempo 100→80%\r\n"
-		L"[Or4] @E30[12] @F30-1:00[0-160]  … 30sn'de ortam #12, miktar 30sn-1:00 arasi 0→160");
+		L"━━ Obsluga ━━\r\n1. Wpisz polecenia w polu powyzej (mozna wiele wierszy, wiele @ w wierszu)\r\n2. [Wykonaj] analizuje i włącza → stosowane automatycznie o czasie podczas odtwarzania\r\n3. [Zatrzymaj]=zatrzymuje stosowanie (zachowuje wartości)  [Resetuj]=powrot do stanu sprzed  [Wyczyść]=usuwa tekst\r\n※ Czasy uzywaja tego samego zegara co odtwarzacz · baner (GDI)\r\n※ Stosowane z wyprzedzeniem bufora DS, wiec slychac zmiane w podanej sekundzie\r\n\r\n[Format] @<cmd><czas>[-<koniec>][<wart>[-<wartKonc>]]\r\n[Okres] %<cmd><okres><pocz[-kon]>[wart]  … powtarzanie (@). Np.: %N1:00<20-40>[100-120]\r\n[Czas] sek(50) lub min:sek(1:20). Np.: 1:20 = 80 sek\r\n[Wartosc] zwykle 0-200 (100=oryginal). Dwie wartości w [] = liniowa rampa od poczatku do konca\r\n[Podstawy] p=wysokość  t=tempo  d=głośność DirectSound\r\n[Pasma EQ] (male litery a-o = 15 pasm korektora)\r\n  a=25 b=40 c=63 d=100 e=160 f=250 g=400 h=630 i=1k\r\n  j=1.6k k=2.5k l=4k m=6.3k n=10k o=16k (Hz)\r\n[Regulacje EQ] (wielkie litery M/N/K/I/S/E/F)\r\n  M=Master N=Wyrazistosc K=Balans(wysokie/niskie) I=Gestosc S=Stereo\r\n  E=Numer srodowiska(0-100, 0=brak)  F=Intensywnosc srodowiska(0-200, jak suwak EQ)\r\n  (kompat.: mala litera s to tez Stereo. Presety sb/sl maja 2 litery. Male litery e/f to pasma)\r\n[Efekty] r=Reverb  c=Chorus  y=Delay\r\n[Presety] sb=smutno  br=jasno  sl=wolno  fa=szybko (bez wartości)\r\n[Prz1] @p50-1:20[100-120]  … wysokość 100→120% od 50s do 1:20\r\n[Prz2] @p1:50[100]  @d2:00[80]  @sb1:30  @br2:00\r\n[Prz3] @t0-30[100-80]  … tempo 100→80% w 30s od poczatku\r\n[Prz4] @E30[12] @F30-1:00[0-160]  … srodowisko #12 na 30s, intensywnosc 0→160 od 30s do 1:00",
+		L"━━ Kullanim ━━\r\n1. Yukaridaki alana komut yazin (birden fazla satir olabilir, satirda birden fazla @ olabilir)\r\n2. [Çalıştır] ayrıştırir ve etkinlestirir → oynatma sirasinda zamani gelince otomatik uygulanir\r\n3. [Durdur]=uygulamayi durdurur (degerleri korur)  [Sifirla]=çalıştırmadan onceki hale doner  [Temizle]=metni siler\r\n※ Zamanlar oynatıcıyla · afisle (GDI) aynı saati kullanir\r\n※ DS on okuma payi kadar one alinir, boylece belirtilen saniyede duyulur\r\n\r\n[Bicim] @<cmd><zaman>[-<bitis>][<deger>[-<bitisDeger>]]\r\n[Donem] %<cmd><donem><bas[-bit]>[deger]  … tekrar (@). Or: %N1:00<20-40>[100-120]\r\n[Zaman] sn(50) veya dk:sn(1:20). Or: 1:20 = 80 sn\r\n[Deger] genelde 0-200 (100=orijinal). [] icinde iki deger = basdan sona dogrusal gecis\r\n[Temel] p=perde  t=tempo  d=DirectSound ses\r\n[EQ bantlari] (kucuk harf a-o = 15 ekolayzer bandi)\r\n  a=25 b=40 c=63 d=100 e=160 f=250 g=400 h=630 i=1k\r\n  j=1.6k k=2.5k l=4k m=6.3k n=10k o=16k (Hz)\r\n[EQ ogeleri] (buyuk harf M/N/K/I/S/E/F)\r\n  M=Master N=Netlik K=Denge(tiz/bas) I=Yogunluk S=Stereo\r\n  E=Ortam no(0-100, 0=yok)  F=Ortam miktari(0-200, EQ kaydirici ile ayni)\r\n  (uyum: kucuk s de Stereo. sb/sl on ayarları 2 harf. kucuk e/f bantlardir)\r\n[Efektler] r=Reverb  c=Chorus  y=Delay\r\n[On ayarlar] sb=huzunlu  br=parlak  sl=yavas  fa=hizli (deger gerekmez)\r\n[Or1] @p50-1:20[100-120]  … perde 100→120% 50sn-1:20 arasi\r\n[Or2] @p1:50[100]  @d2:00[80]  @sb1:30  @br2:00\r\n[Or3] @t0-30[100-80]  … basindan itibaren 30sn'de tempo 100→80%\r\n[Or4] @E30[12] @F30-1:00[0-160]  … 30sn'de ortam #12, miktar 30sn-1:00 arasi 0→160");
 }
 
 static CString MpPromptEditLabelText()
@@ -649,7 +505,7 @@ static CString MpPromptEditLabelText()
 		L"Entrada de prompt",
 		L"Prompt invoer",
 		L"Pole promptu",
-		L"Istem girisi");
+		L"İstem girisi");
 }
 
 static void MpInitPromptStatic(CCustomStatic& st, CFont* pFont, BOOL bAero)
@@ -694,15 +550,15 @@ void CPromptDlg::SetupTooltips()
 		if (!text || !w.GetSafeHwnd()) return;
 		m_tooltip.AddTool(&w, text);
 	};
-	addTip(m_run, LL14(L"プロンプトを解析し、演奏中にパラメータを自動変更します。", L"Parse the prompt and apply parameter changes during playback.", L"Analyser le prompt et appliquer les changements pendant la lecture.", L"Analizza il prompt e applica le modifiche durante l'esecuzione.", L"Analizar el prompt y aplicar cambios durante la reproduccion.", L"프롬프트를 해석해 연주 중 파라미터를 자동 변경합니다.", L"解析提示并在播放中自动更改参数。", L"تحليل الموجه وتطبيق التغييرات أثناء التشغيل.", L"Разобрать промпт и применять изменения при воспроизведении.", L"Prompt parsen und waehrend der Wiedergabe anwenden.", L"Analisar o prompt e aplicar alteracoes durante a reproducao.", L"Prompt parseren en tijdens afspelen toepassen.", L"Parsuj prompt i stosuj zmiany podczas odtwarzania.", L"Istemi ayristirip calma sirasinda uygula."));
+	addTip(m_run, LL14(L"プロンプトを解析し、演奏中にパラメータを自動変更します。", L"Parse the prompt and apply parameter changes during playback.", L"Analyser le prompt et appliquer les changements pendant la lecture.", L"Analizza il prompt e applica le modifiche durante l'esecuzione.", L"Analizar el prompt y aplicar cambios durante la reproducción.", L"프롬프트를 해석해 연주 중 파라미터를 자동 변경합니다.", L"解析提示并在播放中自动更改参数。", L"تحليل الموجه وتطبيق التغييرات أثناء التشغيل.", L"Разобрать промпт и применять изменения при воспроизведении.", L"Prompt Parsen und während der Wiedergabe anwenden.", L"Analisar o prompt e aplicar alteracoes durante a reprodução.", L"Prompt parseren en tijdens afspelen toepassen.", L"Parsuj prompt i stosuj zmiany podczas odtwarzania.", L"İstemi ayrıştırip çalma sırasında uygula."));
 	addTip(m_analyze, LL14(L"選択曲の周波数・テンポ・調性を読んで、それに合わせた @/% を作ります(再生は一時停止。時間はかかります)。雰囲気モードは味付けです。", L"Read the track's spectrum, tempo and key, then write matching @/% commands (playback pauses; this takes longer). Mood mode is a tint.", L"Lit le spectre, le tempo et la tonalite, puis ecrit des @/% accordes (pause, plus long).", L"Legge spettro, tempo e tonalita e scrive @/% coerenti (pausa, piu lento).", L"Lee espectro, tempo y tonalidad y escribe @/% acordes (pausa, tarda mas).", L"곡의 스펙트럼·템포·조성을 읽어 맞는 @/% 를 만듭니다(일시정지, 시간이 더 걸립니다).", L"读取频谱、速度和调性，生成相符的 @/%（会暂停，耗时更长）。", L"يقرأ الطيف والإيقاع والمقام ثم يكتب @/% مطابقة (يتوقف، ويستغرق أطول).", L"Читает спектр, темп и тональность и пишет подходящие @/% (пауза, дольше).", L"Liest Spektrum, Tempo und Tonart und schreibt passende @/% (Pause, dauert laenger).", L"Le espectro, tempo e tom e escreve @/% correspondentes (pausa, demora mais).", L"Leest spectrum, tempo en toonsoort en schrijft passende @/% (pauze, duurt langer).", L"Czyta spektrum, tempo i tonacje i pisze pasujace @/% (pauza, trwa dluzej).", L"Spektrum, tempo ve tonu okuyup uyan @/% yazar (duraklar, daha uzun surer)."));
-	addTip(m_roll, LL14(L"コマンドロールを開き、時間軸でコマンドの変化を確認・編集します。", L"Open the command roll to view/edit timed command changes.", L"Ouvrir le rouleau de commandes.", L"Apri il command roll.", L"Abrir el command roll.", L"커맨드 롤을 열어 시간축에서 명령을 확인/편집합니다.", L"打开命令卷轴以查看/编辑时间轴命令。", L"Open command roll.", L"Открыть command roll.", L"Command-Roll oeffnen.", L"Abrir command roll.", L"Command roll openen.", L"Otworz command roll.", L"Komut rulosunu ac."));
-	addTip(m_stop, LL14(L"プロンプト実行を停止します(設定値は維持)。", L"Stop prompt execution (keep current settings).", L"Arreter l'execution du prompt (conserver les reglages).", L"Ferma l'esecuzione del prompt (mantieni i valori).", L"Detener la ejecucion del prompt (mantener ajustes).", L"프롬프트 실행을 중지합니다(설정값 유지).", L"停止提示执行(保留当前设置)。", L"إيقاف تنفيذ الموجه (الإبقاء على الإعدادات).", L"Остановить промпт (настройки сохраняются).", L"Prompt-Ausfuehrung stoppen (Einstellungen behalten).", L"Parar execucao do prompt (manter configuracoes).", L"Prompt uitvoering stoppen (instellingen behouden).", L"Zatrzymaj prompt (zachowaj ustawienia).", L"Istem calistirmasini durdur (ayarlari koru)."));
-	addTip(m_reset, LL14(L"実行前の設定に戻し、プロンプト実行を停止します。", L"Restore settings from before execution and stop.", L"Restaurer les reglages d'avant execution et arreter.", L"Ripristina le impostazioni precedenti e ferma.", L"Restaurar ajustes previos y detener.", L"실행 전 설정으로 되돌리고 중지합니다.", L"恢复到执行前设置并停止。", L"استعادة الإعدادات قبل التشغيل والإيقاف.", L"Восстановить настройки до запуска и остановить.", L"Einstellungen vor Ausfuehrung wiederherstellen und stoppen.", L"Restaurar configuracoes anteriores e parar.", L"Instellingen voor uitvoering herstellen en stoppen.", L"Przywroc ustawienia sprzed uruchomienia i zatrzymaj.", L"Calistirmadan onceki ayarlara don ve durdur."));
-	addTip(m_clear, LL14(L"プロンプト本文を消去し、設定も初期状態に戻します。", L"Clear prompt text and restore initial settings.", L"Effacer le prompt et restaurer les reglages initiaux.", L"Cancella il prompt e ripristina le impostazioni.", L"Borrar el prompt y restaurar ajustes iniciales.", L"프롬프트 본문을 지우고 설정도 초기화합니다.", L"清除提示文本并恢复初始设置。", L"مسح نص الموجه واستعادة الإعدادات الأولية.", L"Очистить промпт и восстановить исходные настройки.", L"Prompt loeschen und Ausgangseinstellungen wiederherstellen.", L"Limpar prompt e restaurar configuracoes iniciais.", L"Prompt wissen en begininstellingen herstellen.", L"Wyczysc prompt i przywroc ustawienia poczatkowe.", L"Istem metnini temizle ve baslangic ayarlarina don."));
-	addTip(m_close, LL14(L"プロンプトウィンドウを閉じます(入力内容は保存)。", L"Close the prompt window (text is saved).", L"Fermer la fenetre de prompt (texte sauvegarde).", L"Chiudi la finestra prompt (testo salvato).", L"Cerrar la ventana de prompt (se guarda el texto).", L"프롬프트 창을 닫습니다(입력 내용 저장).", L"关闭提示窗口(保存输入内容)。", L"إغلاق نافذة الموجه (يُحفظ النص).", L"Закрыть окно промпта (текст сохраняется).", L"Prompt-Fenster schliessen (Text wird gespeichert).", L"Fechar janela de prompt (texto salvo).", L"Promptvenster sluiten (tekst wordt opgeslagen).", L"Zamknij okno promptu (tekst jest zapisywany).", L"Istem penceresini kapat (metin kaydedilir)."));
+	addTip(m_roll, LL14(L"コマンドロールを開き、時間軸でコマンドの変化を確認・編集します。", L"Open the command roll to view/edit timed command changes.", L"Ouvrir le rouleau de commandes.", L"Apri il command roll.", L"Abrir el command roll.", L"커맨드 롤을 열어 시간축에서 명령을 확인/편집합니다.", L"打开命令卷轴以查看/编辑时间轴命令。", L"Open command roll.", L"Открыть command roll.", L"Command-Roll öffnen.", L"Abrir command roll.", L"Command roll openen.", L"Otworz command roll.", L"Komut rulosunu ac."));
+	addTip(m_stop, LL14(L"プロンプト実行を停止します(設定値は維持)。", L"Stop prompt execution (keep current settings).", L"Arrêter l'execution du prompt (conserver les réglages).", L"Ferma l'esecuzione del prompt (mantieni i valori).", L"Detener la ejecucion del prompt (mantener ajustes).", L"프롬프트 실행을 중지합니다(설정값 유지).", L"停止提示执行(保留当前设置)。", L"إيقاف تنفيذ الموجه (الإبقاء على الإعدادات).", L"Остановить промпт (настройки сохраняются).", L"Prompt-Ausfuehrung stoppen (Einstellungen behalten).", L"Parar execução do prompt (manter configurações).", L"Prompt uitvoering stoppen (instellingen behouden).", L"Zatrzymaj prompt (zachowaj ustawienia).", L"İstem çalıştırmasini durdur (ayarları koru)."));
+	addTip(m_reset, LL14(L"実行前の設定に戻し、プロンプト実行を停止します。", L"Restore settings from before execution and stop.", L"Restaurer les réglages d'avant execution et arrêter.", L"Ripristina le impostazioni precedenti e ferma.", L"Restaurar ajustes previos y detener.", L"실행 전 설정으로 되돌리고 중지합니다.", L"恢复到执行前设置并停止。", L"استعادة الإعدادات قبل التشغيل والإيقاف.", L"Восстановить настройки до запуска и остановить.", L"Einstellungen vor Ausfuehrung wiederherstellen und stoppen.", L"Restaurar configurações anteriores e parar.", L"Instellingen voor uitvoering herstellen en stoppen.", L"Przywróć ustawienia sprzed uruchomienia i zatrzymaj.", L"Çalıştırmadan onceki ayarlara don ve durdur."));
+	addTip(m_clear, LL14(L"プロンプト本文を消去し、設定も初期状態に戻します。", L"Clear prompt text and restore initial settings.", L"Effacer le prompt et restaurer les réglages initiaux.", L"Cancella il prompt e ripristina le impostazioni.", L"Borrar el prompt y restaurar ajustes iniciales.", L"프롬프트 본문을 지우고 설정도 초기화합니다.", L"清除提示文本并恢复初始设置。", L"مسح نص الموجه واستعادة الإعدادات الأولية.", L"Очистить промпт и восстановить исходные настройки.", L"Prompt löschen und Ausgangseinstellungen wiederherstellen.", L"Limpar prompt e restaurar configurações iniciais.", L"Prompt wissen en begininstellingen herstellen.", L"Wyczyść prompt i przywroc ustawienia poczatkowe.", L"İstem metnini temizle ve baslangic ayarlarına don."));
+	addTip(m_close, LL14(L"プロンプトウィンドウを閉じます(入力内容は保存)。", L"Close the prompt window (text is saved).", L"Fermer la fenêtre de prompt (texte sauvegarde).", L"Chiudi la finestra prompt (testo salvato).", L"Cerrar la ventana de prompt (se guarda el texto).", L"프롬프트 창을 닫습니다(입력 내용 저장).", L"关闭提示窗口(保存输入内容)。", L"إغلاق نافذة الموجه (يُحفظ النص).", L"Закрыть окно промпта (текст сохраняется).", L"Prompt-Fenster schließen (Text wird gespeichert).", L"Fechar janela de prompt (texto salvo).", L"Promptvenster sluiten (tekst wordt opgeslagen).", L"Zamknij okno promptu (tekst jest zapisywany).", L"İstem penceresini kapat (metin kaydedilir)."));
 	addTip(m_saveHist, LL14(L"現在のプロンプト本文を履歴に保存します。", L"Save current prompt text to history.", L"Enregistrer le prompt dans l'historique.", L"Salva il prompt nella cronologia.", L"Guardar el prompt en el historial.", L"현재 프롬프트를 기록에 저장합니다.", L"将当前提示保存到历史。", L"حفظ الموجه في السجل.", L"Сохранить промпт в историю.", L"Prompt in Verlauf speichern.", L"Salvar prompt no historico.", L"Prompt in geschiedenis opslaan.", L"Zapisz prompt w historii.", L"Promptu gecmise kaydet."));
-	addTip(m_mode, LL14(L"解析の雰囲気モード(癒やし系含む)。自動生成コマンドの傾向が変わります。", L"Analyze mood mode (includes healing). Changes the style of generated commands.", L"Mode d ambiance (dont guerison).", L"Modalita atmosfera (con guarigione).", L"Modo de ambiente (incluye sanacion).", L"분석 분위기 모드(힐링 포함).", L"分析氛围模式(含疗愈)。", L"Mode (includes healing).", L"Режим (включая исцеление).", L"Stimmungsmodus (inkl. Heilung).", L"Modo (inclui cura).", L"Sfeermodus (incl. heling).", L"Tryb nastroju (z uzdrawianiem).", L"Mod (iyilestirme dahil)."));
+	addTip(m_mode, LL14(L"解析の雰囲気モード(癒やし系含む)。自動生成コマンドの傾向が変わります。", L"Analyze mood mode (includes healing). Changes the style of generated commands.", L"Mode d ambiance (dont guerison).", L"Modalità atmosfera (con guarigione).", L"Modo de ambiente (incluye sanacion).", L"분석 분위기 모드(힐링 포함).", L"分析氛围模式(含疗愈)。", L"Mode (includes healing).", L"Режим (включая исцеление).", L"Stimmungsmodus (inkl. Heilung).", L"Modo (inclui cura).", L"Sfeermodus (incl. heling).", L"Tryb nastroju (z uzdrawianiem).", L"Mod (iyilestirme dahil)."));
 	addTip(m_hist, LL14(L"保存したプロンプト履歴から読み込みます。", L"Load a saved prompt from history.", L"Charger un prompt depuis l'historique.", L"Carica un prompt dalla cronologia.", L"Cargar un prompt del historial.", L"저장된 프롬프트 기록에서 불러옵니다.", L"从历史记录加载提示。", L"تحميل موجه من السجل.", L"Загрузить промпт из истории.", L"Prompt aus Verlauf laden.", L"Carregar prompt do historico.", L"Prompt uit geschiedenis laden.", L"Wczytaj prompt z historii.", L"Gecmisten prompt yukle."));
 	addTip(m_help, LL14(L"操作ガイドを表示", L"Show operation guide", L"Afficher le guide", L"Mostra guida", L"Mostrar guía", L"조작 가이드 표시", L"显示操作指南", L"إظهار الدليل", L"Показать руководство", L"Bedienungsanleitung", L"Mostrar guia", L"Handleiding tonen", L"Pokaż przewodnik", L"İşlem kılavuzunu göster"));
 	CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 360, 10000);
@@ -972,19 +828,19 @@ BOOL CPromptDlg::OnInitDialog()
 	CCustomBlurDialogExBase::OnInitDialog();
 	RestorePosFromSavedata();
 
-	SetWindowText(LL14(L"プロンプト", L"Prompt", L"Prompt", L"Prompt", L"Prompt", L"프롬프트", L"提示", L"موجه", L"Промпт", L"Prompt", L"Prompt", L"Prompt", L"Prompt", L"Istem"));
+	SetWindowText(LL14(L"プロンプト", L"Prompt", L"Prompt", L"Prompt", L"Prompt", L"프롬프트", L"提示", L"موجه", L"Промпт", L"Prompt", L"Prompt", L"Prompt", L"Prompt", L"İstem"));
 	ModifyStyle(WS_MINIMIZEBOX, 0);
 	ModifyStyleEx(0, WS_EX_DLGMODALFRAME, SWP_FRAMECHANGED);
 	m_legend.SetWindowText(MpPromptLegendText());
 	if (m_edit.GetSafeHwnd())
 		m_edit.SetLimitText((UINT)kMaxChars);
 	SetDlgItemText(IDC_MPP_ANALYZE, LL14(L"解析", L"Analyze", L"Analyser", L"Analizza", L"Analizar", L"분석", L"分析", L"تحليل", L"Анализ", L"Analysieren", L"Analisar", L"Analyseren", L"Analizuj", L"Analiz"));
-	SetDlgItemText(IDC_MPP_ROLL, LL14(L"ロール", L"Roll", L"Rouleau", L"Roll", L"Roll", L"롤", L"卷轴", L"Roll", L"Roll", L"Roll", L"Roll", L"Roll", L"Roll", L"Rulo"));
-	SetDlgItemText(IDC_MPP_RUN, LL14(L"実行", L"Run", L"Executer", L"Esegui", L"Ejecutar", L"실행", L"执行", L"تشغيل", L"Запуск", L"Ausfuehren", L"Executar", L"Uitvoeren", L"Uruchom", L"Calistir"));
-	SetDlgItemText(IDC_MPP_STOP, LL14(L"停止", L"Stop", L"Arret", L"Stop", L"Detener", L"중지", L"停止", L"إيقاف", L"Стоп", L"Stopp", L"Parar", L"Stoppen", L"Stop", L"Durdur"));
-	SetDlgItemText(IDC_MPP_RESET, LL14(L"リセット", L"Reset", L"Reinit.", L"Ripristina", L"Restablecer", L"리셋", L"重置", L"إعادة ضبط", L"Сброс", L"Zuruecksetzen", L"Redefinir", L"Reset", L"Reset", L"Sifirla"));
-	SetDlgItemText(IDC_MPP_CLEAR, LL14(L"クリア", L"Clear", L"Effacer", L"Cancella", L"Borrar", L"지우기", L"清除", L"مسح", L"Очистить", L"Leeren", L"Limpar", L"Wissen", L"Wyczysc", L"Temizle"));
-	SetDlgItemText(IDC_MPP_CLOSE, LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+	SetDlgItemText(IDC_MPP_ROLL, LL14(L"ロール", L"Roll", L"Rouleau", L"Rotolo", L"Roll", L"롤", L"卷轴", L"رول", L"Ролл", L"Roll", L"Roll", L"Roll", L"Roll", L"Rulo"));
+	SetDlgItemText(IDC_MPP_RUN, LL14(L"実行", L"Run", L"Exécuter", L"Esegui", L"Ejecutar", L"실행", L"执行", L"تشغيل", L"Запуск", L"Ausfuehren", L"Executar", L"Uitvoeren", L"Uruchom", L"Çalıştır"));
+	SetDlgItemText(IDC_MPP_STOP, LL14(L"停止", L"Stop", L"Arrêt", L"Stop", L"Detener", L"중지", L"停止", L"إيقاف", L"Стоп", L"Stopp", L"Parar", L"Stoppen", L"Stop", L"Durdur"));
+	SetDlgItemText(IDC_MPP_RESET, LL14(L"リセット", L"Reset", L"Reinit.", L"Ripristina", L"Restablecer", L"리셋", L"重置", L"إعادة ضبط", L"Сброс", L"Zurücksetzen", L"Redefinir", L"Reset", L"Reset", L"Sifirla"));
+	SetDlgItemText(IDC_MPP_CLEAR, LL14(L"クリア", L"Clear", L"Effacer", L"Cancella", L"Borrar", L"지우기", L"清除", L"مسح", L"Очистить", L"Leeren", L"Limpar", L"Wissen", L"Wyczyść", L"Temizle"));
+	SetDlgItemText(IDC_MPP_CLOSE, LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	SetDlgItemText(IDC_MPP_HIST_L, LL14(L"履歴:", L"History:", L"Historique:", L"Cronologia:", L"Historial:", L"기록:", L"历史:", L"السجل:", L"История:", L"Verlauf:", L"Historico:", L"Geschiedenis:", L"Historia:", L"Gecmis:"));
 	SetDlgItemText(IDC_MPP_SAVEHIST, LL14(L"履歴保存", L"Save history", L"Enregistrer", L"Salva", L"Guardar", L"기록 저장", L"保存历史", L"حفظ", L"Сохранить", L"Speichern", L"Salvar", L"Opslaan", L"Zapisz", L"Kaydet"));
 
@@ -1273,80 +1129,80 @@ void CPromptDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 	CCustomPopupMenu menu;
 	{
 		CCustomPopupMenu* editSub = menu.AddSubMenu(
-			LL14(L"編集", L"Edit", L"Edition", L"Modifica", L"Editar", L"편집", L"编辑", L"تحرير", L"Правка", L"Bearbeiten", L"Editar", L"Bewerken", L"Edycja", L"Duzenle"),
-			LL14(L"切り取り／コピー／貼り付け／すべて選択。", L"Cut / Copy / Paste / Select All.", L"Couper / Copier / Coller / Tout selectionner.", L"Taglia / Copia / Incolla / Seleziona tutto.", L"Cortar / Copiar / Pegar / Seleccionar todo.", L"잘라내기/복사/붙여넣기/모두 선택.", L"剪切/复制/粘贴/全选。", L"قص / نسخ / لصق / تحديد الكل.", L"Вырезать / Копировать / Вставить / Выделить всё.", L"Ausschneiden / Kopieren / Einfugen / Alles.", L"Recortar / Copiar / Colar / Selecionar tudo.", L"Knippen / Kopieren / Plakken / Alles.", L"Wytnij / Kopiuj / Wklej / Zaznacz wszystko.", L"Kes / Kopyala / Yapistir / Tumunu sec."));
+			LL14(L"編集", L"Edit", L"Édition", L"Modifica", L"Editar", L"편집", L"编辑", L"تحرير", L"Правка", L"Bearbeiten", L"Editar", L"Bewerken", L"Edycja", L"Duzenle"),
+			LL14(L"切り取り／コピー／貼り付け／すべて選択。", L"Cut / Copy / Paste / Select All.", L"Couper / Copier / Coller / Tout sélectionner.", L"Taglia / Copia / Incolla / Seleziona tutto.", L"Cortar / Copiar / Pegar / Seleccionar todo.", L"잘라내기/복사/붙여넣기/모두 선택.", L"剪切/复制/粘贴/全选。", L"قص / نسخ / لصق / تحديد الكل.", L"Вырезать / Копировать / Вставить / Выделить всё.", L"Ausschneiden / Kopieren / Einfügen / Alles.", L"Recortar / Copiar / Colar / Selecionar tudo.", L"Knippen / Kopieren / Plakken / Alles.", L"Wytnij / Kopiuj / Wklej / Zaznacz wszystko.", L"Kes / Kopyala / Yapıştır / Tümünü seç."));
 		if (editSub) {
-			editSub->AddCommand(IDM_CUT, LL14(L"切り取り", L"Cut", L"Couper", L"Taglia", L"Cortar", L"잘라내기", L"剪切", L"Cut", L"Вырезать", L"Ausschneiden", L"Recortar", L"Knippen", L"Wytnij", L"Kes"),
-				LL14(L"選択範囲を切り取り、クリップボードへ移します。", L"Cut the selection to the clipboard.", L"Coupe la selection vers le presse-papiers.", L"Taglia la selezione negli appunti.", L"Corta la seleccion al portapapeles.",
+			editSub->AddCommand(IDM_CUT, LL14(L"切り取り", L"Cut", L"Couper", L"Taglia", L"Cortar", L"잘라내기", L"剪切", L"قص", L"Вырезать", L"Ausschneiden", L"Recortar", L"Knippen", L"Wytnij", L"Kes"),
+				LL14(L"選択範囲を切り取り、クリップボードへ移します。", L"Cut the selection to the clipboard.", L"Coupe la sélection vers le presse-papiers.", L"Taglia la selezione negli appunti.", L"Corta la selección al portapapeles.",
 					L"선택 범위를 잘라 클립보드로 옮깁니다.", L"剪切所选内容到剪贴板。", L"قص التحديد إلى الحافظة.", L"Вырезать выделение в буфер обмена.", L"Auswahl ausschneiden und in die Zwischenablage legen.",
-					L"Recortar a selecao para a area de transferencia.", L"Knip de selectie naar het klembord.", L"Wytnij zaznaczenie do schowka.", L"Secimi kesip panoya tasi."));
-			editSub->AddCommand(IDM_COPY, LL14(L"コピー", L"Copy", L"Copier", L"Copia", L"Copiar", L"복사", L"复制", L"Copy", L"Копировать", L"Kopieren", L"Copiar", L"Kopieren", L"Kopiuj", L"Kopyala"),
-				LL14(L"選択範囲をクリップボードへコピーします。", L"Copy the selection to the clipboard.", L"Copie la selection vers le presse-papiers.", L"Copia la selezione negli appunti.", L"Copia la seleccion al portapapeles.",
+					L"Recortar a selecao para a área de transferência.", L"Knip de selectie naar het klembord.", L"Wytnij zaznaczenie do schowka.", L"Secimi kesip panoya tasi."));
+			editSub->AddCommand(IDM_COPY, LL14(L"コピー", L"Copy", L"Copier", L"Copia", L"Copiar", L"복사", L"复制", L"نسخ", L"Копировать", L"Kopieren", L"Copiar", L"Kopieren", L"Kopiuj", L"Kopyala"),
+				LL14(L"選択範囲をクリップボードへコピーします。", L"Copy the selection to the clipboard.", L"Copie la sélection vers le presse-papiers.", L"Copia la selezione negli appunti.", L"Copia la selección al portapapeles.",
 					L"선택 범위를 클립보드에 복사합니다.", L"将所选内容复制到剪贴板。", L"نسخ التحديد إلى الحافظة.", L"Скопировать выделение в буфер обмена.", L"Auswahl in die Zwischenablage kopieren.",
-					L"Copiar a selecao para a area de transferencia.", L"Kopieer de selectie naar het klembord.", L"Kopiuj zaznaczenie do schowka.", L"Secimi panoya kopyala."));
-			editSub->AddCommand(IDM_PASTE, LL14(L"貼り付け", L"Paste", L"Coller", L"Incolla", L"Pegar", L"붙여넣기", L"粘贴", L"Paste", L"Вставить", L"Einfuegen", L"Colar", L"Plakken", L"Wklej", L"Yapistir"),
-				LL14(L"クリップボードの内容をカーソル位置へ貼り付けます。", L"Paste clipboard text at the caret.", L"Colle le contenu du presse-papiers a la position du curseur.", L"Incolla il contenuto degli appunti alla posizione del cursore.", L"Pega el contenido del portapapeles en el cursor.",
+					L"Copiar a selecao para a área de transferência.", L"Kopieer de selectie naar het klembord.", L"Kopiuj zaznaczenie do schowka.", L"Secimi panoya kopyala."));
+			editSub->AddCommand(IDM_PASTE, LL14(L"貼り付け", L"Paste", L"Coller", L"Incolla", L"Pegar", L"붙여넣기", L"粘贴", L"لصق", L"Вставить", L"Einfügen", L"Colar", L"Plakken", L"Wklej", L"Yapıştır"),
+				LL14(L"クリップボードの内容をカーソル位置へ貼り付けます。", L"Paste clipboard text at the caret.", L"Colle le contenu du presse-papiers à la position du curseur.", L"Incolla il contenuto degli appunti alla posizione del cursore.", L"Pega el contenido del portapapeles en el cursor.",
 					L"클립보드 내용을 커서 위치에 붙여넣습니다.", L"在光标处粘贴剪贴板内容。", L"لصق محتوى الحافظة عند المؤشر.", L"Вставить содержимое буфера в позицию курсора.", L"Zwischenablage an der Cursorposition einfügen.",
-					L"Colar o conteudo da area de transferencia na posicao do cursor.", L"Plak de klembordinhoud op de cursorpositie.", L"Wklej zawartosc schowka w pozycji kursora.", L"Pano icerigini imlec konumuna yapistir."));
-			editSub->AddCommand(IDM_SELALL, LL14(L"すべて選択", L"Select All", L"Tout selectionner", L"Seleziona tutto", L"Seleccionar todo", L"모두 선택", L"全选", L"Select All", L"Выделить всё", L"Alles auswaehlen", L"Selecionar tudo", L"Alles selecteren", L"Zaznacz wszystko", L"Tumunu sec"),
-				LL14(L"プロンプト編集欄の全文を選択します。", L"Select all text in the prompt editor.", L"Selectionne tout le texte de l'editeur de prompt.", L"Seleziona tutto il testo nell'editor del prompt.", L"Selecciona todo el texto del editor de prompt.",
+					L"Colar o conteúdo da área de transferência na posição do cursor.", L"Plak de klembordinhoud op de cursorpositie.", L"Wklej zawartość schowka w pozycji kursora.", L"Pano içeriğini imleç konumuna yapıştır."));
+			editSub->AddCommand(IDM_SELALL, LL14(L"すべて選択", L"Select All", L"Tout sélectionner", L"Seleziona tutto", L"Seleccionar todo", L"모두 선택", L"全选", L"تحديد الكل", L"Выделить всё", L"Alles auswählen", L"Selecionar tudo", L"Alles selecteren", L"Zaznacz wszystko", L"Tümünü seç"),
+				LL14(L"プロンプト編集欄の全文を選択します。", L"Select all text in the prompt editor.", L"Sélectionne tout le texte de l'éditeur de prompt.", L"Seleziona tutto il testo nell'editor del prompt.", L"Selecciona todo el texto del editor de prompt.",
 					L"프롬프트 편집란의 전체 텍스트를 선택합니다.", L"全选提示编辑框中的文字。", L"تحديد كل النص في محرر الموجه.", L"Выделить весь текст в редакторе промпта.", L"Gesamten Text im Prompt-Editor auswählen.",
-					L"Selecionar todo o texto no editor de prompt.", L"Selecteer alle tekst in de prompt-editor.", L"Zaznacz caly tekst w edytorze promptu.", L"Istem duzenleyicideki tum metni sec."));
+					L"Selecionar todo o texto no editor de prompt.", L"Selecteer alle tekst in de prompt-editor.", L"Zaznacz cały tekst w edytorze promptu.", L"İstem düzenleyicideki tüm metni seç."));
 		}
 	}
 	menu.AddSeparator();
 	menu.AddCommand(IDM_RUN,
-		LL14(L"実行", L"Run", L"Executer", L"Esegui", L"Ejecutar",
-			L"실행", L"执行", L"تشغيل", L"Выполнить", L"Ausfuhren",
-			L"Executar", L"Uitvoeren", L"Uruchom", L"Calistir"),
-		LL14(L"プロンプトを実行します。", L"Run the prompt.", L"Executer le prompt.", L"Esegui il prompt.", L"Ejecutar el prompt.",
-			L"프롬프트를 실행합니다.", L"执行提示。", L"تشغيل الموجه.", L"Выполнить промпт.", L"Prompt ausfuhren.",
-			L"Executar o prompt.", L"Prompt uitvoeren.", L"Uruchom prompt.", L"Istemi calistir."));
+		LL14(L"実行", L"Run", L"Exécuter", L"Esegui", L"Ejecutar",
+			L"실행", L"执行", L"تشغيل", L"Выполнить", L"Ausführen",
+			L"Executar", L"Uitvoeren", L"Uruchom", L"Çalıştır"),
+		LL14(L"プロンプトを実行します。", L"Run the prompt.", L"Exécuter le prompt.", L"Esegui il prompt.", L"Ejecutar el prompt.",
+			L"프롬프트를 실행합니다.", L"执行提示。", L"تشغيل الموجه.", L"Выполнить промпт.", L"Prompt ausführen.",
+			L"Executar o prompt.", L"Prompt uitvoeren.", L"Uruchom prompt.", L"İstemi çalıştır."));
 	menu.AddCommand(IDM_ANALYZE,
 		LL14(L"解析", L"Analyze", L"Analyser", L"Analizza", L"Analizar",
 			L"분석", L"分析", L"تحليل", L"Анализ", L"Analysieren",
 			L"Analisar", L"Analyseren", L"Analizuj", L"Analiz et"),
-		LL14(L"選択モードで解析します。", L"Analyze with the selected mode.", L"Analyser avec le mode choisi.", L"Analizza con la modalita scelta.", L"Analizar con el modo elegido.",
-			L"선택한 모드로 분석합니다.", L"用所选模式分析。", L"تحليل بالوضع المحدد.", L"Анализ в выбранном режиме.", L"Mit gewahltem Modus analysieren.",
-			L"Analisar no modo selecionado.", L"Analyseren in gekozen modus.", L"Analizuj w wybranym trybie.", L"Secili modda analiz et."));
+		LL14(L"選択モードで解析します。", L"Analyze with the selected mode.", L"Analyser avec le mode choisi.", L"Analizza con la modalità scelta.", L"Analizar con el modo elegido.",
+			L"선택한 모드로 분석합니다.", L"用所选模式分析。", L"تحليل بالوضع المحدد.", L"Анализ в выбранном режиме.", L"Mit gewähltem Modus analysieren.",
+			L"Analisar no modo selecionado.", L"Analyseren in gekozen modus.", L"Analizuj w wybranym trybie.", L"Seçili modda analiz et."));
 	menu.AddSeparator();
 	CCustomPopupMenu* sub = menu.AddSubMenu(
-		LL14(L"サンプル挿入", L"Insert sample", L"Inserer exemple", L"Inserisci esempio", L"Insertar ejemplo", L"샘플 삽입", L"插入示例", L"Insert sample", L"Вставить пример", L"Beispiel einfuegen", L"Inserir exemplo", L"Voorbeeld invoegen", L"Wstaw przyklad", L"Ornek ekle"),
-		LL14(L"よく使うプロンプト構文を挿入", L"Insert a common prompt snippet", L"Inserer un exemple de prompt", L"Inserisci uno snippet prompt", L"Insertar un ejemplo de prompt", L"자주 쓰는 프롬프트 구문 삽입", L"插入常用提示语法", L"إدراج مثال موجه", L"Вставить пример промпта", L"Prompt-Beispiel einfuegen", L"Inserir exemplo de prompt", L"Promptvoorbeeld invoegen", L"Wstaw przyklad promptu", L"Sik kullanilan istem ornegi ekle"));
+		LL14(L"サンプル挿入", L"Insert sample", L"Insérer exemple", L"Inserisci esempio", L"Insertar ejemplo", L"샘플 삽입", L"插入示例", L"إدراج مثال", L"Вставить пример", L"Beispiel einfügen", L"Inserir exemplo", L"Voorbeeld invoegen", L"Wstaw przykład", L"Örnek ekle"),
+		LL14(L"よく使うプロンプト構文を挿入", L"Insert a common prompt snippet", L"Insérer un exemple de prompt", L"Inserisci uno snippet prompt", L"Insertar un ejemplo de prompt", L"자주 쓰는 프롬프트 구문 삽입", L"插入常用提示语法", L"إدراج مثال موجه", L"Вставить пример промпта", L"Prompt-Beispiel einfügen", L"Inserir exemplo de prompt", L"Promptvoorbeeld invoegen", L"Wstaw przykład promptu", L"Sık kullanılan istem örneği ekle"));
 	if (sub) {
 		sub->AddCommand(IDM_INS_AT, L"@p0-30[100-110]",
-			LL14(L"区間ピッチ指定の例", L"Pitch range example", L"Exemple de hauteur", L"Esempio pitch", L"Ejemplo de pitch", L"구간 피치 예", L"音高校区间示例", L"مثال طبقة", L"Пример высоты", L"Pitch-Bereich Beispiel", L"Exemplo de pitch", L"Pitchbereik voorbeeld", L"Przyklad pitch", L"Perde araligi ornegi"));
+			LL14(L"区間ピッチ指定の例", L"Pitch range example", L"Exemple de hauteur", L"Esempio pitch", L"Ejemplo de pitch", L"구간 피치 예", L"音高校区间示例", L"مثال طبقة", L"Пример высоты", L"Pitch-Bereich Beispiel", L"Exemplo de pitch", L"Pitchbereik voorbeeld", L"Przykład pitch", L"Perde aralığı örneği"));
 		sub->AddCommand(IDM_INS_PCT, L"%N1:00<20-40>[100-120]",
-			LL14(L"相対指定の例", L"Relative cue example", L"Exemple relatif", L"Esempio relativo", L"Ejemplo relativo", L"상대 지정 예", L"相对指定示例", L"مثال نسبي", L"Относительный пример", L"Relatives Beispiel", L"Exemplo relativo", L"Relatief voorbeeld", L"Przyklad wzgledny", L"Goreceli ornek"));
+			LL14(L"相対指定の例", L"Relative cue example", L"Exemple relatif", L"Esempio relativo", L"Ejemplo relativo", L"상대 지정 예", L"相对指定示例", L"مثال نسبي", L"Относительный пример", L"Relatives Beispiel", L"Exemplo relativo", L"Relatief voorbeeld", L"Przykład wzgledny", L"Goreceli örnek"));
 		sub->AddCommand(IDM_INS_SB, L"@sb1:00",
 			LL14(L"サビ頭へシーク", L"Seek to chorus start", L"Aller au refrain", L"Vai al ritornello", L"Ir al estribillo", L"후렴 시작으로", L"跳到副歌开头", L"الانتقال للمقطع", L"К припеву", L"Zum Refrain", L"Ir ao refrão", L"Naar refrein", L"Do refrenu", L"Nakarat basina"));
 		sub->AddCommand(IDM_INS_WM, L"@wm1:00",
-			LL14(L"ウォームアップ位置へシークする例を挿入。", L"Insert a seek-to-warmup-position snippet.", L"Inserer un exemple de seek vers warmup.", L"Inserisci uno snippet di seek al warmup.", L"Insertar un ejemplo de seek a warmup.",
+			LL14(L"ウォームアップ位置へシークする例を挿入。", L"Insert a seek-to-warmup-position snippet.", L"Insérer un exemple de seek vers warmup.", L"Inserisci uno snippet di seek al warmup.", L"Insertar un ejemplo de seek a warmup.",
 				L"워밍업 위치로 시크하는 예제를 삽입합니다.", L"插入跳到预热位置的示例。", L"إدراج مثال انتقال إلى موضع التمهيد.", L"Вставить пример перехода к warmup.", L"Beispiel für Seek zur Warmup-Position einfügen.",
-				L"Inserir um exemplo de seek para a posicao de warmup.", L"Voeg een seek-naar-warmup-voorbeeld in.", L"Wstaw przyklad seek do pozycji warmup.", L"Warmup konumuna seek ornegi ekle."));
+				L"Inserir um exemplo de seek para a posição de warmup.", L"Voeg een seek-naar-warmup-voorbeeld in.", L"Wstaw przykład seek do pozycji warmup.", L"Warmup konumuna seek örneği ekle."));
 		sub->AddCommand(IDM_INS_PW, L"@pw1:30",
-			LL14(L"パワー位置へシークする例を挿入。", L"Insert a seek-to-power-section snippet.", L"Inserer un exemple de seek vers la section power.", L"Inserisci uno snippet di seek alla sezione power.", L"Insertar un ejemplo de seek a la seccion power.",
+			LL14(L"パワー位置へシークする例を挿入。", L"Insert a seek-to-power-section snippet.", L"Insérer un exemple de seek vers la section power.", L"Inserisci uno snippet di seek alla sezione power.", L"Insertar un ejemplo de seek a la seccion power.",
 				L"파워 구간으로 시크하는 예제를 삽입합니다.", L"插入跳到高潮位置的示例。", L"إدراج مثال انتقال إلى مقطع القوة.", L"Вставить пример перехода к power-секции.", L"Beispiel für Seek zur Power-Passage einfügen.",
-				L"Inserir um exemplo de seek para a secao power.", L"Voeg een seek-naar-power-sectie-voorbeeld in.", L"Wstaw przyklad seek do sekcji power.", L"Power bolumune seek ornegi ekle."));
+				L"Inserir um exemplo de seek para a secao power.", L"Voeg een seek-naar-power-sectie-voorbeeld in.", L"Wstaw przykład seek do sekcji power.", L"Power bolumune seek örneği ekle."));
 		sub->AddCommand(IDM_INS_DR, L"@dr2:00",
-			LL14(L"ドロップ位置へシークする例を挿入。", L"Insert a seek-to-drop-position snippet.", L"Inserer un exemple de seek vers le drop.", L"Inserisci uno snippet di seek al drop.", L"Insertar un ejemplo de seek al drop.",
+			LL14(L"ドロップ位置へシークする例を挿入。", L"Insert a seek-to-drop-position snippet.", L"Insérer un exemple de seek vers le drop.", L"Inserisci uno snippet di seek al drop.", L"Insertar un ejemplo de seek al drop.",
 				L"드롭 위치로 시크하는 예제를 삽입합니다.", L"插入跳到 drop 位置的示例。", L"إدراج مثال انتقال إلى موضع الدروب.", L"Вставить пример перехода к drop.", L"Beispiel für Seek zur Drop-Position einfügen.",
-				L"Inserir um exemplo de seek para a posicao de drop.", L"Voeg een seek-naar-drop-voorbeeld in.", L"Wstaw przyklad seek do pozycji drop.", L"Drop konumuna seek ornegi ekle."));
+				L"Inserir um exemplo de seek para a posição de drop.", L"Voeg een seek-naar-drop-voorbeeld in.", L"Wstaw przykład seek do pozycji drop.", L"Drop konumuna seek örneği ekle."));
 	}
 	menu.AddSeparator();
 	{
 		CCustomPopupMenu* histSub = menu.AddSubMenu(
 			LL14(L"履歴", L"History", L"Historique", L"Cronologia", L"Historial", L"기록", L"历史", L"السجل", L"История", L"Verlauf", L"Historico", L"Geschiedenis", L"Historia", L"Gecmis"),
-			LL14(L"履歴へ保存／編集欄クリア。", L"Save to history / clear the editor.", L"Enregistrer dans l'historique / effacer.", L"Salva in cronologia / cancella.", L"Guardar en historial / borrar.", L"기록에 저장 / 편집란 지우기.", L"保存到历史 / 清空编辑框。", L"حفظ في السجل / مسح المحرر.", L"Сохранить в историю / очистить.", L"In Verlauf speichern / Editor leeren.", L"Salvar no historico / limpar.", L"Naar geschiedenis / wissen.", L"Do historii / wyczysc.", L"Gecmise kaydet / temizle."));
+			LL14(L"履歴へ保存／編集欄クリア。", L"Save to history / clear the editor.", L"Enregistrer dans l'historique / effacer.", L"Salva in cronologia / cancella.", L"Guardar en historial / borrar.", L"기록에 저장 / 편집란 지우기.", L"保存到历史 / 清空编辑框。", L"حفظ في السجل / مسح المحرر.", L"Сохранить в историю / очистить.", L"In Verlauf speichern / Editor leeren.", L"Salvar no historico / limpar.", L"Naar geschiedenis / wissen.", L"Do historii / wyczyść.", L"Gecmise kaydet / temizle."));
 		if (histSub) {
 			histSub->AddCommand(IDM_SAVEHIST, LL14(L"履歴へ保存", L"Save to history", L"Enregistrer historique", L"Salva in cronologia", L"Guardar en historial", L"기록에 저장", L"保存到历史", L"Save history", L"В историю", L"In Verlauf", L"Salvar historico", L"Naar geschiedenis", L"Do historii", L"Gecmise kaydet"),
 				LL14(L"現在のプロンプト文を履歴に保存し、後で再利用できます。", L"Save the current prompt text to history for later reuse.", L"Enregistre le prompt actuel dans l'historique pour reutilisation.", L"Salva il prompt attuale nella cronologia per riutilizzo.", L"Guarda el prompt actual en el historial para reutilizarlo.",
 					L"현재 프롬프트 문을 기록에 저장해 나중에 다시 쓸 수 있습니다.", L"将当前提示文本保存到历史，便于稍后复用。", L"حفظ نص الموجه الحالي في السجل لإعادة الاستخدام لاحقاً.", L"Сохранить текущий промпт в историю для повторного использования.", L"Aktuellen Prompt-Text im Verlauf speichern zur Wiederverwendung.",
-					L"Salvar o texto do prompt atual no historico para reutilizar depois.", L"Sla de huidige prompttekst op in de geschiedenis voor hergebruik.", L"Zapisz biezacy tekst promptu w historii do pozniejszego uzycia.", L"Gecerli istem metnini gecmise kaydet; sonra tekrar kullan."));
-			histSub->AddCommand(IDM_CLEAR, LL14(L"クリア", L"Clear", L"Effacer", L"Cancella", L"Borrar", L"지우기", L"清除", L"Clear", L"Очистить", L"Loeschen", L"Limpar", L"Wissen", L"Wyczysc", L"Temizle"),
+					L"Salvar o texto do prompt atual no historico para reutilizar depois.", L"Sla de huidige prompttekst op in de geschiedenis voor hergebruik.", L"Zapisz bieżący tekst promptu w historii do pozniejszego uzycia.", L"Geçerli istem metnini gecmise kaydet; sonra tekrar kullan."));
+			histSub->AddCommand(IDM_CLEAR, LL14(L"クリア", L"Clear", L"Effacer", L"Cancella", L"Borrar", L"지우기", L"清除", L"Clear", L"Очистить", L"Löschen", L"Limpar", L"Wissen", L"Wyczyść", L"Temizle"),
 				LL14(L"編集欄のプロンプト文をすべて消します。履歴は残りません（履歴保存とは別）。", L"Clear all prompt text in the editor. Does not erase saved history.", L"Efface tout le texte du prompt. N'efface pas l'historique enregistre.", L"Cancella tutto il testo del prompt. Non cancella la cronologia salvata.", L"Borra todo el texto del prompt. No borra el historial guardado.",
 					L"편집란의 프롬프트 문을 모두 지웁니다. 저장된 기록은 지우지 않습니다.", L"清空编辑框中的提示文字。不会删除已保存的历史。", L"مسح كل نص الموجه في المحرر. لا يحذف السجل المحفوظ.", L"Очистить весь текст промпта. Сохранённую историю не удаляет.", L"Gesamten Prompt-Text löschen. Gespeicherten Verlauf nicht.",
-					L"Limpar todo o texto do prompt. Nao apaga o historico salvo.", L"Wis alle prompttekst in de editor. Wis opgeslagen geschiedenis niet.", L"Wyczysc caly tekst promptu. Nie usuwa zapisanej historii.", L"Duzenleyicideki tum istem metnini sil. Kayitli gecmisi silmez."));
+					L"Limpar todo o texto do prompt. Não apaga o historico salvo.", L"Wis alle prompttekst in de editor. Wis opgeslagen geschiedenis niet.", L"Wyczyść cały tekst promptu. Nie usuwa zapisanej historii.", L"Duzenleyicideki tüm istem metnini sil. Kayitli gecmisi silmez."));
 		}
 	}
 	menu.AddSeparator();
@@ -1355,9 +1211,9 @@ void CPromptDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 			L"Guía de operación", L"조작 가이드", L"操作指南", L"دليل التشغيل",
 			L"Руководство", L"Bedienungsanleitung", L"Guia de operação", L"Handleiding",
 			L"Przewodnik", L"İşlem kılavuzu"),
-		LL14(L"この画面の操作ガイド（ヘルプシート）を表示します。", L"Show the operation guide (help sheet) for this screen.", L"Affiche le guide d'utilisation (feuille d'aide) de cet ecran.", L"Mostra la guida operativa (foglio di aiuto) di questa schermata.", L"Muestra la guia de operacion (hoja de ayuda) de esta pantalla.",
+		LL14(L"この画面の操作ガイド（ヘルプシート）を表示します。", L"Show the operation guide (help sheet) for this screen.", L"Affiche le guide d'utilisation (feuille d'aide) de cet écran.", L"Mostra la guida operativa (foglio di aiuto) di questa schermata.", L"Muestra la guia de operacion (hoja de ayuda) de esta pantalla.",
 			L"이 화면의 조작 가이드(도움말 시트)를 표시합니다.", L"显示本画面的操作指南（帮助页）。", L"عرض دليل التشغيل (ورقة المساعدة) لهذه الشاشة.", L"Показать руководство (лист справки) для этого экрана.", L"Bedienungsanleitung (Hilfeblatt) für diesen Bildschirm anzeigen.",
-			L"Mostrar o guia de operacao (folha de ajuda) desta tela.", L"Toon de handleiding (helppagina) voor dit scherm.", L"Pokaz przewodnik (arkusz pomocy) dla tego ekranu.", L"Bu ekranin islem kilavuzunu (yardim sayfasi) goster."));
+			L"Mostrar o guia de operacao (folha de ajuda) desta tela.", L"Toon de handleiding (helppagina) voor dit scherm.", L"Pokaż przewodnik (arkusz pomocy) dla tego ekranu.", L"Bu ekranin islem kılavuzunu (yardim sayfasi) göster."));
 
 	const int cmd = (int)menu.Track(pt, this);
 	if (cmd <= 0) return;
@@ -1399,7 +1255,7 @@ void CPromptDlg::OnRun()
 	SaveTextToSavedata();
 	if (!MpPromptExecute(text, &err)) {
 		AfxMessageBox(err.IsEmpty()
-			? CString(LL14(L"プロンプトの解析に失敗しました。", L"Failed to parse prompt.", L"Echec analyse prompt.", L"Analisi prompt fallita.", L"Error al analizar prompt.", L"프롬프트 해석 실패.", L"提示解析失败。", L"فشل تحليل الموجه.", L"Ошибка разбора промпта.", L"Prompt parsen fehlgeschlagen.", L"Falha ao analisar prompt.", L"Prompt parseren mislukt.", L"Blad parsowania promptu.", L"Istem ayrıştırılamadı."))
+			? CString(LL14(L"プロンプトの解析に失敗しました。", L"Failed to parse prompt.", L"Échec analyse prompt.", L"Analisi prompt fallita.", L"Error al analizar prompt.", L"프롬프트 해석 실패.", L"提示解析失败。", L"فشل تحليل الموجه.", L"Ошибка разбора промпта.", L"Prompt parsen fehlgeschlagen.", L"Falha ao analisar prompt.", L"Prompt parseren mislukt.", L"Błąd parsowania promptu.", L"İstem ayrıştırılamadı."))
 			: err);
 		return;
 	}
@@ -1484,30 +1340,30 @@ void CPromptDlg::OnAnalyze()
 			L"Analyze the selected track while loading.\r\nCurrent playback will pause.\r\nThe input text will be replaced by the result. Continue?",
 			L"Analyser la piste.\r\nLecture interrompue.\r\nLe texte sera remplace. Continuer ?",
 			L"Analizzare la traccia.\r\nRiproduzione interrotta.\r\nIl testo sara sostituito. Continuare?",
-			L"Analizar la pista.\r\nLa reproduccion se pausara.\r\nEl texto se reemplazara. Continuar?",
+			L"Analizar la pista.\r\nLa reproducción se pausara.\r\nEl texto se reemplazara. Continuar?",
 			L"선택 곡을 읽어 분석합니다.\r\n재생은 일시중단됩니다.\r\n입력란은 결과로 덮어씁니다. 계속할까요?",
 			L"将读取并分析所选曲目。\r\n播放会暂停。\r\n输入内容将被结果覆盖。是否继续？",
 			L"Analyze selected track. Playback pauses. Text will be replaced. Continue?",
 			L"Анализ трека. Воспроизведение прервётся. Текст будет заменён. Продолжить?",
 			L"Titel analysieren.\r\nWiedergabe pausiert.\r\nText wird ersetzt. Fortfahren?",
-			L"Analisar a faixa.\r\nReproducao pausada.\r\nO texto sera substituido. Continuar?",
+			L"Analisar a faixa.\r\nReprodução pausada.\r\nO texto sera substituido. Continuar?",
 			L"Track analyseren.\r\nAfspelen pauzeert.\r\nTekst wordt vervangen. Doorgaan?",
 			L"Analiza utworu.\r\nOdtwarzanie wstrzymane.\r\nTekst zostanie zastapiony. Kontynuowac?",
-			L"Parcayi analiz et.\r\nCalma duraklar.\r\nMetin degistirilir. Devam?"))
+			L"Parçayı analiz et.\r\nÇalma duraklar.\r\nMetin degistirilir. Devam?"))
 		: CString(LL14(L"選択中の曲を読込しながら解析します。\r\n再生中の曲は一時停止されます。よろしいですか？",
 			L"Analyze the selected track while loading.\r\nCurrent playback will pause. Continue?",
-			L"Analyser la piste selectionnee.\r\nLa lecture en cours sera interrompue. Continuer ?",
+			L"Analyser la piste sélectionnée.\r\nLa lecture en cours sera interrompue. Continuer ?",
 			L"Analizzare la traccia selezionata.\r\nLa riproduzione verra interrotta. Continuare?",
-			L"Analizar la pista seleccionada.\r\nLa reproduccion se pausara. Continuar?",
+			L"Analizar la pista seleccionada.\r\nLa reproducción se pausara. Continuar?",
 			L"선택 곡을 읽어 분석합니다.\r\n재생 중인 곡은 일시중단됩니다. 계속할까요?",
 			L"将读取并分析所选曲目。\r\n当前播放会暂停。是否继续？",
 			L"Analyze selected track. Playback will pause. Continue?",
 			L"Анализ выбранного трека. Воспроизведение будет прервано. Продолжить?",
 			L"Gewaehlten Titel analysieren.\r\nWiedergabe wird pausiert. Fortfahren?",
-			L"Analisar a faixa selecionada.\r\nA reproducao sera pausada. Continuar?",
+			L"Analisar a faixa selecionada.\r\nA reprodução sera pausada. Continuar?",
 			L"Geselecteerde track analyseren.\r\nAfspelen wordt gepauzeerd. Doorgaan?",
 			L"Analiza wybranego utworu.\r\nOdtwarzanie zostanie wstrzymane. Kontynuowac?",
-			L"Secili parcayi analiz et.\r\nCalma duraklar. Devam?"));
+			L"Seçili parçayı analiz et.\r\nÇalma duraklar. Devam?"));
 	if (AfxMessageBox(ask, MB_YESNO | MB_ICONQUESTION) != IDYES)
 		return;
 
@@ -1530,7 +1386,7 @@ void CPromptDlg::OnAnalyze()
 
 	if (!ok) {
 		AfxMessageBox(err.IsEmpty()
-			? CString(LL14(L"解析に失敗しました。", L"Analysis failed.", L"Echec analyse.", L"Analisi fallita.", L"Error de analisis.", L"분석 실패.", L"分析失败。", L"فشل التحليل.", L"Ошибка анализа.", L"Analyse fehlgeschlagen.", L"Falha na analise.", L"Analyse mislukt.", L"Blad analizy.", L"Analiz basarisiz."))
+			? CString(LL14(L"解析に失敗しました。", L"Analysis failed.", L"Échec analyse.", L"Analisi fallita.", L"Error de analisis.", L"분석 실패.", L"分析失败。", L"فشل التحليل.", L"Ошибка анализа.", L"Analyse fehlgeschlagen.", L"Falha na analise.", L"Analyse mislukt.", L"Błąd analizy.", L"Analiz başarısız."))
 			: err);
 		return;
 	}

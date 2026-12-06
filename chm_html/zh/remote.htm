@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>用手机或电脑来操作</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/remote.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/remote.htm">English</a> &nbsp;|&nbsp; <a href="../fr/remote.htm">Français</a> &nbsp;|&nbsp; <a href="../it/remote.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/remote.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/remote.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/remote.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/remote.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/remote.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/remote.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/remote.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/remote.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/remote.htm">Türkçe</a></div>
+
+<h1>用手机或电脑来操作</h1>
+
+<p class="lead">打开本地远程后，连在同一 Wi-Fi 或局域网上的手机和电脑，就可以用浏览器操作本软件。最多同时连接 6 台。不会公开到互联网上。</p>
+<div class="shot">
+<img src="../img/remote.png" alt="本地远程设置">
+<p class="cap">本地远程设置</p>
+</div>
+<h2>连接步骤</h2>
+<ol>
+<li>按媒体播放器底栏的「远程」按钮。</li>
+<li>勾选「HTTP on Wi-Fi/LAN」。</li>
+<li>界面上会出现地址 <code>http://（局域网 IP）:端口/</code>。</li>
+<li>用手机的浏览器打开该地址。若是同一台电脑，用 <code>127.0.0.1</code> 也可以打开。</li>
+</ol>
+<div class="note"><span class="label">注意</span>
+<p>第一次打开时，可能会要求允许通过 Windows 防火墙。若不允许，其他设备就连不上。</p>
+</div>
+<h2>浏览器里出现的选项卡</h2>
+<dl>
+<dt>操作</dt>
+<dd>播放、停止、上一首与下一首、音量等，最基本的操作。</dd>
+<dt>EQ</dt>
+<dd>可以从远处碰 <a href="eq.htm">均衡器与环境模型</a>。</dd>
+<dt>播放列表</dt>
+<dd>可以查看曲子列表，选中并播放。</dd>
+<dt>歌词</dt>
+<dd>可以在手机画面上阅读 <a href="lyrics.htm">显示歌词</a>。</dd>
+<dt>DJ 搓碟</dt>
+<dd>用手指搓画面上的唱片来操作。这是从 <a href="djpad.htm">用 DJ 垫来玩</a> 里拿出的一部分。</dd>
+<dt>钢琴</dt>
+<dd>可以用画面上的键盘发声。可以和 <a href="vst.htm">用 VST 宿主播放音源</a> 一起用。</dd>
+<dt>分析</dt>
+<dd>可以在浏览器里看 <a href="analyzer.htm">波形与频率分析器</a> 的显示。</dd>
+</dl>
+<h2>直播时可以用的出口</h2>
+<dl>
+<dt>给 OBS 用的叠加层</dt>
+<dd>打开 <code>http://…/overlay</code>，会出现透明的曲名和状态显示，这是简易 HTML。放进 OBS 的浏览器源，就可以在直播画面上显示曲名。见 <a href="live.htm">进行直播</a>。</dd>
+<dt>共同队列</dt>
+<dd>打开 <code>…/api/queue-add?i=行号</code>，就可以把该行预约为下一首播放。可以让在场的人来选下一首。面向本地使用，没有认证。</dd>
+<dt>分发 AAC 声音</dt>
+<dd>打开「AAC listen stream」后，可以在浏览器里听正在响的声音。品质可从 128 / 192 / 低延迟 96 kbps 中选择。</dd>
+</dl>
+<h2>更改端口</h2>
+<p>与其他软件的端口冲突时，请改号码。改完之后，手机一侧的地址也要换成新号码。</p>
+<div class="tip"><span class="label">提示</span>
+<p>直播中，或离开电脑让音乐放着的时候，这个功能最方便。和 <a href="live.htm">进行直播</a> 一起开着，腾不出手时也能换曲。</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>此功能不会公开到互联网。它按只在同一网络内使用来设计，因此没有认证机制。请不要在不认识的人也能连上的地方使用（例如公共 Wi-Fi）。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="live.htm">进行直播</a></li><li><a href="djpad.htm">用 DJ 垫来玩</a></li><li><a href="eq.htm">均衡器与环境模型</a></li><li><a href="mirror.htm">同时输出到另一组扬声器</a></li><li><a href="tools.htm">各种附属工具</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="vst-midi.htm">用 VST 音源播放 .mid</a></span>
+<span class="next">下一页: <a href="mirror.htm">同时输出到另一组扬声器</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

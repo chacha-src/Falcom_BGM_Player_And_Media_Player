@@ -261,7 +261,7 @@ BOOL CDougaHelpDlg::OnInitDialog()
 		L"Przewodnik wideo", L"Video kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 
@@ -373,14 +373,14 @@ void CDougaHelpDlg::OnPaint()
 		L"· Siempre visible …… clic der. Sobre otras ventanas", L"· 항상 위에 …… 우클릭. 다른 창 위에 고정", L"· 总在最前 …… 右键。固定在其他窗口之上", L"· دائماً في المقدمة …… يمين. فوق النوافذ الأخرى",
 		L"· Поверх всех …… ПКМ. Над другими окнами", L"· Immer im Vordergrund …… Rechtsklick. Über anderen Fenstern", L"· Sempre visível …… direito. Acima das outras janelas", L"· Altijd op voorgrond …… rechtsklik. Boven andere vensters",
 		L"· Zawsze na wierzchu …… PPM. Nad innymi oknami", L"· Her zaman üstte …… sağ tık. Diğer pencerelerin üstünde")); y += lh;
-	body(L, y, LL14(L"・動画画面を閉じる …… タイトルバーの×、または右クリック。動画専用なら再生も停止", L"· Close video window …… title-bar × or right-click. Also stops playback for video-only", L"· Fermer l'ecran …… × barre titre ou clic droit. Arrete aussi en lecture video seule", L"· Chiudi finestra …… × barra titolo o destro. Ferma anche in solo video",
-		L"· Cerrar pantalla …… × de titulo o clic der. Tambien detiene en solo video", L"· 동영상 화면 닫기 …… 제목 표시줄 × 또는 우클릭. 동영상 전용이면 재생도 중지", L"· 关闭视频窗口 …… 标题栏×或右键。仅视频时也会停止播放", L"· إغلاق الشاشة …… × شريط العنوان أو يمين. يوقف أيضاً عند الفيديو فقط",
-		L"· Закрыть окно …… × заголовка или ПКМ. Для только-видео также стоп", L"· Videofenster …… × Titelleiste oder Rechtsklick. Bei Nur-Video auch Stop", L"· Fechar janela …… × da barra ou direito. Em so-video tambem para", L"· Videovenster …… × titelbalk of rechtsklik. Bij alleen-video ook stop",
-		L"· Zamknij okno …… × paska lub PPM. Przy samym wideo tez stop", L"· Video penceresi …… baslik × veya sag tik. Sadece videoda oynatmayi da durdurur")); y += lh;
+	body(L, y, LL14(L"・動画画面を閉じる …… タイトルバーの×、または右クリック。動画専用なら再生も停止", L"· Close video window …… title-bar × or right-click. Also stops playback for video-only", L"· Fermer l'écran …… × barre titre ou clic droit. Arrête aussi en lecture video seule", L"· Chiudi finestra …… × barra titolo o destro. Ferma anche in solo video",
+		L"· Cerrar pantalla …… × de título o clic der. También detiene en solo video", L"· 동영상 화면 닫기 …… 제목 표시줄 × 또는 우클릭. 동영상 전용이면 재생도 중지", L"· 关闭视频窗口 …… 标题栏×或右键。仅视频时也会停止播放", L"· إغلاق الشاشة …… × شريط العنوان أو يمين. يوقف أيضاً عند الفيديو فقط",
+		L"· Закрыть окно …… × заголовка или ПКМ. Для только-видео также стоп", L"· Videofenster …… × Titelleiste oder Rechtsklick. Bei Nur-Video auch Stop", L"· Fechar janela …… × da barra ou direito. Em so-video também para", L"· Videovenster …… × titelbalk of rechtsklik. Bij alleen-video ook stop",
+		L"· Zamknij okno …… × paska lub PPM. Przy samym wideo tez stop", L"· Video penceresi …… baslik × veya sağ tık. Sadece videoda oynatmayi da durdurur")); y += lh;
 	body(L, y, LL14(L"・再生速度 …… バー右のスライダー／右クリック。0.1x〜4.0x（テンポ連動）", L"· Playback speed …… bar slider / right-click. 0.1x–4.0x (tempo sync)", L"· Vitesse …… curseur / clic droit. 0,1x–4,0x (tempo)", L"· Velocità …… cursore / destro. 0.1x–4.0x (tempo)",
 		L"· Velocidad …… control / clic der. 0.1x–4.0x (tempo)", L"· 재생 속도 …… 바 슬라이더/우클릭. 0.1x–4.0x (템포 연동)", L"· 播放速度 …… 栏滑块/右键。0.1x–4.0x（速度联动）", L"· السرعة …… شريط / يمين. 0.1x–4.0x",
 		L"· Скорость …… слайдер / ПКМ. 0.1x–4.0x (темп)", L"· Geschwindigkeit …… Leiste / RMB. 0,1x–4,0x", L"· Velocidade …… barra / direito. 0,1x–4,0x", L"· Snelheid …… balk / rechtsklik. 0,1x–4,0x",
-		L"· Predkosc …… pasek / PPM. 0,1x–4,0x", L"· Hiz …… cubuk / sag tik. 0.1x–4.0x")); y += lh;
+		L"· Predkosc …… pasek / PPM. 0,1x–4,0x", L"· Hiz …… cubuk / sağ tık. 0.1x–4.0x")); y += lh;
 
 	title(L, y, LL14(L"音量 / 消音 / フェード", L"Volume / Mute / Fade", L"Volume / Muet / Fondu", L"Volume / Mute / Fade",
 		L"Volumen / Silencio / Fade", L"음량 / 음소거 / 페이드", L"音量 / 静音 / 淡出", L"الصوت / كتم / تلاشي",
@@ -676,7 +676,7 @@ BOOL CDougaBarHost::CreateBar(CDouga* owner)
 
 	m_prev.SetWindowText(LL14(L"前へ", L"Prev", L"Prec", L"Prec", L"Ant", L"이전", L"上一首", L"السابق", L"Пред", L"Zurück", L"Ant", L"Vorige", L"Poprz", L"Onceki"));
 	m_rew.SetWindowText(LL14(L"戻す", L"Rew", L"Recul", L"Ind", L"Retr", L"되감기", L"快退", L"ترجيع", L"Назад", L"Zurück", L"Voltar", L"Terug", L"Wstecz", L"Geri"));
-	m_play.SetWindowText(LL14(L"再生", L"Play", L"Lect", L"Play", L"Play", L"재생", L"播放", L"تشغيل", L"Играть", L"Play", L"Play", L"Play", L"Odtw", L"Cal"));
+	m_play.SetWindowText(LL14(L"再生", L"Play", L"Lect", L"Play", L"Play", L"재생", L"播放", L"تشغيل", L"Играть", L"Play", L"Play", L"Play", L"Odtw", L"Çal"));
 	m_pause.SetWindowText(LL14(L"一時停止", L"Pause", L"Pause", L"Pausa", L"Pausa", L"일시정지", L"暂停", L"إيقاف", L"Пауза", L"Pause", L"Pausa", L"Pauze", L"Pauza", L"Duraklat"));
 	m_stop.SetWindowText(LL14(L"停止", L"Stop", L"Stop", L"Stop", L"Stop", L"중지", L"停止", L"إيقاف", L"Стоп", L"Stop", L"Parar", L"Stop", L"Stop", L"Durdur"));
 	m_ff.SetWindowText(LL14(L"進める", L"FF", L"Avance", L"Avanti", L"Avanz", L"빨리감기", L"快进", L"تقديم", L"Вперёд", L"Vor", L"Avançar", L"Vooruit", L"Naprz", L"Ileri"));
@@ -831,7 +831,7 @@ void CDougaBarHost::LayoutBar()
 		} else {
 			m_prev.SetWindowText(LL14(L"前へ", L"Prev", L"Prec", L"Prec", L"Ant", L"이전", L"上一首", L"السابق", L"Пред", L"Zurück", L"Ant", L"Vorige", L"Poprz", L"Onceki"));
 			m_rew.SetWindowText(LL14(L"戻す", L"Rew", L"Recul", L"Ind", L"Retr", L"되감기", L"快退", L"ترجيع", L"Назад", L"Zurück", L"Voltar", L"Terug", L"Wstecz", L"Geri"));
-			m_play.SetWindowText(LL14(L"再生", L"Play", L"Lect", L"Play", L"Play", L"재생", L"播放", L"تشغيل", L"Играть", L"Play", L"Play", L"Play", L"Odtw", L"Cal"));
+			m_play.SetWindowText(LL14(L"再生", L"Play", L"Lect", L"Play", L"Play", L"재생", L"播放", L"تشغيل", L"Играть", L"Play", L"Play", L"Play", L"Odtw", L"Çal"));
 			m_pause.SetWindowText(LL14(L"一時停止", L"Pause", L"Pause", L"Pausa", L"Pausa", L"일시정지", L"暂停", L"إيقاف", L"Пауза", L"Pause", L"Pausa", L"Pauze", L"Pauza", L"Duraklat"));
 			m_stop.SetWindowText(LL14(L"停止", L"Stop", L"Stop", L"Stop", L"Stop", L"중지", L"停止", L"إيقاف", L"Стоп", L"Stop", L"Parar", L"Stop", L"Stop", L"Durdur"));
 			m_ff.SetWindowText(LL14(L"進める", L"FF", L"Avance", L"Avanti", L"Avanz", L"빨리감기", L"快进", L"تقديم", L"Вперёд", L"Vor", L"Avançar", L"Vooruit", L"Naprz", L"Ileri"));
@@ -8944,17 +8944,17 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 	// ウィンドウ時は倍率サブメニュー(現在の倍率にチェック)
 	if (!savedata.fs) {
 		CCustomPopupMenu* scaleSub = menu.AddSubMenu(
-			LL14(L"ウィンドウ倍率", L"Window scale", L"Echelle fenetre", L"Scala finestra",
+			LL14(L"ウィンドウ倍率", L"Window scale", L"Echelle fenêtre", L"Scala finestra",
 				L"Escala de ventana", L"창 배율", L"窗口倍率", L"مقياس النافذة",
 				L"Масштаб окна", L"Fensterskalierung", L"Escala da janela", L"Vensterschaling",
 				L"Skala okna", L"Pencere olcegi"),
 			LL14(L"動画ウィンドウの表示倍率を切り替える", L"Switch the video window display scale",
-				L"Changer l'echelle d'affichage de la fenetre video", L"Cambia la scala di visualizzazione della finestra video",
-				L"Cambiar la escala de visualizacion de la ventana de video", L"동영상 창 표시 배율 전환",
+				L"Changer l'echelle d'affichage de la fenêtre video", L"Cambia la scala di visualizzazione della finestra video",
+				L"Cambiar la escala de visualización de la ventana de video", L"동영상 창 표시 배율 전환",
 				L"切换视频窗口显示倍率", L"تبديل مقياس عرض نافذة الفيديو",
 				L"Переключить масштаб окна видео", L"Anzeigeskalierung des Videofensters umschalten",
-				L"Mudar a escala de exibicao da janela de video", L"Weergaveschaal van het videovenster wisselen",
-				L"Przelacz skale wyswietlania okna wideo", L"Video penceresi goruntu olcegini degistir"));
+				L"Mudar a escala de exibição da janela de video", L"Weergaveschaal van het videovenster wisselen",
+				L"Przelacz skale wyświetlania okna wideo", L"Video penceresi goruntu olcegini degistir"));
 		if (scaleSub) {
 			scaleSub->AddCheck(ID_MENUITEM32771,
 				LL14(L"通常(1x1)", L"Normal (1x1)", L"Normal (1x1)", L"Normale (1x1)",
@@ -8963,7 +8963,7 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 					L"Normalny (1x1)", L"Normal (1x1)"),
 				savedata.douga == 0,
 				LL14(L"動画ウィンドウを等倍(1x1)に切り替える", L"Switch the video window to 1x1 scale",
-					L"Passer la fenetre video a l'echelle 1x1", L"Imposta la finestra video a scala 1x1",
+					L"Passer la fenêtre video à l'echelle 1x1", L"Imposta la finestra video a scala 1x1",
 					L"Cambiar la ventana de video a escala 1x1", L"동영상 창을 1x1 배율로 전환",
 					L"将视频窗口切换为 1x1 倍率", L"تبديل نافذة الفيديو إلى مقياس 1×1",
 					L"Переключить окно видео на масштаб 1x1", L"Videofenster auf 1x1-Skalierung umschalten",
@@ -8976,7 +8976,7 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 					L"Średni (1.5x1.5)", L"Orta (1.5x1.5)"),
 				savedata.douga == 2,
 				LL14(L"動画ウィンドウを1.5倍に切り替える", L"Switch the video window to 1.5x scale",
-					L"Passer la fenetre video a l'echelle 1,5x", L"Imposta la finestra video a scala 1.5x",
+					L"Passer la fenêtre video à l'echelle 1,5x", L"Imposta la finestra video a scala 1.5x",
 					L"Cambiar la ventana de video a escala 1.5x", L"동영상 창을 1.5배 배율로 전환",
 					L"将视频窗口切换为 1.5x 倍率", L"تبديل نافذة الفيديو إلى مقياس 1.5×",
 					L"Переключить окно видео на масштаб 1.5x", L"Videofenster auf 1,5x-Skalierung umschalten",
@@ -8989,7 +8989,7 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 					L"Duży (2x2)", L"Büyük (2x2)"),
 				savedata.douga == 1,
 				LL14(L"動画ウィンドウを2倍に切り替える", L"Switch the video window to 2x scale",
-					L"Passer la fenetre video a l'echelle 2x", L"Imposta la finestra video a scala 2x",
+					L"Passer la fenêtre video à l'echelle 2x", L"Imposta la finestra video a scala 2x",
 					L"Cambiar la ventana de video a escala 2x", L"동영상 창을 2배 배율로 전환",
 					L"将视频窗口切换为 2x 倍率", L"تبديل نافذة الفيديو إلى مقياس 2×",
 					L"Переключить окно видео на масштаб 2x", L"Videofenster auf 2x-Skalierung umschalten",
@@ -9014,12 +9014,12 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 						L"Видеопоток", L"Videostream", L"Fluxo de vídeo", L"Videostream",
 						L"Strumień wideo", L"Video Akışı"),
 					LL14(L"再生する映像ストリームを選ぶ", L"Choose which video stream to play",
-						L"Choisir le flux video a lire", L"Scegli il flusso video da riprodurre",
+						L"Choisir le flux video à reproduire", L"Scegli il flusso video da riprodurre",
 						L"Elegir que flujo de video reproducir", L"재생할 비디오 스트림 선택",
 						L"选择要播放的视频流", L"اختر تدفق الفيديو للتشغيل",
 						L"Выбрать видеопоток для воспроизведения", L"Videostream zum Abspielen wählen",
 						L"Escolher qual fluxo de video reproduzir", L"Kies welke videostream af te spelen",
-						L"Wybierz strumien wideo do odtwarzania", L"Oynatilacak video akisini sec"));
+						L"Wybierz strumien wideo do odtwarzania", L"Oynatılacak video akisini seç"));
 				if (!subV) break;
 			}
 			CString buf;
@@ -9042,12 +9042,12 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 						L"Аудиопоток", L"Audiostream", L"Fluxo de áudio", L"Audiostream",
 						L"Strumień audio", L"Ses Akışı"),
 					LL14(L"再生する音声ストリームを選ぶ", L"Choose which audio stream to play",
-						L"Choisir le flux audio a lire", L"Scegli il flusso audio da riprodurre",
+						L"Choisir le flux audio à reproduire", L"Scegli il flusso audio da riprodurre",
 						L"Elegir que flujo de audio reproducir", L"재생할 오디오 스트림 선택",
 						L"选择要播放的音频流", L"اختر تدفق الصوت للتشغيل",
 						L"Выбрать аудиопоток для воспроизведения", L"Audiostream zum Abspielen wählen",
 						L"Escolher qual fluxo de audio reproduzir", L"Kies welke audiostream af te spelen",
-						L"Wybierz strumien audio do odtwarzania", L"Oynatilacak ses akisini sec"));
+						L"Wybierz strumien audio do odtwarzania", L"Oynatılacak ses akisini seç"));
 				if (!subA) break;
 			}
 			CString buf;
@@ -9068,19 +9068,19 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 				L"Strumień napisów", L"Altyazı Akışı"),
 			LL14(L"表示する字幕ストリームを選ぶ", L"Choose which subtitle stream to show",
 				L"Choisir le flux de sous-titres a afficher", L"Scegli il flusso sottotitoli da mostrare",
-				L"Elegir que flujo de subtitulos mostrar", L"표시할 자막 스트림 선택",
+				L"Elegir que flujo de subtítulos mostrar", L"표시할 자막 스트림 선택",
 				L"选择要显示的字幕流", L"اختر تدفق الترجمة للعرض",
 				L"Выбрать поток субтитров для показа", L"Untertitelstream zum Anzeigen wählen",
 				L"Escolher qual fluxo de legendas mostrar", L"Kies welke ondertitelstream te tonen",
-				L"Wybierz strumien napisow do wyswietlenia", L"Gosterilecek altyazi akisini sec"));
+				L"Wybierz strumien napisow do wyświetlenia", L"Gösterilecek altyazi akisini seç"));
 		if (subS) {
 			subS->AddCommand(ID_DOUGA_SUBOFF,
 				LL14(L"オフ（字幕なし）", L"Off (no subtitles)", L"Desactive (sans sous-titres)", L"Off (nessun sottotitolo)",
-					L"Desactivado (sin subtitulos)", L"끄기(자막 없음)", L"关闭（无字幕）", L"إيقاف (بدون ترجمة)",
+					L"Desactivado (sin subtítulos)", L"끄기(자막 없음)", L"关闭（无字幕）", L"إيقاف (بدون ترجمة)",
 					L"Выкл (без субтитров)", L"Aus (keine Untertitel)", L"Desligado (sem legendas)", L"Uit (geen ondertitels)",
-					L"Wylacz (bez napisow)", L"Kapali (altyazi yok)"),
+					L"Wylacz (bez napisow)", L"Kapalı (altyazi yok)"),
 				LL14(L"字幕ストリームを無効にする", L"Disable subtitle stream", L"Desactiver les sous-titres", L"Disattiva sottotitoli",
-					L"Desactivar subtitulos", L"자막 스트림 끄기", L"禁用字幕流", L"تعطيل الترجمة",
+					L"Desactivar subtítulos", L"자막 스트림 끄기", L"禁用字幕流", L"تعطيل الترجمة",
 					L"Отключить субтитры", L"Untertitel deaktivieren", L"Desativar legendas", L"Ondertitels uitzetten",
 					L"Wylacz napisy", L"Altyaziyi kapat"));
 			const int nSub = (streamMap.subtitleCount > 40) ? 40 : streamMap.subtitleCount;
@@ -9098,14 +9098,14 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 	// イコライザー（字幕の下）
 	{
 		CCustomPopupMenu* eqRoot = menu.AddSubMenu(
-			LL14(L"イコライザー", L"Equalizer", L"Egaliseur", L"Equalizzatore", L"Ecualizador",
+			LL14(L"イコライザー", L"Equalizer", L"Égaliseur", L"Equalizzatore", L"Ecualizador",
 				L"이퀄라이저", L"均衡器", L"معادل", L"Эквалайзер", L"Equalizer",
 				L"Equalizador", L"Equalizer", L"Equalizer", L"Ekualizer"),
 			LL14(L"動画音声のEQ帯域・グローバル・環境を調整", L"Adjust EQ bands, global, and environment for video audio",
 				L"Regler bandes/global/env pour l'audio video", L"Regola bande/global/env audio video",
 				L"Ajustar bandas/global/entorno del audio de video", L"동영상 오디오 EQ/글로벌/환경 조정",
 				L"调整视频音频的频段/全局/环境", L"ضبط نطاقات/عام/بيئة صوت الفيديو",
-				L"Настроить полосы/глобал/среду видеоаудио", L"EQ-Baender/Global/Umgebung fuer Videoton",
+				L"Настроить полосы/глобал/среду видеоаудио", L"EQ-Baender/Global/Umgebung für Videoton",
 				L"Ajustar bandas/global/ambiente do audio de video", L"EQ-banden/globaal/omgeving voor video-audio",
 				L"Dostosuj pasma/global/srodowisko audio wideo", L"Video sesi EQ/global/ortam ayarla"));
 		if (eqRoot) {
@@ -9122,8 +9122,8 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 					L"Wzmocnienie 15 pasm i presety", L"15 bant kazanc ve onayarlar"));
 			if (bands) {
 				bands->AddButton(0,
-					LL14(L"イコライザーリセット", L"Reset equalizer", L"Reinit egaliseur", L"Reset equalizzatore", L"Restablecer ecualizador",
-						L"이퀄라이저 재설정", L"重置均衡器", L"إعادة المعادل", L"Сброс эквалайзера", L"Equalizer zuruecksetzen",
+					LL14(L"イコライザーリセット", L"Reset equalizer", L"Reinit égaliseur", L"Reset equalizzatore", L"Restablecer ecualizador",
+						L"이퀄라이저 재설정", L"重置均衡器", L"إعادة المعادل", L"Сброс эквалайзера", L"Equalizer zurücksetzen",
 						L"Redefinir equalizador", L"Equalizer resetten", L"Reset equalizera", L"Ekualizeri sifirla"),
 					DougaEqResetBandsCb, NULL,
 					LL14(L"帯域をすべて100に戻す", L"Reset all bands to 100",
@@ -9132,7 +9132,7 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 						L"将所有频段恢复为 100", L"إعادة كل النطاقات إلى 100",
 						L"Сбросить все полосы на 100", L"Alle Baender auf 100",
 						L"Redefinir todas as bandas para 100", L"Alle banden naar 100",
-						L"Ustaw wszystkie pasma na 100", L"Tum bantlari 100 yap"),
+						L"Ustaw wszystkie pasma na 100", L"Tüm bantlari 100 yap"),
 					FALSE);
 				static const wchar_t* kPreNames[MP_EQ_PRESET_COUNT];
 				for (int pi = 0; pi < MP_EQ_PRESET_COUNT; ++pi)
@@ -9157,7 +9157,7 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 					bands->AddSlider(kBandLab[bi], 0, 200, v, DougaEqBandSliderCb, (void*)(INT_PTR)bi,
 						LL14(L"帯域ゲイン（ドラッグ中反映）", L"Band gain (live)", L"Gain bande (direct)", L"Guadagno banda (live)", L"Ganancia banda (en vivo)",
 							L"대역 게인(즉시)", L"频段增益（即时）", L"ربح النطاق (مباشر)", L"Усиление полосы (сразу)", L"Bandgain (live)",
-							L"Ganho da banda (ao vivo)", L"Bandgain (live)", L"Wzmocnienie pasma (na zywo)", L"Bant kazanci (anlik)"));
+							L"Ganho da banda (ao vivo)", L"Bandgain (live)", L"Wzmocnienie pasma (na żywo)", L"Bant kazanci (anlik)"));
 				}
 			}
 			CCustomPopupMenu* glob = eqRoot->AddSubMenu(
@@ -9174,14 +9174,14 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 			if (glob) {
 				glob->AddButton(0,
 					LL14(L"グローバルリセット", L"Reset global", L"Reinit global", L"Reset globale", L"Restablecer global",
-						L"글로벌 재설정", L"重置全局", L"إعادة العام", L"Сброс глобальных", L"Global zuruecksetzen",
+						L"글로벌 재설정", L"重置全局", L"إعادة العام", L"Сброс глобальных", L"Global zurücksetzen",
 						L"Redefinir global", L"Globaal resetten", L"Reset globalny", L"Kureseli sifirla"),
 					DougaEqResetGlobalCb, NULL,
 					LL14(L"グローバルとFXを初期値へ", L"Reset global and FX to defaults",
-						L"Remettre global et FX par defaut", L"Ripristina globale e FX",
+						L"Remettre global et FX par défaut", L"Ripristina globale e FX",
 						L"Restablecer global y FX", L"글로벌과 FX를 기본값으로",
 						L"将全局和 FX 恢复默认", L"إعادة العام وFX للافتراضي",
-						L"Сбросить глобальные и FX", L"Global und FX zuruecksetzen",
+						L"Сбросить глобальные и FX", L"Global und FX zurücksetzen",
 						L"Redefinir global e FX", L"Globaal en FX resetten",
 						L"Reset globalny i FX", L"Kuresel ve FX sifirla"),
 					FALSE);
@@ -9260,8 +9260,8 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 			if (pos > 400) pos = 400;
 			menu.AddSlider(
 				LL14(L"再生速度", L"Playback speed", L"Vitesse de lecture", L"Velocita di riproduzione",
-					L"Velocidad de reproduccion", L"재생 속도", L"播放速度", L"سرعة التشغيل",
-					L"Скорость воспроизведения", L"Wiedergabegeschwindigkeit", L"Velocidade de reproducao",
+					L"Velocidad de reproducción", L"재생 속도", L"播放速度", L"سرعة التشغيل",
+					L"Скорость воспроизведения", L"Wiedergabegeschwindigkeit", L"Velocidade de reprodução",
 					L"Afspeelsnelheid", L"Predkosc odtwarzania", L"Oynatma hizi"),
 				10, 400, pos, DougaRateSliderCb, NULL,
 				LL14(L"0.1x〜4.0x（ドラッグ中に即反映）。ゲーム合成時はテンポと連動", L"0.1x–4.0x (live while dragging). Syncs with tempo in game+video",
@@ -9269,7 +9269,7 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 					L"0,1x–4,0x (en vivo). Sincroniza con tempo", L"0.1x–4.0x (드래그 중 즉시). 게임+영상 시 템포 연동", L"0.1x–4.0x（拖动即时）。游戏合成时与速度联动",
 					L"0.1x–4.0x (مباشر). يتزامن مع الإيقاع", L"0.1x–4.0x (сразу). Связано с темпом",
 					L"0,1x–4,0x (live). Mit Tempo gekoppelt", L"0,1x–4,0x (ao arrastar). Liga ao tempo",
-					L"0,1x–4,0x (live). Gekoppeld aan tempo", L"0,1x–4,0x (na zywo). Zsynchronizowane z tempo", L"0.1x–4.0x (suruklerken). Tempo ile bagli"));
+					L"0,1x–4,0x (live). Gekoppeld aan tempo", L"0,1x–4,0x (na żywo). Zsynchronizowane z tempo", L"0.1x–4.0x (suruklerken). Tempo ile bagli"));
 			{
 				static const double kRates[8] = { 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 4.0 };
 				static const wchar_t* const kRateLabels[8] = {
@@ -9279,14 +9279,14 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 					LL14(L"再生速度プリセット", L"Speed presets", L"Presets de vitesse", L"Preset velocita",
 						L"Presets de velocidad", L"재생 속도 프리셋", L"播放速度预设", L"إعدادات السرعة",
 						L"Пресеты скорости", L"Geschwindigkeits-Presets", L"Presets de velocidade",
-						L"Snelheidpresets", L"Presety predkosci", L"Hiz onayarlari"),
+						L"Snelheidpresets", L"Presety predkosci", L"Hiz onayarları"),
 					LL14(L"よく使う再生速度へすぐ切り替える", L"Jump to a common playback rate",
 						L"Passer vite a une vitesse de lecture courante", L"Passa subito a una velocita comune",
-						L"Saltar a una velocidad de reproduccion comun", L"자주 쓰는 재생 속도로 바로 전환",
+						L"Saltar a una velocidad de reproducción comun", L"자주 쓰는 재생 속도로 바로 전환",
 						L"快速切换到常用播放速度", L"الانتقال سريعاً إلى سرعة تشغيل شائعة",
 						L"Быстро перейти к обычной скорости", L"Schnell zu einer üblichen Rate wechseln",
 						L"Ir logo para uma velocidade comum", L"Snel naar een gangbare afspeelsnelheid",
-						L"Szybko przelacz na typowa predkosc", L"Sik kullanilan oynatma hizina atla"));
+						L"Szybko przelacz na typowa predkosc", L"Sık kullanılan oynatma hizina atla"));
 				if (spdSub) {
 					for (int i = 0; i < 8; ++i) {
 						const BOOL on = (cur > kRates[i] - 0.01 && cur < kRates[i] + 0.01);
@@ -9300,14 +9300,14 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 	menu.AddSeparator();
 	{
 		CCustomPopupMenu* playSub = menu.AddSubMenu(
-			LL14(L"再生", L"Playback", L"Lecture", L"Riproduzione", L"Reproduccion", L"재생", L"播放", L"تشغيل", L"Воспроизведение", L"Wiedergabe", L"Reproducao", L"Afspelen", L"Odtwarzanie", L"Calma"),
+			LL14(L"再生", L"Playback", L"Lecture", L"Riproduzione", L"Reproducción", L"재생", L"播放", L"تشغيل", L"Воспроизведение", L"Wiedergabe", L"Reprodução", L"Afspelen", L"Odtwarzanie", L"Calma"),
 			LL14(L"一時停止・再生・停止・前後・シーク・消音・全画面・フェード・閉じる", L"Pause, play, stop, prev/next, seek, mute, fullscreen, fade, close",
-				L"Pause, lecture, arret, prev/suiv, seek, mute, plein ecran, fondu, fermer", L"Pausa, play, stop, prec/succ, seek, mute, schermo intero, fade, chiudi",
+				L"Pause, lecture, arret, prev/suiv, seek, mute, plein écran, fondu, fermer", L"Pausa, play, stop, prec/succ, seek, mute, schermo intero, fade, chiudi",
 				L"Pausa, play, stop, ant/sig, seek, silencio, pantalla completa, fade, cerrar", L"일시정지·재생·중지·이전/다음·시크·음소거·전체화면·페이드·닫기",
 				L"暂停、播放、停止、前后、定位、静音、全屏、淡出、关闭", L"إيقاف مؤقت وتشغيل وإيقاف وسابق/تالٍ وتقديم وكتم وملء الشاشة وتلاشي وإغلاق",
 				L"Пауза, играть, стоп, назад/вперёд, перемотка, mute, полный экран, fade, закрыть", L"Pause, Play, Stop, Zurück/Weiter, Seek, Mute, Vollbild, Fade, Schließen",
 				L"Pausar, play, stop, ant/prox, seek, mudo, tela cheia, fade, fechar", L"Pauze, play, stop, vorige/volgende, seek, mute, volledig scherm, fade, sluiten",
-				L"Pauza, odtworz, stop, poprz/nast, seek, wycisz, pelny ekran, fade, zamknij", L"Duraklat, cal, durdur, onceki/sonraki, seek, sessiz, tam ekran, fade, kapat"));
+				L"Pauza, odtwórz, stop, poprz/nast, seek, wycisz, pelny ekran, fade, zamknij", L"Duraklat, cal, durdur, onceki/sonraki, seek, sessiz, tam ekran, fade, kapat"));
 		if (playSub) {
 			playSub->AddCommand(32775,
 				LL14(L"一時停止/再開 (&C)", L"Pause/Resume (&C)", L"Pause/Reprendre (&C)", L"Pausa/Riprendi (&C)",
@@ -9325,56 +9325,56 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 				LL14(L"再生", L"Play", L"Lecture", L"Riproduci", L"Reproducir", L"재생", L"播放", L"تشغيل", L"Воспроизведение", L"Abspielen", L"Reproduzir", L"Afspelen", L"Odtwórz", L"Çal"),
 				LL14(L"動画の再生を開始する", L"Start video playback",
 					L"Demarrer la lecture video", L"Avvia la riproduzione video",
-					L"Iniciar la reproduccion de video", L"동영상 재생 시작",
+					L"Iniciar la reproducción de video", L"동영상 재생 시작",
 					L"开始视频播放", L"بدء تشغيل الفيديو",
 					L"Начать воспроизведение видео", L"Videowiedergabe starten",
-					L"Iniciar reproducao de video", L"Videoweergave starten",
-					L"Rozpocznij odtwarzanie wideo", L"Video oynatmayi baslat"));
+					L"Iniciar reprodução de video", L"Videoweergave starten",
+					L"Rozpocznij odtwarzanie wideo", L"Video oynatmayi başlat"));
 			playSub->AddCommand(ID_DOUGA_STOP,
 				LL14(L"停止", L"Stop", L"Arrêt", L"Stop", L"Detener", L"중지", L"停止", L"إيقاف", L"Стоп", L"Stop", L"Parar", L"Stoppen", L"Stop", L"Durdur"),
 				LL14(L"再生を停止する", L"Stop playback",
-					L"Arreter la lecture", L"Ferma la riproduzione",
-					L"Detener la reproduccion", L"재생 중지",
+					L"Arrêter la lecture", L"Ferma la riproduzione",
+					L"Detener la reproducción", L"재생 중지",
 					L"停止播放", L"إيقاف التشغيل",
 					L"Остановить воспроизведение", L"Wiedergabe stoppen",
-					L"Parar a reproducao", L"Afspelen stoppen",
+					L"Parar a reprodução", L"Afspelen stoppen",
 					L"Zatrzymaj odtwarzanie", L"Oynatmayı durdur"));
 			playSub->AddCommand(ID_DOUGA_PREV,
 				LL14(L"前へ", L"Previous", L"Précédent", L"Precedente", L"Anterior", L"이전", L"上一首", L"السابق", L"Предыдущий", L"Zurück", L"Anterior", L"Vorige", L"Poprzedni", L"Önceki"),
 				LL14(L"前のトラックへ移る", L"Go to the previous track",
-					L"Aller a la piste precedente", L"Vai al brano precedente",
+					L"Aller à la piste précédente", L"Vai al brano precedente",
 					L"Ir a la pista anterior", L"이전 트랙으로 이동",
 					L"转到上一曲", L"الانتقال إلى المقطع السابق",
 					L"Перейти к предыдущему треку", L"Zum vorherigen Titel wechseln",
 					L"Ir para a faixa anterior", L"Ga naar het vorige nummer",
-					L"Przejdz do poprzedniego utworu", L"Onceki parcaya git"));
+					L"Przejdź do poprzedniego utworu", L"Onceki parcaya git"));
 			playSub->AddCommand(ID_DOUGA_NEXT,
 				LL14(L"次へ", L"Next", L"Suivant", L"Successivo", L"Siguiente", L"다음", L"下一首", L"التالي", L"Следующий", L"Weiter", L"Próximo", L"Volgende", L"Następny", L"Sonraki"),
 				LL14(L"次のトラックへ移る", L"Go to the next track",
-					L"Aller a la piste suivante", L"Vai al brano successivo",
+					L"Aller à la piste suivante", L"Vai al brano successivo",
 					L"Ir a la pista siguiente", L"다음 트랙으로 이동",
 					L"转到下一曲", L"الانتقال إلى المقطع التالي",
 					L"Перейти к следующему треку", L"Zum nächsten Titel wechseln",
 					L"Ir para a proxima faixa", L"Ga naar het volgende nummer",
-					L"Przejdz do nastepnego utworu", L"Sonraki parcaya git"));
+					L"Przejdź do nastepnego utworu", L"Sonraki parcaya git"));
 			playSub->AddCommand(ID_DOUGA_REW,
 				LL14(L"戻す", L"Rewind", L"Reculer", L"Indietro", L"Retroceder", L"되감기", L"快退", L"ترجيع", L"Назад", L"Zurückspulen", L"Voltar", L"Terugspoelen", L"Przewiń wstecz", L"Geri sar"),
 				LL14(L"再生位置を少し戻す", L"Seek backward a short step",
 					L"Reculer un peu dans la lecture", L"Indietreggia di un piccolo passo",
-					L"Retroceder un poco en la reproduccion", L"재생 위치를 조금 되돌림",
+					L"Retroceder un poco en la reproducción", L"재생 위치를 조금 되돌림",
 					L"将播放位置稍微回退", L"الرجوع قليلاً في موضع التشغيل",
 					L"Немного перемотать назад", L"Wiedergabeposition etwas zurückspulen",
-					L"Voltar um pouco na reproducao", L"Kort terugspoelen in de weergave",
-					L"Cofnij pozycje odtwarzania o krok", L"Oynatma konumunu biraz geri sar"));
+					L"Voltar um pouco na reprodução", L"Kort terugspoelen in de weergave",
+					L"Cofnij pozycję odtwarzania o krok", L"Oynatma konumunu biraz geri sar"));
 			playSub->AddCommand(ID_DOUGA_FF,
 				LL14(L"進める", L"Fast forward", L"Avancer", L"Avanti", L"Avanzar", L"빨리감기", L"快进", L"تقديم", L"Вперёд", L"Vorspulen", L"Avançar", L"Vooruitspoelen", L"Przewiń naprzód", L"İleri sar"),
 				LL14(L"再生位置を少し進める", L"Seek forward a short step",
 					L"Avancer un peu dans la lecture", L"Avanza di un piccolo passo",
-					L"Avanzar un poco en la reproduccion", L"재생 위치를 조금 앞으로",
+					L"Avanzar un poco en la reproducción", L"재생 위치를 조금 앞으로",
 					L"将播放位置稍微快进", L"التقديم قليلاً في موضع التشغيل",
 					L"Немного перемотать вперёд", L"Wiedergabeposition etwas vorspulen",
-					L"Avancar um pouco na reproducao", L"Kort vooruitspoelen in de weergave",
-					L"Przewin pozycje odtwarzania o krok", L"Oynatma konumunu biraz ileri sar"));
+					L"Avancar um pouco na reprodução", L"Kort vooruitspoelen in de weergave",
+					L"Przewin pozycję odtwarzania o krok", L"Oynatma konumunu biraz ileri sar"));
 			playSub->AddCommand(ID_DOUGA_MUTE,
 				LL14(L"消音", L"Mute", L"Muet", L"Mute", L"Silencio", L"음소거", L"静音", L"كتم", L"Без звука", L"Stumm", L"Mudo", L"Dempen", L"Wycisz", L"Sessiz"),
 				LL14(L"音声のミュートを切り替える", L"Toggle audio mute",
@@ -9387,7 +9387,7 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 			playSub->AddCommand(ID_DOUGA_FS,
 				LL14(L"フルスクリーン", L"Fullscreen", L"Plein écran", L"Schermo intero", L"Pantalla completa", L"전체화면", L"全屏", L"ملء الشاشة", L"Полный экран", L"Vollbild", L"Tela cheia", L"Volledig scherm", L"Pełny ekran", L"Tam ekran"),
 				LL14(L"フルスクリーン表示を切り替える", L"Toggle fullscreen display",
-					L"Basculer le plein ecran", L"Attiva/disattiva schermo intero",
+					L"Basculer le plein écran", L"Attiva/disattiva schermo intero",
 					L"Alternar pantalla completa", L"전체화면 표시 전환",
 					L"切换全屏显示", L"تبديل العرض بملء الشاشة",
 					L"Переключить полноэкранный режим", L"Vollbildanzeige umschalten",
@@ -9396,23 +9396,23 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 			playSub->AddCommand(ID_DOUGA_FADE,
 				LL14(L"フェードアウト", L"Fade out", L"Fondu", L"Dissolvenza", L"Desvanecer", L"페이드 아웃", L"淡出", L"تلاشي", L"Затухание", L"Ausblenden", L"Desvanecer", L"Uitfaden", L"Zanikanie", L"Soluklaştır"),
 				LL14(L"音量をフェードアウトして停止する", L"Fade out volume and stop",
-					L"Faire un fondu du volume puis arreter", L"Dissolvi il volume e ferma",
+					L"Faire un fondu du volume puis arrêter", L"Dissolvi il volume e ferma",
 					L"Desvanecer el volumen y detener", L"볼륨을 페이드 아웃 후 정지",
 					L"淡出音量并停止", L"تلاشي مستوى الصوت ثم الإيقاف",
-					L"Затухание громкости и остановка", L"Lautstarke ausblenden und stoppen",
+					L"Затухание громкости и остановка", L"Lautstärke ausblenden und stoppen",
 					L"Desvanecer o volume e parar", L"Volume uitfaden en stoppen",
-					L"Zanikaj glosnosc i zatrzymaj", L"Sesi soluklastirip durdur"));
+					L"Zanikaj głośność i zatrzymaj", L"Sesi soluklastirip durdur"));
 			playSub->AddCommand(ID_DOUGA_CLOSE,
-				LL14(L"動画画面を閉じる", L"Close video window", L"Fermer l'ecran video", L"Chiudi finestra video",
+				LL14(L"動画画面を閉じる", L"Close video window", L"Fermer l'écran video", L"Chiudi finestra video",
 					L"Cerrar pantalla de video", L"동영상 화면 닫기", L"关闭视频窗口", L"إغلاق شاشة الفيديو",
-					L"Закрыть окно видео", L"Videofenster schliessen", L"Fechar janela de video", L"Videovenster sluiten",
+					L"Закрыть окно видео", L"Videofenster schließen", L"Fechar janela de video", L"Videovenster sluiten",
 					L"Zamknij okno wideo", L"Video penceresini kapat"),
 				LL14(L"動画ウィンドウを閉じる（動画専用なら再生も停止）", L"Close the video window (also stops video-only playback)",
-					L"Fermer la fenetre video (arrete aussi en lecture video seule)", L"Chiudi la finestra video (ferma anche in solo video)",
-					L"Cerrar la ventana de video (tambien detiene solo video)", L"동영상 창 닫기(동영상 전용이면 재생도 중지)",
+					L"Fermer la fenêtre video (arrete aussi en lecture video seule)", L"Chiudi la finestra video (ferma anche in solo video)",
+					L"Cerrar la ventana de video (también detiene solo video)", L"동영상 창 닫기(동영상 전용이면 재생도 중지)",
 					L"关闭视频窗口（纯视频时也会停止播放）", L"إغلاق نافذة الفيديو (يوقف أيضاً التشغيل للفيديو فقط)",
-					L"Закрыть окно видео (также останавливает только видео)", L"Videofenster schliessen (stoppt auch bei Nur-Video)",
-					L"Fechar a janela de video (tambem para so video)", L"Videovenster sluiten (stopt ook bij alleen-video)",
+					L"Закрыть окно видео (также останавливает только видео)", L"Videofenster schließen (stoppt auch bei Nur-Video)",
+					L"Fechar a janela de video (também para so video)", L"Videovenster sluiten (stopt ook bij alleen-video)",
 					L"Zamknij okno wideo (zatrzymuje tez samo wideo)", L"Video penceresini kapat (yalniz videoda oynatmayi da durdurur)"));
 		}
 	}
@@ -9420,14 +9420,14 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 	menu.AddSeparator();
 	{
 		CCustomPopupMenu* viewSub = menu.AddSubMenu(
-			LL14(L"表示", L"Display", L"Affichage", L"Visualizzazione", L"Visualizacion", L"표시", L"显示", L"عرض", L"Отображение", L"Anzeige", L"Exibicao", L"Weergave", L"Wyswietlanie", L"Gorunum"),
+			LL14(L"表示", L"Display", L"Affichage", L"Visualizzazione", L"Visualización", L"표시", L"显示", L"عرض", L"Отображение", L"Anzeige", L"Exibição", L"Weergave", L"Wyswietlanie", L"Görünüm"),
 			LL14(L"常に手前・アスペクト比など表示オプション", L"Always-on-top, aspect ratio, and other display options",
 				L"Toujours au premier plan, proportions et autres options d'affichage", L"Sempre in primo piano, proporzioni e altre opzioni di visualizzazione",
-				L"Siempre visible, proporcion y otras opciones de visualizacion", L"항상 위·화면 비율 등 표시 옵션",
+				L"Siempre visible, proporcion y otras opciónes de visualización", L"항상 위·화면 비율 등 표시 옵션",
 				L"置顶、宽高比等显示选项", L"خيارات العرض مثل دائماً في المقدمة ونسبة العرض",
 				L"Поверх всех, пропорции и другие параметры отображения", L"Immer im Vordergrund, Seitenverhaltnis und weitere Anzeigeoptionen",
-				L"Sempre no topo, proporcao e outras opcoes de exibicao", L"Altijd bovenop, beeldverhouding en andere weergaveopties",
-				L"Zawsze na wierzchu, proporcje i inne opcje wyswietlania", L"Her zaman ustte, en-boy orani ve diger gorunum secenekleri"));
+				L"Sempre no topo, proporcao e outras opcoes de exibição", L"Altijd bovenop, beeldverhouding en andere weergaveopties",
+				L"Zawsze na wierzchu, proporcje i inne opcje wyświetlania", L"Her zaman ustte, en-boy orani ve diger gorunum seçenekleri"));
 		if (viewSub) {
 			viewSub->AddCheck(ID_DOUGA_TOPMOST,
 				LL14(L"常に手前に表示", L"Always on top", L"Toujours au premier plan", L"Sempre in primo piano",
@@ -9436,7 +9436,7 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 					L"Zawsze na wierzchu", L"Her zaman ustte"),
 				savedata.dougatopmost != 0,
 				LL14(L"他のウィンドウより常に手前に表示する", L"Keep this window always above others",
-					L"Garder cette fenetre toujours au-dessus des autres", L"Mantieni questa finestra sopra le altre",
+					L"Garder cette fenêtre toujours au-dessus des autres", L"Mantieni questa finestra sopra le altre",
 					L"Mantener esta ventana siempre encima de las demas", L"다른 창보다 항상 위에 표시",
 					L"始终将此窗口置于其他窗口之上", L"إبقاء هذه النافذة دائماً فوق الأخرى",
 					L"Держать это окно поверх остальных", L"Dieses Fenster immer über anderen halten",
@@ -9454,7 +9454,7 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 					L"用黑边保持比例；关闭则拉伸填满", L"أشرطة سوداء للحفاظ على النسبة؛ إيقاف = تمديد للملء",
 					L"Поля для пропорций; выкл. — растянуть", L"Balken fürs Verhältnis; aus = strecken zum Füllen",
 					L"Barras pretas para proporcao; off estica para preencher", L"Zwarte balken voor verhouding; uit = rekken tot vullen",
-					L"Pasma dla proporcji; wyl. rozciaga do wypelnienia", L"Oran icin siyah serit; kapali = doldurmak icin esnet"));
+					L"Pasma dla proporcji; wyl. rozciaga do wypelnienia", L"Oran için siyah serit; kapalı = doldurmak için esnet"));
 		}
 	}
 
@@ -9470,7 +9470,7 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 			L"显示正在使用的 DirectShow 滤镜图列表", L"عرض قائمة مخطط مرشحات DirectShow المستخدمة",
 			L"Показать список графа фильтров DirectShow", L"DirectShow-Filtergraphenliste anzeigen",
 			L"Mostrar a lista do grafo de filtros DirectShow", L"DirectShow-filtergraaflijst tonen",
-			L"Pokaz liste grafu filtrow DirectShow", L"Kullanilan DirectShow filtre grafi listesini goster"),
+			L"Pokaż liste grafu filtrow DirectShow", L"Kullanilan DirectShow filtre grafi listesini göster"),
 		pGraphBuilder != NULL);
 
 	menu.AddSeparator();
@@ -9488,7 +9488,7 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 			L"上下=音量，左右=定位（提示）", L"أعلى/أسفل=الصوت، يسار/يمين=Seek (ملاحظة)",
 			L"↑↓ = громкость, ←→ = перемотка (справка)", L"Hoch/Runter = Lautstärke, Links/Rechts = Seek (Hinweis)",
 			L"Cima/Baixo = volume, Esq/Dir = seek (nota)", L"Omhoog/Omlaag = volume, Links/Rechts = seek (tip)",
-			L"Gora/Dol = glosnosc, Lewo/Prawo = seek (wskazowka)", L"Yukari/Asagi = ses, Sol/Sag = seek (bilgi)"),
+			L"Gora/Dol = głośność, Lewo/Prawo = seek (wskazowka)", L"Yukari/Asagi = ses, Sol/Sag = seek (bilgi)"),
 		FALSE);
 	menu.AddCommand(ID__32784,
 		LL14(L"ダブルクリックでフルスクリーンです。", L"Double-click for fullscreen.",
@@ -9499,12 +9499,12 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 			L"Clique duplo para tela cheia.", L"Dubbelklik voor volledig scherm.",
 			L"Dwuklik dla pełnego ekranu.", L"Tam ekran için çift tıklayın."),
 		LL14(L"映像上をダブルクリックでフルスクリーン切替（情報メモ）", L"Double-click the picture to toggle fullscreen (info note)",
-			L"Double-clic sur l'image pour le plein ecran (note)", L"Doppio clic sull'immagine per schermo intero (nota)",
+			L"Double-clic sur l'image pour le plein écran (note)", L"Doppio clic sull'immagine per schermo intero (nota)",
 			L"Doble clic en la imagen para pantalla completa (nota)", L"화면 더블클릭으로 전체화면 전환 (안내)",
 			L"双击画面切换全屏（提示）", L"انقر نقراً مزدوجاً على الصورة لملء الشاشة (ملاحظة)",
 			L"Двойной щелчок по кадру — полный экран (справка)", L"Doppelklick aufs Bild für Vollbild (Hinweis)",
 			L"Clique duplo na imagem para tela cheia (nota)", L"Dubbelklik op beeld voor volledig scherm (tip)",
-			L"Dwuklik na obrazie dla pelnego ekranu (wskazowka)", L"Goruntuye cift tikla: tam ekran (bilgi)"),
+			L"Dwuklik na obrazie dla pelnego ekranu (wskazowka)", L"Goruntuye çift tıkla: tam ekran (bilgi)"),
 		FALSE);
 	menu.AddSeparator();
 	menu.AddCommand(ID_HELP_SHOWSHEET,
@@ -9513,12 +9513,12 @@ void CDouga::ShowDougaContextMenu(CPoint point)
 			L"Руководство", L"Bedienungsanleitung", L"Guia de operação", L"Bedieningsgids",
 			L"Przewodnik", L"İşlem kılavuzu"),
 		LL14(L"このウィンドウの操作ガイドを表示する", L"Show the operation guide for this window",
-			L"Afficher le guide d'utilisation de cette fenetre", L"Mostra la guida operativa di questa finestra",
+			L"Afficher le guide d'utilisation de cette fenêtre", L"Mostra la guida operativa di questa finestra",
 			L"Mostrar la guia de operacion de esta ventana", L"이 창의 조작 가이드 표시",
 			L"显示此窗口的操作指南", L"إظهار دليل تشغيل هذه النافذة",
 			L"Показать руководство по этому окну", L"Bedienungsanleitung für dieses Fenster anzeigen",
 			L"Mostrar o guia de operacao desta janela", L"Toon de handleiding voor dit venster",
-			L"Pokaz przewodnik po tym oknie", L"Bu pencerenin islem kilavuzunu goster"));
+			L"Pokaż przewodnik po tym oknie", L"Bu pencerenin islem kılavuzunu göster"));
 
 	CWnd* pWndPopupOwner = this;
 	while (pWndPopupOwner->GetStyle() & WS_CHILD)

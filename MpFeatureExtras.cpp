@@ -225,13 +225,13 @@ void MpFeatAppendKeyMenu(CCustomPopupMenu& menu)
 				L"Faixas compatíveis", L"Compatibele tracks", L"Kompatybilne utwory", L"Uyumlu parçalar"),
 			LL14(L"現在キーと調和しやすい曲をプレイリストから列挙。選ぶとその曲へジャンプ再生。", L"List playlist tracks that harmonize with the current key. Pick one to jump and play it.", L"Liste les titres compatibles avec la cle actuelle. Choisir pour lire ce titre.", L"Elenca brani armonici con la chiave attuale. Seleziona per riprodurre.", L"Lista pistas que armonizan con la tonalidad actual. Elige una para reproducir.",
 				L"현재 키와 어울리는 곡을 재생목록에서 나열. 선택하면 그 곡으로 점프 재생.", L"列出与当前调性和谐的播放列表曲目。选择即跳转播放。", L"سرد المقاطع المتوافقة مع المفتاح الحالي. اختر واحداً للتشغيل.", L"Список треков, гармонирующих с текущим ключом. Выбор — переход и воспроизведение.", L"Listet Tracks, die zur aktuellen Tonart passen. Auswahl springt und spielt ab.",
-				L"Lista faixas que harmonizam com a tonalidade atual. Escolha uma para pular e tocar.", L"Lijst tracks die bij de huidige toonsoort passen. Kies er een om te springen en af te spelen.", L"Lista utworow zgodnych z biezaca tonacja. Wybor skacze i odtwarza.", L"Gecerli tonla uyumlu parcaylari listeler. Secince o parcaya atlayip calar."));
+				L"Lista faixas que harmonizam com a tonalidade atual. Escolha uma para pular e tocar.", L"Lijst tracks die bij de huidige toonsoort passen. Kies er een om te springen en af te spelen.", L"Lista utworów zgodnych z biezaca tonacja. Wybor skacze i odtwarza.", L"Geçerli tonla uyumlu parcaylari listeler. Secince o parcaya atlayip calar."));
 		if (sub) {
 			for (int i = 0; i < s_compatN; ++i)
 				sub->AddCommand(ID_MP_KEY_COMPAT_BASE + i, s_compatNames[i],
 					LL14(L"この相性候補の曲へジャンプして再生します。", L"Jump to this compatible track and play it.", L"Aller a ce titre compatible et le lire.", L"Vai a questo brano compatibile e riproducilo.", L"Ir a esta pista compatible y reproducirla.",
 						L"이 호환 후보 곡으로 점프하여 재생합니다.", L"跳到该相容曲目并播放。", L"الانتقال إلى هذا المقطع المتوافق وتشغيله.", L"Перейти к этому совместимому треку и воспроизвести.", L"Zu diesem passenden Track springen und abspielen.",
-						L"Pular para esta faixa compativel e reproduzi-la.", L"Spring naar dit compatibele nummer en speel het af.", L"Skocz do tego zgodnego utworu i odtworz.", L"Bu uyumlu parcaya atlayip cal."));
+						L"Pular para esta faixa compativel e reproduzi-la.", L"Spring naar dit compatibele nummer en speel het af.", L"Skocz do tego zgodnego utworu i odtwórz.", L"Bu uyumlu parcaya atlayip cal."));
 		}
 	}
 }
@@ -307,7 +307,7 @@ void MpFeatAppendChapterMenu(CCustomPopupMenu& menu, int row)
 	sub->AddCheck(ID_MP_CH_NONE, LL14(L"なし", L"None", L"Aucun", L"Nessuno", L"Ninguno", L"없음", L"无", L"لا شيء", L"Нет", L"Keine", L"Nenhum", L"Geen", L"Brak", L"Yok"), ch == 0,
 		LL14(L"セット章タグを外します（未分類）。", L"Clear the set-chapter tag (uncategorized).", L"Retire le tag de chapitre (non classe).", L"Rimuove il tag capitolo (non classificato).", L"Quita la etiqueta de capitulo (sin clasificar).",
 			L"세트 구간 태그를 제거합니다(미분류).", L"清除套章节标签（未分类）。", L"إزالة وسم فصل المجموعة (غير مصنَّف).", L"Снять тег главы сета (без категории).", L"Set-Kapitel-Tag entfernen (unkategorisiert).",
-			L"Remover a etiqueta de capitulo do set (sem categoria).", L"Verwijder de set-hoofdstuk-tag (ongecategoriseerd).", L"Usun tag rozdzialu setu (bez kategorii).", L"Set bolumu etiketini kaldir (siniflandirilmamis)."));
+			L"Remover a etiqueta de capitulo do set (sem categoria).", L"Verwijder de set-hoofdstuk-tag (ongecategoriseerd).", L"Usuń tag rozdzialu setu (bez kategorii).", L"Set bolumu etiketini kaldir (siniflandirilmamis)."));
 	sub->AddCheck(ID_MP_CH_WARM, L"Warmup", ch == 1,
 		LL14(L"導入・ウォームアップ向きとしてマークします。", L"Mark as warmup / opening section.", L"Marquer comme warmup / ouverture.", L"Segna come warmup / apertura.", L"Marcar como warmup / apertura.",
 			L"도입·워밍업용으로 표시합니다.", L"标记为预热/开场段落。", L"وسم كتمهيد / افتتاح.", L"Пометить как разогрев / открытие.", L"Als Warmup / Eröffnung markieren.",

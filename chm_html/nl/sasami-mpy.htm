@@ -1,0 +1,121 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="nl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI-commando’s van .mpy (allemaal)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhoud</a></div>
+<div class="langbar"><a href="../ja/sasami-mpy.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpy.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpy.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpy.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpy.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mpy.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mpy.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mpy.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mpy.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mpy.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpy.htm">Português</a> &nbsp;|&nbsp; <b>Nederlands</b> &nbsp;|&nbsp; <a href="../pl/sasami-mpy.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mpy.htm">Türkçe</a></div>
+
+<h1>SASAMI-commando’s van .mpy (allemaal)</h1>
+
+<p class="lead">Hier staan alle commando’s voor wanneer kbsasami .mpy uitvouwt naar SMF en laat klinken. 64 sporen of een dubbele poort zijn <a href="sasami-mpw2.htm">De verschillen van .mpw2</a>, een VST-binding is <a href="sasami-mpsmv.htm">De verschillen van .mpsmv</a>.</p>
+<h2>De vorm van het bestand</h2>
+<ul>
+<li>Geen magie (vooraan staan de spoorpointers). Versiebyte 0x80/0x81 (voorbeeld 0x33 0x75).</li>
+<li>0x82 = dubbele MIDI-poort, 0x83 = wide (1 betekent 64 sporen). Klassiek .mpy is 32 sporen en 16-bit-pointers (ch0 is offset 0, vanaf ch32 is het 0x100).</li>
+<li>De titel staat vanaf 0x160 in Shift-JIS, 64×3 (titel / maker / commentaar).</li>
+<li>De stroom begint rond 0x200. Het adres is de bestandspositie plus 0x1000.</li>
+<li>Een commando is in de basis 3 bytes. cmd13/14/15 en 37, 46, 47 zijn 4 bytes. cmd36/40 hebben een variabele lengte.</li>
+<li>De operand van een sprong (cmd10/24) is 16-bit absoluut (0x1xxx). Bij 0xF0 eindigt het spoor.</li>
+</ul>
+<h2>Kaart</h2>
+<p>GS/XG/55/88 bij het afspelen zijn <code>kbsasami.midimode</code> en „Sasami☆Mi geluidsbronmodus” van de afspeellijst. Ook bij hetzelfde commandonummer gebruikt 88map soms b1 en 55map b2 (cmd2/5/7/12).</p>
+<h2>Binaire commando’s (allemaal)</h2>
+<table class="grid">
+<tr><th>cmd</th><th>Lengte</th><th>Naam</th><th>Werking</th></tr>
+<tr><td>0</td><td>—</td><td>Einde</td><td>Het spoor stopt. Zet het niet halverwege.</td></tr>
+<tr><td>1</td><td>3</td><td>NOTE</td><td>Vorige toon uit, dan note-on. b1 = toon, b2 = wachttijd. De velocity is cmd19. De noten van Composer.</td></tr>
+<tr><td>2</td><td>3</td><td>PROG</td><td>Programma. 88 is b1, 55/GM is b2. <code>@n</code> / <code>@n:m</code> / <code>@PROG</code>.</td></tr>
+<tr><td>3</td><td>3</td><td>TIE</td><td>Alleen de toon aanhouden (wachttijd b2). <code>^</code>.</td></tr>
+<tr><td>4</td><td>3</td><td>MASTERVOL</td><td>GS LCD plus GS 40 00 04 plus GM Master. Het volume van het geheel.</td></tr>
+<tr><td>5</td><td>3</td><td>TRACKVOL</td><td>CC7. 88 = b1, 55 = b2. <code>v</code> / <code>@V</code> / Vol van de partituur.</td></tr>
+<tr><td>6</td><td>3</td><td>MOD</td><td>CC1 (de MICP-route). <code>@MOD</code> van Composer is cmd41.</td></tr>
+<tr><td>7</td><td>3</td><td>BANK</td><td>CC0/32. De kaart kiest b1 of b2. <code>@BANK</code> / de bank van <code>@n:m</code>.</td></tr>
+<tr><td>8</td><td>3</td><td>REST</td><td>Vorige toon uit en dan wachten. <code>r</code>. <code>r</code> van ch10 wordt in een dialect soms een ride.</td></tr>
+<tr><td>9</td><td>3</td><td>TEMPO</td><td>w1 = T. SMF-meta 0x51. <code>t</code> / <code>T</code>.</td></tr>
+<tr><td>10</td><td>3</td><td>JUMP</td><td>w1 = absoluut adres. 0xF0 = einde. Een sprong terug wordt vastgelegd als begin van een loop. <code>J</code>.</td></tr>
+<tr><td>11</td><td>3</td><td>PITCH</td><td>Pitchbend 14-bit (b1, b2). <code>@P</code> / Pitch van de partituur.</td></tr>
+<tr><td>12</td><td>3</td><td>PAN</td><td>CC10. 88 is b2, anders b1. <code>P64</code>.</td></tr>
+<tr><td>13</td><td>4</td><td>LAREV</td><td>GS SysEx 10 00 01 plus 3 bytes. De reeks <code>@L</code>.</td></tr>
+<tr><td>14</td><td>4</td><td>REVERB</td><td>Reverbtype en -niveau van GS/XG. b1/b2/b3.</td></tr>
+<tr><td>15</td><td>4</td><td>CHORUS</td><td>Chorus van GS/XG.</td></tr>
+<tr><td>16</td><td>3</td><td>WHAT1 / H</td><td>Het origineel is een interne stub (stuurt geen MIDI). <code>H</code> van MICP.</td></tr>
+<tr><td>17</td><td>3</td><td>REV SEND</td><td>CC91。<code>I</code> / <code>@REV</code>。</td></tr>
+<tr><td>18</td><td>3</td><td>CHO SEND</td><td>CC93。<code>@CHO</code>。</td></tr>
+<tr><td>19</td><td>3</td><td>VEL</td><td>De velocity van de noten daarna. Een deel van <code>v</code>.</td></tr>
+<tr><td>20</td><td>3</td><td>PEDON</td><td>CC64=127。<code>@PEDON</code>。</td></tr>
+<tr><td>21</td><td>3</td><td>PEDOFF</td><td>CC64=0。<code>@PEDOFF</code>。</td></tr>
+<tr><td>22</td><td>3</td><td>WHAT2</td><td>Alleen intern werkgeheugen van het origineel.</td></tr>
+<tr><td>23</td><td>3</td><td>LOOP START</td><td>Het aantal b1 op de stapel. <code>|:n</code>.</td></tr>
+<tr><td>24</td><td>3</td><td>LOOP END</td><td>Verlaagt het aantal, en gaat naar dest zolang er over is. Is het op, dan verder. <code>:|</code>.</td></tr>
+<tr><td>25</td><td>3</td><td>NOP</td><td>3 bytes overslaan.</td></tr>
+<tr><td>26</td><td>3</td><td>PICH2</td><td>RPN-breedte van de pitchbend (CC101/100/6).</td></tr>
+<tr><td>27</td><td>3</td><td>WHAT4</td><td>Het vervolg van CC6 plus RPN null.</td></tr>
+<tr><td>28</td><td>3</td><td>TITL</td><td>11 tekens vanaf kop 0xC0 naar het GS-lcd.</td></tr>
+<tr><td>29</td><td>3</td><td>KAKU1</td><td>Drumpartij. XG is CC0, GS is 40 1x 15.</td></tr>
+<tr><td>30</td><td>3</td><td>KAKU2</td><td>GS 40 1x 30。</td></tr>
+<tr><td>31</td><td>3</td><td>KAKU3</td><td>GS 40 1x 36。</td></tr>
+<tr><td>32</td><td>3</td><td>KAKU4</td><td>GS 40 1x 32。</td></tr>
+<tr><td>33</td><td>3</td><td>KAKU5</td><td>GS 40 1x 33。</td></tr>
+<tr><td>34</td><td>3</td><td>EXPR</td><td>CC11. <code>@EXP</code> / Exp van de partituur.</td></tr>
+<tr><td>35</td><td>3</td><td>MD5588</td><td>Alleen XG: CC32 = b1+1, CC0 = 0.</td></tr>
+<tr><td>36</td><td>Variabel</td><td>SYSEX</td><td>0xF0..0xF7 ongewijzigd, of met GS-controlesom. <code>@EX</code>. Einde 0xFF.</td></tr>
+<tr><td>37</td><td>4</td><td>NRPN</td><td>CC99/98/6。<code>@NRPN msb,lsb,data</code>。</td></tr>
+<tr><td>38</td><td>3</td><td>PORT1</td><td>Vanaf hier gaat dit spoor naar MIDI-poort 2.</td></tr>
+<tr><td>39</td><td>3</td><td>MAPKILL</td><td>Komt b1 overeen met de huidige kaart, dan eindigt het spoor (een partij die alleen voor die machine is).</td></tr>
+<tr><td>40</td><td>Variabel</td><td>MAP SYSEX</td><td>SysEx alleen wanneer de reeks labels bij de huidige kaart past.</td></tr>
+<tr><td>41</td><td>3</td><td>CC</td><td>Een willekeurige CC: b1 = nummer, b2 = waarde. <code>@CC</code> (Composer maakt er .mpsmv van).</td></tr>
+<tr><td>42</td><td>3</td><td>PROG2</td><td>Programma voor XG / nieuw GM.</td></tr>
+<tr><td>43</td><td>3</td><td>BANK2</td><td>XG CC32 / nieuw GM CC0.</td></tr>
+<tr><td>44</td><td>3</td><td>VOL2</td><td>CC7 van XG / nieuw GM.</td></tr>
+<tr><td>45</td><td>3</td><td>PAN2</td><td>CC10 van XG / nieuw GM.</td></tr>
+<tr><td>46</td><td>4</td><td>SOFTVIB</td><td>mode, delay, depth. Voor met de hand geschreven bestanden. <code>@SVIB</code> van Composer wordt fijner verdeeld.</td></tr>
+<tr><td>47</td><td>4</td><td>PORTA</td><td>semi+64, delay, glide. Voor met de hand geschreven bestanden. <code>@SPORTA</code> wordt fijner verdeeld.</td></tr>
+</table>
+<h2>Composer / MML (klassiek .mpy)</h2>
+<table class="grid">
+<tr><th>Composer / MML</th><th>Het commando dat eruit komt</th><th>Notitie</th></tr>
+<tr><td><code>#n</code> / <code>[midiCh:dataArea]</code></td><td>Spoor plus MIDI-kanaal</td><td>1..32. Ook de vorm DO--.MPY mag</td></tr>
+<tr><td><code>TIT"…"</code></td><td>Kop plus cmd28</td><td>Shift-JIS</td></tr>
+<tr><td><code>cdefgab</code>, de punt, een triool <code>(3</code></td><td>cmd1</td><td>Drumkanaal ch10 heeft het dialect s/b/h</td></tr>
+<tr><td><code>r</code></td><td>cmd8</td><td>Op ch10 kan het een ride worden</td></tr>
+<tr><td><code>^</code></td><td>cmd3</td><td></td></tr>
+<tr><td><code>t</code> / <code>T</code></td><td>cmd9</td><td>Tempo van de partituur</td></tr>
+<tr><td><code>v</code> / <code>@V</code></td><td>cmd5 / cmd19</td><td>De strook Vol</td></tr>
+<tr><td><code>P</code></td><td>cmd12</td><td>0 = links, 64 = midden, 127 = rechts. De bijwaarde <code>P64:85</code> wordt genegeerd</td></tr>
+<tr><td><code>@P</code></td><td>cmd11</td><td>14-bit, 8192 = midden. De strook Pitch</td></tr>
+<tr><td><code>@n</code> / <code>@n:m</code></td><td>cmd2（±cmd7）</td><td>Programma:bank</td></tr>
+<tr><td><code>@PROG</code> / <code>@BANK</code></td><td>cmd2 / cmd7</td><td>Schrijft u het voor VST, dan wordt het .mpsmv</td></tr>
+<tr><td><code>@METER</code> / <code>@TS</code></td><td>(komt niet in de tekst zelf)</td><td>De maatsoort is .mpsmv. Bij klassiek wordt die vaak genegeerd</td></tr>
+<tr><td><code>@RPN</code></td><td>RPN-reeks</td><td>Exc/RPN van de partituur</td></tr>
+<tr><td><code>@NRPN</code></td><td>cmd37</td><td></td></tr>
+<tr><td><code>@EX</code></td><td>cmd36</td><td>Een naam, of F0…F7</td></tr>
+<tr><td><code>@PEDON</code> / <code>@PEDOFF</code></td><td>cmd20 / 21</td><td></td></tr>
+<tr><td><code>|:n</code> … <code>:|</code></td><td>cmd23 / 24</td><td>Bij 1 niveau is het .mpy. Bij 2 niveaus of meer is het .mpw2</td></tr>
+<tr><td><code>｛:n … ｝:</code></td><td>Uitvouwen in de tekst</td><td>Klassiek zet ze achter elkaar. Native opslaan is .mpsmv</td></tr>
+<tr><td><code>Q</code> / <code>J</code></td><td>cmd10</td><td>Softwareloop. 0xE000 wordt gepatcht naar de |: aan het begin van het nummer</td></tr>
+<tr><td><code>@SVIB</code> en verwanten</td><td>Fijnere verdeling (cmd11/5/12)</td><td>cmd46 wordt niet gebruikt. Ook het formaat verandert hierdoor alleen niet</td></tr>
+<tr><td><code>;MIDI</code></td><td>MIDI-modus</td><td>Ontbreekt de OPNA-regel, dan is het MIDI</td></tr>
+</table>
+<h2>Wanneer Composer .mpy kiest</h2>
+<p>Geen VST-binding, geen native <code>｛:</code>, geen reeks <code>@CC</code>, loopnesting tot 1 niveau. Save As van de partituur volgt dezelfde regel.</p>
+<div class="tip"><span class="label">Tip</span>
+<p>kbsasami kan cmd41/46/47 ook in .mpy interpreteren. De reeks <code>@CC</code> van Composer wordt om compatibel te blijven .mpsmv plus cmd41. <code>@SVIB</code> wordt in elk formaat fijner verdeeld, en cmd46/47 komen er niet uit.</p>
+</div>
+<div class="related"><span class="label">Zie ook</span><ul><li><a href="sasami-composer.htm">Componeren met Sasami☆Mi</a></li><li><a href="sasami-fpy.htm">SASAMI-commando’s van .fpy (allemaal)</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — de verschillen ten opzichte van .fpy</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — de verschillen ten opzichte van .mpy</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — de verschillen ten opzichte van .mpw2</a></li><li><a href="kpi.htm">Meer formaten via KPI-plug-ins</a></li><li><a href="formats.htm">Ondersteunde formaten en titels</a></li><li><a href="midi-monitor.htm">FM/MIDI-monitor</a></li><li><a href="vst-midi.htm">Een .mid laten klinken met een VST-geluidsbron</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Vorige: <a href="sasami-fpy2.htm">SASAMI .fpy2 — de verschillen ten opzichte van .fpy</a></span>
+<span class="next">Volgende: <a href="sasami-mpw2.htm">SASAMI .mpw2 — de verschillen ten opzichte van .mpy</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhoud</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Mediaspeler „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

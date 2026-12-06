@@ -109,7 +109,7 @@ void CListCtrlA::BuildToolTipText(int row, int col, CString& out)
 			out += marks;
 			out += LL14(L"（クリックで変更）", L" (click to change)", L" (clic pour changer)", L" (clic per cambiare)", L" (clic para cambiar)",
 				L" (클릭으로 변경)", L"（点击更改）", L" (انقر للتغيير)", L" (щелчок — изменить)", L" (Klick zum Andern)",
-				L" (clique para alterar)", L" (klik om te wijzigen)", L" (kliknij, by zmienic)", L" (degistirmek icin tikla)");
+				L" (clique para alterar)", L" (klik om te wijzigen)", L" (kliknij, by zmienic)", L" (degistirmek için tikla)");
 		} else {
 			out += LL14(L"印: 橙SAV=曲ごと保存 / 青LRC=歌詞(.lrc) / 緑ch / 藤16·32ch / 金マップ", L"Marks: amber SAV=per-track saved / blue LRC=lyrics (.lrc) / green ch / lavender 16·32ch / gold map",
 				L"Marques : orange SAV=réglages / bleu LRC=paroles (.lrc) / vert ch / parme 16·32ch / or carte", L"Segni: arancio SAV=salvato / blu LRC=testi (.lrc) / verde ch / lilla 16·32ch / oro mappa",

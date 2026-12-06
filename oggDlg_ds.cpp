@@ -1857,7 +1857,7 @@ void HandleNotifications_export()
 			MpDecodeProgressReport(2 + (iter / 16) % 3, LL14(
 				L"デコード準備中…", L"Preparing decode...", L"Prep. decode...", L"Prep. decode...", L"Prep. decode...",
 				L"디코드 준비…", L"解码准备中…", L"Preparing...", L"Подготовка...", L"Vorbereitung...",
-				L"Preparando...", L"Voorbereiden...", L"Przygotowanie...", L"Hazirlaniyor..."));
+				L"Preparando...", L"Voorbereiden...", L"Przygotowanie...", L"Hazırlanıyor..."));
 		}
 		if (idleIters > 50000) {
 			// PCM が進まない永久ループ防止（デコーダ未設定の再発など）

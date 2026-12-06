@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .fpy2 — .fpy'den fark</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/sasami-fpy2.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-fpy2.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-fpy2.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-fpy2.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-fpy2.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-fpy2.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-fpy2.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-fpy2.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-fpy2.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-fpy2.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-fpy2.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-fpy2.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-fpy2.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>SASAMI .fpy2 — .fpy'den fark</h1>
+
+<p class="lead">.fpy2, klasik .fpy ile aynı kanal dizilişi ve 3 bayt komutudur. Fark başlığın sürümü, iç içe döngü, ek opcode, Misao PCM izi ve makro altbilgisidir. Temel komutlar için <a href="sasami-fpy.htm">.fpy komutları</a>na bakın.</p>
+<h2>Başlık farkı</h2>
+<ul>
+<li>Uzantı <code>.fpy2</code> veya versionWord (0x1C) 2.</li>
+<li>Döngü iç içeliği en çok 16 kattır (klasik varsayım 1 kat).</li>
+<li>Dosya sonunda <code>FPY2MACR</code> varsa <code>@MACRO</code> tanımı.</li>
+</ul>
+<h2>Eklenen ve anlamı değişen komutlar</h2>
+<table class="grid">
+<tr><th>cmd</th><th>Ad</th><th>İşlenen</th><th>İşlev / Composer</th></tr>
+<tr><td>13 / 14</td><td>Döngü</td><td>Kez / dönüş yeri</td><td>2 kat ve üzeri iç içe de yığınla döner. <code>|:n</code> iç içesi veya yerel <code>｛:n ｝:</code>.</td></tr>
+<tr><td>23</td><td>EX1–4</td><td>b1=1..4, b2=veri</td><td><code>@EX1</code>..<code>@EX4</code>. SSG ise EX1 gürültü periyodu $06, EX2 karıştırıcı $07. Klasikte no-op.</td></tr>
+<tr><td>24</td><td>fhokry</td><td>FNOTE ile aynı</td><td>Öncekini key-off etmeyen nota. <code>@LEGATO</code> / <code>@FHOKRY</code>.</td></tr>
+<tr><td>25</td><td>Yazılım VIB/TREM</td><td>b1=mode*128+depth、b2=delay</td><td>mode0=perde, 1=ses düzeyi. tick beklerken üçgen dalga. Elle yazılan dosya için. Composer'ın <code>@SVIB</code> / <code>@STREM</code> değeri buraya çıkmaz, inceltilir.</td></tr>
+<tr><td>29</td><td>Yazılım porta</td><td>b1=yarım ses+64, b2=glide tick</td><td>Elle yazım için. <code>@SPORTA</code> Composer'da inceltilir.</td></tr>
+</table>
+<h2>Misao PCM</h2>
+<p>İşaretçi 0xD0'dan 16 tanedir (word, 0x1xxx). 0xF0=1, 0xF1=kullanılan kanal sayısı. Komut FM ile aynı 3 bayt türüdür.</p>
+<table class="grid">
+<tr><th>cmd</th><th>İşlev</th></tr>
+<tr><td>0</td><td>Nota açık (önceki ses kapalı). b1→MIDI tuşu, b2=bekleme</td></tr>
+<tr><td>1</td><td>Nota kapalı, sonra bekleme</td></tr>
+<tr><td>2</td><td>Program (PCM ses rengi numarası)</td></tr>
+<tr><td>3</td><td>Atlama (0xF0 ile biter)</td></tr>
+<tr><td>9</td><td>Tempo T (FM ile ortak)</td></tr>
+<tr><td>10</td><td>Bekleme (key-off yok)</td></tr>
+<tr><td>11</td><td>Ses düzeyi CC7</td></tr>
+<tr><td>12</td><td>Perde bükmesi</td></tr>
+<tr><td>13 / 14</td><td>Döngü başlangıcı / sonu (iç içe olur)</td></tr>
+<tr><td>18</td><td>Detune (bükmeye eklenir)</td></tr>
+<tr><td>24</td><td>Legato (kapamasız nota)</td></tr>
+<tr><td>25</td><td>Pan</td></tr>
+<tr><td>26</td><td>b2 bayt atlama</td></tr>
+</table>
+<p>Composer <code>@PCM"yol"</code>dir. Kaydedilmemiş önizleme tam yoldur, Save As ile .fpy2'nin yanına kopyalanıp göreli yola yazılır. Desteklenen örnek wav / mp3 / flac'tır (eklentinin programs.txt'i ile birleşebilir).</p>
+<h2>Composer'ın .fpy2 seçtiği zaman</h2>
+<ul>
+<li>Döngü iç içeliği 2 kat ve üzeri.</li>
+<li><code>@PCM</code>、<code>@EX1</code>..<code>@EX4</code>、<code>@LEGATO</code> / <code>@FHOKRY</code>。</li>
+<li>Metinde yerel <code>｛:</code> vardır (açılmayan yazılım döngüsü).</li>
+<li><code>@MACRO</code> / <code>@CALL</code>。</li>
+<li><code>@LFO</code> <code>@DETUNE</code> <code>@FLR</code> <code>@FSLR</code> (klasik opcode'un kendisi vardır ama Composer .fpy2 yapar).</li>
+<li>Partisyonda Soft loop yerel bırakılarak kaydedilirse.</li>
+</ul>
+<h2>Klasike düşürme</h2>
+<p><code>@SVIB</code> türü .fpy'de de .fpy2'de de cmd25/29 kullanmadan kısa cmd12/11/16 ve beklemeye açılır. Eski SASAMI'de de çalar. İç içe döngü, PCM, EX ve legato açılamadığı için .fpy2 zorunludur.</p>
+<div class="tip"><span class="label">İpucu</span>
+<p><a href="sasami-fpy.htm">.fpy'nin tümü</a>nde olmayanlar yalnızca bu sayfanın farkıdır.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="sasami-composer.htm">Beste "Sasami☆Mi"</a></li><li><a href="sasami-fpy.htm">SASAMI .fpy komutları (tümü)</a></li><li><a href="sasami-mpy.htm">SASAMI .mpy komutları (tümü)</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — .mpy'den fark</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — .mpw2'den fark</a></li><li><a href="kpi.htm">KPI eklentileriyle biçim ekleme</a></li><li><a href="formats.htm">Desteklenen biçimler ve yapıtlar</a></li><li><a href="midi-monitor.htm">FM/MIDI izleyici</a></li><li><a href="vst-midi.htm">.mid dosyasını VST ile çalma</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="sasami-fpy.htm">SASAMI .fpy komutları (tümü)</a></span>
+<span class="next">Sonraki: <a href="sasami-mpy.htm">SASAMI .mpy komutları (tümü)</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

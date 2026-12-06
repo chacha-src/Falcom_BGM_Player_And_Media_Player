@@ -62,7 +62,7 @@ BOOL CMpDupesDlg::OnInitDialog()
 		L"Grupos", L"Groepen", L"Grupy", L"Gruplar"), LVCFMT_LEFT, 400, 0);
 
 	CCustomControlUtility::BeginDialogToolTip(m_tooltip, this, TTS_NOPREFIX);
-	m_tooltip.AddTool(&m_delete, LL14(L"選択した重複グループの余分な曲を削除します。", L"Delete extras in selected duplicate groups.", L"Supprimer les doublons selectionnes.", L"Elimina i duplicati selezionati.", L"Eliminar duplicados seleccionados.", L"선택한 중복 그룹의 여분을 삭제.", L"删除所选重复组中的多余项。", L"حذف الزائد في المجموعات المحددة.", L"Удалить лишнее в выбранных группах.", L"Überzählige in Auswahl löschen.", L"Excluir extras nos grupos selecionados.", L"Extra's in selectie verwijderen.", L"Usun nadmiar w wybranych grupach.", L"Secili gruplardaki fazlalari sil."));
+	m_tooltip.AddTool(&m_delete, LL14(L"選択した重複グループの余分な曲を削除します。", L"Delete extras in selected duplicate groups.", L"Supprimer les doublons sélectionnés.", L"Elimina i duplicati selezionati.", L"Eliminar duplicados seleccionados.", L"선택한 중복 그룹의 여분을 삭제.", L"删除所选重复组中的多余项。", L"حذف الزائد في المجموعات المحددة.", L"Удалить лишнее в выбранных группах.", L"Überzählige in Auswahl löschen.", L"Excluir extras nos grupos selecionados.", L"Extra's in selectie verwijderen.", L"Usuń nadmiar w wybranych grupach.", L"Seçili gruplardaki fazlaları sil."));
 	m_tooltip.AddTool(&m_close, LL14(L"閉じる。", L"Close.", L"Fermer.", L"Chiudi.", L"Cerrar.", L"닫기.", L"关闭。", L"إغلاق.", L"Закрыть.", L"Schließen.", L"Fechar.", L"Sluiten.", L"Zamknij.", L"Kapat."));
 	CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 360, 8000);
 
@@ -255,18 +255,18 @@ void CMpDupesDlg::OnBnClickedDelete()
 		MessageBox(LL14(
 			L"削除する後続の重複を選択してください。",
 			L"Select later duplicates to delete.",
-			L"Selectionnez les doublons ulterieurs.",
+			L"Sélectionnez les doublons ulterieurs.",
 			L"Selezionare i duplicati successivi.",
-			L"Seleccione duplicados posteriores.",
+			L"Seleccióne duplicados posteriores.",
 			L"삭제할 나중 중복을 선택하세요.",
 			L"请选择要删除的后续重复项。",
 			L"حدد المكررات اللاحقة للحذف.",
 			L"Выберите последующие дубликаты.",
-			L"Spaetere Duplikate auswaehlen.",
+			L"Spaetere Duplikate auswählen.",
 			L"Selecione duplicatas posteriores.",
 			L"Selecteer latere duplicaten.",
 			L"Wybierz pozniejsze duplikaty.",
-			L"Silinecek sonraki yinelenenleri secin."),
+			L"Silinecek sonraki yinelenenleri seçin."),
 			LL14(L"確認", L"Confirm", L"Confirmer", L"Conferma", L"Confirmar", L"확인", L"确认", L"تأكيد",
 				L"Подтверждение", L"Bestätigen", L"Confirmar", L"Bevestigen", L"Potwierdzenie", L"Onay"),
 			MB_ICONINFORMATION);
@@ -276,7 +276,7 @@ void CMpDupesDlg::OnBnClickedDelete()
 	CString msg;
 	msg.Format(LL14(
 		L"%d 件の重複を削除しますか？", L"Delete %d duplicate(s)?", L"Supprimer %d doublon(s) ?", L"Eliminare %d duplicat(i)?", L"¿Eliminar %d duplicado(s)?",
-		L"중복 %d개를 삭제할까요?", L"删除 %d 个重复项？", L"حذف %d مكرر؟", L"Удалить %d дубликат(ов)?", L"%d Duplikat(e) loeschen?",
+		L"중복 %d개를 삭제할까요?", L"删除 %d 个重复项？", L"حذف %d مكرر؟", L"Удалить %d дубликат(ов)?", L"%d Duplikat(e) löschen?",
 		L"Excluir %d duplicata(s)?", L"%d duplicaten verwijderen?", L"Usunac %d duplikat(ow)?", L"%d yinelenen silinsin mi?"), (int)toDel.size());
 	if (MessageBox(msg,
 		LL14(L"確認", L"Confirm", L"Confirmer", L"Conferma", L"Confirmar", L"확인", L"确认", L"تأكيد",

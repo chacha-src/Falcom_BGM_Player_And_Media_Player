@@ -1,0 +1,74 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Odtwarzanie .mid brzmieniem VST</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Spis treści</a></div>
+<div class="langbar"><a href="../ja/vst-midi.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/vst-midi.htm">English</a> &nbsp;|&nbsp; <a href="../fr/vst-midi.htm">Français</a> &nbsp;|&nbsp; <a href="../it/vst-midi.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/vst-midi.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/vst-midi.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/vst-midi.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/vst-midi.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/vst-midi.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/vst-midi.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/vst-midi.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/vst-midi.htm">Nederlands</a> &nbsp;|&nbsp; <b>Polski</b> &nbsp;|&nbsp; <a href="../tr/vst-midi.htm">Türkçe</a></div>
+
+<h1>Odtwarzanie .mid brzmieniem VST</h1>
+
+<p class="lead">.mid oraz .midi / .kar / .rmi włożone na listę da się puścić brzmieniem VST takim jak SOUND Canvas VA czy S-YXG50. To coś innego niż granie na bieżąco z klawiatury w <a href="vst.htm">Odtwarzaniu brzmień przez host VST</a>. Tu ustawiasz, żeby plik utworu grał przez VST.</p>
+<div class="shot">
+<img src="../img/vst-host.png" alt="Wejście MIDI i partie w hoście VST">
+<p class="cap">Wejście MIDI i partie w hoście VST</p>
+</div>
+<h2>Przygotowanie (ustawienia renderowania)</h2>
+<ol>
+<li>Otwórz <a href="render.htm">Ustawienia renderowania</a>.</li>
+<li>W „Odtwarzaniu MIDI” wybierz <b>priorytet VST</b>. Przy priorytecie KPI nie przechodzi na stronę VST.</li>
+<li>W „GS VST” wskaż plik albo folder brzmienia GS, na przykład SC-VA.</li>
+<li>W „XG VST” wskaż brzmienie XG, na przykład S-YXG50.</li>
+<li>W razie potrzeby „Ponownie” szuka wtyczek od nowa. Może pojawić się ekran oczekiwania „Trwa szukanie wtyczek VST…”.</li>
+</ol>
+<h2>Które z GS i XG jest używane</h2>
+<ul>
+<li>Gdy w utworze jest <b>XG System On</b> (reset XG) → <b>XG VST</b></li>
+<li>Gdy go nie ma → <b>GS VST</b></li>
+<li>Gdy wskazane jest tylko jedno, i GS, i XG grają tym wskazanym.</li>
+<li>Gdy oba są puste, wyjściem jest MIDI Windows. Brzmienia nie ma, więc po stronie tego odtwarzacza jest cisza, ale utwór dochodzi do końca.</li>
+</ul>
+<h2>32 partie (port A / port B)</h2>
+<p>Utwór o 32 partiach puszcza pierwsze 16 i drugie 16 osobnymi brzmieniami. To, która partia jest perkusją, idzie za wskazaniem utworu. A01–A16 / B01–B16 w <a href="midi-monitor.htm">Monitorze MIDI</a> dzielą się tak samo.</p>
+<h2>Spróbuj odtworzyć</h2>
+<ol>
+<li>Włóż plik .mid na listę odtwarzania.</li>
+<li>Kliknij dwukrotnie albo uruchom odtwarzanie.</li>
+<li>Gdy na banerze jest coś w rodzaju <code>file:mid VST (32)</code> albo <code>file:mid VST (64)</code>, gra przez VST. Gdy VST nie ma, jest <code>file:mid MIDI Mapper</code>.</li>
+<li>Gdy zacznie się odtwarzanie albo wstępny odczyt <a href="crossfade.htm">przenikania przy odtwarzaniu ciągłym</a>, na znaku listy dochodzi zielone <b>LR</b> i podobne. Z samego nagłówka MIDI nie widać kanałów, więc ustala się to po otwarciu.</li>
+</ol>
+<p>Czas gry uwzględnia też zmiany tempa. Po utworze czasem zostaje krótki pogłos.</p>
+<h2>Oglądanie gry</h2>
+<p>Gdy w trakcie grania otworzysz <a href="midi-monitor.htm">Monitor MIDI</a>, barwę, głośność i efekt 32 partii widać na bieżąco. Wygodnie postawić obok <a href="pianoroll.htm">Dźwięku na pianorollu</a>.</p>
+<h2>Sam program jest x64, a różnica po stronie wtyczki to ogghost32</h2>
+<p>Sam odtwarzacz jest x64. VST 64-bitowe, na przykład SC-VA x64, czyta bezpośrednio, a tylko VST 32-bitowe budzi IPC x86. Nazwa projektu to KpiHost32, nazwa pliku to <code>ogghost32.exe</code>. Połóż go obok pliku wykonywalnego. Gdy wyjdzie „Nie udało się otworzyć hosta”, najpierw sprawdź, czy plik jest. To ten sam mechanizm co <a href="kpi.htm">Dodawanie formatów wtyczkami KPI</a>.</p>
+<h2>Różnica względem hosta VST</h2>
+<table class="grid">
+<tr><th></th><th>Ta strona (odtwarzanie .mid)</th><th>Host VST</th></tr>
+<tr><td>Cel</td><td>Puszcza SMF z listy</td><td>Gra na bieżąco z klawiatury</td></tr>
+<tr><td>Jak otworzyć</td><td>GS/XG VST w ustawieniach renderowania</td><td>Przycisk „VST” w dolnym rzędzie</td></tr>
+<tr><td>Gdzie są ustawienia</td><td>GS VST / XG VST / priorytet VST</td><td>Płótno okablowania i ustawienia</td></tr>
+</table>
+<div class="tip"><span class="label">Wskazówka</span>
+<p>Gdy w folderze projektu nie ma .mid, czasem wychodzi „Nie znaleziono MIDI. Wyeksportuj .mid do tego samego folderu.”</p>
+</div>
+<div class="note"><span class="label">Uwaga</span>
+<p>Gdy wychodzi „Nie udało się otworzyć VST MIDI.”, po kolei sprawdź ścieżkę wskazanej biblioteki DLL, niezgodność 32 i 64 bitów oraz to, czy jest <code>ogghost32.exe</code>.</p>
+</div>
+<div class="related"><span class="label">Zobacz też</span><ul><li><a href="render.htm">Ustawienia renderowania</a></li><li><a href="midi-monitor.htm">Monitor FM/MIDI</a></li><li><a href="vst.htm">Odtwarzanie brzmień przez host VST</a></li><li><a href="kpi.htm">Dodawanie formatów wtyczkami KPI</a></li><li><a href="playlist.htm">Korzystanie z listy odtwarzania</a></li><li><a href="crossfade.htm">Przenikanie przy odtwarzaniu ciągłym</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Wstecz: <a href="vst.htm">Odtwarzanie brzmień przez host VST</a></span>
+<span class="next">Dalej: <a href="remote.htm">Sterowanie z telefonu lub komputera</a> &#187;</span>
+<span class="up"><a href="index.htm">Spis treści</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Odtwarzacz „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Lire la barre de position</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommaire</a></div>
+<div class="langbar"><a href="../ja/mp-seek.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/mp-seek.htm">English</a> &nbsp;|&nbsp; <b>Français</b> &nbsp;|&nbsp; <a href="../it/mp-seek.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/mp-seek.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/mp-seek.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/mp-seek.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/mp-seek.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/mp-seek.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/mp-seek.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/mp-seek.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/mp-seek.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/mp-seek.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/mp-seek.htm">Türkçe</a></div>
+
+<h1>Lire la barre de position</h1>
+
+<p class="lead">La barre de position n'est pas un simple curseur que l'on tire. Plusieurs couches d'information y sont dessinées les unes sur les autres. Une fois qu'on sait les lire, on voit d'un coup d'œil où se trouve chaque chose dans le morceau.</p>
+<h2>Les couches</h2>
+<pre class="fig">┌──────────────────────────────────────────────────────┐
+│  Aperçu de la forme d'onde (tout au fond)            │
+│  ┃ ┃ ┃ ┃   Grille rythmique (Alt+glisser pour caler) │
+│  ┊ ┊ ┊      Repères LRC cyan (clic pour sauter)      │
+│  ████rose = boucle██   A bleu──B bleu    ♥ lecture   │
+└──────────────────────────────────────────────────────┘</pre>
+<dl>
+<dt>Aperçu de la forme d'onde</dt>
+<dd>C'est la forme du volume du morceau. Elle se remplit en direct pendant la lecture. Pour un WAV, elle est remplacée par une vue d'ensemble du fichier entier. On l'active ou on l'éteint par le menu du clic droit.</dd>
+<dt>Grille rythmique</dt>
+<dd>De fins traits verticaux marquent les temps, d'après le tempo mesuré dans <a href="bpm.htm">Mesurer le BPM</a>. S'ils tombent un peu à côté du temps réel, maintenez <kbd>Alt</kbd> et glissez sur la barre de position pour les recaler. Ce décalage est mémorisé pour le morceau, avec le BPM et la tonalité.</dd>
+<dt>Marqueurs LRC</dt>
+<dd>Des traits cyan montrent les instants du fichier de paroles. Un clic saute à la ligne, ce qui en fait aussi de bons candidats pour les points A-B. Le survol ouvre une loupe de cette zone.</dd>
+<dt>Plage de boucle (rose)</dt>
+<dd>La plage de boucle du jeu, montrée par une bande rose et ses propres poignées. Une case de verrou fige les poignées, pour qu'on ne les pousse pas par mégarde (verrouillée par défaut).</dd>
+<dt>Plage A-B (bleu)</dt>
+<dd>Votre propre plage de répétition. Autre couleur, autres poignées : elle ne se confond pas avec la boucle.</dd>
+<dt>Ruban spectral</dt>
+<dd>Un mince affichage des fréquences court le long de la barre de position : on suit des yeux le profil du morceau.</dd>
+</dl>
+<h2>Ce que fait la souris</h2>
+<ul>
+<li><b>Clic</b> — saute à cet endroit.</li>
+<li><b>Survol</b> — une infobulle donne l'instant à cet endroit.</li>
+<li><b>Glisser</b> — déplace les poignées de boucle ou de A-B.</li>
+<li><kbd>Alt</kbd>+<b>glisser</b> — décale la grille rythmique.</li>
+<li><b>Clic droit</b> — réglage fin de la position, de la boucle et du A-B, pose des points A et B, ajout d'un repère, affichage de la forme d'onde, et le reste.</li>
+</ul>
+<h2>Combien de tours a faits le A-B</h2>
+<p>Pendant qu'une plage A-B se répète, le nombre après <code>L</code> compte les passages. Utile quand on répète une phrase jusqu'à ce qu'elle tienne.</p>
+<div class="tip"><span class="label">Conseil</span>
+<p>Si la forme d'onde est trop petite pour se lire, ouvrez <a href="analyzer.htm">l'analyseur de forme d'onde et de spectre</a> : une grande forme d'onde défile à côté de la réponse en fréquence.</p>
+</div>
+<div class="note"><span class="label">À noter</span>
+<p>La grille rythmique et la tonalité sont enregistrées par morceau dans <code>SongParams.dat</code>, et restaurées à la lecture suivante. Si un réglage semble avoir disparu, vérifiez l'état du réglage par morceau (★) dans <a href="fileinfo.htm">Voir et corriger les informations du fichier</a>.</p>
+</div>
+<div class="related"><span class="label">Voir aussi</span><ul><li><a href="mp-cues.htm">Repères, A-B et tempo d'exercice</a></li><li><a href="bpm.htm">Mesurer le BPM</a></li><li><a href="lyrics.htm">Afficher les paroles</a></li><li><a href="analyzer.htm">Analyseur de forme d'onde et de spectre</a></li><li><a href="details.htm">Détails de lecture</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Précédent: <a href="mp-transport.htm">Lecture, arrêt et volume</a></span>
+<span class="next">Suivant: <a href="mp-cues.htm">Repères, A-B et tempo d'exercice</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommaire</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lecteur « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

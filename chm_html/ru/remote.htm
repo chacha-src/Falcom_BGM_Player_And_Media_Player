@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Управление с телефона или ПК</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Содержание</a></div>
+<div class="langbar"><a href="../ja/remote.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/remote.htm">English</a> &nbsp;|&nbsp; <a href="../fr/remote.htm">Français</a> &nbsp;|&nbsp; <a href="../it/remote.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/remote.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/remote.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/remote.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/remote.htm">العربية</a> &nbsp;|&nbsp; <b>Русский</b> &nbsp;|&nbsp; <a href="../de/remote.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/remote.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/remote.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/remote.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/remote.htm">Türkçe</a></div>
+
+<h1>Управление с телефона или ПК</h1>
+
+<p class="lead">Когда локальное удалённое управление включено, браузер телефона или ПК в той же сети Wi-Fi или LAN управляет программой. Одновременно подключаются до 6 устройств. В интернет это не публикуется.</p>
+<div class="shot">
+<img src="../img/remote.png" alt="Настройка локального удалённого управления">
+<p class="cap">Настройка локального удалённого управления</p>
+</div>
+<h2>Как подключиться</h2>
+<ol>
+<li>Нажмите кнопку «Пульт» в нижнем ряду медиаплеера.</li>
+<li>Включите флажок «HTTP on Wi-Fi/LAN».</li>
+<li>На экране появится адрес <code>http://(IP в LAN):порт/</code>.</li>
+<li>Откройте этот адрес в браузере телефона. С того же компьютера открывается и <code>127.0.0.1</code>.</li>
+</ol>
+<div class="note"><span class="label">Примечание</span>
+<p>При первом включении Windows может спросить разрешение брандмауэра. Без разрешения другие устройства не подключатся.</p>
+</div>
+<h2>Вкладки в браузере</h2>
+<dl>
+<dt>Управление</dt>
+<dd>Самые основные действия: воспроизведение, остановка, предыдущая и следующая композиция, громкость.</dd>
+<dt>EQ</dt>
+<dd>Эквалайзер <a href="eq.htm">и модели окружения</a> трогают издалека.</dd>
+<dt>Плейлист</dt>
+<dd>Можно смотреть список композиций, выбирать и запускать.</dd>
+<dt>Текст</dt>
+<dd>Текст со страницы <a href="lyrics.htm">Показ текста песни</a> читается на экране телефона.</dd>
+<dt>DJ-скрэтч</dt>
+<dd>Пластинку на экране трут пальцем. Это часть <a href="djpad.htm">Игры на DJ-паде</a>, вынесенная наружу.</dd>
+<dt>Фортепиано</dt>
+<dd>Клавиатура на экране издаёт звук. Сочетается с <a href="vst.htm">Звуками через VST-хост</a>.</dd>
+<dt>Анализ</dt>
+<dd>Картинку <a href="analyzer.htm">анализатора формы волны и спектра</a> видно в браузере.</dd>
+</dl>
+<h2>Выходы, полезные для эфира</h2>
+<dl>
+<dt>Наложение для OBS</dt>
+<dd>Адрес <code>http://…/overlay</code> открывает простой HTML с прозрачным названием и состоянием. Его кладут в источник браузера OBS и выводят название в кадр. См. <a href="live.htm">Прямую трансляцию</a>.</dd>
+<dt>Общая очередь</dt>
+<dd>Адрес <code>…/api/queue-add?i=номер строки</code> ставит эту строку следующей в очереди. Так люди, которые рядом, выбирают следующую композицию. Это для локальной сети, проверки личности нет.</dd>
+<dt>Раздать звук AAC</dt>
+<dd>Если включить «AAC listen stream», звучащее можно слушать в браузере. Качество: 128, 192 или низкая задержка 96 кбит/с.</dd>
+</dl>
+<h2>Сменить порт</h2>
+<p>Если порт спорит с другой программой, смените номер. После смены адрес на телефоне тоже должен быть с новым номером.</p>
+<div class="tip"><span class="label">Совет</span>
+<p>Удобнее всего во время эфира или когда музыка играет, а вы отошли от компьютера. Если держать открытым вместе с <a href="live.htm">Прямой трансляцией</a>, композицию меняют и когда руки заняты.</p>
+</div>
+<div class="note"><span class="label">Примечание</span>
+<p>В интернет эта функция не публикуется. Она рассчитана только на свою сеть, поэтому механизма проверки личности нет. Не пользуйтесь ею там, где могут подключиться незнакомые люди (общедоступный Wi-Fi и подобное).</p>
+</div>
+<div class="related"><span class="label">См. также</span><ul><li><a href="live.htm">Прямая трансляция</a></li><li><a href="djpad.htm">Игра на DJ-паде</a></li><li><a href="eq.htm">Эквалайзер и модели окружения</a></li><li><a href="mirror.htm">Второй выход звука</a></li><li><a href="tools.htm">Прилагаемые инструменты</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Назад: <a href="vst-midi.htm">Воспроизведение .mid через VST</a></span>
+<span class="next">Далее: <a href="mirror.htm">Второй выход звука</a> &#187;</span>
+<span class="up"><a href="index.htm">Содержание</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Медиаплеер «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

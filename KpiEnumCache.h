@@ -24,3 +24,7 @@ void KpiEnumCache_Save(LPCTSTR rootDir);
 
 /* ダウンロード／再読込／サイレント更新後に呼ぶ */
 void KpiEnumCache_Invalidate(void);
+
+/* plug() 完了後に呼ぶ。サイレント KPI 上書きはこれより後にする（キャッシュと競合しない） */
+void KpiEnumCache_NotifyEnumFinished(void);
+void KpiEnumCache_WaitEnumFinished(DWORD timeoutMs);

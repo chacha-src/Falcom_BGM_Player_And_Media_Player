@@ -1,0 +1,58 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="nl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Meer formaten via KPI-plug-ins</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhoud</a></div>
+<div class="langbar"><a href="../ja/kpi.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/kpi.htm">English</a> &nbsp;|&nbsp; <a href="../fr/kpi.htm">Français</a> &nbsp;|&nbsp; <a href="../it/kpi.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/kpi.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/kpi.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/kpi.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/kpi.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/kpi.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/kpi.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/kpi.htm">Português</a> &nbsp;|&nbsp; <b>Nederlands</b> &nbsp;|&nbsp; <a href="../pl/kpi.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/kpi.htm">Türkçe</a></div>
+
+<h1>Meer formaten via KPI-plug-ins</h1>
+
+<p class="lead">Een ongebruikelijk audioformaat dat normaal niet gelezen wordt, speelt soms wel af als u een kpi-plug-in voor Kb Media Player installeert. Het oude type kpi en een deel van de nieuwe kpi worden ondersteund.</p>
+<h2>Zo installeert u ze</h2>
+<ol>
+<li>Zet het bestand van de kpi-plug-in die u hebt in de map <code>Plugins</code> naast het programmabestand.</li>
+<li>Start het programma opnieuw.</li>
+<li>Open de plug-inlijst (kpi-lijst) en controleer de plug-in die u wilt gebruiken.</li>
+<li>Probeer een bestand van het ondersteunde formaat af te spelen.</li>
+</ol>
+<h2>De kpi-lijst gebruiken</h2>
+<ul>
+<li>Typt u de tekst van een extensie, dan wordt de lijst ter plekke verfijnd. Typt u „mid”, dan blijven alleen de MIDI-plug-ins over.</li>
+<li>De staat van het vinkje blijft per nummer bewaard. U geeft op: „dit nummer wordt met deze plug-in gelezen”.</li>
+</ul>
+<h2>Het hoofdprogramma is x64. Een 32-bit-plug-in is ogghost32</h2>
+<p>Het hoofdprogramma van de speler is x64. De kant met een ander aantal bits (32-bit KPI of VST, en de invoerplug-ins van Winamp, XMPlay en AIMP) wordt bewaard door IPC van x86. De projectnaam is KpiHost32, het bestand is <code>ogghost32.exe</code>. Zet die naast het programmabestand. Een 64-bit-plug-in leest het hoofdprogramma rechtstreeks. <a href="vst.htm">Een geluidsbron laten klinken via de VST-host</a> gebruikt dezelfde verdeling. Een snelle blik op het aantal bits staat ook in <a href="datasheet.htm">Overzichtsblad van ondersteuning</a>.</p>
+<h2>kbsasami (Sasami☆Mi)</h2>
+<p>Een Sasami-nummer laat de KPI <code>kbsasami</code> klinken. FM (.fpy / .fpy2) hoort bij de FM-kant van de <a href="midi-monitor.htm">FM/MIDI-monitor</a>, MIDI (.mpy / .mpw2 / .mpsmv) bij de MIDI-kant van hetzelfde venster. De klankgegevens (<code>programs.txt</code> en <code>xg.wopn</code> / <code>gs.wopn</code>) zet u op dezelfde plek als de plug-in. Is er wel een kpi maar geen wopn, dan wordt die bij het starten aangevuld.</p>
+<p>Hoe u een nummer maakt, staat in <a href="sasami-composer.htm">Componeren met Sasami☆Mi</a>. Welke soort wordt opgeslagen, staat in <a href="sasami-files.htm">Welk bestand het wordt</a>.</p>
+<h2>Plug-ins die een fijnere instelling nodig hebben</h2>
+<ul>
+<li><b>Parameterinstellingen alleen voor KPI ver5</b> …… de fijne instellingen van een plug-in van het nieuwe type.</li>
+<li><b>PVI-pad van fmpmd.kpi instellen</b> …… u geeft door waar de extra gegevensbestanden staan.</li>
+</ul>
+<h2>Let op bij het exporteren</h2>
+<p>Van een nummer dat via kpi klinkt, is de lengte soms onbekend. Vul in <a href="export.htm">Audio exporteren (WAV / mp3 / FLAC)</a> bij „Lengte (seconden)” het aantal seconden in dat u wilt wegschrijven.</p>
+<div class="tip"><span class="label">Tip</span>
+<p>Controleer eerst in <a href="formats.htm">Ondersteunde formaten en titels</a> of het hoofdprogramma het formaat al aankan. Kan het hoofdprogramma het lezen, dan is een plug-in niet nodig.</p>
+</div>
+<div class="note"><span class="label">Let op</span>
+<p>kpi-plug-ins zijn door derden gemaakt. Sommige werken niet goed. Werkt er een niet, probeer dan een andere plug-in voor dat formaat.</p>
+</div>
+<div class="related"><span class="label">Zie ook</span><ul><li><a href="formats.htm">Ondersteunde formaten en titels</a></li><li><a href="vst.htm">Een geluidsbron laten klinken via de VST-host</a></li><li><a href="export.htm">Audio exporteren (WAV / mp3 / FLAC)</a></li><li><a href="render.htm">Weergave-instellingen</a></li><li><a href="tips.htm">Een paar handige kneepjes</a></li><li><a href="sasami-composer.htm">Componeren met Sasami☆Mi</a></li><li><a href="midi-monitor.htm">FM/MIDI-monitor</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Vorige: <a href="mirror.htm">Tegelijk naar een tweede luidspreker sturen</a></span>
+<span class="next">Volgende: <a href="render.htm">Weergave-instellingen</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhoud</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Mediaspeler „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

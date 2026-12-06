@@ -1,0 +1,77 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pt">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Extra: labirinto</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Conteúdo</a></div>
+<div class="langbar"><a href="../ja/maze.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/maze.htm">English</a> &nbsp;|&nbsp; <a href="../fr/maze.htm">Français</a> &nbsp;|&nbsp; <a href="../it/maze.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/maze.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/maze.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/maze.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/maze.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/maze.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/maze.htm">Deutsch</a> &nbsp;|&nbsp; <b>Português</b> &nbsp;|&nbsp; <a href="../nl/maze.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/maze.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/maze.htm">Türkçe</a></div>
+
+<h1>Extra: labirinto</h1>
+
+<p class="lead">É um labirinto em primeira pessoa com DirectX 11, que abre por «Extras» na fileira de baixo do reprodutor de mídia. É uma pausa enquanto se ouve BGM, um extra à parte das funções de reprodução do programa principal. O ponto a que você avançou é salvo sozinho, então, ao abrir de novo, continua de onde parou.</p>
+<div class="shot">
+<img src="../img/maze.png" alt="Labirinto">
+<p class="cap">Labirinto</p>
+</div>
+<h2>Operação</h2>
+<table class="grid">
+<tr><th>Operação</th><th>Função</th></tr>
+<tr><td><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd></td><td>Mover para a frente e para trás</td></tr>
+<tr><td><kbd>A</kbd><kbd>D</kbd> / <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd></td><td>Movimento lateral (strafe)</td></tr>
+<tr><td><kbd>Q</kbd><kbd>E</kbd> / <kbd>←</kbd><kbd>→</kbd></td><td>Girar</td></tr>
+<tr><td>Clique na tela (cima/baixo / esquerda/direita)</td><td>Mover para a frente, para trás e para o lado. Arrastar para a esquerda e a direita gira</td></tr>
+<tr><td>Analógico esquerdo e cruz do controle</td><td>Mover para a frente, para trás e para o lado</td></tr>
+<tr><td>Analógico direito / LB·RB</td><td>Girar</td></tr>
+<tr><td><kbd>SPACE</kbd> / clique da roda</td><td>Alternar o mapa inteiro</td></tr>
+<tr><td>Botão direito</td><td>Gerar o tamanho de novo, minimapa, tipos de item e outros</td></tr>
+<tr><td><kbd>?</kbd> Ajuda</td><td>Tabela de legenda da aparência e da explicação</td></tr>
+</table>
+<h2>Como ler o mapa</h2>
+<ul>
+<li>No canto superior direito aparece o <b>minimapa</b>.</li>
+<li><kbd>SPACE</kbd> ou o clique da roda troca para o <b>mapa inteiro</b>. <kbd>Esc</kbd> também fecha.</li>
+<li>No mapa inteiro, a roda dá zoom e arrastar rola.</li>
+<li><kbd>Shift</kbd>+roda, ou <kbd>←</kbd><kbd>→</kbd>, troca o andar.</li>
+<li>O lugar ainda não visitado é preto; o visitado é azul claro.</li>
+</ul>
+<h2>Descer ao subsolo</h2>
+<p>Na lista «Subsolo», dá para fazer do subsolo 0 ao 3º andar.</p>
+<ul>
+<li>O motivo de parede e piso muda a cada andar. No térreo, tijolo e vegetação; no B1, pedra úmida; no B2, metal enferrujado; no B3, rocha vulcânica. Em todos, 50 texturas de foto livres de licença (tema e detalhe, item / dispositivo / vidro, 512) estão embutidas no exe (não é preciso arquivo separado). O subsolo fica claro o bastante para ver a parede, com cubo interno e iluminação, e há reflexo e difusão.</li>
+<li>A <b>escada laranja</b> desce, a <b>escada azul-clara</b> sobe. O movimento é em 2 casas na diagonal.</li>
+<li>Armadilhas semitransparentes (muco, espinhos, gelo, escuridão), janela e espelho também mostram um rótulo pequeno em cima. Não há teletransporte.</li>
+<li>Se, num salvamento antigo, as escadas estiverem sobrepostas na mesma casa, são refeitas sozinhas.</li>
+<li>A meta é colocada em algum andar, conforme a dificuldade.</li>
+</ul>
+<h2>Dificuldade</h2>
+<p>Dá para escolher de muito fácil a muito difícil. Quanto mais difícil, o corredor fica mais estreito, há mais escadas e mais ida e volta entre andares, e as armadilhas tendem a aumentar.</p>
+<h2>Densidade da malha</h2>
+<p>Na lista «Densidade», escolha o detalhe da malha de parede, piso, esfera e outros. Leve é o ajuste mais grosseiro; 1 a 9 e 11 a 19 são degraus que aumentam de 8 em 8 vezes; denso é cerca de 80 vezes; belo é o máximo (cerca de 160 vezes). O que passa do teto de um buffer de vértices é dividido e desenhado. O padrão é 5 (cerca de 40 vezes), compartilhado com o mesmo ajuste da corrida, e fica salvo.</p>
+<h2>Itens que agem na música</h2>
+<p>Tocar numa esfera flutuante aplica um efeito à faixa em reprodução. Sobe e desce o andamento, sobe e desce a altura, faixa anterior e próxima, volume, EQ e plano, reverb, crossfade, alternar o aleatório e outros. Há em todos os andares. Detalhes em <a href="games.htm">Brincadeiras extras</a>.</p>
+<p>A janela na parede é enfeite: não dá para atravessar.</p>
+<h2>Efeitos sonoros</h2>
+<p>Item, chave, porta, escada e portal, e também a colisão na parede, a porta sem chave, as armadilhas de espinho, muco, gelo e escuridão, e a chegada à meta tocam um efeito na hora. É um caminho separado da faixa em reprodução, então o BGM permanece. Também dá para desligar em «Exibição e vista», no botão direito.</p>
+<div class="tip"><span class="label">Dica</span>
+<p>Se mexer demais no andamento ou na altura e quiser voltar, use «Devolver andamento / altura ao valor de quando abriu», no botão direito. Volta ao valor do momento em que o labirinto foi aberto.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Não abre ao mesmo tempo que <a href="race.htm">Extra: corrida aérea</a> nem <a href="tactics.htm">Táticas de verdade «Raira X»</a>. Se aparecer «Falha ao inicializar o DirectX 11», experimente atualizar o driver gráfico.</p>
+</div>
+<div class="related"><span class="label">Ver também</span><ul><li><a href="race.htm">Extra: corrida aérea</a></li><li><a href="tactics.htm">Táticas de verdade «Raira X»</a></li><li><a href="games.htm">Brincadeiras extras</a></li><li><a href="tempo-pitch.htm">Alterar andamento e altura</a></li><li><a href="eq.htm">Equalizador e modelos de ambiente</a></li><li><a href="help-buttons.htm">Guia de operação «?» de cada tela</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="games.htm">Brincadeiras extras</a></span>
+<span class="next">Seguinte: <a href="race.htm">Extra: corrida aérea</a> &#187;</span>
+<span class="up"><a href="index.htm">Conteúdo</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reprodutor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

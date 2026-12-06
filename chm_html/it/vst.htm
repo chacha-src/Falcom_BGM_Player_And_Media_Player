@@ -1,0 +1,83 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="it">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Suonare con l'host VST</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommario</a></div>
+<div class="langbar"><a href="../ja/vst.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/vst.htm">English</a> &nbsp;|&nbsp; <a href="../fr/vst.htm">Français</a> &nbsp;|&nbsp; <b>Italiano</b> &nbsp;|&nbsp; <a href="../es/vst.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/vst.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/vst.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/vst.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/vst.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/vst.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/vst.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/vst.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/vst.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/vst.htm">Türkçe</a></div>
+
+<h1>Suonare con l'host VST</h1>
+
+<p class="lead">L'host VST è la schermata che carica i plug-in VST che hai (i moduli) e li fa suonare in tempo reale da una tastiera MIDI. Si apre dal pulsante «VST» nella fila in basso del lettore. Per suonare un .mid della playlist con un VST, vedi <a href="vst-midi.htm">Suonare un .mid con un modulo VST</a>.</p>
+<div class="shot">
+<img src="../img/vst-host.png" alt="Host VST (plug-in e assegnazione delle parti)">
+<p class="cap">Host VST (plug-in e assegnazione delle parti)</p>
+</div>
+<h2>Fino a far uscire il suono</h2>
+<ol>
+<li>Premi «VST» nella fila in basso e apri l'host. A sinistra l'elenco dei plug-in, a destra il cablaggio delle Part 1–32.</li>
+<li>Se non compare nell'elenco, esegui «nuova scansione», oppure «nuova scansione dei plug-in» dal clic destro. Nell'elenco escono solo quelli che si possono davvero assegnare a una parte e far suonare, oppure quelli che richiedono la scelta del timbro. Alla prima volta e a ogni nuova scansione, a sinistra escono in ordine quelli che hanno superato il trascinamento e la verifica del suono. Se lo stesso modulo sta in più cartelle, resta solo quello trovato prima e davvero assegnabile. Cerca anche le DLL condivise delle impostazioni (GS/XG). Dopo il nome, <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b> è il numero di bit, <b>&amp;lt;selezione timbro&amp;gt;</b> è un modulo in cui il timbro si sceglie nella schermata del plug-in, <b>[M16ch]</b> è un multi a 16 canali. Gli effetti e ciò che non si può assegnare non escono (un FX come LoopMash FX non è un modulo, quindi non entra nell'elenco). Ciò che non compare nell'elenco finché la verifica non è finita non viene messo a sinistra. HALion / HALion Sonic / Kontakt / Groove Agent e simili si verificano subito, senza aprirli, come <b>&amp;lt;selezione timbro&amp;gt;</b>. L'attesa della scansione compare nella colonna delle parti a destra.</li>
+<li>Trascina il plug-in che vuoi su una delle <b>Part 1–32</b> a destra. Durante il caricamento compare «Inizializzazione VST. Attendere». Quelli a selezione di timbro non caricano il timbro di libreria in testa, quindi anche il rilascio è più rapido.</li>
+<li>In alto, con «Ingresso MIDI 1–3», scegli la tastiera. Anche per lo stesso apparecchio si allineano <b>1-16ch</b> (parti 1–16) e <b>17-32ch</b> (parti 17–32). Se metti il primo su 1-16ch e il secondo su 17-32ch, dividi i canali; anche il terzo si sceglie dalla stessa banda. Se assegni lo stesso apparecchio a più ingressi, come un Super-MPU arriva a 32 parti. A destra, in «Riproduzione principale», se scegli «attraversamento della riproduzione principale», il suono che sta uscendo dal lettore (mp3 e simili: il formato non importa) viene mandato a questo host. Si usa insieme agli ingressi MIDI 1–3. Durante l'attraversamento le casse del lettore restano mute e il suono esce solo dall'«uscita audio» dell'host. Se è MIDI, anche l'SMF suona insieme all'esecuzione sulla tastiera.</li>
+<li>Se premi un tasto, suona il suono di quella parte. Quelli segnati <b>&amp;lt;selezione timbro&amp;gt;</b> aprono la schermata del plug-in dal pulsante dello slot, scegli il timbro e poi suoni.</li>
+</ol>
+<h2>Le operazioni principali della schermata</h2>
+<dl>
+<dt>Predefiniti</dt>
+<dd>Puoi salvare, cambiare, rinominare e cancellare la combinazione di cablaggio e dispositivi.</dd>
+<dt>Nuova scansione</dt>
+<dd>Cerca di nuovo l'elenco dei plug-in. Restano solo i moduli che si possono davvero assegnare a una parte. A sinistra escono in ordine quelli che hanno superato il trascinamento e la verifica del suono. Dopo il nome si aggiungono <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b>, <b>&amp;lt;selezione timbro&amp;gt;</b> e <b>[M16ch]</b>. HALion / HALion Sonic / Kontakt / Groove Agent e simili diventano subito &amp;lt;selezione timbro&amp;gt;, senza aprirli. Un modulo che suona è verificato nel momento in cui esce il suono. L'attesa compare nella colonna delle parti a destra.</dd>
+<dt>Salva / rinomina / elimina</dt>
+<dd>È la gestione dei predefiniti.</dd>
+<dt>Canale della tastiera</dt>
+<dd>Di solito è il canale 1. Se lo porti dal canale 2 al 32, le note della tastiera del computer e della tastiera MIDI vengono commutate internamente su quella parte. Con un modulo multi suona il timbro di quel canale. Cambia anche con Page Up / Page Down. Quando è il canale 1, la tastiera MIDI resta sull'1-16ch / 17-32ch dell'apparecchio.</dd>
+<dt>Ingresso MIDI 1–3</dt>
+<dd>L'hardware, come le tastiere. Ogni apparecchio si sceglie come 1-16ch (parti 1–16) e 17-32ch (parti 17–32). Se ne aprono fino a 3 insieme.</dd>
+<dt>Riproduzione principale</dt>
+<dd>Con «attraversamento della riproduzione principale» mandi a questo host il suono che sta uscendo dal lettore. Si usa insieme agli ingressi MIDI 1–3.</dd>
+<dt>Filtro dell'elenco</dt>
+<dd>Restringi l'elenco per nome del plug-in. Si filtra anche per etichette come &amp;lt;x64&amp;gt;.</dd>
+<dt>Volume</dt>
+<dd>È il volume di uscita di questo host. Vale sull'intero mix di tastiera, VST e attraversamento della riproduzione principale, e la stessa proporzione vale anche per l'uscita WAV.</dd>
+<dt>Uscita WAV</dt>
+<dd>Scrive in un WAV il mix di questo host. Durante l'attraversamento della riproduzione principale si mescola anche il suono che sta uscendo dal lettore. Un'altra pressione chiude il file. Va bene anche una registrazione molto lunga.</dd>
+</dl>
+<p>L'elenco dei plug-in trovati sta in <code>%LOCALAPPDATA%\oggYSED\vstscan.cache</code> (lo stesso posto dei dati di ripresa a metà riproduzione). Non è una cartella temporanea, quindi non sparisce con la pulizia del disco né con il riavvio. Non viene più scartato dopo 24 ore, come una volta. Se aggiungi o togli un plug-in, fai «nuova scansione».</p>
+<h2>1-16ch / 17-32ch dell'ingresso MIDI</h2>
+<p>Negli elenchi degli ingressi MIDI 1, 2 e 3, per ogni apparecchio collegato si allineano <b>nome apparecchio 1-16ch</b> e <b>nome apparecchio 17-32ch</b>. 1-16ch entra nelle Part 1–16, 17-32ch nelle Part 17–32. Quando vuoi dividere per canale due o più tastiere, e quando vuoi sovrapporre la stessa tastiera su 32 parti, basta questo elenco. I Super-MPU il cui nome contiene MPU, solo scegliendo 1-16ch, mandano i messaggi anche a 17–32 (seguono anche l'indicazione del cavo di F5). Anche dal clic destro della tela di cablaggio, nei sottomenu degli ingressi MIDI 1 / 2 / 3, fai la stessa indicazione.</p>
+<p>«Riproduzione principale» non è hardware: è l'interruttore che manda a questo host il suono che sta uscendo dal lettore. Entra il suono che stai riproducendo normalmente, per esempio nella schermata del lettore, e si può sommare al VST dell'host. Il formato non importa: mp3, KPI, audio di un video e simili. Quando stai riproducendo un MIDI, anche quell'SMF suona insieme all'esecuzione sulla tastiera. L'uscita WAV registra quel mix. Durante l'attraversamento le casse del lettore restano mute e il suono esce solo dall'«uscita audio» dell'host. Si usa insieme agli ingressi MIDI 1–3.</p>
+<h2>Operazioni dello slot (parte)</h2>
+<ul>
+<li>Il pulsante sullo slot …… apre la schermata di impostazione di quel plug-in.</li>
+<li>▼ …… scegli canale, programma o kit.</li>
+<li>Clic destro …… «Apri la schermata di impostazione», «canale da passare al plug-in» (resta il canale ricevuto / canali 1–16), «programma / kit», ingresso MIDI 1 / 2 / 3, attraversamento della riproduzione principale, «Apri il monitor MIDI», «libera questo slot», «nuova scansione dei plug-in», «salva predefinito».</li>
+</ul>
+<h2>Anche con la tastiera del computer</h2>
+<p>Anche senza un apparecchio MIDI puoi fare un'esecuzione semplice con la tastiera del computer. I tasti della fila bassa sono circa intorno a C4, quelli della fila alta intorno a C5. Con <kbd>Space</kbd> fermi tutti i suoni. È disattivato quando il fuoco è su un campo di inserimento testo. Con «canale della tastiera», oppure con <kbd>Page Up</kbd> / <kbd>Page Down</kbd>, commuti il canale da far suonare dal canale 1 al 32.</p>
+<h2>Come si trattano i moduli multi</h2>
+<p>Un modulo che in uno solo ha più strumenti, come SOUND Canvas VA o SGP2, in uno slot si prende carico di 16 canali. Puoi far suonare uno strumento diverso per ogni canale.</p>
+<h2>Sui plug-in a 64 bit</h2>
+<p>Il programma ogg è x64. I plug-in a 64 bit li legge direttamente il programma. I plug-in a 32 bit passano dall'IPC x86 (progetto KpiHost32, il file è <code>ogghost32.exe</code>). È lo stesso meccanismo di <a href="kpi.htm">Aggiungere formati con i plug-in KPI</a>.</p>
+<div class="tip"><span class="label">Suggerimento</span>
+<p>Se non hai un apparecchio MIDI, puoi provare anche dalla scheda piano di <a href="remote.htm">Controllare Raira da telefono o PC</a>. Per vedere l'SMF in esecuzione o l'ingresso della tastiera dell'host, apri <a href="midi-monitor.htm">Monitor MIDI</a>.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Quelli che dicono «questo plug-in non ha una schermata di impostazione» sono del tipo che non può aprire una finestra. Il suono esce lo stesso.</p>
+</div>
+<div class="related"><span class="label">Vedi anche</span><ul><li><a href="vst-midi.htm">Suonare un .mid con un modulo VST</a></li><li><a href="midi.htm">Controllare Raira da una tastiera MIDI</a></li><li><a href="midi-monitor.htm">Monitor FM/MIDI</a></li><li><a href="kpi.htm">Aggiungere formati con i plug-in KPI</a></li><li><a href="remote.htm">Controllare Raira da telefono o PC</a></li><li><a href="wav-save.htm">Salvare in WAV</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Indietro: <a href="midi.htm">Controllare Raira da una tastiera MIDI</a></span>
+<span class="next">Avanti: <a href="vst-midi.htm">Suonare un .mid con un modulo VST</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommario</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lettore « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

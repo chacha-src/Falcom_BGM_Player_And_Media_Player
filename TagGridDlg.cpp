@@ -25,7 +25,7 @@ static LPCTSTR TgCol(int col)
 {
 	switch (col) {
 	case TG_FILE: return LL14(L"ファイル名", L"Filename", L"Fichier", L"File", L"Archivo", L"파일명", L"文件名", L"الملف", L"Файл", L"Datei", L"Ficheiro", L"Bestand", L"Plik", L"Dosya");
-	case TG_TITLE: return LL14(L"曲名", L"Title", L"Titre", L"Titolo", L"Titulo", L"곡명", L"曲名", L"العنوان", L"Название", L"Titel", L"Titulo", L"Titel", L"Tytul", L"Baslik");
+	case TG_TITLE: return LL14(L"曲名", L"Title", L"Titre", L"Titolo", L"Título", L"곡명", L"曲名", L"العنوان", L"Название", L"Titel", L"Título", L"Titel", L"Tytul", L"Baslik");
 	case TG_ARTIST: return LL14(L"アーティスト", L"Artist", L"Artiste", L"Artista", L"Artista", L"아티스트", L"艺人", L"الفنان", L"Артист", L"Kuenstler", L"Artista", L"Artiest", L"Artysta", L"Sanatci");
 	case TG_ALBUM: return LL14(L"アルバム", L"Album", L"Album", L"Album", L"Album", L"앨범", L"专辑", L"الألبوم", L"Альбом", L"Album", L"Album", L"Album", L"Album", L"Album");
 	case TG_AA: return LL14(L"アルバムの人", L"Album artist", L"Artiste album", L"Artista album", L"Artista album", L"앨범 아티스트", L"专辑艺人", L"فنان الألبوم", L"Артист альбома", L"Albumkuenstler", L"Artista do album", L"Albumartiest", L"Artysta albumu", L"Album sanatcisi");
@@ -180,12 +180,12 @@ static void TgDefaultPresets(std::vector<std::pair<CString, CString> >& out)
 {
 	struct Item { LPCTSTR name; LPCTSTR pat; };
 	const Item d[] = {
-		{ LL14(L"アーティスト - 曲名", L"Artist - title", L"Artiste - titre", L"Artista - titolo", L"Artista - titulo", L"아티스트 - 곡명", L"艺人 - 曲名", L"الفنان - العنوان", L"Артист - название", L"Kuenstler - Titel", L"Artista - titulo", L"Artiest - titel", L"Artysta - tytul", L"Sanatci - baslik"), L"%artist% - %title%" },
-		{ LL14(L"曲名だけ", L"Title only", L"Titre seul", L"Solo titolo", L"Solo titulo", L"곡명만", L"仅曲名", L"العنوان فقط", L"Только название", L"Nur Titel", L"So titulo", L"Alleen titel", L"Sam tytul", L"Sadece baslik"), L"%title%" },
-		{ LL14(L"番号 曲名", L"Number title", L"Numero titre", L"Numero titolo", L"Numero titulo", L"번호 곡명", L"编号 曲名", L"رقم العنوان", L"Номер название", L"Nummer Titel", L"Numero titulo", L"Nummer titel", L"Numer tytul", L"Numara baslik"), L"%track% %title%" },
-		{ LL14(L"番号. アーティスト - 曲名", L"Number. artist - title", L"Numero. artiste - titre", L"Numero. artista - titolo", L"Numero. artista - titulo", L"번호. 아티스트 - 곡명", L"编号. 艺人 - 曲名", L"رقم. الفنان - العنوان", L"Номер. артист - название", L"Nummer. Kuenstler - Titel", L"Numero. artista - titulo", L"Nummer. artiest - titel", L"Numer. artysta - tytul", L"Numara. sanatci - baslik"), L"%track%. %artist% - %title%" },
-		{ LL14(L"アルバム - 番号 曲名", L"Album - number title", L"Album - numero titre", L"Album - numero titolo", L"Album - numero titulo", L"앨범 - 번호 곡명", L"专辑 - 编号 曲名", L"الألبوم - رقم العنوان", L"Альбом - номер название", L"Album - Nummer Titel", L"Album - numero titulo", L"Album - nummer titel", L"Album - numer tytul", L"Album - numara baslik"), L"%album% - %track% %title%" },
-		{ LL14(L"ディスク-番号 曲名", L"Disc-number title", L"Disque-numero titre", L"Disco-numero titolo", L"Disco-numero titulo", L"디스크-번호 곡명", L"碟-编号 曲名", L"القرص-رقم العنوان", L"Диск-номер название", L"Disc-Nummer Titel", L"Disco-numero titulo", L"Schijf-nummer titel", L"Plyta-numer tytul", L"Disk-numara baslik"), L"%disc%-%track% %title%" }
+		{ LL14(L"アーティスト - 曲名", L"Artist - title", L"Artiste - titre", L"Artista - titolo", L"Artista - título", L"아티스트 - 곡명", L"艺人 - 曲名", L"الفنان - العنوان", L"Артист - название", L"Kuenstler - Titel", L"Artista - título", L"Artiest - titel", L"Artysta - tytul", L"Sanatci - baslik"), L"%artist% - %title%" },
+		{ LL14(L"曲名だけ", L"Title only", L"Titre seul", L"Solo titolo", L"Solo título", L"곡명만", L"仅曲名", L"العنوان فقط", L"Только название", L"Nur Titel", L"So título", L"Alleen titel", L"Sam tytul", L"Sadece baslik"), L"%title%" },
+		{ LL14(L"番号 曲名", L"Number title", L"Numéro titre", L"Numero titolo", L"Número título", L"번호 곡명", L"编号 曲名", L"رقم العنوان", L"Номер название", L"Nummer Titel", L"Número título", L"Nummer titel", L"Numer tytul", L"Numara baslik"), L"%track% %title%" },
+		{ LL14(L"番号. アーティスト - 曲名", L"Number. artist - title", L"Numéro. artiste - titre", L"Numero. artista - titolo", L"Número. artista - título", L"번호. 아티스트 - 곡명", L"编号. 艺人 - 曲名", L"رقم. الفنان - العنوان", L"Номер. артист - название", L"Nummer. Kuenstler - Titel", L"Número. artista - título", L"Nummer. artiest - titel", L"Numer. artysta - tytul", L"Numara. sanatci - baslik"), L"%track%. %artist% - %title%" },
+		{ LL14(L"アルバム - 番号 曲名", L"Album - number title", L"Album - numéro titre", L"Album - numero titolo", L"Album - número título", L"앨범 - 번호 곡명", L"专辑 - 编号 曲名", L"الألبوم - رقم العنوان", L"Альбом - номер название", L"Album - Nummer Titel", L"Album - número título", L"Album - nummer titel", L"Album - numer tytul", L"Album - numara baslik"), L"%album% - %track% %title%" },
+		{ LL14(L"ディスク-番号 曲名", L"Disc-number title", L"Disque-numéro titre", L"Disco-numero titolo", L"Disco-número título", L"디스크-번호 곡명", L"碟-编号 曲名", L"القرص-رقم العنوان", L"Диск-номер название", L"Disc-Nummer Titel", L"Disco-número título", L"Schijf-nummer titel", L"Plyta-numer tytul", L"Disk-numara baslik"), L"%disc%-%track% %title%" }
 	};
 	for (int i = 0; i < (int)(sizeof(d) / sizeof(d[0])); ++i)
 		out.push_back(std::pair<CString, CString>(d[i].name, d[i].pat));
@@ -235,18 +235,18 @@ static LPCTSTR TgTokenHelp()
 	return LL14(
 		L"%title% 曲名    %artist% アーティスト    %album% アルバム\n%albumartist% アルバムの人    %track% 番号    %disc% ディスク\n%year% 年    %genre% ジャンル    %composer% 作曲    %bpm% BPM\nこの並びにファイル名が変わります。拡張子はそのままです。",
 		L"%title% title    %artist% artist    %album% album\n%albumartist% album artist    %track% number    %disc% disc\n%year% year    %genre% genre    %composer% composer    %bpm% BPM\nThe filename becomes this order. The extension stays.",
-		L"%title% titre    %artist% artiste    %album% album\n%albumartist% artiste album    %track% numero    %disc% disque\n%year% annee    %genre% genre    %composer% compositeur    %bpm% BPM\nLe fichier prend cet ordre. L'extension reste.",
+		L"%title% titre    %artist% artiste    %album% album\n%albumartist% artiste album    %track% numéro    %disc% disque\n%year% annee    %genre% genre    %composer% compositeur    %bpm% BPM\nLe fichier prend cet ordre. L'extension reste.",
 		L"%title% titolo    %artist% artista    %album% album\n%albumartist% artista album    %track% numero    %disc% disco\n%year% anno    %genre% genere    %composer% compositore    %bpm% BPM\nIl file diventa questo ordine. L'estensione resta.",
-		L"%title% titulo    %artist% artista    %album% album\n%albumartist% artista album    %track% numero    %disc% disco\n%year% ano    %genre% genero    %composer% compositor    %bpm% BPM\nEl archivo queda en este orden. La extension se queda.",
+		L"%title% título    %artist% artista    %album% album\n%albumartist% artista album    %track% número    %disc% disco\n%year% ano    %genre% genero    %composer% compositor    %bpm% BPM\nEl archivo queda en este orden. La extension se queda.",
 		L"%title% 곡명    %artist% 아티스트    %album% 앨범\n%albumartist% 앨범 아티스트    %track% 번호    %disc% 디스크\n%year% 연도    %genre% 장르    %composer% 작곡    %bpm% BPM\n파일 이름이 이 순서가 됩니다. 확장자는 그대로입니다.",
 		L"%title% 曲名    %artist% 艺人    %album% 专辑\n%albumartist% 专辑艺人    %track% 编号    %disc% 碟\n%year% 年    %genre% 流派    %composer% 作曲    %bpm% BPM\n文件名会变成这个顺序。扩展名保持不变。",
 		L"%title% العنوان    %artist% الفنان    %album% الألبوم\n%albumartist% فنان الألبوم    %track% الرقم    %disc% القرص\n%year% السنة    %genre% النوع    %composer% الملحن    %bpm% BPM\nيصير اسم الملف بهذا الترتيب. الامتداد يبقى.",
 		L"%title% название    %artist% артист    %album% альбом\n%albumartist% артист альбома    %track% номер    %disc% диск\n%year% год    %genre% жанр    %composer% композитор    %bpm% BPM\nИмя файла станет этим порядком. Расширение остаётся.",
 		L"%title% Titel    %artist% Kuenstler    %album% Album\n%albumartist% Albumkuenstler    %track% Nummer    %disc% Disc\n%year% Jahr    %genre% Genre    %composer% Komponist    %bpm% BPM\nDer Dateiname wird diese Reihenfolge. Die Endung bleibt.",
-		L"%title% titulo    %artist% artista    %album% album\n%albumartist% artista do album    %track% numero    %disc% disco\n%year% ano    %genre% genero    %composer% compositor    %bpm% BPM\nO ficheiro fica nesta ordem. A extensao mantem-se.",
+		L"%title% título    %artist% artista    %album% album\n%albumartist% artista do album    %track% número    %disc% disco\n%year% ano    %genre% genero    %composer% compositor    %bpm% BPM\nO ficheiro fica nesta ordem. A extensao mantem-se.",
 		L"%title% titel    %artist% artiest    %album% album\n%albumartist% albumartiest    %track% nummer    %disc% schijf\n%year% jaar    %genre% genre    %composer% componist    %bpm% BPM\nDe bestandsnaam wordt deze volgorde. De extensie blijft.",
-		L"%title% tytul    %artist% artysta    %album% album\n%albumartist% artysta albumu    %track% numer    %disc% plyta\n%year% rok    %genre% gatunek    %composer% kompozytor    %bpm% BPM\nNazwa pliku przyjmie te kolejnosc. Rozszerzenie zostaje.",
-		L"%title% baslik    %artist% sanatci    %album% album\n%albumartist% album sanatcisi    %track% numara    %disc% disk\n%year% yil    %genre% tur    %composer% besteci    %bpm% BPM\nDosya adi bu siraya donusur. Uzanti ayni kalir.");
+		L"%title% tytul    %artist% artysta    %album% album\n%albumartist% artysta albumu    %track% numer    %disc% plyta\n%year% rok    %genre% gatunek    %composer% kompozytor    %bpm% BPM\nNazwa pliku przyjmie te kolejność. Rozszerzenie zostaje.",
+		L"%title% baslik    %artist% sanatci    %album% album\n%albumartist% album sanatcisi    %track% numara    %disc% disk\n%year% yil    %genre% tur    %composer% besteci    %bpm% BPM\nDosya adi bu siraya donusur. Uzanti aynı kalır.");
 }
 
 class CTagPresetDlg : public CCustomBlurDialogBase
@@ -331,10 +331,10 @@ BOOL CTagPresetDlg::OnInitDialog()
 		w->SetWindowText(LL14(L"名前", L"Name", L"Nom", L"Nome", L"Nombre", L"이름", L"名称", L"الاسم", L"Имя", L"Name", L"Nome", L"Naam", L"Nazwa", L"Ad"));
 	if (CWnd* w = GetDlgItem(IDC_TP_PAT_L))
 		w->SetWindowText(LL14(L"型", L"Pattern", L"Modele", L"Modello", L"Patron", L"형식", L"格式", L"النمط", L"Шаблон", L"Muster", L"Padrao", L"Patroon", L"Wzor", L"Kalip"));
-	m_add.SetWindowText(LL14(L"追加", L"Add", L"Ajouter", L"Aggiungi", L"Anadir", L"추가", L"添加", L"إضافة", L"Добавить", L"Hinzufuegen", L"Adicionar", L"Toevoegen", L"Dodaj", L"Ekle"));
+	m_add.SetWindowText(LL14(L"追加", L"Add", L"Ajouter", L"Aggiungi", L"Añadir", L"추가", L"添加", L"إضافة", L"Добавить", L"Hinzufuegen", L"Adicionar", L"Toevoegen", L"Dodaj", L"Ekle"));
 	m_upd.SetWindowText(LL14(L"更新", L"Update", L"Modifier", L"Aggiorna", L"Actualizar", L"고치기", L"更新", L"تحديث", L"Обновить", L"Aktualisieren", L"Atualizar", L"Bijwerken", L"Zmien", L"Guncelle"));
-	m_del.SetWindowText(LL14(L"削除", L"Delete", L"Supprimer", L"Elimina", L"Borrar", L"삭제", L"删除", L"حذف", L"Удалить", L"Loeschen", L"Apagar", L"Wissen", L"Usun", L"Sil"));
-	m_close.SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+	m_del.SetWindowText(LL14(L"削除", L"Delete", L"Supprimer", L"Elimina", L"Borrar", L"삭제", L"删除", L"حذف", L"Удалить", L"Löschen", L"Apagar", L"Wissen", L"Usun", L"Sil"));
+	m_close.SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	m_legend.SetWindowText(TgTokenHelp());
 	TgLoadPresets(m_items);
 	Fill();
@@ -494,16 +494,16 @@ END_MESSAGE_MAP()
 BOOL CTagGridDlg::OnInitDialog()
 {
 	CCustomBlurDialogBase::OnInitDialog();
-	SetWindowText(LL14(L"タグ一覧", L"Tag grid", L"Grille de tags", L"Griglia tag", L"Tabla de etiquetas", L"태그 목록", L"标签表", L"جدول الوسوم", L"Сетка тегов", L"Tag-Tabelle", L"Grelha de tags", L"Tagtabel", L"Tabela tagow", L"Etiket tablosu"));
+	SetWindowText(LL14(L"タグ一覧", L"Tag grid", L"Grille de tags", L"Griglia tag", L"Tabla de etiquetas", L"태그 목록", L"标签表", L"جدول الوسوم", L"Сетка тегов", L"Tag-Tabelle", L"Grelha de tags", L"Tagtabel", L"Tabela tagów", L"Etiket tablosu"));
 	m_add.SetWindowText(LL14(L"ファイル", L"Files", L"Fichiers", L"File", L"Archivos", L"파일", L"文件", L"ملفات", L"Файлы", L"Dateien", L"Ficheiros", L"Bestanden", L"Pliki", L"Dosyalar"));
-	m_dir.SetWindowText(LL14(L"フォルダ", L"Folder", L"Dossier", L"Cartella", L"Carpeta", L"폴더", L"文件夹", L"مجلد", L"Папка", L"Ordner", L"Pasta", L"Map", L"Folder", L"Klasor"));
+	m_dir.SetWindowText(LL14(L"フォルダ", L"Folder", L"Dossier", L"Cartella", L"Carpeta", L"폴더", L"文件夹", L"مجلد", L"Папка", L"Ordner", L"Pasta", L"Map", L"Folder", L"Klasör"));
 	m_name.SetWindowText(LL14(L"名前へ", L"To name", L"Vers le nom", L"Nel nome", L"Al nombre", L"이름에", L"写入名", L"إلى الاسم", L"В имя", L"In Name", L"Para o nome", L"Naar naam", L"Do nazwy", L"Ada"));
-	m_num.SetWindowText(LL14(L"連番", L"Number", L"Numeroter", L"Numera", L"Numerar", L"번호", L"编号", L"ترقيم", L"Номера", L"Nummer", L"Numerar", L"Nummer", L"Numeruj", L"Numara"));
+	m_num.SetWindowText(LL14(L"連番", L"Number", L"Numéroter", L"Numera", L"Numerar", L"번호", L"编号", L"ترقيم", L"Номера", L"Nummer", L"Numerar", L"Nummer", L"Numeruj", L"Numara"));
 	m_save.SetWindowText(LL14(L"保存", L"Save", L"Enregistrer", L"Salva", L"Guardar", L"저장", L"保存", L"حفظ", L"Сохранить", L"Speichern", L"Guardar", L"Opslaan", L"Zapisz", L"Kaydet"));
-	m_close.SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+	m_close.SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	m_coverBrowse.SetWindowText(LL14(L"ジャケット", L"Cover", L"Pochette", L"Copertina", L"Portada", L"재킷", L"封面", L"الغلاف", L"Обложка", L"Cover", L"Capa", L"Hoes", L"Okładka", L"Kapak"));
 	m_coverClear.SetWindowText(LL14(L"外す", L"Undo", L"Retirer", L"Togli", L"Quitar", L"해제", L"取消", L"إلغاء", L"Снять", L"Weg", L"Tirar", L"Weg", L"Cofnij", L"Kaldir"));
-	m_lyrApply.SetWindowText(LL14(L"歌詞を選択へ", L"Lyrics to selection", L"Paroles vers la selection", L"Testo alla selezione", L"Letra a la seleccion", L"가사를 선택에", L"歌词写入所选", L"الكلمات إلى التحديد", L"Текст в выбор", L"Text in Auswahl", L"Letra na selecao", L"Tekst naar selectie", L"Tekst do zaznaczenia", L"Sozler secime"));
+	m_lyrApply.SetWindowText(LL14(L"歌詞を選択へ", L"Lyrics to selection", L"Paroles vers la sélection", L"Testo alla selezione", L"Letra a la selección", L"가사를 선택에", L"歌词写入所选", L"الكلمات إلى التحديد", L"Текст в выбор", L"Text in Auswahl", L"Letra na selecao", L"Tekst naar selectie", L"Tekst do zaznaczenia", L"Sozler seçime"));
 	m_lyricsL.SetWindowText(LL14(L"歌詞", L"Lyrics", L"Paroles", L"Testo", L"Letra", L"가사", L"歌词", L"الكلمات", L"Текст", L"Text", L"Letra", L"Tekst", L"Tekst", L"Sozler"));
 	m_pat.SetWindowText(L"%artist% - %title%");
 	m_hint.SetKeepFontHeight(TRUE);
@@ -511,18 +511,18 @@ BOOL CTagGridDlg::OnInitDialog()
 	m_hint.SetWindowText(LL14(
 		L"「ファイル」「フォルダ」かドロップで曲を足す。型を書いて「名前へ」。番号は「連番」。書き込みは「保存」。右クリックで型の一覧とジャケット。下の欄が今の型です。\n%title% 曲名   %artist% アーティスト   %album% アルバム   %albumartist% アルバムの人\n%track% 番号   %disc% ディスク   %year% 年   %genre% ジャンル   %composer% 作曲   %bpm% BPM",
 		L"Add with Files, Folder, or a drop. Write a pattern, then To name. Number fills track numbers. Save writes tags. Right-click for patterns and cover. The box below is the current pattern.\n%title% title   %artist% artist   %album% album   %albumartist% album artist\n%track% number   %disc% disc   %year% year   %genre% genre   %composer% composer   %bpm% BPM",
-		L"Fichiers, Dossier ou un depot pour ajouter. Ecrivez le modele, puis Vers le nom. Numeroter remplit les pistes. Enregistrer ecrit les tags. Clic droit : modeles et pochette. La case est le modele actuel.\n%title% titre   %artist% artiste   %album% album   %albumartist% artiste album\n%track% numero   %disc% disque   %year% annee   %genre% genre   %composer% compositeur   %bpm% BPM",
+		L"Fichiers, Dossier ou un depot pour ajouter. Ecrivez le modele, puis Vers le nom. Numéroter remplit les pistes. Enregistrer ecrit les tags. Clic droit : modeles et pochette. La case est le modele actuel.\n%title% titre   %artist% artiste   %album% album   %albumartist% artiste album\n%track% numéro   %disc% disque   %year% annee   %genre% genre   %composer% compositeur   %bpm% BPM",
 		L"File, Cartella o un rilascio per aggiungere. Scrivi il modello, poi Nel nome. Numera riempie le tracce. Salva scrive i tag. Clic destro: modelli e copertina. La casella e il modello attuale.\n%title% titolo   %artist% artista   %album% album   %albumartist% artista album\n%track% numero   %disc% disco   %year% anno   %genre% genere   %composer% compositore   %bpm% BPM",
-		L"Archivos, Carpeta o soltar para anadir. Escriba el patron y luego Al nombre. Numerar llena las pistas. Guardar escribe las etiquetas. Clic derecho: patrones y portada. La casilla es el patron actual.\n%title% titulo   %artist% artista   %album% album   %albumartist% artista album\n%track% numero   %disc% disco   %year% ano   %genre% genero   %composer% compositor   %bpm% BPM",
+		L"Archivos, Carpeta o soltar para añadir. Escriba el patron y luego Al nombre. Numerar llena las pistas. Guardar escribe las etiquetas. Clic derecho: patrones y portada. La casilla es el patron actual.\n%title% título   %artist% artista   %album% album   %albumartist% artista album\n%track% número   %disc% disco   %year% ano   %genre% genero   %composer% compositor   %bpm% BPM",
 		L"파일, 폴더 또는 드롭으로 추가. 형식을 쓰고 이름에. 번호는 트랙 번호. 저장은 태그를 씀. 오른쪽 클릭은 형식 목록과 재킷. 아래 칸이 현재 형식입니다.\n%title% 곡명   %artist% 아티스트   %album% 앨범   %albumartist% 앨범 아티스트\n%track% 번호   %disc% 디스크   %year% 연도   %genre% 장르   %composer% 작곡   %bpm% BPM",
 		L"用「文件」「文件夹」或拖入来添加。写下格式再按「写入名」。编号填写音轨号。保存写入标签。右键打开格式列表和封面。下面一栏是当前格式。\n%title% 曲名   %artist% 艺人   %album% 专辑   %albumartist% 专辑艺人\n%track% 编号   %disc% 碟   %year% 年   %genre% 流派   %composer% 作曲   %bpm% BPM",
 		L"أضف بالملفات أو المجلد أو الإفلات. اكتب النمط ثم إلى الاسم. ترقيم يملأ الأرقام. حفظ يكتب الوسوم. النقرة اليمنى للنمط والغلاف. المربع هو النمط الحالي.\n%title% العنوان   %artist% الفنان   %album% الألبوم   %albumartist% فنان الألبوم\n%track% الرقم   %disc% القرص   %year% السنة   %genre% النوع   %composer% الملحن   %bpm% BPM",
 		L"Файлы, Папка или перетаскивание добавляют. Напишите шаблон и нажмите В имя. Номера заполняют треки. Сохранить записывает теги. Правый щелчок — шаблоны и обложка. Поле ниже — текущий шаблон.\n%title% название   %artist% артист   %album% альбом   %albumartist% артист альбома\n%track% номер   %disc% диск   %year% год   %genre% жанр   %composer% композитор   %bpm% BPM",
 		L"Dateien, Ordner oder Ablegen fuegt hinzu. Muster schreiben, dann In Name. Nummer fuellt die Titelnummern. Speichern schreibt die Tags. Rechtsklick: Muster und Cover. Das Feld ist das aktuelle Muster.\n%title% Titel   %artist% Kuenstler   %album% Album   %albumartist% Albumkuenstler\n%track% Nummer   %disc% Disc   %year% Jahr   %genre% Genre   %composer% Komponist   %bpm% BPM",
-		L"Ficheiros, Pasta ou largar para adicionar. Escreva o padrao e depois Para o nome. Numerar preenche as faixas. Guardar grava as tags. Clique direito: padroes e capa. A caixa e o padrao atual.\n%title% titulo   %artist% artista   %album% album   %albumartist% artista do album\n%track% numero   %disc% disco   %year% ano   %genre% genero   %composer% compositor   %bpm% BPM",
+		L"Ficheiros, Pasta ou largar para adicionar. Escreva o padrao e depois Para o nome. Numerar preenche as faixas. Guardar grava as tags. Clique direito: padroes e capa. A caixa e o padrao atual.\n%title% título   %artist% artista   %album% album   %albumartist% artista do album\n%track% número   %disc% disco   %year% ano   %genre% genero   %composer% compositor   %bpm% BPM",
 		L"Bestanden, Map of neerzetten voegt toe. Schrijf het patroon en dan Naar naam. Nummer vult tracknummers. Opslaan schrijft tags. Rechtsklikken: patronen en hoes. Het vak is het huidige patroon.\n%title% titel   %artist% artiest   %album% album   %albumartist% albumartiest\n%track% nummer   %disc% schijf   %year% jaar   %genre% genre   %composer% componist   %bpm% BPM",
-		L"Pliki, Folder lub upuszczenie dodaje. Wpisz wzor i Do nazwy. Numeruj wypelnia numery. Zapisz zapisuje tagi. Prawy przycisk: wzory i okladka. Pole ponizej to biezacy wzor.\n%title% tytul   %artist% artysta   %album% album   %albumartist% artysta albumu\n%track% numer   %disc% plyta   %year% rok   %genre% gatunek   %composer% kompozytor   %bpm% BPM",
-		L"Dosyalar, Klasor veya birakma ekler. Kalibi yazin, sonra Ada. Numara parca numaralarini doldurur. Kaydet etiketleri yazar. Sag tik: kaliplar ve kapak. Alttaki kutu simdiki kaliptir.\n%title% baslik   %artist% sanatci   %album% album   %albumartist% album sanatcisi\n%track% numara   %disc% disk   %year% yil   %genre% tur   %composer% besteci   %bpm% BPM"));
+		L"Pliki, Folder lub upuszczenie dodaje. Wpisz wzor i Do nazwy. Numeruj wypelnia numery. Zapisz zapisuje tagi. Prawy przycisk: wzory i okladka. Pole ponizej to bieżący wzor.\n%title% tytul   %artist% artysta   %album% album   %albumartist% artysta albumu\n%track% numer   %disc% plyta   %year% rok   %genre% gatunek   %composer% kompozytor   %bpm% BPM",
+		L"Dosyalar, Klasör veya birakma ekler. Kalibi yazin, sonra Ada. Numara parça numaralarini doldurur. Kaydet etiketleri yazar. Sag tik: kaliplar ve kapak. Alttaki kutu simdiki kaliptir.\n%title% baslik   %artist% sanatci   %album% album   %albumartist% album sanatcisi\n%track% numara   %disc% disk   %year% yil   %genre% tur   %composer% besteci   %bpm% BPM"));
 	m_list.m_horzScroll = TRUE;
 	m_list.EnableGroupView(FALSE);
 	m_list.SetExtendedStyle(m_list.GetExtendedStyle() | LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER | LVS_EX_HEADERDRAGDROP | LVS_EX_LABELTIP);
@@ -618,7 +618,7 @@ void CTagGridDlg::StatusCount()
 	s.Format(LL14(
 		L"%d 曲、未保存 %d。Ctrl か Shift で複数選択し、セルをダブルクリックすると選択中の全行がその列になります。Ctrl+S で保存。ファイルとフォルダはドロップできます。",
 		L"%d tracks, %d unsaved. Ctrl/Shift select rows; double-click a cell to fill that column on the selection. Ctrl+S saves. Drop files or folders.",
-		L"%d titres, %d non enregistres. Ctrl/Maj selectionnent. Double-clic remplit la colonne. Ctrl+S enregistre. Deposez fichiers ou dossiers.",
+		L"%d titres, %d non enregistres. Ctrl/Maj sélectionnent. Double-clic remplit la colonne. Ctrl+S enregistre. Deposez fichiers ou dossiers.",
 		L"%d brani, %d non salvati. Ctrl/Maiusc selezionano. Doppio clic riempie la colonna. Ctrl+S salva. Trascina file o cartelle.",
 		L"%d pistas, %d sin guardar. Ctrl/Mayus seleccionan. Doble clic llena la columna. Ctrl+S guarda. Suelta archivos o carpetas.",
 		L"%d곡, 미저장 %d. Ctrl/Shift로 여러 행. 칸을 더블클릭하면 선택 행 전체가 그 열로. Ctrl+S 저장. 파일·폴더 드롭.",
@@ -628,8 +628,8 @@ void CTagGridDlg::StatusCount()
 		L"%d Titel, %d ungespeichert. Strg/Umschalt waehlt. Doppelklick fuellt die Spalte. Strg+S speichert. Dateien oder Ordner ablegen.",
 		L"%d faixas, %d por guardar. Ctrl/Shift selecionam. Duplo clique preenche a coluna. Ctrl+S grava. Largue ficheiros ou pastas.",
 		L"%d nummers, %d niet opgeslagen. Ctrl/Shift selecteert. Dubbelklik vult de kolom. Ctrl+S slaat op. Sleep bestanden of mappen.",
-		L"%d utworow, %d niezapisanych. Ctrl/Shift zaznacza. Podwojne klikniecie wypelnia kolumne. Ctrl+S zapisuje. Upusc pliki lub foldery.",
-		L"%d parca, %d kaydedilmedi. Ctrl/Shift secer. Cift tik hucreyi secime yazar. Ctrl+S kaydeder. Dosya veya klasor birakin."),
+		L"%d utworów, %d niezapisanych. Ctrl/Shift zaznacza. Podwojne klikniecie wypelnia kolumne. Ctrl+S zapisuje. Upusc pliki lub foldery.",
+		L"%d parca, %d kaydedilmedi. Ctrl/Shift seçer. Çift tık hucreyi seçime yazar. Ctrl+S kaydeder. Dosya veya klasor birakin."),
 		(int)m_rows.size(), dirty);
 	m_status.SetWindowText(s);
 }
@@ -758,15 +758,15 @@ void CTagGridDlg::OnAdd()
 			L"Audio\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0",
 			L"Audio\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0",
 			L"Audio\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0",
-			L"Audio\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0",
+			L"오디오\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0",
 			L"音频\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0",
+			L"صوت\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0",
+			L"Аудио\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0",
 			L"Audio\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0",
+			L"Áudio\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0",
 			L"Audio\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0",
-			L"Audio\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0",
-			L"Audio\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0",
-			L"Audio\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0",
-			L"Audio\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0",
-			L"Audio\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0"), this);
+			L"Dźwięk\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0",
+			L"Ses\0*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.dsf;*.mp2\0\0"), this);
 	const DWORD cap = 256 * 1024;
 	std::vector<TCHAR> buf(cap, 0);
 	dlg.GetOFN().lpstrFile = &buf[0];
@@ -784,7 +784,7 @@ void CTagGridDlg::OnDir()
 	memset(&bi, 0, sizeof(bi));
 	bi.hwndOwner = GetSafeHwnd();
 	bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
-	bi.lpszTitle = LL14(L"フォルダを選ぶと、中の音声を一覧へ入れます。", L"Pick a folder. Audio files inside are added.", L"Choisissez un dossier. Les audio dedans sont ajoutes.", L"Scegli una cartella. Gli audio dentro vengono aggiunti.", L"Elige una carpeta. Se anaden los audios.", L"폴더를 고르면 안의 음성이 목록에 들어갑니다.", L"选择文件夹，其中的音频会加入列表。", L"اختر مجلدًا. تُضاف الملفات الصوتية.", L"Выберите папку. Аудио внутри будут добавлены.", L"Ordner waehlen. Audio darin wird aufgenommen.", L"Escolha uma pasta. Os audios entram na lista.", L"Kies een map. Audio erin wordt toegevoegd.", L"Wybierz folder. Audio w srodku trafi na liste.", L"Klasor secin. Icindeki sesler listeye eklenir.");
+	bi.lpszTitle = LL14(L"フォルダを選ぶと、中の音声を一覧へ入れます。", L"Pick a folder. Audio files inside are added.", L"Choisissez un dossier. Les audio dedans sont ajoutes.", L"Scegli una cartella. Gli audio dentro vengono aggiunti.", L"Elige una carpeta. Se anaden los audios.", L"폴더를 고르면 안의 음성이 목록에 들어갑니다.", L"选择文件夹，其中的音频会加入列表。", L"اختر مجلدًا. تُضاف الملفات الصوتية.", L"Выберите папку. Аудио внутри будут добавлены.", L"Ordner waehlen. Audio darin wird aufgenommen.", L"Escolha uma pasta. Os audios entram na lista.", L"Kies een map. Audio erin wordt toegevoegd.", L"Wybierz folder. Audio w srodku trafi na liste.", L"Klasör seçin. Icindeki sesler listeye eklenir.");
 	PIDLIST_ABSOLUTE pidl = SHBrowseForFolder(&bi);
 	if (!pidl) return;
 	TCHAR path[MAX_PATH];
@@ -866,7 +866,7 @@ void CTagGridDlg::ApplyCoverFile(const CString& image)
 	std::vector<int> ix;
 	Selected(ix);
 	if (ix.empty()) {
-		m_status.SetWindowText(LL14(L"ジャケットを付ける行を選んでください。", L"Select rows for the cover.", L"Choisissez des lignes.", L"Seleziona le righe.", L"Elige filas.", L"재킷을 넣을 행을 고르세요.", L"请选择要换封面的行。", L"اختر الصفوف.", L"Выберите строки.", L"Zeilen waehlen.", L"Escolha as linhas.", L"Kies rijen.", L"Wybierz wiersze.", L"Satirlari secin."));
+		m_status.SetWindowText(LL14(L"ジャケットを付ける行を選んでください。", L"Select rows for the cover.", L"Choisissez des lignes.", L"Seleziona le righe.", L"Elige filas.", L"재킷을 넣을 행을 고르세요.", L"请选择要换封面的行。", L"اختر الصفوف.", L"Выберите строки.", L"Zeilen waehlen.", L"Escolha as linhas.", L"Kies rijen.", L"Wybierz wiersze.", L"Satirlari seçin."));
 		return;
 	}
 	for (size_t i = 0; i < ix.size(); ++i) {
@@ -998,7 +998,7 @@ void CTagGridDlg::DoSave()
 	if (failN == 0)
 		msg.Format(LL14(L"%d 件保存しました", L"Saved %d", L"Enregistre %d", L"Salvati %d", L"Guardados %d", L"%d건 저장", L"已保存 %d", L"حُفظ %d", L"Сохранено %d", L"%d gespeichert", L"Guardados %d", L"%d opgeslagen", L"Zapisano %d", L"%d kaydedildi"), okN);
 	else
-		msg.Format(LL14(L"保存 %d、失敗 %d", L"Saved %d, failed %d", L"Ok %d, echec %d", L"Ok %d, falliti %d", L"Ok %d, fallos %d", L"저장 %d, 실패 %d", L"成功 %d，失败 %d", L"نجح %d فشل %d", L"Ок %d, ошибок %d", L"Ok %d, Fehler %d", L"Ok %d, falhas %d", L"Ok %d, mislukt %d", L"Ok %d, bledy %d", L"Tamam %d, hata %d"), okN, failN);
+		msg.Format(LL14(L"保存 %d、失敗 %d", L"Saved %d, failed %d", L"Ok %d, échec %d", L"Ok %d, falliti %d", L"Ok %d, fallos %d", L"저장 %d, 실패 %d", L"成功 %d，失败 %d", L"نجح %d فشل %d", L"Ок %d, ошибок %d", L"Ok %d, Fehler %d", L"Ok %d, falhas %d", L"Ok %d, mislukt %d", L"Ok %d, bledy %d", L"Tamam %d, hata %d"), okN, failN);
 	m_status.SetWindowText(msg);
 }
 
@@ -1025,7 +1025,7 @@ void CTagGridDlg::OnCancel()
 			L"有未保存的更改。要关闭吗？",
 			L"هناك تغييرات غير محفوظة. إغلاق؟",
 			L"Есть несохраненные правки. Закрыть?",
-			L"Ungespeicherte Aenderungen. Schliessen?",
+			L"Ungespeicherte Aenderungen. Schließen?",
 			L"Ha alteracoes por guardar. Fechar?",
 			L"Er zijn niet-opgeslagen wijzigingen. Sluiten?",
 			L"Sa niezapisane zmiany. Zamknac?",
@@ -1075,11 +1075,11 @@ void CTagGridDlg::ShowGridMenu(CPoint screenPt)
 	menu.SetAeroMode(FALSE);
 	menu.SetSkipChrome(TRUE);
 	menu.AddCommand(TG_M_ADD,
-		LL14(L"ファイルを追加", L"Add files", L"Ajouter des fichiers", L"Aggiungi file", L"Anadir archivos", L"파일 추가", L"添加文件", L"إضافة ملفات", L"Добавить файлы", L"Dateien hinzufuegen", L"Adicionar ficheiros", L"Bestanden toevoegen", L"Dodaj pliki", L"Dosya ekle"),
-		LL14(L"一覧へ音声ファイルを足します。", L"Add audio files to the grid.", L"Ajoute des fichiers audio.", L"Aggiunge file audio.", L"Anade archivos de audio.", L"목록에 음성 파일을 넣습니다.", L"把音频文件加入列表。", L"يضيف ملفات صوتية.", L"Добавить аудио в список.", L"Audiodateien aufnehmen.", L"Adiciona ficheiros de audio.", L"Audio aan de lijst toevoegen.", L"Dodaje pliki audio.", L"Ses dosyalarini ekler."));
+		LL14(L"ファイルを追加", L"Add files", L"Ajouter des fichiers", L"Aggiungi file", L"Añadir archivos", L"파일 추가", L"添加文件", L"إضافة ملفات", L"Добавить файлы", L"Dateien hinzufuegen", L"Adicionar ficheiros", L"Bestanden toevoegen", L"Dodaj pliki", L"Dosya ekle"),
+		LL14(L"一覧へ音声ファイルを足します。", L"Add audio files to the grid.", L"Ajoute des fichiers audio.", L"Aggiunge file audio.", L"Anade archivos de audio.", L"목록에 음성 파일을 넣습니다.", L"把音频文件加入列表。", L"يضيف ملفات صوتية.", L"Добавить аудио в список.", L"Audiodateien aufnehmen.", L"Adiciona ficheiros de audio.", L"Audio aan de lijst toevoegen.", L"Dodaje pliki audio.", L"Ses dosyalarıni ekler."));
 	menu.AddCommand(TG_M_DIR,
-		LL14(L"フォルダを追加", L"Add folder", L"Ajouter un dossier", L"Aggiungi cartella", L"Anadir carpeta", L"폴더 추가", L"添加文件夹", L"إضافة مجلد", L"Добавить папку", L"Ordner hinzufuegen", L"Adicionar pasta", L"Map toevoegen", L"Dodaj folder", L"Klasor ekle"),
-		LL14(L"フォルダの中の音声を一覧へ入れます。", L"Add audio files from a folder.", L"Ajoute l'audio d'un dossier.", L"Aggiunge l'audio di una cartella.", L"Anade el audio de una carpeta.", L"폴더 안의 음성을 목록에 넣습니다.", L"把文件夹里的音频加入列表。", L"يضيف صوت المجلد.", L"Добавить аудио из папки.", L"Audio aus einem Ordner aufnehmen.", L"Adiciona o audio de uma pasta.", L"Audio uit een map toevoegen.", L"Dodaje audio z folderu.", L"Klasordeki sesleri ekler."));
+		LL14(L"フォルダを追加", L"Add folder", L"Ajouter un dossier", L"Aggiungi cartella", L"Añadir carpeta", L"폴더 추가", L"添加文件夹", L"إضافة مجلد", L"Добавить папку", L"Ordner hinzufuegen", L"Adicionar pasta", L"Map toevoegen", L"Dodaj folder", L"Klasör ekle"),
+		LL14(L"フォルダの中の音声を一覧へ入れます。", L"Add audio files from a folder.", L"Ajoute l'audio d'un dossier.", L"Aggiunge l'audio di una cartella.", L"Anade el audio de una carpeta.", L"폴더 안의 음성을 목록에 넣습니다.", L"把文件夹里的音频加入列表。", L"يضيف صوت المجلد.", L"Добавить аудио из папки.", L"Audio aus einem Ordner aufnehmen.", L"Adiciona o audio de uma pasta.", L"Audio uit een map toevoegen.", L"Dodaje audio z folderu.", L"Klasördeki sesleri ekler."));
 	menu.AddSeparator();
 	CCustomPopupMenu* sub = menu.AddSubMenu(
 		LL14(L"ファイル名の型", L"Filename pattern", L"Modele de nom", L"Modello nome", L"Patron de nombre", L"파일 이름 형식", L"文件名格式", L"نمط اسم الملف", L"Шаблон имени", L"Dateinamensmuster", L"Padrao do nome", L"Bestandsnaampatroon", L"Wzor nazwy", L"Dosya adi kalibi"),
@@ -1093,29 +1093,29 @@ void CTagGridDlg::ShowGridMenu(CPoint screenPt)
 		}
 		sub->AddSeparator();
 		sub->AddCommand(TG_M_APPLY,
-			LL14(L"今の型で名前を付ける", L"Apply current pattern", L"Appliquer le modele", L"Applica il modello", L"Aplicar el patron", L"현재 형식으로 이름", L"用当前格式命名", L"طبّق النمط الحالي", L"Применить текущий шаблон", L"Aktuelles Muster anwenden", L"Aplicar o padrao atual", L"Huidig patroon toepassen", L"Zastosuj biezacy wzor", L"Simdiki kalibi uygula"),
+			LL14(L"今の型で名前を付ける", L"Apply current pattern", L"Appliquer le modele", L"Applica il modello", L"Aplicar el patron", L"현재 형식으로 이름", L"用当前格式命名", L"طبّق النمط الحالي", L"Применить текущий шаблон", L"Aktuelles Muster anwenden", L"Aplicar o padrao atual", L"Huidig patroon toepassen", L"Zastosuj bieżący wzor", L"Simdiki kalibi uygula"),
 			cur.IsEmpty() ? TgTokenHelp() : (LPCTSTR)cur);
 		sub->AddCommand(TG_M_PRESET_EDIT,
 			LL14(L"プリセットを編集…", L"Edit presets…", L"Modifier les modeles…", L"Modifica modelli…", L"Editar patrones…", L"프리셋 편집…", L"编辑预设…", L"تحرير الأنماط…", L"Править шаблоны…", L"Muster bearbeiten…", L"Editar padroes…", L"Patronen bewerken…", L"Edytuj wzory…", L"Kaliplari duzenle…"),
-			LL14(L"名前と型を追加、更新、削除します。", L"Add, update, or delete a name and pattern.", L"Ajouter, modifier ou supprimer un modele.", L"Aggiungi, aggiorna o elimina un modello.", L"Anadir, actualizar o borrar un patron.", L"이름과 형식을 추가, 수정, 삭제합니다.", L"添加、更新或删除名称和格式。", L"إضافة أو تحديث أو حذف اسم ونمط.", L"Добавить, обновить или удалить шаблон.", L"Muster hinzufuegen, aendern oder loeschen.", L"Adicionar, atualizar ou apagar um padrao.", L"Patroon toevoegen, wijzigen of wissen.", L"Dodaj, zmien lub usun wzor.", L"Ad ve kalip ekle, guncelle veya sil."));
+			LL14(L"名前と型を追加、更新、削除します。", L"Add, update, or delete a name and pattern.", L"Ajouter, modifier ou supprimer un modele.", L"Aggiungi, aggiorna o elimina un modello.", L"Añadir, actualizar o borrar un patron.", L"이름과 형식을 추가, 수정, 삭제합니다.", L"添加、更新或删除名称和格式。", L"إضافة أو تحديث أو حذف اسم ونمط.", L"Добавить, обновить или удалить шаблон.", L"Muster hinzufuegen, ändern oder löschen.", L"Adicionar, atualizar ou apagar um padrao.", L"Patroon toevoegen, wijzigen of wissen.", L"Dodaj, zmien lub usun wzor.", L"Ad ve kalip ekle, guncelle veya sil."));
 	}
 	menu.AddCommand(TG_M_NUM,
-		LL14(L"連番", L"Number tracks", L"Numeroter", L"Numera", L"Numerar", L"번호 매기기", L"编号", L"ترقيم", L"Пронумеровать", L"Nummerieren", L"Numerar", L"Nummeren", L"Numeruj", L"Numarala"),
-		LL14(L"選択行のトラックを 01 から順にします。未選択なら全行です。", L"Number the selected tracks from 01. All rows if none are selected.", L"Numerote la selection a partir de 01. Toutes les lignes sinon.", L"Numera la selezione da 01. Tutte le righe se nessuna.", L"Numera la seleccion desde 01. Todas si no hay seleccion.", L"선택 행의 트랙을 01부터 매깁니다. 선택이 없으면 전체.", L"从 01 给所选行编号。没选则是全部。", L"يرقّم التحديد من 01. الكل إن لم يوجد تحديد.", L"Нумерация выбора с 01. Все строки, если ничего не выбрано.", L"Auswahl ab 01 nummerieren. Alle Zeilen, wenn nichts gewaehlt ist.", L"Numera a selecao a partir de 01. Todas se nada estiver selecionado.", L"Nummer de selectie vanaf 01. Alle rijen als niets gekozen is.", L"Numeruj zaznaczenie od 01. Wszystkie wiersze, gdy nic nie zaznaczono.", L"Secili parcalari 01'den numarala. Secim yoksa hepsi."));
+		LL14(L"連番", L"Number tracks", L"Numéroter", L"Numera", L"Numerar", L"번호 매기기", L"编号", L"ترقيم", L"Пронумеровать", L"Nummerieren", L"Numerar", L"Nummeren", L"Numeruj", L"Numarala"),
+		LL14(L"選択行のトラックを 01 から順にします。未選択なら全行です。", L"Number the selected tracks from 01. All rows if none are selected.", L"Numérote la sélection a partir de 01. Toutes les lignes sinon.", L"Numera la selezione da 01. Tutte le righe se nessuna.", L"Numera la selección desde 01. Todas si no hay selección.", L"선택 행의 트랙을 01부터 매깁니다. 선택이 없으면 전체.", L"从 01 给所选行编号。没选则是全部。", L"يرقّم التحديد من 01. الكل إن لم يوجد تحديد.", L"Нумерация выбора с 01. Все строки, если ничего не выбрано.", L"Auswahl ab 01 nummerieren. Alle Zeilen, wenn nichts gewaehlt ist.", L"Numera a selecao a partir de 01. Todas se nada estiver selecionado.", L"Nummer de selectie vanaf 01. Alle rijen als niets gekozen is.", L"Numeruj zaznaczenie od 01. Wszystkie wiersze, gdy nic nie zaznaczono.", L"Seçili parcalari 01'den numarala. Secim yoksa hepsi."));
 	menu.AddSeparator();
 	menu.AddCommand(TG_M_COVER,
 		LL14(L"ジャケットを付ける", L"Set cover", L"Mettre une pochette", L"Metti copertina", L"Poner portada", L"재킷 넣기", L"设置封面", L"وضع غلاف", L"Поставить обложку", L"Cover setzen", L"Por capa", L"Hoes zetten", L"Ustaw okladke", L"Kapak koy"),
-		LL14(L"選択行へ付ける画像を選びます。保存するまでファイルには書きません。", L"Pick an image for the selection. It is written when you save.", L"Choisit une image. Elle est ecrite a l'enregistrement.", L"Sceglie un'immagine. Viene scritta al salvataggio.", L"Elige una imagen. Se escribe al guardar.", L"선택 행에 넣을 이미지를 고릅니다. 저장할 때 파일에 씁니다.", L"为所选行选图片。保存时才写入文件。", L"اختر صورة للتحديد. تُكتب عند الحفظ.", L"Выбрать картинку. В файл пишется при сохранении.", L"Bild waehlen. Geschrieben wird beim Speichern.", L"Escolher uma imagem. E gravada ao guardar.", L"Kies een afbeelding. Die wordt bij opslaan geschreven.", L"Wybierz obraz. Zapis do pliku przy zapisie.", L"Secim icin resim sec. Kaydedince dosyaya yazilir."));
+		LL14(L"選択行へ付ける画像を選びます。保存するまでファイルには書きません。", L"Pick an image for the selection. It is written when you save.", L"Choisit une image. Elle est ecrite à l'enregistrement.", L"Sceglie un'immagine. Viene scritta al salvataggio.", L"Elige una imagen. Se escribe al guardar.", L"선택 행에 넣을 이미지를 고릅니다. 저장할 때 파일에 씁니다.", L"为所选行选图片。保存时才写入文件。", L"اختر صورة للتحديد. تُكتب عند الحفظ.", L"Выбрать картинку. В файл пишется при сохранении.", L"Bild waehlen. Geschrieben wird beim Speichern.", L"Escolher uma imagem. E gravada ao guardar.", L"Kies een afbeelding. Die wordt bij opslaan geschreven.", L"Wybierz obraz. Zapis do pliku przy zapisie.", L"Secim için resim seç. Kaydedince dosyaya yazilir."));
 	menu.AddCommand(TG_M_UNCOVER,
-		LL14(L"ジャケットの指定を外す", L"Clear pending cover", L"Retirer la pochette choisie", L"Togli la copertina scelta", L"Quitar la portada elegida", L"재킷 지정 해제", L"取消封面指定", L"إلغاء الغلاف المحدد", L"Снять выбранную обложку", L"Gewaehltes Cover weg", L"Tirar a capa escolhida", L"Gekozen hoes weg", L"Cofnij wybrana okladke", L"Secilen kapagi kaldir"),
-		LL14(L"まだ保存していないジャケット指定だけを外します。", L"Clears a cover that has not been saved yet.", L"Retire une pochette pas encore enregistree.", L"Toglie una copertina non ancora salvata.", L"Quita una portada que aun no se guardo.", L"아직 저장하지 않은 재킷 지정만 해제합니다.", L"只取消还没保存的封面。", L"يلغي غلافًا لم يُحفظ بعد.", L"Снимает обложку, которая ещё не сохранена.", L"Entfernt ein Cover, das noch nicht gespeichert ist.", L"Tira uma capa que ainda nao foi guardada.", L"Haalt een hoes weg die nog niet is opgeslagen.", L"Cofa okladke, ktorej jeszcze nie zapisano.", L"Henuz kaydedilmemis kapagi kaldirir."));
+		LL14(L"ジャケットの指定を外す", L"Clear pending cover", L"Retirer la pochette choisie", L"Togli la copertina scelta", L"Quitar la portada elegida", L"재킷 지정 해제", L"取消封面指定", L"إلغاء الغلاف المحدد", L"Снять выбранную обложку", L"Gewaehltes Cover weg", L"Tirar a capa escolhida", L"Gekozen hoes weg", L"Cofnij wybrana okladke", L"Seçilen kapagi kaldir"),
+		LL14(L"まだ保存していないジャケット指定だけを外します。", L"Clears a cover that has not been saved yet.", L"Retire une pochette pas encore enregistree.", L"Toglie una copertina non ancora salvata.", L"Quita una portada que aun no se guardo.", L"아직 저장하지 않은 재킷 지정만 해제합니다.", L"只取消还没保存的封面。", L"يلغي غلافًا لم يُحفظ بعد.", L"Снимает обложку, которая ещё не сохранена.", L"Entfernt ein Cover, das noch nicht gespeichert ist.", L"Tira uma capa que ainda não foi guardada.", L"Haalt een hoes weg die nog niet is opgeslagen.", L"Cofa okladke, ktorej jeszcze nie zapisano.", L"Henuz kaydedilmemis kapagi kaldirir."));
 	menu.AddCommand(TG_M_LYR,
-		LL14(L"歌詞を選択行へ", L"Lyrics to selection", L"Paroles vers la selection", L"Testo alla selezione", L"Letra a la seleccion", L"가사를 선택에", L"歌词写入所选", L"الكلمات إلى التحديد", L"Текст в выбор", L"Text in Auswahl", L"Letra na selecao", L"Tekst naar selectie", L"Tekst do zaznaczenia", L"Sozler secime"),
-		LL14(L"右の歌詞を、選択している行へ入れます。", L"Put the lyrics on the right into the selected rows.", L"Met les paroles de droite dans la selection.", L"Mette il testo a destra nella selezione.", L"Pone la letra de la derecha en la seleccion.", L"오른쪽 가사를 선택 행에 넣습니다.", L"把右边的歌词写入所选行。", L"يضع كلمات اليمين في الصفوف المحددة.", L"Текст справа попадает в выбранные строки.", L"Den Text rechts in die Auswahl schreiben.", L"Poem a letra da direita na selecao.", L"Zet de tekst rechts in de selectie.", L"Wstawia tekst z prawej do zaznaczenia.", L"Sagdaki sozu secili satirlar koyar."));
+		LL14(L"歌詞を選択行へ", L"Lyrics to selection", L"Paroles vers la sélection", L"Testo alla selezione", L"Letra a la selección", L"가사를 선택에", L"歌词写入所选", L"الكلمات إلى التحديد", L"Текст в выбор", L"Text in Auswahl", L"Letra na selecao", L"Tekst naar selectie", L"Tekst do zaznaczenia", L"Sozler seçime"),
+		LL14(L"右の歌詞を、選択している行へ入れます。", L"Put the lyrics on the right into the selected rows.", L"Met les paroles de droite dans la sélection.", L"Mette il testo a destra nella selezione.", L"Pone la letra de la derecha en la selección.", L"오른쪽 가사를 선택 행에 넣습니다.", L"把右边的歌词写入所选行。", L"يضع كلمات اليمين في الصفوف المحددة.", L"Текст справа попадает в выбранные строки.", L"Den Text rechts in die Auswahl schreiben.", L"Poem a letra da direita na selecao.", L"Zet de tekst rechts in de selectie.", L"Wstawia tekst z prawej do zaznaczenia.", L"Sagdaki sozu seçili satirlar koyar."));
 	menu.AddSeparator();
 	menu.AddCommand(TG_M_EDITCELL,
 		LL14(L"このセルを編集", L"Edit this cell", L"Modifier cette cellule", L"Modifica questa cella", L"Editar esta celda", L"이 칸 편집", L"编辑此格", L"تحرير هذه الخلية", L"Править эту ячейку", L"Diese Zelle bearbeiten", L"Editar esta celula", L"Deze cel bewerken", L"Edytuj te komorke", L"Bu hucreyi duzenle"),
-		LL14(L"選んだ列をその場で編集します。", L"Edit the chosen column in place.", L"Modifie la colonne choisie sur place.", L"Modifica la colonna scelta sul posto.", L"Edita la columna elegida en el sitio.", L"고른 열을 그 자리에서 고칩니다.", L"就地编辑所选列。", L"يحرر العمود المختار في مكانه.", L"Править выбранный столбец на месте.", L"Die gewaehlte Spalte an Ort und Stelle bearbeiten.", L"Edita a coluna escolhida no lugar.", L"Bewerk de gekozen kolom ter plekke.", L"Edytuj wybrana kolumne w miejscu.", L"Secilen sutunu yerinde duzenler."));
+		LL14(L"選んだ列をその場で編集します。", L"Edit the chosen column in place.", L"Modifie la colonne choisie sur place.", L"Modifica la colonna scelta sul posto.", L"Edita la columna elegida en el sitio.", L"고른 열을 그 자리에서 고칩니다.", L"就地编辑所选列。", L"يحرر العمود المختار في مكانه.", L"Править выбранный столбец на месте.", L"Die gewaehlte Spalte an Ort und Stelle bearbeiten.", L"Edita a coluna escolhida no lugar.", L"Bewerk de gekozen kolom ter plekke.", L"Edytuj wybrana kolumne w miejscu.", L"Seçilen sutunu yerinde düzenler."));
 	menu.AddCommand(TG_M_SAVE,
 		LL14(L"保存", L"Save", L"Enregistrer", L"Salva", L"Guardar", L"저장", L"保存", L"حفظ", L"Сохранить", L"Speichern", L"Guardar", L"Opslaan", L"Zapisz", L"Kaydet"),
 		LL14(L"変えた行だけをファイルへ書きます。Ctrl+S と同じです。", L"Write only changed rows. Same as Ctrl+S.", L"Ecrit seulement les lignes changees. Comme Ctrl+S.", L"Scrive solo le righe cambiate. Come Ctrl+S.", L"Escribe solo las filas cambiadas. Igual que Ctrl+S.", L"바뀐 행만 파일에 씁니다. Ctrl+S 와 같습니다.", L"只把改过的行写入文件。与 Ctrl+S 相同。", L"يكتب الصفوف المتغيرة فقط. مثل Ctrl+S.", L"Пишет только изменённые строки. Как Ctrl+S.", L"Schreibt nur geaenderte Zeilen. Wie Strg+S.", L"Grava so as linhas alteradas. Igual a Ctrl+S.", L"Schrijft alleen gewijzigde rijen. Hetzelfde als Ctrl+S.", L"Zapisuje tylko zmienione wiersze. Jak Ctrl+S.", L"Sadece degisen satirlari yazar. Ctrl+S ile ayni."));

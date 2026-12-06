@@ -1,0 +1,154 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="it">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Comandi estesi dell'MML SASAMI</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommario</a></div>
+<div class="langbar"><a href="../ja/sasami-mml-ext.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mml-ext.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mml-ext.htm">Français</a> &nbsp;|&nbsp; <b>Italiano</b> &nbsp;|&nbsp; <a href="../es/sasami-mml-ext.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mml-ext.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mml-ext.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mml-ext.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mml-ext.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mml-ext.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mml-ext.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mml-ext.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mml-ext.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mml-ext.htm">Türkçe</a></div>
+
+<h1>Comandi estesi dell'MML SASAMI</h1>
+
+<p class="lead">Sono i comandi estesi di SASAMIM.HLP. In testa c'è <code>@</code> oppure <code>$</code>, e di regola sono maiuscole a mezza larghezza. Scala e istruzioni standard sono in <a href="sasami-mml.htm">MML (MICP)</a>. I comandi con ※, nel vecchio help, dopo l'emissione prendono una pausa dalla semicroma in su, fino alla semibiscroma e oltre.</p>
+<div class="note"><span class="label">Nota</span>
+<p>A destra c'è il Composer di testo di adesso. «Si scarta» salta la lettura insieme agli argomenti. Il numero di <code>@</code> è il numero di programma, <code>@V</code> è il volume, <code>@P</code> è l'altezza, e <code>@R</code> e <code>@r</code> restano come la stessa istruzione a 3 interi. I comandi di <code>$</code> escono in MIDI. Un <code>$</code> che non è un comando si salta solo come separatore. I nomi <code>@PROG</code> <code>@BANK</code> <code>@CC</code> <code>@DRUM</code> sono la scrittura di <a href="sasami-composer.htm">Composer</a>, distinta dai comandi di una lettera di questa tabella.</p>
+</div>
+<h2>@ volume, timbro e banco</h2>
+<table class="grid">
+<tr><th>Comando</th><th>Intervallo</th><th>Predefinito</th><th>Significato</th><th>Adesso</th></tr>
+<tr><td><code>@M n</code> ※</td><td>0～127</td><td>127</td><td>Volume master. Tutto il modulo.</td><td>Si scarta</td></tr>
+<tr><td><code>@N n</code></td><td>0～127</td><td>100</td><td>Volume della nota.</td><td>Lo emette (velocity. Come <code>v</code>)</td></tr>
+<tr><td><code>@E n</code></td><td>0～127</td><td>127</td><td>Expression. Ritocco con il volume della parte posto a 127.</td><td>Si scarta</td></tr>
+<tr><td><code>@N[:m][:k][:l]</code></td><td>1～128</td><td>1</td><td>Timbro. Senza omissioni: n=88, m=55, k=XG, l=GM. Se si omette tutto, 55/88/XG/GM hanno lo stesso numero. Se si omette solo k: n=88, m=55, e XG e GM sono m. Lv2 è @88Pro:88:XG:GM. Esempi <code>@10</code>, <code>@5:8</code>, <code>@1:2:3</code>.</td><td><code>@numero</code> e <code>@numero:numero</code> sono il programma</td></tr>
+<tr><td><code>@V n[:m][:k][:l]</code></td><td>0～127</td><td>117</td><td>Volume della traccia. L'omissione di m e k è come per il timbro.</td><td>Lo emette (il primo numero)</td></tr>
+<tr><td><code>@B n[:m][:k][:l]</code></td><td>0～127</td><td>0</td><td>Banco (CC0). Dopo il timbro non ha effetto. Prima il banco, poi il timbro.</td><td>Si scarta. <code>@BANK</code></td></tr>
+<tr><td><code>@~ n</code></td><td>0～127</td><td>0</td><td>Modulazione. Più è alto, più è ampia.</td><td>Si scarta</td></tr>
+</table>
+<h2>@ altezza</h2>
+<p>Il valore assoluto va da 0 a 16383, e il centro è 8192. Il vecchio help lo dà come 4 ottave. I numeri del semitono sono nella tabella sotto. La variazione relativa, dice, non deve superare 16383 né scendere sotto 0.</p>
+<table class="grid">
+<tr><th>Comando</th><th>Intervallo</th><th>Predefinito</th><th>Significato</th><th>Adesso</th></tr>
+<tr><td><code>@P n</code></td><td>0～16383</td><td>8192</td><td>Valore assoluto del pitch bend.</td><td>Lo emette</td></tr>
+<tr><td><code>@^ n</code></td><td>0～</td><td>—</td><td>Alza di n rispetto alla posizione attuale. Si combina con il loop espanso. Esempio: <code>C4 ｛:48 @^4 ^64 :}</code> è, dopo la semiminima, una salita di 4 a passi di semibiscroma per la durata di una minima puntata.</td><td>Si scarta</td></tr>
+<tr><td><code>@v n</code></td><td>0～</td><td>—</td><td>Abbassa di n. Esempio: <code>C4 ｛:48 @v4 ^64 :}</code>.</td><td><code>@v</code> diventa il volume</td></tr>
+</table>
+<h2>@ batteria, mappa e trasposizione</h2>
+<table class="grid">
+<tr><th>Comando</th><th>Intervallo</th><th>Predefinito</th><th>Significato</th><th>Adesso</th></tr>
+<tr><td><code>@D n</code> ※</td><td>0, 1, 2</td><td>0 (la parte 10 è 1)</td><td>Permesso della batteria. 0 è il normale, 1 e 2 sono la mappa batteria. In XG, 1 e 2 sono uguali. L'XG di Lv2 è 0 timbro, 1=127, 48=Ex, 64=SFX, 126=SFX-K, 127=Drum.</td><td>Si scarta. <code>@DRUM 1</code> / <code>0</code></td></tr>
+<tr><td><code>@W n</code></td><td>0～3</td><td>0</td><td>Mappa SC-55 (88/88Pro). Lv1 è 0=55, 1=88. Lv2 è 0 predefinito, 1=55, 2=88, 3=88Pro. Lv1 e Lv2 non hanno lo stesso significato.</td><td>Si scarta</td></tr>
+<tr><td><code>@K n</code></td><td>52～76</td><td>64</td><td>Tonalità. 64 è senza trasposizione, 65 è +1, 63 è −1. Si può anche a metà brano.</td><td>Si scarta</td></tr>
+</table>
+<h2>@ effetti GS / XG</h2>
+<table class="grid">
+<tr><th>Comando</th><th>Argomenti</th><th>Significato</th><th>Adesso</th></tr>
+<tr><td><code>@R n:m:k</code> ※</td><td>n 0～7、m/k 0～127</td><td>Riverbero GS. n è la macro, m è LEVEL, k è TIME. In XG il numero si converte.</td><td>Resta come 3 interi</td></tr>
+<tr><td><code>@C n:m:k</code> ※</td><td>Lo stesso</td><td>Chorus GS. m è LEVEL, k è RATE. In XG il numero si converte.</td><td>Si scarta</td></tr>
+<tr><td><code>@＜ n</code> ※</td><td>0～127</td><td>Attack rate. Il vecchio help omette la spiegazione.</td><td>Non si compila</td></tr>
+<tr><td><code>@＞ n</code> ※</td><td>0～127</td><td>Release rate. Come sopra.</td><td>Non si compila</td></tr>
+<tr><td><code>@S n</code> ※</td><td>0～127</td><td>Soft. Come sopra.</td><td>Si scarta</td></tr>
+<tr><td><code>@H n</code> ※</td><td>0～127</td><td>Hard. Come sopra.</td><td>Si scarta. L'<code>H n</code> in testa è un'altra istruzione</td></tr>
+</table>
+<h3>Ritocco fine del timbro</h3>
+<p>Il titolo del vecchio help, dopo <code>@</code>, è la voce e il valore. La voce n va da 0 a 7, il valore m da 14 a 114 (64 è 0, da −50 a +50). Il <code>@numero</code> di adesso è il numero di programma, quindi come ritocco fine non resta.</p>
+<table class="grid">
+<tr><th>n</th><th>Voce</th></tr>
+<tr><td>0</td><td>Frequenza del vibrato</td></tr>
+<tr><td>1</td><td>Profondità del vibrato</td></tr>
+<tr><td>2</td><td>Ritardo del vibrato</td></tr>
+<tr><td>3</td><td>Taglio del TVF</td></tr>
+<tr><td>4</td><td>Risonanza del TVF</td></tr>
+<tr><td>5</td><td>Attacco di TVF/TVA</td></tr>
+<tr><td>6</td><td>Decadimento di TVF/TVA</td></tr>
+<tr><td>7</td><td>Rilascio di TVF/TVA</td></tr>
+</table>
+<h3>Ritocco fine del suono di batteria @r</h3>
+<p>Nel vecchio help è <code>@r n:m:k</code>. m è il numero di tasto, e <code>O3C</code> è 36. Composer, adesso, tratta <code>@r</code> come <code>@R</code>: la stessa istruzione a 3 interi.</p>
+<table class="grid">
+<tr><th>n</th><th>Significato di k</th></tr>
+<tr><td>0</td><td>Altezza. Da 0 a 127, 64 è 0. Da −64 a +64 semitoni</td></tr>
+<tr><td>1</td><td>Livello. Da 0 a 127</td></tr>
+<tr><td>2</td><td>Pan. 0 è casuale; da 1 a 64 a 127 è sinistra, centro, destra</td></tr>
+<tr><td>3</td><td>Mandata del riverbero. Da 0 a 127</td></tr>
+<tr><td>4</td><td>Mandata del chorus. Da 0 a 127</td></tr>
+</table>
+<h2>@ exclusive e CC</h2>
+<p>Si scrive su una riga. Esadecimale a 2 cifre. Il separatore è la virgola o lo spazio, e può anche mancare. Da 0 a 9 e da A a F. Checksum finale e F7 li aggiunge il compilatore. Nei dati non si usa FF (il compilatore lo usa come EOE).</p>
+<ul>
+<li><code>@(10,20,30,40,50,60,7F,1F)</code> …… GS fisso. F0 41 10 42 12 in testa è automatico. Si scrivono solo indirizzo e dati. ※</li>
+<li><code>@(M01:F0,41,10,45,12:10,00,00,35,35)</code> …… con modo. 0=55 (88Pro), 1=88, 2=XG. Se ne possono indicare più d'uno. <code>@(M0:</code> è solo 55, <code>@(M02:</code> è 55 e XG. Il confine fra testa e indirizzo è <code>:</code>. Checksum e F7 sono automatici. ※</li>
+<li><code>@(B01,30)</code> oppure <code>@(B 01,30)</code> …… CC. Bn è automatico: si scrivono numero e valore. L'esempio è la modulazione 0x30. ※</li>
+</ul>
+<p>Questi <code>@(</code>, in Composer adesso, non passano come istruzione <code>@</code>. Il SysEx è <code>@EX</code>, il CC qualsiasi è <code>@CC</code>.</p>
+<h2>Istruzioni $</h2>
+<p>In testa c'è <code>$</code>. Maiuscolo. Composer le fa uscire come velocity, CC e SysEx GS/XG. <code>$M</code>, quando il modo del modulo in riproduzione coincide, ferma il seguito di quella parte. La colonna TIME di <code>$CG</code> non ha un indirizzo nel GS: la riceve ma non la emette. Un <code>$</code> che non ha la forma di un comando si salta solo come separatore.</p>
+<table class="grid">
+<tr><th>Comando</th><th>Intervallo</th><th>Significato</th></tr>
+<tr><td><code>$( n</code></td><td>1～99</td><td>Abbassa la velocity di n rispetto a @N. Non controlla l'intervallo 0–127. Esempio <code>@N100 C $(20 C</code></td></tr>
+<tr><td><code>$) n</code></td><td>1～99</td><td>Alza di n. Esempio <code>@N100 C $)20 C</code></td></tr>
+<tr><td><code>$M n</code></td><td>0～3</td><td>In quel modo non esce. 0=55 (88Pro), 1=88, 2=XG, 3=GM (GM2, dalla versione Windows). <code>$M0$M1</code> ferma 55 e 88.</td></tr>
+<tr><td><code>$L</code> / <code>$l</code></td><td>—</td><td>Legato 88Pro on / off. Sono i suoni che hanno : dopo il nome del timbro. Esempio <code>C $L DEFGAB $l</code></td></tr>
+<tr><td><code>$I n</code></td><td>0, 1</td><td>EFX dell'88Pro. 0 off, 1 on.</td></tr>
+<tr><td><code>$(I n:m,…)</code></td><td>n 0～64</td><td>EFX 88Pro. 0 è Thru, da 1 a 64 è il numero. I parametri partono dal numero più basso. L'omissione è una casella vuota (<code>,,</code>). Se il numero non coincide, è un errore. Dopo l'esecuzione si possono usare $+ e $# (CC16 e CC17).</td></tr>
+<tr><td><code>$+ n</code> / <code>$# n</code></td><td>0～127</td><td>Parametro + / parametro # dell'EFX. Predefinito 0.</td></tr>
+</table>
+<h3>Come si scrive $(I</h3>
+<ul>
+<li><code>$(I37)</code> …… EFX 37 (OD→Delay). I parametri sono i valori iniziali.</li>
+<li><code>$(I37:50,,02,01,30,)</code> …… Drive a 50, il pan è omesso, Amp è 2, il tempo di delay è 30. Il resto è omesso.</li>
+<li><code>$(I37:50,40,02,01,30,40,7f,40,40,40,7f)</code> …… si scrivono tutti i parametri.</li>
+</ul>
+<h3>Scrivere GS / XG tutti insieme</h3>
+<p>L'omissione è <code>,,</code>. La famiglia GS è decimale, la famiglia XG è esadecimale a 2 cifre (come <code>$(I</code>). Il numero 0 non si può usare.</p>
+<table class="grid">
+<tr><th>Comando</th><th>Contenuto</th></tr>
+<tr><td><code>$RG(...)</code></td><td>Riverbero GS. Macro, PRE-LPF, LEVEL, TIME, DELAY FEEDBACK, PREDELAY[88]</td></tr>
+<tr><td><code>$CG(...)</code></td><td>Chorus GS. Macro, PRE-LPF, LEVEL, TIME, FEEDBACK, DELAY, RATE, DEPTH, SEND Rev, SEND Del[88]</td></tr>
+<tr><td><code>$VG(...)</code></td><td>Delay GS (da 88 in su). Macro, PRE-LPF, T.Center, T.R.Left, T.R.Right, L.Center, L.Left, L.Right, LEVEL, FEEDBACK, SEND Rev</td></tr>
+<tr><td><code>$RX(...)</code></td><td>Riverbero XG. Numero e 13 parametri. Se si segue lo standard, da 1 a 8. Sono citati anche i 9–12 del MU80.</td></tr>
+<tr><td><code>$CX(...)</code></td><td>Chorus XG. Numero e 10 parametri. Se si segue lo standard, da 1 a 8.</td></tr>
+<tr><td><code>$VX(...)</code></td><td>Variazione XG. Il numero di parametri dipende dal tipo. Se si segue lo standard, da 1 a 38. Sono citati anche i 39–44 del MU80.</td></tr>
+</table>
+<h2>Numeri dell'altezza</h2>
+<p>Il vecchio help scrive «1 semitono è 341,333 Hz, il riferimento è 8192 Hz». Il nome dell'unità è Hz, ma il valore che si inserisce è lo 0–16383 di <code>@P</code>. 8192 è il do centrale. Le parentesi sono il nome della nota con riferimento a C; il numero è la differenza in semitoni.</p>
+<pre class="fig">Semit. +24   +12    +0    -12    -24
+Nota   C     C      C     C      C
+@P   16383 12287  8192  4095    0
+
+Il semitono accanto è circa 341,33. Esempio: +1 (C#) = 8533, −1 (B) = 7850.</pre>
+<table class="grid">
+<tr><th>Semitono</th><th>@P</th><th>Semitono</th><th>@P</th><th>Semitono</th><th>@P</th></tr>
+<tr><td>+24</td><td>16383</td><td>+8</td><td>10922</td><td>−8</td><td>5461</td></tr>
+<tr><td>+23</td><td>16042</td><td>+7</td><td>10571</td><td>−9</td><td>5119</td></tr>
+<tr><td>+22</td><td>15701</td><td>+6</td><td>10239</td><td>−10</td><td>4778</td></tr>
+<tr><td>+21</td><td>15359</td><td>+5</td><td>9898</td><td>−11</td><td>4437</td></tr>
+<tr><td>+20</td><td>15018</td><td>+4</td><td>9557</td><td>−12</td><td>4095</td></tr>
+<tr><td>+19</td><td>14677</td><td>+3</td><td>9215</td><td>−13</td><td>3754</td></tr>
+<tr><td>+18</td><td>14335</td><td>+2</td><td>8874</td><td>−14</td><td>3413</td></tr>
+<tr><td>+17</td><td>13994</td><td>+1</td><td>8533</td><td>−15</td><td>3071</td></tr>
+<tr><td>+16</td><td>13653</td><td>0</td><td>8192</td><td>−16</td><td>2730</td></tr>
+<tr><td>+15</td><td>13311</td><td>−1</td><td>7850</td><td>−17</td><td>2389</td></tr>
+<tr><td>+14</td><td>12970</td><td>−2</td><td>7509</td><td>−18</td><td>2047</td></tr>
+<tr><td>+13</td><td>12629</td><td>−3</td><td>7167</td><td>−19</td><td>1706</td></tr>
+<tr><td>+12</td><td>12287</td><td>−4</td><td>6826</td><td>−20</td><td>1365</td></tr>
+<tr><td>+11</td><td>11946</td><td>−5</td><td>6485</td><td>−21</td><td>1023</td></tr>
+<tr><td>+10</td><td>11605</td><td>−6</td><td>6143</td><td>−22</td><td>682</td></tr>
+<tr><td>+9</td><td>11263</td><td>−7</td><td>5802</td><td>−23</td><td>341</td></tr>
+<tr><td></td><td></td><td></td><td></td><td>−24</td><td>0</td></tr>
+</table>
+<div class="related"><span class="label">Vedi anche</span><ul><li><a href="sasami-mml.htm">MML SASAMI (MICP standard)</a></li><li><a href="sasami-composer.htm">Compositore «Sasami☆Mi»</a></li><li><a href="sasami-mpy.htm">Comandi SASAMI .mpy (tutti)</a></li><li><a href="midi-monitor.htm">Monitor FM/MIDI</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Indietro: <a href="sasami-mml.htm">MML SASAMI (MICP standard)</a></span>
+<span class="next">Avanti: <a href="sasami-fpy.htm">Comandi SASAMI .fpy (tutti)</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommario</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lettore « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pt">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .mpsmv — diferença em relação ao .mpw2</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Conteúdo</a></div>
+<div class="langbar"><a href="../ja/sasami-mpsmv.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpsmv.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpsmv.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpsmv.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpsmv.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mpsmv.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mpsmv.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mpsmv.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mpsmv.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mpsmv.htm">Deutsch</a> &nbsp;|&nbsp; <b>Português</b> &nbsp;|&nbsp; <a href="../nl/sasami-mpsmv.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mpsmv.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mpsmv.htm">Türkçe</a></div>
+
+<h1>SASAMI .mpsmv — diferença em relação ao .mpw2</h1>
+
+<p class="lead">O corpo MIDI do .mpsmv é <a href="sasami-mpw2.htm">.mpw2</a> (ou seja, as instruções de <a href="sasami-mpy.htm">.mpy</a>). No fim do arquivo vem o trailer MPW3, e o host põe um VST como o HALion na parte. Não é o fmmidi de dentro do KPI: é o mesmo caminho de <a href="vst-midi.htm">Tocar .mid com VST</a> do programa.</p>
+<h2>Trailer MPW3</h2>
+<p>Logo depois do corpo MIDI, a mágica <code>MPW3</code>, seguida da versão u32 (1 ou 2). Depois disso, 32 partes.</p>
+<table class="grid">
+<tr><th>Coluna</th><th>Tamanho</th><th>Conteúdo</th></tr>
+<tr><td>Caminho</td><td>520 bytes</td><td>Caminho VST equivalente a UTF-16. <code>@VST"…"</code> / Tone da partitura.</td></tr>
+<tr><td>prog / msb / lsb / forceCh</td><td>4 bytes cada</td><td><code>@PROG</code> <code>@BANK</code>. forceCh fixa o canal MIDI real.</td></tr>
+<tr><td>compLen + blob</td><td>4+variável</td><td>Estado completo. <code>@VSTSTATEB64</code> (a continuação é <code>@VSTSTATEB64+</code>).</td></tr>
+<tr><td>ctrlLen + blob</td><td>4+variável</td><td>Só parâmetros. <code>@VSTCTRLB64</code>.</td></tr>
+</table>
+<p>Quando a versão é 2 ou mais e há macro, depois do trailer vêm <code>MACR</code> + quantidade, nome de 64 wchar, tamanho do corpo e corpo. <code>@MACRO name ｛…｝</code> / <code>@CALL name</code>.</p>
+<h2>FX de inserção</h2>
+<p><code>@VSTFX slot "path"</code> e <code>@VSTFXSTATEB64 slot</code>. Insert FX da partitura. O programa entra na cadeia VST da parte (área estendida do trailer).</p>
+<h2>Instruções que o Composer muda no corpo</h2>
+<table class="grid">
+<tr><th>Composer</th><th>.mpy/.mpw2</th><th>.mpsmv</th></tr>
+<tr><td><code>@CC n,v</code></td><td>Faz o formato ser .mpsmv</td><td>Continua cmd41</td></tr>
+<tr><td><code>@MOD @SOFT @SOST @REV @CHO</code></td><td>Faz o formato ser .mpsmv</td><td>cmd41 (CC1/67/66/91/93). Não cai para o cmd6/17/18 clássico</td></tr>
+<tr><td><code>@SVIB @STREM @SPAN</code></td><td>Subdivide em altura e outros</td><td>A mesma subdivisão (não emite cmd46)</td></tr>
+<tr><td><code>@SPORTA</code></td><td>Subdivisão</td><td>A mesma subdivisão (não emite cmd47)</td></tr>
+<tr><td><code>｛:n … ｝:</code></td><td>Expansão no texto</td><td>Nativo de cmd23/24 (sem expandir)</td></tr>
+<tr><td><code>@METER</code> / <code>@TS</code></td><td>Formato .mpsmv</td><td>Para a grade da partitura (não é instrução de fluxo)</td></tr>
+<tr><td>Família <code>@VST</code></td><td>O formato muda</td><td>Para o trailer</td></tr>
+<tr><td><code>@MACRO</code> / <code>@CALL</code></td><td>O formato muda</td><td>Rodapé MACR. A chamada pode ser expandida na compilação</td></tr>
+</table>
+<h2>Quando o Composer escolhe .mpsmv</h2>
+<ul>
+<li>Há <code>@VST</code>, <code>@VSTSTATEB64</code>, <code>@VSTCTRLB64</code> e <code>@VSTFX</code>.</li>
+<li><code>@METER</code> / <code>@TS</code>。</li>
+<li><code>@MACRO</code> / <code>@CALL</code>。</li>
+<li><code>@CC</code> / <code>@MOD</code> / <code>@SOFT</code> / <code>@SOST</code> / <code>@REV</code> / <code>@CHO</code> (e os nomes alternativos CHORUS/REVERB).</li>
+<li>O texto tem o nativo <code>｛:</code>.</li>
+<li>O Tone da partitura tem caminho de VST.</li>
+</ul>
+<h2>Caminho de reprodução</h2>
+<p>O programa lê o trailer, abre o VST de cada parte e manda para essa parte as notas equivalentes ao SMF. Não vira o piano GM do mapeador MIDI. A troca de <code>kbsasami.vst</code> e raira=1 é para o midPlayPrefer da lista de reprodução (fmmidi do KPI ou host VST).</p>
+<h2>B64 da interface de texto</h2>
+<p>Um <code>@VSTSTATEB64</code> longo pode ser mostrado abreviado com «dobrar B64». Ao salvar e ao compilar, volta à linha completa.</p>
+<div class="tip"><span class="label">Dica</span>
+<p>O dicionário dos números de instrução é <a href="sasami-mpy.htm">Tudo do .mpy</a>; aninhamento e 64 canais são <a href="sasami-mpw2.htm">.mpw2</a>; esta página é só o trailer e a família que não se expande.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>O nome temporário da pré-visualização fica <code>ogg_sasami_score.mpsmv</code> e outros. Se não quiser que fique na lista de reprodução, apague.</p>
+</div>
+<div class="related"><span class="label">Ver também</span><ul><li><a href="sasami-composer.htm">Composição «Sasami☆Mi»</a></li><li><a href="sasami-fpy.htm">Comandos SASAMI .fpy (todos)</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — diferença em relação ao .fpy</a></li><li><a href="sasami-mpy.htm">Comandos SASAMI .mpy (todos)</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — diferença em relação ao .mpy</a></li><li><a href="kpi.htm">Ampliar formatos com plug-ins KPI</a></li><li><a href="formats.htm">Formatos e títulos compatíveis</a></li><li><a href="midi-monitor.htm">Monitor FM/MIDI</a></li><li><a href="vst-midi.htm">Tocar .mid com instrumento VST</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="sasami-mpw2.htm">SASAMI .mpw2 — diferença em relação ao .mpy</a></span>
+<span class="next">Seguinte: <a href="games.htm">Brincadeiras extras</a> &#187;</span>
+<span class="up"><a href="index.htm">Conteúdo</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reprodutor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

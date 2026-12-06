@@ -1,0 +1,51 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .mpw2 — .mpy'den fark</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/sasami-mpw2.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpw2.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpw2.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpw2.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpw2.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mpw2.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mpw2.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mpw2.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mpw2.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mpw2.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpw2.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mpw2.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mpw2.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>SASAMI .mpw2 — .mpy'den fark</h1>
+
+<p class="lead">.mpw2'nin akış komutları <a href="sasami-mpy.htm">.mpy komutları</a> ile aynı numaradır. Fark dosya başı, iz tablosu ve iç içe döngüyü olduğu gibi tutabilmesidir. VST ve makro <a href="sasami-mpsmv.htm">.mpsmv</a>dir.</p>
+<h2>Başlık farkı</h2>
+<ul>
+<li>Baş <code>EE EE EE CR LF</code> ve ASCII <code>SASAMI MPY Ver2.2</code>.</li>
+<li>İz tablosu 0x200'den 24 bit adres artı 1 bayt part. En çok 64 tane.</li>
+<li>0x82＝dualPort (1 ise kapı 2'yi kullanan cmd38 yaşar). 0x83＝1 (wide).</li>
+<li>Parça adı yeri .mpy ile aynı 0x160.</li>
+</ul>
+<h2>Akışta değişmeyen</h2>
+<p>cmd10 / cmd24 atlama hedefi .mpy ile aynı 16 bit mutlaktır (0x1xxx). 24 bit olan yalnızca iz tablosudur. Burası 24 bit okunursa döngü bozulur.</p>
+<h2>İç içe döngü</h2>
+<p>cmd23/24 yığını en çok 16 kattır. Composer <code>|:n</code> iç içeliği 2 kat ve üzeriyse <b>.mpw2</b> yapar. Yalnızca 1 kat ise .mpy kalsa da aynı sestir.</p>
+<h2>Çift kapı</h2>
+<p>cmd38 o izden sonrasını kapı 2'ye gönderir. Başlık 0x82 0 ise kapı 2 açılmaz. Metindeki <code>[port:ch]</code> buna karşılıktır.</p>
+<h2>Composer'ın .mpw2 seçtiği zaman</h2>
+<ul>
+<li>MIDI'de döngü iç içeliği ≥ 2.</li>
+<li>VST / <code>@CC</code> / yerel <code>｛:</code> / <code>@MACRO</code> yoktur.</li>
+<li>Partisyonda 32 kanal üstü veya dual port kullanılan kayıt.</li>
+</ul>
+<p><code>@SVIB</code> / <code>@STREM</code> / <code>@SPAN</code> / <code>@SPORTA</code> .mpw2'de de klasik komuta açılır. Oynatıcı cmd46/47 okuyabilir ama Composer çıkarmaz.</p>
+<div class="tip"><span class="label">İpucu</span>
+<p>SMF dönüşüm ses kaynağı (55map / 88map / XG vb.) .mpy'de de .mpw2'de de aynı <code>kbsasami.midimode</code>dur.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="sasami-composer.htm">Beste "Sasami☆Mi"</a></li><li><a href="sasami-fpy.htm">SASAMI .fpy komutları (tümü)</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — .fpy'den fark</a></li><li><a href="sasami-mpy.htm">SASAMI .mpy komutları (tümü)</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — .mpw2'den fark</a></li><li><a href="kpi.htm">KPI eklentileriyle biçim ekleme</a></li><li><a href="formats.htm">Desteklenen biçimler ve yapıtlar</a></li><li><a href="midi-monitor.htm">FM/MIDI izleyici</a></li><li><a href="vst-midi.htm">.mid dosyasını VST ile çalma</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="sasami-mpy.htm">SASAMI .mpy komutları (tümü)</a></span>
+<span class="next">Sonraki: <a href="sasami-mpsmv.htm">SASAMI .mpsmv — .mpw2'den fark</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

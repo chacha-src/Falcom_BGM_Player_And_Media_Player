@@ -1,0 +1,73 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Zmieniacz głosu</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Spis treści</a></div>
+<div class="langbar"><a href="../ja/voice.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/voice.htm">English</a> &nbsp;|&nbsp; <a href="../fr/voice.htm">Français</a> &nbsp;|&nbsp; <a href="../it/voice.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/voice.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/voice.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/voice.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/voice.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/voice.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/voice.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/voice.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/voice.htm">Nederlands</a> &nbsp;|&nbsp; <b>Polski</b> &nbsp;|&nbsp; <a href="../tr/voice.htm">Türkçe</a></div>
+
+<h1>Zmieniacz głosu</h1>
+
+<p class="lead">Głos wchodzący z mikrofonu od razu zmienia na inny i wysyła. Męski na żeński albo odwrotnie. Da się wybrać też efekty takie jak robot albo radio. Zmienionego głosu da się użyć jako wejścia mikrofonu innych aplikacji.</p>
+<h2>Jak zacząć</h2>
+<ol>
+<li>W <b>Wejściu</b> wybierz mikrofon. Gdy go nie ma, naciśnij „Wykryj ponownie”.</li>
+<li>W <b>Wyjściu</b> wybierz, dokąd ma iść przetworzony głos. Do samego słuchania wystarczą głośniki albo słuchawki.</li>
+<li>Z <b>Ustawienia</b> wybierz rodzaj głosu.</li>
+<li>Naciśnij „Start”. Suwaki da się ruszać także w trakcie pracy.</li>
+</ol>
+<h2>Rodzaje ustawień</h2>
+<dl>
+<dt>Podstawowe</dt>
+<dd>Standard (dźwięk źródłowy), mężczyzna na kobietę (standard), kobieta na mężczyznę (standard), głos dziewczęcy, głos chłopięcy, głos niski, robot, radio i telefon, chipmunk, własne.</dd>
+<dt>Odmiany mężczyzna na kobietę</dt>
+<dd>Uczennica liceum, studentka, wyższy głos kobiecy, niższy głos kobiecy, starsza kobieta, dziewczynka ze szkoły podstawowej, dziewczyna z gimnazjum.</dd>
+<dt>Odmiany kobieta na mężczyznę</dt>
+<dd>Wyższy głos męski, niższy głos męski, młodzieniec, starszy mężczyzna, chłopiec ze szkoły podstawowej, chłopak z gimnazjum.</dd>
+</dl>
+<h2>Drobne suwaki</h2>
+<dl>
+<dt>Pitch</dt>
+<dd>To wysokość głosu. Do głosu żeńskiego podnosisz.</dd>
+<dt>Form (formant)</dt>
+<dd>Element odpowiadający długości traktu głosowego. Dla głosu żeńskiego naturalne jest około 110–120%. <b>Sztuka w tym, żeby nie dawać tej samej wartości co Pitch</b>. Gdy są równe, mocno wychodzi tak zwany głos przebrania.</dd>
+<dt>Gain</dt>
+<dd>To wielkość wyjścia.</dd>
+<dt>Bright (jasność)</dt>
+<dd>To obecność głosu.</dd>
+<dt>Breath (oddech)</dt>
+<dd>To ilość składnika oddechu.</dd>
+<dt>Quality</dt>
+<dd>To wybór między niskim opóźnieniem a wysoką jakością. Do rozmowy pasuje niskie opóźnienie, do nagrania wysoka jakość.</dd>
+<dt>FX</dt>
+<dd>Efekt: brak, robot albo radio i telefon.</dd>
+</dl>
+<h2>Słuchanie też własnego głosu</h2>
+<p>Gdy zaznaczysz „Monitor też dla mnie”, zmieniony głos wraca też do Ciebie. Przy regulacji wygodnie to zostawić włączone.</p>
+<h2>Użycie w innych aplikacjach</h2>
+<p>Gdy chcesz użyć w programie do rozmów takim jak Discord, jako wyjście wybierz urządzenie wirtualne w rodzaju <b>wirtualnego kabla audio</b>, a po stronie programu do rozmów wskaż to samo urządzenie jako wejście mikrofonu.</p>
+<h2>Nałożenie na nagranie i transmisję</h2>
+<p>Gdy w <a href="capture.htm">Nagrywaniu ekranu</a> albo w domieszce mikrofonu <a href="wav-save.htm">Zapisu do WAV</a> włączysz „Zastosuj VC”, na mikrofon wchodzi głos z tego samego ustawienia. Nie trzeba ustawiać dwa razy.</p>
+<div class="tip"><span class="label">Wskazówka</span>
+<p>Silnik dzieli składnik traktu głosowego przez LPC i na pozostałą część, odpowiadającą fałdom, zawsze nakłada zmianę wysokości. Dlatego nawet cichy głos nie przechodzi bez zmiany i zmienia się wyraźnie.</p>
+</div>
+<div class="note"><span class="label">Uwaga</span>
+<p>Gdy urządzenie wybrane jako wyjście jest używane przez <a href="mirror.htm">Jednoczesne wyjście na drugie głośniki</a>, wychodzi komunikat o kolizji wyjścia. Jedno z nich ustaw na inne urządzenie.</p>
+</div>
+<div class="related"><span class="label">Zobacz też</span><ul><li><a href="capture.htm">Nagrywanie ekranu</a></li><li><a href="wav-save.htm">Zapis do WAV</a></li><li><a href="mirror.htm">Jednoczesne wyjście na drugie głośniki</a></li><li><a href="tools.htm">Dołączone narzędzia</a></li><li><a href="render.htm">Ustawienia renderowania</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Wstecz: <a href="tools.htm">Dołączone narzędzia</a></span>
+<span class="next">Dalej: <a href="tuner.htm">Ćwiczenia z tunerem</a> &#187;</span>
+<span class="up"><a href="index.htm">Spis treści</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Odtwarzacz „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

@@ -553,7 +553,7 @@ static CString UpdateBusyRestartText()
 	return LL14(
 		L"再起動しています…",
 		L"Restarting…",
-		L"Redemarrage…",
+		L"Redémarrage…",
 		L"Riavvio…",
 		L"Reiniciando…",
 		L"다시 시작하는 중…",
@@ -564,7 +564,7 @@ static CString UpdateBusyRestartText()
 		L"A reiniciar…",
 		L"Opnieuw starten…",
 		L"Ponowne uruchamianie…",
-		L"Yeniden baslatiliyor…");
+		L"Yeniden başlatiliyor…");
 }
 
 static CString UpdateBusyCheckText()
@@ -2233,7 +2233,7 @@ static bool DoManualUpdateToDownloads(const CString& updateUrl, time_t serverTim
 			L"Download falhou.\nVerifique sua conexao de rede.",
 			L"Download mislukt.\nControleer uw netwerkverbinding.",
 			L"Pobieranie nie powiodlo sie.\nSprawdz polaczenie sieciowe.",
-			L"Indirme basarisiz.\nAg baglantisini kontrol edin."));
+			L"Indirme başarısız.\nAg baglantisini kontrol edin."));
 		return false;
 	}
 
@@ -2245,7 +2245,7 @@ static bool DoManualUpdateToDownloads(const CString& updateUrl, time_t serverTim
 		UpdateBusyAlert(LL14(
 			L"ZIPの展開に失敗しました。\nダウンロードフォルダのファイルを確認してください。",
 			L"Failed to extract the ZIP.\nPlease check the files in the Downloads folder.",
-			L"Echec de l'extraction du ZIP.\nVerifiez les fichiers du dossier Telechargements.",
+			L"Échec de l'extraction du ZIP.\nVerifiez les fichiers du dossier Telechargements.",
 			L"Estrazione ZIP non riuscita.\nControlla i file nella cartella Download.",
 			L"Error al extraer el ZIP.\nCompruebe los archivos en Descargas.",
 			L"ZIP 압축 해제에 실패했습니다.\n다운로드 폴더의 파일을 확인하세요.",
@@ -2256,7 +2256,7 @@ static bool DoManualUpdateToDownloads(const CString& updateUrl, time_t serverTim
 			L"Falha ao extrair o ZIP.\nVerifique os arquivos na pasta Downloads.",
 			L"Uitpakken van ZIP mislukt.\nControleer de bestanden in Downloads.",
 			L"Nie udalo sie rozpakowac ZIP.\nSprawdz pliki w folderze Pobrane.",
-			L"ZIP acma basarisiz.\nIndirilenler klasorundeki dosyalari kontrol edin."));
+			L"ZIP acma başarısız.\nIndirilenler klasorundeki dosyaları kontrol edin."));
 		return false;
 	}
 	// ヘルプ CHM は任意（古い ZIP には無い）。あれば一緒に展開
@@ -2333,10 +2333,7 @@ static bool DoManualUpdateToDownloads(const CString& updateUrl, time_t serverTim
 		L"Закройте программу и скопируйте oggYSEDbgm_uni_avx2.exe и ogghost32.exe\n"
 		L"(и oggYSEDbgm_uni_avx2.chm, readme_avx2.txt и папку tacticsbgm при наличии) поверх файлов в папке установки.\n"
 		L"(Папка открыта в Проводнике.)",
-		L"Automatisches Update fehlgeschlagen; Dateien wurden nach Downloads entpackt.\n"
-		L"Beenden Sie das Programm und kopieren Sie oggYSEDbgm_uni_avx2.exe und ogghost32.exe\n"
-		L"(sowie oggYSEDbgm_uni_avx2.chm, readme_avx2.txt und den Ordner tacticsbgm falls vorhanden) uber die Dateien im Installationsordner.\n"
-		L"(Der Ordner wurde im Explorer geoffnet.)",
+		L"Automatisches Update fehlgeschlagen; Dateien wurden nach Downloads entpackt.\nBeenden Sie das Programm und kopieren Sie oggYSEDbgm_uni_avx2.exe und ogghost32.exe\n(sowie oggYSEDbgm_uni_avx2.chm, readme_avx2.txt und den Ordner tacticsbgm falls vorhanden) über die Dateien im Installationsordner.\n(Der Ordner wurde im Explorer geoffnet.)",
 		L"A atualizacao automatica falhou; os arquivos foram extraidos em Downloads.\n"
 		L"Encerre este programa e copie oggYSEDbgm_uni_avx2.exe e ogghost32.exe\n"
 		L"(e oggYSEDbgm_uni_avx2.chm, readme_avx2.txt e a pasta tacticsbgm se houver) sobre os da pasta de instalacao.\n"
@@ -2349,10 +2346,7 @@ static bool DoManualUpdateToDownloads(const CString& updateUrl, time_t serverTim
 		L"Zamknij program i skopiuj oggYSEDbgm_uni_avx2.exe oraz ogghost32.exe\n"
 		L"(oraz oggYSEDbgm_uni_avx2.chm, readme_avx2.txt i folder tacticsbgm jesli sa) na pliki w folderze instalacji.\n"
 		L"(Folder otwarto w Eksploratorze.)",
-		L"Otomatik guncelleme basarisiz; dosyalar Indirilenler klasorune acildi.\n"
-		L"Bu programi kapatip oggYSEDbgm_uni_avx2.exe ve ogghost32.exe dosyalarini\n"
-		L"(varsa oggYSEDbgm_uni_avx2.chm, readme_avx2.txt ve tacticsbgm klasoru de) kurulum klasorundekilerin uzerine kopyalayin.\n"
-		L"(Klasor Gezgin'de acildi.)"));
+		L"Otomatik guncelleme başarısız; dosyalar Indirilenler klasorune acildi.\nBu programi kapatip oggYSEDbgm_uni_avx2.exe ve ogghost32.exe dosyalarıni\n(varsa oggYSEDbgm_uni_avx2.chm, readme_avx2.txt ve tacticsbgm klasoru de) kurulum klasorundekilerin uzerine kopyalayin.\n(Klasör Gezgin'de acildi.)"));
 	return true;
 }
 
@@ -2415,7 +2409,7 @@ BOOL CUpdateAskDlg::OnInitDialog()
 		m_msg.SetWindowText(LL14(
 			L"前回の自動更新が完了していないようです。\n更新ファイルを「ダウンロード」フォルダへ展開し、手動で上書きしますか？",
 			L"The previous automatic update does not appear to have completed.\nExtract the update files to Downloads for a manual overwrite?",
-			L"La precedente mise a jour automatique ne semble pas terminee.\nExtraire les fichiers vers Telechargements pour un remplacement manuel ?",
+			L"La précédente mise a jour automatique ne semble pas terminee.\nExtraire les fichiers vers Telechargements pour un remplacement manuel ?",
 			L"Il precedente aggiornamento automatico non sembra completato.\nEstrarre i file in Download per la sovrascrittura manuale?",
 			L"La actualizacion automatica anterior no parece haberse completado.\n¿Extraer los archivos en Descargas para sobrescribir manualmente?",
 			L"이전 자동 업데이트가 완료되지 않은 것 같습니다.\n다운로드 폴더에 풀어 수동으로 덮어쓰시겠습니까?",
@@ -2423,10 +2417,10 @@ BOOL CUpdateAskDlg::OnInitDialog()
 			L"يبدو أن التحديث التلقائي السابق لم يكتمل.\nهل تريد استخراج الملفات إلى التنزيلات للكتابة اليدوية؟",
 			L"Предыдущее автообновление, похоже, не завершилось.\nРаспаковать файлы в Загрузки для ручной замены?",
 			L"Das vorherige automatische Update scheint nicht abgeschlossen.\nDateien nach Downloads entpacken und manuell uberschreiben?",
-			L"A atualizacao automatica anterior parece nao ter sido concluida.\nExtrair os arquivos em Downloads para substituir manualmente?",
+			L"A atualizacao automatica anterior parece não ter sido concluida.\nExtrair os arquivos em Downloads para substituir manualmente?",
 			L"De vorige automatische update lijkt niet voltooid.\nBestanden uitpakken naar Downloads voor handmatig overschrijven?",
 			L"Poprzednia automatyczna aktualizacja wyglada na niedokonczona.\nRozpakowac pliki do Pobrane w celu recznego nadpisania?",
-			L"Onceki otomatik guncelleme tamamlanmamis gorunuyor.\nManuel uzerine yazma icin Indirilenler klasorune acilsin mi?"));
+			L"Onceki otomatik guncelleme tamamlanmamis gorunuyor.\nManuel uzerine yazma için Indirilenler klasorune acilsin mi?"));
 	} else {
 		m_msg.SetWindowText(LL14(
 			L"アップデートファイルがあります。\n今すぐ更新しますか？",
@@ -2447,8 +2441,8 @@ BOOL CUpdateAskDlg::OnInitDialog()
 	m_dontAsk.SetWindowText(LL14(
 		L"次回から尋ねない", L"Don't ask next time", L"Ne plus demander", L"Non chiedere la prossima volta",
 		L"No preguntar la proxima vez", L"다음부터 묻지 않기", L"下次不再询问", L"عدم السؤال في المرة القادمة",
-		L"Больше не спрашивать", L"Nicht mehr nachfragen", L"Nao perguntar da proxima vez",
-		L"Niet meer vragen", L"Nie pytaj nastepnym razem", L"Bir daha sorma"));
+		L"Больше не спрашивать", L"Nicht mehr nachfragen", L"Não perguntar da proxima vez",
+		L"Niet meer vragen", L"Nie pytaj następnym razem", L"Bir daha sorma"));
 	m_yes.SetWindowText(LL14(L"はい", L"Yes", L"Oui", L"Si", L"Si", L"예", L"是", L"نعم", L"Да", L"Ja", L"Sim", L"Ja", L"Tak", L"Evet"));
 	m_no.SetWindowText(LL14(L"いいえ", L"No", L"Non", L"No", L"No", L"아니요", L"否", L"لا", L"Нет", L"Nein", L"Nao", L"Nee", L"Nie", L"Hayir"));
 	m_dontAsk.SetCheck(BST_CHECKED);
@@ -2456,22 +2450,22 @@ BOOL CUpdateAskDlg::OnInitDialog()
 	m_tooltip.AddTool(&m_dontAsk, LL14(
 		L"オンのままはい／いいえすると、次の起動からはこの確認を出さず、選んだほう（更新する／しない）を使います。",
 		L"If left on, Yes/No is remembered and this prompt is skipped on later launches.",
-		L"Si coche, Oui/Non est memorise et cette demande n'apparait plus au prochain demarrage.",
+		L"Si coche, Oui/Non est memorise et cette demande n'apparait plus au prochain démarrage.",
 		L"Se attivo, Si/No viene ricordato e al prossimo avvio non chiede.",
-		L"Si esta marcado, Si/No se recuerda y no pregunta en el proximo inicio.",
+		L"Si esta marcado, Si/No se recuerda y no pregunta en el próximo inicio.",
 		L"켜 둔 채 예/아니요를 고르면 다음 실행부터 이 확인을 생략하고 선택한 쪽을 씁니다.",
 		L"勾选后点是/否，下次启动不再询问，沿用这次的选择（更新或不更新）。",
 		L"إذا بقي محدداً يُحفظ نعم/لا ولا يظهر هذا السؤال عند التشغيل التالي.",
 		L"Если включено, Да/Нет запоминается, и при следующем запуске окно не показывается.",
 		L"Wenn an: Ja/Nein merken, beim naechsten Start nicht mehr fragen.",
-		L"Se ligado, Sim/Nao fica guardado e nao pergunta na proxima inicializacao.",
+		L"Se ligado, Sim/Não fica guardado e não pergunta na proxima inicialização.",
 		L"Aan laten: Ja/Nee onthouden, bij volgende start niet meer vragen.",
-		L"Gdy wlaczone, Tak/Nie zostaje zapamietane i nastepne uruchomienie nie pyta.",
+		L"Gdy włączone, Tak/Nie zostaje zapamietane i nastepne uruchomienie nie pyta.",
 		L"Acik birakilirsa Evet/Hayir hatirlanir, sonraki acilista sorulmaz."));
 	m_tooltip.AddTool(&m_yes, LL14(
 		L"今すぐ更新します。次回から尋ねないがオンなら、次の起動では新しい版があれば自動で更新します。",
 		L"Update now. If Don't ask is on, later launches update automatically when a newer build exists.",
-		L"Mettre a jour maintenant. Si Ne plus demander est coche, les prochains demarrages mettent a jour tout seuls.",
+		L"Mettre a jour maintenant. Si Ne plus demander est coche, les prochains démarrages mettent a jour tout seuls.",
 		L"Aggiorna ora. Se Non chiedere e attivo, i prossimi avvii aggiornano da soli.",
 		L"Actualizar ahora. Si No preguntar esta marcado, los proximos inicios actualizan solos.",
 		L"지금 업데이트합니다. 다음부터 묻지 않기가 켜져 있으면 다음 실행에서 새 버전이 있으면 자동 업데이트합니다.",
@@ -2479,24 +2473,24 @@ BOOL CUpdateAskDlg::OnInitDialog()
 		L"حدّث الآن. إذا كان عدم السؤال مفعّلاً فسيُحدَّث تلقائياً عند التشغيل التالي إن وُجد إصدار أحدث.",
 		L"Обновить сейчас. Если «не спрашивать» включено, при следующем запуске обновление пройдёт само.",
 		L"Jetzt aktualisieren. Wenn Nicht mehr nachfragen an ist, wird beim naechsten Start automatisch aktualisiert.",
-		L"Atualizar agora. Se Nao perguntar estiver ligado, a proxima inicializacao atualiza sozinha.",
+		L"Atualizar agora. Se Não perguntar estiver ligado, a proxima inicialização atualiza sozinha.",
 		L"Nu bijwerken. Als Niet meer vragen aan staat, werkt de volgende start automatisch bij.",
-		L"Zaktualizuj teraz. Gdy Nie pytaj jest wlaczone, nastepne uruchomienie zaktualizuje samo.",
+		L"Zaktualizuj teraz. Gdy Nie pytaj jest włączone, nastepne uruchomienie zaktualizuje samo.",
 		L"Simdi guncelle. Bir daha sorma aciksa sonraki acilista yeni surum varsa otomatik guncellenir."));
 	m_tooltip.AddTool(&m_no, LL14(
 		L"今回は更新しません。次回から尋ねないがオンなら、次の起動でも更新しません。",
 		L"Skip this update. If Don't ask is on, later launches also skip updates.",
-		L"Ne pas mettre a jour. Si Ne plus demander est coche, les prochains demarrages ignorent aussi.",
+		L"Ne pas mettre a jour. Si Ne plus demander est coche, les prochains démarrages ignorent aussi.",
 		L"Non aggiornare. Se Non chiedere e attivo, i prossimi avvii ignorano anch'essi.",
-		L"No actualizar. Si No preguntar esta marcado, los proximos inicios tambien omiten.",
+		L"No actualizar. Si No preguntar esta marcado, los proximos inicios también omiten.",
 		L"이번에는 업데이트하지 않습니다. 다음부터 묻지 않기가 켜져 있으면 다음 실행에서도 건너뜁니다.",
 		L"这次不更新。若勾选下次不再询问，下次启动也不更新。",
 		L"تخطَّ التحديث. إذا كان عدم السؤال مفعّلاً فلن يُحدَّث أيضاً عند التشغيل التالي.",
 		L"Не обновлять. Если «не спрашивать» включено, следующие запуски тоже пропустят обновление.",
 		L"Diesmal nicht. Wenn Nicht mehr nachfragen an ist, wird beim naechsten Start ebenfalls nicht aktualisiert.",
-		L"Nao atualizar agora. Se Nao perguntar estiver ligado, a proxima inicializacao tambem ignora.",
+		L"Não atualizar agora. Se Não perguntar estiver ligado, a proxima inicialização também ignora.",
 		L"Nu niet bijwerken. Als Niet meer vragen aan staat, slaat de volgende start ook over.",
-		L"Nie aktualizuj. Gdy Nie pytaj jest wlaczone, nastepne uruchomienie tez pominie.",
+		L"Nie aktualizuj. Gdy Nie pytaj jest włączone, nastepne uruchomienie tez pominie.",
 		L"Bu kez guncelleme. Bir daha sorma aciksa sonraki acilista da guncellenmez."));
 	CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 512, 10000);
 	CCC_CaptionLayout(m_hWnd);
@@ -2557,26 +2551,26 @@ void CUpdateAskDlg::OnContextMenu(CWnd*, CPoint point)
 		LL14(L"いいえ", L"No", L"Non", L"No", L"No", L"아니요", L"否", L"لا", L"Нет", L"Nein", L"Nao", L"Nee", L"Nie", L"Hayir"),
 		LL14(L"今回は更新しません。", L"Skip this update.", L"Ne pas mettre a jour.", L"Non aggiornare.", L"No actualizar.",
 			L"이번에는 업데이트하지 않습니다.", L"这次不更新。", L"تخطَّ التحديث.", L"Не обновлять.", L"Diesmal nicht.",
-			L"Nao atualizar agora.", L"Nu niet bijwerken.", L"Nie aktualizuj.", L"Bu kez guncelleme."));
+			L"Não atualizar agora.", L"Nu niet bijwerken.", L"Nie aktualizuj.", L"Bu kez guncelleme."));
 	menu.AddCheck(IDC_UPDASK_DONTASK,
 		LL14(L"次回から尋ねない", L"Don't ask next time", L"Ne plus demander", L"Non chiedere la prossima volta",
 			L"No preguntar la proxima vez", L"다음부터 묻지 않기", L"下次不再询问", L"عدم السؤال في المرة القادمة",
-			L"Больше не спрашивать", L"Nicht mehr nachfragen", L"Nao perguntar da proxima vez",
-			L"Niet meer vragen", L"Nie pytaj nastepnym razem", L"Bir daha sorma"),
+			L"Больше не спрашивать", L"Nicht mehr nachfragen", L"Não perguntar da proxima vez",
+			L"Niet meer vragen", L"Nie pytaj następnym razem", L"Bir daha sorma"),
 		m_dontAsk.GetCheck() == BST_CHECKED,
 		LL14(L"オンのままはい／いいえすると、次の起動からはこの確認を出さず、選んだほうを使います。",
 			L"If left on, Yes/No is remembered and this prompt is skipped on later launches.",
-			L"Si coche, Oui/Non est memorise et cette demande n'apparait plus au prochain demarrage.",
+			L"Si coche, Oui/Non est memorise et cette demande n'apparait plus au prochain démarrage.",
 			L"Se attivo, Si/No viene ricordato e al prossimo avvio non chiede.",
-			L"Si esta marcado, Si/No se recuerda y no pregunta en el proximo inicio.",
+			L"Si esta marcado, Si/No se recuerda y no pregunta en el próximo inicio.",
 			L"켜 둔 채 예/아니요를 고르면 다음 실행부터 이 확인을 생략하고 선택한 쪽을 씁니다.",
 			L"勾选后点是/否，下次启动不再询问，沿用这次的选择。",
 			L"إذا بقي محدداً يُحفظ نعم/لا ولا يظهر هذا السؤال عند التشغيل التالي.",
 			L"Если включено, Да/Нет запоминается, и при следующем запуске окно не показывается.",
 			L"Wenn an: Ja/Nein merken, beim naechsten Start nicht mehr fragen.",
-			L"Se ligado, Sim/Nao fica guardado e nao pergunta na proxima inicializacao.",
+			L"Se ligado, Sim/Não fica guardado e não pergunta na proxima inicialização.",
 			L"Aan laten: Ja/Nee onthouden, bij volgende start niet meer vragen.",
-			L"Gdy wlaczone, Tak/Nie zostaje zapamietane i nastepne uruchomienie nie pyta.",
+			L"Gdy włączone, Tak/Nie zostaje zapamietane i nastepne uruchomienie nie pyta.",
 			L"Acik birakilirsa Evet/Hayir hatirlanir, sonraki acilista sorulmaz."));
 	const UINT c = menu.Track(sp, this);
 	if (c == IDYES)
@@ -2871,7 +2865,7 @@ bool DoUpdateAndRestart()
 			L"Download falhou.\nVerifique sua conexao de rede.",
 			L"Download mislukt.\nControleer uw netwerkverbinding.",
 			L"Pobieranie nie powiodlo sie.\nSprawdz polaczenie sieciowe.",
-			L"Indirme basarisiz.\nAg baglantisini kontrol edin."));
+			L"Indirme başarısız.\nAg baglantisini kontrol edin."));
 		return false;
 	}
 
@@ -2907,7 +2901,7 @@ bool DoUpdateAndRestart()
 			L"Download falhou.\nVerifique sua conexao de rede.",
 			L"Download mislukt.\nControleer uw netwerkverbinding.",
 			L"Pobieranie nie powiodlo sie.\nSprawdz polaczenie sieciowe.",
-			L"Indirme basarisiz.\nAg baglantisini kontrol edin."));
+			L"Indirme başarısız.\nAg baglantisini kontrol edin."));
 		return false;
 	}
 
@@ -2921,7 +2915,7 @@ bool DoUpdateAndRestart()
 		UpdateBusyAlert(LL14(
 			L"ZIPの展開に失敗しました。\n一時フォルダへの書き込み権限やディスク容量を確認してください。",
 			L"Failed to extract the ZIP.\nCheck write permission and disk space in the temp folder.",
-			L"Echec de l'extraction du ZIP.\nVerifiez les droits d'ecriture et l'espace disque du dossier temporaire.",
+			L"Échec de l'extraction du ZIP.\nVerifiez les droits d'ecriture et l'espace disque du dossier temporaire.",
 			L"Estrazione ZIP non riuscita.\nControlla autorizzazioni e spazio nel folder temporaneo.",
 			L"Error al extraer el ZIP.\nCompruebe permisos y espacio en la carpeta temporal.",
 			L"ZIP 압축 해제에 실패했습니다.\n임시 폴더의 쓰기 권한과 디스크 용량을 확인하세요.",
@@ -2932,7 +2926,7 @@ bool DoUpdateAndRestart()
 			L"Falha ao extrair o ZIP.\nVerifique permissao de escrita e espaco na pasta temporaria.",
 			L"Uitpakken van ZIP mislukt.\nControleer schrijfrechten en schijfruimte in de temp-map.",
 			L"Nie udalo sie rozpakowac ZIP.\nSprawdz uprawnienia i miejsce w folderze tymczasowym.",
-			L"ZIP acma basarisiz.\nGecici klasorde yazma izni ve disk alanini kontrol edin."));
+			L"ZIP acma başarısız.\nGecici klasorde yazma izni ve disk alanini kontrol edin."));
 		return false;
 	}
 	// オフラインヘルプ CHM（ZIP に含まれていれば展開。無くても更新は続行）
@@ -2972,7 +2966,7 @@ bool DoUpdateAndRestart()
 			L"Os arquivos extraidos sao invalidos.\nTente novamente ou verifique a rede.",
 			L"De uitgepakte updatebestanden zijn ongeldig.\nProbeer opnieuw of controleer het netwerk.",
 			L"Rozpakowane pliki aktualizacji sa nieprawidlowe.\nSprobuj ponownie lub sprawdz siec.",
-			L"Acilan guncelleme dosyalari gecersiz.\nYeniden deneyin veya agi kontrol edin."));
+			L"Acilan guncelleme dosyaları gecersiz.\nYeniden deneyin veya agi kontrol edin."));
 		return false;
 	}
 
@@ -3015,7 +3009,7 @@ bool DoUpdateAndRestart()
 		UpdateBusyAlert(LL14(
 			L"更新用スクリプトの作成に失敗しました。\n一時フォルダへの書き込み権限を確認してください。",
 			L"Failed to create the update script.\nCheck write permission in the temp folder.",
-			L"Echec de la creation du script de mise a jour.\nVerifiez les droits d'ecriture du dossier temporaire.",
+			L"Échec de la création du script de mise a jour.\nVerifiez les droits d'ecriture du dossier temporaire.",
 			L"Creazione dello script di aggiornamento non riuscita.\nControlla i permessi della cartella temporanea.",
 			L"No se pudo crear el script de actualizacion.\nCompruebe permisos de la carpeta temporal.",
 			L"업데이트 스크립트 작성에 실패했습니다.\n임시 폴더 쓰기 권한을 확인하세요.",
@@ -3192,7 +3186,7 @@ bool DoUpdateAndRestart()
 		UpdateBusyAlert(LL14(
 			L"更新用スクリプトの起動に失敗しました。",
 			L"Failed to start the update script.",
-			L"Echec du demarrage du script de mise a jour.",
+			L"Échec du démarrage du script de mise a jour.",
 			L"Avvio dello script di aggiornamento non riuscito.",
 			L"No se pudo iniciar el script de actualizacion.",
 			L"업데이트 스크립트를 시작하지 못했습니다.",
@@ -3203,7 +3197,7 @@ bool DoUpdateAndRestart()
 			L"Falha ao iniciar o script de atualizacao.",
 			L"Kan updatescript niet starten.",
 			L"Nie udalo sie uruchomic skryptu aktualizacji.",
-			L"Guncelleme betigi baslatilamadi."));
+			L"Guncelleme betigi başlatilamadi."));
 		return false;
 	}
 

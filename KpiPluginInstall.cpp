@@ -259,7 +259,7 @@ static BOOL KpiInstallExtract7z(const TCHAR* zipPath, const TCHAR* destDir, CStr
 		errOut = LL14(L"7z を開けません。", L"Could not open 7z.", L"7z illisible.",
 			L"7z non apribile.", L"No se pudo abrir el 7z.", L"7z를 열 수 없습니다.",
 			L"无法打开 7z。", L"تعذر فتح 7z.", L"Не удалось открыть 7z.", L"7z nicht offenbar.",
-			L"Nao foi possivel abrir o 7z.", L"7z openen mislukt.", L"Nie mozna otworzyc 7z.",
+			L"Não foi possivel abrir o 7z.", L"7z openen mislukt.", L"Nie mozna otworzyc 7z.",
 			L"7z acilamadi.");
 		return FALSE;
 	}
@@ -345,7 +345,7 @@ static BOOL KpiInstallExtract7z(const TCHAR* zipPath, const TCHAR* destDir, CStr
 			L"Extraction 7z impossible.", L"Estrazione 7z non riuscita.", L"No se pudo extraer el 7z.",
 			L"7z에서 파일을 펼 수 없습니다.", L"无法从 7z 解压文件。", L"تعذر استخراج الملفات من 7z.",
 			L"Не удалось распаковать 7z.", L"7z konnte nicht entpackt werden.",
-			L"Nao foi possivel extrair o 7z.", L"7z uitpakken mislukt.", L"Nie mozna rozpakowac 7z.",
+			L"Não foi possivel extrair o 7z.", L"7z uitpakken mislukt.", L"Nie mozna rozpakowac 7z.",
 			L"7z acilamadi.");
 		return FALSE;
 	}
@@ -457,7 +457,7 @@ static BOOL KpiInstallExtractZpaq(const TCHAR* zipPath, const TCHAR* destDir, CS
 		errOut = LL14(L"zpaq を開けません。", L"Could not open zpaq.", L"zpaq illisible.",
 			L"zpaq non apribile.", L"No se pudo abrir el zpaq.", L"zpaq를 열 수 없습니다.",
 			L"无法打开 zpaq。", L"تعذر فتح zpaq.", L"Не удалось открыть zpaq.", L"zpaq nicht offenbar.",
-			L"Nao foi possivel abrir o zpaq.", L"zpaq openen mislukt.", L"Nie mozna otworzyc zpaq.",
+			L"Não foi possivel abrir o zpaq.", L"zpaq openen mislukt.", L"Nie mozna otworzyc zpaq.",
 			L"zpaq acilamadi.");
 		return FALSE;
 	}
@@ -468,7 +468,7 @@ static BOOL KpiInstallExtractZpaq(const TCHAR* zipPath, const TCHAR* destDir, CS
 			L"Extraction zpaq impossible.", L"Estrazione zpaq non riuscita.", L"No se pudo extraer el zpaq.",
 			L"zpaq에서 파일을 펼 수 없습니다.", L"无法从 zpaq 解压文件。", L"تعذر استخراج الملفات من zpaq.",
 			L"Не удалось распаковать zpaq.", L"zpaq konnte nicht entpackt werden.",
-			L"Nao foi possivel extrair o zpaq.", L"zpaq uitpakken mislukt.", L"Nie mozna rozpakowac zpaq.",
+			L"Não foi possivel extrair o zpaq.", L"zpaq uitpakken mislukt.", L"Nie mozna rozpakowac zpaq.",
 			L"zpaq acilamadi.");
 		return FALSE;
 	}
@@ -493,7 +493,7 @@ static BOOL KpiInstallExtractZip(const TCHAR* zipPath, const TCHAR* destDir, CSt
 		errOut = LL14(L"ZIP を開けません。", L"Could not open ZIP.", L"ZIP illisible.",
 			L"ZIP non apribile.", L"No se pudo abrir el ZIP.", L"ZIP을 열 수 없습니다.",
 			L"无法打开 ZIP。", L"تعذر فتح ZIP.", L"Не удалось открыть ZIP.", L"ZIP nicht offenbar.",
-			L"Nao foi possivel abrir o ZIP.", L"ZIP openen mislukt.", L"Nie mozna otworzyc ZIP.",
+			L"Não foi possivel abrir o ZIP.", L"ZIP openen mislukt.", L"Nie mozna otworzyc ZIP.",
 			L"ZIP acilamadi.");
 		return FALSE;
 	}
@@ -606,7 +606,7 @@ static BOOL KpiInstallExtractZip(const TCHAR* zipPath, const TCHAR* destDir, CSt
 			L"Extraction ZIP impossible.", L"Estrazione ZIP non riuscita.", L"No se pudo extraer el ZIP.",
 			L"ZIP에서 파일을 펼 수 없습니다.", L"无法从 ZIP 解压文件。", L"تعذر استخراج الملفات من ZIP.",
 			L"Не удалось распаковать ZIP.", L"ZIP konnte nicht entpackt werden.",
-			L"Nao foi possivel extrair o ZIP.", L"ZIP uitpakken mislukt.", L"Nie mozna rozpakowac ZIP.",
+			L"Não foi possivel extrair o ZIP.", L"ZIP uitpakken mislukt.", L"Nie mozna rozpakowac ZIP.",
 			L"ZIP acilamadi.");
 		return FALSE;
 	}
@@ -638,8 +638,8 @@ BOOL KpiInstall_DownloadAndExtract(LPCTSTR exeDir, KpiInstallProgressFn progress
 		errOut = LL14(L"ネットワークを初期化できません。", L"Could not init network.", L"Reseau indisponible.",
 			L"Rete non disponibile.", L"Red no disponible.", L"네트워크 초기화 실패.", L"无法初始化网络。",
 			L"تعذر تهيئة الشبكة.", L"Сеть недоступна.", L"Netzwerk nicht initialisierbar.",
-			L"Nao foi possivel iniciar a rede.", L"Netwerk starten mislukt.", L"Nie mozna zainicjowac sieci.",
-			L"Ag baslatilamadi.");
+			L"Não foi possivel iniciar a rede.", L"Netwerk starten mislukt.", L"Nie mozna zainicjowac sieci.",
+			L"Ag başlatilamadi.");
 		return FALSE;
 	}
 	KpiInstallInetTune(hInet);
@@ -677,10 +677,10 @@ BOOL KpiInstall_DownloadAndExtract(LPCTSTR exeDir, KpiInstallProgressFn progress
 	}
 	if (!hUrl) {
 		InternetCloseHandle(hInet);
-		errOut = LL14(L"ダウンロードに失敗しました。", L"Download failed.", L"Echec du telechargement.",
+		errOut = LL14(L"ダウンロードに失敗しました。", L"Download failed.", L"Échec du telechargement.",
 			L"Download non riuscito.", L"Fallo la descarga.", L"다운로드 실패.", L"下载失败。",
 			L"فشل التنزيل.", L"Сбой загрузки.", L"Download fehlgeschlagen.",
-			L"Falha no download.", L"Download mislukt.", L"Pobieranie nieudane.", L"Indirme basarisiz.");
+			L"Falha no download.", L"Download mislukt.", L"Pobieranie nieudane.", L"Indirme başarısız.");
 		return FALSE;
 	}
 	KpiInstallInetTune(hUrl);
@@ -692,12 +692,12 @@ BOOL KpiInstall_DownloadAndExtract(LPCTSTR exeDir, KpiInstallProgressFn progress
 		InternetCloseHandle(hUrl);
 		InternetCloseHandle(hInet);
 		errOut = LL14(L"ダウンロードに失敗しました（サーバー応答エラー）。",
-			L"Download failed (server error).", L"Echec du telechargement (serveur).",
+			L"Download failed (server error).", L"Échec du telechargement (serveur).",
 			L"Download non riuscito (server).", L"Fallo la descarga (servidor).",
 			L"다운로드 실패(서버 오류).", L"下载失败（服务器错误）。", L"فشل التنزيل (خطأ بالخادم).",
 			L"Сбой загрузки (ошибка сервера).", L"Download fehlgeschlagen (Server).",
 			L"Falha no download (servidor).", L"Download mislukt (server).",
-			L"Pobieranie nieudane (serwer).", L"Indirme basarisiz (sunucu).");
+			L"Pobieranie nieudane (serwer).", L"Indirme başarısız (sunucu).");
 		return FALSE;
 	}
 
@@ -718,7 +718,7 @@ BOOL KpiInstall_DownloadAndExtract(LPCTSTR exeDir, KpiInstallProgressFn progress
 			L"Impossibile creare file temporaneo.", L"No se pudo crear archivo temporal.",
 			L"임시 파일을 만들 수 없습니다.", L"无法创建临时文件。", L"تعذر إنشاء ملف مؤقت.",
 			L"Не удалось создать временный файл.", L"Temp-Datei nicht erstellbar.",
-			L"Nao foi possivel criar arquivo temporario.", L"Tijdelijk bestand maken mislukt.",
+			L"Não foi possivel criar arquivo temporario.", L"Tijdelijk bestand maken mislukt.",
 			L"Nie mozna utworzyc pliku tymczasowego.", L"Gecici dosya olusturulamadi.");
 		return FALSE;
 	}
@@ -728,10 +728,10 @@ BOOL KpiInstall_DownloadAndExtract(LPCTSTR exeDir, KpiInstallProgressFn progress
 		CloseHandle(hFile);
 		InternetCloseHandle(hUrl);
 		InternetCloseHandle(hInet);
-		errOut = LL14(L"メモリが足りません。", L"Out of memory.", L"Memoire insuffisante.",
+		errOut = LL14(L"メモリが足りません。", L"Out of memory.", L"Mémoire insuffisante.",
 			L"Memoria insufficiente.", L"Memoria insuficiente.", L"메모리가 부족합니다.",
 			L"内存不足。", L"نفاد الذاكرة.", L"Недостаточно памяти.", L"Zu wenig Speicher.",
-			L"Memoria insuficiente.", L"Onvoldoende geheugen.", L"Za malo pamieci.", L"Bellek yetersiz.");
+			L"Memória insuficiente.", L"Onvoldoende geheugen.", L"Za malo pamieci.", L"Bellek yetersiz.");
 		return FALSE;
 	}
 	DWORD read = 0;

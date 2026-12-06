@@ -2332,7 +2332,7 @@ static BOOL MpRemAacEncEnsureLocked(int rate)
 		CString msg = LL14(
 			L"AACエンコーダを初期化できませんでした。\n次に: リモート設定で AAC をオフにするか、Windows Media Feature Pack を確認してください。",
 			L"Could not init AAC encoder.\nNext: turn AAC off in Remote settings, or check Windows Media Feature Pack.",
-			L"Echec init AAC.\nEnsuite: desactiver AAC ou verifier Media Feature Pack.",
+			L"Échec init AAC.\nEnsuite: desactiver AAC ou verifier Media Feature Pack.",
 			L"Init AAC non riuscita.\nPoi: disattiva AAC o controlla Media Feature Pack.",
 			L"No se pudo iniciar AAC.\nSiguiente: desactive AAC o revise Media Feature Pack.",
 			L"AAC 인코더 초기화 실패.\n다음: 리모트에서 AAC 끄기 또는 Media Feature Pack 확인.",
@@ -2343,7 +2343,7 @@ static BOOL MpRemAacEncEnsureLocked(int rate)
 			L"Falha ao iniciar AAC.\nSeguinte: desligue AAC ou verifique Media Feature Pack.",
 			L"AAC-encoder mislukt.\nVolgende: AAC uit of Media Feature Pack controleren.",
 			L"Nie udalo sie AAC.\nDalej: wylacz AAC lub sprawdz Media Feature Pack.",
-			L"AAC baslatilamadi.\nSonraki: AAC kapatin veya Media Feature Pack kontrol edin.");
+			L"AAC başlatilamadi.\nSonraki: AAC kapatin veya Media Feature Pack kontrol edin.");
 		if (mp && ::IsWindow(mp->GetSafeHwnd()))
 			mp->MessageBox(msg, L"AAC", MB_OK | MB_ICONWARNING);
 		return FALSE;
@@ -4190,10 +4190,10 @@ static void MpRemoteHandleRequest(SOCKET s)
 	const wchar_t* labPause = LL14(L"一時停止", L"Pause", L"Pause", L"Pausa", L"Pausa", L"일시정지", L"暂停", L"إيقاف", L"Пауза", L"Pause", L"Pausar", L"Pauze", L"Pauza", L"Duraklat");
 	const wchar_t* labStop = LL14(L"停止", L"Stop", L"Stop", L"Stop", L"Stop", L"정지", L"停止", L"إيقاف", L"Стоп", L"Stop", L"Parar", L"Stop", L"Stop", L"Durdur");
 	const wchar_t* labPrev = LL14(L"前へ", L"Prev", L"Prec.", L"Prec.", L"Ant.", L"이전", L"上一首", L"السابق", L"Пред.", L"Zurück", L"Ant.", L"Vorige", L"Poprzedni", L"Onceki");
-	const wchar_t* labNext = LL14(L"次へ", L"Next", L"Suivant", L"Successivo", L"Siguiente", L"다음", L"下一首", L"التالي", L"След.", L"Weiter", L"Proximo", L"Volgende", L"Nastepny", L"Sonraki");
+	const wchar_t* labNext = LL14(L"次へ", L"Next", L"Suivant", L"Successivo", L"Siguiente", L"다음", L"下一首", L"التالي", L"След.", L"Weiter", L"Proximo", L"Volgende", L"Następny", L"Sonraki");
 	const wchar_t* labSeekBk = LL14(L"戻る 5%", L"Back 5%", L"-5%", L"-5%", L"-5%", L"뒤로 5%", L"后退 5%", L"-5%", L"-5%", L"-5%", L"-5%", L"-5%", L"-5%", L"-5%");
 	const wchar_t* labSeekFw = LL14(L"進む 5%", L"Fwd 5%", L"+5%", L"+5%", L"+5%", L"앞으로 5%", L"前进 5%", L"+5%", L"+5%", L"+5%", L"+5%", L"+5%", L"+5%", L"+5%");
-	const wchar_t* labVol = LL14(L"音量", L"Volume", L"Volume", L"Volume", L"Volumen", L"볼륨", L"音量", L"الصوت", L"Громкость", L"Lautstärke", L"Volume", L"Volume", L"Glosnosc", L"Ses");
+	const wchar_t* labVol = LL14(L"音量", L"Volume", L"Volume", L"Volume", L"Volumen", L"볼륨", L"音量", L"الصوت", L"Громкость", L"Lautstärke", L"Volume", L"Volume", L"Głośność", L"Ses");
 	const wchar_t* labMute = LL14(L"ミュート", L"Mute", L"Muet", L"Mute", L"Silencio", L"음소거", L"静音", L"كتم", L"Мьют", L"Stumm", L"Mudo", L"Dempen", L"Wycisz", L"Sessiz");
 	const wchar_t* labNow = LL14(L"再生中", L"Now playing", L"En lecture", L"In riproduzione", L"Reproduciendo", L"재생 중", L"正在播放", L"قيد التشغيل", L"Сейчас играет", L"Wird gespielt", L"Tocando", L"Nu spelen", L"Odtwarzanie", L"Caliniyor");
 	const wchar_t* labTabPlay = LL14(L"操作", L"Play", L"Lecture", L"Play", L"Play", L"조작", L"操作", L"تشغيل", L"Управ.", L"Steuern", L"Controlo", L"Bedien", L"Steruj", L"Kontrol");
@@ -5365,19 +5365,19 @@ static BOOL MpExtractVideoAudioToWav(LPCTSTR videoPath, LPCTSTR wavPath, CString
 				*errOut = LL14(
 					L"出力ファイルを作成できません。", L"Cannot create output file.", L"Impossible de creer le fichier.", L"Impossibile creare il file.", L"No se puede crear el archivo.",
 					L"출력 파일을 만들 수 없습니다.", L"无法创建输出文件。", L"تعذر إنشاء الملف.", L"Не удалось создать файл.", L"Ausgabedatei nicht erstellbar.",
-					L"Nao foi possivel criar o arquivo.", L"Kan uitvoerbestand niet maken.", L"Nie mozna utworzyc pliku.", L"Cikti dosyasi olusturulamadi.");
+					L"Não foi possivel criar o arquivo.", L"Kan uitvoerbestand niet maken.", L"Nie mozna utworzyc pliku.", L"Cikti dosyasi olusturulamadi.");
 			}
 		} else {
 			if (errOut) *errOut = LL14(
 				L"音声をデコードできません（コーデック未対応の可能性）。", L"Cannot decode audio (codec may be unsupported).", L"Decodage audio impossible.", L"Impossibile decodificare l'audio.", L"No se puede decodificar el audio.",
 				L"오디오를 디코드할 수 없습니다.", L"无法解码音频。", L"تعذر فك الصوت.", L"Не удалось декодировать аудио.", L"Audio nicht dekodierbar.",
-				L"Nao foi possivel decodificar o audio.", L"Kan audio niet decoderen.", L"Nie mozna zdekodowac audio.", L"Ses cozulemedi.");
+				L"Não foi possivel decodificar o audio.", L"Kan audio niet decoderen.", L"Nie mozna zdekodowac audio.", L"Ses cozulemedi.");
 		}
 	} else if (errOut) {
 		*errOut = LL14(
 			L"動画を開けません。", L"Cannot open video.", L"Impossible d'ouvrir la video.", L"Impossibile aprire il video.", L"No se puede abrir el video.",
 			L"동영상을 열 수 없습니다.", L"无法打开视频。", L"تعذر فتح الفيديو.", L"Не удалось открыть видео.", L"Video nicht oeffenbar.",
-			L"Nao foi possivel abrir o video.", L"Kan video niet openen.", L"Nie mozna otworzyc wideo.", L"Video acilamadi.");
+			L"Não foi possivel abrir o video.", L"Kan video niet openen.", L"Nie mozna otworzyc wideo.", L"Video acilamadi.");
 	}
 	if (reader) reader->Release();
 	MFShutdown();
@@ -5414,9 +5414,9 @@ void MpOnVideoExtract(CMediaPlayerDlg* mpDlg)
 		L"Extrair audio", L"Audio extraheren", L"Wyodrebnij audio", L"Ses cikar");
 	if (!MpPathLooksLikeVideo(item.fol) && item.sub != -2) {
 		owner->MessageBox(
-			LL14(L"動画ファイルを選択してください。", L"Select a video file.", L"Selectionnez une video.", L"Seleziona un video.", L"Seleccione un video.",
+			LL14(L"動画ファイルを選択してください。", L"Select a video file.", L"Sélectionnez une video.", L"Seleziona un video.", L"Seleccióne un video.",
 				L"동영상 파일을 선택하세요.", L"请选择视频文件。", L"اختر ملف فيديو.", L"Выберите видеофайл.", L"Video waehlen.",
-				L"Selecione um video.", L"Selecteer video.", L"Wybierz plik wideo.", L"Video dosyasi secin."),
+				L"Selecione um video.", L"Selecteer video.", L"Wybierz plik wideo.", L"Video dosyasi seçin."),
 			title, MB_OK);
 		return;
 	}
@@ -5481,9 +5481,9 @@ void MpOnVideoExtract(CMediaPlayerDlg* mpDlg)
 	CString err;
 	if (!MpExtractVideoAudioToWav(item.fol, wavPath, &err)) {
 		owner->MessageBox(err.IsEmpty()
-			? CString(LL14(L"抽出に失敗しました。", L"Extract failed.", L"Echec extraction.", L"Estrazione fallita.", L"Extraccion fallida.",
+			? CString(LL14(L"抽出に失敗しました。", L"Extract failed.", L"Échec extraction.", L"Estrazione fallita.", L"Extracción fallida.",
 				L"추출 실패.", L"提取失败。", L"فشل الاستخراج.", L"Ошибка извлечения.", L"Extraktion fehlgeschlagen.",
-				L"Falha na extracao.", L"Extractie mislukt.", L"Ekstrakcja nie powiodla sie.", L"Cikarma basarisiz."))
+				L"Falha na extracao.", L"Extractie mislukt.", L"Ekstrakcja nie powiodla sie.", L"Cikarma başarısız."))
 			: err,
 			title, MB_OK | MB_ICONWARNING);
 		if (!tempWav.IsEmpty()) ::DeleteFile(tempWav);
@@ -5500,9 +5500,9 @@ void MpOnVideoExtract(CMediaPlayerDlg* mpDlg)
 	}
 	if (!ok) {
 		owner->MessageBox(
-			LL14(L"エンコードに失敗しました。", L"Encode failed.", L"Echec encodage.", L"Codifica fallita.", L"Codificacion fallida.",
+			LL14(L"エンコードに失敗しました。", L"Encode failed.", L"Échec encodage.", L"Codifica fallita.", L"Codificacion fallida.",
 				L"인코딩 실패.", L"编码失败。", L"فشل الترميز.", L"Ошибка кодирования.", L"Kodierung fehlgeschlagen.",
-				L"Falha na codificacao.", L"Coderen mislukt.", L"Kodowanie nie powiodlo sie.", L"Kodlama basarisiz."),
+				L"Falha na codificacao.", L"Coderen mislukt.", L"Kodowanie nie powiodlo sie.", L"Kodlama başarısız."),
 			title, MB_OK | MB_ICONWARNING);
 		return;
 	}
@@ -5648,9 +5648,9 @@ void MpOnVideoReplaceAudio(CMediaPlayerDlg* mpDlg)
 	playlistdata0& item = pl->pc[pc];
 	if (!MpPathLooksLikeVideo(item.fol)) {
 		mpDlg->MessageBox(
-			LL14(L"動画ファイルを選択してください。", L"Select a video file.", L"Selectionnez une video.", L"Seleziona un video.", L"Seleccione un video.",
+			LL14(L"動画ファイルを選択してください。", L"Select a video file.", L"Sélectionnez une video.", L"Seleziona un video.", L"Seleccióne un video.",
 				L"동영상 파일을 선택하세요.", L"请选择视频文件。", L"اختر ملف فيديو.", L"Выберите видеофайл.", L"Video waehlen.",
-				L"Selecione um video.", L"Selecteer video.", L"Wybierz plik wideo.", L"Video dosyasi secin."),
+				L"Selecione um video.", L"Selecteer video.", L"Wybierz plik wideo.", L"Video dosyasi seçin."),
 			LL14(L"差し替え", L"Replace", L"Remplacer", L"Sostituisci", L"Reemplazar", L"교체", L"替换", L"استبدال", L"Замена", L"Ersetzen", L"Substituir", L"Vervangen", L"Zamien", L"Degistir"), MB_OK);
 		return;
 	}
@@ -5665,7 +5665,7 @@ void MpOnVideoReplaceAudio(CMediaPlayerDlg* mpDlg)
 		if (mpDlg->MessageBox(
 			LL14(L"出力 MP4 が既にあります。上書きしますか？", L"Output MP4 exists. Overwrite?", L"MP4 existe. Ecraser?", L"MP4 esiste. Sovrascrivere?", L"MP4 existe. ¿Sobrescribir?",
 				L"출력 MP4가 있습니다. 덮어쓸까요?", L"输出 MP4 已存在。覆盖？", L"MP4 موجود. استبدال؟", L"MP4 есть. Перезаписать?", L"MP4 vorhanden. Ueberschreiben?",
-				L"MP4 existe. Substituir?", L"MP4 bestaat. Overschrijven?", L"MP4 istnieje. Nadpisac?", L"MP4 var. Uzerine yazilsin mi?"),
+				L"MP4 existe. Substituir?", L"MP4 bestaat. Overschrijven?", L"MP4 istnieje. Nadpisac?", L"MP4 var. Üzerine yazılsın mi?"),
 			LL14(L"差し替え", L"Replace", L"Remplacer", L"Sostituisci", L"Reemplazar", L"교체", L"替换", L"استبدال", L"Замена", L"Ersetzen", L"Substituir", L"Vervangen", L"Zamien", L"Degistir"), MB_YESNO | MB_ICONQUESTION) != IDYES)
 			return;
 	}
@@ -5675,7 +5675,7 @@ void MpOnVideoReplaceAudio(CMediaPlayerDlg* mpDlg)
 		mpDlg->MessageBox(
 			LL14(L"WAV を読めません（16bit PCM のみ）。", L"Cannot read WAV (16-bit PCM only).", L"Lecture WAV impossible (PCM 16 bits).", L"Impossibile leggere WAV (solo PCM 16 bit).", L"No se puede leer WAV (solo PCM 16 bit).",
 				L"WAV를 읽을 수 없습니다(16bit PCM만).", L"无法读取 WAV（仅 16bit PCM）。", L"تعذر قراءة WAV (PCM 16 بت فقط).", L"Не удалось прочитать WAV (только PCM 16 бит).", L"WAV nicht lesbar (nur 16-bit PCM).",
-				L"Nao foi possivel ler WAV (somente PCM 16 bits).", L"Kan WAV niet lezen (alleen 16-bit PCM).", L"Nie mozna odczytac WAV (tylko PCM 16-bit).", L"WAV okunamadi (yalniz 16-bit PCM)."),
+				L"Não foi possivel ler WAV (somente PCM 16 bits).", L"Kan WAV niet lezen (alleen 16-bit PCM).", L"Nie mozna odczytac WAV (tylko PCM 16-bit).", L"WAV okunamadi (yalniz 16-bit PCM)."),
 			LL14(L"差し替え", L"Replace", L"Remplacer", L"Sostituisci", L"Reemplazar", L"교체", L"替换", L"استبدال", L"Замена", L"Ersetzen", L"Substituir", L"Vervangen", L"Zamien", L"Degistir"), MB_OK | MB_ICONWARNING);
 		return;
 	}
@@ -5764,9 +5764,9 @@ void MpOnVideoReplaceAudio(CMediaPlayerDlg* mpDlg)
 
 	if (!ok) {
 		mpDlg->MessageBox(
-			LL14(L"差し替えに失敗しました。", L"Replace failed.", L"Echec du remplacement.", L"Sostituzione fallita.", L"Reemplazo fallido.",
+			LL14(L"差し替えに失敗しました。", L"Replace failed.", L"Échec du remplacement.", L"Sostituzione fallita.", L"Reemplazo fallido.",
 				L"교체 실패.", L"替换失败。", L"فشل الاستبدال.", L"Замена не удалась.", L"Ersetzen fehlgeschlagen.",
-				L"Falha na substituicao.", L"Vervangen mislukt.", L"Zastepowanie nie powiodlo sie.", L"Degistirme basarisiz."),
+				L"Falha na substituicao.", L"Vervangen mislukt.", L"Zastepowanie nie powiodlo sie.", L"Degistirme başarısız."),
 			LL14(L"差し替え", L"Replace", L"Remplacer", L"Sostituisci", L"Reemplazar", L"교체", L"替换", L"استبدال", L"Замена", L"Ersetzen", L"Substituir", L"Vervangen", L"Zamien", L"Degistir"), MB_OK | MB_ICONWARNING);
 		return;
 	}
@@ -6562,18 +6562,18 @@ protected:
 		SetWindowText(LL14(L"DJ パッド", L"DJ Pad", L"Pad DJ", L"Pad DJ", L"Pad DJ",
 			L"DJ 패드", L"DJ 垫", L"لوحة DJ", L"DJ-панель", L"DJ-Pad",
 			L"Pad DJ", L"DJ-pad", L"Pad DJ", L"DJ paneli"));
-		m_pitchUp.SetWindowText(LL14(L"音程 +", L"Pitch +", L"Hauteur +", L"Pitch +", L"Tono +", L"음정 +", L"音高 +", L"درجة +", L"Тон +", L"Tonhöhe +", L"Tom +", L"Toonhoogte +", L"Wysokosc +", L"Perde +"));
-		m_pitchDn.SetWindowText(LL14(L"音程 -", L"Pitch -", L"Hauteur -", L"Pitch -", L"Tono -", L"음정 -", L"音高 -", L"درجة -", L"Тон -", L"Tonhöhe -", L"Tom -", L"Toonhoogte -", L"Wysokosc -", L"Perde -"));
+		m_pitchUp.SetWindowText(LL14(L"音程 +", L"Pitch +", L"Hauteur +", L"Pitch +", L"Tono +", L"음정 +", L"音高 +", L"درجة +", L"Тон +", L"Tonhöhe +", L"Tom +", L"Toonhoogte +", L"Wysokość +", L"Perde +"));
+		m_pitchDn.SetWindowText(LL14(L"音程 -", L"Pitch -", L"Hauteur -", L"Pitch -", L"Tono -", L"음정 -", L"音高 -", L"درجة -", L"Тон -", L"Tonhöhe -", L"Tom -", L"Toonhoogte -", L"Wysokość -", L"Perde -"));
 		m_tempoUp.SetWindowText(LL14(L"テンポ +", L"Tempo +", L"Tempo +", L"Tempo +", L"Tempo +", L"템포 +", L"速度 +", L"إيقاع +", L"Темп +", L"Tempo +", L"Tempo +", L"Tempo +", L"Tempo +", L"Tempo +"));
 		m_tempoDn.SetWindowText(LL14(L"テンポ -", L"Tempo -", L"Tempo -", L"Tempo -", L"Tempo -", L"템포 -", L"速度 -", L"إيقاع -", L"Темп -", L"Tempo -", L"Tempo -", L"Tempo -", L"Tempo -", L"Tempo -"));
-		m_pitchRst.SetWindowText(LL14(L"音程戻", L"P rst", L"P rst", L"P rst", L"P rst", L"음정복", L"音高复", L"P rst", L"P rst", L"P rst", L"P rst", L"P rst", L"P rst", L"P rst"));
-		m_tempoRst.SetWindowText(LL14(L"テンポ戻", L"T rst", L"T rst", L"T rst", L"T rst", L"템포복", L"速度复", L"T rst", L"T rst", L"T rst", L"T rst", L"T rst", L"T rst", L"T rst"));
+		m_pitchRst.SetWindowText(LL14(L"音程戻", L"P rst", L"H.init", L"I.ini", L"T.ini", L"음정복", L"音高复", L"صف نغم", L"Сбр.тон", L"T.rst", L"T.ini", L"T.ini", L"T.ini", L"P.sıf"));
+		m_tempoRst.SetWindowText(LL14(L"テンポ戻", L"T rst", L"T.init", L"T.ini", L"T.ini", L"템포복", L"速度复", L"صف إيقاع", L"Сбр.темп", L"T.rst", L"T.ini", L"T.ini", L"T.ini", L"T.sıf"));
 		m_vocal.SetWindowText(LL14(L"ボーカル+", L"Vocal +", L"Voix +", L"Voce +", L"Voz +", L"보컬+", L"人声+", L"صوت+", L"Вокал+", L"Gesang+", L"Vocal+", L"Zang+", L"Wokal+", L"Vokal+"));
 		m_vocalDn.SetWindowText(LL14(L"ボーカル-", L"Vocal -", L"Voix -", L"Voce -", L"Voz -", L"보컬-", L"人声-", L"صوت-", L"Вокал-", L"Gesang-", L"Vocal-", L"Zang-", L"Wokal-", L"Vokal-"));
-		m_vocalRst.SetWindowText(LL14(L"V 戻", L"V rst", L"V rst", L"V rst", L"V rst", L"V 복", L"V 复", L"V rst", L"V rst", L"V rst", L"V rst", L"V rst", L"V rst", L"V rst"));
+		m_vocalRst.SetWindowText(LL14(L"V 戻", L"V rst", L"V.init", L"V.ini", L"V.ini", L"V 복", L"V 复", L"صف V", L"Сбр.V", L"V.rst", L"V.ini", L"V.ini", L"V.ini", L"V.sıf"));
 		m_msNarrow.SetWindowText(LL14(L"MS 狭", L"MS Nar", L"MS etr", L"MS str", L"MS est", L"MS 좁", L"MS 窄", L"MS ضيق", L"MS узк", L"MS eng", L"MS est", L"MS smal", L"MS was", L"MS dar"));
 		m_msWide.SetWindowText(LL14(L"MS 広", L"MS Wide", L"MS lar", L"MS amp", L"MS anc", L"MS 넓", L"MS 宽", L"MS واسع", L"MS шир", L"MS weit", L"MS lar", L"MS breed", L"MS sze", L"MS gen"));
-		m_msRst.SetWindowText(LL14(L"MS戻", L"MS rst", L"MS rst", L"MS rst", L"MS rst", L"MS복", L"MS复", L"MS rst", L"MS rst", L"MS rst", L"MS rst", L"MS rst", L"MS rst", L"MS rst"));
+		m_msRst.SetWindowText(LL14(L"MS戻", L"MS rst", L"MS.init", L"MS.ini", L"MS.ini", L"MS복", L"MS复", L"صف MS", L"Сбр.MS", L"MS.rst", L"MS.ini", L"MS.ini", L"MS.ini", L"MS.sıf"));
 		m_play.SetWindowText(LL14(L"再生", L"Play", L"Lire", L"Play", L"Play", L"재생", L"播放", L"تشغيل", L"Играть", L"Play", L"Play", L"Play", L"Odtw.", L"Oynat"));
 		m_pause.SetWindowText(LL14(L"一時停止", L"Pause", L"Pause", L"Pausa", L"Pausa", L"일시정지", L"暂停", L"إيقاف", L"Пауза", L"Pause", L"Pausa", L"Pauze", L"Pauza", L"Duraklat"));
 		m_stop.SetWindowText(LL14(L"停止", L"Stop", L"Stop", L"Stop", L"Stop", L"정지", L"停止", L"إيقاف", L"Стоп", L"Stop", L"Parar", L"Stop", L"Stop", L"Durdur"));
@@ -6582,19 +6582,19 @@ protected:
 		m_next.SetWindowText(L">>");
 		m_beatBk.SetWindowText(LL14(L"-拍", L"-Beat", L"-Batt", L"-Beat", L"-Comp", L"-박", L"-拍", L"-نبض", L"-Доля", L"-Beat", L"-Bat", L"-Beat", L"-Beat", L"-Vurus"));
 		m_beatFw.SetWindowText(LL14(L"+拍", L"+Beat", L"+Batt", L"+Beat", L"+Comp", L"+박", L"+拍", L"+نبض", L"+Доля", L"+Beat", L"+Bat", L"+Beat", L"+Beat", L"+Vurus"));
-		m_bpmDet.SetWindowText(LL14(L"BPM計測", L"BPM", L"BPM", L"BPM", L"BPM", L"BPM", L"BPM", L"BPM", L"BPM", L"BPM", L"BPM", L"BPM", L"BPM", L"BPM"));
+		m_bpmDet.SetWindowText(LL14(L"BPM計測", L"BPM", L"BPM", L"BPM", L"BPM", L"BPM측정", L"BPM测量", L"قياس BPM", L"BPM", L"BPM", L"BPM", L"BPM", L"BPM", L"BPM"));
 		m_cueSet.SetWindowText(LL14(L"SET", L"SET", L"SET", L"SET", L"SET", L"SET", L"SET", L"SET", L"SET", L"SET", L"SET", L"SET", L"SET", L"SET"));
 		m_cueClr.SetWindowText(LL14(L"CLR", L"CLR", L"CLR", L"CLR", L"CLR", L"CLR", L"CLR", L"CLR", L"CLR", L"CLR", L"CLR", L"CLR", L"CLR", L"CLR"));
 		m_abA.SetWindowText(L"A");
 		m_abB.SetWindowText(L"B");
-		m_abClr.SetWindowText(LL14(L"AB消", L"ABclr", L"ABclr", L"ABclr", L"ABclr", L"AB지", L"AB清", L"ABclr", L"ABclr", L"ABclr", L"ABclr", L"ABclr", L"ABclr", L"ABclr"));
+		m_abClr.SetWindowText(LL14(L"AB消", L"ABclr", L"ABeff", L"ABcan", L"ABbor", L"AB지", L"AB清", L"مسحAB", L"СбрAB", L"ABlö", L"ABlim", L"ABwis", L"ABwy", L"ABsil"));
 		m_loop1.SetWindowText(L"1");
 		m_loop2.SetWindowText(L"2");
 		m_loop4.SetWindowText(L"4");
 		m_loop8.SetWindowText(L"8");
-		m_killL.SetWindowText(LL14(L"Kill低", L"Kill L", L"Kill L", L"Kill L", L"Kill L", L"Kill저", L"Kill低", L"Kill L", L"Kill L", L"Kill L", L"Kill L", L"Kill L", L"Kill L", L"Kill L"));
-		m_killM.SetWindowText(LL14(L"Kill中", L"Kill M", L"Kill M", L"Kill M", L"Kill M", L"Kill중", L"Kill中", L"Kill M", L"Kill M", L"Kill M", L"Kill M", L"Kill M", L"Kill M", L"Kill M"));
-		m_killH.SetWindowText(LL14(L"Kill高", L"Kill H", L"Kill H", L"Kill H", L"Kill H", L"Kill고", L"Kill高", L"Kill H", L"Kill H", L"Kill H", L"Kill H", L"Kill H", L"Kill H", L"Kill H"));
+		m_killL.SetWindowText(LL14(L"Kill低", L"Kill L", L"Kill gr", L"Kill gr", L"Kill gr", L"Kill저", L"Kill低", L"قطع منخفض", L"Килл НЧ", L"Kill Tief", L"Kill gr", L"Kill laag", L"Kill niski", L"Kill bas"));
+		m_killM.SetWindowText(LL14(L"Kill中", L"Kill M", L"Kill mid", L"Kill mid", L"Kill med", L"Kill중", L"Kill中", L"قطع وسط", L"Килл СЧ", L"Kill Mitte", L"Kill med", L"Kill midden", L"Kill śr", L"Kill orta"));
+		m_killH.SetWindowText(LL14(L"Kill高", L"Kill H", L"Kill aigu", L"Kill ac", L"Kill ag", L"Kill고", L"Kill高", L"قطع عال", L"Килл ВЧ", L"Kill Hoch", L"Kill ag", L"Kill hoog", L"Kill wys", L"Kill tiz"));
 		{
 			static const TCHAR* cueLabs[8] = { L"C1", L"C2", L"C3", L"C4", L"C5", L"C6", L"C7", L"C8" };
 			for (int i = 0; i < 8; ++i)
@@ -6695,11 +6695,11 @@ protected:
 		m_loop8.SetGradation(RGB(235, 255, 235), RGB(170, 230, 170), 0, TRUE);
 		RefreshKillLook();
 		CCustomControlUtility::BeginDialogToolTip(m_tooltip, this, TTS_NOPREFIX);
-		m_tooltip.AddTool(&m_pitchUp, LL14(L"音程を +3 します。", L"Raise pitch by +3.", L"Monter la hauteur de +3.", L"Alza il pitch di +3.", L"Sube el tono +3.", L"음정을 +3.", L"音高 +3。", L"رفع الدرجة +3.", L"Поднять тон на +3.", L"Tonhöhe +3.", L"Tom +3.", L"Toonhoogte +3.", L"Wysokosc +3.", L"Perde +3."));
-		m_tooltip.AddTool(&m_pitchDn, LL14(L"音程を -3 します。", L"Lower pitch by -3.", L"Baisser la hauteur de -3.", L"Abbassa il pitch di -3.", L"Baja el tono -3.", L"음정을 -3.", L"音高 -3。", L"خفض الدرجة -3.", L"Опустить тон на -3.", L"Tonhöhe -3.", L"Tom -3.", L"Toonhoogte -3.", L"Wysokosc -3.", L"Perde -3."));
+		m_tooltip.AddTool(&m_pitchUp, LL14(L"音程を +3 します。", L"Raise pitch by +3.", L"Monter la hauteur de +3.", L"Alza il pitch di +3.", L"Sube el tono +3.", L"음정을 +3.", L"音高 +3。", L"رفع الدرجة +3.", L"Поднять тон на +3.", L"Tonhöhe +3.", L"Tom +3.", L"Toonhoogte +3.", L"Wysokość +3.", L"Perde +3."));
+		m_tooltip.AddTool(&m_pitchDn, LL14(L"音程を -3 します。", L"Lower pitch by -3.", L"Baisser la hauteur de -3.", L"Abbassa il pitch di -3.", L"Baja el tono -3.", L"음정을 -3.", L"音高 -3。", L"خفض الدرجة -3.", L"Опустить тон на -3.", L"Tonhöhe -3.", L"Tom -3.", L"Toonhoogte -3.", L"Wysokość -3.", L"Perde -3."));
 		m_tooltip.AddTool(&m_tempoUp, LL14(L"テンポを +3% します。", L"Raise tempo by +3%.", L"Augmenter le tempo de +3%.", L"Aumenta il tempo del +3%.", L"Sube el tempo +3%.", L"템포 +3%.", L"速度 +3%。", L"رفع الإيقاع +3%.", L"Ускорить темп на +3%.", L"Tempo +3%.", L"Tempo +3%.", L"Tempo +3%.", L"Tempo +3%.", L"Tempo +3%."));
 		m_tooltip.AddTool(&m_tempoDn, LL14(L"テンポを -3% します。", L"Lower tempo by -3%.", L"Baisser le tempo de -3%.", L"Riduci il tempo del -3%.", L"Baja el tempo -3%.", L"템포 -3%.", L"速度 -3%。", L"خفض الإيقاع -3%.", L"Замедлить темп на -3%.", L"Tempo -3%.", L"Tempo -3%.", L"Tempo -3%.", L"Tempo -3%.", L"Tempo -3%."));
-		m_tooltip.AddTool(&m_pitchRst, LL14(L"音程を 100% に戻します。", L"Reset pitch to 100%.", L"Remettre la hauteur a 100%.", L"Ripristina pitch a 100%.", L"Restablece tono a 100%.", L"음정 100%로.", L"音高恢复 100%。", L"إعادة الدرجة إلى 100%.", L"Сброс тона на 100%.", L"Tonhöhe auf 100%.", L"Tom para 100%.", L"Toonhoogte naar 100%.", L"Wysokosc na 100%.", L"Perdeyi 100% yap."));
+		m_tooltip.AddTool(&m_pitchRst, LL14(L"音程を 100% に戻します。", L"Reset pitch to 100%.", L"Remettre la hauteur a 100%.", L"Ripristina pitch a 100%.", L"Restablece tono a 100%.", L"음정 100%로.", L"音高恢复 100%。", L"إعادة الدرجة إلى 100%.", L"Сброс тона на 100%.", L"Tonhöhe auf 100%.", L"Tom para 100%.", L"Toonhoogte naar 100%.", L"Wysokość na 100%.", L"Perdeyi 100% yap."));
 		m_tooltip.AddTool(&m_tempoRst, LL14(L"テンポを 100% に戻します。", L"Reset tempo to 100%.", L"Remettre le tempo a 100%.", L"Ripristina tempo a 100%.", L"Restablece tempo a 100%.", L"템포 100%로.", L"速度恢复 100%。", L"إعادة الإيقاع إلى 100%.", L"Сброс темпа на 100%.", L"Tempo auf 100%.", L"Tempo para 100%.", L"Tempo naar 100%.", L"Tempo na 100%.", L"Tempo 100% yap."));
 		m_tooltip.AddTool(&m_vocal, LL14(L"センター（ボーカル）成分を強調します。", L"Boost center/vocal component.", L"Renforcer la voix (centre).", L"Enfatizza la voce (centro).", L"Refuerza la voz (centro).", L"보컬(센터) 강조.", L"增强人声（中置）。", L"تعزيز الصوت المركزي.", L"Усилить вокал (центр).", L"Gesang (Mitte) betonen.", L"Realcar vocal (centro).", L"Zang (midden) versterken.", L"Wzmocnij wokal (srodek).", L"Vokali (orta) vurgula."));
 		m_tooltip.AddTool(&m_vocalDn, LL14(L"センター（ボーカル）成分を弱めます。", L"Reduce center/vocal component.", L"Affaiblir la voix (centre).", L"Riduci la voce (centro).", L"Reduce la voz (centro).", L"보컬(센터) 약화.", L"减弱人声（中置）。", L"تخفيف الصوت المركزي.", L"Ослабить вокал (центр).", L"Gesang (Mitte) abschwächen.", L"Reduzir vocal (centro).", L"Zang (midden) verzwakken.", L"Osłab wokal (srodek).", L"Vokali (orta) azalt."));
@@ -6721,11 +6721,11 @@ protected:
 			L"Disco. Arraste para scratch (relativo), roda para ajustar.",
 			L"Platenspeler. Sleep om te scratchen (relatief), wiel om bij te stellen.",
 			L"Plyta. Przeciagaj aby scratch (wzglednie), kolelko do dojscia.",
-			L"Plak. Scratch icin surukle (goreli), ince ayar icin tekerlek."));
+			L"Plak. Scratch için surukle (goreli), ince ayar için tekerlek."));
 		m_tooltip.AddTool(&m_fx, LL14(
 			L"スクラッチ効果の強さ（音量）。100=標準。",
 			L"Scratch effect strength (level). 100=default.",
-			L"Force de l'effet scratch (niveau). 100=defaut.",
+			L"Force de l'effet scratch (niveau). 100=défaut.",
 			L"Intensita effetto scratch (livello). 100=predefinito.",
 			L"Fuerza del efecto scratch (nivel). 100=predeterminado.",
 			L"스크래치 효과 강도(볼륨). 100=기본.",
@@ -6740,7 +6740,7 @@ protected:
 		m_tooltip.AddTool(&m_spd, LL14(
 			L"スクラッチの速度感度。100=標準。",
 			L"Scratch speed sensitivity. 100=default.",
-			L"Sensibilite vitesse scratch. 100=defaut.",
+			L"Sensibilite vitesse scratch. 100=défaut.",
 			L"Sensibilita velocita scratch. 100=predefinito.",
 			L"Sensibilidad de velocidad scratch. 100=predeterminado.",
 			L"스크래치 속도 감도. 100=기본.",
@@ -6767,19 +6767,19 @@ protected:
 			L"DJ-filter. 100=UIT, <100=LPF, >100=HPF.",
 			L"Filtr DJ. 100=OFF, <100=LPF, >100=HPF.",
 			L"DJ filtre. 100=KAPALI, <100=LPF, >100=HPF."));
-		m_tooltip.AddTool(&m_vol, LL14(L"再生音量（メディアプレイヤーと同期）。", L"Playback volume (synced with media player).", L"Volume (sync lecteur).", L"Volume (sync player).", L"Volumen (sync reproductor).", L"재생 볼륨(플레이어 동기).", L"播放音量（与播放器同步）。", L"مستوى الصوت (مزامن).", L"Громкость (синхр.).", L"Lautstarke (sync).", L"Volume (sincronizado).", L"Volume (gesynchroniseerd).", L"Glosnosc (sync).", L"Ses (eszamanli)."));
+		m_tooltip.AddTool(&m_vol, LL14(L"再生音量（メディアプレイヤーと同期）。", L"Playback volume (synced with media player).", L"Volume (sync lecteur).", L"Volume (sync player).", L"Volumen (sync reproductor).", L"재생 볼륨(플레이어 동기).", L"播放音量（与播放器同步）。", L"مستوى الصوت (مزامن).", L"Громкость (синхр.).", L"Lautstärke (sync).", L"Volume (sincronizado).", L"Volume (gesynchroniseerd).", L"Głośność (sync).", L"Ses (eszamanli)."));
 		m_tooltip.AddTool(&m_eqLow, LL14(L"低域EQ（100=中立）。", L"Low EQ (100=neutral).", L"EQ graves (100=neutre).", L"EQ bassi (100=neutro).", L"EQ graves (100=neutral).", L"저역 EQ(100=중립).", L"低音 EQ（100=中性）。", L"EQ منخفض (100=محايد).", L"Низкий EQ (100=нейтр.).", L"Tiefen-EQ (100=neutral).", L"EQ graves (100=neutro).", L"Lage EQ (100=neutraal).", L"EQ niskie (100=neutral).", L"Bas EQ (100=notr)."));
 		m_tooltip.AddTool(&m_eqMid, LL14(L"中域EQ（100=中立）。", L"Mid EQ (100=neutral).", L"EQ medium (100=neutre).", L"EQ medi (100=neutro).", L"EQ medios (100=neutral).", L"중역 EQ(100=중립).", L"中音 EQ（100=中性）。", L"EQ وسط (100=محايد).", L"Средний EQ (100=нейтр.).", L"Mitten-EQ (100=neutral).", L"EQ medios (100=neutro).", L"Midden EQ (100=neutraal).", L"EQ srednie (100=neutral).", L"Orta EQ (100=notr)."));
 		m_tooltip.AddTool(&m_eqHigh, LL14(L"高域EQ（100=中立）。", L"High EQ (100=neutral).", L"EQ aigus (100=neutre).", L"EQ alti (100=neutro).", L"EQ agudos (100=neutral).", L"고역 EQ(100=중립).", L"高音 EQ（100=中性）。", L"EQ مرتفع (100=محايد).", L"Высокий EQ (100=нейтр.).", L"Höhen-EQ (100=neutral).", L"EQ agudos (100=neutro).", L"Hoge EQ (100=neutraal).", L"EQ wysokie (100=neutral).", L"Tiz EQ (100=notr)."));
 		m_tooltip.AddTool(&m_killL, LL14(L"低域キル（トグル）。", L"Low kill (toggle).", L"Kill graves (bascule).", L"Kill bassi (toggle).", L"Kill graves (alternar).", L"저역 킬(토글).", L"低音消除（切换）。", L"قتل المنخفض (تبديل).", L"Kill низа (перекл.).", L"Tiefen-Kill (Umschalt).", L"Kill graves (alternar).", L"Lage kill (schakel).", L"Kill niskie (przełącz).", L"Bas kill (ac/kapa)."));
 		m_tooltip.AddTool(&m_killM, LL14(L"中域キル（トグル）。", L"Mid kill (toggle).", L"Kill medium (bascule).", L"Kill medi (toggle).", L"Kill medios (alternar).", L"중역 킬(토글).", L"中音消除（切换）。", L"قتل الوسط (تبديل).", L"Kill середины (перекл.).", L"Mitten-Kill (Umschalt).", L"Kill medios (alternar).", L"Midden kill (schakel).", L"Kill srednie (przełącz).", L"Orta kill (ac/kapa)."));
 		m_tooltip.AddTool(&m_killH, LL14(L"高域キル（トグル）。", L"High kill (toggle).", L"Kill aigus (bascule).", L"Kill alti (toggle).", L"Kill agudos (alternar).", L"고역 킬(토글).", L"高音消除（切换）。", L"قتل المرتفع (تبديل).", L"Kill верха (перекл.).", L"Höhen-Kill (Umschalt).", L"Kill agudos (alternar).", L"Hoge kill (schakel).", L"Kill wysokie (przełącz).", L"Tiz kill (ac/kapa)."));
-		m_tooltip.AddTool(&m_play, LL14(L"再生を開始します。", L"Start playback.", L"Demarrer la lecture.", L"Avvia riproduzione.", L"Iniciar reproduccion.", L"재생 시작.", L"开始播放。", L"بدء التشغيل.", L"Начать воспроизведение.", L"Wiedergabe starten.", L"Iniciar reproducao.", L"Afspelen starten.", L"Rozpocznij odtwarzanie.", L"Oynatmayi baslat."));
+		m_tooltip.AddTool(&m_play, LL14(L"再生を開始します。", L"Start playback.", L"Demarrer la lecture.", L"Avvia riproduzione.", L"Iniciar reproducción.", L"재생 시작.", L"开始播放。", L"بدء التشغيل.", L"Начать воспроизведение.", L"Wiedergabe starten.", L"Iniciar reprodução.", L"Afspelen starten.", L"Rozpocznij odtwarzanie.", L"Oynatmayi başlat."));
 		m_tooltip.AddTool(&m_pause, LL14(L"一時停止／再開します。", L"Pause / resume.", L"Pause / reprendre.", L"Pausa / riprendi.", L"Pausa / reanudar.", L"일시정지/재개.", L"暂停/继续。", L"إيقاف مؤقت / استئناف.", L"Пауза / продолжить.", L"Pause / Fortsetzen.", L"Pausar / retomar.", L"Pauzeren / hervatten.", L"Pauza / wznow.", L"Duraklat / devam."));
-		m_tooltip.AddTool(&m_stop, LL14(L"再生を停止します。", L"Stop playback.", L"Arreter la lecture.", L"Ferma riproduzione.", L"Detener reproduccion.", L"재생 정지.", L"停止播放。", L"إيقاف التشغيل.", L"Остановить воспроизведение.", L"Wiedergabe stoppen.", L"Parar reproducao.", L"Afspelen stoppen.", L"Zatrzymaj odtwarzanie.", L"Oynatmayı durdur."));
+		m_tooltip.AddTool(&m_stop, LL14(L"再生を停止します。", L"Stop playback.", L"Arrêter la lecture.", L"Ferma riproduzione.", L"Detener reproducción.", L"재생 정지.", L"停止播放。", L"إيقاف التشغيل.", L"Остановить воспроизведение.", L"Wiedergabe stoppen.", L"Parar reprodução.", L"Afspelen stoppen.", L"Zatrzymaj odtwarzanie.", L"Oynatmayı durdur."));
 		m_tooltip.AddTool(&m_cue, LL14(L"停止中:キュー記憶 / 再生中:キューへ戻り一時停止。", L"Paused: store cue / Playing: jump to cue and pause.", L"Pause: memoriser cue / Lecture: revenir au cue.", L"Pausa: memorizza cue / Play: vai al cue e pausa.", L"Pausa: guardar cue / Reproduciendo: saltar al cue.", L"정지: 큐 저장 / 재생: 큐로 이동 후 일시정지.", L"暂停：存储 cue / 播放：跳回 cue 并暂停。", L"متوقف: حفظ cue / تشغيل: العودة إلى cue.", L"Пауза: запомнить cue / Игра: вернуться к cue.", L"Pause: Cue speichern / Play: zum Cue und Pause.", L"Pausa: guardar cue / Play: voltar ao cue.", L"Pauze: cue opslaan / Play: naar cue en pauze.", L"Pauza: zapisz cue / Play: skocz do cue.", L"Duraklat: cue kaydet / Oynat: cue'ya don."));
-		m_tooltip.AddTool(&m_prev, LL14(L"前の曲へ。", L"Previous track.", L"Piste precedente.", L"Brano precedente.", L"Pista anterior.", L"이전 곡.", L"上一曲。", L"المقطع السابق.", L"Предыдущий трек.", L"Vorheriger Titel.", L"Faixa anterior.", L"Vorig nummer.", L"Poprzedni utwor.", L"Onceki parca."));
-		m_tooltip.AddTool(&m_next, LL14(L"次の曲へ。", L"Next track.", L"Piste suivante.", L"Brano successivo.", L"Pista siguiente.", L"다음 곡.", L"下一曲。", L"المقطع التالي.", L"Следующий трек.", L"Nächster Titel.", L"Faixa seguinte.", L"Volgend nummer.", L"Nastepny utwor.", L"Sonraki parca."));
+		m_tooltip.AddTool(&m_prev, LL14(L"前の曲へ。", L"Previous track.", L"Piste précédente.", L"Brano precedente.", L"Pista anterior.", L"이전 곡.", L"上一曲。", L"المقطع السابق.", L"Предыдущий трек.", L"Vorheriger Titel.", L"Faixa anterior.", L"Vorig nummer.", L"Poprzedni utwor.", L"Onceki parca."));
+		m_tooltip.AddTool(&m_next, LL14(L"次の曲へ。", L"Next track.", L"Piste suivante.", L"Brano successivo.", L"Pista siguiente.", L"다음 곡.", L"下一曲。", L"المقطع التالي.", L"Следующий трек.", L"Nächster Titel.", L"Faixa seguinte.", L"Volgend nummer.", L"Następny utwor.", L"Sonraki parca."));
 		m_tooltip.AddTool(&m_beatBk, LL14(L"1拍戻ります。", L"Jump back 1 beat.", L"Reculer d'1 battement.", L"Indietro di 1 beat.", L"Retroceder 1 compas.", L"1박 뒤로.", L"后退 1 拍。", L"رجوع نبضة واحدة.", L"Назад на 1 долю.", L"1 Beat zurück.", L"Voltar 1 batida.", L"1 beat terug.", L"Cofnij 1 beat.", L"1 vurus geri."));
 		m_tooltip.AddTool(&m_beatFw, LL14(L"1拍進みます。", L"Jump forward 1 beat.", L"Avancer d'1 battement.", L"Avanti di 1 beat.", L"Avanzar 1 compas.", L"1박 앞으로.", L"前进 1 拍。", L"تقدم نبضة واحدة.", L"Вперёд на 1 долю.", L"1 Beat vor.", L"Avancar 1 batida.", L"1 beat vooruit.", L"Do przodu 1 beat.", L"1 vurus ileri."));
 		{
@@ -6801,18 +6801,18 @@ protected:
 			for (int i = 0; i < 8; ++i)
 				m_tooltip.AddTool(&m_cuePad[i], cueTip);
 		}
-		m_tooltip.AddTool(&m_cueSet, LL14(L"現在位置にホットキューを追加します。", L"Add a hot cue at the current position.", L"Ajouter un hot cue a la position actuelle.", L"Aggiungi hot cue alla posizione attuale.", L"Anadir hot cue en la posicion actual.", L"현재 위치에 핫큐 추가.", L"在当前位置添加热 cue。", L"إضافة hot cue عند الموضع الحالي.", L"Добавить hot cue в текущую позицию.", L"Hot-Cue an aktueller Position hinzufügen.", L"Adicionar hot cue na posicao atual.", L"Hot cue op huidige positie toevoegen.", L"Dodaj hot cue w biezacej pozycji.", L"Gecerli konuma hot cue ekle."));
-		m_tooltip.AddTool(&m_cueClr, LL14(L"ホットキューをすべてクリアします。", L"Clear all hot cues.", L"Effacer tous les hot cues.", L"Cancella tutti gli hot cue.", L"Borrar todos los hot cues.", L"모든 핫큐 삭제.", L"清除全部热 cue。", L"مسح كل نقاط hot cue.", L"Очистить все hot cue.", L"Alle Hot-Cues löschen.", L"Limpar todos os hot cues.", L"Alle hot cues wissen.", L"Wyczysc wszystkie hot cue.", L"Tum hot cue'lari temizle."));
+		m_tooltip.AddTool(&m_cueSet, LL14(L"現在位置にホットキューを追加します。", L"Add a hot cue at the current position.", L"Ajouter un hot cue à la position actuelle.", L"Aggiungi hot cue alla posizione attuale.", L"Añadir hot cue en la posicion actual.", L"현재 위치에 핫큐 추가.", L"在当前位置添加热 cue。", L"إضافة hot cue عند الموضع الحالي.", L"Добавить hot cue в текущую позицию.", L"Hot-Cue an aktueller Position hinzufügen.", L"Adicionar hot cue na posição atual.", L"Hot cue op huidige positie toevoegen.", L"Dodaj hot cue w biezacej pozycji.", L"Geçerli konuma hot cue ekle."));
+		m_tooltip.AddTool(&m_cueClr, LL14(L"ホットキューをすべてクリアします。", L"Clear all hot cues.", L"Effacer tous les hot cues.", L"Cancella tutti gli hot cue.", L"Borrar todos los hot cues.", L"모든 핫큐 삭제.", L"清除全部热 cue。", L"مسح كل نقاط hot cue.", L"Очистить все hot cue.", L"Alle Hot-Cues löschen.", L"Limpar todos os hot cues.", L"Alle hot cues wissen.", L"Wyczyść wszystkie hot cue.", L"Tüm hot cue'lari temizle."));
 		m_tooltip.AddTool(&m_abA, LL14(L"A-Bループの A 点を現在位置に設定。", L"Set A point of A-B loop to current position.", L"Definir le point A de la boucle A-B.", L"Imposta punto A del loop A-B.", L"Establecer punto A del bucle A-B.", L"A-B 루프 A 지점을 현재 위치로.", L"将 A-B 循环的 A 点设为当前位置。", L"تعيين نقطة A لحلقة A-B.", L"Установить точку A цикла A-B.", L"A-Punkt der A-B-Schleife setzen.", L"Definir ponto A do loop A-B.", L"A-punt van A-B-lus zetten.", L"Ustaw punkt A petli A-B.", L"A-B dongusunun A noktasini ayarla."));
 		m_tooltip.AddTool(&m_abB, LL14(L"A-Bループの B 点を現在位置に設定。", L"Set B point of A-B loop to current position.", L"Definir le point B de la boucle A-B.", L"Imposta punto B del loop A-B.", L"Establecer punto B del bucle A-B.", L"A-B 루프 B 지점을 현재 위치로.", L"将 A-B 循环的 B 点设为当前位置。", L"تعيين نقطة B لحلقة A-B.", L"Установить точку B цикла A-B.", L"B-Punkt der A-B-Schleife setzen.", L"Definir ponto B do loop A-B.", L"B-punt van A-B-lus zetten.", L"Ustaw punkt B petli A-B.", L"A-B dongusunun B noktasini ayarla."));
-		m_tooltip.AddTool(&m_abClr, LL14(L"A-Bループを解除します。", L"Clear A-B loop.", L"Effacer la boucle A-B.", L"Cancella loop A-B.", L"Borrar bucle A-B.", L"A-B 루프 해제.", L"清除 A-B 循环。", L"مسح حلقة A-B.", L"Сбросить цикл A-B.", L"A-B-Schleife löschen.", L"Limpar loop A-B.", L"A-B-lus wissen.", L"Wyczysc petle A-B.", L"A-B dongusunu temizle."));
+		m_tooltip.AddTool(&m_abClr, LL14(L"A-Bループを解除します。", L"Clear A-B loop.", L"Effacer la boucle A-B.", L"Cancella loop A-B.", L"Borrar bucle A-B.", L"A-B 루프 해제.", L"清除 A-B 循环。", L"مسح حلقة A-B.", L"Сбросить цикл A-B.", L"A-B-Schleife löschen.", L"Limpar loop A-B.", L"A-B-lus wissen.", L"Wyczyść petle A-B.", L"A-B dongusunu temizle."));
 		m_tooltip.AddTool(&m_loop1, LL14(L"現在位置から 1 拍ループ。", L"Loop 1 beat from current position.", L"Boucle 1 battement.", L"Loop di 1 beat.", L"Bucle de 1 compas.", L"현재 위치에서 1박 루프.", L"从当前位置起 1 拍循环。", L"حلقة نبضة واحدة.", L"Цикл 1 доля.", L"1-Beat-Schleife.", L"Loop de 1 batida.", L"1-beat-lus.", L"Petla 1 beat.", L"1 vurus dongusu."));
 		m_tooltip.AddTool(&m_loop2, LL14(L"現在位置から 2 拍ループ。", L"Loop 2 beats from current position.", L"Boucle 2 battements.", L"Loop di 2 beat.", L"Bucle de 2 compases.", L"현재 위치에서 2박 루프.", L"从当前位置起 2 拍循环。", L"حلقة نبضتين.", L"Цикл 2 доли.", L"2-Beat-Schleife.", L"Loop de 2 batidas.", L"2-beat-lus.", L"Petla 2 beat.", L"2 vurus dongusu."));
 		m_tooltip.AddTool(&m_loop4, LL14(L"現在位置から 4 拍ループ。", L"Loop 4 beats from current position.", L"Boucle 4 battements.", L"Loop di 4 beat.", L"Bucle de 4 compases.", L"현재 위치에서 4박 루프.", L"从当前位置起 4 拍循环。", L"حلقة 4 نبضات.", L"Цикл 4 доли.", L"4-Beat-Schleife.", L"Loop de 4 batidas.", L"4-beat-lus.", L"Petla 4 beat.", L"4 vurus dongusu."));
 		m_tooltip.AddTool(&m_loop8, LL14(L"現在位置から 8 拍ループ。", L"Loop 8 beats from current position.", L"Boucle 8 battements.", L"Loop di 8 beat.", L"Bucle de 8 compases.", L"현재 위치에서 8박 루프.", L"从当前位置起 8 拍循环。", L"حلقة 8 نبضات.", L"Цикл 8 долей.", L"8-Beat-Schleife.", L"Loop de 8 batidas.", L"8-beat-lus.", L"Petla 8 beat.", L"8 vurus dongusu."));
-		m_tooltip.AddTool(&m_seek, LL14(L"波形シーク。ドラッグで位置移動。", L"Waveform seek. Drag to move position.", L"Seek forme d'onde. Glisser pour deplacer.", L"Seek forma d'onda. Trascina per muovere.", L"Seek de forma de onda. Arrastre para mover.", L"파형 시크. 드래그로 이동.", L"波形定位。拖动移动位置。", L"سعي الموجة. اسحب للنقل.", L"Волновой seek. Тяните для перемещения.", L"Wellenform-Seek. Ziehen zum Verschieben.", L"Seek de forma de onda. Arraste para mover.", L"Golfvorm-seek. Sleep om te verplaatsen.", L"Seek przebiegu. Przeciagnij aby przesunac.", L"Dalga sekli seek. Konum icin surukle."));
+		m_tooltip.AddTool(&m_seek, LL14(L"波形シーク。ドラッグで位置移動。", L"Waveform seek. Drag to move position.", L"Seek forme d'onde. Glisser pour déplacer.", L"Seek forma d'onda. Trascina per muovere.", L"Seek de forma de onda. Arrastre para mover.", L"파형 시크. 드래그로 이동.", L"波形定位。拖动移动位置。", L"سعي الموجة. اسحب للنقل.", L"Волновой seek. Тяните для перемещения.", L"Wellenform-Seek. Ziehen zum Verschieben.", L"Seek de forma de onda. Arraste para mover.", L"Golfvorm-seek. Sleep om te verplaatsen.", L"Seek przebiegu. Przeciagnij aby przesunac.", L"Dalga sekli seek. Konum için surukle."));
 		m_tooltip.AddTool(&m_bpmDet, LL14(L"BPMを計測して拍グリッドへ反映します。", L"Measure BPM and apply beat grid.", L"Mesurer le BPM et appliquer la grille.", L"Misura BPM e applica griglia.", L"Medir BPM y aplicar rejilla.", L"BPM 측정 후 비트 그리드 반영.", L"测量 BPM 并应用到拍网格。", L"قياس BPM وتطبيق الشبكة.", L"Измерить BPM и сетку.", L"BPM messen und Raster anwenden.", L"Medir BPM e aplicar grade.", L"BPM meten en raster toepassen.", L"Zmierz BPM i zastosuj siatke.", L"BPM olc ve izgara uygula."));
-		m_tooltip.AddTool(&m_meter, LL14(L"出力レベルメーター。", L"Output level meter.", L"Vu-metre de sortie.", L"Misuratore livello uscita.", L"Medidor de nivel de salida.", L"출력 레벨 미터.", L"输出电平表。", L"مقياس مستوى الإخراج.", L"Индикатор уровня выхода.", L"Ausgangspegelmesser.", L"Medidor de nivel de saida.", L"Uitgangsniveaumeter.", L"Miernik poziomu wyjsciowego.", L"Cikis seviye gostergesi."));
+		m_tooltip.AddTool(&m_meter, LL14(L"出力レベルメーター。", L"Output level meter.", L"Vu-metre de sortie.", L"Misuratore livello uscita.", L"Medidor de nivel de salida.", L"출력 레벨 미터.", L"输出电平表。", L"مقياس مستوى الإخراج.", L"Индикатор уровня выхода.", L"Ausgangspegelmesser.", L"Medidor de nivel de saída.", L"Uitgangsniveaumeter.", L"Miernik poziomu wyjściowego.", L"Cikis seviye göstergesi."));
 		CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 360, 8000);
 		SetTimer(1, 33, NULL);
 		m_vinyl.SyncFromPlayback();
@@ -7120,32 +7120,32 @@ protected:
 				L"Siempre visible", L"항상 위", L"置顶", L"دائماً في المقدمة", L"Поверх всех", L"Immer im Vordergrund",
 				L"Sempre no topo", L"Altijd boven", L"Zawsze na wierzchu", L"Her zaman ustte"),
 			topMost,
-			LL14(L"DJパッドを他の窓の上に常時表示。ミキシング中に隠れないようにします。", L"Keep the DJ pad above other windows so it stays visible while mixing.", L"Garde le pad DJ au-dessus des autres fenetres pendant le mix.", L"Tiene il pad DJ sopra le altre finestre durante il mix.", L"Mantiene el pad DJ encima de otras ventanas al mezclar.",
+			LL14(L"DJパッドを他の窓の上に常時表示。ミキシング中に隠れないようにします。", L"Keep the DJ pad above other windows so it stays visible while mixing.", L"Garde le pad DJ au-dessus des autres fenêtres pendant le mix.", L"Tiene il pad DJ sopra le altre finestre durante il mix.", L"Mantiene el pad DJ encima de otras ventanas al mezclar.",
 				L"DJ 패드를 다른 창 위에 항상 표시. 믹스 중 가려지지 않게 합니다.", L"将 DJ 面板置顶，混音时不会被挡住。", L"إبقاء لوحة DJ فوق النوافذ الأخرى أثناء المزج.", L"Держать DJ-пад поверх окон, чтобы не скрывался при микшировании.", L"DJ-Pad immer oben halten, damit es beim Mixen sichtbar bleibt.",
 				L"Manter o pad DJ acima das outras janelas ao mixar.", L"Houd het DJ-pad boven andere vensters tijdens mixen.", L"Trzymaj pad DJ nad innymi oknami podczas miksowania.", L"DJ padini diger pencerelerin ustunde tut; mikste kaybolmasin."));
 		menu.AddCheck(11,
-			LL14(L"メインに追随", L"Follow main window", L"Suivre la fenetre principale", L"Segui finestra principale",
+			LL14(L"メインに追随", L"Follow main window", L"Suivre la fenêtre principale", L"Segui finestra principale",
 				L"Seguir ventana principal", L"메인 창 따라가기", L"跟随主窗口", L"اتبع النافذة الرئيسية", L"Следовать главному", L"Hauptfenster folgen",
 				L"Seguir janela principal", L"Volg hoofdvenster", L"Podazaj za glownym", L"Ana pencereyi izle"),
 			savedata.mpDjPadMainLock != 0,
-			LL14(L"メインプレイヤーを動かすとDJパッドも一緒に移動。マルチモニタ作業向き。", L"When you move the main player, the DJ pad moves with it. Handy on multi-monitor setups.", L"Deplacer le lecteur principal deplace aussi le pad DJ. Pratique en multi-ecran.", L"Spostando il player principale si sposta anche il pad DJ. Utile su multi-monitor.", L"Al mover el reproductor principal, el pad DJ se mueve. Util en multi-monitor.",
+			LL14(L"メインプレイヤーを動かすとDJパッドも一緒に移動。マルチモニタ作業向き。", L"When you move the main player, the DJ pad moves with it. Handy on multi-monitor setups.", L"Déplacer le lecteur principal deplace aussi le pad DJ. Pratique en multi-écran.", L"Spostando il player principale si sposta anche il pad DJ. Utile su multi-monitor.", L"Al mover el reproductor principal, el pad DJ se mueve. Util en multi-monitor.",
 				L"메인 플레이어를 움직이면 DJ 패드도 함께 이동. 멀티 모니터에 유용.", L"移动主播放器时 DJ 面板跟随。适合多显示器。", L"عند تحريك المشغل الرئيسي تتحرك لوحة DJ معه. مفيد مع شاشات متعددة.", L"При перемещении главного плеера DJ-пад следует за ним. Удобно на нескольких мониторах.", L"Beim Verschieben des Hauptplayers folgt das DJ-Pad. Praktisch bei mehreren Monitoren.",
-				L"Ao mover o player principal, o pad DJ acompanha. Util em multi-monitor.", L"Als je de hoofdspeler verplaatst, beweegt het DJ-pad mee. Handig bij meerdere monitoren.", L"Przesuwajac glowny odtwarzacz, pad DJ podaza za nim. Przydatne na wielu monitorach.", L"Ana oynaticiyi tasirken DJ padi birlikte gelir. Coklu monitörde kullanisli."));
+				L"Ao mover o player principal, o pad DJ acompanha. Util em multi-monitor.", L"Als je de hoofdspeler verplaatst, beweegt het DJ-pad mee. Handig bij meerdere monitoren.", L"Przesuwajac glowny odtwarzacz, pad DJ podaza za nim. Przydatne na wielu monitorach.", L"Ana oynatıcıyi tasirken DJ padi birlikte gelir. Coklu monitörde kullanisli."));
 		menu.AddSeparator();
 		{
 			CCustomPopupMenu* resetSub = menu.AddSubMenu(
 				LL14(L"リセット", L"Reset", L"Reinit", L"Reset", L"Restablecer",
-					L"초기화", L"重置", L"إعادة", L"Сброс", L"Zurucksetzen",
+					L"초기화", L"重置", L"إعادة", L"Сброс", L"Zurücksetzen",
 					L"Redefinir", L"Resetten", L"Reset", L"Sifirla"),
-				LL14(L"音程/テンポ、EQ/フィルタ、スクラッチを既定に戻す。", L"Reset pitch/tempo, EQ/filter, and scratch to defaults.", L"Remettre hauteur/tempo, EQ/filtre et scratch.", L"Ripristina pitch/tempo, EQ/filtro e scratch.", L"Restablecer tono/tempo, EQ/filtro y scratch.", L"음정/템포, EQ/필터, 스크래치를 기본값으로.", L"将音高/速度、EQ/滤镜、刮盘恢复默认。", L"إعادة الدرجة/الإيقاع وEQ/المرشح والخدش.", L"Сбросить тон/темп, EQ/фильтр и скретч.", L"Tonhohe/Tempo, EQ/Filter und Scratch zurucksetzen.", L"Redefinir tom/tempo, EQ/filtro e scratch.", L"Toonhoogte/tempo, EQ/filter en scratch resetten.", L"Reset wysokosci/tempa, EQ/filtra i scratch.", L"Perde/tempo, EQ/filtre ve scratch sifirla."));
+				LL14(L"音程/テンポ、EQ/フィルタ、スクラッチを既定に戻す。", L"Reset pitch/tempo, EQ/filter, and scratch to defaults.", L"Remettre hauteur/tempo, EQ/filtre et scratch.", L"Ripristina pitch/tempo, EQ/filtro e scratch.", L"Restablecer tono/tempo, EQ/filtro y scratch.", L"음정/템포, EQ/필터, 스크래치를 기본값으로.", L"将音高/速度、EQ/滤镜、刮盘恢复默认。", L"إعادة الدرجة/الإيقاع وEQ/المرشح والخدش.", L"Сбросить тон/темп, EQ/фильтр и скретч.", L"Tonhöhe/Tempo, EQ/Filter und Scratch zurücksetzen.", L"Redefinir tom/tempo, EQ/filtro e scratch.", L"Toonhoogte/tempo, EQ/filter en scratch resetten.", L"Reset wysokośći/tempa, EQ/filtra i scratch.", L"Perde/tempo, EQ/filtre ve scratch sifirla."));
 			if (resetSub) {
 				resetSub->AddCommand(12,
 					LL14(L"音程/テンポをリセット", L"Reset pitch/tempo", L"Reinit hauteur/tempo", L"Reset pitch/tempo",
 						L"Restablecer tono/tempo", L"음정/템포 초기화", L"重置音高/速度", L"إعادة الدرجة/الإيقاع", L"Сброс тона/темпа", L"Tonhöhe/Tempo zurücksetzen",
-						L"Redefinir tom/tempo", L"Toonhoogte/tempo resetten", L"Reset wysokosci/tempa", L"Perde/tempo sifirla"),
-					LL14(L"音程とテンポを両方とも100%に戻します。キー合わせ後の復帰用。", L"Reset both pitch and tempo to 100%. Use after key/tempo matching.", L"Remet hauteur et tempo a 100%. Apres accordage.", L"Ripristina pitch e tempo al 100%. Dopo l'accordatura.", L"Restablece tono y tempo al 100%. Tras afinar.",
+						L"Redefinir tom/tempo", L"Toonhoogte/tempo resetten", L"Reset wysokośći/tempa", L"Perde/tempo sifirla"),
+					LL14(L"音程とテンポを両方とも100%に戻します。キー合わせ後の復帰用。", L"Reset both pitch and tempo to 100%. Use after key/tempo matching.", L"Remet hauteur et tempo a 100%. Après accordage.", L"Ripristina pitch e tempo al 100%. Dopo l'accordatura.", L"Restablece tono y tempo al 100%. Tras afinar.",
 						L"음정과 템포를 모두 100%로 되돌립니다. 키 맞춘 뒤 복귀용.", L"将音高和速度都恢复为 100%。调键后还原用。", L"إعادة الدرجة والإيقاع إلى 100%. بعد مطابقة المفتاح.", L"Сбросить тон и темп до 100%. После подстройки ключа.", L"Tonhöhe und Tempo auf 100% zurücksetzen. Nach Key-Anpassung.",
-						L"Redefinir tom e tempo para 100%. Apos ajustar a tonalidade.", L"Zet toonhoogte en tempo terug op 100%. Na toonsoort-matching.", L"Reset wysokosci i tempa do 100%. Po dopasowaniu tonacji.", L"Perde ve tempoyu %100'e sifirla. Ton eslestirmeden sonra."));
+						L"Redefinir tom e tempo para 100%. Apos ajustar a tonalidade.", L"Zet toonhoogte en tempo terug op 100%. Na toonsoort-matching.", L"Reset wysokośći i tempa do 100%. Po dopasowaniu tonacji.", L"Perde ve tempoyu %100'e sifirla. Ton eslestirmeden sonra."));
 				resetSub->AddCommand(13,
 					LL14(L"EQ/フィルタをリセット", L"Reset EQ/filter", L"Reinit EQ/filtre", L"Reset EQ/filtro",
 						L"Restablecer EQ/filtro", L"EQ/필터 초기화", L"重置 EQ/滤镜", L"إعادة EQ/المرشح", L"Сброс EQ/фильтра", L"EQ/Filter zurücksetzen",
@@ -7166,15 +7166,15 @@ protected:
 			LL14(L"BPM計測", L"Detect BPM", L"Detecter BPM", L"Rileva BPM", L"Detectar BPM",
 				L"BPM 측정", L"检测 BPM", L"اكتشاف BPM", L"Определить BPM", L"BPM erkennen",
 				L"Detectar BPM", L"BPM detecteren", L"Wykryj BPM", L"BPM algila"),
-			LL14(L"再生中の音からBPMを計測。テンポ合わせやビートグリッド用。数秒再生してから実行。", L"Measure BPM from playing audio for tempo match / beat grid. Play a few seconds first.", L"Mesure le BPM de la lecture pour tempo/grille. Jouer quelques secondes d'abord.", L"Misura il BPM dall'audio in riproduzione. Riproduci alcuni secondi prima.", L"Mide el BPM del audio en reproduccion. Reproduce unos segundos antes.",
+			LL14(L"再生中の音からBPMを計測。テンポ合わせやビートグリッド用。数秒再生してから実行。", L"Measure BPM from playing audio for tempo match / beat grid. Play a few seconds first.", L"Mesure le BPM de la lecture pour tempo/grille. Jouer quelques secondes d'abord.", L"Misura il BPM dall'audio in riproduzione. Riproduci alcuni secondi prima.", L"Mide el BPM del audio en reproducción. Reproduce unos segundos antes.",
 				L"재생 중인 음에서 BPM 측정. 템포 맞춤·비트 그리드용. 수초 재생 후 실행.", L"从正在播放的音频测 BPM，用于对拍/网格。先播放数秒再执行。", L"قياس BPM من الصوت قيد التشغيل لمطابقة الإيقاع. شغّل ثوانٍ أولاً.", L"Измерить BPM с текущего звука для темпа/сетки. Сначала послушайте несколько секунд.", L"BPM aus dem laufenden Audio messen (Tempo/Grid). Zuerst einige Sekunden abspielen.",
-				L"Medir BPM do audio em reproducao para tempo/grade. Toque alguns segundos antes.", L"Meet BPM van speelaudio voor tempo/grid. Speel eerst een paar seconden.", L"Zmierz BPM z odtwarzanego dzwieku (tempo/siatka). Najpierw odtworz kilka sekund.", L"Calinan sesten BPM olc; tempo/izgara icin. Once birkac saniye cal."));
+				L"Medir BPM do audio em reprodução para tempo/grade. Toque alguns segundos antes.", L"Meet BPM van speelaudio voor tempo/grid. Speel eerst een paar seconden.", L"Zmierz BPM z odtwarzanego dzwieku (tempo/siatka). Najpierw odtwórz kilka sekund.", L"Calinan sesten BPM olc; tempo/izgara icin. Once birkac saniye cal."));
 		menu.AddSeparator();
 		{
 			CCustomPopupMenu* vocalSub = menu.AddSubMenu(
-				LL14(L"ボーカル / M-S", L"Vocal / M-S", L"Vocal / M-S", L"Vocal / M-S", L"Vocal / M-S",
+				LL14(L"ボーカル / M-S", L"Vocal / M-S", L"Voix / M-S", L"Voce / M-S", L"Voz / M-S",
 					L"보컬 / M-S", L"人声 / M-S", L"صوت / M-S", L"Вокал / M-S", L"Gesang / M-S",
-					L"Vocal / M-S", L"Vocaal / M-S", L"Wokal / M-S", L"Vokal / M-S"),
+					L"Vocal / M-S", L"Zang / M-S", L"Wokal / M-S", L"Vokal / M-S"),
 				LL14(L"センターボーカル強調/抑制と Mid-Side ステレオ幅の調整。", L"Boost/cut center vocal and adjust Mid-Side stereo width.", L"Renforcer/attenuer le vocal centre et regler la largeur Mid-Side.", L"Aumenta/riduci il vocale centrale e regola la larghezza Mid-Side.", L"Sube/baja la voz central y ajusta la anchura Mid-Side.",
 					L"센터 보컬 강조/억제와 Mid-Side 스테레오 폭 조절.", L"加强/削弱中置人声并调节 Mid-Side 立体声宽度。", L"تعزيز/خفض الصوت المركزي وضبط عرض Mid-Side.", L"Усилить/ослабить центральный вокал и ширину Mid-Side.", L"Center-Gesang anheben/absenken und Mid-Side-Breite einstellen.",
 					L"Reforcar/atenuar o vocal central e ajustar a largura Mid-Side.", L"Center-vocaal versterken/dempen en Mid-Side-breedte aanpassen.", L"Wzmocnij/oslab centralny wokal i szerokosc Mid-Side.", L"Merkez vokali artir/azalt ve Mid-Side genisligini ayarla."));
@@ -7197,7 +7197,7 @@ protected:
 					LL14(L"ボーカル リセット", L"Reset vocal", L"Reinit vocal", L"Reset vocal", L"Restablecer vocal",
 						L"보컬 초기화", L"重置人声", L"إعادة الصوت", L"Сброс вокала", L"Gesang zurücksetzen",
 						L"Redefinir vocal", L"Vocaal resetten", L"Reset wokalu", L"Vokal sifirla"),
-					LL14(L"ボーカル(センター)量を既定値に戻します。", L"Reset vocal (center) amount to the default.", L"Remet le niveau vocal (centre) par defaut.", L"Ripristina il livello vocale (centro) predefinito.", L"Restablece el nivel de voz (centro) al valor por defecto.",
+					LL14(L"ボーカル(センター)量を既定値に戻します。", L"Reset vocal (center) amount to the default.", L"Remet le niveau vocal (centre) par défaut.", L"Ripristina il livello vocale (centro) predefinito.", L"Restablece el nivel de voz (centro) al valor por defecto.",
 						L"보컬(센터) 양을 기본값으로 되돌립니다.", L"将人声（中置）量恢复为默认。", L"إعادة مقدار الصوت (المركز) إلى الافتراضي.", L"Сбросить уровень вокала (центр) к умолчанию.", L"Gesang (Center) auf Standard zurücksetzen.",
 						L"Redefinir o nivel do vocal (centro) para o padrao.", L"Zet vocaal (center) terug op standaard.", L"Reset poziomu wokalu (srodek) do domyslnego.", L"Vokal (merkez) miktarini varsayilana sifirla."));
 				vocalSub->AddSeparator();
@@ -7205,21 +7205,21 @@ protected:
 					LL14(L"M-S 狭め", L"M-S narrow", L"M-S etroit", L"M-S stretto", L"M-S estrecho",
 						L"M-S 좁게", L"M-S 窄", L"M-S ضيق", L"M-S узко", L"M-S schmal",
 						L"M-S estreito", L"M-S smal", L"M-S wasko", L"M-S dar"),
-					LL14(L"Sideを下げてステレオ幅を狭め、中央寄りにします。", L"Reduce Side to narrow stereo width toward mono/center.", L"Baisse Side pour retrecir la stereo vers le centre.", L"Riduci Side per restringere lo stereo verso il centro.", L"Baja Side para estrechar el estereo hacia el centro.",
+					LL14(L"Sideを下げてステレオ幅を狭め、中央寄りにします。", L"Reduce Side to narrow stereo width toward mono/center.", L"Baisse Side pour retrecir la stéréo vers le centre.", L"Riduci Side per restringere lo stereo verso il centro.", L"Baja Side para estrechar el estereo hacia el centro.",
 						L"Side를 낮춰 스테레오 폭을 좁히고 중앙에 가깝게 합니다.", L"降低 Side 使立体声变窄、更靠中央。", L"خفض Side لتضييق العرض نحو المركز.", L"Уменьшить Side, сузив стерео к центру.", L"Side absenken, Stereo-Breite zur Mitte verengen.",
 						L"Diminuir Side para estreitar o estereo ao centro.", L"Side verlagen om stereobreedte naar het midden te vernauwen.", L"Zmniejsz Side, by zwezic stereo ku srodkowi.", L"Side'i dusurup stereo genisligini merkeze daralt."));
 				vocalSub->AddCommand(20,
 					LL14(L"M-S 広げ", L"M-S wide", L"M-S large", L"M-S ampio", L"M-S ancho",
 						L"M-S 넓게", L"M-S 宽", L"M-S واسع", L"M-S широко", L"M-S breit",
 						L"M-S largo", L"M-S breed", L"M-S szeroko", L"M-S genis"),
-					LL14(L"Sideを上げてステレオ幅を広げ、空間感を出します。", L"Raise Side to widen stereo image and add space.", L"Augmente Side pour elargir l'image stereo.", L"Alza Side per allargare l'immagine stereo.", L"Sube Side para ensanchar la imagen estereo.",
+					LL14(L"Sideを上げてステレオ幅を広げ、空間感を出します。", L"Raise Side to widen stereo image and add space.", L"Augmente Side pour elargir l'image stéréo.", L"Alza Side per allargare l'immagine stereo.", L"Sube Side para ensanchar la imagen estereo.",
 						L"Side를 올려 스테레오 폭을 넓히고 공간감을 냅니다.", L"提高 Side 以加宽立体声、增加空间感。", L"رفع Side لتوسيع الصورة الاستريو وإضافة فضاء.", L"Поднять Side, расширив стерео и пространство.", L"Side anheben, Stereo-Bild und Raum erweitern.",
 						L"Aumentar Side para alargar a imagem estereo.", L"Side verhogen om stereobeeld en ruimte te verbreden.", L"Podnies Side, by poszerzyc obraz stereo.", L"Side'i artirip stereo genisligini ve alan hissini ac."));
 				vocalSub->AddCommand(21,
-					LL14(L"M-S リセット", L"Reset M-S", L"Reinit M-S", L"Reset M-S", L"Restablecer M-S",
-						L"M-S 초기화", L"重置 M-S", L"إعادة M-S", L"Сброс M-S", L"M-S zurücksetzen",
-						L"Redefinir M-S", L"M-S resetten", L"Reset M-S", L"M-S sifirla"),
-					LL14(L"Mid-Side 幅を既定に戻します。", L"Reset Mid-Side width to the default.", L"Remet la largeur Mid-Side par defaut.", L"Ripristina la larghezza Mid-Side predefinita.", L"Restablece la anchura Mid-Side al valor por defecto.",
+					LL14(L"M-S リセット", L"Reset M-S", L"Réinit. M-S", L"Reset M-S", L"Restablecer M-S",
+						L"M-S 재설정", L"M-S 重置", L"إعادة ضبط M-S", L"Сброс M-S", L"M-S zurücksetzen",
+						L"Redefinir M-S", L"M-S resetten", L"Reset M-S", L"M-S sıfırla"),
+					LL14(L"Mid-Side 幅を既定に戻します。", L"Reset Mid-Side width to the default.", L"Remet la largeur Mid-Side par défaut.", L"Ripristina la larghezza Mid-Side predefinita.", L"Restablece la anchura Mid-Side al valor por defecto.",
 						L"Mid-Side 폭을 기본값으로 되돌립니다.", L"将 Mid-Side 宽度恢复为默认。", L"إعادة عرض Mid-Side إلى الافتراضي.", L"Сбросить ширину Mid-Side к умолчанию.", L"Mid-Side-Breite auf Standard zurücksetzen.",
 						L"Redefinir a largura Mid-Side para o padrao.", L"Zet Mid-Side-breedte terug op standaard.", L"Reset szerokosci Mid-Side do domyslnej.", L"Mid-Side genisligini varsayilana sifirla."));
 			}
@@ -7240,7 +7240,7 @@ protected:
 					(savedata.mpDjEqKill & 1) != 0,
 					LL14(L"低域(Low)を瞬時に切る/戻す。キックやベースを落とすとき。", L"Instantly mute/unmute Low band — drop kick/bass.", L"Coupe/retablit Low — pour couper kick/basse.", L"Muta/riattiva Low — togli kick/basso.", L"Silencia/restaura Low — quita kick/bajo.",
 						L"저역(Low)을 즉시 끄거나 되돌림. 킥·베이스를 뺄 때.", L"瞬间开关低音(Low)。用于去掉 kick/贝斯。", L"كتم/إرجاع Low فوراً — لإسقاط الكيك/الباس.", L"Мгновенно выкл/вкл Low — убрать кик/бас.", L"Low sofort stumm/an — Kick/Bass rausnehmen.",
-						L"Mutar/restaurar Low na hora — tirar kick/baixo.", L"Low direct dempen/aan — kick/bas weghalen.", L"Natychmiast wycisz/wlacz Low — usun kick/bas.", L"Low'u aninda kes/ac — kick/bas dusurmek icin."));
+						L"Mutar/restaurar Low na hora — tirar kick/baixo.", L"Low direct dempen/aan — kick/bas weghalen.", L"Natychmiast wycisz/włącz Low — usun kick/bas.", L"Low'u aninda kes/ac — kick/bas dusurmek icin."));
 				killSub->AddCheck(23,
 					LL14(L"Mid Kill", L"Mid Kill", L"Mid Kill", L"Mid Kill", L"Mid Kill",
 						L"Mid Kill", L"Mid Kill", L"Mid Kill", L"Mid Kill", L"Mid Kill",
@@ -7248,7 +7248,7 @@ protected:
 					(savedata.mpDjEqKill & 2) != 0,
 					LL14(L"中域(Mid)を瞬時に切る/戻す。ボーカルや楽器の帯を落とすとき。", L"Instantly mute/unmute Mid band — drop vocals/instruments.", L"Coupe/retablit Mid — pour couper voix/instruments.", L"Muta/riattiva Mid — togli voci/strumenti.", L"Silencia/restaura Mid — quita voces/instrumentos.",
 						L"중역(Mid)을 즉시 끄거나 되돌림. 보컬·악기 대역을 뺄 때.", L"瞬间开关中频(Mid)。用于去掉人声/乐器。", L"كتم/إرجاع Mid فوراً — لإسقاط الأصوات/الآلات.", L"Мгновенно выкл/вкл Mid — убрать вокал/инструменты.", L"Mid sofort stumm/an — Gesang/Instrumente rausnehmen.",
-						L"Mutar/restaurar Mid na hora — tirar vozes/instrumentos.", L"Mid direct dempen/aan — zang/instrumenten weghalen.", L"Natychmiast wycisz/wlacz Mid — usun wokal/instrumenty.", L"Mid'i aninda kes/ac — vokal/enstruman dusurmek icin."));
+						L"Mutar/restaurar Mid na hora — tirar vozes/instrumentos.", L"Mid direct dempen/aan — zang/instrumenten weghalen.", L"Natychmiast wycisz/włącz Mid — usun wokal/instrumenty.", L"Mid'i aninda kes/ac — vokal/enstruman dusurmek icin."));
 				killSub->AddCheck(24,
 					LL14(L"High Kill", L"High Kill", L"High Kill", L"High Kill", L"High Kill",
 						L"High Kill", L"High Kill", L"High Kill", L"High Kill", L"High Kill",
@@ -7256,22 +7256,22 @@ protected:
 					(savedata.mpDjEqKill & 4) != 0,
 					LL14(L"高域(High)を瞬時に切る/戻す。ハイハットやシンバルを落とすとき。", L"Instantly mute/unmute High band — drop hats/cymbals.", L"Coupe/retablit High — pour couper hats/cymbales.", L"Muta/riattiva High — togli hi-hat/piatti.", L"Silencia/restaura High — quita hats/platillos.",
 						L"고역(High)을 즉시 끄거나 되돌림. 하이햇·심벌을 뺄 때.", L"瞬间开关高频(High)。用于去掉踩镲/镲片。", L"كتم/إرجاع High فوراً — لإسقاط الهات/الصنج.", L"Мгновенно выкл/вкл High — убрать хэты/тарелки.", L"High sofort stumm/an — Hats/Becken rausnehmen.",
-						L"Mutar/restaurar High na hora — tirar hats/pratos.", L"High direct dempen/aan — hats/bekkens weghalen.", L"Natychmiast wycisz/wlacz High — usun hi-haty/talerze.", L"High'i aninda kes/ac — hi-hat/zil dusurmek icin."));
+						L"Mutar/restaurar High na hora — tirar hats/pratos.", L"High direct dempen/aan — hats/bekkens weghalen.", L"Natychmiast wycisz/włącz High — usun hi-haty/talerze.", L"High'i aninda kes/ac — hi-hat/zil dusurmek icin."));
 			}
 		}
 		menu.AddCommand(25,
-			LL14(L"イコライザを開く", L"Open equalizer", L"Ouvrir l'egaliseur", L"Apri equalizzatore", L"Abrir ecualizador",
+			LL14(L"イコライザを開く", L"Open equalizer", L"Ouvrir l'égaliseur", L"Apri equalizzatore", L"Abrir ecualizador",
 				L"이퀄라이저 열기", L"打开均衡器", L"فتح المعادل", L"Открыть эквалайзер", L"Equalizer öffnen",
 				L"Abrir equalizador", L"Equalizer openen", L"Otworz equalizer", L"Equalizeri ac"),
-			LL14(L"詳細な帯域調整用のイコライザ窓を開きます。", L"Open the full equalizer window for detailed band control.", L"Ouvre l'egaliseur complet pour un reglage fin.", L"Apre l'equalizzatore completo per regolazioni fini.", L"Abre el ecualizador completo para ajuste fino.",
+			LL14(L"詳細な帯域調整用のイコライザ窓を開きます。", L"Open the full equalizer window for detailed band control.", L"Ouvre l'égaliseur complet pour un réglage fin.", L"Apre l'equalizzatore completo per regolazioni fini.", L"Abre el ecualizador completo para ajuste fino.",
 				L"세밀한 대역 조절용 이퀄라이저 창을 엽니다.", L"打开完整均衡器窗口，便于细调频段。", L"فتح نافذة المعادل الكاملة للضبط الدقيق.", L"Открыть полное окно эквалайзера для тонкой настройки.", L"Volles Equalizer-Fenster für Feineinstellung öffnen.",
-				L"Abrir a janela completa do equalizador para ajuste fino.", L"Open het volledige equalizer-venster voor fijnafstelling.", L"Otworz pelne okno equalizera do dokladnej regulacji.", L"Ince bant ayari icin tam equalizer penceresini ac."));
+				L"Abrir a janela completa do equalizador para ajuste fino.", L"Open het volledige equalizer-venster voor fijnafstelling.", L"Otworz pelne okno equalizera do dokladnej regulacji.", L"Ince bant ayari için tam equalizer penceresini ac."));
 		menu.AddSeparator();
 		menu.AddCommand(1,
-			LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"),
-			LL14(L"DJパッドを閉じます（設定は保持されます）。", L"Close the DJ pad (settings are kept).", L"Ferme le pad DJ (reglages conserves).", L"Chiude il pad DJ (impostazioni conservate).", L"Cierra el pad DJ (se conservan los ajustes).",
+			LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"),
+			LL14(L"DJパッドを閉じます（設定は保持されます）。", L"Close the DJ pad (settings are kept).", L"Ferme le pad DJ (réglages conserves).", L"Chiude il pad DJ (impostazioni conservate).", L"Cierra el pad DJ (se conservan los ajustes).",
 				L"DJ 패드를 닫습니다(설정은 유지).", L"关闭 DJ 面板（设置会保留）。", L"إغلاق لوحة DJ (تُحفظ الإعدادات).", L"Закрыть DJ-пад (настройки сохраняются).", L"DJ-Pad schließen (Einstellungen bleiben).",
-				L"Fechar o pad DJ (configuracoes sao mantidas).", L"Sluit het DJ-pad (instellingen blijven).", L"Zamknij pad DJ (ustawienia zachowane).", L"DJ padini kapat (ayarlar saklanir)."));
+				L"Fechar o pad DJ (configurações sao mantidas).", L"Sluit het DJ-pad (instellingen blijven).", L"Zamknij pad DJ (ustawienia zachowane).", L"DJ padini kapat (ayarlar saklanir)."));
 		AudioMicDevAppendMenu(menu);
 		AudioLoopDevAppendMenu(menu);
 		const UINT cmd = menu.Track(point, this);
@@ -7632,7 +7632,7 @@ public:
 				L"تعذر التقدير. أبقِ التشغيل/صوت الجهاز وأعد القياس.",
 				L"Не удалось оценить. Продолжайте воспроизведение/ПК и повторите.",
 				L"Schaetzung fehlgeschlagen. Wiedergabe/PC fortsetzen und neu messen.",
-				L"Nao foi possivel estimar. Continue reproduzindo/PC e meça de novo.",
+				L"Não foi possivel estimar. Continue reproduzindo/PC e meça de novo.",
 				L"Schatting mislukt. Speel door/pc-audio en meet opnieuw.",
 				L"Nie udalo sie oszacowac. Odtwarzaj dalej/PC i zmierz ponownie.",
 				L"Tahmin edilemedi. Calmaya/PC sese devam edip yeniden olcun.");
@@ -7887,30 +7887,30 @@ protected:
 		m_remeasure.SetWindowText(LL14(L"再計測", L"Remeasure", L"Remesurer", L"Rimisura", L"Volver a medir",
 			L"재측정", L"重新测量", L"إعادة القياس", L"Перемерить", L"Neu messen",
 			L"Remedir", L"Opnieuw meten", L"Zmierz ponownie", L"Yeniden olc"));
-		m_abort.SetWindowText(LL14(L"測定中止", L"Abort", L"Arreter", L"Annulla", L"Abortar",
+		m_abort.SetWindowText(LL14(L"測定中止", L"Abort", L"Arrêter", L"Annulla", L"Abortar",
 			L"측정 중지", L"中止测量", L"إيقاف القياس", L"Прервать", L"Abbruch",
 			L"Abortar", L"Afbreken", L"Przerwij", L"Durdur"));
 		m_close.SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar",
-			L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schliessen",
+			L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen",
 			L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 		CCustomControlUtility::BeginDialogToolTip(m_tooltip, this, TTS_NOPREFIX);
-		m_tooltip.AddTool(&m_cand1, LL14(L"候補1を拍グリッドへ採用します。", L"Apply candidate 1 to the beat grid.", L"Appliquer le candidat 1 a la grille.", L"Applica il candidato 1 alla griglia.", L"Aplicar candidato 1 a la rejilla.",
+		m_tooltip.AddTool(&m_cand1, LL14(L"候補1を拍グリッドへ採用します。", L"Apply candidate 1 to the beat grid.", L"Appliquer le candidat 1 à la grille.", L"Applica il candidato 1 alla griglia.", L"Aplicar candidato 1 a la rejilla.",
 			L"후보1을 비트 그리드에 적용.", L"将候选1应用到拍网格。", L"تطبيق المرشح 1 على الشبكة.", L"Применить кандидата 1 к сетке.", L"Kandidat 1 auf Raster anwenden.",
 			L"Aplicar candidato 1 na grade.", L"Kandidaat 1 op raster toepassen.", L"Zastosuj kandydata 1 do siatki.", L"Aday 1'i izgaraya uygula."));
-		m_tooltip.AddTool(&m_cand2, LL14(L"候補2を拍グリッドへ採用します。", L"Apply candidate 2 to the beat grid.", L"Appliquer le candidat 2 a la grille.", L"Applica il candidato 2 alla griglia.", L"Aplicar candidato 2 a la rejilla.",
+		m_tooltip.AddTool(&m_cand2, LL14(L"候補2を拍グリッドへ採用します。", L"Apply candidate 2 to the beat grid.", L"Appliquer le candidat 2 à la grille.", L"Applica il candidato 2 alla griglia.", L"Aplicar candidato 2 a la rejilla.",
 			L"후보2를 비트 그리드에 적용.", L"将候选2应用到拍网格。", L"تطبيق المرشح 2 على الشبكة.", L"Применить кандидата 2 к сетке.", L"Kandidat 2 auf Raster anwenden.",
 			L"Aplicar candidato 2 na grade.", L"Kandidaat 2 op raster toepassen.", L"Zastosuj kandydata 2 do siatki.", L"Aday 2'yi izgaraya uygula."));
-		m_tooltip.AddTool(&m_cand3, LL14(L"候補3を拍グリッドへ採用します。", L"Apply candidate 3 to the beat grid.", L"Appliquer le candidat 3 a la grille.", L"Applica il candidato 3 alla griglia.", L"Aplicar candidato 3 a la rejilla.",
+		m_tooltip.AddTool(&m_cand3, LL14(L"候補3を拍グリッドへ採用します。", L"Apply candidate 3 to the beat grid.", L"Appliquer le candidat 3 à la grille.", L"Applica il candidato 3 alla griglia.", L"Aplicar candidato 3 a la rejilla.",
 			L"후보3을 비트 그리드에 적용.", L"将候选3应用到拍网格。", L"تطبيق المرشح 3 على الشبكة.", L"Применить кандидата 3 к сетке.", L"Kandidat 3 auf Raster anwenden.",
 			L"Aplicar candidato 3 na grade.", L"Kandidaat 3 op raster toepassen.", L"Zastosuj kandydata 3 do siatki.", L"Aday 3'u izgaraya uygula."));
-		m_tooltip.AddTool(&m_remeasure, LL14(L"計測を最初からやり直します（一致確認もリセット）。", L"Restart measurement from scratch (also resets confirm).", L"Recommencer la mesure (et la confirmation).", L"Ricomincia la misura (e la conferma).", L"Reiniciar la medicion (y la confirmacion).",
+		m_tooltip.AddTool(&m_remeasure, LL14(L"計測を最初からやり直します（一致確認もリセット）。", L"Restart measurement from scratch (also resets confirm).", L"Recommencer la mesure (et la confirmation).", L"Ricomincia la misura (e la conferma).", L"Reiniciar la medición (y la confirmacion).",
 			L"측정을 처음부터 다시 (확인도 리셋).", L"从头重测（也重置确认）。", L"إعادة القياس من البداية (وإعادة التأكيد).", L"Начать измерение сначала (и подтверждение).", L"Messung von vorn (auch Bestaetigung).",
-			L"Reiniciar medicao (e confirmacao).", L"Meting opnieuw (ook bevestiging).", L"Zacznij pomiar od nowa (tez potwierdzenie).", L"Olcumu bastan baslat (onayi da sifirla)."));
-		m_tooltip.AddTool(&m_abort, LL14(L"計測を中止します（グリッドへは反映しません）。", L"Abort measurement (does not apply to the grid).", L"Arreter la mesure (sans appliquer a la grille).", L"Annulla la misura (non applica alla griglia).", L"Abortar medicion (no aplica a la rejilla).",
+			L"Reiniciar medição (e confirmacao).", L"Meting opnieuw (ook bevestiging).", L"Zacznij pomiar od nowa (tez potwierdzenie).", L"Olcumu bastan başlat (onayi da sifirla)."));
+		m_tooltip.AddTool(&m_abort, LL14(L"計測を中止します（グリッドへは反映しません）。", L"Abort measurement (does not apply to the grid).", L"Arrêter la mesure (sans appliquer à la grille).", L"Annulla la misura (non applica alla griglia).", L"Abortar medición (no aplica a la rejilla).",
 			L"측정을 중지합니다 (그리드에 반영 안 함).", L"中止测量（不应用到网格）。", L"إيقاف القياس (دون تطبيقه على الشبكة).", L"Прервать измерение (не применять к сетке).", L"Messung abbrechen (nicht auf Raster).",
-			L"Abortar medicao (nao aplica na grade).", L"Meting afbreken (niet op raster).", L"Przerwij pomiar (bez siatki).", L"Olcumu durdur (izgaraya uygulama)."));
-		m_tooltip.AddTool(&m_close, LL14(L"この窓を閉じます（計測中なら中止します）。", L"Close this window (aborts if measuring).", L"Fermer cette fenetre (arrete si mesure).", L"Chiudi questa finestra (annulla se in misura).", L"Cerrar esta ventana (aborta si mide).",
-			L"이 창을 닫습니다(측정 중이면 중지).", L"关闭此窗口（测量中则中止）。", L"إغلاق هذه النافذة (إيقاف إن كان يقيس).", L"Закрыть окно (прервать при измерении).", L"Fenster schliessen (bei Messung abbrechen).",
+			L"Abortar medição (não aplica na grade).", L"Meting afbreken (niet op raster).", L"Przerwij pomiar (bez siatki).", L"Olcumu durdur (izgaraya uygulama)."));
+		m_tooltip.AddTool(&m_close, LL14(L"この窓を閉じます（計測中なら中止します）。", L"Close this window (aborts if measuring).", L"Fermer cette fenêtre (arrete si mesure).", L"Chiudi questa finestra (annulla se in misura).", L"Cerrar esta ventana (aborta si mide).",
+			L"이 창을 닫습니다(측정 중이면 중지).", L"关闭此窗口（测量中则中止）。", L"إغلاق هذه النافذة (إيقاف إن كان يقيس).", L"Закрыть окно (прервать при измерении).", L"Fenster schließen (bei Messung abbrechen).",
 			L"Fechar esta janela (aborta se medindo).", L"Dit venster sluiten (afbreken bij meten).", L"Zamknij okno (przerwij przy pomiarze).", L"Bu pencereyi kapat (olcuyorsa durdur)."));
 		CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 420, 9000);
 		LayoutHelpBtn();
@@ -7954,12 +7954,12 @@ protected:
 		menu.AddSeparator();
 		menu.AddCheck(110, LL14(L"拍グリッド表示", L"Show beat grid", L"Afficher grille", L"Mostra griglia", L"Mostrar rejilla",
 			L"비트 그리드 표시", L"显示拍网格", L"إظهار الشبكة", L"Показать сетку", L"Beat-Raster zeigen",
-			L"Mostrar grade", L"Beatgrid tonen", L"Pokaz siatke", L"Vurus ızgarasi goster"),
+			L"Mostrar grade", L"Beatgrid tonen", L"Pokaż siatke", L"Vurus ızgarasi göster"),
 			savedata.mpBeatGrid ? TRUE : FALSE);
 		menu.AddCommand(111, LL14(L"再計測", L"Remeasure", L"Remesurer", L"Rimisura", L"Volver a medir",
 			L"재측정", L"重新测量", L"إعادة القياس", L"Перемерить", L"Neu messen",
 			L"Remedir", L"Opnieuw meten", L"Zmierz ponownie", L"Yeniden olc"));
-		menu.AddCommand(112, LL14(L"測定中止", L"Abort", L"Arreter", L"Annulla", L"Abortar",
+		menu.AddCommand(112, LL14(L"測定中止", L"Abort", L"Arrêter", L"Annulla", L"Abortar",
 			L"측정 중지", L"中止测量", L"إيقاف القياس", L"Прервать", L"Abbruch",
 			L"Abortar", L"Afbreken", L"Przerwij", L"Durdur"));
 		const int cmd = menu.Track(point, this);
@@ -8008,7 +8008,7 @@ protected:
 		MessageBox(
 			LL14(L"再生中のアタックを解析し、拍子・音符価を推定します。\n1回目は仮結果→自動でもう一度計測し、一致したら確定（グリッド反映）。不一致なら一致するまで続行します。\n「測定中止」で止められます。候補ボタンは手動採用です。",
 				L"Analyzes attacks while playing, estimates meter and note values.\nFirst result is provisional; a second matching pass locks it to the grid. On mismatch, continues until two agree.\nUse Abort to stop. Candidate buttons apply manually.",
-				L"Analyse les attaques en lecture (ou PC), estime mesure et valeurs de notes, adopte le BPM apres 10+ passes d'accord.\nSi ambigu, 10+ passes de plus.\nBoutons candidats ou clic droit pour changer / recommencer.",
+				L"Analyse les attaques en lecture (ou PC), estime mesure et valeurs de notes, adopte le BPM après 10+ passes d'accord.\nSi ambigu, 10+ passes de plus.\nBoutons candidats ou clic droit pour changer / recommencer.",
 				L"Analizza gli attacchi in riproduzione (o PC), stima metro e valori di nota, adotta il BPM dopo 10+ passaggi concordi.\nSe ambiguo, altri 10+ passaggi.\nPulsanti candidati o clic destro per cambiare / rimisurare.",
 				L"Analiza ataques al reproducir (o PC), estima compas y valores de nota, adopta BPM tras 10+ pasadas de acuerdo.\nSi es ambiguo, 10+ pasadas mas.\nBotones de candidatos o clic derecho para cambiar / medir de nuevo.",
 				L"재생(또는 PC 소리) 중 어택을 분석해 박자·음표 값을 추정하고 10회 이상 합의된 BPM을 채택합니다.\n모호하면 10회 이상 더 반복합니다.\n후보 버튼이나 우클릭으로 전환·재측정할 수 있습니다.",
@@ -8016,10 +8016,10 @@ protected:
 				L"يحلّل الهجمات أثناء التشغيل (أو صوت الجهاز)، ويقدّر الميزان وقيم النغمات، ويعتمد BPM بعد 10+ تمريرات متوافقة.\nإن كان غامضاً يكرر 10+ تمريرات إضافية.\nأزرار المرشحين أو النقر الأيمن للتبديل/إعادة القياس.",
 				L"Анализирует атаки при воспроизведении (или ПК), оценивает размер и длительности, принимает BPM после 10+ согласованных проходов.\nПри неоднозначности — ещё 10+ проходов.\nКнопки кандидатов или ПКМ для смены / повтора.",
 				L"Analysiert Anschlaege bei Wiedergabe (oder PC), schaetzt Taktart und Notenwerte und uebernimmt BPM nach 10+ uebereinstimmenden Durchlaeufen.\nBei Unklarheit weitere 10+ Durchlaeufe.\nKandidaten-Buttons oder Rechtsklick zum Wechseln / Neu messen.",
-				L"Analisa ataques na reproducao (ou PC), estima compasso e valores de nota e adota BPM apos 10+ passes concordantes.\nSe ambiguo, mais 10+ passes.\nBotoes de candidatos ou clique direito para trocar / remedir.",
+				L"Analisa ataques na reprodução (ou PC), estima compasso e valores de nota e adota BPM apos 10+ passes concordantes.\nSe ambiguo, mais 10+ passes.\nBotoes de candidatos ou clique direito para trocar / remedir.",
 				L"Analyseert aanslagen tijdens afspelen (of pc-audio), schat maatsoort en nootwaarden, en neemt BPM over na 10+ eensstemmende doorgangen.\nBij twijfel nog 10+ doorgangen.\nKandidaatknoppen of rechtsklik om te wisselen / opnieuw te meten.",
-				L"Analizuje ataki podczas odtwarzania (lub PC), szacuje metrum i wartosci nut i przyjmuje BPM po 10+ zgodnych przejsciach.\nPrzy niejednoznacznosci kolejne 10+ przejsc.\nPrzyciski kandydatow lub PPM do zmiany / ponownego pomiaru.",
-				L"Calisma (veya PC sesi) sirasinda ataklari analiz eder, olcu ve nota degerlerini tahmin eder, 10+ uyumlu gecisten sonra BPM kabul eder.\nBelirsizse 10+ gecis daha yapar.\nAday dugmeleri veya sag tik ile degistir / yeniden olc."),
+				L"Analizuje ataki podczas odtwarzania (lub PC), szacuje metrum i wartości nut i przyjmuje BPM po 10+ zgodnych przejsciach.\nPrzy niejednoznacznosci kolejne 10+ przejsc.\nPrzyciski kandydatow lub PPM do zmiany / ponownego pomiaru.",
+				L"Calisma (veya PC sesi) sirasinda ataklari analiz eder, olcu ve nota degerlerini tahmin eder, 10+ uyumlu gecisten sonra BPM kabul eder.\nBelirsizse 10+ gecis daha yapar.\nAday düğmeleri veya sağ tık ile degistir / yeniden olc."),
 			LL14(L"BPM 計測の使い方", L"How to measure BPM", L"Comment mesurer le BPM", L"Come misurare il BPM", L"Como medir el BPM",
 				L"BPM 측정 방법", L"如何测量 BPM", L"كيفية قياس BPM", L"Как измерить BPM", L"BPM messen – Hilfe",
 				L"Como medir o BPM", L"BPM meten – hulp", L"Jak zmierzyc BPM", L"BPM nasil olculur"),
@@ -8105,7 +8105,7 @@ protected:
 			L"Alarme", L"Wekker", L"Budzik", L"Alarm"));
 		m_enable.SetWindowText(LL14(L"有効", L"Enable", L"Activer", L"Abilita", L"Activar",
 			L"사용", L"启用", L"تفعيل", L"Включить", L"Aktiv",
-			L"Ativar", L"Inschakelen", L"Wlacz", L"Etkin"));
+			L"Ativar", L"Inschakelen", L"Włącz", L"Etkin"));
 		SetDlgItemText(IDC_ALARM_HOUR_L, LL14(L"時", L"Hour", L"Heure", L"Ora", L"Hora",
 			L"시", L"时", L"ساعة", L"Час", L"Stunde", L"Hora", L"Uur", L"Godz.", L"Saat"));
 		SetDlgItemText(IDC_ALARM_MIN_L, LL14(L"分", L"Min", L"Min", L"Min", L"Min",
@@ -8129,9 +8129,9 @@ protected:
 			m_min.SetCurSel(st.wMinute);
 		}
 		CCustomControlUtility::BeginDialogToolTip(m_tooltip, this, TTS_NOPREFIX);
-		m_tooltip.AddTool(&m_enable, LL14(L"指定時刻に再生を開始します（一致する分に一度）。", L"Start playback at the set time (once per matching minute).", L"Demarre la lecture a l'heure (une fois).", L"Avvia la riproduzione all'ora (una volta).", L"Inicia la reproduccion a la hora (una vez).",
+		m_tooltip.AddTool(&m_enable, LL14(L"指定時刻に再生を開始します（一致する分に一度）。", L"Start playback at the set time (once per matching minute).", L"Demarre la lecture à l'heure (une fois).", L"Avvia la riproduzione all'ora (una volta).", L"Inicia la reproducción a la hora (una vez).",
 			L"지정 시각에 재생 시작(일치 분에 1회).", L"在指定时刻开始播放（匹配分钟一次）。", L"بدء التشغيل في الوقت المحدد.", L"Запуск в заданное время (раз в минуту).", L"Wiedergabe zur Zeit starten (einmal).",
-			L"Inicia a reproducao no horario (uma vez).", L"Start afspelen op tijd (eenmaal).", L"Uruchom o zadanej godzinie (raz).", L"Belirlenen saatte calmayi baslat (bir kez)."));
+			L"Inicia a reprodução no horario (uma vez).", L"Start afspelen op tijd (eenmaal).", L"Uruchom o zadanej godzinie (raz).", L"Belirlenen saatte çalmayi başlat (bir kez)."));
 		m_tooltip.AddTool(&m_hour, LL14(L"アラームの時 (0–23)。", L"Alarm hour (0–23).", L"Heure (0–23).", L"Ora (0–23).", L"Hora (0–23).", L"시 (0–23).", L"时 (0–23).", L"ساعة (0–23).", L"Час (0–23).", L"Stunde (0–23).", L"Hora (0–23).", L"Uur (0–23).", L"Godzina (0–23).", L"Saat (0–23)."));
 		m_tooltip.AddTool(&m_min, LL14(L"アラームの分 (0–59)。", L"Alarm minute (0–59).", L"Minute (0–59).", L"Minuto (0–59).", L"Minuto (0–59).", L"분 (0–59).", L"分 (0–59).", L"دقيقة (0–59).", L"Минута (0–59).", L"Minute (0–59).", L"Minuto (0–59).", L"Minuut (0–59).", L"Minuta (0–59).", L"Dakika (0–59)."));
 		CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 360, 8000);
@@ -8209,18 +8209,18 @@ protected:
 		CCustomBlurDialogBase::OnInitDialog();
 		SetWindowText(LL14(L"ミラー出力", L"Mirror output", L"Sortie miroir", L"Uscita mirror", L"Salida espejo",
 			L"미러 출력", L"镜像输出", L"خرج مرآة", L"Зеркальный выход", L"Spiegelausgabe",
-			L"Saida espelho", L"Spiegelaudio", L"Wyjscie lustrzane", L"Ayna cikis"));
-		m_enable.SetWindowText(LL14(L"ミラー ON", L"Mirror on", L"Miroir ON", L"Mirror ON", L"Espejo ON",
+			L"Saída espelho", L"Spiegelaudio", L"Wyjscie lustrzane", L"Ayna cikis"));
+		m_enable.SetWindowText(LL14(L"ミラー ON", L"Mirror on", L"Miroir ON", L"Specchio ON", L"Espejo ON",
 			L"미러 ON", L"镜像开", L"المرآة تشغيل", L"Зеркало ВКЛ", L"Spiegel AN",
 			L"Espelho ON", L"Spiegel AAN", L"Lustro ON", L"Ayna AC"));
 		SetDlgItemText(IDC_MIRROR_VOL_L, LL14(L"音量", L"Vol", L"Vol", L"Vol", L"Vol",
 			L"볼륨", L"音量", L"صوت", L"Громк.", L"Laut", L"Vol", L"Vol", L"Glosn.", L"Ses"));
-		SetDlgItemText(IDC_MIRROR_DEV_L, LL14(L"デバイス", L"Device", L"Peripherique", L"Dispositivo", L"Dispositivo",
+		SetDlgItemText(IDC_MIRROR_DEV_L, LL14(L"デバイス", L"Device", L"Périphérique", L"Dispositivo", L"Dispositivo",
 			L"장치", L"设备", L"جهاز", L"Устройство", L"Gerät", L"Dispositivo", L"Apparaat", L"Urzadzenie", L"Aygit"));
 		m_enable.SetCheck(savedata.mpMirrorOut ? BST_CHECKED : BST_UNCHECKED);
 		m_vol.SetRange(0, 100);
 		m_vol.SetPos(savedata.mpMirrorVol);
-		m_dev.AddString(LL14(L"(既定)", L"(Default)", L"(Defaut)", L"(Predefinito)", L"(Predeterminado)",
+		m_dev.AddString(LL14(L"(既定)", L"(Default)", L"(Défaut)", L"(Predefinito)", L"(Predeterminado)",
 			L"(기본)", L"(默认)", L"(افتراضي)", L"(По умолчанию)", L"(Standard)", L"(Padrao)", L"(Standaard)", L"(Domyslnie)", L"(Varsayilan)"));
 		int selDev = 0;
 		IMMDeviceEnumerator* en = NULL;
@@ -8259,15 +8259,15 @@ protected:
 		}
 		m_dev.SetCurSel(selDev);
 		CCustomControlUtility::BeginDialogToolTip(m_tooltip, this, TTS_NOPREFIX);
-		m_tooltip.AddTool(&m_enable, LL14(L"別の再生デバイスへ同時出力します。", L"Also output to another playback device.", L"Sortir aussi vers un autre peripherique.", L"Invia anche a un altro dispositivo.", L"Salida tambien a otro dispositivo.",
+		m_tooltip.AddTool(&m_enable, LL14(L"別の再生デバイスへ同時出力します。", L"Also output to another playback device.", L"Sortir aussi vers un autre périphérique.", L"Invia anche a un altro dispositivo.", L"Salida también a otro dispositivo.",
 			L"다른 재생 장치로도 출력.", L"同时输出到另一播放设备。", L"الإخراج أيضاً لجهاز آخر.", L"Также выводить на другое устройство.", L"Zusätzlich auf anderes Gerät ausgeben.",
-			L"Tambem sair para outro dispositivo.", L"Ook uitvoeren naar ander apparaat.", L"Takze wyprowadzaj na inne urzadzenie.", L"Baska bir aygita da cik."));
+			L"Também sair para outro dispositivo.", L"Ook uitvoeren naar ander apparaat.", L"Takze wyprowadzaj na inne urządzenie.", L"Baska bir aygıta da cik."));
 		m_tooltip.AddTool(&m_vol, LL14(L"ミラー側の音量 (0–100)。", L"Mirror volume (0–100).", L"Volume miroir (0–100).", L"Volume mirror (0–100).", L"Volumen espejo (0–100).",
 			L"미러 볼륨 (0–100).", L"镜像音量 (0–100)。", L"مستوى المرآة (0–100).", L"Громкость зеркала (0–100).", L"Spiegel-Lautstärke (0–100).",
-			L"Volume do espelho (0–100).", L"Spiegelvolume (0–100).", L"Glosnosc lustra (0–100).", L"Ayna sesi (0–100)."));
-		m_tooltip.AddTool(&m_dev, LL14(L"ミラー出力先デバイス。", L"Target device for mirror output.", L"Peripherique de sortie miroir.", L"Dispositivo di destinazione.", L"Dispositivo de destino.",
+			L"Volume do espelho (0–100).", L"Spiegelvolume (0–100).", L"Głośność lustra (0–100).", L"Ayna sesi (0–100)."));
+		m_tooltip.AddTool(&m_dev, LL14(L"ミラー出力先デバイス。", L"Target device for mirror output.", L"Périphérique de sortie miroir.", L"Dispositivo di destinazione.", L"Dispositivo de destino.",
 			L"미러 출력 장치.", L"镜像输出设备。", L"جهاز خرج المرآة.", L"Устройство зеркального выхода.", L"Zielgerät für Spiegelausgabe.",
-			L"Dispositivo de saida espelho.", L"Doelapparaat voor spiegel.", L"Docelowe urzadzenie lustra.", L"Ayna cikis aygiti."));
+			L"Dispositivo de saída espelho.", L"Doelapparaat voor spiegel.", L"Docelowe urządzenie lustra.", L"Ayna çıkış aygıti."));
 		CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 360, 8000);
 		return TRUE;
 	}
@@ -8402,7 +8402,7 @@ protected:
 		CCustomControlUtility::BeginDialogToolTip(m_tooltip, this, TTS_NOPREFIX);
 		m_tooltip.AddTool(&m_enable, LL14(L"同じ Wi-Fi のスマホ／PC から再生操作できる HTTP サーバ（同時6接続まで）。", L"HTTP server for phones/PCs on the same Wi-Fi (up to 6 clients).", L"Serveur HTTP pour telephones/PC sur le meme Wi-Fi (max 6).", L"Server HTTP per telefoni/PC sulla stessa Wi-Fi (max 6).", L"Servidor HTTP para moviles/PC en la misma Wi-Fi (máx. 6).",
 			L"같은 Wi-Fi의 폰/PC에서 조작하는 HTTP 서버(최대 6).", L"同一 Wi-Fi 下手机/PC 控制的 HTTP 服务器（最多6）。", L"خادم HTTP للهواتف/أجهزة الكمبيوتر على نفس Wi-Fi (حد 6).", L"HTTP-сервер для телефонов/ПК в той же Wi-Fi (до 6).", L"HTTP-Server für Telefone/PCs im gleichen WLAN (max. 6).",
-			L"Servidor HTTP para telemoveis/PCs na mesma Wi-Fi (máx. 6).", L"HTTP-server voor telefoons/pc's op hetzelfde Wi-Fi (max 6).", L"Serwer HTTP dla telefonow/PC w tej samej Wi-Fi (max 6).", L"Ayni Wi-Fi'deki telefon/PC icin HTTP sunucusu (en fazla 6)."));
+			L"Servidor HTTP para telemoveis/PCs na mesma Wi-Fi (máx. 6).", L"HTTP-server voor telefoons/pc's op hetzelfde Wi-Fi (max 6).", L"Serwer HTTP dla telefonow/PC w tej samej Wi-Fi (max 6).", L"Ayni Wi-Fi'deki telefon/PC için HTTP sunucusu (en fazla 6)."));
 		m_tooltip.AddTool(&m_aac, LL14(L"リモコンの「聴く」で再生中の音を AAC 圧縮して送ります（遅延約0.5〜1秒）。接続がある間だけエンコードします。", L"Remote \"Listen\" sends playing audio as AAC (~0.5–1s latency). Encodes only while someone is connected.", L"\"Ecouter\" envoie l'audio en AAC (latence ~0,5–1 s). Encode seulement si connecte.", L"\"Ascolta\" invia l'audio in AAC (latenza ~0,5–1 s). Codifica solo se connesso.", L"\"Escuchar\" envia el audio en AAC (latencia ~0,5–1 s). Codifica solo si hay conexion.",
 			L"리모트의 \"듣기\"로 재생음을 AAC로 보냅니다(지연 약 0.5–1초). 연결 중에만 인코딩.", L"遥控「收听」以 AAC 发送播放音频（延迟约 0.5–1 秒）。仅在有连接时编码。", L"\"استماع\" يرسل الصوت كـ AAC (تأخير ~0.5–1 ث). يُرمَّز أثناء الاتصال فقط.", L"«Слушать» шлёт звук как AAC (~0,5–1 с). Кодирует только при подключении.", L"„Hören“ sendet Audio als AAC (~0,5–1 s Latenz). Kodiert nur bei Verbindung.",
 			L"\"Ouvir\" envia o audio em AAC (latencia ~0,5–1 s). Codifica so com ligacao.", L"\"Luisteren\" stuurt audio als AAC (~0,5–1 s). Encodeert alleen bij verbinding.", L"\"Sluchaj\" wysyla dzwiek jako AAC (~0,5–1 s). Koduje tylko przy polaczeniu.", L"\"Dinle\" sesi AAC olarak gonderir (~0,5–1 sn). Yalniz bagliyken kodlar."));
@@ -8412,9 +8412,9 @@ protected:
 		m_tooltip.AddTool(&m_url, LL14(L"スマホは LAN の URL、PC は 127.0.0.1 でも可。初回はファイアウォール許可が必要なことがあります。", L"Phones use the LAN URL; PC can use 127.0.0.1. Firewall may ask once.", L"Telephones: URL LAN; PC: 127.0.0.1. Pare-feu possible.", L"Telefoni: URL LAN; PC: 127.0.0.1. Firewall possibile.", L"Moviles: URL LAN; PC: 127.0.0.1. Puede pedir firewall.",
 			L"폰은 LAN URL, PC는 127.0.0.1 가능. 방화벽 허용이 필요할 수 있음.", L"手机用 LAN URL；PC 可用 127.0.0.1。可能需允许防火墙。", L"الهواتف: رابط LAN؛ الكمبيوتر: 127.0.0.1. قد يطلب الجدار الناري.", L"Телефоны: LAN URL; ПК: 127.0.0.1. Может спросить брандмауэр.", L"Telefone: LAN-URL; PC: 127.0.0.1. Firewall ggf. einmal erlauben.",
 			L"Telemoveis: URL LAN; PC: 127.0.0.1. Firewall pode pedir.", L"Telefoons: LAN-URL; pc: 127.0.0.1. Firewall kan vragen.", L"Telefony: URL LAN; PC: 127.0.0.1. Firewall moze zapytac.", L"Telefonlar: LAN URL; PC: 127.0.0.1. Guvenlik duvari isteyebilir."));
-		m_tooltip.AddTool(&m_open, LL14(L"既定ブラウザでリモコンページを開きます。", L"Open the remote page in the default browser.", L"Ouvrir la page telecommande dans le navigateur.", L"Apri la pagina remote nel browser.", L"Abrir la pagina remota en el navegador.",
+		m_tooltip.AddTool(&m_open, LL14(L"既定ブラウザでリモコンページを開きます。", L"Open the remote page in the default browser.", L"Ouvrir la page telecommande dans le navigateur.", L"Apri la pagina remote nel browser.", L"Abrir la página remota en el navegador.",
 			L"기본 브라우저로 리모트 페이지를 엽니다.", L"用默认浏览器打开遥控页。", L"فتح صفحة التحكم في المتصفح الافتراضي.", L"Открыть страницу пульта в браузере.", L"Remote-Seite im Standardbrowser öffnen.",
-			L"Abrir a pagina remota no navegador padrao.", L"Remote-pagina openen in standaardbrowser.", L"Otworz strone pilota w przegladarce", L"Uzaktan sayfasini varsayilan tarayicida ac."));
+			L"Abrir a página remota no navegador padrao.", L"Remote-pagina openen in standaardbrowser.", L"Otworz strone pilota w przegladarce", L"Uzaktan sayfasini varsayilan tarayicida ac."));
 		CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 360, 8000);
 		return TRUE;
 	}
@@ -8469,11 +8469,11 @@ protected:
 		menu.AddCheck(10,
 			LL14(L"リモート有効", L"Enable remote", L"Activer le remote", L"Abilita remote", L"Activar remoto",
 				L"리모트 사용", L"启用遥控", L"تفعيل التحكم", L"Включить пульт", L"Remote aktivieren",
-				L"Ativar remoto", L"Remote inschakelen", L"Wlacz pilota", L"Uzaktan etkin"),
+				L"Ativar remoto", L"Remote inschakelen", L"Włącz pilota", L"Uzaktan etkin"),
 			enabled,
-			LL14(L"同一LAN上のブラウザから再生操作できるリモートUIを開始/停止します。", L"Start/stop the remote UI so browsers on the same LAN can control playback.", L"Demarre/arrete l'UI remote pour controler la lecture depuis le LAN.", L"Avvia/ferma l'UI remota per controllare la riproduzione dalla LAN.", L"Inicia/detiene la UI remota para controlar la reproduccion desde la LAN.",
+			LL14(L"同一LAN上のブラウザから再生操作できるリモートUIを開始/停止します。", L"Start/stop the remote UI so browsers on the same LAN can control playback.", L"Demarre/arrete l'UI remote pour contrôler la lecture depuis le LAN.", L"Avvia/ferma l'UI remota per controllare la riproduzione dalla LAN.", L"Inicia/detiene la UI remota para controlar la reproducción desde la LAN.",
 				L"같은 LAN의 브라우저에서 재생을 조작하는 리모트 UI를 시작/중지합니다.", L"启动/停止远程 UI，使同一局域网浏览器可控制播放。", L"بدء/إيقاف واجهة التحكم عن بُعد من متصفحات الشبكة المحلية.", L"Вкл/выкл удалённый UI для управления воспроизведением из LAN.", L"Remote-UI starten/stoppen, damit Browser im LAN die Wiedergabe steuern.",
-				L"Iniciar/parar a UI remota para controlar a reproducao na mesma LAN.", L"Start/stop de remote-UI zodat browsers op het LAN afspelen kunnen bedienen.", L"Wlacz/wylacz UI zdalne do sterowania odtwarzaniem z LAN.", L"Ayni LAN'daki tarayicilarin calmayi kontrol etmesi icin remote UI baslat/durdur."));
+				L"Iniciar/parar a UI remota para controlar a reprodução na mesma LAN.", L"Start/stop de remote-UI zodat browsers op het LAN afspelen kunnen bedienen.", L"Włącz/wylacz UI zdalne do sterowania odtwarzaniem z LAN.", L"Ayni LAN'daki tarayicilarin çalmayi kontrol etmesi için remote UI başlat/durdur."));
 		menu.AddCheck(13,
 			LL14(L"AAC 聴く", L"AAC listen", L"Ecoute AAC", L"Ascolto AAC", L"Escuchar AAC",
 				L"AAC 듣기", L"AAC 收听", L"استماع AAC", L"Слушать AAC", L"AAC hören",
@@ -8481,27 +8481,27 @@ protected:
 			aacOn,
 			LL14(L"リモート接続先へAACストリームを送り、ブラウザで音を聴けます（帯域を使います）。", L"Send an AAC stream to remote clients so the browser can hear audio (uses bandwidth).", L"Envoie un flux AAC aux clients remote pour ecouter dans le navigateur (bande passante).", L"Invia uno stream AAC ai client remoti per ascoltare nel browser (usa banda).", L"Envia un flujo AAC a clientes remotos para oir en el navegador (usa ancho de banda).",
 				L"리모트 클라이언트로 AAC 스트림을 보내 브라우저에서 들을 수 있습니다(대역폭 사용).", L"向远程客户端发送 AAC 流，可在浏览器听音（占用带宽）。", L"إرسال بث AAC للعملاء عن بُعد للاستماع في المتصفح (يستهلك النطاق).", L"Отправлять AAC-поток удалённым клиентам для прослушивания в браузере (тратит полосу).", L"AAC-Stream an Remote-Clients senden, damit der Browser hören kann (Bandbreite).",
-				L"Enviar um fluxo AAC aos clientes remotos para ouvir no navegador (usa banda).", L"Stuur een AAC-stream naar remote-clients zodat de browser kan meeluisteren (bandbreedte).", L"Wysylaj strumien AAC do klientow zdalnych, by sluchac w przegladarce (zuzywa pasmo).", L"Tarayicida dinlemek icin remote istemcilere AAC akisi gonder (bant genisligi kullanir)."));
+				L"Enviar um fluxo AAC aos clientes remotos para ouvir no navegador (usa banda).", L"Stuur een AAC-stream naar remote-clients zodat de browser kan meeluisteren (bandbreedte).", L"Wysylaj strumien AAC do klientow zdalnych, by sluchac w przegladarce (zuzywa pasmo).", L"Tarayicida dinlemek için remote istemcilere AAC akisi gonder (bant genisligi kullanir)."));
 		menu.AddCommand(11,
 			LL14(L"URL をコピー", L"Copy URL", L"Copier l'URL", L"Copia URL", L"Copiar URL",
 				L"URL 복사", L"复制 URL", L"نسخ الرابط", L"Копировать URL", L"URL kopieren",
 				L"Copiar URL", L"URL kopieren", L"Kopiuj URL", L"URL kopyala"),
 			LL14(L"LAN用のリモートURLをクリップボードへコピー。スマホ等へ貼り付けて開きます。", L"Copy the LAN remote URL to the clipboard — paste on a phone etc. to open.", L"Copie l'URL remote LAN dans le presse-papiers — a coller sur telephone etc.", L"Copia l'URL remota LAN negli appunti — incolla su telefono ecc.", L"Copia la URL remota LAN al portapapeles — pegala en el telefono etc.",
 				L"LAN용 리모트 URL을 클립보드에 복사. 스마트폰 등에 붙여 엽니다.", L"将局域网远程 URL 复制到剪贴板，可贴到手机等打开。", L"نسخ رابط التحكم عن بُعد للشبكة المحلية إلى الحافظة لفتحه على الهاتف.", L"Скопировать LAN-URL пульта в буфер — вставить на телефон и открыть.", L"LAN-Remote-URL in die Zwischenablage — auf dem Handy einfügen und öffnen.",
-				L"Copiar a URL remota da LAN para a area de transferencia — cole no celular etc.", L"Kopieer de LAN-remote-URL naar het klembord — plak op telefoon enz.", L"Kopiuj LAN-URL pilota do schowka — wklej na telefonie itp.", L"LAN remote URL'sini panoya kopyala — telefona yapistirip ac."));
+				L"Copiar a URL remota da LAN para a área de transferência — cole no celular etc.", L"Kopieer de LAN-remote-URL naar het klembord — plak op telefoon enz.", L"Kopiuj LAN-URL pilota do schowka — wklej na telefonie itp.", L"LAN remote URL'sini panoya kopyala — telefona yapıştırip ac."));
 		menu.AddCommand(12,
 			LL14(L"ブラウザで開く", L"Open in browser", L"Ouvrir dans le navigateur", L"Apri nel browser", L"Abrir en el navegador",
 				L"브라우저에서 열기", L"在浏览器打开", L"فتح في المتصفح", L"Открыть в браузере", L"Im Browser öffnen",
 				L"Abrir no navegador", L"Openen in browser", L"Otworz w przegladarce", L"Tarayicida ac"),
-			LL14(L"リモートを有効にして既定ブラウザで操作ページを開きます。", L"Enable remote if needed and open the control page in the default browser.", L"Active le remote si besoin et ouvre la page de controle dans le navigateur.", L"Abilita il remote se serve e apre la pagina di controllo nel browser.", L"Activa el remoto si hace falta y abre la pagina de control en el navegador.",
+			LL14(L"リモートを有効にして既定ブラウザで操作ページを開きます。", L"Enable remote if needed and open the control page in the default browser.", L"Active le remote si besoin et ouvre la page de contrôle dans le navigateur.", L"Abilita il remote se serve e apre la pagina di controllo nel browser.", L"Activa el remoto si hace falta y abre la página de control en el navegador.",
 				L"필요 시 리모트를 켠 뒤 기본 브라우저에서 조작 페이지를 엽니다.", L"如需则启用远程，并用默认浏览器打开控制页。", L"تفعيل التحكم عند الحاجة وفتح صفحة التحكم في المتصفح الافتراضي.", L"При необходимости включить пульт и открыть страницу управления в браузере.", L"Remote bei Bedarf aktivieren und die Steuerseite im Standardbrowser öffnen.",
-				L"Ativar o remoto se preciso e abrir a pagina de controle no navegador padrao.", L"Schakel remote in indien nodig en open de bedieningspagina in de standaardbrowser.", L"Wlacz pilota w razie potrzeby i otworz strone sterowania w domyslnej przegladarce.", L"Gerekirse remote'u acip kontrol sayfasini varsayilan tarayicida ac."));
+				L"Ativar o remoto se preciso e abrir a página de controle no navegador padrao.", L"Schakel remote in indien nodig en open de bedieningspagina in de standaardbrowser.", L"Włącz pilota w razie potrzeby i otworz strone sterowania w domyslnej przegladarce.", L"Gerekirse remote'u acip kontrol sayfasini varsayilan tarayicida ac."));
 		menu.AddSeparator();
 		menu.AddCommand(1,
-			LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"),
-			LL14(L"リモート設定ウィンドウを閉じます（サービス状態はそのまま）。", L"Close the remote settings window (service state unchanged).", L"Ferme la fenetre remote (etat du service inchange).", L"Chiude la finestra remote (stato servizio invariato).", L"Cierra la ventana remota (el estado del servicio no cambia).",
+			LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"),
+			LL14(L"リモート設定ウィンドウを閉じます（サービス状態はそのまま）。", L"Close the remote settings window (service state unchanged).", L"Ferme la fenêtre remote (etat du service inchange).", L"Chiude la finestra remote (stato servizio invariato).", L"Cierra la ventana remota (el estado del servicio no cambia).",
 				L"리모트 설정 창을 닫습니다(서비스 상태는 유지).", L"关闭远程设置窗口（服务状态不变）。", L"إغلاق نافذة إعدادات التحكم (حالة الخدمة دون تغيير).", L"Закрыть окно настроек пульта (состояние службы не меняется).", L"Remote-Einstellungsfenster schließen (Dienststatus bleibt).",
-				L"Fechar a janela de configuracao remota (estado do servico inalterado).", L"Sluit het remote-instellingenvenster (servicestatus blijft).", L"Zamknij okno ustawien pilota (stan uslugi bez zmian).", L"Remote ayar penceresini kapat (servis durumu ayni kalir)."));
+				L"Fechar a janela de configuração remota (estado do servico inalterado).", L"Sluit het remote-instellingenvenster (servicestatus blijft).", L"Zamknij okno ustawien pilota (stan uslugi bez zmian).", L"Remote ayar penceresini kapat (servis durumu aynı kalir)."));
 		const UINT cmd = menu.Track(point, this);
 		if (cmd == 1) {
 			DestroyWindow();
@@ -8640,16 +8640,16 @@ protected:
 				L"Siempre visible", L"항상 위", L"置顶", L"دائماً في المقدمة", L"Поверх всех", L"Immer im Vordergrund",
 				L"Sempre no topo", L"Altijd boven", L"Zawsze na wierzchu", L"Her zaman ustte"),
 			topMost,
-			LL14(L"スペアナ可視化窓を他の窓の上に常時表示します。", L"Keep this spectrum visualizer above other windows.", L"Garde ce visualiseur de spectre au-dessus des autres fenetres.", L"Tiene questo visualizzatore di spettro sopra le altre finestre.", L"Mantiene este visualizador de espectro encima de otras ventanas.",
+			LL14(L"スペアナ可視化窓を他の窓の上に常時表示します。", L"Keep this spectrum visualizer above other windows.", L"Garde ce visualiseur de spectre au-dessus des autres fenêtres.", L"Tiene questo visualizzatore di spettro sopra le altre finestre.", L"Mantiene este visualizador de espectro encima de otras ventanas.",
 				L"스펙 시각화 창을 다른 창 위에 항상 표시합니다.", L"将频谱可视化窗口始终置于其他窗口之上。", L"إبقاء نافذة طيف الطيف فوق النوافذ الأخرى.", L"Держать окно спектра поверх других окон.", L"Dieses Spektrum-Fenster immer über anderen Fenstern halten.",
 				L"Manter este visualizador de espectro acima das outras janelas.", L"Houd dit spectrumvenster boven andere vensters.", L"Trzymaj to okno spektrum nad innymi oknami.", L"Spektrum gorsel penceresini diger pencerelerin ustunde tut."));
 		menu.AddCheck(3,
 			LL14(L"最大化", L"Maximize", L"Agrandir", L"Ingrandisci", L"Maximizar", L"최대화", L"最大化", L"تكبير",
 				L"Развернуть", L"Maximieren", L"Maximizar", L"Maximaliseren", L"Maksymalizuj", L"Buyut"),
 			maximized,
-			LL14(L"画面いっぱいに広げ/元のサイズへ戻します。Escでも閉じられます。", L"Maximize to fill the screen, or restore. Esc also closes.", L"Plein ecran ou restaurer. Esc ferme aussi.", L"Schermo intero o ripristina. Esc chiude pure.", L"Pantalla completa o restaurar. Esc tambien cierra.",
+			LL14(L"画面いっぱいに広げ/元のサイズへ戻します。Escでも閉じられます。", L"Maximize to fill the screen, or restore. Esc also closes.", L"Plein écran ou restaurer. Esc ferme aussi.", L"Schermo intero o ripristina. Esc chiude pure.", L"Pantalla completa o restaurar. Esc también cierra.",
 				L"화면 가득 최대화하거나 원래 크기로. Esc로도 닫힙니다.", L"最大化铺满屏幕或还原。Esc 也可关闭。", L"تكبير لملء الشاشة أو الاستعادة. Esc يغلق أيضاً.", L"Развернуть на весь экран или восстановить. Esc тоже закрывает.", L"Maximieren oder wiederherstellen. Esc schließt ebenfalls.",
-				L"Maximizar para preencher a tela ou restaurar. Esc tambem fecha.", L"Maximaliseren of herstellen. Esc sluit ook.", L"Maksymalizuj lub przywroc. Esc tez zamyka.", L"Ekrani kaplayacak sekilde buyut veya eski boyuta don. Esc de kapatir."));
+				L"Maximizar para preencher a tela ou restaurar. Esc também fecha.", L"Maximaliseren of herstellen. Esc sluit ook.", L"Maksymalizuj lub przywroc. Esc tez zamyka.", L"Ekranı kaplayacak şekilde büyüt veya eski boyuta don. Esc de kapatir."));
 		menu.AddSeparator();
 		{
 			CCustomPopupMenu* styleSub = menu.AddSubMenu(
@@ -8690,13 +8690,13 @@ protected:
 				L"Abrir analisador", L"Analyzer openen", L"Otworz analizator", L"Analizoru ac"),
 			LL14(L"詳細な周波数解析ができるアナライザ窓を開きます。", L"Open the analyzer window for detailed frequency analysis.", L"Ouvre l'analyseur pour une analyse frequentielle detaillee.", L"Apre l'analizzatore per analisi di frequenza dettagliata.", L"Abre el analizador para un analisis de frecuencia detallado.",
 				L"세밀한 주파수 분석용 분석기 창을 엽니다.", L"打开分析器窗口，进行详细频率分析。", L"فتح نافذة المحلل لتحليل التردد التفصيلي.", L"Открыть окно анализатора для детального частотного разбора.", L"Analyzer-Fenster für detaillierte Frequenzanalyse öffnen.",
-				L"Abrir a janela do analisador para analise de frequencia detalhada.", L"Open het analyzer-venster voor gedetailleerde frequentieanalyse.", L"Otworz okno analizatora do szczegolowej analizy czestotliwosci.", L"Ayrintili frekans analizi icin analizor penceresini ac."));
+				L"Abrir a janela do analisador para analise de frequencia detalhada.", L"Open het analyzer-venster voor gedetailleerde frequentieanalyse.", L"Otworz okno analizatora do szczegolowej analizy czestotliwosci.", L"Ayrintili frekans analizi için analizor penceresini ac."));
 		menu.AddSeparator();
 		menu.AddCommand(1,
-			LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"),
-			LL14(L"スペアナ可視化窓を閉じます（Escでも可）。", L"Close this spectrum visualizer (Esc works too).", L"Ferme ce visualiseur (Esc aussi).", L"Chiude questo visualizzatore (anche Esc).", L"Cierra este visualizador (Esc tambien).",
+			LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"),
+			LL14(L"スペアナ可視化窓を閉じます（Escでも可）。", L"Close this spectrum visualizer (Esc works too).", L"Ferme ce visualiseur (Esc aussi).", L"Chiude questo visualizzatore (anche Esc).", L"Cierra este visualizador (Esc también).",
 				L"스펙 시각화 창을 닫습니다(Esc도 가능).", L"关闭频谱可视化窗口（Esc 也可）。", L"إغلاق نافذة طيف الطيف (Esc أيضاً).", L"Закрыть окно спектра (Esc тоже).", L"Spektrum-Fenster schließen (auch Esc).",
-				L"Fechar este visualizador de espectro (Esc tambem).", L"Sluit dit spectrumvenster (Esc ook).", L"Zamknij to okno spektrum (tez Esc).", L"Spektrum gorsel penceresini kapat (Esc de olur)."));
+				L"Fechar este visualizador de espectro (Esc também).", L"Sluit dit spectrumvenster (Esc ook).", L"Zamknij to okno spektrum (tez Esc).", L"Spektrum gorsel penceresini kapat (Esc de olur)."));
 		const UINT cmd = menu.Track(point, this);
 		if (cmd == 1) {
 			DestroyWindow();

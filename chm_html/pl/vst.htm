@@ -1,0 +1,83 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Odtwarzanie brzmień przez host VST</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Spis treści</a></div>
+<div class="langbar"><a href="../ja/vst.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/vst.htm">English</a> &nbsp;|&nbsp; <a href="../fr/vst.htm">Français</a> &nbsp;|&nbsp; <a href="../it/vst.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/vst.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/vst.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/vst.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/vst.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/vst.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/vst.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/vst.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/vst.htm">Nederlands</a> &nbsp;|&nbsp; <b>Polski</b> &nbsp;|&nbsp; <a href="../tr/vst.htm">Türkçe</a></div>
+
+<h1>Odtwarzanie brzmień przez host VST</h1>
+
+<p class="lead">Host VST to ekran do wczytywania własnych wtyczek VST (brzmień) i grania nimi na bieżąco z klawiatury MIDI. Otwierasz przyciskiem „VST” w dolnym rzędzie odtwarzacza. O graniu .mid z listy przez VST jest <a href="vst-midi.htm">Odtwarzanie .mid brzmieniem VST</a>.</p>
+<div class="shot">
+<img src="../img/vst-host.png" alt="Host VST (wtyczki i przypisanie partii)">
+<p class="cap">Host VST (wtyczki i przypisanie partii)</p>
+</div>
+<h2>Aż do pierwszego dźwięku</h2>
+<ol>
+<li>Naciśnij „VST” w dolnym rzędzie i otwórz host. Po lewej jest lista wtyczek, po prawej okablowanie Part 1–32.</li>
+<li>Gdy czegoś nie ma na liście, uruchom „Skanuj ponownie” albo „Skanuj wtyczki ponownie” z prawego przycisku. Na liście są tylko te, które da się naprawdę przypisać do partii i puścić, albo te, które wymagają wyboru barwy. Przy pierwszym skanie i przy ponownym na lewą stronę wchodzą po kolei te, które przeszły przeciągnięcie i sprawdzenie dźwięku. Gdy to samo brzmienie leży w kilku folderach, zostaje tylko to, które znaleziono wcześniej i które da się naprawdę przypisać. Szukane są też wspólne biblioteki DLL ustawień (GS/XG). Po nazwie <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b> to liczba bitów, <b>&amp;lt;wybór barwy&amp;gt;</b> to brzmienie, którego barwę wybierasz na ekranie wtyczki, a <b>[M16ch]</b> to multi na 16 kanałów. Efekty i inne rzeczy, których nie da się przypisać, nie wychodzą. FX takie jak LoopMash FX nie są brzmieniem, więc nie ma ich na liście. To, co do końca sprawdzenia nie wchodzi na listę, nie jest pokazywane po lewej. HALion, HALion Sonic, Kontakt, Groove Agent i podobne są od razu sprawdzane jako <b>&amp;lt;wybór barwy&amp;gt;</b>, bez otwierania. Napis oczekiwania skanu jest w polu partii po prawej.</li>
+<li>Przeciągnij wybraną wtyczkę na jedną z <b>Part 1–32</b> po prawej. W trakcie wczytywania widać „Trwa inicjalizacja VST. Proszę czekać”. Typ z wyborem barwy nie wczytuje pierwszej barwy biblioteki, więc upuszczenie też jest szybsze.</li>
+<li>U góry w „Wejście MIDI 1–3” wybierasz klawiaturę. Nawet dla tego samego urządzenia stoją obok siebie <b>1-16ch</b> (partie 1–16) i <b>17-32ch</b> (partie 17–32). Pierwsze urządzenie na 1-16ch, a drugie na 17-32ch rozdziela kanały. Trzecie też wybierasz z tego samego pasma. Przypisanie tego samego urządzenia do kilku wejść dochodzi do 32 partii, jak Super-MPU. Po prawej, w „Odtwarzaniu głównym”, wybór „Przejście odtwarzania głównego” wysyła do tego hosta dźwięk grający w odtwarzaczu, na przykład mp3, a format nie ma znaczenia. Da się użyć jednocześnie z wejściami MIDI 1–3. W trakcie przejścia głośniki samego odtwarzacza milczą, a dźwięk wychodzi tylko z „Wyjścia dźwięku” hosta. Przy MIDI gra też SMF, razem z grą na klawiaturze.</li>
+<li>Naciśnięcie klawisza puszcza dźwięk tej partii. Przy tych z dopiskiem <b>&amp;lt;wybór barwy&amp;gt;</b> przyciskiem gniazda otwierasz ekran wtyczki, wybierasz barwę i dopiero grasz.</li>
+</ol>
+<h2>Główne czynności na ekranie</h2>
+<dl>
+<dt>Ustawienie</dt>
+<dd>Da się zapisać, przełączyć, zmienić nazwę i usunąć zestaw okablowania i urządzeń.</dd>
+<dt>Skanuj ponownie</dt>
+<dd>Szuka listy wtyczek od nowa. Zostają tylko brzmienia, które da się naprawdę przypisać do partii. Na lewą stronę wchodzą po kolei te, które przeszły przeciągnięcie i sprawdzenie dźwięku. Po nazwie dochodzą <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b>, <b>&amp;lt;wybór barwy&amp;gt;</b> i <b>[M16ch]</b>. HALion, HALion Sonic, Kontakt, Groove Agent i podobne od razu dostają &amp;lt;wybór barwy&amp;gt;, bez otwierania. Brzmienie, które gra, jest sprawdzone w chwili, gdy wyda dźwięk. Napis oczekiwania jest w polu partii po prawej.</dd>
+<dt>Zapisz / zmień nazwę / usuń</dt>
+<dd>To zarządzanie ustawieniami.</dd>
+<dt>Kanał klawiatury</dt>
+<dd>Zwykle jest to kanał 1. Przy kanale 2–32 nuty klawiatury komputera i klawiatury MIDI są wewnątrz przełączane na tę partię. Przy brzmieniu multi gra barwa tego kanału. Zmienia się też klawiszami Page Up i Page Down. Przy kanale 1 klawiatura MIDI zostaje na 1-16ch / 17-32ch urządzenia.</dd>
+<dt>Wejście MIDI 1–3</dt>
+<dd>Sprzęt taki jak klawiatura. Każde urządzenie da się wybrać jako 1-16ch (partie 1–16) albo 17-32ch (partie 17–32). Naraz otworzysz do 3 urządzeń.</dd>
+<dt>Odtwarzanie główne</dt>
+<dd>„Przejście odtwarzania głównego” wysyła do tego hosta dźwięk grający w odtwarzaczu. Da się użyć jednocześnie z wejściami MIDI 1–3.</dd>
+<dt>Zawężenie listy</dt>
+<dd>Zawężasz listę nazwą wtyczki. Da się też zawęzić tagiem, na przykład &amp;lt;x64&amp;gt;.</dd>
+<dt>Głośność</dt>
+<dd>To głośność wyjścia tego hosta. Obowiązuje cały miks klawiatury, VST i przejścia odtwarzania głównego, a ten sam mnożnik idzie też na wyjście WAV.</dd>
+<dt>Wyjście WAV</dt>
+<dd>Zapisuje miks tego hosta do WAV. W trakcie przejścia odtwarzania głównego wchodzi też dźwięk grający w odtwarzaczu. Drugie naciśnięcie zamyka plik. Bardzo długie nagranie też jest w porządku.</dd>
+</dl>
+<p>Lista znalezionych wtyczek leży w <code>%LOCALAPPDATA%\oggYSED\vstscan.cache</code> (to samo miejsce co dane wznowienia odtwarzania w połowie). To nie folder tymczasowy, więc czyszczenie dysku i ponowne uruchomienie jej nie kasują. Nie jest też wyrzucana po 24 godzinach, jak dawniej. Gdy dołożysz albo usuniesz wtyczkę, użyj „Skanuj ponownie”.</p>
+<h2>1-16ch / 17-32ch wejścia MIDI</h2>
+<p>Na liście wejść MIDI 1, 2 i 3 przy każdym podłączonym urządzeniu stoją <b>nazwa urządzenia 1-16ch</b> i <b>nazwa urządzenia 17-32ch</b>. 1-16ch wchodzi do Part 1–16, a 17-32ch do Part 17–32. I gdy chcesz rozdzielić kanałami dwie lub więcej klawiatur, i gdy chcesz nałożyć tę samą klawiaturę na 32 partie, wystarczy ta lista. Urządzenia Super-MPU, które mają MPU w nazwie, po samym wyborze 1-16ch wysyłają komunikaty także na 17–32, zgodnie też ze wskazaniem kabla F5. To samo wskazanie da się zrobić z prawego przycisku płótna okablowania, w podmenu wejścia MIDI 1 / 2 / 3.</p>
+<p>„Odtwarzanie główne” to nie sprzęt, tylko przełącznik, który wysyła do hosta dźwięk grający w odtwarzaczu. Wchodzi dźwięk zwyczajnie odtwarzany na ekranie odtwarzacza i da się go złożyć z VST hosta. Format nie ma znaczenia: mp3, KPI, dźwięk filmu i inne. Gdy gra MIDI, to SMF gra razem z grą na klawiaturze. Wyjście WAV nagrywa ten miks. W trakcie przejścia głośniki samego odtwarzacza milczą, a dźwięk wychodzi tylko z „Wyjścia dźwięku” hosta. Da się użyć jednocześnie z wejściami MIDI 1–3.</p>
+<h2>Obsługa gniazda (partii)</h2>
+<ul>
+<li>Przycisk na gnieździe …… otwiera ekran ustawień tej wtyczki.</li>
+<li>▼ …… wybiera kanał oraz program albo zestaw.</li>
+<li>Prawy przycisk …… „Otwórz ekran ustawień”, „Kanał przekazywany do wtyczki” (zostaw odebrany kanał / kanał 1–16), „Program / zestaw”, wejście MIDI 1 / 2 / 3, przejście odtwarzania głównego, „Otwórz monitor MIDI”, „Zwolnij to gniazdo”, „Skanuj wtyczki ponownie”, „Zapisz ustawienie”.</li>
+</ul>
+<h2>Także klawiaturą komputera</h2>
+<p>Nawet bez sprzętu MIDI da się grać prosto klawiaturą komputera. Dolny rząd klawiszy jest w okolicy C4, górny w okolicy C5. <kbd>Space</kbd> gasi wszystkie dźwięki. Gdy fokus jest w polu wpisywania tekstu, to nie działa. „Kanałem klawiatury” albo <kbd>Page Up</kbd> / <kbd>Page Down</kbd> przełączysz grający kanał na 1–32.</p>
+<h2>Brzmienia multi</h2>
+<p>Brzmienie, które w jednym ma wiele instrumentów, takie jak SOUND Canvas VA czy SGP2, w jednym gnieździe obsługuje 16 kanałów. Na każdym kanale może grać inny instrument.</p>
+<h2>O wtyczkach 64-bitowych</h2>
+<p>Sam program ogg jest x64. Wtyczki 64-bitowe czyta bezpośrednio. Wtyczki 32-bitowe idą przez IPC x86 (projekt KpiHost32, plik to <code>ogghost32.exe</code>). To ten sam mechanizm co <a href="kpi.htm">Dodawanie formatów wtyczkami KPI</a>.</p>
+<div class="tip"><span class="label">Wskazówka</span>
+<p>Gdy nie ma sprzętu MIDI, da się spróbować też z karty pianina w <a href="remote.htm">Sterowaniu z telefonu lub komputera</a>. Grające SMF i wejście klawiatury hosta obejrzysz w <a href="midi-monitor.htm">Monitorze MIDI</a>.</p>
+</div>
+<div class="note"><span class="label">Uwaga</span>
+<p>Te, przy których wychodzi „Ta wtyczka nie ma ekranu ustawień”, nie otwierają okna. Dźwięk i tak gra.</p>
+</div>
+<div class="related"><span class="label">Zobacz też</span><ul><li><a href="vst-midi.htm">Odtwarzanie .mid brzmieniem VST</a></li><li><a href="midi.htm">Sterowanie klawiaturą MIDI</a></li><li><a href="midi-monitor.htm">Monitor FM/MIDI</a></li><li><a href="kpi.htm">Dodawanie formatów wtyczkami KPI</a></li><li><a href="remote.htm">Sterowanie z telefonu lub komputera</a></li><li><a href="wav-save.htm">Zapis do WAV</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Wstecz: <a href="midi.htm">Sterowanie klawiaturą MIDI</a></span>
+<span class="next">Dalej: <a href="vst-midi.htm">Odtwarzanie .mid brzmieniem VST</a> &#187;</span>
+<span class="up"><a href="index.htm">Spis treści</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Odtwarzacz „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

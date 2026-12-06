@@ -1,0 +1,127 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI MML（MICP 标准）</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/sasami-mml.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mml.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mml.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mml.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mml.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mml.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/sasami-mml.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mml.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mml.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mml.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mml.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mml.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mml.htm">Türkçe</a></div>
+
+<h1>SASAMI MML（MICP 标准）</h1>
+
+<p class="lead">这是 Windows 版「Sasami☆Mi」的帮助 SASAMIM.HLP（2000 年）里 MICP 的写法。这里汇总了音阶、声部、标准命令、鼓和短示例。@ 与 $、音高的数值表见 <a href="sasami-mml-ext.htm">扩展命令</a>。从文本会变成哪个文件，请看 <a href="sasami-composer.htm">SASAMI Composer</a>。</p>
+<h2>音阶与音长</h2>
+<p>八度 1 最低，8 最高。初始值是 4。在音名后面写长度，就只对那个音覆盖 <code>L</code>。<code>C4</code> 与 <code>L4C</code> 相同。</p>
+<table class="grid">
+<tr><th>写法</th><th>音</th></tr>
+<tr><td><code>C</code></td><td>哆</td></tr>
+<tr><td><code>C+</code> 或 <code>D-</code></td><td>升哆 / 降来</td></tr>
+<tr><td><code>D</code></td><td>来</td></tr>
+<tr><td><code>D+</code> 或 <code>E-</code></td><td>升来 / 降咪</td></tr>
+<tr><td><code>E</code></td><td>咪</td></tr>
+<tr><td><code>F</code></td><td>发</td></tr>
+<tr><td><code>F+</code> 或 <code>G-</code></td><td>升发 / 降唆</td></tr>
+<tr><td><code>G</code></td><td>唆</td></tr>
+<tr><td><code>G+</code> 或 <code>A-</code></td><td>升唆 / 降拉</td></tr>
+<tr><td><code>A</code></td><td>拉</td></tr>
+<tr><td><code>A+</code> 或 <code>B-</code></td><td>升拉 / 降西</td></tr>
+<tr><td><code>B</code></td><td>西</td></tr>
+</table>
+<p>旧帮助里注记 <code>E+</code>（<code>F-</code>）是发。现在的 Composer 把 <code>+</code> / <code>#</code> 当作升高半音，<code>-</code> 当作降低半音；在 MIDI 里，o4 的 <code>C</code> 是音符 60。</p>
+<p>音符紧后面的 <code>&amp;</code>，在旧帮助里会把门时间放到最大。下一个音若是同一高度，就是延音线。例：<code>q32</code> 时 <code>C4&amp;</code> 是 <code>q64C4q32</code>，<code>C4&amp;C4</code> 是 <code>q64C4^8R8q32</code>。现在的 Composer 里，<code>&amp;</code> 和 <code>^</code> 都是把长度加到前一个音符上。</p>
+<h2>声部</h2>
+<p>用 <code>[声部:工作区]</code> 开始通道。工作区可以省略，会使用空着的编号。工作区是 1～63，相同编号不会重叠。</p>
+<ul>
+<li>1～16 …… MIDI 的 A 端口。</li>
+<li>17～32 …… MIDI 的 B 端口。旧帮助里，除 32ch 模式以外无效。</li>
+<li>要在同一声部上叠音时，换工作区，并排写同一个声部号。</li>
+</ul>
+<pre class="fig">[2:1] C4
+[2:2] E4
+[2:3] G4
+
+[2] C4
+[2] E4
+[2] G4</pre>
+<p>上面两种都是哆咪唆的和弦。现在的 Composer 也能读 <code>#n</code>（从 1 开始）。注释是从 <code>;</code> 到行末，或 <code>//</code>。</p>
+<h2>标准命令</h2>
+<p>旧帮助指定为半角大写。范围和初始值按该记载。右端是现在的文本 Composer 会不会做成事件。</p>
+<table class="grid">
+<tr><th>命令</th><th>范围</th><th>初始</th><th>含义</th><th>现在</th></tr>
+<tr><td><code>T n</code></td><td>40～3000</td><td>—</td><td>速度。越大越快。没有相对变化，要改的时候请重写。</td><td>写出（<code>t</code> 也可以）</td></tr>
+<tr><td><code>O n</code></td><td>1～8</td><td>4</td><td>八度。两端的音有时不响。</td><td>写出（<code>o</code> 也可以。0 也能通过）</td></tr>
+<tr><td><code>L n</code></td><td>1～192</td><td>4</td><td>音长。能被 192 整除的值。四分音符的三连音是 4×3，即 <code>L12</code>。</td><td>写出</td></tr>
+<tr><td><code>! n</code></td><td>1～255</td><td>—</td><td>音长的数值版。四分音符是 48。</td><td>只丢掉文字</td></tr>
+<tr><td><code>R n</code></td><td>1～192</td><td>L</td><td>休止符。省略时是 L。三连音也与 L 相同。</td><td>大写 R 是休止符。小写 r 是等待</td></tr>
+<tr><td><code>^ n</code></td><td>1～192</td><td>L</td><td>延音线。在 n 期间保持前一个状态。</td><td>延长前一个音符</td></tr>
+<tr><td><code>Q</code> / <code>J</code></td><td>—</td><td>—</td><td>从 Q 到 J 永久循环。</td><td>写出</td></tr>
+<tr><td><code>＞</code></td><td>—</td><td>—</td><td>把八度提高 1。</td><td>写出</td></tr>
+<tr><td><code>＜</code></td><td>—</td><td>—</td><td>把八度降低 1。</td><td>写出</td></tr>
+<tr><td><code>P</code></td><td>0～127</td><td>64</td><td>声像。0 左，64 中央，127 右。按每个声部。</td><td>写出。<code>P64:85</code> 的副值丢掉</td></tr>
+<tr><td><code>|: n</code> … <code>:|</code></td><td>2～250</td><td>2</td><td>节省内存的循环。重复指定的次数。不适合音高的相对变化。</td><td>写出</td></tr>
+<tr><td><code>｛: n</code> … <code>｝:</code></td><td>2～250</td><td>2</td><td>展开循环。数据按次数增加。相对音高用这个。</td><td>经典是展开。新形式保持为命令</td></tr>
+<tr><td><code>(</code> / <code>)</code></td><td>—</td><td>—</td><td>踏板 on / off。例 <code>(L16CDE8^2.)</code>。</td><td>写出（CC64。与 <code>@PEDON</code> / <code>@PEDOFF</code> 相同）</td></tr>
+<tr><td><code>q n</code></td><td>1～64</td><td>64</td><td>门时间。只响音符的 n/64，其余是休止。</td><td>写出（读到 100）</td></tr>
+<tr><td><code>I n</code></td><td>0～127</td><td>—</td><td>GS 混响发送。</td><td>作为命令留下</td></tr>
+<tr><td><code>K n</code></td><td>0～127</td><td>—</td><td>GS 合唱发送。</td><td>跳过不读</td></tr>
+<tr><td><code>W</code> / <code>M</code></td><td>—</td><td>—</td><td>把表情值提高 1 / 降低 1。</td><td>跳过不读</td></tr>
+<tr><td><code>_0</code></td><td>—</td><td>—</td><td>把下一行的半角 64 个字符作为标题。</td><td>标题是 <code>TIT"…"</code></td></tr>
+<tr><td><code>_1</code></td><td>—</td><td>—</td><td>把下一行引号内（行首，半角 30 个字符）作为显示文字。超过 16 个字符就会滚动。</td><td>跳过不读</td></tr>
+</table>
+<div class="note"><span class="label">注意</span>
+<p>旧帮助禁止 <code>|:</code> 与 <code>｛:</code> 嵌套。现在的 Composer 可以嵌套。1 层是 .mpy / .fpy，2 层以上是 .mpw2 / .fpy2。<code>＞</code> 是升高、<code>＜</code> 是降低，与旧帮助相同。和 PMD 的方向相反。</p>
+</div>
+<h2>鼓（小写）</h2>
+<p>这是旧帮助的鼓字符。长度与 <code>L</code> 相同，省略时就是 L。知道音符编号的话，也可以用普通音名来写。旧帮助认为 <code>s</code> 与 <code>O3C</code> 相同。</p>
+<table class="grid">
+<tr><th>字符</th><th>乐器</th><th>现在</th></tr>
+<tr><td><code>h</code></td><td>闭合踩镲</td><td>写出（音符 42）</td></tr>
+<tr><td><code>s</code></td><td>军鼓</td><td>写出（38）</td></tr>
+<tr><td><code>b</code></td><td>低音鼓</td><td>写出（36）</td></tr>
+<tr><td><code>o</code></td><td>开放踩镲</td><td>没有专用字符（<code>o</code> 是八度）</td></tr>
+<tr><td><code>c</code></td><td>吊镲</td><td>没有专用字符（<code>c</code> 是哆）</td></tr>
+<tr><td><code>l</code></td><td>低音通鼓</td><td>没有专用字符（<code>l</code> 是音长）</td></tr>
+<tr><td><code>m</code></td><td>中音通鼓</td><td>跳过不读</td></tr>
+<tr><td><code>f</code></td><td>高音通鼓</td><td>没有专用字符（<code>f</code> 是发）</td></tr>
+<tr><td><code>r</code></td><td>（旧表里没有）</td><td>在鼓声部里是叮叮镲 51</td></tr>
+</table>
+<p>指定为鼓，在旧帮助里是扩展的 <code>@D</code>。现在是 <code>@DRUM 1</code>，或者 MIDI 10 / 26 默认就是鼓。详情见扩展命令的页面。</p>
+<h2>示例</h2>
+<p>这是旧帮助里「只有基础」的 3 个。</p>
+<h3>1 个声部，速度 120，用四分音符写哆来咪发唆拉西哆</h3>
+<pre class="fig">[1] T120 L4
+CDEFGAB>C</pre>
+<h3>把同一旋律永久循环</h3>
+<pre class="fig">[1] T120 L4
+Q
+CDEFGAB>C
+J</pre>
+<h3>把哆咪唆永久下去</h3>
+<pre class="fig">[1] T120 L4
+Q
+C
+J
+[1]
+Q
+E
+J
+[1]
+Q
+G
+J</pre>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="sasami-mml-ext.htm">SASAMI MML 扩展命令</a></li><li><a href="sasami-composer.htm">作曲「Sasami☆Mi」</a></li><li><a href="sasami-mpy.htm">SASAMI .mpy 命令（全部）</a></li><li><a href="sasami-fpy.htm">SASAMI .fpy 命令（全部）</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="sasami-files.htm">会变成哪个文件</a></span>
+<span class="next">下一页: <a href="sasami-mml-ext.htm">SASAMI MML 扩展命令</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

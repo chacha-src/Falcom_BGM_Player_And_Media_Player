@@ -1,0 +1,83 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="nl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Een geluidsbron laten klinken via de VST-host</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhoud</a></div>
+<div class="langbar"><a href="../ja/vst.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/vst.htm">English</a> &nbsp;|&nbsp; <a href="../fr/vst.htm">Français</a> &nbsp;|&nbsp; <a href="../it/vst.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/vst.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/vst.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/vst.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/vst.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/vst.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/vst.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/vst.htm">Português</a> &nbsp;|&nbsp; <b>Nederlands</b> &nbsp;|&nbsp; <a href="../pl/vst.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/vst.htm">Türkçe</a></div>
+
+<h1>Een geluidsbron laten klinken via de VST-host</h1>
+
+<p class="lead">De VST-host is het scherm dat uw eigen VST-plug-ins (geluidsbronnen) laadt en ze in realtime vanaf een MIDI-toetsenbord laat klinken. U opent het met de knop „VST” onderaan de mediaspeler. Over een .mid op de afspeellijst met VST leest u in <a href="vst-midi.htm">Een .mid laten klinken met een VST-geluidsbron</a>.</p>
+<div class="shot">
+<img src="../img/vst-host.png" alt="VST-host (plug-ins en partijtoewijzing)">
+<p class="cap">VST-host (plug-ins en partijtoewijzing)</p>
+</div>
+<h2>Tot het geluid klinkt</h2>
+<ol>
+<li>Druk op „VST” onderaan om de host te openen. Links staat de plug-inlijst, rechts de bedrading van Part 1 tot en met 32.</li>
+<li>Verschijnt iets niet in de lijst, voer dan „Opnieuw scannen” uit, of „Plug-ins opnieuw scannen” via een rechtsklik. In de lijst staan alleen bronnen die u echt aan een partij kunt toewijzen en laten klinken, of bronnen waarbij u een klankkleur moet kiezen. Bij de eerste keer en bij opnieuw scannen verschijnen links, op volgorde, de bronnen waarbij slepen en neerzetten en de klankcontrole zijn geslaagd. Staat dezelfde bron in meerdere mappen, dan blijft alleen de bron die het eerst is gevonden en echt kan worden toegewezen. Er wordt ook gezocht naar de gedeelde DLL voor instellingen (GS/XG). Na de naam betekent <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b> het aantal bits, <b>&amp;lt;klankkeuze&amp;gt;</b> een bron waarbij u de klankkleur in het plug-inscherm kiest, en <b>[M16ch]</b> een multi van 16 kanalen. Effecten en andere dingen die u niet kunt toewijzen, verschijnen niet (een FX zoals LoopMash FX is geen geluidsbron en staat dus niet in de lijst). Wat tot het eind van de controle niet in de lijst staat, zetten we niet links. HALion, HALion Sonic, Kontakt, Groove Agent en dergelijke opent het programma niet, en bevestigt ze meteen als <b>&amp;lt;klankkeuze&amp;gt;</b>. De wachtaanduiding van de scan staat in het partijveld rechts.</li>
+<li>Sleep de plug-in die u wilt gebruiken naar een van de <b>Part 1 tot en met 32</b> rechts. Tijdens het laden verschijnt „VST wordt gestart. Een ogenblik.”. Een type met klankkeuze laadt niet de eerste bibliotheekklank, dus het neerzetten gaat ook sneller.</li>
+<li>Kies het toetsenbord bij „MIDI-ingang 1 tot en met 3” bovenaan. Ook bij hetzelfde apparaat staan <b>1-16ch</b> (partij 1–16) en <b>17-32ch</b> (partij 17–32) naast elkaar. Zet u het eerste apparaat op 1-16ch en het tweede op 17-32ch, dan scheidt u de kanalen. Het derde kiest u uit dezelfde band. Wijst u hetzelfde apparaat aan meerdere ingangen toe, dan bereikt het 32 partijen, zoals een Super-MPU. Kiest u rechts daarvan bij „Hoofdafspeling” „Doorgifte van de hoofdafspeling”, dan stuurt u het geluid dat in de speler klinkt (mp3 en meer, het formaat maakt niet uit) naar deze host. Dat kan tegelijk met MIDI-ingang 1–3. Tijdens de doorgifte is de luidspreker van de speler zelf stil, en komt het geluid alleen uit „Audio-uitvoer” van de host. Bij MIDI klinkt de SMF samen met wat u op de toetsen speelt.</li>
+<li>Drukt u op een toets, dan klinkt het geluid van die partij. Staat er <b>&amp;lt;klankkeuze&amp;gt;</b> bij, open dan het plug-inscherm met de knop van het slot, kies een klankkleur en speel daarna.</li>
+</ol>
+<h2>De belangrijkste bediening van het scherm</h2>
+<dl>
+<dt>Voorinstelling</dt>
+<dd>U bewaart, wisselt, hernoemt en verwijdert combinaties van bedrading en apparaten.</dd>
+<dt>Opnieuw scannen</dt>
+<dd>Zoekt de plug-inlijst opnieuw. Alleen geluidsbronnen die u echt aan een partij kunt toewijzen, blijven over. Ze verschijnen links op volgorde, vanaf de bronnen waarbij slepen en neerzetten en de klankcontrole zijn geslaagd. Na de naam komen <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b>, <b>&amp;lt;klankkeuze&amp;gt;</b> en <b>[M16ch]</b>. HALion, HALion Sonic, Kontakt, Groove Agent en dergelijke worden niet geopend en meteen als &amp;lt;klankkeuze&amp;gt; gezet. Een bron die klinkt, is bevestigd op het moment dat er geluid uit komt. De wachtaanduiding staat in het partijveld rechts.</dd>
+<dt>Opslaan / hernoemen / verwijderen</dt>
+<dd>Het beheer van de voorinstellingen.</dd>
+<dt>Toetsenkanaal</dt>
+<dd>Normaal is ch 1. Zet u ch 2 tot en met 32, dan schakelt het programma de noten van het computertoetsenbord en het MIDI-toetsenbord intern naar die partij. Bij een multigeluidbron klinkt de klankkleur van dat kanaal. Page Up en Page Down wisselen ook. Bij ch 1 blijft het MIDI-toetsenbord op 1-16ch / 17-32ch van het apparaat.</dd>
+<dt>MIDI-ingang 1 tot en met 3</dt>
+<dd>Hardware zoals een toetsenbord. Elk apparaat kiest u als 1-16ch (partij 1–16) of 17-32ch (partij 17–32). Tot 3 apparaten kunnen tegelijk open.</dd>
+<dt>Hoofdafspeling</dt>
+<dd>Met „Doorgifte van de hoofdafspeling” stuurt u het geluid dat in de speler klinkt naar deze host. Dat kan tegelijk met MIDI-ingang 1–3.</dd>
+<dt>De lijst verfijnen</dt>
+<dd>U verfijnt de lijst op de naam van de plug-in. Ook op een tag zoals &amp;lt;x64&amp;gt;.</dd>
+<dt>Volume</dt>
+<dd>Dit is het uitvoervolume van deze host. Het geldt voor de hele mix van toetsen, VST en de doorgifte van de hoofdafspeling, en dezelfde factor geldt voor de WAV-uitvoer.</dd>
+<dt>WAV-uitvoer</dt>
+<dd>Schrijft de mix van deze host weg naar WAV. Tijdens de doorgifte van de hoofdafspeling mengt ook het geluid dat in de speler klinkt mee. Nog een keer drukken legt het bestand vast. Ook een zeer lange opname is in orde.</dd>
+</dl>
+<p>De lijst van gevonden plug-ins staat in <code>%LOCALAPPDATA%\oggYSED\vstscan.cache</code> (dezelfde plek als de hervatgegevens van afspelen halverwege). Het is geen tijdelijke map, dus schijfopruiming of opnieuw opstarten wist hem niet. Hij wordt ook niet meer na 24 uur weggegooid, zoals vroeger. Hebt u een plug-in toegevoegd of verwijderd, kies dan „Opnieuw scannen”.</p>
+<h2>1-16ch / 17-32ch van de MIDI-ingang</h2>
+<p>In de lijst van MIDI-ingang 1, 2 en 3 staan per aangesloten apparaat <b>apparaatnaam 1-16ch</b> en <b>apparaatnaam 17-32ch</b>. 1-16ch gaat naar Part 1–16, 17-32ch naar Part 17–32. Wilt u twee of meer toetsenborden op kanaal scheiden, of hetzelfde toetsenbord over 32 partijen leggen, dan volstaat deze lijst. Een Super-MPU-reeks met MPU in de naam stuurt, als u alleen 1-16ch kiest, berichten ook naar 17–32 (en volgt de kabelopgave van F5). Via een rechtsklik op het bedradingsdoek geeft het submenu MIDI-ingang 1 / 2 / 3 dezelfde opgave.</p>
+<p>„Hoofdafspeling” is geen hardware, maar de schakelaar die het geluid dat in de speler klinkt naar de host stuurt. Geluid dat u gewoon afspeelt, bijvoorbeeld op het mediaspelerscherm, komt binnen en kan met de VST van de host worden samengevoegd. Het formaat maakt niet uit: mp3, KPI, het geluid van video. Speelt u MIDI af, dan klinkt die SMF samen met wat u op de toetsen speelt. WAV-uitvoer neemt die mix op. Tijdens de doorgifte is de luidspreker van de speler zelf stil, en komt het geluid alleen uit „Audio-uitvoer” van de host. Dat kan tegelijk met MIDI-ingang 1–3.</p>
+<h2>Bediening van een slot (partij)</h2>
+<ul>
+<li>De knop op het slot …… opent het instelscherm van die plug-in.</li>
+<li>▼ …… kiest kanaal en programma of kit.</li>
+<li>Rechtsklik …… „Instelscherm openen”, „Kanaal dat naar de plug-in gaat” (het ontvangen kanaal laten, of ch 1–16), „Programma / kit”, MIDI-ingang 1 / 2 / 3, doorgifte van de hoofdafspeling, „MIDI-monitor openen”, „Dit slot opheffen”, „Plug-ins opnieuw scannen”, „Voorinstelling opslaan”.</li>
+</ul>
+<h2>Ook met het toetsenbord van de computer</h2>
+<p>Zonder MIDI-apparaat speelt u eenvoudig op het toetsenbord van de computer. De onderste rij ligt ongeveer bij C4, de bovenste ongeveer bij C5. <kbd>Space</kbd> stopt alle tonen. Heeft een veld waarin u tekst typt de focus, dan doet het niets. Met „Toetsenkanaal” of <kbd>Page Up</kbd> / <kbd>Page Down</kbd> wisselt u het kanaal dat klinkt tussen ch 1 en 32.</p>
+<h2>Omgaan met een multigeluidbron</h2>
+<p>Een bron die in één plug-in meerdere instrumenten heeft, zoals SOUND Canvas VA of SGP2, neemt in één slot 16 kanalen voor zijn rekening. Per kanaal laat u een ander instrument klinken.</p>
+<h2>Over 64-bit-plug-ins</h2>
+<p>Het hoofdprogramma ogg is x64. Een 64-bit-plug-in leest het hoofdprogramma rechtstreeks. Een 32-bit-plug-in gaat via IPC van x86 (project KpiHost32, het bestand is <code>ogghost32.exe</code>). Dat is hetzelfde mechanisme als <a href="kpi.htm">Meer formaten via KPI-plug-ins</a>.</p>
+<div class="tip"><span class="label">Tip</span>
+<p>Zonder MIDI-apparaat probeert u het ook via het pianotabblad van <a href="remote.htm">Bedienen vanaf een telefoon of pc</a>. Wilt u een SMF die speelt of de toetsinvoer van de host zien, open dan de <a href="midi-monitor.htm">MIDI-monitor</a>.</p>
+</div>
+<div class="note"><span class="label">Let op</span>
+<p>Verschijnt „Deze plug-in heeft geen instelscherm”, dan is het een type dat geen venster opent. Het geluid klinkt wel.</p>
+</div>
+<div class="related"><span class="label">Zie ook</span><ul><li><a href="vst-midi.htm">Een .mid laten klinken met een VST-geluidsbron</a></li><li><a href="midi.htm">Bedienen met een MIDI-toetsenbord</a></li><li><a href="midi-monitor.htm">FM/MIDI-monitor</a></li><li><a href="kpi.htm">Meer formaten via KPI-plug-ins</a></li><li><a href="remote.htm">Bedienen vanaf een telefoon of pc</a></li><li><a href="wav-save.htm">Opslaan als WAV</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Vorige: <a href="midi.htm">Bedienen met een MIDI-toetsenbord</a></span>
+<span class="next">Volgende: <a href="vst-midi.htm">Een .mid laten klinken met een VST-geluidsbron</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhoud</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Mediaspeler „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

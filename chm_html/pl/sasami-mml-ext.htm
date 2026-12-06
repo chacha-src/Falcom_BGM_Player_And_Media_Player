@@ -1,0 +1,154 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Polecenia rozszerzone SASAMI MML</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Spis treści</a></div>
+<div class="langbar"><a href="../ja/sasami-mml-ext.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mml-ext.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mml-ext.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mml-ext.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mml-ext.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mml-ext.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mml-ext.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mml-ext.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mml-ext.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mml-ext.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mml-ext.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mml-ext.htm">Nederlands</a> &nbsp;|&nbsp; <b>Polski</b> &nbsp;|&nbsp; <a href="../tr/sasami-mml-ext.htm">Türkçe</a></div>
+
+<h1>Polecenia rozszerzone SASAMI MML</h1>
+
+<p class="lead">To polecenia rozszerzone z SASAMIM.HLP. Na początku <code>@</code> albo <code>$</code>, z zasady wielkie litery połówkowe. Stopnie i polecenia standardowe są w <a href="sasami-mml.htm">MML (MICP)</a>. Polecenia ze ※ w starej pomocy po wypuszczeniu biorą pauzę od szesnastki do sześćdziesięcioczwórki albo dłuższą.</p>
+<div class="note"><span class="label">Uwaga</span>
+<p>Prawa krawędź to obecny Composer tekstu. „Odrzuca” pomija razem z argumentami. Cyfra po <code>@</code> to numer programu, <code>@V</code> to głośność, <code>@P</code> to wysokość, a <code>@R</code> i <code>@r</code> zostają jako to samo polecenie 3 liczb całkowitych. Polecenia <code>$</code> wychodzą do MIDI. Samo <code>$</code>, które nie jest poleceniem, jest pomijane jako separator. Nazwane <code>@PROG</code> <code>@BANK</code> <code>@CC</code> <code>@DRUM</code> to zapis <a href="sasami-composer.htm">Composera</a> i są osobne od jednoliterowych poleceń tej tabeli.</p>
+</div>
+<h2>@ głośność, barwa, bank</h2>
+<table class="grid">
+<tr><th>Polecenie</th><th>Zakres</th><th>Początek</th><th>Znaczenie</th><th>Teraz</th></tr>
+<tr><td><code>@M n</code> ※</td><td>0～127</td><td>127</td><td>Głośność master. Całe źródło.</td><td>Odrzuca</td></tr>
+<tr><td><code>@N n</code></td><td>0～127</td><td>100</td><td>Głośność nuty.</td><td>Wychodzi (velocity. To samo co <code>v</code>)</td></tr>
+<tr><td><code>@E n</code></td><td>0～127</td><td>127</td><td>Ekspresja. Drobna regulacja przy głośności partii równej 127.</td><td>Odrzuca</td></tr>
+<tr><td><code>@N[:m][:k][:l]</code></td><td>1～128</td><td>1</td><td>Barwa. Bez skrótów: n = 88, m = 55, k = XG, l = GM. Gdy pominiesz wszystko, 55/88/XG/GM mają ten sam numer. Gdy pominiesz tylko k, n = 88, m = 55, a XG i GM biorą m. Lv2 to @88Pro:88:XG:GM. Przykłady: <code>@10</code>, <code>@5:8</code>, <code>@1:2:3</code>.</td><td><code>@cyfra</code> i <code>@cyfra:cyfra</code> to program</td></tr>
+<tr><td><code>@V n[:m][:k][:l]</code></td><td>0～127</td><td>117</td><td>Głośność ścieżki. Pominięcie m i k jest takie samo jak przy barwie.</td><td>Wychodzi (pierwsza liczba)</td></tr>
+<tr><td><code>@B n[:m][:k][:l]</code></td><td>0～127</td><td>0</td><td>Bank (CC0). Po barwie już nie działa. Najpierw bank, potem barwa.</td><td>Odrzuca. <code>@BANK</code></td></tr>
+<tr><td><code>@~ n</code></td><td>0～127</td><td>0</td><td>Modulacja. Im większa, tym większa amplituda.</td><td>Odrzuca</td></tr>
+</table>
+<h2>@ wysokość</h2>
+<p>Wartość bezwzględna to 0–16383, środek 8192. Stara pomoc traktuje to jako zakres 4 oktaw. Liczby półtonów są w tabeli poniżej. Zmiana względna, według zapisu, nie przekracza 16383 i nie schodzi poniżej 0.</p>
+<table class="grid">
+<tr><th>Polecenie</th><th>Zakres</th><th>Początek</th><th>Znaczenie</th><th>Teraz</th></tr>
+<tr><td><code>@P n</code></td><td>0～16383</td><td>8192</td><td>Wartość bezwzględna pitch bend.</td><td>Wychodzi</td></tr>
+<tr><td><code>@^ n</code></td><td>0～</td><td>—</td><td>Podnosi o n od obecnej pozycji. Łączy się z pętlą rozwijaną. Przykład <code>C4 ｛:48 @^4 ^64 :}</code> po ćwierćnucie, przez półnutę z kropką, podnosi o 4 w krokach sześćdziesięcioczwórki.</td><td>Odrzuca</td></tr>
+<tr><td><code>@v n</code></td><td>0～</td><td>—</td><td>Obniża o n. Przykład <code>C4 ｛:48 @v4 ^64 :}</code>.</td><td><code>@v</code> staje się głośnością</td></tr>
+</table>
+<h2>@ perkusja, mapa, transpozycja</h2>
+<table class="grid">
+<tr><th>Polecenie</th><th>Zakres</th><th>Początek</th><th>Znaczenie</th><th>Teraz</th></tr>
+<tr><td><code>@D n</code> ※</td><td>0, 1, 2</td><td>0 (partia 10 to 1)</td><td>Zezwolenie perkusji. 0 zwykłe, 1 i 2 to mapa perkusji. W XG 1 i 2 są tym samym. XG Lv2: 0 barwa, 1 = 127, 48 = Ex, 64 = SFX, 126 = SFX-K, 127 = Drum.</td><td>Odrzuca. <code>@DRUM 1</code> / <code>0</code></td></tr>
+<tr><td><code>@W n</code></td><td>0～3</td><td>0</td><td>Mapa SC-55 (88/88Pro). Lv1: 0 = 55, 1 = 88. Lv2: 0 domyślnie, 1 = 55, 2 = 88, 3 = 88Pro. Lv1 i Lv2 znaczą co innego.</td><td>Odrzuca</td></tr>
+<tr><td><code>@K n</code></td><td>52～76</td><td>64</td><td>Tonacja. 64 to brak transpozycji, 65 to +1, 63 to −1. Wolno też w trakcie utworu.</td><td>Odrzuca</td></tr>
+</table>
+<h2>@ efekty GS / XG</h2>
+<table class="grid">
+<tr><th>Polecenie</th><th>Argument</th><th>Znaczenie</th><th>Teraz</th></tr>
+<tr><td><code>@R n:m:k</code> ※</td><td>n 0～7、m/k 0～127</td><td>Pogłos GS. n makro, m LEVEL, k TIME. W XG numer jest przeliczany.</td><td>Zostawia jako 3 liczby całkowite</td></tr>
+<tr><td><code>@C n:m:k</code> ※</td><td>Tak samo</td><td>Chorus GS. m LEVEL, k RATE. W XG numer jest przeliczany.</td><td>Odrzuca</td></tr>
+<tr><td><code>@＜ n</code> ※</td><td>0～127</td><td>Tempo ataku. Stara pomoc pomija opis.</td><td>Nie da się skompilować</td></tr>
+<tr><td><code>@＞ n</code> ※</td><td>0～127</td><td>Tempo zwolnienia. Jak wyżej.</td><td>Nie da się skompilować</td></tr>
+<tr><td><code>@S n</code> ※</td><td>0～127</td><td>Soft. Jak wyżej.</td><td>Odrzuca</td></tr>
+<tr><td><code>@H n</code> ※</td><td>0～127</td><td>Hard. Jak wyżej.</td><td>Odrzuca. <code>H n</code> na początku to osobne polecenie</td></tr>
+</table>
+<h3>Drobna regulacja barwy</h3>
+<p>Nagłówek starej pomocy to po <code>@</code> pozycja i wartość. Pozycja n to 0–7, wartość m to 14–114 (64 to 0, od −50 do +50). Obecne <code>@cyfra</code> to numer programu, więc jako ta drobna regulacja nie zostaje.</p>
+<table class="grid">
+<tr><th>n</th><th>Pozycja</th></tr>
+<tr><td>0</td><td>Tempo vibrato</td></tr>
+<tr><td>1</td><td>Głębokość vibrato</td></tr>
+<tr><td>2</td><td>Opóźnienie vibrato</td></tr>
+<tr><td>3</td><td>Odcięcie TVF</td></tr>
+<tr><td>4</td><td>Rezonans TVF</td></tr>
+<tr><td>5</td><td>Atak TVF/TVA</td></tr>
+<tr><td>6</td><td>Opadanie TVF/TVA</td></tr>
+<tr><td>7</td><td>Zwolnienie TVF/TVA</td></tr>
+</table>
+<h3>Drobna regulacja dźwięku perkusji @r</h3>
+<p>Stara pomoc ma <code>@r n:m:k</code>. m to numer klawisza, a <code>O3C</code> to 36. Obecny Composer robi z <code>@r</code> to samo polecenie 3 liczb całkowitych co z <code>@R</code>.</p>
+<table class="grid">
+<tr><th>n</th><th>Znaczenie k</th></tr>
+<tr><td>0</td><td>Wysokość. 0–127, 64 to 0. Od −64 do +64 półtonów</td></tr>
+<tr><td>1</td><td>Poziom. 0–127</td></tr>
+<tr><td>2</td><td>Panorama. 0 to losowo, 1–64–127 to lewo, środek, prawo</td></tr>
+<tr><td>3</td><td>Send pogłosu. 0–127</td></tr>
+<tr><td>4</td><td>Send chorusa. 0–127</td></tr>
+</table>
+<h2>@ exclusive i CC</h2>
+<p>Piszesz w jednym wierszu. Szesnastkowo, 2 cyfry. Separator to przecinek albo spacja, a może go nie być. 0–9 i A–F. Sumę kontrolną na końcu i F7 dokłada kompilator. W danych nie używasz FF (kompilator używa go jako EOE).</p>
+<ul>
+<li><code>@(10,20,30,40,50,60,7F,1F)</code> to GS na sztywno. Początek F0 41 10 42 12 jest automatyczny. Piszesz tylko adres i dane. ※</li>
+<li><code>@(M01:F0,41,10,45,12:10,00,00,35,35)</code> to zapis z trybem. 0 = 55 (88Pro), 1 = 88, 2 = XG. Wolno kilka. <code>@(M0:</code> to tylko 55, <code>@(M02:</code> to 55 i XG. Granica początku i adresu to <code>:</code>. Suma kontrolna i F7 są automatyczne. ※</li>
+<li><code>@(B01,30)</code> albo <code>@(B 01,30)</code> to CC. Bn jest automatyczne, piszesz numer i wartość. Przykład to modulacja 0x30. ※</li>
+</ul>
+<p>Te <code>@(</code> w obecnym Composerze nie przechodzą jako polecenie <code>@</code>. SysEx to <code>@EX</code>, a dowolne CC to <code>@CC</code>.</p>
+<h2>Polecenia $</h2>
+<p>Na początku <code>$</code>. Wielkie litery. Composer wypuszcza velocity, CC oraz SysEx GS/XG. <code>$M</code>, gdy tryb źródła przy odtwarzaniu się zgadza, zatrzymuje dalszy ciąg tej partii. Kolumna TIME w <code>$CG</code> nie ma adresu w GS, więc jest przyjmowana, ale nie wychodzi. Samo <code>$</code>, które nie ma kształtu polecenia, jest pomijane jako separator.</p>
+<table class="grid">
+<tr><th>Polecenie</th><th>Zakres</th><th>Znaczenie</th></tr>
+<tr><td><code>$( n</code></td><td>1～99</td><td>Obniża velocity o n od @N. Nie sprawdza 0–127. Przykład <code>@N100 C $(20 C</code></td></tr>
+<tr><td><code>$) n</code></td><td>1～99</td><td>Podnosi o n. Przykład <code>@N100 C $)20 C</code></td></tr>
+<tr><td><code>$M n</code></td><td>0～3</td><td>W tym trybie nie wychodzi. 0 = 55 (88Pro), 1 = 88, 2 = XG, 3 = GM (GM2, od wersji na Windows). <code>$M0$M1</code> zatrzymuje 55 i 88.</td></tr>
+<tr><td><code>$L</code> / <code>$l</code></td><td>—</td><td>Legato 88Pro on / off. Dźwięk, po którego nazwie barwy jest :. Przykład <code>C $L DEFGAB $l</code></td></tr>
+<tr><td><code>$I n</code></td><td>0, 1</td><td>EFX 88Pro. 0 off, 1 on.</td></tr>
+<tr><td><code>$(I n:m,…)</code></td><td>n 0～64</td><td>EFX 88Pro. 0 Thru, 1–64 to numer. Parametry od młodszego numeru. Pominięcie to puste pole (<code>,,</code>). Zła liczba to błąd. Po wykonaniu wolno $+ i $# (CC16 i CC17).</td></tr>
+<tr><td><code>$+ n</code> / <code>$# n</code></td><td>0～127</td><td>Parametr + EFX / parametr #. Początek 0.</td></tr>
+</table>
+<h3>Zapis $(I</h3>
+<ul>
+<li><code>$(I37)</code> to EFX 37 (OD, potem Delay). Parametry mają wartości początkowe.</li>
+<li><code>$(I37:50,,02,01,30,)</code> ustawia Drive na 50, panoramę pomija, Amp na 2, czas opóźnienia na 30. Reszta pominięta.</li>
+<li><code>$(I37:50,40,02,01,30,40,7f,40,40,40,7f)</code> wypisuje wszystkie parametry.</li>
+</ul>
+<h3>Zbiorczy zapis GS / XG</h3>
+<p>Pominięcie to <code>,,</code>. Rodzina GS jest dziesiętna, rodzina XG to 2 cyfry szesnastkowe (tak jak <code>$(I</code>). Numeru 0 nie da się użyć.</p>
+<table class="grid">
+<tr><th>Polecenie</th><th>Zawartość</th></tr>
+<tr><td><code>$RG(...)</code></td><td>Pogłos GS. Macro, PRE-LPF, LEVEL, TIME, DELAY FEEDBACK, PREDELAY[88]</td></tr>
+<tr><td><code>$CG(...)</code></td><td>Chorus GS. Macro, PRE-LPF, LEVEL, TIME, FEEDBACK, DELAY, RATE, DEPTH, SEND Rev, SEND Del[88]</td></tr>
+<tr><td><code>$VG(...)</code></td><td>Delay GS (od 88). Macro, PRE-LPF, T.Center, T.R.Left, T.R.Right, L.Center, L.Left, L.Right, LEVEL, FEEDBACK, SEND Rev</td></tr>
+<tr><td><code>$RX(...)</code></td><td>Pogłos XG. Numer i 13 parametrów. Przy zgodności 1–8. Są też opisane 9–12 z MU80.</td></tr>
+<tr><td><code>$CX(...)</code></td><td>Chorus XG. Numer i 10 parametrów. Przy zgodności 1–8.</td></tr>
+<tr><td><code>$VX(...)</code></td><td>Wariacja XG. Liczba parametrów zależy od rodzaju. Przy zgodności 1–38. Są też opisane 39–44 z MU80.</td></tr>
+</table>
+<h2>Liczby wysokości</h2>
+<p>Stara pomoc pisze, że „1 półton to 341.333 Hz, a punkt odniesienia to 8192 Hz”. Jednostkę nazywa Hz, ale wstawiana wartość to 0–16383 z <code>@P</code>. 8192 to środkowe do. W nawiasie nazwa dźwięku przy odniesieniu C, a liczba to różnica półtonów.</p>
+<pre class="fig">Półton +24   +12    +0    -12    -24
+Dźwięk C     C      C     C      C
+@P   16383 12287  8192  4095    0
+
+Sąsiedni półton to około 341.33. Przykład: +1 (C#) = 8533, −1 (B) = 7850.</pre>
+<table class="grid">
+<tr><th>Półton</th><th>@P</th><th>Półton</th><th>@P</th><th>Półton</th><th>@P</th></tr>
+<tr><td>+24</td><td>16383</td><td>+8</td><td>10922</td><td>−8</td><td>5461</td></tr>
+<tr><td>+23</td><td>16042</td><td>+7</td><td>10571</td><td>−9</td><td>5119</td></tr>
+<tr><td>+22</td><td>15701</td><td>+6</td><td>10239</td><td>−10</td><td>4778</td></tr>
+<tr><td>+21</td><td>15359</td><td>+5</td><td>9898</td><td>−11</td><td>4437</td></tr>
+<tr><td>+20</td><td>15018</td><td>+4</td><td>9557</td><td>−12</td><td>4095</td></tr>
+<tr><td>+19</td><td>14677</td><td>+3</td><td>9215</td><td>−13</td><td>3754</td></tr>
+<tr><td>+18</td><td>14335</td><td>+2</td><td>8874</td><td>−14</td><td>3413</td></tr>
+<tr><td>+17</td><td>13994</td><td>+1</td><td>8533</td><td>−15</td><td>3071</td></tr>
+<tr><td>+16</td><td>13653</td><td>0</td><td>8192</td><td>−16</td><td>2730</td></tr>
+<tr><td>+15</td><td>13311</td><td>−1</td><td>7850</td><td>−17</td><td>2389</td></tr>
+<tr><td>+14</td><td>12970</td><td>−2</td><td>7509</td><td>−18</td><td>2047</td></tr>
+<tr><td>+13</td><td>12629</td><td>−3</td><td>7167</td><td>−19</td><td>1706</td></tr>
+<tr><td>+12</td><td>12287</td><td>−4</td><td>6826</td><td>−20</td><td>1365</td></tr>
+<tr><td>+11</td><td>11946</td><td>−5</td><td>6485</td><td>−21</td><td>1023</td></tr>
+<tr><td>+10</td><td>11605</td><td>−6</td><td>6143</td><td>−22</td><td>682</td></tr>
+<tr><td>+9</td><td>11263</td><td>−7</td><td>5802</td><td>−23</td><td>341</td></tr>
+<tr><td></td><td></td><td></td><td></td><td>−24</td><td>0</td></tr>
+</table>
+<div class="related"><span class="label">Zobacz też</span><ul><li><a href="sasami-mml.htm">SASAMI MML (standard MICP)</a></li><li><a href="sasami-composer.htm">Kompozytor „Sasami☆Mi”</a></li><li><a href="sasami-mpy.htm">Polecenia SASAMI .mpy (wszystkie)</a></li><li><a href="midi-monitor.htm">Monitor FM/MIDI</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Wstecz: <a href="sasami-mml.htm">SASAMI MML (standard MICP)</a></span>
+<span class="next">Dalej: <a href="sasami-fpy.htm">Polecenia SASAMI .fpy (wszystkie)</a> &#187;</span>
+<span class="up"><a href="index.htm">Spis treści</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Odtwarzacz „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

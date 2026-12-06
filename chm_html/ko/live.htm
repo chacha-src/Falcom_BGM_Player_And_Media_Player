@@ -1,0 +1,66 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>라이브 방송하기</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">목차</a></div>
+<div class="langbar"><a href="../ja/live.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/live.htm">English</a> &nbsp;|&nbsp; <a href="../fr/live.htm">Français</a> &nbsp;|&nbsp; <a href="../it/live.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/live.htm">Español</a> &nbsp;|&nbsp; <b>한국어</b> &nbsp;|&nbsp; <a href="../zh/live.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/live.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/live.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/live.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/live.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/live.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/live.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/live.htm">Türkçe</a></div>
+
+<h1>라이브 방송하기</h1>
+
+<p class="lead"><a href="capture.htm">화면 녹화</a>의 「Live」 확인란을 선택하면 MP4를 만들지 않고 방송처로 영상과 소리를 보냅니다. YouTube Live, 니코니코, 그리고 URL을 직접 지정하는 사용자 지정 RTMP를 지원합니다.</p>
+<h2>미리 준비할 것</h2>
+<div class="note"><span class="label">참고</span>
+<p>라이브 방송에는 실행 파일과 같은 위치에 <b>ffmpeg.exe</b>가 필요합니다. 없을 때는 방송 화면에서 공식 빌드를 받아 거기에 둘 수 있습니다. 이것이 없으면 방송은 시작되지 않습니다.</p>
+</div>
+<h2>YouTube Live로 보냅니다</h2>
+<ol>
+<li>Google의 OAuth Client ID와 Secret을 입력합니다.</li>
+<li>인증을 실행하여 계정과 연결합니다.</li>
+<li>방송 틀을 만듭니다. 제목과 공개 범위(공개·일부 공개·비공개)를 정합니다.</li>
+<li>방송 시작을 누릅니다.</li>
+</ol>
+<p>처음 시험할 때는 공개 범위를 <b>비공개</b>로 해 두면 안심입니다. 화면과 음량을 확인한 뒤 공개로 전환할 수 있습니다.</p>
+<h2>니코니코 / 사용자 지정 RTMP로 보냅니다</h2>
+<ol>
+<li>방송 사이트의 방송 페이지를 열어, RTMP의 URL과 스트림 키를 확인합니다.</li>
+<li>그 둘을 이 화면에 입력합니다.</li>
+<li>방송 시작을 누릅니다.</li>
+</ol>
+<h2>소리의 품질</h2>
+<p>AAC 프로필을 고를 수 있습니다.</p>
+<ul>
+<li><b>128 kbps</b> …… 보통의 방송에 씁니다.</li>
+<li><b>192 kbps</b> …… 음악을 깨끗하게 들려 주고 싶을 때 씁니다.</li>
+<li><b>저지연 96 kbps</b> …… 지연을 작게 하고 싶을 때 씁니다.</li>
+</ul>
+<h2>방송 화면을 깨끗하게 만듭니다</h2>
+<ul>
+<li><a href="capture.htm">화면 녹화</a>의 창 합성으로 게임 화면과 미디어 플레이어를 나란히 둘 수 있습니다.</li>
+<li><a href="remote.htm">스마트폰이나 PC에서 조작</a>의 <code>/overlay</code>는, 투명한 곡 이름 표시를 만들기 위한 간이 HTML입니다. OBS의 브라우저 소스에 넣을 수 있습니다.</li>
+<li>지금 울리는 곡 이름은 <code>nowplaying.txt</code>로도 내보낼 수 있습니다. <a href="tools.htm">부속 도구 모음</a>을 보십시오.</li>
+<li>곡 전환을 자연스럽게 하고 싶을 때는 <a href="crossfade.htm">연속 재생 크로스페이드</a>가 효과가 있습니다.</li>
+</ul>
+<div class="tip"><span class="label">힌트</span>
+<p>방송 중에는 손을 뗄 수 없습니다. 스마트폰에서 곡을 보내거나 음량을 바꿀 수 있는 <a href="remote.htm">스마트폰이나 PC에서 조작</a>을 열어 두면 편리합니다. 청취자에게 다음 곡을 고르게 하고 싶을 때는 공동 큐 기능도 쓸 수 있습니다.</p>
+</div>
+<div class="note"><span class="label">참고</span>
+<p>Live를 켜 둔 동안에는 MP4 파일이 만들어지지 않습니다. 나중에 다시 보고 싶으면 따로 녹화하거나, 방송 사이트 쪽의 아카이브 기능을 사용하십시오.</p>
+</div>
+<div class="related"><span class="label">함께 보기</span><ul><li><a href="capture.htm">화면 녹화</a></li><li><a href="remote.htm">스마트폰이나 PC에서 조작</a></li><li><a href="device-rec.htm">재생 중인 소리 녹음</a></li><li><a href="crossfade.htm">연속 재생 크로스페이드</a></li><li><a href="tools.htm">부속 도구 모음</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 이전: <a href="capture.htm">화면 녹화</a></span>
+<span class="next">다음: <a href="prompt.htm">연주 프롬프트로 곡 움직이기</a> &#187;</span>
+<span class="up"><a href="index.htm">목차</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">미디어 플레이어 「Raira」 (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

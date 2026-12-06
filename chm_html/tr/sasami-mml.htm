@@ -1,0 +1,127 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI MML (MICP standardı)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/sasami-mml.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mml.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mml.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mml.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mml.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mml.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mml.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mml.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mml.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mml.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mml.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mml.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mml.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>SASAMI MML (MICP standardı)</h1>
+
+<p class="lead">Windows sürümü "Sasami☆Mi" yardımının SASAMIM.HLP (2000) içindeki MICP yazımıdır. Ses dizisi, part, standart komut, davul ve kısa örnek burada toplanır. @ ile $, perdenin sayı tablosu <a href="sasami-mml-ext.htm">Genişletilmiş komutlar</a>dır. Metinden hangi dosyanın oluşacağı <a href="sasami-composer.htm">SASAMI Composer</a>dadır.</p>
+<h2>Ses dizisi ve ses uzunluğu</h2>
+<p>Oktavda 1 en pes, 8 en tizdir. Başlangıç 4'tür. Nota adından sonra uzunluk yazılırsa yalnızca o ses <code>L</code> değerinin üzerine yazar. <code>C4</code>, <code>L4C</code> ile aynıdır.</p>
+<table class="grid">
+<tr><th>Yazım</th><th>Ses</th></tr>
+<tr><td><code>C</code></td><td>do</td></tr>
+<tr><td><code>C+</code> veya <code>D-</code></td><td>do diyez / re bemol</td></tr>
+<tr><td><code>D</code></td><td>re</td></tr>
+<tr><td><code>D+</code> veya <code>E-</code></td><td>re diyez / mi bemol</td></tr>
+<tr><td><code>E</code></td><td>mi</td></tr>
+<tr><td><code>F</code></td><td>fa</td></tr>
+<tr><td><code>F+</code> veya <code>G-</code></td><td>fa diyez / sol bemol</td></tr>
+<tr><td><code>G</code></td><td>sol</td></tr>
+<tr><td><code>G+</code> veya <code>A-</code></td><td>sol diyez / la bemol</td></tr>
+<tr><td><code>A</code></td><td>la</td></tr>
+<tr><td><code>A+</code> veya <code>B-</code></td><td>la diyez / si bemol</td></tr>
+<tr><td><code>B</code></td><td>si</td></tr>
+</table>
+<p>Eski yardımın <code>E+</code> (<code>F-</code>) fa diye notu vardı. Şimdiki Composer <code>+</code> / <code>#</code> değerini yarım ses yukarı, <code>-</code> değerini yarım ses aşağı sayar; MIDI'de o4 <code>C</code> nota 60'dır.</p>
+<p>Notanın hemen ardından <code>&amp;</code>, eski yardımda kapıyı en yükseğe alır. Sonraki ses aynı yükseklikteyse bağdır. Örnek: <code>q32</code> iken <code>C4&amp;</code>, <code>q64C4q32</code> olur, <code>C4&amp;C4</code>, <code>q64C4^8R8q32</code> olur. Şimdiki Composer'da <code>&amp;</code> de <code>^</code> de bir önceki notanın uzunluğuna eklenir.</p>
+<h2>Part</h2>
+<p><code>[part:iş]</code> ile kanal başlar. İş atlanabilir, boş numara kullanılır. İş 1–63'tür, aynı numara üst üste binmez.</p>
+<ul>
+<li>1–16 …… MIDI'nin A kapısı.</li>
+<li>17–32 …… MIDI'nin B kapısı. Eski yardımda 32 kanal kipi dışında geçersizdir.</li>
+<li>Aynı parta ses bindirmek için iş değiştirilip aynı part numarası yan yana konur.</li>
+</ul>
+<pre class="fig">[2:1] C4
+[2:2] E4
+[2:3] G4
+
+[2] C4
+[2] E4
+[2] G4</pre>
+<p>Yukarıdakilerin ikisi de do-mi-sol akorudur. Şimdiki Composer <code>#n</code> (1'den başlar) da okur. Yorum <code>;</code> ile satır sonu veya <code>//</code>dir.</p>
+<h2>Standart komutlar</h2>
+<p>Eski yardım yarım genişlik büyük harf belirtir. Aralık ve başlangıç o yazıdadır. Sağ uç, şimdiki metin Composer'ın olay yapıp yapmadığıdır.</p>
+<table class="grid">
+<tr><th>Komut</th><th>Aralık</th><th>Başlangıç</th><th>Anlam</th><th>Şimdi</th></tr>
+<tr><td><code>T n</code></td><td>40～3000</td><td>—</td><td>Tempo. Büyük oldukça hızlıdır. Göreli değişim yoktur, değiştirmek için yeniden yazılır.</td><td>Çıkarır (<code>t</code> de olur)</td></tr>
+<tr><td><code>O n</code></td><td>1～8</td><td>4</td><td>Oktav. Uçtaki ses bazen çalmaz.</td><td>Çıkarır (<code>o</code> de olur. 0 da geçer)</td></tr>
+<tr><td><code>L n</code></td><td>1～192</td><td>4</td><td>Ses uzunluğu. 192'ye bölünen değer. Dörtlüğün üçlemesi 4×3 ile <code>L12</code>.</td><td>Çıkarır</td></tr>
+<tr><td><code>! n</code></td><td>1～255</td><td>—</td><td>Ses uzunluğunun sayı sürümü. Dörtlük nota 48'dir.</td><td>Yalnızca yazıyı atar</td></tr>
+<tr><td><code>R n</code></td><td>1～192</td><td>L</td><td>Sus. Atlanırsa L. Üçleme de L ile aynı.</td><td>Büyük R sus. Küçük r bekleme</td></tr>
+<tr><td><code>^ n</code></td><td>1～192</td><td>L</td><td>Bağ. n boyunca önceki durum korunur.</td><td>Bir önceki notayı uzatır</td></tr>
+<tr><td><code>Q</code> / <code>J</code></td><td>—</td><td>—</td><td>Q'dan J'ye kadar sonsuz döngü.</td><td>Çıkarır</td></tr>
+<tr><td><code>＞</code></td><td>—</td><td>—</td><td>Oktavı 1 yükseltir.</td><td>Çıkarır</td></tr>
+<tr><td><code>＜</code></td><td>—</td><td>—</td><td>Oktavı 1 alçaltır.</td><td>Çıkarır</td></tr>
+<tr><td><code>P</code></td><td>0～127</td><td>64</td><td>Pan. 0 sol, 64 orta, 127 sağ. Part başına.</td><td>Çıkarır. <code>P64:85</code> yan değeri atılır</td></tr>
+<tr><td><code>|: n</code> … <code>:|</code></td><td>2～250</td><td>2</td><td>Bellek tasarrufu döngüsü. Kez kadar yinelenir. Perdenin göreli değişimine uymaz.</td><td>Çıkarır</td></tr>
+<tr><td><code>｛: n</code> … <code>｝:</code></td><td>2～250</td><td>2</td><td>Açılan döngü. Kez kadar veri artar. Göreli perde burasıdır.</td><td>Klasik açar. Yeni biçim komut olarak kalır</td></tr>
+<tr><td><code>(</code> / <code>)</code></td><td>—</td><td>—</td><td>Pedal açık / kapalı. Örnek <code>(L16CDE8^2.)</code>.</td><td>Çıkarır (CC64. <code>@PEDON</code> / <code>@PEDOFF</code> ile aynı)</td></tr>
+<tr><td><code>q n</code></td><td>1～64</td><td>64</td><td>Kapı. Notanın n/64'ü çalar, kalanı susar.</td><td>Çıkarır (100'e kadar okur)</td></tr>
+<tr><td><code>I n</code></td><td>0～127</td><td>—</td><td>GS reverb gönderimi.</td><td>Komut olarak bırakır</td></tr>
+<tr><td><code>K n</code></td><td>0～127</td><td>—</td><td>GS chorus gönderimi.</td><td>Atlar</td></tr>
+<tr><td><code>W</code> / <code>M</code></td><td>—</td><td>—</td><td>Ekspresyonu 1 yükseltir / alçaltır.</td><td>Atlar</td></tr>
+<tr><td><code>_0</code></td><td>—</td><td>—</td><td>Sonraki satırın yarım genişlik 64 karakterini başlık yapar.</td><td>Başlık <code>TIT"…"</code>dir</td></tr>
+<tr><td><code>_1</code></td><td>—</td><td>—</td><td>Sonraki satırın tırnak içini (satır başı, yarım genişlik 30 karakter) gösterim yazısı yapar. 16 karakteri aşınca kayar.</td><td>Atlar</td></tr>
+</table>
+<div class="note"><span class="label">Not</span>
+<p>Eski yardım <code>|:</code> ile <code>｛:</code> iç içesini yasaklar. Şimdiki Composer iç içe yapabilir. 1 kat ise .mpy / .fpy, 2 kat ve üzeri .mpw2 / .fpy2'dir. <code>＞</code> yükselir, <code>＜</code> alçalır, eski yardımla aynıdır. PMD'nin yönünün tersidir.</p>
+</div>
+<h2>Davul (küçük harf)</h2>
+<p>Eski yardımın davul harfleridir. Uzunluk <code>L</code> ile aynıdır, atlanırsa L'dir. Nota numarası biliniyorsa olağan nota adıyla da yazılır. Eski yardım <code>s</code> ile <code>O3C</code> aynıdır der.</p>
+<table class="grid">
+<tr><th>Harf</th><th>Çalgı</th><th>Şimdi</th></tr>
+<tr><td><code>h</code></td><td>Hi-hat (kapalı)</td><td>Çıkarır (nota 42)</td></tr>
+<tr><td><code>s</code></td><td>Trampet</td><td>Çıkarır (38)</td></tr>
+<tr><td><code>b</code></td><td>Bas davul</td><td>Çıkarır (36)</td></tr>
+<tr><td><code>o</code></td><td>Açık hi-hat</td><td>Özel harf yok (<code>o</code> oktavdır)</td></tr>
+<tr><td><code>c</code></td><td>Zil</td><td>Özel harf yok (<code>c</code> do'dur)</td></tr>
+<tr><td><code>l</code></td><td>Alçak tom</td><td>Özel harf yok (<code>l</code> ses uzunluğudur)</td></tr>
+<tr><td><code>m</code></td><td>Orta tom</td><td>Atlar</td></tr>
+<tr><td><code>f</code></td><td>Yüksek tom</td><td>Özel harf yok (<code>f</code> fa'dır)</td></tr>
+<tr><td><code>r</code></td><td>(eski tabloda yok)</td><td>Davul partında ride 51</td></tr>
+</table>
+<p>Davul yapma belirtisi eski yardımda genişletilmiş <code>@D</code>dir. Şimdi <code>@DRUM 1</code> veya MIDI 10 / 26 öntanımlı davuldur. Ayrıntı genişletilmiş komutlar sayfasındadır.</p>
+<h2>Örnekler</h2>
+<p>Eski yardımın "yalnızca temel" 3 tanesidir.</p>
+<h3>1 part, tempo 120, dörtlükle do re mi fa sol la si do</h3>
+<pre class="fig">[1] T120 L4
+CDEFGAB>C</pre>
+<h3>Aynı ezgi sonsuz döngü</h3>
+<pre class="fig">[1] T120 L4
+Q
+CDEFGAB>C
+J</pre>
+<h3>Do mi sol sonsuza</h3>
+<pre class="fig">[1] T120 L4
+Q
+C
+J
+[1]
+Q
+E
+J
+[1]
+Q
+G
+J</pre>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="sasami-mml-ext.htm">SASAMI MML genişletilmiş komutlar</a></li><li><a href="sasami-composer.htm">Beste "Sasami☆Mi"</a></li><li><a href="sasami-mpy.htm">SASAMI .mpy komutları (tümü)</a></li><li><a href="sasami-fpy.htm">SASAMI .fpy komutları (tümü)</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="sasami-files.htm">Hangi dosya oluşur</a></span>
+<span class="next">Sonraki: <a href="sasami-mml-ext.htm">SASAMI MML genişletilmiş komutlar</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI MML (стандарт MICP)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Содержание</a></div>
+<div class="langbar"><a href="../ja/sasami-mml.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mml.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mml.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mml.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mml.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mml.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mml.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mml.htm">العربية</a> &nbsp;|&nbsp; <b>Русский</b> &nbsp;|&nbsp; <a href="../de/sasami-mml.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mml.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mml.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mml.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mml.htm">Türkçe</a></div>
+
+<h1>SASAMI MML (стандарт MICP)</h1>
+
+<p class="lead">Это запись MICP из справки SASAMIM.HLP (2000) к Windows-версии «Sasami☆Mi». Здесь собраны ступени, партии, стандартные команды, барабаны и короткие примеры. Команды @ и $, а также числовая таблица высоты — в <a href="sasami-mml-ext.htm">Расширении MML</a>. Какой файл получится из текста — в <a href="sasami-composer.htm">SASAMI Composer</a>.</p>
+<h2>Ступени и длительности</h2>
+<p>Октава 1 — самая низкая, 8 — самая высокая. Начальное значение — 4. Длина сразу после имени ноты перекрывает <code>L</code> только у этой ноты. <code>C4</code> — то же, что <code>L4C</code>.</p>
+<table class="grid">
+<tr><th>Запись</th><th>Нота</th></tr>
+<tr><td><code>C</code></td><td>до</td></tr>
+<tr><td><code>C+</code> или <code>D-</code></td><td>до♯ / ре♭</td></tr>
+<tr><td><code>D</code></td><td>ре</td></tr>
+<tr><td><code>D+</code> или <code>E-</code></td><td>ре♯ / ми♭</td></tr>
+<tr><td><code>E</code></td><td>ми</td></tr>
+<tr><td><code>F</code></td><td>фа</td></tr>
+<tr><td><code>F+</code> или <code>G-</code></td><td>фа♯ / соль♭</td></tr>
+<tr><td><code>G</code></td><td>соль</td></tr>
+<tr><td><code>G+</code> или <code>A-</code></td><td>соль♯ / ля♭</td></tr>
+<tr><td><code>A</code></td><td>ля</td></tr>
+<tr><td><code>A+</code> или <code>B-</code></td><td>ля♯ / си♭</td></tr>
+<tr><td><code>B</code></td><td>си</td></tr>
+</table>
+<p>В старой справке было примечание: <code>E+</code> (<code>F-</code>) — это фа. Нынешний Composer считает <code>+</code> / <code>#</code> полутоном вверх, а <code>-</code> — полутоном вниз; в MIDI <code>C</code> октавы o4 — нота 60.</p>
+<p>Знак <code>&amp;</code> сразу после ноты в старой справке ставит гейт на максимум. Если следующая нота той же высоты, это лига. Пример: при <code>q32</code> запись <code>C4&amp;</code> равна <code>q64C4q32</code>, а <code>C4&amp;C4</code> равна <code>q64C4^8R8q32</code>. В нынешнем Composer и <code>&amp;</code>, и <code>^</code> прибавляют длину к предыдущей ноте.</p>
+<h2>Партия</h2>
+<p>Канал начинают записью <code>[партия:дорожка]</code>. Дорожку можно опустить: возьмётся свободный номер. Номера — 1–63, один и тот же дважды не ставят.</p>
+<ul>
+<li>1–16 …… порт A у MIDI.</li>
+<li>17–32 …… порт B у MIDI. В старой справке вне режима 32 каналов они не действуют.</li>
+<li>Чтобы наложить звуки в одной партии, меняют дорожку и повторяют тот же номер партии.</li>
+</ul>
+<pre class="fig">[2:1] C4
+[2:2] E4
+[2:3] G4
+
+[2] C4
+[2] E4
+[2] G4</pre>
+<p>Оба примера — аккорд до-ми-соль. Нынешний Composer читает и <code>#n</code> (с 1). Комментарий — от <code>;</code> до конца строки или <code>//</code>.</p>
+<h2>Стандартные команды</h2>
+<p>Старая справка требует заглавные полуширинные буквы. Диапазон и начальное значение — как там. Справа — выводит ли нынешний текстовый Composer событие.</p>
+<table class="grid">
+<tr><th>Команда</th><th>Диапазон</th><th>Исходное</th><th>Смысл</th><th>Сейчас</th></tr>
+<tr><td><code>T n</code></td><td>40～3000</td><td>—</td><td>Темп. Чем больше, тем быстрее. Относительного сдвига нет: чтобы изменить, пишут заново.</td><td>Выводит (можно и <code>t</code>)</td></tr>
+<tr><td><code>O n</code></td><td>1～8</td><td>4</td><td>Октава. Крайние ноты иногда не звучат.</td><td>Выводит (можно и <code>o</code>. Проходит и 0)</td></tr>
+<tr><td><code>L n</code></td><td>1～192</td><td>4</td><td>Длительность. Значение, на которое делится 192. Триоль четверти — это 4×3, то есть <code>L12</code>.</td><td>Выводит</td></tr>
+<tr><td><code>! n</code></td><td>1～255</td><td>—</td><td>Числовой вид длительности. Четверть равна 48.</td><td>Отбрасывает только буквы</td></tr>
+<tr><td><code>R n</code></td><td>1～192</td><td>L</td><td>Пауза. Если опустить, берётся L. Триоль — как у L.</td><td>Заглавная R — пауза. Строчная r — ожидание</td></tr>
+<tr><td><code>^ n</code></td><td>1～192</td><td>L</td><td>Лига. n тактов держит прежнее состояние.</td><td>Тянет предыдущую ноту</td></tr>
+<tr><td><code>Q</code> / <code>J</code></td><td>—</td><td>—</td><td>Вечный цикл от Q до J.</td><td>Выводит</td></tr>
+<tr><td><code>＞</code></td><td>—</td><td>—</td><td>Поднимает октаву на 1.</td><td>Выводит</td></tr>
+<tr><td><code>＜</code></td><td>—</td><td>—</td><td>Опускает октаву на 1.</td><td>Выводит</td></tr>
+<tr><td><code>P</code></td><td>0～127</td><td>64</td><td>Панорама. 0 — лево, 64 — центр, 127 — право. У каждой партии своя.</td><td>Выводит. Второе значение <code>P64:85</code> отбрасывается</td></tr>
+<tr><td><code>|: n</code> … <code>:|</code></td><td>2～250</td><td>2</td><td>Цикл ради экономии памяти. Повторяет заданное число раз. Для относительного сдвига высоты не годится.</td><td>Выводит</td></tr>
+<tr><td><code>｛: n</code> … <code>｝:</code></td><td>2～250</td><td>2</td><td>Разворачиваемый цикл. Данные растут на число повторов. Относительная высота — сюда.</td><td>Классика разворачивает. Новый вид оставляет команду как есть</td></tr>
+<tr><td><code>(</code> / <code>)</code></td><td>—</td><td>—</td><td>Педаль вкл. / выкл. Пример: <code>(L16CDE8^2.)</code>.</td><td>Выводит (CC64. То же, что <code>@PEDON</code> / <code>@PEDOFF</code>)</td></tr>
+<tr><td><code>q n</code></td><td>1～64</td><td>64</td><td>Гейт. Звучит только n/64 ноты, остальное — пауза.</td><td>Выводит (читает до 100)</td></tr>
+<tr><td><code>I n</code></td><td>0～127</td><td>—</td><td>Посыл реверберации GS.</td><td>Оставляет как команду</td></tr>
+<tr><td><code>K n</code></td><td>0～127</td><td>—</td><td>Посыл хоруса GS.</td><td>Пропускает</td></tr>
+<tr><td><code>W</code> / <code>M</code></td><td>—</td><td>—</td><td>Поднимает / опускает экспрессию на 1.</td><td>Пропускает</td></tr>
+<tr><td><code>_0</code></td><td>—</td><td>—</td><td>Следующие 64 полуширинных знака строки — название.</td><td>Название пишут как <code>TIT"…"</code></td></tr>
+<tr><td><code>_1</code></td><td>—</td><td>—</td><td>Текст в кавычках на следующей строке (с начала строки, 30 полуширинных знаков) — то, что показывают. Длиннее 16 знаков — прокрутка.</td><td>Пропускает</td></tr>
+</table>
+<div class="note"><span class="label">Примечание</span>
+<p>Старая справка запрещает вкладывать <code>|:</code> и <code>｛:</code>. Нынешний Composer вложение позволяет. Один уровень — .mpy / .fpy, от двух — .mpw2 / .fpy2. Как и в старой справке, <code>＞</code> повышает, а <code>＜</code> понижает. У PMD направление обратное.</p>
+</div>
+<h2>Барабаны (строчные)</h2>
+<p>Буквы барабанов из старой справки. Длина — как у <code>L</code>; если опустить, берётся L. Если известен номер ноты, можно писать обычным именем. В старой справке <code>s</code> и <code>O3C</code> — одно и то же.</p>
+<table class="grid">
+<tr><th>Буква</th><th>Инструмент</th><th>Сейчас</th></tr>
+<tr><td><code>h</code></td><td>Хай-хэт (закрытый)</td><td>Выводит (нота 42)</td></tr>
+<tr><td><code>s</code></td><td>Малый барабан</td><td>Выводит (38)</td></tr>
+<tr><td><code>b</code></td><td>Бочка</td><td>Выводит (36)</td></tr>
+<tr><td><code>o</code></td><td>Открытый хай-хэт</td><td>Своей буквы нет (<code>o</code> — это октава)</td></tr>
+<tr><td><code>c</code></td><td>Тарелка</td><td>Своей буквы нет (<code>c</code> — это до)</td></tr>
+<tr><td><code>l</code></td><td>Низкий том</td><td>Своей буквы нет (<code>l</code> — это длительность)</td></tr>
+<tr><td><code>m</code></td><td>Средний том</td><td>Пропускает</td></tr>
+<tr><td><code>f</code></td><td>Высокий том</td><td>Своей буквы нет (<code>f</code> — это фа)</td></tr>
+<tr><td><code>r</code></td><td>(в старой таблице нет)</td><td>В партии барабанов — райд 51</td></tr>
+</table>
+<p>В старой справке барабаны включают расширением <code>@D</code>. Сейчас это <code>@DRUM 1</code>, либо MIDI 10 / 26, которые и так барабаны. Подробнее — на странице расширенных команд.</p>
+<h2>Примеры</h2>
+<p>Три примера «только основа» из старой справки.</p>
+<h3>1 партия, темп 120, четвертями до-ре-ми-фа-соль-ля-си-до</h3>
+<pre class="fig">[1] T120 L4
+CDEFGAB>C</pre>
+<h3>Та же мелодия в вечном цикле</h3>
+<pre class="fig">[1] T120 L4
+Q
+CDEFGAB>C
+J</pre>
+<h3>До-ми-соль без конца</h3>
+<pre class="fig">[1] T120 L4
+Q
+C
+J
+[1]
+Q
+E
+J
+[1]
+Q
+G
+J</pre>
+<div class="related"><span class="label">См. также</span><ul><li><a href="sasami-mml-ext.htm">Расширенные команды SASAMI MML</a></li><li><a href="sasami-composer.htm">Композитор Sasami☆Mi</a></li><li><a href="sasami-mpy.htm">Команды SASAMI .mpy (все)</a></li><li><a href="sasami-fpy.htm">Команды SASAMI .fpy (все)</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Назад: <a href="sasami-files.htm">Какой файл получится</a></span>
+<span class="next">Далее: <a href="sasami-mml-ext.htm">Расширенные команды SASAMI MML</a> &#187;</span>
+<span class="up"><a href="index.htm">Содержание</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Медиаплеер «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

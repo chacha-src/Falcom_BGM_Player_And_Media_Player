@@ -1,0 +1,58 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Dodawanie formatów wtyczkami KPI</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Spis treści</a></div>
+<div class="langbar"><a href="../ja/kpi.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/kpi.htm">English</a> &nbsp;|&nbsp; <a href="../fr/kpi.htm">Français</a> &nbsp;|&nbsp; <a href="../it/kpi.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/kpi.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/kpi.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/kpi.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/kpi.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/kpi.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/kpi.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/kpi.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/kpi.htm">Nederlands</a> &nbsp;|&nbsp; <b>Polski</b> &nbsp;|&nbsp; <a href="../tr/kpi.htm">Türkçe</a></div>
+
+<h1>Dodawanie formatów wtyczkami KPI</h1>
+
+<p class="lead">Rzadkie formaty dźwięku, których zwyczajnie nie da się odczytać, czasem da się odtworzyć po włożeniu wtyczki kpi dla Kb Media Player. Obsługiwane są stary typ kpi i część nowego.</p>
+<h2>Jak włożyć</h2>
+<ol>
+<li>Włóż plik zdobytej wtyczki kpi do folderu <code>Plugins</code> obok pliku wykonywalnego.</li>
+<li>Uruchom program od nowa.</li>
+<li>Otwórz listę wtyczek (lista kpi) i sprawdź wtyczkę, której chcesz użyć.</li>
+<li>Spróbuj odtworzyć plik obsługiwanego formatu.</li>
+</ol>
+<h2>Jak używać listy kpi</h2>
+<ul>
+<li>Wpisanie tekstu rozszerzenia od razu zawęża listę. Gdy wpiszesz „mid”, zostaną tylko wtyczki związane z MIDI.</li>
+<li>Stan pola jest trzymany dla utworu. Da się wskazać, że ten utwór czyta ta wtyczka.</li>
+</ul>
+<h2>Sam program jest x64. Wtyczka 32-bitowa to ogghost32</h2>
+<p>Sam odtwarzacz jest x64. Stronę o innej liczbie bitów, czyli KPI i VST 32-bitowe oraz wtyczki wejściowe Winamp, XMPlay i AIMP, przechowuje IPC x86. Nazwa projektu to KpiHost32, plik to <code>ogghost32.exe</code>. Połóż go obok pliku wykonywalnego. Wtyczki 64-bitowe program czyta bezpośrednio. <a href="vst.htm">Odtwarzanie brzmień przez host VST</a> dzieli się tak samo. Skrót liczby bitów jest też w <a href="datasheet.htm">Arkuszu obsługiwanych danych</a>.</p>
+<h2>kbsasami (Sasami☆Mi)</h2>
+<p>Utwory Sasami gra wtyczka KPI <code>kbsasami</code>. FM (.fpy / .fpy2) idzie na stronę FM <a href="midi-monitor.htm">monitora FM/MIDI</a>, a MIDI (.mpy / .mpw2 / .mpsmv) na stronę MIDI tego samego okna. Dane barw, czyli <code>programs.txt</code> oraz <code>xg.wopn</code> / <code>gs.wopn</code>, kładziesz w tym samym miejscu co wtyczkę. Gdy jest samo kpi, a nie ma wopn, dołożenie odbywa się przy podmianie na starcie.</p>
+<p>Jak układać utwór, opisuje <a href="sasami-composer.htm">Kompozytor „Sasami☆Mi”</a>, a jaki rodzaj jest zapisywany, opisuje <a href="sasami-files.htm">Jaki powstanie plik</a>.</p>
+<h2>Wtyczki, które wymagają dokładnych ustawień</h2>
+<ul>
+<li><b>Ustawienia parametrów tylko dla KPI ver5</b> …… dokładne ustawienia wtyczki nowego typu.</li>
+<li><b>Ustawienie ścieżki PVI dla fmpmd.kpi</b> …… wskazuje miejsce dodatkowych plików danych.</li>
+</ul>
+<h2>Uwaga przy eksporcie</h2>
+<p>Utwór grany przez kpi czasem ma nieznaną długość. W „Długości (sekundy)” w <a href="export.htm">Eksporcie dźwięku (WAV / mp3 / FLAC)</a> wpisz sekundy, które chcesz zapisać.</p>
+<div class="tip"><span class="label">Wskazówka</span>
+<p>Najpierw w <a href="formats.htm">Obsługiwanych formatach i tytułach</a> sprawdź, czy format obsługuje sam program. Gdy czyta go sam, wtyczka nie jest potrzebna.</p>
+</div>
+<div class="note"><span class="label">Uwaga</span>
+<p>Wtyczki kpi robią osoby trzecie. Są też takie, które nie chcą działać. Gdy nie działa, spróbuj innej wtyczki tego formatu.</p>
+</div>
+<div class="related"><span class="label">Zobacz też</span><ul><li><a href="formats.htm">Obsługiwane formaty i tytuły</a></li><li><a href="vst.htm">Odtwarzanie brzmień przez host VST</a></li><li><a href="export.htm">Eksport dźwięku (WAV / mp3 / FLAC)</a></li><li><a href="render.htm">Ustawienia renderowania</a></li><li><a href="tips.htm">Drobne wskazówki</a></li><li><a href="sasami-composer.htm">Kompozytor „Sasami☆Mi”</a></li><li><a href="midi-monitor.htm">Monitor FM/MIDI</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Wstecz: <a href="mirror.htm">Jednoczesne wyjście na drugie głośniki</a></span>
+<span class="next">Dalej: <a href="render.htm">Ustawienia renderowania</a> &#187;</span>
+<span class="up"><a href="index.htm">Spis treści</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Odtwarzacz „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ar" dir="rtl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>قراءة شريط التقديم</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">المحتويات</a></div>
+<div class="langbar"><a href="../ja/mp-seek.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/mp-seek.htm">English</a> &nbsp;|&nbsp; <a href="../fr/mp-seek.htm">Français</a> &nbsp;|&nbsp; <a href="../it/mp-seek.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/mp-seek.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/mp-seek.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/mp-seek.htm">中文</a> &nbsp;|&nbsp; <b>العربية</b> &nbsp;|&nbsp; <a href="../ru/mp-seek.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/mp-seek.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/mp-seek.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/mp-seek.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/mp-seek.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/mp-seek.htm">Türkçe</a></div>
+
+<h1>قراءة شريط التقديم</h1>
+
+<p class="lead">شريط التقديم ليس مجرّد قضيب يحرّك موضع التشغيل. تُرسم عليه طبقات من المعلومات، فإذا عرفت قراءتها رأيت بنظرة واحدة أين يوجد كل شيء في المقطع.</p>
+<h2>الطبقات المتراكبة</h2>
+<pre class="fig">┌────────────────────────────────────┐
+│  نظرة الموجة العامة (في العمق)            │
+│  ┃ ┃ ┃ ┃  شبكة النبض (Alt+سحب للمحاذاة) │
+│  ┊ ┊ ┊     علامات LRC السماوية (نقرة للانتقال) │
+│  ████وردي=الحلقة██  أزرقA──أزرقB   ♥موضع التشغيل │
+└────────────────────────────────────┘</pre>
+<dl>
+<dt>نظرة الموجة العامة</dt>
+<dd>هذا شكل شدة الصوت في المقطع. يمتلئ أثناء التشغيل لحظة بلحظة. ملفات WAV تُستبدل بنظرة عامة على الملف كله. ويمكن تشغيلها وإيقافها من النقر بالزر الأيمن.</dd>
+<dt>شبكة النبض</dt>
+<dd>خطوط عمودية رفيعة تدل على مواضع النبض. أساسها الإيقاع الذي قسته في <a href="bpm.htm">قياس BPM</a>. إذا انزاحت الخطوط عن النبض الحقيقي، فاضغط <kbd>Alt</kbd> واسحب على شريط التقديم لتصحيح الانزياح. يُحفظ هذا الضبط مع BPM والسلم لكل مقطع.</dd>
+<dt>علامات LRC</dt>
+<dd>تُعرض أوقات ملف الكلمات بخطوط سماوية رفيعة. النقر ينقلك إلى رأس ذلك السطر. وهي مواضع مناسبة أيضًا لنطاق A-B. وعند تمرير الفأرة فوق الخط تظهر عدسة تكبّر ما حوله.</dd>
+<dt>نطاق الحلقة (الوردي)</dt>
+<dd>هذا نطاق حلقة موسيقى اللعبة. يُرسم شريطًا ورديًا مع مقابض. إذا فعّلت القفل ثبتت المقابض فلا تخشى تحريكها بالخطأ (القفل هو الوضع الافتراضي).</dd>
+<dt>نطاق A-B (الأزرق)</dt>
+<dd>نطاق التكرار الذي تحدّده أنت. لونه ومقابضه غير لون الحلقة ومقابضها، فلا يختلطان.</dd>
+<dt>شريط محلّل الطيف</dt>
+<dd>يعلو شريط التقديم عرض تردد رفيع. يمكنك أن تتبع بعينك مواضع اشتداد المقطع.</dd>
+</dl>
+<h2>ما تفعله بالفأرة</h2>
+<ul>
+<li><b>نقرة</b> …… تنتقل إلى ذلك الموضع.</li>
+<li><b>تمرير</b> …… يظهر وقت ذلك الموضع في تلميح.</li>
+<li><b>سحب</b> …… يحرّك مقابض الحلقة أو A-B.</li>
+<li><kbd>Alt</kbd>+<b>سحب</b> …… يزيح موضع شبكة النبض.</li>
+<li><b>الزر الأيمن</b> …… ضبط دقيق للتقديم والحلقة وA-B، وتعيين النقطة A والنقطة B، وإضافة علامة، وتشغيل عرض الموجة أو إيقافه، وغير ذلك.</li>
+</ul>
+<h2>عدد تكرارات A-B</h2>
+<p>أثناء تكرار نطاق A-B يظهر عدد الدورات في الرقم الذي يلي <code>L</code>. وهو مقياس مفيد حين تريد الإعادة حتى تحفظ الجملة.</p>
+<div class="tip"><span class="label">تلميح</span>
+<p>إذا بدا شكل الموجة أدق من أن يُقرأ، فافتح <a href="analyzer.htm">محلّل شكل الموجة والتردد</a>. هناك ترى موجة كبيرة تتمرّر أفقيًا وخصائص التردد معًا.</p>
+</div>
+<div class="note"><span class="label">تنبيه</span>
+<p>تُحفظ شبكة النبض والسلم لكل مقطع في <code>SongParams.dat</code>، وتُستعاد في التشغيل التالي. إذا قلت «كنت قد ضبطت هذا من قبل» فتحقّق من حالة الإعداد لكل مقطع (★) في <a href="fileinfo.htm">عرض معلومات الملف وتصحيحها</a>.</p>
+</div>
+<div class="related"><span class="label">انظر أيضًا</span><ul><li><a href="mp-cues.htm">العلامات وA-B وإيقاع التمرين</a></li><li><a href="bpm.htm">قياس BPM</a></li><li><a href="lyrics.htm">عرض كلمات الأغنية</a></li><li><a href="analyzer.htm">محلّل شكل الموجة والتردد</a></li><li><a href="details.htm">تفاصيل التشغيل</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; السابق: <a href="mp-transport.htm">التشغيل والإيقاف ومستوى الصوت</a></span>
+<span class="next">التالي: <a href="mp-cues.htm">العلامات وA-B وإيقاع التمرين</a> &#187;</span>
+<span class="up"><a href="index.htm">المحتويات</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">مشغّل الوسائط Raira (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

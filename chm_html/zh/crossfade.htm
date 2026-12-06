@@ -1,0 +1,63 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>连续播放交叉淡化</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/crossfade.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/crossfade.htm">English</a> &nbsp;|&nbsp; <a href="../fr/crossfade.htm">Français</a> &nbsp;|&nbsp; <a href="../it/crossfade.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/crossfade.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/crossfade.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/crossfade.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/crossfade.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/crossfade.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/crossfade.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/crossfade.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/crossfade.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/crossfade.htm">Türkçe</a></div>
+
+<h1>连续播放交叉淡化</h1>
+
+<p class="lead">连续播放打开时，可以在曲尾把下一首重叠指定的秒数，从而自然切换。适合在聚会上一直放着听，或在意曲与曲之间空白的时候。</p>
+<h2>用法</h2>
+<ol>
+<li>打开 <a href="mp-transport.htm">播放与停止、音量</a> 中的「连续播放」。这是前提。</li>
+<li>勾选交叉淡化。从主界面或媒体播放器界面都可以设置。</li>
+<li>填入重叠的秒数。可以用小数。默认是 5.00 秒。</li>
+<li>就这样听下去，到曲尾时下一首会叠上来。</li>
+</ol>
+<h2>曲子怎样衔接</h2>
+<ul>
+<li>曲尾临近时，会在后台悄悄打开下一首。</li>
+<li>在指定的秒数内，把当前这首和下一首平滑地混在一起。两边都不会变得过小，因此音量不会突然塌下去。</li>
+<li>混完之后，下一首就成为正式播放。这时播放列表的 ♪、封面、时间和标签各栏也会更新。</li>
+<li>通道标记（绿色的 <b>MONO</b> / <b>LR</b> / <b>2.1</b>…）也会在后台打开下一首的那一刻确定，并附到列表上。像 VST MIDI 和 m4a 这种只看文件头无法判断的格式，也会和普通播放一样出现标记。</li>
+<li>视频行和无法播放的行会被跳过，进入下一首音频。</li>
+</ul>
+<h2>与导出所用交叉淡化的区别</h2>
+<table class="grid">
+<tr><th></th><th>连续播放交叉淡化</th><th>导出交叉淡化</th></tr>
+<tr><td>目的</td><td>听的时候去掉间断</td><td>接成一个文件来保存</td></tr>
+<tr><td>设置位置</td><td>主界面／媒体播放器上的勾选和秒数</td><td>在 <a href="export.htm">音频导出（WAV / mp3 / FLAC）</a> 之中</td></tr>
+<tr><td>结果</td><td>只有当时听到的声音会变</td><td>会生成文件</td></tr>
+</table>
+<h2>想把接好的声音原样录下来时</h2>
+<p>与 <a href="wav-save.htm">保存为 WAV</a> 一起使用时，会变成「核对用」模式。</p>
+<ul>
+<li>会一直往最初播放的那首曲子的 WAV 文件里追加。</li>
+<li>输出固定为较干净的 WAV。留下的就是当时听到的声音。</li>
+<li>一停止，该文件就定稿。</li>
+</ul>
+<div class="tip"><span class="label">提示</span>
+<p>想让曲子之间衔接得更好时，先用 <a href="bpm.htm">测量 BPM</a> 测出速度，再反映到交叉淡化的秒数上，拍子对齐后就更容易过渡。用 <a href="tools.htm">各种附属工具</a> 的「确定调性／Camelot 相容性」，把调性相合的曲子排到后面，也很有效。</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>交叉淡化时要同时做出两首的声音，旧电脑上可能会稍显吃力。声音中断时，请在 <a href="render.htm">渲染设置</a> 里把缓冲区加大试试。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="mp-transport.htm">播放与停止、音量</a></li><li><a href="export.htm">音频导出（WAV / mp3 / FLAC）</a></li><li><a href="wav-save.htm">保存为 WAV</a></li><li><a href="bpm.htm">测量 BPM</a></li><li><a href="render.htm">渲染设置</a></li><li><a href="playlist.htm">使用播放列表</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="tempo-pitch.htm">改变速度与音高</a></span>
+<span class="next">下一页: <a href="details.htm">播放详情</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

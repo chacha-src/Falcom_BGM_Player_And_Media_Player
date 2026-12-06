@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="it">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Controllare Raira da telefono o PC</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommario</a></div>
+<div class="langbar"><a href="../ja/remote.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/remote.htm">English</a> &nbsp;|&nbsp; <a href="../fr/remote.htm">Français</a> &nbsp;|&nbsp; <b>Italiano</b> &nbsp;|&nbsp; <a href="../es/remote.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/remote.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/remote.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/remote.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/remote.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/remote.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/remote.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/remote.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/remote.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/remote.htm">Türkçe</a></div>
+
+<h1>Controllare Raira da telefono o PC</h1>
+
+<p class="lead">Se attivi il remoto locale, dal browser di un telefono o di un PC collegati alla stessa Wi-Fi o LAN puoi comandare questo programma. Si collegano fino a 6 apparecchi insieme. Non lo pubblichi su Internet.</p>
+<div class="shot">
+<img src="../img/remote.png" alt="Impostazioni del remoto locale">
+<p class="cap">Impostazioni del remoto locale</p>
+</div>
+<h2>I passi del collegamento</h2>
+<ol>
+<li>Premi il pulsante «Remote» nella fila in basso del lettore.</li>
+<li>Spunta «HTTP on Wi-Fi/LAN».</li>
+<li>Sullo schermo esce un indirizzo del tipo <code>http://（IP della LAN）:porta/</code>.</li>
+<li>Apri quell'indirizzo nel browser del telefono. Dallo stesso computer si apre anche con <code>127.0.0.1</code>.</li>
+</ol>
+<div class="note"><span class="label">Nota</span>
+<p>La prima volta che lo attivi, Windows può chiedere il permesso per il firewall. Se non lo consenti, gli altri apparecchi non si collegano.</p>
+</div>
+<h2>Le schede che escono nel browser</h2>
+<dl>
+<dt>Operazione</dt>
+<dd>Le operazioni più basilari: Play, Stop, brano precedente e successivo, volume e simili.</dd>
+<dt>EQ</dt>
+<dd>Tocchi da lontano <a href="eq.htm">Equalizzatore e modelli d'ambiente</a>.</dd>
+<dt>Playlist</dt>
+<dd>Vedi l'elenco dei brani, ne scegli uno e lo riproduci.</dd>
+<dt>Testi</dt>
+<dd>Leggi <a href="lyrics.htm">Mostrare i testi</a> sullo schermo del telefono.</dd>
+<dt>Scratch DJ</dt>
+<dd>Strofini con il dito il disco sullo schermo. È una parte di <a href="djpad.htm">Il pad DJ</a> portata fuori.</dd>
+<dt>Piano</dt>
+<dd>Fai suonare con la tastiera sullo schermo. Si combina con <a href="vst.htm">Suonare con l'host VST</a>.</dd>
+<dt>Ana</dt>
+<dd>Vedi nel browser la visualizzazione di <a href="analyzer.htm">Analizzatore di forma d'onda e spettro</a>.</dd>
+</dl>
+<h2>Uscite utili per la diretta</h2>
+<dl>
+<dt>Sovrapposizione per OBS</dt>
+<dd>Se apri <code>http://…/overlay</code>, esce un HTML semplice che diventa titolo e stato trasparenti. Lo metti nella sorgente browser di OBS e fai uscire il titolo sulla schermata della diretta. Vedi <a href="live.htm">Trasmettere in diretta</a>.</dd>
+<dt>Coda condivisa</dt>
+<dd>Se apri <code>…/api/queue-add?i=numero di riga</code>, quella riga entra nella prenotazione di ciò che scorrerà dopo. Si usa per far scegliere il brano successivo a chi è lì. È pensato per l'uso locale e non ha autenticazione.</dd>
+<dt>Distribuire l'audio AAC</dt>
+<dd>Se attivi «AAC listen stream», ascolti nel browser il suono che sta uscendo. La qualità si sceglie fra 128, 192 e 96 kbps a bassa latenza.</dd>
+</dl>
+<h2>Cambiare la porta</h2>
+<p>Se la porta va in conflitto con un altro programma, cambia il numero. Dopo il cambio, anche l'indirizzo sul telefono usa il numero nuovo.</p>
+<div class="tip"><span class="label">Suggerimento</span>
+<p>È comodissimo durante una diretta, o quando fai scorrere la musica lontano dal computer. Se lo tieni aperto insieme a <a href="live.htm">Trasmettere in diretta</a>, cambi brano anche quando non hai le mani libere.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Questa funzione non pubblica su Internet. È pensata per l'uso solo dentro la stessa rete, quindi non ha un meccanismo di autenticazione. Non usarla in un posto dove si può collegare chi non conosci, per esempio una Wi-Fi pubblica.</p>
+</div>
+<div class="related"><span class="label">Vedi anche</span><ul><li><a href="live.htm">Trasmettere in diretta</a></li><li><a href="djpad.htm">Il pad DJ</a></li><li><a href="eq.htm">Equalizzatore e modelli d'ambiente</a></li><li><a href="mirror.htm">Mandare insieme il suono a un secondo paio di casse</a></li><li><a href="tools.htm">Gli strumenti inclusi</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Indietro: <a href="vst-midi.htm">Suonare un .mid con un modulo VST</a></span>
+<span class="next">Avanti: <a href="mirror.htm">Mandare insieme il suono a un secondo paio di casse</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommario</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lettore « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

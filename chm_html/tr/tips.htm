@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Küçük incelikler</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/tips.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/tips.htm">English</a> &nbsp;|&nbsp; <a href="../fr/tips.htm">Français</a> &nbsp;|&nbsp; <a href="../it/tips.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/tips.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/tips.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/tips.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/tips.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/tips.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/tips.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/tips.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/tips.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/tips.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>Küçük incelikler</h1>
+
+<p class="lead">Burada "bilinince kazandıran" küçük şeyler toplandı. Zorlanınca doğrulama yeri olarak da kullanılır.</p>
+<h2>Ses çıkmıyor veya garip</h2>
+<dl>
+<dt>Baştan ses çıkmıyor</dt>
+<dd><a href="render.htm">İşleme ayarları</a>ndaki çalma aygıtı doğrulanır. Windows karıştırıcısında bu uygulama sessize alınmışsa başlangıçta uyarı çıkar.</dd>
+<dt>Ses pıt pıt kesiliyor</dt>
+<dd><a href="render.htm">İşleme ayarları</a>nda arabellek büyütülür. <a href="crossfade.htm">Sürekli çalma çapraz geçişi</a> veya kayıt kullanılıyorsa yük yüksektir.</dd>
+<dt>Ses düzeyi açılsa da yetmiyor</dt>
+<dd>Gövdenin ses düzeyi, <a href="eq.htm">Ekolayzır ve ortam modelleri</a>nin master'ı ve genişletilmiş ses düzeyi ayrı yollardır. Üçünü de doğrulayın.</dd>
+<dt>Ses boğuk veya garip efekt kalmış</dt>
+<dd><a href="djpad.htm">DJ pediyle oynama</a>nın süzgeci veya Kill'i kalmış mı, <a href="eq.htm">Ekolayzır ve ortam modelleri</a>nin ortam modeli uygulanmış mı bakın.</dd>
+<dt>Mono dinlenince ses ince</dt>
+<dd><a href="protools.htm">Sesi düzenleme araçları</a>ndaki sağ-sol dengeye bakıp genişliği ayarlayın.</dd>
+</dl>
+<h2>Parça bulunamıyor</h2>
+<ul>
+<li>Oyun BGM'siyse <a href="folder-setup.htm">Oyun klasörü ayarı</a> doğrulanır.</li>
+<li>Çalma listesinin eksik işareti <a href="playlist.htm">Çalma listesini kullanma</a> içindeki eksik dosya denetimiyle topluca düzeltilir.</li>
+<li>Harici sürücünün sürücü harfi değişmiş mi bakın.</li>
+</ul>
+<h2>Hatırlanması elverişli bağlar</h2>
+<ul>
+<li><a href="bpm.htm">BPM ölçme</a> → vuruş ızgarası, <a href="crossfade.htm">Sürekli çalma çapraz geçişi</a>nin saniyesi, <a href="djpad.htm">DJ pediyle oynama</a>nın ±vuruşu</li>
+<li>Tonu kesinleştir → Camelot uyumuyla sonraki parça adayı, ton → EQ önerisi</li>
+<li><a href="tags.htm">Etiketleri düzenleme</a> → <a href="lyrics.htm">Sözleri gösterme</a>nin ağdan alması, <a href="smart-lib.htm">Akıllı çalma listeleri ve kitaplık ağacı</a>nın koşulları</li>
+<li><a href="mp-cues.htm">Cue, A-B ve alıştırma temposu</a> → A-B / cue malzeme paketiyle kesme</li>
+<li><a href="prompt.htm">Çalma istemleriyle parçayı yönetme</a> → <a href="export.htm">Ses dışa aktarma (WAV / mp3 / FLAC)</a>deki "İstem yürütmesini uygula" ile dosyaya yansıma</li>
+<li><a href="sasami-composer.htm">Beste "Sasami☆Mi"</a> → <a href="sasami-arrange.htm">Otomatik eşlik</a> → çalma listesi → <a href="kpi.htm">kbsasami</a> → <a href="midi-monitor.htm">FM/MIDI izleyici</a> (FM tuş, MIDI 32 part)</li>
+<li><a href="games.htm">Ekstralar</a> ilk açılışta görüntü ve parça alır → <a href="tactics.htm">Tam taktik oyunu "Raira X"</a> üste düzenlenip sefere çıkılır</li>
+</ul>
+<h2>Parça başına hatırlanabilenler</h2>
+<p>BPM, vuruş kayması ve ton <code>SongParams.dat</code> içine parça başına kaydedilir, sonraki çalmada geri gelir.</p>
+<p>Ses düzeyi ve EQ gibi ayarlar "Parça başına ayarı kaydet" açılınca ★'lı parçaya kaydedilir. Kutu kaldırılırken o andaki ayar önce o parçaya kaydedilir, sonra devre dışı kalır.</p>
+<h2>Yanlışlıkla silinince</h2>
+<p>Çalma listesinin satırı silinirse sağ tık "Silmeyi geri al" ile yalnızca bir adım geri alınır. Birçok adım geri alınamaz, fark edilince hemen çalıştırın.</p>
+<div class="tip"><span class="label">İpucu</span>
+<p>Ekranın içinde kaybolunca önce orada sağ tıklayın. Yapılabilecekler liste halinde çıkar. "Kullanım kılavuzu" da çoğu sağ tık menüsündedir. <a href="help-buttons.htm">Her ekranın "?" kullanım kılavuzu</a>na bakın.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="help-buttons.htm">Her ekranın "?" kullanım kılavuzu</a></li><li><a href="render.htm">İşleme ayarları</a></li><li><a href="playlist.htm">Çalma listesini kullanma</a></li><li><a href="bpm.htm">BPM ölçme</a></li><li><a href="update.htm">Güncelleme denetimi</a></li><li><a href="sasami-composer.htm">Beste "Sasami☆Mi"</a></li><li><a href="tactics.htm">Tam taktik oyunu "Raira X"</a></li><li><a href="games.htm">Ekstra oyunlar</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="help-buttons.htm">Her ekranın "?" kullanım kılavuzu</a></span>
+<span class="next">Sonraki: <a href="update.htm">Güncelleme denetimi</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

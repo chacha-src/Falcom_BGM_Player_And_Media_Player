@@ -1,0 +1,154 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI MML 확장 명령</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">목차</a></div>
+<div class="langbar"><a href="../ja/sasami-mml-ext.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mml-ext.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mml-ext.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mml-ext.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mml-ext.htm">Español</a> &nbsp;|&nbsp; <b>한국어</b> &nbsp;|&nbsp; <a href="../zh/sasami-mml-ext.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mml-ext.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mml-ext.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mml-ext.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mml-ext.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mml-ext.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mml-ext.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mml-ext.htm">Türkçe</a></div>
+
+<h1>SASAMI MML 확장 명령</h1>
+
+<p class="lead">SASAMIM.HLP의 확장 명령입니다. 머리는 <code>@</code> 또는 <code>$</code>, 반각 대문자가 원칙입니다. 음계와 표준 명령은 <a href="sasami-mml.htm">MML(MICP)</a>입니다. ※가 붙는 명령은 옛 도움말에서는 낸 뒤에 16분~64분 이상의 쉼을 둔다고 합니다.</p>
+<div class="note"><span class="label">참고</span>
+<p>오른쪽 끝은 지금의 텍스트 Composer입니다. 「버립니다」는 인수째 건너뜁니다. <code>@</code>의 숫자는 프로그램 번호, <code>@V</code>는 음량, <code>@P</code>는 피치, <code>@R</code>과 <code>@r</code>은 같은 3정수 명령으로 남깁니다. <code>$</code>의 명령은 MIDI로 냅니다. 명령이 아닌 <code>$</code>만 구분자로 건너뜁니다. 이름이 있는 <code>@PROG</code> <code>@BANK</code> <code>@CC</code> <code>@DRUM</code>은 <a href="sasami-composer.htm">Composer</a>의 쓰는 법이며 이 표의 1문자 명령과는 다릅니다.</p>
+</div>
+<h2>@ 음량·음색·뱅크</h2>
+<table class="grid">
+<tr><th>명령</th><th>범위</th><th>초기</th><th>의미</th><th>지금</th></tr>
+<tr><td><code>@M n</code> ※</td><td>0～127</td><td>127</td><td>마스터 음량. 음원 전체.</td><td>버립니다</td></tr>
+<tr><td><code>@N n</code></td><td>0～127</td><td>100</td><td>노트 음량.</td><td>냅니다(벨로시티. <code>v</code>와 같음)</td></tr>
+<tr><td><code>@E n</code></td><td>0～127</td><td>127</td><td>익스프레션. 파트 음량을 127로 한 미세 조정.</td><td>버립니다</td></tr>
+<tr><td><code>@N[:m][:k][:l]</code></td><td>1～128</td><td>1</td><td>음색. 생략 없음은 n=88, m=55, k=XG, l=GM. 전부 생략하면 55/88/XG/GM이 같은 번호. k만 생략하면 n=88, m=55, XG와 GM은 m. Lv2는 @88Pro:88:XG:GM. 예 <code>@10</code>, <code>@5:8</code>, <code>@1:2:3</code>.</td><td><code>@숫자</code>와 <code>@숫자:숫자</code>는 프로그램</td></tr>
+<tr><td><code>@V n[:m][:k][:l]</code></td><td>0～127</td><td>117</td><td>트랙 음량. m과 k의 생략은 음색과 같습니다.</td><td>냅니다(처음의 수)</td></tr>
+<tr><td><code>@B n[:m][:k][:l]</code></td><td>0～127</td><td>0</td><td>뱅크(CC0). 음색 뒤에는 듣지 않습니다. 먼저 뱅크, 다음에 음색.</td><td>버립니다. <code>@BANK</code></td></tr>
+<tr><td><code>@~ n</code></td><td>0～127</td><td>0</td><td>모듈레이션. 클수록 진폭이 큽니다.</td><td>버립니다</td></tr>
+</table>
+<h2>@ 피치</h2>
+<p>절댓값은 0~16383, 중앙 8192. 옛 도움말은 4옥타브분이라고 합니다. 반음의 수치는 아래 표입니다. 상대 변화는 16383을 넘지 않고 0을 밑돌지 않게 하라고 합니다.</p>
+<table class="grid">
+<tr><th>명령</th><th>범위</th><th>초기</th><th>의미</th><th>지금</th></tr>
+<tr><td><code>@P n</code></td><td>0～16383</td><td>8192</td><td>피치 벤드 절댓값.</td><td>냅니다</td></tr>
+<tr><td><code>@^ n</code></td><td>0～</td><td>—</td><td>지금 위치에서 n만큼 올립니다. 전개 루프와 조합. 예 <code>C4 ｛:48 @^4 ^64 :}</code>는 4분 뒤, 점2분 동안 64분 스텝으로 4씩 올라갑니다.</td><td>버립니다</td></tr>
+<tr><td><code>@v n</code></td><td>0～</td><td>—</td><td>n만큼 내립니다. 예 <code>C4 ｛:48 @v4 ^64 :}</code>.</td><td><code>@v</code>는 음량이 됩니다</td></tr>
+</table>
+<h2>@ 드럼·맵·전조</h2>
+<table class="grid">
+<tr><th>명령</th><th>범위</th><th>초기</th><th>의미</th><th>지금</th></tr>
+<tr><td><code>@D n</code> ※</td><td>0, 1, 2</td><td>0(10파트는 1)</td><td>드럼 허가. 0 보통, 1과 2는 드럼 맵. XG에서는 1도 2도 같습니다. Lv2의 XG는 0 음색, 1=127, 48=Ex, 64=SFX, 126=SFX-K, 127=Drum.</td><td>버립니다. <code>@DRUM 1</code> / <code>0</code></td></tr>
+<tr><td><code>@W n</code></td><td>0～3</td><td>0</td><td>SC-55 맵(88/88Pro). Lv1은 0=55, 1=88. Lv2는 0 기본값, 1=55, 2=88, 3=88Pro. Lv1과 Lv2에서 의미가 다릅니다.</td><td>버립니다</td></tr>
+<tr><td><code>@K n</code></td><td>52～76</td><td>64</td><td>키. 64가 무전조, 65가 +1, 63이 −1. 곡 도중에도 가능.</td><td>버립니다</td></tr>
+</table>
+<h2>@ GS / XG의 효과</h2>
+<table class="grid">
+<tr><th>명령</th><th>인수</th><th>의미</th><th>지금</th></tr>
+<tr><td><code>@R n:m:k</code> ※</td><td>n 0～7、m/k 0～127</td><td>GS 리버브. n 매크로, m LEVEL, k TIME. XG에서는 번호를 변환.</td><td>3정수로 남깁니다</td></tr>
+<tr><td><code>@C n:m:k</code> ※</td><td>같음</td><td>GS 코러스. m LEVEL, k RATE. XG에서는 번호를 변환.</td><td>버립니다</td></tr>
+<tr><td><code>@＜ n</code> ※</td><td>0～127</td><td>어택 레이트. 옛 도움말은 설명을 생략합니다.</td><td>컴파일할 수 없습니다</td></tr>
+<tr><td><code>@＞ n</code> ※</td><td>0～127</td><td>릴리스 레이트. 위와 같습니다.</td><td>컴파일할 수 없습니다</td></tr>
+<tr><td><code>@S n</code> ※</td><td>0～127</td><td>소프트. 위와 같습니다.</td><td>버립니다</td></tr>
+<tr><td><code>@H n</code> ※</td><td>0～127</td><td>하드. 위와 같습니다.</td><td>버립니다. 앞의 <code>H n</code>은 다른 명령</td></tr>
+</table>
+<h3>음색의 미세 조정</h3>
+<p>옛 도움말의 제목은 <code>@</code> 뒤에 항목과 값입니다. 항목 n은 0~7, 값 m은 14~114(64가 0, −50~+50). 지금의 <code>@숫자</code>는 프로그램 번호이므로 이 미세 조정으로는 남지 않습니다.</p>
+<table class="grid">
+<tr><th>n</th><th>항목</th></tr>
+<tr><td>0</td><td>비브라토 레이트</td></tr>
+<tr><td>1</td><td>비브라토 뎁스</td></tr>
+<tr><td>2</td><td>비브라토 딜레이</td></tr>
+<tr><td>3</td><td>TVF 컷오프</td></tr>
+<tr><td>4</td><td>TVF 레조넌스</td></tr>
+<tr><td>5</td><td>TVF/TVA 어택</td></tr>
+<tr><td>6</td><td>TVF/TVA 디케이</td></tr>
+<tr><td>7</td><td>TVF/TVA 릴리스</td></tr>
+</table>
+<h3>드럼 음의 미세 조정 @r</h3>
+<p>옛 도움말은 <code>@r n:m:k</code>입니다. m은 키 번호이며 <code>O3C</code>가 36. 지금의 Composer는 <code>@r</code>을 <code>@R</code>과 같은 3정수 명령으로 합니다.</p>
+<table class="grid">
+<tr><th>n</th><th>k의 의미</th></tr>
+<tr><td>0</td><td>피치. 0~127, 64가 0. −64~+64 반음</td></tr>
+<tr><td>1</td><td>레벨. 0~127</td></tr>
+<tr><td>2</td><td>팬. 0은 무작위, 1~64~127이 왼쪽~중앙~오른쪽</td></tr>
+<tr><td>3</td><td>리버브 센드. 0~127</td></tr>
+<tr><td>4</td><td>코러스 센드. 0~127</td></tr>
+</table>
+<h2>@ 익스클루시브와 CC</h2>
+<p>한 줄에 적습니다. 16진 2자리. 구분은 쉼표나 공백, 없어도 됩니다. 0~9와 A~F. 끝의 체크섬과 F7은 컴파일러가 붙입니다. 데이터에 FF는 쓰지 않습니다(컴파일러가 EOE에 쓰기 때문).</p>
+<ul>
+<li><code>@(10,20,30,40,50,60,7F,1F)</code> …… GS 고정. 앞의 F0 41 10 42 12는 자동. 주소와 데이터만 적습니다. ※</li>
+<li><code>@(M01:F0,41,10,45,12:10,00,00,35,35)</code> …… 모드 포함. 0=55(88Pro), 1=88, 2=XG. 여러 개 가능. <code>@(M0:</code>는 55만, <code>@(M02:</code>는 55와 XG. 머리와 주소의 경계는 <code>:</code>. 체크섬과 F7은 자동. ※</li>
+<li><code>@(B01,30)</code> 또는 <code>@(B 01,30)</code> …… CC. Bn은 자동이며 번호와 값을 적습니다. 예는 모듈레이션 0x30. ※</li>
+</ul>
+<p>이 <code>@(</code>는 지금의 Composer에서는 <code>@</code> 명령으로 통하지 않습니다. SysEx는 <code>@EX</code>, 임의 CC는 <code>@CC</code>입니다.</p>
+<h2>$ 명령</h2>
+<p>머리는 <code>$</code>. 대문자. Composer는 벨로시티, CC, GS/XG의 SysEx로 냅니다. <code>$M</code>은 재생 시의 음원 모드가 일치했을 때 그 파트의 이어짐을 멈춥니다. <code>$CG</code>의 TIME 칸은 GS에 번지가 없으므로 받지만 내지 않습니다. 명령 형태가 아닌 <code>$</code>만 구분자로 건너뜁니다.</p>
+<table class="grid">
+<tr><th>명령</th><th>범위</th><th>의미</th></tr>
+<tr><td><code>$( n</code></td><td>1～99</td><td>벨로시티를 @N에서 n 내립니다. 0~127 검사는 하지 않습니다. 예 <code>@N100 C $(20 C</code></td></tr>
+<tr><td><code>$) n</code></td><td>1～99</td><td>n 올립니다. 예 <code>@N100 C $)20 C</code></td></tr>
+<tr><td><code>$M n</code></td><td>0～3</td><td>그 모드에서는 내지 않습니다. 0=55(88Pro), 1=88, 2=XG, 3=GM(GM2, Win판부터). <code>$M0$M1</code>은 55와 88을 멈춥니다.</td></tr>
+<tr><td><code>$L</code> / <code>$l</code></td><td>—</td><td>88Pro 레가토 on / off. 음색 이름 뒤에 :가 있는 음. 예 <code>C $L DEFGAB $l</code></td></tr>
+<tr><td><code>$I n</code></td><td>0, 1</td><td>88Pro의 EFX. 0 off, 1 on.</td></tr>
+<tr><td><code>$(I n:m,…)</code></td><td>n 0～64</td><td>88Pro EFX. 0 Thru, 1~64가 번호. 파라미터는 젊은 번호부터. 생략은 빈 칸(<code>,,</code>). 수가 다르면 오류. 실행 뒤에 $+와 $#을 쓸 수 있습니다(CC16과 CC17).</td></tr>
+<tr><td><code>$+ n</code> / <code>$# n</code></td><td>0～127</td><td>EFX의 + 파라미터 / # 파라미터. 초기 0.</td></tr>
+</table>
+<h3>$(I의 쓰는 법</h3>
+<ul>
+<li><code>$(I37)</code> …… EFX 37(OD→Delay). 파라미터는 초기값.</li>
+<li><code>$(I37:50,,02,01,30,)</code> …… Drive를 50, 팬은 생략, Amp는 2, 딜레이 타임은 30. 나머지는 생략.</li>
+<li><code>$(I37:50,40,02,01,30,40,7f,40,40,40,7f)</code> …… 파라미터를 전부 적습니다.</li>
+</ul>
+<h3>GS / XG를 한꺼번에 적습니다</h3>
+<p>생략은 <code>,,</code>. GS 계열은 10진, XG 계열은 16진 2자리(<code>$(I</code>와 같음). 0번은 쓸 수 없습니다.</p>
+<table class="grid">
+<tr><th>명령</th><th>내용</th></tr>
+<tr><td><code>$RG(...)</code></td><td>GS 리버브. Macro, PRE-LPF, LEVEL, TIME, DELAY FEEDBACK, PREDELAY[88]</td></tr>
+<tr><td><code>$CG(...)</code></td><td>GS 코러스. Macro, PRE-LPF, LEVEL, TIME, FEEDBACK, DELAY, RATE, DEPTH, SEND Rev, SEND Del[88]</td></tr>
+<tr><td><code>$VG(...)</code></td><td>GS 딜레이(88 이상). Macro, PRE-LPF, T.Center, T.R.Left, T.R.Right, L.Center, L.Left, L.Right, LEVEL, FEEDBACK, SEND Rev</td></tr>
+<tr><td><code>$RX(...)</code></td><td>XG 리버브. 번호와 13 파라미터. 준거라면 1~8. MU80의 9~12도 기재가 있습니다.</td></tr>
+<tr><td><code>$CX(...)</code></td><td>XG 코러스. 번호와 10 파라미터. 준거라면 1~8.</td></tr>
+<tr><td><code>$VX(...)</code></td><td>XG 배리에이션. 파라미터 수는 종류에 따릅니다. 준거라면 1~38. MU80의 39~44도 기재가 있습니다.</td></tr>
+</table>
+<h2>피치의 수치</h2>
+<p>옛 도움말은 「1반음이 341.333Hz, 기준이 8192Hz」라고 적습니다. 단위의 부르는 법은 Hz이지만 넣는 값은 <code>@P</code>의 0~16383입니다. 8192가 중앙의 도. ( )는 기준을 C로 한 음 이름, 숫자는 반음 차입니다.</p>
+<pre class="fig">반음  +24   +12    +0    -12    -24
+음    C     C      C     C      C
+@P   16383 12287  8192  4095    0
+
+이웃 반음은 약 341.33. 예: +1 (C#) = 8533, -1 (B) = 7850.</pre>
+<table class="grid">
+<tr><th>반음</th><th>@P</th><th>반음</th><th>@P</th><th>반음</th><th>@P</th></tr>
+<tr><td>+24</td><td>16383</td><td>+8</td><td>10922</td><td>−8</td><td>5461</td></tr>
+<tr><td>+23</td><td>16042</td><td>+7</td><td>10571</td><td>−9</td><td>5119</td></tr>
+<tr><td>+22</td><td>15701</td><td>+6</td><td>10239</td><td>−10</td><td>4778</td></tr>
+<tr><td>+21</td><td>15359</td><td>+5</td><td>9898</td><td>−11</td><td>4437</td></tr>
+<tr><td>+20</td><td>15018</td><td>+4</td><td>9557</td><td>−12</td><td>4095</td></tr>
+<tr><td>+19</td><td>14677</td><td>+3</td><td>9215</td><td>−13</td><td>3754</td></tr>
+<tr><td>+18</td><td>14335</td><td>+2</td><td>8874</td><td>−14</td><td>3413</td></tr>
+<tr><td>+17</td><td>13994</td><td>+1</td><td>8533</td><td>−15</td><td>3071</td></tr>
+<tr><td>+16</td><td>13653</td><td>0</td><td>8192</td><td>−16</td><td>2730</td></tr>
+<tr><td>+15</td><td>13311</td><td>−1</td><td>7850</td><td>−17</td><td>2389</td></tr>
+<tr><td>+14</td><td>12970</td><td>−2</td><td>7509</td><td>−18</td><td>2047</td></tr>
+<tr><td>+13</td><td>12629</td><td>−3</td><td>7167</td><td>−19</td><td>1706</td></tr>
+<tr><td>+12</td><td>12287</td><td>−4</td><td>6826</td><td>−20</td><td>1365</td></tr>
+<tr><td>+11</td><td>11946</td><td>−5</td><td>6485</td><td>−21</td><td>1023</td></tr>
+<tr><td>+10</td><td>11605</td><td>−6</td><td>6143</td><td>−22</td><td>682</td></tr>
+<tr><td>+9</td><td>11263</td><td>−7</td><td>5802</td><td>−23</td><td>341</td></tr>
+<tr><td></td><td></td><td></td><td></td><td>−24</td><td>0</td></tr>
+</table>
+<div class="related"><span class="label">함께 보기</span><ul><li><a href="sasami-mml.htm">SASAMI MML(MICP 표준)</a></li><li><a href="sasami-composer.htm">작곡 「Sasami☆Mi」</a></li><li><a href="sasami-mpy.htm">SASAMI .mpy 명령(전부)</a></li><li><a href="midi-monitor.htm">FM/MIDI 모니터</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 이전: <a href="sasami-mml.htm">SASAMI MML(MICP 표준)</a></span>
+<span class="next">다음: <a href="sasami-fpy.htm">SASAMI .fpy 명령(전부)</a> &#187;</span>
+<span class="up"><a href="index.htm">목차</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">미디어 플레이어 「Raira」 (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

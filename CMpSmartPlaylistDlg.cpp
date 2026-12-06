@@ -63,13 +63,13 @@ BOOL CMpSmartPlaylistDlg::OnInitDialog()
 		L"스마트 재생목록", L"智能播放列表", L"قائمة ذكية", L"Умный плейлист", L"Smart-Playlist",
 		L"Playlist inteligente", L"Slimme playlist", L"Inteligentna playlista", L"Akilli liste"));
 	SetDlgItemText(IDC_MSM_NAME_L, LL14(L"名前:", L"Name:", L"Nom:", L"Nome:", L"Nombre:", L"이름:", L"名称:", L"الاسم:", L"Имя:", L"Name:", L"Nome:", L"Naam:", L"Nazwa:", L"Ad:"));
-	SetDlgItemText(IDC_MSM_UNPLAYED, LL14(L"未再生", L"Unplayed", L"Non joues", L"Non riprodotti", L"No reproducidos", L"미재생", L"未播放", L"غير مشغّل", L"Неигранные", L"Ungespielt", L"Nao tocados", L"Ongespeeld", L"Nieodtworzone", L"Oynatilmamis"));
+	SetDlgItemText(IDC_MSM_UNPLAYED, LL14(L"未再生", L"Unplayed", L"Non joues", L"Non riprodotti", L"No reproducidos", L"미재생", L"未播放", L"غير مشغّل", L"Неигранные", L"Ungespielt", L"Não tocados", L"Ongespeeld", L"Nieodtwórzone", L"Oynatilmamis"));
 	SetDlgItemText(IDC_MSM_MISSING, LL14(L"欠損", L"Missing", L"Manquants", L"Mancanti", L"Faltantes", L"결손", L"缺失", L"مفقود", L"Отсутствующие", L"Fehlend", L"Ausentes", L"Ontbrekend", L"Brakujace", L"Eksik"));
 	SetDlgItemText(IDC_MSM_RATING, LL14(L"評価≧", L"Rating ≥", L"Note ≥", L"Voto ≥", L"Valoración ≥", L"평점≧", L"评分≥", L"تقييم ≥", L"Оценка ≥", L"Bewertung ≥", L"Nota ≥", L"Beoordeling ≥", L"Ocena ≥", L"Puan ≥"));
 	SetDlgItemText(IDC_MSM_ARTIST_CK, LL14(L"アーティスト", L"Artist", L"Artiste", L"Artista", L"Artista", L"아티스트", L"艺术家", L"فنان", L"Исполнитель", L"Interpret", L"Artista", L"Artiest", L"Artysta", L"Sanatci"));
-	SetDlgItemText(IDC_MSM_HOUR_CK, LL14(L"時間帯", L"Hour range", L"Plage horaire", L"Fascia oraria", L"Rango horario", L"시간대", L"时段", L"نطاق الساعة", L"Часы", L"Uhrzeit", L"Faixa horaria", L"Uurbereik", L"Zakres godzin", L"Saat araligi"));
-	SetDlgItemText(IDC_MSM_PLAYMAX_CK, LL14(L"再生回数≦", L"Play count ≤", L"Lectures ≤", L"Ascolti ≤", L"Reproducciones ≤", L"재생횟수≦", L"播放次数≤", L"مرات التشغيل ≤", L"Прослушивания ≤", L"Wiedergaben ≤", L"Reproducoes ≤", L"Afspeelteller ≤", L"Odtworzenia ≤", L"Oynatma ≤"));
-	SetDlgItemText(IDC_MSM_ADD, LL14(L"追加", L"Add", L"Ajouter", L"Aggiungi", L"Anadir", L"추가", L"添加", L"إضافة", L"Добавить", L"Hinzufügen", L"Adicionar", L"Toevoegen", L"Dodaj", L"Ekle"));
+	SetDlgItemText(IDC_MSM_HOUR_CK, LL14(L"時間帯", L"Hour range", L"Plage horaire", L"Fascia oraria", L"Rango horario", L"시간대", L"时段", L"نطاق الساعة", L"Часы", L"Uhrzeit", L"Faixa horaria", L"Uurbereik", L"Zakres godzin", L"Saat aralığı"));
+	SetDlgItemText(IDC_MSM_PLAYMAX_CK, LL14(L"再生回数≦", L"Play count ≤", L"Lectures ≤", L"Ascolti ≤", L"Reproducciónes ≤", L"재생횟수≦", L"播放次数≤", L"مرات التشغيل ≤", L"Прослушивания ≤", L"Wiedergaben ≤", L"Reproducoes ≤", L"Afspeelteller ≤", L"Odtwórzenia ≤", L"Oynatma ≤"));
+	SetDlgItemText(IDC_MSM_ADD, LL14(L"追加", L"Add", L"Ajouter", L"Aggiungi", L"Añadir", L"추가", L"添加", L"إضافة", L"Добавить", L"Hinzufügen", L"Adicionar", L"Toevoegen", L"Dodaj", L"Ekle"));
 	SetDlgItemText(IDC_MSM_UPDATE, LL14(L"更新", L"Update", L"Mettre a jour", L"Aggiorna", L"Actualizar", L"업데이트", L"更新", L"تحديث", L"Обновить", L"Aktualisieren", L"Atualizar", L"Bijwerken", L"Aktualizuj", L"Guncelle"));
 	SetDlgItemText(IDC_MSM_DEL, LL14(L"削除", L"Delete", L"Supprimer", L"Elimina", L"Eliminar", L"삭제", L"删除", L"حذف", L"Удалить", L"Löschen", L"Excluir", L"Verwijderen", L"Usun", L"Sil"));
 	SetDlgItemText(IDC_MSM_APPLY, LL14(L"適用", L"Apply", L"Appliquer", L"Applica", L"Aplicar", L"적용", L"应用", L"تطبيق", L"Применить", L"Übernehmen", L"Aplicar", L"Toepassen", L"Zastosuj", L"Uygula"));
@@ -86,11 +86,11 @@ BOOL CMpSmartPlaylistDlg::OnInitDialog()
 
 	CCustomControlUtility::BeginDialogToolTip(m_tooltip, this, TTS_NOPREFIX);
 	m_tooltip.AddTool(&m_name, LL14(L"ルール名。", L"Rule name.", L"Nom de la regle.", L"Nome regola.", L"Nombre de regla.", L"규칙 이름.", L"规则名称。", L"اسم القاعدة.", L"Имя правила.", L"Regelname.", L"Nome da regra.", L"Regelnaam.", L"Nazwa reguly.", L"Kural adi."));
-	m_tooltip.AddTool(&m_unplayed, LL14(L"未再生の曲だけ。", L"Only unplayed tracks.", L"Uniquement non joues.", L"Solo non riprodotti.", L"Solo no reproducidos.", L"미재생만.", L"仅未播放。", L"غير مشغّل فقط.", L"Только неигранные.", L"Nur ungespielt.", L"So nao tocados.", L"Alleen ongespeeld.", L"Tylko nieodtworzone.", L"Sadece oynatilmamis."));
+	m_tooltip.AddTool(&m_unplayed, LL14(L"未再生の曲だけ。", L"Only unplayed tracks.", L"Uniquement non joues.", L"Solo non riprodotti.", L"Solo no reproducidos.", L"미재생만.", L"仅未播放。", L"غير مشغّل فقط.", L"Только неигранные.", L"Nur ungespielt.", L"So não tocados.", L"Alleen ongespeeld.", L"Tylko nieodtwórzone.", L"Sadece oynatilmamis."));
 	m_tooltip.AddTool(&m_missing, LL14(L"欠損パスの曲だけ。", L"Only missing-file tracks.", L"Uniquement manquants.", L"Solo mancanti.", L"Solo faltantes.", L"결손만.", L"仅缺失。", L"مفقود فقط.", L"Только отсутствующие.", L"Nur fehlend.", L"So ausentes.", L"Alleen ontbrekend.", L"Tylko brakujace.", L"Sadece eksik."));
-	m_tooltip.AddTool(&m_add, LL14(L"現在の条件でルールを追加。", L"Add a rule from current criteria.", L"Ajouter une regle.", L"Aggiungi regola.", L"Anadir regla.", L"규칙 추가.", L"添加规则。", L"إضافة قاعدة.", L"Добавить правило.", L"Regel hinzufügen.", L"Adicionar regra.", L"Regel toevoegen.", L"Dodaj regule.", L"Kural ekle."));
+	m_tooltip.AddTool(&m_add, LL14(L"現在の条件でルールを追加。", L"Add a rule from current criteria.", L"Ajouter une regle.", L"Aggiungi regola.", L"Añadir regla.", L"규칙 추가.", L"添加规则。", L"إضافة قاعدة.", L"Добавить правило.", L"Regel hinzufügen.", L"Adicionar regra.", L"Regel toevoegen.", L"Dodaj regule.", L"Kural ekle."));
 	m_tooltip.AddTool(&m_update, LL14(L"選択ルールを更新。", L"Update selected rule.", L"Mettre a jour la regle.", L"Aggiorna regola.", L"Actualizar regla.", L"규칙 업데이트.", L"更新规则。", L"تحديث القاعدة.", L"Обновить правило.", L"Regel aktualisieren.", L"Atualizar regra.", L"Regel bijwerken.", L"Aktualizuj regule.", L"Kurali guncelle."));
-	m_tooltip.AddTool(&m_del, LL14(L"選択ルールを削除。", L"Delete selected rule.", L"Supprimer la regle.", L"Elimina regola.", L"Eliminar regla.", L"규칙 삭제.", L"删除规则。", L"حذف القاعدة.", L"Удалить правило.", L"Regel löschen.", L"Excluir regra.", L"Regel verwijderen.", L"Usun regule.", L"Kurali sil."));
+	m_tooltip.AddTool(&m_del, LL14(L"選択ルールを削除。", L"Delete selected rule.", L"Supprimer la regle.", L"Elimina regola.", L"Eliminar regla.", L"규칙 삭제.", L"删除规则。", L"حذف القاعدة.", L"Удалить правило.", L"Regel löschen.", L"Excluir regra.", L"Regel verwijderen.", L"Usuń regule.", L"Kurali sil."));
 	m_tooltip.AddTool(&m_apply, LL14(L"ルールをリストに適用して閉じる。", L"Apply rule to the list and close.", L"Appliquer et fermer.", L"Applica e chiudi.", L"Aplicar y cerrar.", L"적용 후 닫기.", L"应用并关闭。", L"تطبيق وإغلاق.", L"Применить и закрыть.", L"Übernehmen und schließen.", L"Aplicar e fechar.", L"Toepassen en sluiten.", L"Zastosuj i zamknij.", L"Uygula ve kapat."));
 	m_tooltip.AddTool(&m_close, LL14(L"閉じる。", L"Close.", L"Fermer.", L"Chiudi.", L"Cerrar.", L"닫기.", L"关闭。", L"إغلاق.", L"Закрыть.", L"Schließen.", L"Fechar.", L"Sluiten.", L"Zamknij.", L"Kapat."));
 	CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 360, 8000);
@@ -170,7 +170,7 @@ void CMpSmartPlaylistDlg::UiToRule(MpSmartRule& r)
 		name = LL14(L"ルール", L"Rule", L"Regle", L"Regola", L"Regla", L"규칙", L"规则", L"قاعدة", L"Правило", L"Regel", L"Regra", L"Regel", L"Regula", L"Kural");
 	// 既定ルールの表示名を英語キーへ戻す（言語切替後も MpSmart_UiLabel が効くように）
 	{
-		const CString unplayed = LL14(L"未再生", L"Unplayed", L"Non joues", L"Non riprodotti", L"No reproducidos", L"미재생", L"未播放", L"غير مشغّل", L"Неигранные", L"Ungespielt", L"Nao tocados", L"Ongespeeld", L"Nieodtworzone", L"Oynatilmamis");
+		const CString unplayed = LL14(L"未再生", L"Unplayed", L"Non joues", L"Non riprodotti", L"No reproducidos", L"미재생", L"未播放", L"غير مشغّل", L"Неигранные", L"Ungespielt", L"Não tocados", L"Ongespeeld", L"Nieodtwórzone", L"Oynatilmamis");
 		const CString missing = LL14(L"欠損", L"Missing", L"Manquants", L"Mancanti", L"Faltantes", L"결손", L"缺失", L"مفقود", L"Отсутствующие", L"Fehlend", L"Ausentes", L"Ontbrekend", L"Brakujace", L"Eksik");
 		if (name.CompareNoCase(unplayed) == 0 || name.CompareNoCase(_T("Unplayed")) == 0 || name == L"未再生")
 			name = _T("Unplayed");
@@ -255,7 +255,7 @@ void CMpSmartPlaylistDlg::OnBnClickedDel()
 	if (i < 0) return;
 	if (MessageBox(LL14(
 		L"このルールを削除しますか？", L"Delete this rule?", L"Supprimer cette regle ?", L"Eliminare questa regola?", L"¿Eliminar esta regla?",
-		L"이 규칙을 삭제할까요?", L"删除此规则？", L"حذف هذه القاعدة؟", L"Удалить это правило?", L"Diese Regel loeschen?",
+		L"이 규칙을 삭제할까요?", L"删除此规则？", L"حذف هذه القاعدة؟", L"Удалить это правило?", L"Diese Regel löschen?",
 		L"Excluir esta regra?", L"Deze regel verwijderen?", L"Usunac te regule?", L"Bu kural silinsin mi?"),
 		LL14(L"確認", L"Confirm", L"Confirmer", L"Conferma", L"Confirmar", L"확인", L"确认", L"تأكيد",
 			L"Подтверждение", L"Bestätigen", L"Confirmar", L"Bevestigen", L"Potwierdzenie", L"Onay"),
@@ -284,9 +284,9 @@ void CMpSmartPlaylistDlg::OnBnClickedApply()
 	const int i = GetSelectedRule();
 	if (i < 0) {
 		MessageBox(LL14(
-			L"適用するルールを選択してください。", L"Select a rule to apply.", L"Selectionnez une regle.", L"Seleziona una regola.", L"Seleccione una regla.",
-			L"적용할 규칙을 선택하세요.", L"请选择要应用的规则。", L"حدد قاعدة للتطبيق.", L"Выберите правило.", L"Regel auswaehlen.",
-			L"Selecione uma regra.", L"Selecteer een regel.", L"Wybierz regule.", L"Uygulanacak kurali secin."),
+			L"適用するルールを選択してください。", L"Select a rule to apply.", L"Sélectionnez une regle.", L"Seleziona una regola.", L"Seleccióne una regla.",
+			L"적용할 규칙을 선택하세요.", L"请选择要应用的规则。", L"حدد قاعدة للتطبيق.", L"Выберите правило.", L"Regel auswählen.",
+			L"Selecione uma regra.", L"Selecteer een regel.", L"Wybierz regule.", L"Uygulanacak kurali seçin."),
 			_T("Smart"), MB_ICONINFORMATION);
 		return;
 	}

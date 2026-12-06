@@ -1,0 +1,51 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="it">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .mpw2 — differenze rispetto a .mpy</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommario</a></div>
+<div class="langbar"><a href="../ja/sasami-mpw2.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpw2.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpw2.htm">Français</a> &nbsp;|&nbsp; <b>Italiano</b> &nbsp;|&nbsp; <a href="../es/sasami-mpw2.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mpw2.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mpw2.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mpw2.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mpw2.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mpw2.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpw2.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mpw2.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mpw2.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mpw2.htm">Türkçe</a></div>
+
+<h1>SASAMI .mpw2 — differenze rispetto a .mpy</h1>
+
+<p class="lead">Le istruzioni di stream di .mpw2 hanno gli stessi numeri di <a href="sasami-mpy.htm">Comandi .mpy</a>. Cambiano l'inizio del file, la tabella delle tracce e il fatto di poter tenere i loop annidati così come sono. VST e macro sono in <a href="sasami-mpsmv.htm">.mpsmv</a>.</p>
+<h2>Differenze dell'intestazione</h2>
+<ul>
+<li>In testa <code>EE EE EE CR LF</code> e l'ASCII <code>SASAMI MPY Ver2.2</code>.</li>
+<li>La tabella delle tracce parte da 0x200: indirizzo a 24 bit più 1 byte di part. Massimo 64.</li>
+<li>0x82 = dualPort (con 1, cmd38 che usa la porta 2 è attivo). 0x83 = 1 (wide).</li>
+<li>La posizione del nome del brano è 0x160, come in .mpy.</li>
+</ul>
+<h2>Ciò che nello stream non cambia</h2>
+<p>La destinazione di cmd10 / cmd24 è assoluta a 16 bit, come in .mpy (0x1xxx). A 24 bit è solo la tabella delle tracce. Se la leggi a 24 bit, i loop si rompono.</p>
+<h2>Loop annidati</h2>
+<p>Lo stack di cmd23/24 arriva a 16 livelli. Se l'annidamento di <code>|:n</code> è di 2 livelli o più, Composer passa a <b>.mpw2</b>. Con un solo livello, anche restando .mpy il suono è lo stesso.</p>
+<h2>Doppia porta</h2>
+<p>Con cmd38, da quella traccia in poi, invia alla porta 2. Se l'intestazione 0x82 è 0, la porta 2 non si apre. Nel testo gli corrisponde <code>[port:ch]</code>.</p>
+<h2>Quando Composer sceglie .mpw2</h2>
+<ul>
+<li>In MIDI, loop annidati ≥ 2.</li>
+<li>Non ci sono VST / <code>@CC</code> / il nativo <code>｛:</code> / <code>@MACRO</code>.</li>
+<li>Salvataggio che sullo spartito usa oltre 32 canali o la dual port.</li>
+</ul>
+<p><code>@SVIB</code> / <code>@STREM</code> / <code>@SPAN</code> / <code>@SPORTA</code>, anche in .mpw2, si espandono in istruzioni classiche. Il player sa leggere cmd46/47, ma Composer non li emette.</p>
+<div class="tip"><span class="label">Suggerimento</span>
+<p>Il modulo di conversione SMF (55map / 88map / XG e simili) usa lo stesso <code>kbsasami.midimode</code> sia per .mpy sia per .mpw2.</p>
+</div>
+<div class="related"><span class="label">Vedi anche</span><ul><li><a href="sasami-composer.htm">Compositore «Sasami☆Mi»</a></li><li><a href="sasami-fpy.htm">Comandi SASAMI .fpy (tutti)</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — differenze rispetto a .fpy</a></li><li><a href="sasami-mpy.htm">Comandi SASAMI .mpy (tutti)</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — differenze rispetto a .mpw2</a></li><li><a href="kpi.htm">Aggiungere formati con i plug-in KPI</a></li><li><a href="formats.htm">Formati e titoli supportati</a></li><li><a href="midi-monitor.htm">Monitor FM/MIDI</a></li><li><a href="vst-midi.htm">Suonare un .mid con un modulo VST</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Indietro: <a href="sasami-mpy.htm">Comandi SASAMI .mpy (tutti)</a></span>
+<span class="next">Avanti: <a href="sasami-mpsmv.htm">SASAMI .mpsmv — differenze rispetto a .mpw2</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommario</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lettore « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .fpy2 — różnice wobec .fpy</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Spis treści</a></div>
+<div class="langbar"><a href="../ja/sasami-fpy2.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-fpy2.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-fpy2.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-fpy2.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-fpy2.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-fpy2.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-fpy2.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-fpy2.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-fpy2.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-fpy2.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-fpy2.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-fpy2.htm">Nederlands</a> &nbsp;|&nbsp; <b>Polski</b> &nbsp;|&nbsp; <a href="../tr/sasami-fpy2.htm">Türkçe</a></div>
+
+<h1>SASAMI .fpy2 — różnice wobec .fpy</h1>
+
+<p class="lead">.fpy2 ma ten sam układ kanałów i 3-bajtowe polecenia co klasyczny .fpy. Różnią się wersja nagłówka, pętle zagnieżdżone, dodatkowe opcode, ścieżka Misao PCM i stopka makr. Polecenia podstawy: <a href="sasami-fpy.htm">Polecenia .fpy</a>.</p>
+<h2>Różnice nagłówka</h2>
+<ul>
+<li>Rozszerzenie <code>.fpy2</code> albo versionWord (0x1C) równe 2.</li>
+<li>Zagnieżdżenie pętli najwyżej 16 poziomów (klasyczne założenie to 1 poziom).</li>
+<li>Gdy na końcu pliku jest <code>FPY2MACR</code>, są definicje <code>@MACRO</code>.</li>
+</ul>
+<h2>Polecenia dodane albo o zmienionym znaczeniu</h2>
+<table class="grid">
+<tr><th>cmd</th><th>Nazwa</th><th>Operand</th><th>Działanie / Composer</th></tr>
+<tr><td>13 / 14</td><td>Pętla</td><td>Liczba / pozycja powrotu</td><td>Od 2 poziomów zagnieżdżenia też kręci stosem. Zagnieżdżenie <code>|:n</code> albo natywne <code>｛:n ｝:</code>.</td></tr>
+<tr><td>23</td><td>EX1–4</td><td>b1 = 1..4, b2 = dane</td><td><code>@EX1</code>..<code>@EX4</code>. Przy SSG EX1 to okres szumu $06, EX2 to mikser $07. W klasycznym no-op.</td></tr>
+<tr><td>24</td><td>fhokry</td><td>Tak samo jak FNOTE</td><td>Nuta bez key-off poprzedniej. <code>@LEGATO</code> / <code>@FHOKRY</code>.</td></tr>
+<tr><td>25</td><td>Miękkie VIB/TREM</td><td>b1=mode*128+depth、b2=delay</td><td>mode0 = wysokość, 1 = głośność. Fala trójkątna w trakcie czekania ticków. Do plików pisanych ręcznie. <code>@SVIB</code> / <code>@STREM</code> Composera tu nie wychodzą, tylko się rozdrabniają.</td></tr>
+<tr><td>29</td><td>Miękkie portamento</td><td>b1 = półton+64, b2 = glide tick</td><td>Do pisania ręcznego. <code>@SPORTA</code> w Composerze się rozdrabnia.</td></tr>
+</table>
+<h2>Misao PCM</h2>
+<p>Wskaźniki: 16 sztuk od 0xD0 (słowa, 0x1xxx). 0xF0 = 1, 0xF1 = liczba użytych kanałów. Polecenia to ta sama rodzina 3 bajtów co FM.</p>
+<table class="grid">
+<tr><th>cmd</th><th>Działanie</th></tr>
+<tr><td>0</td><td>Note on (poprzedni dźwięk off). b1 prowadzi do klawisza MIDI, b2 = czekanie</td></tr>
+<tr><td>1</td><td>Note off i czekanie</td></tr>
+<tr><td>2</td><td>Program (numer barwy PCM)</td></tr>
+<tr><td>3</td><td>Skok (koniec przy 0xF0)</td></tr>
+<tr><td>9</td><td>Tempo T (wspólne z FM)</td></tr>
+<tr><td>10</td><td>Czekanie (bez key-off)</td></tr>
+<tr><td>11</td><td>Głośność CC7</td></tr>
+<tr><td>12</td><td>Pitch bend</td></tr>
+<tr><td>13 / 14</td><td>Początek / koniec pętli (zagnieżdżenie dozwolone)</td></tr>
+<tr><td>18</td><td>Detune (dodawany do bendu)</td></tr>
+<tr><td>24</td><td>Legato (nuta bez off)</td></tr>
+<tr><td>25</td><td>Panorama</td></tr>
+<tr><td>26</td><td>Przeskok b2 bajtów</td></tr>
+</table>
+<p>Composer używa <code>@PCM"ścieżka"</code>. Niezapisany podgląd jest pełną ścieżką, a Save As kopiuje obok .fpy2 i przepisuje na ścieżkę względną. Obsługiwane próbki to wav / mp3 / flac (da się łączyć z programs.txt wtyczki).</p>
+<h2>Kiedy Composer wybiera .fpy2</h2>
+<ul>
+<li>Zagnieżdżenie pętli ma 2 poziomy albo więcej.</li>
+<li><code>@PCM</code>、<code>@EX1</code>..<code>@EX4</code>、<code>@LEGATO</code> / <code>@FHOKRY</code>。</li>
+<li>W tekście jest natywne <code>｛:</code> (miękka pętla bez rozwijania).</li>
+<li><code>@MACRO</code> / <code>@CALL</code>。</li>
+<li><code>@LFO</code> <code>@DETUNE</code> <code>@FLR</code> <code>@FSLR</code> (sam opcode klasyczny istnieje, ale Composer robi .fpy2).</li>
+<li>Gdy na partyturze Soft loop zapisano natywnie.</li>
+</ul>
+<h2>Gdy spada do klasycznego</h2>
+<p>Rodzina <code>@SVIB</code> i w .fpy, i w .fpy2 rozwija się na krótkie cmd12/11/16 i czekanie, bez cmd25/29. Gra też na starej SASAMI. Pętli zagnieżdżonej, PCM, EX i legato nie da się rozwinąć, więc .fpy2 jest konieczne.</p>
+<div class="tip"><span class="label">Wskazówka</span>
+<p>Różnicą tej strony jest tylko to, czego nie ma w <a href="sasami-fpy.htm">Całości .fpy</a>.</p>
+</div>
+<div class="related"><span class="label">Zobacz też</span><ul><li><a href="sasami-composer.htm">Kompozytor „Sasami☆Mi”</a></li><li><a href="sasami-fpy.htm">Polecenia SASAMI .fpy (wszystkie)</a></li><li><a href="sasami-mpy.htm">Polecenia SASAMI .mpy (wszystkie)</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — różnice wobec .mpy</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — różnice wobec .mpw2</a></li><li><a href="kpi.htm">Dodawanie formatów wtyczkami KPI</a></li><li><a href="formats.htm">Obsługiwane formaty i tytuły</a></li><li><a href="midi-monitor.htm">Monitor FM/MIDI</a></li><li><a href="vst-midi.htm">Odtwarzanie .mid brzmieniem VST</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Wstecz: <a href="sasami-fpy.htm">Polecenia SASAMI .fpy (wszystkie)</a></span>
+<span class="next">Dalej: <a href="sasami-mpy.htm">Polecenia SASAMI .mpy (wszystkie)</a> &#187;</span>
+<span class="up"><a href="index.htm">Spis treści</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Odtwarzacz „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

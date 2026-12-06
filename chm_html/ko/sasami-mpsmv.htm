@@ -1,0 +1,71 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .mpsmv — .mpw2에서의 차이</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">목차</a></div>
+<div class="langbar"><a href="../ja/sasami-mpsmv.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpsmv.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpsmv.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpsmv.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpsmv.htm">Español</a> &nbsp;|&nbsp; <b>한국어</b> &nbsp;|&nbsp; <a href="../zh/sasami-mpsmv.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mpsmv.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mpsmv.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mpsmv.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpsmv.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mpsmv.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mpsmv.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mpsmv.htm">Türkçe</a></div>
+
+<h1>SASAMI .mpsmv — .mpw2에서의 차이</h1>
+
+<p class="lead">.mpsmv의 MIDI 본체는 <a href="sasami-mpw2.htm">.mpw2</a>(곧 <a href="sasami-mpy.htm">.mpy</a>의 명령)입니다. 파일 끝에 MPW3 트레일러가 붙고, 호스트가 HALion 등의 VST를 파트에 실습니다. KPI 안의 fmmidi가 아니라 본체의 <a href="vst-midi.htm">.mid를 VST로 울리기</a>와 같은 경로입니다.</p>
+<h2>트레일러 MPW3</h2>
+<p>MIDI 본체 바로 뒤에 매직 <code>MPW3</code>, 이어서 u32 판(1 또는 2). 그 뒤 32파트분입니다.</p>
+<table class="grid">
+<tr><th>칸</th><th>크기</th><th>내용</th></tr>
+<tr><td>경로</td><td>520바이트</td><td>UTF-16에 해당하는 VST 경로. <code>@VST"…"</code> / 악보 Tone.</td></tr>
+<tr><td>prog / msb / lsb / forceCh</td><td>각 4바이트</td><td><code>@PROG</code> <code>@BANK</code>. forceCh는 실제 MIDI ch 고정.</td></tr>
+<tr><td>compLen + blob</td><td>4+가변</td><td>완전 상태. <code>@VSTSTATEB64</code>(이어짐은 <code>@VSTSTATEB64+</code>).</td></tr>
+<tr><td>ctrlLen + blob</td><td>4+가변</td><td>파라미터만. <code>@VSTCTRLB64</code>.</td></tr>
+</table>
+<p>판이 2 이상이고 매크로가 있을 때, 트레일러 뒤에 <code>MACR</code>＋개수, 이름 64 wchar, 본문 길이, 본문. <code>@MACRO name ｛…｝</code> / <code>@CALL name</code>.</p>
+<h2>인서트 FX</h2>
+<p><code>@VSTFX slot "path"</code>와 <code>@VSTFXSTATEB64 slot</code>. 악보의 Insert FX. 본체는 파트의 VST 체인에 실립니다(트레일러의 확장 영역).</p>
+<h2>본문 쪽에서 Composer가 바꾸는 명령</h2>
+<table class="grid">
+<tr><th>Composer</th><th>.mpy/.mpw2</th><th>.mpsmv</th></tr>
+<tr><td><code>@CC n,v</code></td><td>형식을 .mpsmv로 합니다</td><td>cmd41 그대로</td></tr>
+<tr><td><code>@MOD @SOFT @SOST @REV @CHO</code></td><td>형식을 .mpsmv로 합니다</td><td>cmd41(CC1/67/66/91/93). 클래식 cmd6/17/18로는 내리지 않습니다</td></tr>
+<tr><td><code>@SVIB @STREM @SPAN</code></td><td>피치 등으로 세분화</td><td>같은 세분화(cmd46은 내지 않음)</td></tr>
+<tr><td><code>@SPORTA</code></td><td>세분화</td><td>같은 세분화(cmd47은 내지 않음)</td></tr>
+<tr><td><code>｛:n … ｝:</code></td><td>텍스트 전개</td><td>cmd23/24의 네이티브(비전개)</td></tr>
+<tr><td><code>@METER</code> / <code>@TS</code></td><td>형식을 .mpsmv</td><td>악보 그리드용(스트림 명령이 아님)</td></tr>
+<tr><td><code>@VST</code> 류</td><td>형식이 바뀝니다</td><td>트레일러로</td></tr>
+<tr><td><code>@MACRO</code> / <code>@CALL</code></td><td>형식이 바뀝니다</td><td>MACR 푸터. 호출은 컴파일 때 전개할 수 있습니다</td></tr>
+</table>
+<h2>Composer가 .mpsmv를 고를 때</h2>
+<ul>
+<li><code>@VST</code>, <code>@VSTSTATEB64</code>, <code>@VSTCTRLB64</code>, <code>@VSTFX</code>가 있습니다.</li>
+<li><code>@METER</code> / <code>@TS</code>。</li>
+<li><code>@MACRO</code> / <code>@CALL</code>。</li>
+<li><code>@CC</code> / <code>@MOD</code> / <code>@SOFT</code> / <code>@SOST</code> / <code>@REV</code> / <code>@CHO</code>(및 CHORUS/REVERB 별명).</li>
+<li>텍스트에 네이티브 <code>｛:</code>가 있습니다.</li>
+<li>악보 Tone에 VST 경로가 있습니다.</li>
+</ul>
+<h2>재생 경로</h2>
+<p>본체는 트레일러를 읽어 각 파트의 VST를 열고, SMF에 해당하는 노트를 그 파트로 보냅니다. MIDI 매퍼의 GM 피아노로는 하지 않습니다. <code>kbsasami.vst</code>와 raira=1의 교체는 재생 목록의 midPlayPrefer(KPI의 fmmidi인지 호스트 VST인지)용입니다.</p>
+<h2>텍스트 UI의 B64</h2>
+<p>긴 <code>@VSTSTATEB64</code>는 「B64 접기」로 생략 표시할 수 있습니다. 저장·컴파일 때는 전체 행으로 되돌립니다.</p>
+<div class="tip"><span class="label">힌트</span>
+<p>명령 번호 사전은 <a href="sasami-mpy.htm">.mpy 전부</a>, 중첩과 64ch는 <a href="sasami-mpw2.htm">.mpw2</a>, 이 페이지는 트레일러와 「전개하지 않는」 계통뿐입니다.</p>
+</div>
+<div class="note"><span class="label">참고</span>
+<p>미리 보기용 임시 파일 이름은 <code>ogg_sasami_score.mpsmv</code> 등이 됩니다. 재생 목록에 남기고 싶지 않으면 삭제하십시오.</p>
+</div>
+<div class="related"><span class="label">함께 보기</span><ul><li><a href="sasami-composer.htm">작곡 「Sasami☆Mi」</a></li><li><a href="sasami-fpy.htm">SASAMI .fpy 명령(전부)</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — .fpy에서의 차이</a></li><li><a href="sasami-mpy.htm">SASAMI .mpy 명령(전부)</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — .mpy에서의 차이</a></li><li><a href="kpi.htm">KPI 플러그인으로 지원 형식 늘리기</a></li><li><a href="formats.htm">지원 형식과 지원 타이틀</a></li><li><a href="midi-monitor.htm">FM/MIDI 모니터</a></li><li><a href="vst-midi.htm">.mid를 VST 음원으로 울리기</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 이전: <a href="sasami-mpw2.htm">SASAMI .mpw2 — .mpy에서의 차이</a></span>
+<span class="next">다음: <a href="games.htm">보너스 놀이</a> &#187;</span>
+<span class="up"><a href="index.htm">목차</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">미디어 플레이어 「Raira」 (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

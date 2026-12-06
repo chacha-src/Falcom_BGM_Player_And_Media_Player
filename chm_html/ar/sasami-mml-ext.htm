@@ -1,0 +1,154 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ar" dir="rtl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>أوامر SASAMI MML الموسَّعة</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">المحتويات</a></div>
+<div class="langbar"><a href="../ja/sasami-mml-ext.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mml-ext.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mml-ext.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mml-ext.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mml-ext.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mml-ext.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mml-ext.htm">中文</a> &nbsp;|&nbsp; <b>العربية</b> &nbsp;|&nbsp; <a href="../ru/sasami-mml-ext.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mml-ext.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mml-ext.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mml-ext.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mml-ext.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mml-ext.htm">Türkçe</a></div>
+
+<h1>أوامر SASAMI MML الموسَّعة</h1>
+
+<p class="lead">هذه الأوامر الموسَّعة في SASAMIM.HLP. الرأس <code>@</code> أو <code>$</code>، والأصل حروف كبيرة بنصف العرض. السلالم والأوامر القياسية في <a href="sasami-mml.htm">MML (MICP)</a>. الأوامر التي عليها ※ في المساعدة القديمة تأخذ بعد الإخراج استراحة من ذات السدس عشر حتى 64 فأكثر.</p>
+<div class="note"><span class="label">تنبيه</span>
+<p>الطرف الأيمن هو Composer النصي الآن. «يُرمى» يتخطى القراءة مع الوسيط. رقم <code>@</code> هو رقم البرنامج، و<code>@V</code> مستوى الصوت، و<code>@P</code> الطبقة، و<code>@R</code> و<code>@r</code> يُبقيان أمر الأعداد الصحيحة الثلاثة نفسه. أوامر <code>$</code> تُخرج إلى MIDI. ‏<code>$</code> الذي ليس أمرًا يُتخطى فاصلًا فقط. ‏<code>@PROG</code> <code>@BANK</code> <code>@CC</code> <code>@DRUM</code> ذات الأسماء طريقة كتابة <a href="sasami-composer.htm">Composer</a>، وهي غير أوامر الحرف الواحد في هذا الجدول.</p>
+</div>
+<h2>@ مستوى الصوت والجرس والبنك</h2>
+<table class="grid">
+<tr><th>الأمر</th><th>المدى</th><th>الابتداء</th><th>المعنى</th><th>الآن</th></tr>
+<tr><td><code>@M n</code> ※</td><td>0～127</td><td>127</td><td>مستوى الصوت الرئيسي. مصدر الصوت كله.</td><td>يُرمى</td></tr>
+<tr><td><code>@N n</code></td><td>0～127</td><td>100</td><td>مستوى صوت النغمة.</td><td>يُخرج (السرعة. مثل <code>v</code>)</td></tr>
+<tr><td><code>@E n</code></td><td>0～127</td><td>127</td><td>التعبير. ضبط دقيق يعد مستوى صوت الجزء 127.</td><td>يُرمى</td></tr>
+<tr><td><code>@N[:m][:k][:l]</code></td><td>1～128</td><td>1</td><td>الجرس. بلا حذف يكون n=88 وm=55 وk=XG وl=GM. إذا حُذف الكل صار 55/88/XG/GM الرقم نفسه. إذا حُذف k وحده فـ n=88 وm=55 وXG وGM هما m. ‏Lv2 هو @88Pro:88:XG:GM. مثال <code>@10</code> و<code>@5:8</code> و<code>@1:2:3</code>.</td><td><code>@رقم</code> و<code>@رقم:رقم</code> هما البرنامج</td></tr>
+<tr><td><code>@V n[:m][:k][:l]</code></td><td>0～127</td><td>117</td><td>مستوى صوت المسار. حذف m وk مثل الجرس.</td><td>يُخرج (العدد الأول)</td></tr>
+<tr><td><code>@B n[:m][:k][:l]</code></td><td>0～127</td><td>0</td><td>البنك (CC0). لا يؤثر بعد الجرس. البنك أولًا ثم الجرس.</td><td>يُرمى. <code>@BANK</code></td></tr>
+<tr><td><code>@~ n</code></td><td>0～127</td><td>0</td><td>التعديل. كلما كبر زاد الاتساع.</td><td>يُرمى</td></tr>
+</table>
+<h2>@ الطبقة</h2>
+<p>القيمة المطلقة من 0 إلى 16383، والوسط 8192. المساعدة القديمة تعدها 4 أوكتافات. أرقام أنصاف النغمات في الجدول أدناه. التغيّر النسبي كما كُتب: لا يتجاوز 16383 ولا ينزل تحت 0.</p>
+<table class="grid">
+<tr><th>الأمر</th><th>المدى</th><th>الابتداء</th><th>المعنى</th><th>الآن</th></tr>
+<tr><td><code>@P n</code></td><td>0～16383</td><td>8192</td><td>القيمة المطلقة لانحناء الطبقة.</td><td>يُخرج</td></tr>
+<tr><td><code>@^ n</code></td><td>0～</td><td>—</td><td>يرفع n من الموضع الحالي. يُجمع مع حلقة النشر. مثال <code>C4 ｛:48 @^4 ^64 :}</code> بعد الربع، يرتفع 4 في كل خطوة ذات 64 خلال ذات البيضاء المنقوطة.</td><td>يُرمى</td></tr>
+<tr><td><code>@v n</code></td><td>0～</td><td>—</td><td>يخفض n. مثال <code>C4 ｛:48 @v4 ^64 :}</code>.</td><td><code>@v</code> يصير مستوى الصوت</td></tr>
+</table>
+<h2>@ الطبل والخريطة والنقل</h2>
+<table class="grid">
+<tr><th>الأمر</th><th>المدى</th><th>الابتداء</th><th>المعنى</th><th>الآن</th></tr>
+<tr><td><code>@D n</code> ※</td><td>0, 1, 2</td><td>‏0 (الجزء 10 هو 1)</td><td>إذن الطبل. 0 عادي، و1 و2 خريطة طبل. في XG كل من 1 و2 سواء. XG في Lv2: ‏0 جرس، و1=127، و48=Ex، و64=SFX، و126=SFX-K، و127=Drum.</td><td>يُرمى. <code>@DRUM 1</code> / <code>0</code></td></tr>
+<tr><td><code>@W n</code></td><td>0～3</td><td>0</td><td>خريطة SC-55 (88/88Pro). ‏Lv1 هو 0=55 و1=88. ‏Lv2 هو 0 افتراضي و1=55 و2=88 و3=88Pro. المعنى يختلف بين Lv1 وLv2.</td><td>يُرمى</td></tr>
+<tr><td><code>@K n</code></td><td>52～76</td><td>64</td><td>المفتاح. 64 بلا نقل، و65 هو +1، و63 هو −1. يجوز في منتصف المقطع أيضًا.</td><td>يُرمى</td></tr>
+</table>
+<h2>@ مؤثرات GS / XG</h2>
+<table class="grid">
+<tr><th>الأمر</th><th>الوسيط</th><th>المعنى</th><th>الآن</th></tr>
+<tr><td><code>@R n:m:k</code> ※</td><td>n 0～7、m/k 0～127</td><td>صدى GS. ‏n الماكرو، وm المستوى، وk الزمن. في XG يُحوَّل الرقم.</td><td>يُبقى 3 أعداد صحيحة</td></tr>
+<tr><td><code>@C n:m:k</code> ※</td><td>نفسه</td><td>جوقة GS. ‏m المستوى، وk المعدّل. في XG يُحوَّل الرقم.</td><td>يُرمى</td></tr>
+<tr><td><code>@＜ n</code> ※</td><td>0～127</td><td>معدّل الهجوم. المساعدة القديمة تحذف الشرح.</td><td>لا يُصرَّف</td></tr>
+<tr><td><code>@＞ n</code> ※</td><td>0～127</td><td>معدّل الإفلات. كما سبق.</td><td>لا يُصرَّف</td></tr>
+<tr><td><code>@S n</code> ※</td><td>0～127</td><td>لين. كما سبق.</td><td>يُرمى</td></tr>
+<tr><td><code>@H n</code> ※</td><td>0～127</td><td>صلب. كما سبق.</td><td>يُرمى. <code>H n</code> في الرأس أمر آخر</td></tr>
+</table>
+<h3>الضبط الدقيق للجرس</h3>
+<p>عنوان المساعدة القديمة هو البند والقيمة بعد <code>@</code>. البند n من 0 إلى 7، والقيمة m من 14 إلى 114 (64 هو 0، ومن −50 إلى +50). ‏<code>@رقم</code> الآن رقم برنامج، فلا يبقى هذا الضبط الدقيق.</p>
+<table class="grid">
+<tr><th>n</th><th>البند</th></tr>
+<tr><td>0</td><td>معدّل الاهتزاز</td></tr>
+<tr><td>1</td><td>عمق الاهتزاز</td></tr>
+<tr><td>2</td><td>تأخير الاهتزاز</td></tr>
+<tr><td>3</td><td>قطع TVF</td></tr>
+<tr><td>4</td><td>رنين TVF</td></tr>
+<tr><td>5</td><td>هجوم TVF/TVA</td></tr>
+<tr><td>6</td><td>اضمحلال TVF/TVA</td></tr>
+<tr><td>7</td><td>إفلات TVF/TVA</td></tr>
+</table>
+<h3>الضبط الدقيق لصوت الطبل @r</h3>
+<p>المساعدة القديمة هي <code>@r n:m:k</code>. ‏m رقم المفتاح، و<code>O3C</code> هو 36. Composer الآن يجعل <code>@r</code> أمر الأعداد الصحيحة الثلاثة نفسه الذي لـ <code>@R</code>.</p>
+<table class="grid">
+<tr><th>n</th><th>معنى k</th></tr>
+<tr><td>0</td><td>الطبقة. من 0 إلى 127، و64 هو 0. من −64 إلى +64 نصف نغمة</td></tr>
+<tr><td>1</td><td>المستوى. من 0 إلى 127</td></tr>
+<tr><td>2</td><td>التحريك. 0 عشوائي، ومن 1 إلى 64 إلى 127 هو يسار إلى وسط إلى يمين</td></tr>
+<tr><td>3</td><td>إرسال الصدى. من 0 إلى 127</td></tr>
+<tr><td>4</td><td>إرسال الجوقة. من 0 إلى 127</td></tr>
+</table>
+<h2>@ الحصري وCC</h2>
+<p>يُكتب في سطر واحد. سداسي عشر من رقمين. الفاصل فاصلة أو فراغ، ويجوز بلاهما. من 0 إلى 9 ومن A إلى F. مجموع التحقق في الذيل وF7 يضعهما المصرّف. لا تُستخدم FF في البيانات (لأن المصرّف يستخدمها لـ EOE).</p>
+<ul>
+<li><code>@(10,20,30,40,50,60,7F,1F)</code> …… GS ثابت. رأس F0 41 10 42 12 تلقائي. تكتب العنوان والبيانات فقط. ※</li>
+<li><code>@(M01:F0,41,10,45,12:10,00,00,35,35)</code> …… مع وضع. 0=55 (88Pro)، و1=88، و2=XG. يمكن التعدد. <code>@(M0:</code> هو 55 فقط، و<code>@(M02:</code> هو 55 وXG. حد الرأس والعنوان هو <code>:</code>. مجموع التحقق وF7 تلقائيان. ※</li>
+<li><code>@(B01,30)</code> أو <code>@(B 01,30)</code> …… CC. ‏Bn تلقائي، وتكتب الرقم والقيمة. المثال تعديل 0x30. ※</li>
+</ul>
+<p>هذه <code>@(</code> لا تمر في Composer الآن أمر <code>@</code>. ‏SysEx هو <code>@EX</code>، وCC الاعتباطي هو <code>@CC</code>.</p>
+<h2>أوامر $</h2>
+<p>الرأس <code>$</code>. حروف كبيرة. Composer يُخرجها سرعة أو CC أو SysEx من GS/XG. ‏<code>$M</code> يوقف تتمة ذلك الجزء حين يطابق وضع مصدر الصوت عند التشغيل. عمود TIME في <code>$CG</code> لا عنوان له في GS، فيُستقبل ولا يُخرج. <code>$</code> الذي ليس شكل أمر يُتخطى فاصلًا فقط.</p>
+<table class="grid">
+<tr><th>الأمر</th><th>المدى</th><th>المعنى</th></tr>
+<tr><td><code>$( n</code></td><td>1～99</td><td>يخفض السرعة n من @N. لا يفحص 0 إلى 127. مثال <code>@N100 C $(20 C</code></td></tr>
+<tr><td><code>$) n</code></td><td>1～99</td><td>يرفع n. مثال <code>@N100 C $)20 C</code></td></tr>
+<tr><td><code>$M n</code></td><td>0～3</td><td>لا يُخرج في ذلك الوضع. 0=55 (88Pro)، و1=88، و2=XG، و3=GM (GM2، من نسخة Windows). ‏<code>$M0$M1</code> يوقف 55 و88.</td></tr>
+<tr><td><code>$L</code> / <code>$l</code></td><td>—</td><td>ليغاتو 88Pro تشغيل／إيقاف. صوت بعده : في اسم الجرس. مثال <code>C $L DEFGAB $l</code></td></tr>
+<tr><td><code>$I n</code></td><td>0, 1</td><td>‏EFX في 88Pro. ‏0 إيقاف، و1 تشغيل.</td></tr>
+<tr><td><code>$(I n:m,…)</code></td><td>n 0～64</td><td>‏EFX في 88Pro. ‏0 هو Thru، ومن 1 إلى 64 الرقم. المعاملات من الرقم الأصغر. الحذف فراغ (<code>,,</code>). إذا اختلف العدد فخطأ. بعد التنفيذ يُتاح $+ و$# (CC16 وCC17).</td></tr>
+<tr><td><code>$+ n</code> / <code>$# n</code></td><td>0～127</td><td>معامل + في EFX / معامل #. الابتداء 0.</td></tr>
+</table>
+<h3>طريقة كتابة $(I</h3>
+<ul>
+<li><code>$(I37)</code> …… EFX 37 (OD إلى Delay). المعاملات القيم الابتدائية.</li>
+<li><code>$(I37:50,,02,01,30,)</code> …… Drive إلى 50، والتحريك محذوف، وAmp هو 2، وزمن التأخير 30. الباقي محذوف.</li>
+<li><code>$(I37:50,40,02,01,30,40,7f,40,40,40,7f)</code> …… كتابة كل المعاملات.</li>
+</ul>
+<h3>كتابة GS / XG جملة</h3>
+<p>الحذف <code>,,</code>. خط GS عشري، وخط XG سداسي عشر من رقمين (مثل <code>$(I</code>). الرقم 0 لا يُستخدم.</p>
+<table class="grid">
+<tr><th>الأمر</th><th>المحتوى</th></tr>
+<tr><td><code>$RG(...)</code></td><td>صدى GS. ‏Macro, PRE-LPF, LEVEL, TIME, DELAY FEEDBACK, PREDELAY[88]</td></tr>
+<tr><td><code>$CG(...)</code></td><td>جوقة GS. ‏Macro, PRE-LPF, LEVEL, TIME, FEEDBACK, DELAY, RATE, DEPTH, SEND Rev, SEND Del[88]</td></tr>
+<tr><td><code>$VG(...)</code></td><td>تأخير GS (من 88 فصاعدًا). Macro, PRE-LPF, T.Center, T.R.Left, T.R.Right, L.Center, L.Left, L.Right, LEVEL, FEEDBACK, SEND Rev</td></tr>
+<tr><td><code>$RX(...)</code></td><td>صدى XG. الرقم و13 معاملًا. إذا التزم فالمدى 1 إلى 8. ‏9 إلى 12 في MU80 مذكورة أيضًا.</td></tr>
+<tr><td><code>$CX(...)</code></td><td>جوقة XG. الرقم و10 معاملات. إذا التزم فالمدى 1 إلى 8.</td></tr>
+<tr><td><code>$VX(...)</code></td><td>تنويع XG. عدد المعاملات بحسب النوع. إذا التزم فالمدى 1 إلى 38. ‏39 إلى 44 في MU80 مذكورة أيضًا.</td></tr>
+</table>
+<h2>أرقام الطبقة</h2>
+<p>المساعدة القديمة تكتب «نصف النغمة 341.333Hz، والمرجع 8192Hz». تسمية الوحدة Hz، لكن القيمة التي تُدخل هي 0 إلى 16383 في <code>@P</code>. ‏8192 هو دو الوسط. ما بين قوسين اسم الصوت والمرجع C، والرقم فرق أنصاف النغمات.</p>
+<pre class="fig">نصف نغمة  +24   +12    +0    -12    -24
+الصوت    C     C      C     C      C
+@P   16383 12287  8192  4095    0
+
+نصف النغمة المجاور نحو 341.33. مثال: +1 (C#) = 8533، و-1 (B) = 7850.</pre>
+<table class="grid">
+<tr><th>نصف نغمة</th><th>@P</th><th>نصف نغمة</th><th>@P</th><th>نصف نغمة</th><th>@P</th></tr>
+<tr><td>+24</td><td>16383</td><td>+8</td><td>10922</td><td>−8</td><td>5461</td></tr>
+<tr><td>+23</td><td>16042</td><td>+7</td><td>10571</td><td>−9</td><td>5119</td></tr>
+<tr><td>+22</td><td>15701</td><td>+6</td><td>10239</td><td>−10</td><td>4778</td></tr>
+<tr><td>+21</td><td>15359</td><td>+5</td><td>9898</td><td>−11</td><td>4437</td></tr>
+<tr><td>+20</td><td>15018</td><td>+4</td><td>9557</td><td>−12</td><td>4095</td></tr>
+<tr><td>+19</td><td>14677</td><td>+3</td><td>9215</td><td>−13</td><td>3754</td></tr>
+<tr><td>+18</td><td>14335</td><td>+2</td><td>8874</td><td>−14</td><td>3413</td></tr>
+<tr><td>+17</td><td>13994</td><td>+1</td><td>8533</td><td>−15</td><td>3071</td></tr>
+<tr><td>+16</td><td>13653</td><td>0</td><td>8192</td><td>−16</td><td>2730</td></tr>
+<tr><td>+15</td><td>13311</td><td>−1</td><td>7850</td><td>−17</td><td>2389</td></tr>
+<tr><td>+14</td><td>12970</td><td>−2</td><td>7509</td><td>−18</td><td>2047</td></tr>
+<tr><td>+13</td><td>12629</td><td>−3</td><td>7167</td><td>−19</td><td>1706</td></tr>
+<tr><td>+12</td><td>12287</td><td>−4</td><td>6826</td><td>−20</td><td>1365</td></tr>
+<tr><td>+11</td><td>11946</td><td>−5</td><td>6485</td><td>−21</td><td>1023</td></tr>
+<tr><td>+10</td><td>11605</td><td>−6</td><td>6143</td><td>−22</td><td>682</td></tr>
+<tr><td>+9</td><td>11263</td><td>−7</td><td>5802</td><td>−23</td><td>341</td></tr>
+<tr><td></td><td></td><td></td><td></td><td>−24</td><td>0</td></tr>
+</table>
+<div class="related"><span class="label">انظر أيضًا</span><ul><li><a href="sasami-mml.htm">SASAMI MML (معيار MICP)</a></li><li><a href="sasami-composer.htm">التأليف «Sasami☆Mi»</a></li><li><a href="sasami-mpy.htm">أوامر SASAMI .mpy (كلها)</a></li><li><a href="midi-monitor.htm">مراقب FM/MIDI</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; السابق: <a href="sasami-mml.htm">SASAMI MML (معيار MICP)</a></span>
+<span class="next">التالي: <a href="sasami-fpy.htm">أوامر SASAMI .fpy (كلها)</a> &#187;</span>
+<span class="up"><a href="index.htm">المحتويات</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">مشغّل الوسائط Raira (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

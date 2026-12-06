@@ -1327,12 +1327,7 @@ void CFmMonitorDlg::OnBnClickedHelp()
 		L"At startup, Plugins.zip is silently updated when newer\n"
 		L"(or use KPI plugin download in Render).\n"
 		L"With kbsasami.raira=1, dumps go to %TEMP%\\ogg_kbsasami\\.",
-		L"Affiche les touches OPNA (et registres) pour SASAMI .fpy / PMD / FMP.\n"
-		L"PMD: dump complet. FMP: touches + PPZ (pas de registres).\n"
-		L"L'ancien fmpmd.kpi seul ne pilote pas PMD/FMP.\n"
-		L"Au demarrage, Plugins.zip est mis a jour en silence s'il est plus recent\n"
-		L"(ou telechargez les plugins KPI dans Render).\n"
-		L"Avec kbsasami.raira=1, dump dans %TEMP%\\ogg_kbsasami\\.",
+		L"Affiche les touches OPNA (et registres) pour SASAMI .fpy / PMD / FMP.\nPMD: dump complet. FMP: touches + PPZ (pas de registres).\nL'ancien fmpmd.kpi seul ne pilote pas PMD/FMP.\nAu démarrage, Plugins.zip est mis a jour en silence s'il est plus recent\n(ou telechargez les plugins KPI dans Render).\nAvec kbsasami.raira=1, dump dans %TEMP%\\ogg_kbsasami\\.",
 		L"Mostra tasti OPNA (e registri) per SASAMI .fpy / PMD / FMP.\n"
 		L"PMD: dump completo. FMP: tasti + PPZ (senza registri).\n"
 		L"Il solo vecchio fmpmd.kpi non guida PMD/FMP.\n"
@@ -1369,18 +1364,8 @@ void CFmMonitorDlg::OnBnClickedHelp()
 		L"При запуске Plugins.zip тихо обновляется, если новее\n"
 		L"(или скачайте KPI-плагины в Render).\n"
 		L"При kbsasami.raira=1 dump пишется в %TEMP%\\ogg_kbsasami\\.",
-		L"Zeigt OPNA-Tasten (und Register) fuer SASAMI .fpy / PMD / FMP.\n"
-		L"PMD: voller Dump. FMP: Tasten + PPZ (keine Register).\n"
-		L"Altes fmpmd.kpi allein steuert PMD/FMP nicht.\n"
-		L"Beim Start wird Plugins.zip still aktualisiert, wenn neuer\n"
-		L"(oder KPI-Plugins in Render laden).\n"
-		L"Mit kbsasami.raira=1 Dump nach %TEMP%\\ogg_kbsasami\\.",
-		L"Mostra teclas OPNA (e registradores) para SASAMI .fpy / PMD / FMP.\n"
-		L"PMD: dump completo. FMP: teclas + PPZ (sem registradores).\n"
-		L"So o antigo fmpmd.kpi nao aciona PMD/FMP.\n"
-		L"Na inicializacao, Plugins.zip e atualizado em silencio se mais novo\n"
-		L"(ou baixe plugins KPI no Render).\n"
-		L"Com kbsasami.raira=1, dump em %TEMP%\\ogg_kbsasami\\.",
+		L"Zeigt OPNA-Tasten (und Register) für SASAMI .fpy / PMD / FMP.\nPMD: voller Dump. FMP: Tasten + PPZ (keine Register).\nAltes fmpmd.kpi allein steuert PMD/FMP nicht.\nBeim Start wird Plugins.zip still aktualisiert, wenn neuer\n(oder KPI-Plugins in Render laden).\nMit kbsasami.raira=1 Dump nach %TEMP%\\ogg_kbsasami\\.",
+		L"Mostra teclas OPNA (e registradores) para SASAMI .fpy / PMD / FMP.\nPMD: dump completo. FMP: teclas + PPZ (sem registradores).\nSo o antigo fmpmd.kpi não aciona PMD/FMP.\nNa inicialização, Plugins.zip e atualizado em silencio se mais novo\n(ou baixe plugins KPI no Render).\nCom kbsasami.raira=1, dump em %TEMP%\\ogg_kbsasami\\.",
 		L"Toont OPNA-toetsen (en registers) voor SASAMI .fpy / PMD / FMP.\n"
 		L"PMD: volledige dump. FMP: toetsen + PPZ (geen registers).\n"
 		L"Alleen oude fmpmd.kpi stuurt PMD/FMP niet aan.\n"
@@ -1393,12 +1378,7 @@ void CFmMonitorDlg::OnBnClickedHelp()
 		L"Przy starcie Plugins.zip jest cicho aktualizowany, jesli nowszy\n"
 		L"(lub pobierz wtyczki KPI w Render).\n"
 		L"Przy kbsasami.raira=1 dump do %TEMP%\\ogg_kbsasami\\.",
-		L"SASAMI .fpy / PMD / FMP icin OPNA tuslarini (ve kayitlari) gosterir.\n"
-		L"PMD: tam dump. FMP: tuslar + PPZ (kayit yok).\n"
-		L"Yalniz eski fmpmd.kpi PMD/FMP'yi surmez.\n"
-		L"Baslangicta Plugins.zip daha yeniyse sessizce guncellenir\n"
-		L"(veya Render'dan KPI eklentilerini indirin).\n"
-		L"kbsasami.raira=1 iken dump %TEMP%\\ogg_kbsasami\\ konumuna yazilir."));
+		L"SASAMI .fpy / PMD / FMP için OPNA tuslarini (ve kayitlari) gösterir.\nPMD: tam dump. FMP: tuslar + PPZ (kayıt yok).\nYalniz eski fmpmd.kpi PMD/FMP'yi surmez.\nBaslangicta Plugins.zip daha yeniyse sessizce guncellenir\n(veya Render'dan KPI eklentilerini indirin).\nkbsasami.raira=1 iken dump %TEMP%\\ogg_kbsasami\\ konumuna yazilir."));
 }
 
 BOOL CFmMonitorDlg::OnEraseBkgnd(CDC* pDC)
@@ -4506,7 +4486,7 @@ void CFmMonitorDlg::DrawHead(CDC& dc)
 				L"Aguardando dump OPN/OPNA (PMD/FMP precisa de Plugins atualizados)",
 				L"Wachten op OPN/OPNA-dump (PMD/FMP heeft bijgewerkte Plugins nodig)",
 				L"Oczekiwanie na dump OPN/OPNA (PMD/FMP wymaga aktualnych Plugins)",
-				L"OPN/OPNA dump bekleniyor (PMD/FMP icin guncel Plugins gerekir)"));
+				L"OPN/OPNA dump bekleniyor (PMD/FMP için guncel Plugins gerekir)"));
 	}
 	dc.TextOut(m_lay.pad, m_lay.pad, head);
 	dc.SelectObject(old);

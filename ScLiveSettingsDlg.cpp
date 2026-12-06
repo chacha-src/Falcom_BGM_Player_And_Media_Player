@@ -66,10 +66,10 @@ BOOL CScLiveSettingsDlg::OnInitDialog()
 	CCustomBlurDialogBase::OnInitDialog();
 
 	SetWindowText(LL14(
-		L"ライブ配信設定", L"Live stream settings", L"Reglages diffusion live", L"Impostazioni diretta",
+		L"ライブ配信設定", L"Live stream settings", L"Réglages diffusion live", L"Impostazioni diretta",
 		L"Ajustes de transmision", L"라이브 방송 설정", L"直播设置", L"إعدادات البث المباشر",
 		L"Настройки эфира", L"Livestream-Einstellungen", L"Definicoes de transmissao", L"Livestream-instellingen",
-		L"Ustawienia transmisji", L"Canli yayin ayarlari"));
+		L"Ustawienia transmisji", L"Canli yayin ayarları"));
 
 	m_svc.SetAeroMode(FALSE);
 	m_priv.SetAeroMode(FALSE);
@@ -88,7 +88,7 @@ BOOL CScLiveSettingsDlg::OnInitDialog()
 	m_priv.AddString(LL14(L"公開", L"Public", L"Public", L"Pubblico", L"Publico", L"공개", L"公开", L"عام",
 		L"Открытый", L"Offentlich", L"Publico", L"Openbaar", L"Publiczny", L"Herkese acik"));
 	m_priv.AddString(LL14(L"限定公開", L"Unlisted", L"Non repertorie", L"Non in elenco", L"No listado", L"한정 공개", L"不列出", L"غير مدرج",
-		L"По ссылке", L"Unlisted", L"Nao listado", L"Unlisted", L"Unlisted", L"Listelenmemis"));
+		L"По ссылке", L"Unlisted", L"Não listado", L"Unlisted", L"Unlisted", L"Listelenmemis"));
 	m_priv.AddString(LL14(L"非公開", L"Private", L"Prive", L"Privato", L"Privado", L"비공개", L"私密", L"خاص",
 		L"Частный", L"Privat", L"Privado", L"Prive", L"Prywatny", L"Ozel"));
 
@@ -99,10 +99,10 @@ BOOL CScLiveSettingsDlg::OnInitDialog()
 		L"公開", L"Privacy", L"Visibilite", L"Privacy", L"Privacidad", L"공개", L"公开", L"الخصوصية",
 		L"Доступ", L"Sichtbarkeit", L"Privacidade", L"Privacy", L"Prywatnosc", L"Gizlilik"));
 	m_titleLabel.SetWindowText(LL14(
-		L"タイトル", L"Title", L"Titre", L"Titolo", L"Titulo", L"제목", L"标题", L"العنوان",
-		L"Название", L"Titel", L"Titulo", L"Titel", L"Tytul", L"Baslik"));
+		L"タイトル", L"Title", L"Titre", L"Titolo", L"Título", L"제목", L"标题", L"العنوان",
+		L"Название", L"Titel", L"Título", L"Titel", L"Tytul", L"Baslik"));
 	m_descLabel.SetWindowText(LL14(
-		L"説明", L"Description", L"Description", L"Descrizione", L"Descripcion", L"설명", L"说明", L"الوصف",
+		L"説明", L"Description", L"Description", L"Descrizione", L"Descripción", L"설명", L"说明", L"الوصف",
 		L"Описание", L"Beschreibung", L"Descricao", L"Beschrijving", L"Opis", L"Aciklama"));
 	m_urlLabel.SetWindowText(L"RTMP URL");
 	m_keyLabel.SetWindowText(LL14(
@@ -131,7 +131,7 @@ BOOL CScLiveSettingsDlg::OnInitDialog()
 		L"Utworz transmisje", L"Yayin olustur"));
 	m_close.SetWindowText(LL14(
 		L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-		L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+		L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	m_hint.SetWindowText(LL14(
 		L"YouTube: Googleでログイン → 配信枠作成 → 本体で配信開始。Nico/カスタム: URL とキーを手入力。",
 		L"YouTube: Sign in with Google → Create → Go live. Nico/Custom: enter URL and key.",
@@ -318,7 +318,7 @@ void CScLiveSettingsDlg::OnBnClickedAuth()
 	PersistFieldsToSavedata();
 	if (m_svc.GetCurSel() != 0) return;
 	CString err;
-	const CString cap = LL14(L"画面キャプチャ", L"Screen capture", L"Capture d'ecran", L"Cattura schermo",
+	const CString cap = LL14(L"画面キャプチャ", L"Screen capture", L"Capture d'écran", L"Cattura schermo",
 		L"Captura de pantalla", L"화면 캡처", L"屏幕捕获", L"التقاط الشاشة",
 		L"Захват экрана", L"Bildschirmaufnahme", L"Captura de ecran", L"Schermopname",
 		L"Przechwytywanie ekranu", L"Ekran yakalama");
@@ -335,7 +335,7 @@ void CScLiveSettingsDlg::OnBnClickedAuth()
 			L"لم يُعيَّن Client ID / Secret. أدخلهما ضمن متقدم ثم سجّل الدخول عبر Google مجددًا.",
 			L"Client ID / Secret не заданы. Введите их в «Дополнительно» и снова нажмите «Войти через Google».",
 			L"Client-ID / Secret fehlen. Unter Erweitert eingeben und erneut Mit Google anmelden.",
-			L"Client ID / Secret nao definidos. Introduza-os em Avancado e entre com o Google novamente.",
+			L"Client ID / Secret não definidos. Introduza-os em Avancado e entre com o Google novamente.",
 			L"Client ID / Secret ontbreken. Vul ze in onder Geavanceerd en log opnieuw in met Google.",
 			L"Brak Client ID / Secret. Wprowadz je w Zaawansowane i ponownie kliknij Zaloguj przez Google.",
 			L"Client ID / Secret ayarlanmadi. Gelismis altina girip Google ile oturum ac'a tekrar basin."),
@@ -350,7 +350,7 @@ void CScLiveSettingsDlg::OnBnClickedAuth()
 	::MessageBox(m_hWnd, LL14(
 		L"Google ログインに成功しました。次回起動・画面キャプチャ再オープンでもログインは保持されます。",
 		L"Signed in with Google. Login is kept across restarts and reopening Screen Capture.",
-		L"Connexion Google reussie. Conservee au redemarrage.",
+		L"Connexion Google reussie. Conservee au redémarrage.",
 		L"Accesso Google riuscito. Conservato al riavvio.",
 		L"Inicio de sesion con Google correcto. Se conserva al reiniciar.",
 		L"Google 로그인에 성공했습니다. 재시작·다시 열어도 유지됩니다.",
@@ -361,14 +361,14 @@ void CScLiveSettingsDlg::OnBnClickedAuth()
 		L"Login com Google concluido. Mantido apos reiniciar.",
 		L"Inloggen met Google geslaagd. Blijft bewaard na herstart.",
 		L"Zalogowano przez Google. Zachowane po restarcie.",
-		L"Google ile oturum acildi. Yeniden baslatmada korunur."),
+		L"Google ile oturum acildi. Yeniden başlatmada korunur."),
 		cap, MB_OK | MB_ICONINFORMATION);
 }
 
 void CScLiveSettingsDlg::OnBnClickedCreate()
 {
 	PersistFieldsToSavedata();
-	const CString cap = LL14(L"画面キャプチャ", L"Screen capture", L"Capture d'ecran", L"Cattura schermo",
+	const CString cap = LL14(L"画面キャプチャ", L"Screen capture", L"Capture d'écran", L"Cattura schermo",
 		L"Captura de pantalla", L"화면 캡처", L"屏幕捕获", L"التقاط الشاشة",
 		L"Захват экрана", L"Bildschirmaufnahme", L"Captura de ecran", L"Schermopname",
 		L"Przechwytywanie ekranu", L"Ekran yakalama");
@@ -376,18 +376,18 @@ void CScLiveSettingsDlg::OnBnClickedCreate()
 		::MessageBox(m_hWnd, LL14(
 			L"配信枠作成は YouTube のみです。Nico/カスタムは URL とキーを手入力してください。",
 			L"Create broadcast is YouTube-only. For Nico/Custom, enter URL and key.",
-			L"Creation reservee a YouTube. Nico/Perso: saisissez URL et cle.",
+			L"Création reservee a YouTube. Nico/Perso: saisissez URL et cle.",
 			L"Crea diretta solo YouTube. Nico/Custom: inserisci URL e chiave.",
 			L"Crear emision solo YouTube. Nico/Personalizado: introduzca URL y clave.",
 			L"방송 생성은 YouTube 전용. Nico/사용자 지정은 URL·키를 입력하세요.",
 			L"创建直播仅限 YouTube。Nico/自定义请手动填写 URL 和密钥。",
 			L"إنشاء البث لـ YouTube فقط. لـ Nico/مخصص أدخل الرابط والمفتاح.",
 			L"Создание эфира только для YouTube. Для Nico/своего — введите URL и ключ.",
-			L"Broadcast anlegen nur fur YouTube. Nico/Custom: URL und Key eingeben.",
+			L"Broadcast anlegen nur für YouTube. Nico/Custom: URL und Key eingeben.",
 			L"Criar transmissao so YouTube. Nico/Personalizado: introduza URL e chave.",
 			L"Broadcast maken alleen YouTube. Nico/Custom: vul URL en key in.",
 			L"Tworzenie transmisji tylko YouTube. Nico/Wlasne: wpisz URL i klucz.",
-			L"Yayin olusturma yalnizca YouTube. Nico/Ozel icin URL ve anahtar girin."),
+			L"Yayin olusturma yalnizca YouTube. Nico/Ozel için URL ve anahtar girin."),
 			cap, MB_OK | MB_ICONINFORMATION);
 		return;
 	}
@@ -405,7 +405,7 @@ void CScLiveSettingsDlg::OnBnClickedCreate()
 				L"YouTube 直播准备失败。", L"فشل تجهيز بث YouTube.",
 				L"Не удалось подготовить эфир YouTube.", L"YouTube-Live-Vorbereitung fehlgeschlagen.",
 				L"Falha ao preparar YouTube ao vivo.", L"Voorbereiding YouTube-live mislukt.",
-				L"Przygotowanie YouTube nie powiodlo sie.", L"YouTube canli hazirligi basarisiz."))
+				L"Przygotowanie YouTube nie powiodlo sie.", L"YouTube canli hazirligi başarısız."))
 			: (LPCTSTR)err, cap, MB_OK | MB_ICONWARNING);
 		return;
 	}
@@ -556,7 +556,7 @@ void ScLiveSettingsSetStreamingUi(BOOL streaming)
 			hint->SetWindowText(LL14(
 				L"配信中: この窓は画面に出ますがキャプチャには写しません。本体ステータスも確認してください。",
 				L"Streaming: this window stays visible but is excluded from capture. Check main status too.",
-				L"Diffusion: cette fenetre reste visible mais est exclue de la capture.",
+				L"Diffusion: cette fenêtre reste visible mais est exclue de la capture.",
 				L"In diretta: questa finestra resta visibile ma esclusa dalla cattura.",
 				L"En vivo: esta ventana sigue visible pero no se captura.",
 				L"방송 중: 이 창은 보이지만 캡처에는 안 나옵니다. 본체 상태도 확인하세요.",
@@ -564,7 +564,7 @@ void ScLiveSettingsSetStreamingUi(BOOL streaming)
 				L"أثناء البث: تبقى النافذة ظاهرة لكنها مستبعدة من الالتقاط.",
 				L"В эфире: окно видно, но не попадает в захват. Смотрите статус основного окна.",
 				L"Live: Fenster bleibt sichtbar, wird aber nicht erfasst. Status im Hauptfenster pruefen.",
-				L"Ao vivo: janela fica visivel mas fora da captura. Veja tambem o status principal.",
+				L"Ao vivo: janela fica visivel mas fora da captura. Veja também o status principal.",
 				L"Live: venster blijft zichtbaar maar valt buiten capture. Check ook hoofdstatus.",
 				L"Na zywo: okno widoczne, ale poza przechwytywaniem. Sprawdz tez status glownego okna.",
 				L"Canlida: pencere gorunur kalir ama yakalamaya girmez. Ana durumuna da bakin."));

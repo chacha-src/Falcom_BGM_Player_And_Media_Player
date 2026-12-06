@@ -44,7 +44,7 @@ void CPlayListNew::OnBnClickedOk()
 	// TODO: ここにコントロール通知ハンドラー コードを追加します。
 	m_name.GetWindowText(name);
 	if (name.GetLength() > 200) {
-		MessageBox(LL14(L"文字数が長すぎます", L"Text is too long", L"Texte trop long", L"Testo troppo lungo", L"Texto demasiado largo", L"글자 수가 너무 깁니다", L"文字过长", L"النص طويل جداً", L"Текст слишком длинный", L"Text zu lang", L"Texto muito longo", L"Tekst te lang", L"Tekst za długi", L"Metin çok uzun"), LL14(L"ogg簡易プレイヤ", L"ogg Simple Player", L"ogg Lecteur simple", L"ogg Lettore semplice", L"ogg Reproductor simple", L"ogg 간이 플레이어", L"ogg简易播放器", L"ogg مشغل بسيط", L"ogg Простой плеер", L"ogg Einfacher Player", L"ogg Player simples", L"ogg Eenvoudige speler", L"ogg Prosty odtwarzacz", L"ogg Basit oynatıcı"));
+		MessageBox(LL14(L"文字数が長すぎます", L"Text is too long", L"Texte trop long", L"Testo troppo lungo", L"Texto demasiado largo", L"글자 수가 너무 깁니다", L"文字过长", L"النص طويل جداً", L"Текст слишком длинный", L"Text zu lang", L"Texto muito longo", L"Tekst te lang", L"Tekst za długi", L"Metin çok uzun"), LL14(L"ogg簡易プレイヤ", L"ogg Simple Player", L"ogg Lecteur simple", L"ogg Lettore semplice", L"ogg Reproductor simple", L"ogg 간이 플레이어", L"ogg简易播放器", L"ogg مشغل بسيط", L"ogg Простой плеер", L"ogg Einfacher Player", L"ogg Reprodutor simples", L"ogg Eenvoudige speler", L"ogg Prosty odtwarzacz", L"ogg Basit oynatıcı"));
 		return;
 	}
 	CCustomBlurDialogExBase::OnOK();

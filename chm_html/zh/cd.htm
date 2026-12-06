@@ -1,0 +1,72 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>CD 播放器</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/cd.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/cd.htm">English</a> &nbsp;|&nbsp; <a href="../fr/cd.htm">Français</a> &nbsp;|&nbsp; <a href="../it/cd.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/cd.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/cd.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/cd.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/cd.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/cd.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/cd.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/cd.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/cd.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/cd.htm">Türkçe</a></div>
+
+<h1>CD 播放器</h1>
+
+<p class="lead">从媒体播放器底栏的「CD」打开。读取驱动器目录、听曲子、用 MusicBrainz 或 GnuDB 等查出曲名、抓轨为 WAV / MP3 / FLAC，直到刻录音频 CD 或数据 CD，都在这个窗口里完成。</p>
+<h2>打开方法</h2>
+<p>按媒体播放器底栏里、位于 MIDI 和迷宫之间、始终显示的「<b>CD</b>」。也可以从命令面板打开「CD 播放器」。位置和大小下次打开时仍然记得。</p>
+<h2>播放</h2>
+<ol>
+<li>从上方的驱动器列表选择光驱，用「读取」读入目录。若光盘带有 CD-TEXT，也会显示在这里。</li>
+<li>双击曲目列表或按「播放」，就会播出该曲。它与主播放是分开的，不必停下播放列表。主程序的均衡器（含环绕）始终生效。若打开了较干净的播放，会按它来整理声音。正在改变速度或音高时，那些也会生效。若主程序的播放交叉淡化打开，会在曲目交界处接到下一首。分析器和钢琴卷帘也会跟随正在播放的声音。</li>
+<li>搜寻用的是范围滑块。旁边的 <b>A</b> / <b>B</b> / <b>A-B×</b> 用来做区间循环。［ 设定 A，］ 设定 B，再按一次解除。也可以拖动控点。音量、重复、随机也在界面下方。这里的音量只作用于 CD 播放，不会改动 Windows 的应用音量，也不会改动主程序的主音量／DS 音量。</li>
+<li>用弹出打开托盘。更换光盘时也会自动识别。</li>
+</ol>
+<h2>曲名与封面</h2>
+<p>「搜索」根据光盘信息查询 MusicBrainz 和 GnuDB，并再加上 iTunes / Deezer 等。命中的候选项从列表中选择。若手头已有想用的名字，填进搜索栏后按「Go」。封面只对曲名数据齐全的候选项从网络获取。没有连上网络时，在线的一侧取不到。</p>
+<p>一旦应用某个候选项，就会为该光盘记在 TEMP 文件夹里。再次放入同一张光盘时，若该文件还在，就不再上网，而使用记住的曲名和封面。只有文件不在时，才会再去获取并列出候选项。名称栏的「Go」不使用缓存，每次都重新获取。选择另一个候选项后，缓存会被覆盖。把 TEMP 清空后，下次又可以从列表里选。</p>
+<h2>编辑名称</h2>
+<p>封面旁边的专辑名和艺人名可以直接输入。曲目列表中的曲名和艺人，再单击一次所选单元格，或按 F2，就可以直接修改。复制的字符串可以一次贴到选中的多行。若以制表符分隔，可以同时传入曲名和艺人。列表里还有曲目代码列（光盘自带时才有）。抓轨所用的文件名，也会使用在这里改好的名称。</p>
+<h2>抓轨</h2>
+<dl>
+<dt>格式</dt>
+<dd>WAV（无压缩）、MP3、FLAC。品质方面，MP3 看 kbps，FLAC 看压缩级别。</dd>
+<dt>抓取所选</dt>
+<dd>只把列表中选中的曲子保存为每首一个文件。</dd>
+<dt>抓取全部曲目</dt>
+<dd>把所有曲子保存为每首一个文件。</dd>
+<dt>合成一个文件</dt>
+<dd>把光盘从开头到结尾做成一个文件。若 WAV 导出的交叉淡化打开，曲目交界处会采用与主程序多选导出相同的衔接方式。</dd>
+<dt>添加到播放列表</dt>
+<dd>把生成的文件加到当前播放列表的末尾。</dd>
+</dl>
+<p>读取会保险起见核对两遍，不一致就重来。保存文件夹可用「...」选择。抓轨时会把当前主程序设置（均衡器、环绕、升采样、速度／音高）一起写进去。若 WAV 导出的交叉淡化打开，且包含 2 首以上，会用交叉淡化接成一个文件。分析器和钢琴卷帘也会跟随抓轨中的声音。MP3 最多到双声道 16 位，因此 5.1 这类声道展开面向 WAV / FLAC。</p>
+<h2>刻录与擦除</h2>
+<ul>
+<li>音频 CD …… 把选中的 WAV / MP3 / FLAC 逐首刻成音乐 CD。</li>
+<li>数据 CD …… 把文件作为数据轨刻录。</li>
+<li>擦除 RW …… 擦除可重写光盘。内容无法恢复。</li>
+</ul>
+<h2>右键单击</h2>
+<p>驱动器、播放、抓轨（按格式）、刻录、搜索、帮助分在各个子菜单里。可以归在一起的操作放在更深一层的子菜单中。勾上「跟随主窗口」后，主窗口移动时这个窗口也会跟着走。</p>
+<h2>操作指南的图</h2>
+<p>窗口的「？」用 Soft3D 的波形演示和 Soft2D 的光盘图来表示播放与抓轨的流程。亚克力标题栏的高度已经算进正文布局，因此不会盖住内容。</p>
+<div class="tip"><span class="label">提示</span>
+<p>抓轨时会停下 CD 一侧的播放。主播放器的播放保持不变。</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>没有驱动器、光盘不是音乐 CD、读取失败等情况，原因会显示在状态行。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="tools.htm">各种附属工具</a></li><li><a href="device-rec.htm">录下正在播放的声音</a></li><li><a href="digitize.htm">模拟转录台</a></li><li><a href="export.htm">音频导出（WAV / mp3 / FLAC）</a></li><li><a href="playlist.htm">使用播放列表</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="photoframe.htm">相框</a></span>
+<span class="next">下一页: <a href="sasami-composer.htm">作曲「Sasami☆Mi」</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

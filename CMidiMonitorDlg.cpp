@@ -1152,10 +1152,10 @@ BOOL CMmHelpDlg::OnInitDialog()
 		L"MIDIモニタ操作ガイド", L"MIDI Monitor Guide", L"Guide moniteur MIDI", L"Guida monitor MIDI",
 		L"Guia de monitor MIDI", L"MIDI 모니터 가이드", L"MIDI监视器指南", L"دليل مراقب MIDI",
 		L"Руководство MIDI-монитора", L"MIDI-Monitor-Anleitung", L"Guia do monitor MIDI", L"MIDI-monitorhandleiding",
-		L"Przewodnik monitora MIDI", L"MIDI izleyici kilavuzu"));
+		L"Przewodnik monitora MIDI", L"MIDI izleyici kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 void CMmHelpDlg::OnOK() { DestroyWindow(); }
@@ -1217,46 +1217,46 @@ void CMmHelpDlg::OnPaint()
 	title(L, y, LL14(L"MIDIモニタ操作ガイド", L"MIDI Monitor — Guide", L"Moniteur MIDI — Guide", L"Monitor MIDI — Guida",
 		L"Monitor MIDI — Guía", L"MIDI 모니터 — 가이드", L"MIDI监视器 — 指南", L"مراقب MIDI — دليل",
 		L"MIDI-монитор — руководство", L"MIDI-Monitor — Anleitung", L"Monitor MIDI — Guia", L"MIDI-monitor — Gids",
-		L"Monitor MIDI — przewodnik", L"MIDI izleyici — kilavuz"));
+		L"Monitor MIDI — przewodnik", L"MIDI izleyici — kılavuz"));
 	y += titleLh;
 	body(L, y, LL14(
 		L"再生中の SMF(.mid/.midi/.kar/.rmi) を32パート(A01-A16 / B01-B16)で監視します。音声推定ではなくファイルのMIDI事象そのものです。",
 		L"Watches the playing SMF (.mid/.midi/.kar/.rmi) as 32 parts (A01-A16 / B01-B16). This is the file's MIDI events, not audio pitch detection.",
-		L"Surveille le SMF en lecture (32 parties A01-A16 / B01-B16). Ce sont les evenements MIDI du fichier, pas une detection audio.",
+		L"Surveille le SMF en lecture (32 parties A01-A16 / B01-B16). Ce sont les événements MIDI du fichier, pas une detection audio.",
 		L"Controlla lo SMF in riproduzione (32 parti A01-A16 / B01-B16). Sono gli eventi MIDI del file, non il rilevamento audio.",
-		L"Vigila el SMF en reproduccion (32 partes A01-A16 / B01-B16). Son los eventos MIDI del archivo, no deteccion de audio.",
+		L"Vigila el SMF en reproducción (32 partes A01-A16 / B01-B16). Son los eventos MIDI del archivo, no deteccion de audio.",
 		L"재생 중인 SMF를 32파트(A01-A16 / B01-B16)로 감시합니다. 오디오 추정가 아니라 파일의 MIDI 이벤트입니다.",
 		L"监视正在播放的 SMF，共 32 声部（A01-A16 / B01-B16）。这是文件里的 MIDI 事件，不是音频音高检测。",
 		L"يراقب ملف SMF أثناء التشغيل كـ 32 جزءاً. هذه أحداث MIDI من الملف وليست كشفاً صوتياً.",
 		L"Следит за SMF во время воспроизведения (32 партии A01-A16 / B01-B16). Это MIDI-события файла, не оценка по аудио.",
 		L"Ueberwacht das spielende SMF in 32 Parts (A01-A16 / B01-B16). Das sind MIDI-Ereignisse der Datei, keine Audioerkennung.",
-		L"Monitora o SMF em reproducao em 32 partes (A01-A16 / B01-B16). Sao os eventos MIDI do arquivo, nao deteccao de audio.",
+		L"Monitora o SMF em reprodução em 32 partes (A01-A16 / B01-B16). Sao os eventos MIDI do arquivo, não deteccao de audio.",
 		L"Bewaakt het spelende SMF in 32 partijen (A01-A16 / B01-B16). Dit zijn MIDI-events uit het bestand, geen audiodetectie.",
-		L"Nadzoruje odtwarzane SMF w 32 partiach (A01-A16 / B01-B16). To zdarzenia MIDI z pliku, nie detekcja audio.",
+		L"Nadzoruje odtwarzane SMF w 32 partiach (A01-A16 / B01-B16). To zdarzeńia MIDI z pliku, nie detekcja audio.",
 		L"Calan SMF'yi 32 part (A01-A16 / B01-B16) olarak izler. Ses tahmini degil, dosyanin MIDI olaylaridir."));
 	y += lh + 4;
-	title(L, y, LL14(L"表示", L"View", L"Affichage", L"Vista", L"Vista", L"표시", L"显示", L"العرض", L"Вид", L"Ansicht", L"Vista", L"Weergave", L"Widok", L"Gorunum"));
+	title(L, y, LL14(L"表示", L"View", L"Affichage", L"Vista", L"Vista", L"표시", L"显示", L"العرض", L"Вид", L"Ansicht", L"Vista", L"Weergave", L"Widok", L"Görünüm"));
 	y += titleLh;
 	body(L, y, LL14(
 		L"・通常(2D) …… ヘッダ(BPM/拍子/小節・拍・tick/リバーブ等)と32行のチャンネル表。右上は実機LCD（16ch=16バー、32ch=上段16+下段16の1枚。SC-88橙/XG緑/LA緑など）。SysEx文字・ビットマップもLED表示。パートの間に薄い横線。右端はミニ鍵盤。",
 		L"· Normal (2D) …… Header (BPM/meter/bar-beat-tick/reverb…) and a 32-row channel table. Top-right hardware LCD (16 bars, or one stacked 16+16 in 32ch; SC-88 amber / XG green / LA green). SysEx LED/bitmap too. Thin lines between parts. Mini keyboard on the right.",
-		L"· Normal (2D) …… En-tete (BPM/mesure/mesure-temps-tick/reverb…) et tableau 32 canaux. Traits fins entre les parties. Mini clavier a droite.",
+		L"· Normal (2D) …… En-tete (BPM/mesure/mesure-temps-tick/reverb…) et tableau 32 canaux. Traits fins entre les parties. Mini clavier à droite.",
 		L"· Normale (2D) …… Intestazione (BPM/misura/battuta-tick/reverb…) e tabella 32 canali. Linee sottili tra le parti. Mini tastiera a destra.",
 		L"· Normal (2D) …… Cabecera (BPM/compas/compas-pulso-tick/reverb…) y tabla de 32 canales. Lineas finas entre partes. Mini teclado a la derecha.",
 		L"· 일반(2D) …… 헤더(BPM/박자/마디·박·tick/리버브 등)와 32행 채널 표. 파트 사이에 얇은 가로선. 오른쪽은 미니 건반.",
 		L"· 普通(2D) …… 页眉（BPM/拍号/小节·拍·tick/混响等）和 32 行通道表。声部之间有细横线。右侧是迷你键盘。",
 		L"· عادي (2D) …… رأس (BPM/ميزان/ مازورة-نبض-tick/صدى…) وجدول 32 قناة. خطوط رفيعة بين الأجزاء. لوحة مفاتيح صغيرة يميناً.",
 		L"· Обычный (2D) …… Заголовок (BPM/размер/такт-доля-tick/реверб…) и таблица 32 каналов. Тонкие линии между партиями. Мини-клавиатура справа.",
-		L"· Normal (2D) …… Kopf (BPM/Takt/Takt-Schlag-Tick/Reverb…) und 32-Zeilen-Kanaltabelle. Duenne Linien zwischen den Parts. Mini-Tastatur rechts.",
+		L"· Normal (2D) …… Kopf (BPM/Takt/Takt-Schlag-Tick/Reverb…) und 32-Zeilen-Kanaltabelle. Dünne Linien zwischen den Parts. Mini-Tastatur rechts.",
 		L"· Normal (2D) …… Cabecalho (BPM/compasso/compasso-pulso-tick/reverb…) e tabela de 32 canais. Linhas finas entre as partes. Mini teclado a direita.",
 		L"· Normaal (2D) …… Kop (BPM/maatsoort/maat-tel-tick/reverb…) en 32-rijige kanaaltabel. Dunne lijnen tussen partijen. Mini-toetsenbord rechts.",
-		L"· Zwykly (2D) …… Naglowek (BPM/metrum/takt-uderzenie-tick/poglos…) i tabela 32 kanalow. Cienkie linie miedzy partiami. Mini klawiatura po prawej.",
+		L"· Zwykły (2D) …… Naglowek (BPM/metrum/takt-uderzenie-tick/poglos…) i tabela 32 kanalow. Cienkie linie miedzy partiami. Mini klawiatura po prawej.",
 		L"· Normal (2D) …… Baslik (BPM/olcu/olcu-vurus-tick/reverb…) ve 32 satirlik kanal tablosu. Partlar arasinda ince cizgiler. Sagda mini klavye."));
 	y += lh;
 	y = CCC_GdiHelpDrawSoftDemoPair(dc, L, y, rc.Width() - L * 2, min(140, max(112, rc.Height() / 5)),
 		CCC_HELPDEMO_KMIDIMON);
-	title(L, y, LL14(L"簡易3D(Soft3D)", L"Soft 3D", L"3D simplifie", L"3D semplificato", L"3D simple", L"간이 3D", L"简易3D", L"Soft 3D",
-		L"Простой 3D", L"Soft 3D", L"Soft 3D", L"Eenvoudig 3D", L"Soft 3D", L"Soft 3B"));
+	title(L, y, LL14(L"簡易3D(Soft3D)", L"Soft 3D", L"3D simplifié", L"3D semplificato", L"3D simple", L"간이 3D", L"简易3D", L"ثلاثي أبعاد مبسط",
+		L"Простой 3D", L"Einfaches 3D", L"3D simples", L"Eenvoudig 3D", L"Uproszczone 3D", L"Basit 3B"));
 	y += titleLh;
 	body(L, y, LL14(
 		L"・右クリック「表示モード」→ 簡易3D。32パートのレベルを箱として CPU 描画(OpenGL/Direct3D 不使用)。",
@@ -1272,7 +1272,7 @@ void CMmHelpDlg::OnPaint()
 		L"· Direito Exibir → Soft 3D. 32 niveis em caixas, so CPU.",
 		L"· Rechtsklik Weergave → Soft 3D. 32 partijniveaus als dozen, alleen CPU.",
 		L"· PPM Widok → Soft 3D. 32 poziomy partii jako pudelka, tylko CPU.",
-		L"· Sag tik Gorunum → Soft 3B. 32 part seviyesi kutu olarak, yalnizca CPU."));
+		L"· Sag tik Görünüm → Soft 3B. 32 part seviyesi kutu olarak, yalnizca CPU."));
 	y += lh;
 	body(L, y, LL14(
 		L"・ドラッグで回転、ホイールでズーム、0 で視点リセット。重いときは 2D に戻せます。",
@@ -1284,7 +1284,7 @@ void CMmHelpDlg::OnPaint()
 		L"· 拖动旋转、滚轮缩放、0 重置。觉得卡就切回 2D。",
 		L"· سحب للدوران، عجلة للتكبير، 0 لإعادة الضبط. عد إلى 2D إذا ثقل.",
 		L"· Перетаскивание — поворот, колесо — масштаб, 0 — сброс. Вернитесь в 2D, если тяжело.",
-		L"· Ziehen = drehen, Rad = Zoom, 0 = Reset. Zurueck zu 2D, wenn es zäh ist.",
+		L"· Ziehen = drehen, Rad = Zoom, 0 = Reset. Zurück zu 2D, wenn es zäh ist.",
 		L"· Arrastar = orbitar, roda = zoom, 0 = redefinir. Volte ao 2D se pesar.",
 		L"· Sleepen = draaien, wiel = zoom, 0 = reset. Terug naar 2D als het zwaar is.",
 		L"· Przeciagnij = obrot, kolo = zoom, 0 = reset. Wroc do 2D, gdy ciezko.",
@@ -1295,15 +1295,15 @@ void CMmHelpDlg::OnPaint()
 	body(L, y, LL14(
 		L"・PC# BNK Map …… プログラム、バンク、GS/XG/ETC マップ。Instrument は DAT(SASAMI_GS/XG/EX)。LA は bank127=LAmap、GM2 は GM2map。列名は下の数値・バーと同じ横位置です。Lev〜Var は Vibrato の Rat/Dpt と同じく2行にして、1つおきに上下へ書きます。",
 		L"· PC# BNK Map …… Program, bank, GS/XG/ETC map. Names from SASAMI_GS/XG/EX DAT. LA=bank127 LAmap, GM2=GM2map. Column titles sit on the data. Lev-Var use two rows like Vibrato Rat/Dpt, alternating up and down.",
-		L"· PC# BNK Map …… Programme, banque, carte GS/XG/ETC. Noms SASAMI_GS/XG/EX. Titres sur les donnees. Lev-Var sur deux lignes en alternance, comme Rat/Dpt de Vibrato.",
+		L"· PC# BNK Map …… Programme, banque, carte GS/XG/ETC. Noms SASAMI_GS/XG/EX. Titres sur les données. Lev-Var sur deux lignes en alternance, comme Rat/Dpt de Vibrato.",
 		L"· PC# BNK Map …… Programma, bank, mappa GS/XG/ETC. Nomi SASAMI_GS/XG/EX. Titoli sui dati. Lev-Var su due righe alternate, come Rat/Dpt di Vibrato.",
-		L"· PC# BNK Map …… Programa, banco, mapa GS/XG/ETC. Nombres SASAMI_GS/XG/EX. Titulos sobre los datos. Lev-Var en dos filas alternas, como Rat/Dpt de Vibrato.",
+		L"· PC# BNK Map …… Programa, banco, mapa GS/XG/ETC. Nombres SASAMI_GS/XG/EX. Títulos sobre los datos. Lev-Var en dos filas alternas, como Rat/Dpt de Vibrato.",
 		L"· PC# BNK Map …… 프로그램, 뱅크, GS/XG/ETC 맵. 이름은 SASAMI_GS/XG/EX. 열 제목은 데이터와 같은 가로 위치. Lev-Var는 Vibrato의 Rat/Dpt처럼 두 줄로 위아래 교차합니다.",
 		L"· PC# BNK Map …… 音色号、库、GS/XG/ETC。名称来自 SASAMI_GS/XG/EX。列名与下方数据对齐。Lev-Var 像 Vibrato 的 Rat/Dpt 一样分两行上下交错。",
 		L"· PC# BNK Map …… برنامج، بنك، خريطة GS/XG/ETC. العناوين فوق البيانات؛ Lev-Var على سطرين بالتناوب مثل Rat/Dpt في Vibrato.",
 		L"· PC# BNK Map …… Программа, банк, карта GS/XG/ETC. Заголовки над данными; Lev-Var в две строки через одну, как Rat/Dpt у Vibrato.",
 		L"· PC# BNK Map …… Programm, Bank, GS/XG/ETC-Map. Titel sitzen auf den Daten; Lev-Var zweizeilig im Wechsel, wie Rat/Dpt bei Vibrato.",
-		L"· PC# BNK Map …… Programa, banco, mapa GS/XG/ETC. Titulos sobre os dados; Lev-Var em duas linhas alternadas, como Rat/Dpt do Vibrato.",
+		L"· PC# BNK Map …… Programa, banco, mapa GS/XG/ETC. Títulos sobre os dados; Lev-Var em duas linhas alternadas, como Rat/Dpt do Vibrato.",
 		L"· PC# BNK Map …… Programma, bank, GS/XG/ETC-map. Titels op de data; Lev-Var op twee regels om-en-om, zoals Rat/Dpt bij Vibrato.",
 		L"· PC# BNK Map …… Program, bank, mapa GS/XG/ETC. Tytuly nad danymi; Lev-Var w dwoch wierszach na przemian, jak Rat/Dpt w Vibrato.",
 		L"· PC# BNK Map …… Program, banka, GS/XG/ETC haritasi. Basliklar verinin ustunde; Lev-Var Vibrato Rat/Dpt gibi iki satira nobetlese yazilir."));
@@ -1319,9 +1319,9 @@ void CMmHelpDlg::OnPaint()
 		L"· Lev هو المستوى. DS في الرأس = مستوى DirectSound (يسحب مع DS في MP لا الصوت الرئيسي). Notes = تعدد الأصوات الفعلي؛ الشريط الداكن = MAX ثم ينخفض. DRUM لضربات الطبل. يمينه: مازورة/المجموع، نبض/ميزان، tick/الأساس.",
 		L"· Lev — уровень. DS в шапке — громкость DirectSound (синхрон с DS на MP, не мастер). Notes — реальная полифония; тёмная полоса — MAX (потом спадает). DRUM — удары барабанов. Справа: такт/всего, доля/размер, tick/база.",
 		L"· Lev ist Pegel. Kopf-DS ist DirectSound-Lautstaerke (sync mit MP-DS, nicht Master). Notes ist echte Polyphonie; die dunkle Leiste ist MAX (dann Abfall). DRUM = Drum-Hits. Rechts: Takt/gesamt, Schlag/Taktart, Tick/Timebase.",
-		L"· Lev e o nivel. DS do cabecalho e o volume DirectSound (sync com DS do MP, nao o master). Notes e a polifonia real; a barra escura e MAX (depois cai). DRUM = batidas de bateria. A direita: compasso/total, pulso/compasso, tick/base.",
+		L"· Lev e o nivel. DS do cabecalho e o volume DirectSound (sync com DS do MP, não o master). Notes e a polifonia real; a barra escura e MAX (depois cai). DRUM = batidas de bateria. A direita: compasso/total, pulso/compasso, tick/base.",
 		L"· Lev is niveau. Kop-DS is DirectSound-volume (sync met MP-DS, niet master). Notes is echte polyfonie; de donkere balk is MAX (daarna verval). DRUM = drumhits. Rechts: maat/totaal, tel/maatsoort, tick/timebase.",
-		L"· Lev to poziom. DS w naglowku to glosnosc DirectSound (sync z DS w MP, nie master). Notes to rzeczywista polifonia; ciemny pasek to MAX (potem opada). DRUM = uderzenia perkusji. Po prawej: takt/razem, uderzenie/metrum, tick/baza.",
+		L"· Lev to poziom. DS w naglowku to głośność DirectSound (sync z DS w MP, nie master). Notes to rzeczywista polifonia; ciemny pasek to MAX (potem opada). DRUM = uderzenia perkusji. Po prawej: takt/razem, uderzenie/metrum, tick/baza.",
 		L"· Lev seviyedir. Baslik DS DirectSound sesidir (MP DS ile eslenir, ana ses degil). Notes gercek polifonidir; koyu cubuk MAX'tir (sonra duser). DRUM davul vurusudur. Saginda: olcu/toplam, vurus/olcu, tick/zaman tabani."));
 	y += lh;
 	body(L, y, LL14(
@@ -1335,10 +1335,10 @@ void CMmHelpDlg::OnPaint()
 		L"· INSERTION يعرض اسم المؤثر الرسمي وليس ON/OFF. XG 1–4 أو Variation أو GS EFX.",
 		L"· INSERTION показывает официальное имя эффекта, не ON/OFF. XG 1–4, Variation как insertion или GS EFX.",
 		L"· INSERTION zeigt den offiziellen Effektnamen, nicht ON/OFF. XG 1–4, Variation als Insertion oder GS-EFX.",
-		L"· INSERTION mostra o nome oficial, nao ON/OFF. Insercao XG 1–4, Variation como insercao ou EFX GS.",
+		L"· INSERTION mostra o nome oficial, não ON/OFF. Insercao XG 1–4, Variation como insercao ou EFX GS.",
 		L"· INSERTION toont de officiële effectnaam, niet ON/OFF. XG 1–4, Variation als insertion of GS-EFX.",
 		L"· INSERTION pokazuje oficjalna nazwe efektu, nie ON/OFF. XG 1–4, Variation jako insercja lub GS EFX.",
-		L"· INSERTION resmi efekt adini gosterir, ON/OFF degil. XG 1–4, insertion bagli Variation veya GS EFX."));
+		L"· INSERTION resmi efekt adini gösterir, ON/OFF degil. XG 1–4, insertion bagli Variation veya GS EFX."));
 	y += lh;
 	body(L, y, LL14(
 		L"・SysEx …… GS は Roland DT1（F0 41 dv 42 12）と Korg 互換（F0 42 3n 42 12）を同じに扱います。パート 1x はバンク/PC/受信ch/リズム切替に加え、キーシフト・レベル・パン・Cho/Rev/Delay 送り。2x はビブラート・TVF・TVA。4x 22 は EFX ON。システム 40 01 は Rev/Cho に加え Delay（50）。XG は Multi Part 08（A01–16）と 09（B01–16）のバンク/PC/Part Mode/音量/パン/送り/TVF/EG、EQ 周波数は 0–15 の表のときだけ Hz にします。SD-90 の GS ダンプも同じ DT1。音色名は SASAMI_GS/XG/EX（SD ネイティブバンク MSB、Korg は EX）。",
@@ -1354,14 +1354,14 @@ void CMmHelpDlg::OnPaint()
 		L"· SysEx GS DT1 (Roland / Korg). Mixer, TVF/TVA, Delay, EFX. XG 08/09 e Insertion 1–4. SD-90 GS = o mesmo DT1.",
 		L"· SysEx GS DT1 (Roland / Korg). Mixer, TVF/TVA, Delay, EFX. XG 08/09 en Insertion 1–4. SD-90 GS = dezelfde DT1.",
 		L"· SysEx GS DT1 (Roland / Korg). Mixer, TVF/TVA, Delay, EFX. XG 08/09 i Insertion 1–4. SD-90 GS = to samo DT1.",
-		L"· SysEx GS DT1 (Roland / Korg). Mixer, TVF/TVA, Delay, EFX. XG 08/09 ve Insertion 1–4. SD-90 GS ayni DT1."));
+		L"· SysEx GS DT1 (Roland / Korg). Mixer, TVF/TVA, Delay, EFX. XG 08/09 ve Insertion 1–4. SD-90 GS aynı DT1."));
 	y += lh;
 	body(L, y, LL14(
 		L"・VST 再生では GS リセットのあと A10/B10 へ USE FOR RHYTHM を送り、XG では ch10 にドラムバンク(MSB127)を送ります。曲の SysEx が後から上書きします。右クリック「操作」→「ドラムモード」でも再送できます。88map の ORCHESTRA はキット名のことがあります。",
 		L"· For VST playback, GS Reset is followed by USE FOR RHYTHM on A10/B10. XG sends drum bank MSB 127 on ch10. Later song SysEx can override. Right-click Actions → Drum mode to resend. ORCHESTRA on 88map can be a kit name.",
-		L"· En VST, apres GS Reset, USE FOR RHYTHM part sur A10/B10. XG envoie la banque batterie MSB 127 sur ch10. Le SysEx du morceau peut ecraser. Clic droit Actions → Mode batterie. ORCHESTRA en 88map peut etre un kit.",
+		L"· En VST, après GS Reset, USE FOR RHYTHM part sur A10/B10. XG envoie la banque batterie MSB 127 sur ch10. Le SysEx du morceau peut ecraser. Clic droit Actions → Mode batterie. ORCHESTRA en 88map peut etre un kit.",
 		L"· In VST, dopo GS Reset si invia USE FOR RHYTHM su A10/B10. XG manda banco batteria MSB 127 su ch10. Il SysEx del brano puo sovrascrivere. Tasto destro Azioni → Modo batteria. ORCHESTRA in 88map puo essere un kit.",
-		L"· En VST, tras GS Reset se envia USE FOR RHYTHM a A10/B10. XG manda banco de bateria MSB 127 en ch10. El SysEx de la pieza puede pisarlo. Clic derecho Acciones → Modo bateria. ORCHESTRA en 88map puede ser un kit.",
+		L"· En VST, tras GS Reset se envia USE FOR RHYTHM a A10/B10. XG manda banco de bateria MSB 127 en ch10. El SysEx de la pieza puede pisarlo. Clic derecho Acciónes → Modo bateria. ORCHESTRA en 88map puede ser un kit.",
 		L"· VST 재생에서는 GS 리셋 뒤 A10/B10에 USE FOR RHYTHM을 보내고, XG는 ch10에 드럼 뱅크(MSB127)를 보냅니다. 곡 SysEx가 나중에 덮어씁니다. 오른쪽 클릭 조작 → 드럼 모드. 88map의 ORCHESTRA는 키트 이름일 수 있습니다.",
 		L"· VST 播放时，GS 复位后会向 A10/B10 发送 USE FOR RHYTHM；XG 则向 ch10 发送鼓组库 MSB127。乐曲 SysEx 可覆盖。右键「操作」→「鼓组模式」。88map 的 ORCHESTRA 可能是鼓组名。",
 		L"· في VST بعد GS Reset يُرسل USE FOR RHYTHM إلى A10/B10. XG يرسل بنك الطبل MSB 127 على القناة 10. يمكن لـ SysEx المقطوعة أن يستبدل ذلك. زر أيمن إجراءات → وضع الطبل.",
@@ -1370,7 +1370,7 @@ void CMmHelpDlg::OnPaint()
 		L"· No VST, apos GS Reset envia-se USE FOR RHYTHM em A10/B10. XG envia banco de bateria MSB 127 no ch10. O SysEx da peca pode sobrescrever. Clique direito Acoes → Modo bateria. ORCHESTRA no 88map pode ser nome de kit.",
 		L"· Bij VST volgt na GS Reset USE FOR RHYTHM op A10/B10. XG stuurt drumbank MSB 127 op ch10. Song-SysEx kan dit overschrijven. Rechtsklik Acties → Drummodus. ORCHESTRA op 88map kan een kitnaam zijn.",
 		L"· W VST po GS Reset na A10/B10 idzie USE FOR RHYTHM. XG wysyla bank perkusji MSB 127 na ch10. SysEx utworu moze to nadpisac. PPM Akcje → Tryb perkusji. ORCHESTRA na 88map moze byc nazwa zestawu.",
-		L"· VST'de GS Reset sonrasi A10/B10'a USE FOR RHYTHM gider. XG ch10'a davul bankasi MSB 127 gonderir. Parca SysEx ezebilir. Sag tik Islemler → Davul modu. 88map'te ORCHESTRA kit adi olabilir."));
+		L"· VST'de GS Reset sonrasi A10/B10'a USE FOR RHYTHM gider. XG ch10'a davul bankasi MSB 127 gonderir. Parça SysEx ezebilir. Sag tik Islemler → Davul modu. 88map'te ORCHESTRA kit adi olabilir."));
 	y += lh;
 	body(L, y, LL14(
 		L"・行の色 …… 使っているパートは白と少し暗い白を交互。ドラムパートは行全体を暖色にします（XG はバンク MSB 127 や Part Mode。ch10 以外の追加キットも含む）。ノート/CC/SysEx が一度も無いチャンネルは灰色。ミニ鍵盤をクリックして鳴らすと交互色（ドラムなら暖色）に戻ります。",
@@ -1385,8 +1385,8 @@ void CMmHelpDlg::OnPaint()
 		L"· Zeilen: genutzte Parts weiss / leicht abgesetzt. Drums faerben die ganze Zeile warm. Ohne Note/CC/SysEx grau. Klick auf die Mini-Tastatur stellt Streifen (oder Drum-Ton) wieder her.",
 		L"· Cores: partes usadas em branco / branco sujo. Bateria = linha quente. Sem nota/CC/SysEx = cinza. Clique no mini teclado devolve a faixa (ou tom de bateria).",
 		L"· Rijen: gebruikte partijen wit / iets donkerder wit. Drums kleuren de hele rij warm. Geen noot/CC/SysEx = grijs. Klik op het minitoetsenbord herstelt de streep (of drumtint).",
-		L"· Kolory: uzywane partie bialy / lekko przygaszony. Perkusja barwi caly wiersz. Bez nuty/CC/SysEx = szary. Klik w mini klawiature wraca pas (lub cieply odcien).",
-		L"· Satir renkleri: kullanilan partlar beyaz / biraz koyu beyaz. Davul tum satiri sicak boyar. Nota/CC/SysEx yoksa gri. Mini klavyeye tiklayinca serit (davulsa sicak ton) doner."));
+		L"· Kolory: uzywane partie bialy / lekko przygaszony. Perkusja barwi cały wiersz. Bez nuty/CC/SysEx = szary. Klik w mini klawiature wraca pas (lub cieply odcien).",
+		L"· Satir renkleri: kullanılan partlar beyaz / biraz koyu beyaz. Davul tüm satiri sicak boyar. Nota/CC/SysEx yoksa gri. Mini klavyeye tiklayinca serit (davulsa sicak ton) doner."));
 	y += lh;
 	body(L, y, LL14(
 		L"・変化の光 …… A01–B16 は発音中だけ緑に点き、離すと消えます。PC# / BNK / Map は行の交互色のままです。音色が変わるとインスト欄が琥珀に点きます。EFX/インサーションが乗っているパートはインスト名の左が橙の◆です。Lev/Vol などのバーはフェードしません。",
@@ -1399,15 +1399,15 @@ void CMmHelpDlg::OnPaint()
 		L"· توهج: A01–B16 أخضر أثناء العزف ثم يخفت. PC# / BNK / Map تبقى مخططة. تغيير الآلة يُamber الخلية. الأشرطة لا تتلاشى.",
 		L"· Подсветка: A01–B16 зелёные, пока звучат, потом гаснут. PC# / BNK / Map остаются полосатыми. Смена тембра — янтарь. Полоски не затухают.",
 		L"· Leuchten: A01–B16 gruen beim Klingen, dann aus. PC# / BNK / Map bleiben gestreift. Klangwechsel faerbt die Instrumentzelle amber. Balken blenden nicht aus.",
-		L"· Brilho: A01–B16 verde ao soar, depois some. PC# / BNK / Map mantem a faixa. Troca de timbre = ambar. As barras nao esmaecem.",
+		L"· Brilho: A01–B16 verde ao soar, depois some. PC# / BNK / Map mantem a faixa. Troca de timbre = ambar. As barras não esmaecem.",
 		L"· Gloed: A01–B16 groen tijdens klank, daarna uit. PC# / BNK / Map blijven gestreept. Klankwissel maakt het instrumentvak amber. Balken faden niet.",
 		L"· Swiatlo: A01–B16 zielone gdy graja, potem gasna. PC# / BNK / Map zostaja w pasach. Zmiana barwy = bursztyn. Paski nie wygasaja.",
-		L"· Pariltı: A01–B16 seslenirken yesil, sonra solar. PC# / BNK / Map seritte kalir. Timbir degisince enstruman hucresi kehribar. Cubuklar solmaz."));
+		L"· Pariltı: A01–B16 seslenirken yesil, sonra solar. PC# / BNK / Map seritte kalır. Timbir degisince enstruman hucresi kehribar. Cubuklar solmaz."));
 	y += lh;
 	body(L, y, LL14(
 		L"・先頭のノートが乗るまでは SysEx/CC は遅れません（頭のダンプを表示遅延に引きずらない）。一度ノートが乗ったら、SysEx/CC も聞こえる位置に合わせて遅らせます。追いつき中は同じアドレスの SysEx / 同じ CC は最後の値だけ適用します。",
 		L"· Until a note appears, SysEx/CC are not delayed (opening dumps are not dragged by display lag). After the first note, SysEx/CC lag with the audible position. While catching up, only the last SysEx per address and last CC of each type are applied.",
-		L"· Tant qu'aucune note n'apparait, SysEx/CC ne sont pas retardees. Apres la premiere note, elles suivent la position audible. En rattrapage, seul le dernier SysEx par adresse et le dernier CC de chaque type s'appliquent.",
+		L"· Tant qu'aucune note n'apparait, SysEx/CC ne sont pas retardees. Après la premiere note, elles suivent la position audible. En rattrapage, seul le dernier SysEx par adresse et le dernier CC de chaque type s'appliquent.",
 		L"· Finche non compare una nota, SysEx/CC non sono ritardati. Dopo la prima nota seguono la posizione udibile. In recupero si applica solo l'ultimo SysEx per indirizzo e l'ultimo CC di ciascun tipo.",
 		L"· Hasta que aparezca una nota, SysEx/CC no se retrasan. Tras la primera nota siguen la posicion audible. Al ponerse al dia solo se aplica el ultimo SysEx por direccion y el ultimo CC de cada tipo.",
 		L"· 노트가 올라오기 전에는 SysEx/CC를 늦추지 않습니다. 첫 노트가 올라온 뒤에는 들리는 위치에 맞춰 늦춥니다. 따라잡을 때는 주소마다 마지막 SysEx, CC 종류마다 마지막 값만 적용합니다.",
@@ -1415,7 +1415,7 @@ void CMmHelpDlg::OnPaint()
 		L"· إلى أن تظهر نغمة لا تُؤخَّر SysEx/CC. بعد أول نغمة تُؤخَّر مع الموضع المسموع. عند اللحاق يُطبَّق آخر SysEx لكل عنوان وآخر CC لكل نوع.",
 		L"· Пока нет ноты, SysEx/CC не задерживаются. После первой ноты они следуют слышимой позиции. При догоне — только последний SysEx на адрес и последний CC каждого типа.",
 		L"· Bis eine Note erscheint, werden SysEx/CC nicht verzoegert. Nach der ersten Note folgen sie der hoerbaren Position. Beim Aufholen nur das letzte SysEx pro Adresse und das letzte CC je Typ.",
-		L"· Ate aparecer uma nota, SysEx/CC nao atrasam. Depois da primeira nota seguem a posicao audivel. No alcance so vale o ultimo SysEx por endereco e o ultimo CC de cada tipo.",
+		L"· Ate aparecer uma nota, SysEx/CC não atrasam. Depois da primeira nota seguem a posição audivel. No alcance so vale o ultimo SysEx por endereco e o ultimo CC de cada tipo.",
 		L"· Tot er een noot verschijnt, worden SysEx/CC niet vertraagd. Na de eerste noot volgen ze de hoorbare positie. Bij inhalen alleen de laatste SysEx per adres en de laatste CC per type.",
 		L"· Dopoki nie pojawi sie nuta, SysEx/CC nie sa opozniane. Po pierwszej nucie ida za slyszalna pozycja. Przy doganianiu tylko ostatni SysEx na adres i ostatni CC danego typu.",
 		L"· Nota gorene kadar SysEx/CC gecikmez. Ilk nota geldikten sonra duyulan konuma gore gecikir. Yetisirken her adresin son SysEx'i ve her CC turunun son degeri uygulanir."));
@@ -1434,14 +1434,14 @@ void CMmHelpDlg::OnPaint()
 		L"· Desenho a cada 16 ms: so linhas que mudam. Fila ociosa = notas e ticks extra (bateria curta, cursor suave, teclado do host VST). Outros apps ocupados: cede.",
 		L"· Tekenen elke 16 ms: alleen gewijzigde rijen. Lege wachtrij = extra noten en ticks (korte drums, soepele cursor, VST-hosttoetsen). Andere apps druk: wijken.",
 		L"· Rysowanie co 16 ms: tylko zmienione wiersze. Pusta kolejka = dodatkowe nuty i ticki (krotkie bębny, plynny kursor, klawiatura hosta VST). Inne aplikacje zajete: ustepujemy.",
-		L"· Temel 16ms: sadece degisen satirlar. Kuyruk bossa nota ve tick ek senkron (kisa davul, akici imlec, VST host klavye). Diger uygulamalar mesgulse yol verir."));
+		L"· Temel 16ms: sadece degisen satirlar. Kuyruk bossa nota ve tick ek senkron (kisa davul, akici imleç, VST host klavye). Diger uygulamalar mesgulse yol verir."));
 	y += lh;
 	body(L, y, LL14(
 		L"・Vol/Pan/Exp/Rev/Crs/Var はドラッグまたはホイールで送出（ダブルクリックで初期値）。PC# はホイールでプログラム変更。右端のミニ鍵盤はクリックで発音。曲の CC より約2.5秒優先します。",
 		L"· Drag or wheel Vol/Pan/Exp/Rev/Crs/Var to send CC (double-click resets). Wheel PC# for program change. Click the mini keyboard to play. Your edits hold about 2.5s over the song CC.",
-		L"· Glisser / molette Vol/Pan/Exp/Rev/Crs/Var envoie le CC (double-clic = defaut). Molette sur PC# = programme. Mini clavier cliquable. Vos reglages priment ~2,5 s sur le SMF.",
+		L"· Glisser / molette Vol/Pan/Exp/Rev/Crs/Var envoie le CC (double-clic = défaut). Molette sur PC# = programme. Mini clavier cliquable. Vos réglages priment ~2,5 s sur le SMF.",
 		L"· Trascina o rotella su Vol/Pan/Exp/Rev/Crs/Var per inviare CC (doppio clic = default). Rotella su PC# = programma. Mini tastiera cliccabile. Le modifiche restano ~2,5 s sul SMF.",
-		L"· Arrastre o rueda Vol/Pan/Exp/Rev/Crs/Var para enviar CC (doble clic = valor por defecto). Rueda en PC# = programa. Mini teclado clicable. Sus ediciones pesan ~2,5 s sobre el SMF.",
+		L"· Arrastre o rueda Vol/Pan/Exp/Rev/Crs/Var para enviar CC (doble clic = valor por defecto). Rueda en PC# = programa. Mini teclado clicable. Sus ediciónes pesan ~2,5 s sobre el SMF.",
 		L"· Vol/Pan/Exp/Rev/Crs/Var는 드래그 또는 휠로 전송(더블클릭=초기값). PC#는 휠로 프로그램 변경. 미니 건반 클릭으로 연주. 곡 CC보다 약 2.5초 우선.",
 		L"· 拖动或滚轮 Vol/Pan/Exp/Rev/Crs/Var 发送 CC（双击恢复默认）。滚轮 PC# 改音色。点击迷你键盘发音。约 2.5 秒内优先于乐曲 CC。",
 		L"· اسحب أو عجلة Vol/Pan/Exp لإرسال CC. عجلة PC# لتغيير البرنامج. انقر على لوحة المفاتيح الصغيرة للعزف. تعديلاتك تسبق ملف SMF نحو 2.5 ث.",
@@ -1450,23 +1450,23 @@ void CMmHelpDlg::OnPaint()
 		L"· Arrastar ou roda em Vol/Pan/Exp/Rev/Crs/Var envia CC (duplo clique = padrao). Roda em PC# = programa. Mini teclado toca. Edicoes valem ~2,5 s sobre o CC do SMF.",
 		L"· Slepen of wiel op Vol/Pan/Exp/Rev/Crs/Var stuurt CC (dubbelklik = default). Wiel op PC# = programma. Mini-toetsenbord speelt. Edits gaan ~2,5 s voor SMF-CC.",
 		L"· Przeciagnij lub kolo na Vol/Pan/Exp/Rev/Crs/Var wysyla CC (dwuklik = domyslne). Kolo na PC# = program. Mini klawiatura gra. Edycje trzymaja ~2,5 s nad CC z SMF.",
-		L"· Vol/Pan/Exp/Rev/Crs/Var surukleme veya tekerlekle CC gonderir (cift tik = varsayilan). PC# tekerlegi program degistirir. Mini klavye calinir. Duzenlemeler SMF CC'den ~2,5 sn once gelir."));
+		L"· Vol/Pan/Exp/Rev/Crs/Var surukleme veya tekerlekle CC gonderir (çift tık = varsayilan). PC# tekerlegi program degistirir. Mini klavye calinir. Düzenlemeler SMF CC'den ~2,5 sn once gelir."));
 	y += lh;
 	body(L, y, LL14(
 		L"・VST MIDI 再生中は、いま鳴っている VST（または MIDI マッパー）と同じ経路で鍵盤・CC が出ます。KPI プラグイン再生中はプラグインへ差し込めないため、同じ「MIDI出力」端末（未指定なら MIDI マッパー）から出します。",
 		L"· During VST MIDI playback, keys and CC go through the same VST (or MIDI Mapper) as the song. During KPI plugin playback the plugin has no MIDI in, so notes go to the MIDI-out device (Mapper if none is set).",
 		L"· En lecture VST MIDI, clavier et CC passent par le meme VST (ou MIDI Mapper) que le morceau. En lecture KPI, le plugin n'a pas d'entree MIDI : les notes vont vers la sortie MIDI (Mapper si aucune).",
 		L"· In riproduzione VST MIDI, tasti e CC usano lo stesso VST (o MIDI Mapper) del brano. Con plugin KPI non c'e ingresso MIDI: le note vanno al dispositivo MIDI out (Mapper se non impostato).",
-		L"· En VST MIDI, teclas y CC van por el mismo VST (o MIDI Mapper) que la cancion. Con KPI el plugin no tiene entrada MIDI; las notas van al dispositivo MIDI out (Mapper si no hay uno).",
+		L"· En VST MIDI, teclas y CC van por el mismo VST (o MIDI Mapper) que la canción. Con KPI el plugin no tiene entrada MIDI; las notas van al dispositivo MIDI out (Mapper si no hay uno).",
 		L"· VST MIDI 재생 중에는 곡과 같은 VST(또는 MIDI 매퍼)로 건반·CC가 나갑니다. KPI 플러그인 재생 중에는 플러그인에 MIDI 입력이 없어, MIDI 출력 장치(미지정 시 매퍼)로 나갑니다.",
 		L"· VST MIDI 播放时，琴键和 CC 走与乐曲相同的 VST（或 MIDI 映射器）。KPI 插件播放时插件没有 MIDI 输入，音符从 MIDI 输出设备发出（未指定则为映射器）。",
 		L"· أثناء تشغيل VST MIDI تمر المفاتيح وCC عبر نفس الـ VST (أو MIDI Mapper). أثناء KPI لا يملك المكون إضافة مدخل MIDI فتخرج النغمات إلى جهاز MIDI out (Mapper إن لم يُحدد).",
 		L"· При VST MIDI клавиши и CC идут в тот же VST (или MIDI Mapper), что и пьеса. У KPI-плагина нет MIDI-входа, поэтому ноты идут на устройство MIDI out (Mapper, если не задано).",
 		L"· Bei VST-MIDI gehen Tasten und CC denselben Weg wie das Stueck (VST oder MIDI-Mapper). KPI-Plugins haben keinen MIDI-Eingang; Noten gehen an das MIDI-Out-Geraet (Mapper, wenn keins gesetzt).",
-		L"· Em VST MIDI, teclas e CC seguem o mesmo VST (ou MIDI Mapper) da musica. No KPI o plugin nao tem entrada MIDI; as notas vao para o dispositivo MIDI out (Mapper se nenhum).",
+		L"· Em VST MIDI, teclas e CC seguem o mesmo VST (ou MIDI Mapper) da música. No KPI o plugin não tem entrada MIDI; as notas vao para o dispositivo MIDI out (Mapper se nenhum).",
 		L"· Bij VST MIDI gaan toetsen en CC via dezelfde VST (of MIDI Mapper) als het nummer. KPI-plugins hebben geen MIDI-in; noten gaan naar het MIDI-uit-apparaat (Mapper indien leeg).",
-		L"· Przy VST MIDI klawisze i CC ida ta sama droga co utwor (VST lub MIDI Mapper). Wtyczka KPI nie ma wejscia MIDI; nuty ida na urzadzenie MIDI out (Mapper, jesli puste).",
-		L"· VST MIDI sirasinda tuslar ve CC sarkiyle ayni VST (veya MIDI Mapper) yolundan cikar. KPI eklentisinin MIDI girisi yoktur; notalar MIDI cikis aygitina gider (aygit yoksa Mapper)."));
+		L"· Przy VST MIDI klawisze i CC ida ta sama droga co utwor (VST lub MIDI Mapper). Wtyczka KPI nie ma wejscia MIDI; nuty ida na urządzenie MIDI out (Mapper, jesli puste).",
+		L"· VST MIDI sirasinda tuslar ve CC sarkiyle aynı VST (veya MIDI Mapper) yolundan cikar. KPI eklentisinin MIDI girişi yoktur; notalar MIDI çıkış aygıtina gider (aygit yoksa Mapper)."));
 	y += lh;
 	body(L, y, LL14(
 		L"・VSTホストを開いているときは、その鍵盤・MIDI入力がこのモニタに出ます。ミニ鍵盤やスライダーはホストのプラグインへ送られます。右クリック「開く」からホストを出せます。",
@@ -1478,19 +1478,19 @@ void CMmHelpDlg::OnPaint()
 		L"· 打开 VST 主机时，其键盘和 MIDI 输入会显示在此。迷你键盘和滑块送到主机插件。右键「打开」可打开主机。",
 		L"· مع مضيف VST مفتوح تظهر لوحتُه وMIDI هنا. المفاتيح الصغيرة والمنزلقات إلى إضافات المضيف. يمين ← فتح للمضيف.",
 		L"· Если хост VST открыт, его клавиатура и MIDI in видны здесь. Мини-клавиши и ползунки идут в плагины хоста. ПКМ «Открыть» — хост.",
-		L"· Ist der VST-Host offen, erscheinen Tastatur und MIDI-In hier. Mini-Tasten und Schieber gehen an die Plug-ins. Rechtsklick Oeffnen fuer den Host.",
+		L"· Ist der VST-Host offen, erscheinen Tastatur und MIDI-In hier. Mini-Tasten und Schieber gehen an die Plug-ins. Rechtsklick Öffnen für den Host.",
 		L"· Com o host VST aberto, teclado e MIDI in aparecem aqui. Mini teclas e controlos vao aos plug-ins. Clique direito Abrir para o host.",
 		L"· Met VST-host open verschijnen toetsenbord en MIDI-in hier. Mini-toetsen en schuiven gaan naar de plug-ins. Rechtsklik Openen voor de host.",
 		L"· Gdy host VST jest otwarty, klawiatura i MIDI in sa tu. Mini klawisze i suwaki ida do wtyczek. PPM Otworz dla hosta.",
-		L"· VST host aciksa klavyesi ve MIDI girisi burada gorunur. Mini tuslar ve kaydiricilar host eklentilerine gider. Sag tik Ac ile hostu acin."));
+		L"· VST host aciksa klavyesi ve MIDI girişi burada gorunur. Mini tuslar ve kaydiricilar host eklentilerine gider. Sag tik Ac ile hostu acin."));
 	y += lh + 2;
 	title(L, y, LL14(L"右クリック", L"Right-click", L"Clic droit", L"Tasto destro", L"Clic derecho", L"우클릭", L"右键", L"زر أيمن", L"ПКМ", L"Rechtsklick", L"Botao direito", L"Rechtsklik", L"PPM", L"Sag tik"));
 	y += titleLh;
 	body(L, y, LL14(
 		L"・表示モード / フリーズ / 常に手前 / 状態をコピー / マップ指定（55/88/LA など） / 他ウィンドウ / このガイド。",
 		L"· View mode / Freeze / Always on top / Copy state / Map (55/88/LA…) / Other windows / This guide.",
-		L"· Mode d'affichage / Gel / Premier plan / Copier / Carte / Autres fenetres / Ce guide.",
-		L"· Modalita / Congela / In primo piano / Copia / Mappa / Altre finestre / Questa guida.",
+		L"· Mode d'affichage / Gel / Premier plan / Copier / Carte / Autres fenêtres / Ce guide.",
+		L"· Modalità / Congela / In primo piano / Copia / Mappa / Altre finestre / Questa guida.",
 		L"· Modo / Congelar / Siempre visible / Copiar / Mapa / Otras ventanas / Esta guia.",
 		L"· 표시 모드 / 프리즈 / 항상 위 / 상태 복사 / 맵 / 다른 창 / 이 가이드.",
 		L"· 显示模式 / 冻结 / 置顶 / 复制状态 / 映射 / 其他窗口 / 本指南。",
@@ -1500,7 +1500,7 @@ void CMmHelpDlg::OnPaint()
 		L"· Modo / Congelar / Sempre no topo / Copiar / Mapa / Outras janelas / Este guia.",
 		L"· Weergave / Bevriezen / Altijd boven / Kopieren / Map / Andere vensters / Deze gids.",
 		L"· Widok / Zamroz / Zawsze na wierzchu / Kopiuj / Mapa / Inne okna / Ten przewodnik.",
-		L"· Gorunum / Dondur / Her zaman ustte / Kopyala / Harita / Diger pencereler / Bu kilavuz."));
+		L"· Görünüm / Dondur / Her zaman ustte / Kopyala / Harita / Diger pencereler / Bu kılavuz."));
 	dc.SelectObject(oldFont);
 	CCC_GdiHelpEndPaint(hp);
 }
@@ -6847,17 +6847,17 @@ void CMidiMonitorDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 	CCustomPopupMenu menu;
 	menu.SetAeroMode(FALSE);
 	CCustomPopupMenu* view = menu.AddSubMenu(
-		LL14(L"表示モード", L"View mode", L"Mode d'affichage", L"Modalita", L"Modo", L"표시 모드", L"显示模式", L"وضع العرض", L"Режим", L"Ansicht", L"Modo", L"Weergave", L"Tryb", L"Gorunum"),
+		LL14(L"表示モード", L"View mode", L"Mode d'affichage", L"Modalita", L"Modo", L"표시 모드", L"显示模式", L"وضع العرض", L"Режим", L"Ansicht", L"Modo", L"Weergave", L"Tryb", L"Görünüm"),
 		LL14(L"通常2Dと簡易3Dを切り替えます", L"Switch between normal 2D and Soft 3D", L"Basculer 2D / Soft 3D", L"Passa 2D / Soft 3D", L"Cambiar 2D / Soft 3D", L"일반 2D와 간이 3D 전환", L"在普通2D与简易3D间切换", L"التبديل بين 2D و Soft 3D", L"Переключение 2D / Soft 3D", L"Zwischen 2D und Soft 3D wechseln", L"Alternar 2D / Soft 3D", L"Wisselen 2D / Soft 3D", L"Przelacz 2D / Soft 3D", L"2D / Soft 3B degistir"));
 	if (view) {
-		view->AddCheck(IDM_MM_VIEW_2D, LL14(L"通常 (2D)", L"Normal (2D)", L"Normal (2D)", L"Normale (2D)", L"Normal (2D)", L"일반 (2D)", L"普通 (2D)", L"عادي (2D)", L"Обычный (2D)", L"Normal (2D)", L"Normal (2D)", L"Normaal (2D)", L"Zwykly (2D)", L"Normal (2D)"), !IsView3D());
-		view->AddCheck(IDM_MM_VIEW_3D, LL14(L"簡易3D", L"Soft 3D", L"3D simplifie", L"3D semplificato", L"3D simple", L"간이 3D", L"简易3D", L"Soft 3D", L"Простой 3D", L"Einfaches 3D", L"3D simples", L"Eenvoudig 3D", L"Uproszczone 3D", L"Basit 3B"), IsView3D());
+		view->AddCheck(IDM_MM_VIEW_2D, LL14(L"通常 (2D)", L"Normal (2D)", L"Normal (2D)", L"Normale (2D)", L"Normal (2D)", L"일반 (2D)", L"普通 (2D)", L"عادي (2D)", L"Обычный (2D)", L"Normal (2D)", L"Normal (2D)", L"Normaal (2D)", L"Zwykły (2D)", L"Normal (2D)"), !IsView3D());
+		view->AddCheck(IDM_MM_VIEW_3D, LL14(L"簡易3D", L"Soft 3D", L"3D simplifié", L"3D semplificato", L"3D simple", L"간이 3D", L"简易3D", L"ثلاثي أبعاد مبسط", L"Простой 3D", L"Einfaches 3D", L"3D simples", L"Eenvoudig 3D", L"Uproszczone 3D", L"Basit 3B"), IsView3D());
 		if (IsView3D()) {
 			int yaw10 = (int)(m_cam.yawDeg * 10.f);
 			int pit10 = (int)(m_cam.pitchDeg * 10.f);
 			int zoomPct = (int)(m_cam.zoom * 100.f + 0.5f);
 			view->AddSeparator();
-			view->AddSlider(LL14(L"Yaw (0.1°)", L"Yaw (0.1°)", L"Lacet (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"偏航 (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)"),
+			view->AddSlider(LL14(L"Yaw (0.1°)", L"Yaw (0.1°)", L"Lacet (0.1°)", L"Imbardata (0.1°)", L"Guiñada (0.1°)", L"요 (0.1°)", L"偏航 (0.1°)", L"انعراج (0.1°)", L"Рыскание (0.1°)", L"Gier (0.1°)", L"Guinada (0.1°)", L"Gieren (0.1°)", L"Odchylenie (0.1°)", L"Sapma (0.1°)"),
 				-1800, 1800, yaw10, [](void* ctx, int v) {
 					auto* self = (CMidiMonitorDlg*)ctx;
 					self->m_cam.yawDeg = (float)v / 10.f;
@@ -6865,7 +6865,7 @@ void CMidiMonitorDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 					self->PersistSoft3D();
 					self->Invalidate(FALSE);
 				}, this);
-			view->AddSlider(LL14(L"Pitch (0.1°)", L"Pitch (0.1°)", L"Tangage (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"俯仰 (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)"),
+			view->AddSlider(LL14(L"Pitch (0.1°)", L"Pitch (0.1°)", L"Tangage (0.1°)", L"Beccheggio (0.1°)", L"Cabeceo (0.1°)", L"피치 (0.1°)", L"俯仰 (0.1°)", L"انحدار (0.1°)", L"Тангаж (0.1°)", L"Nick (0.1°)", L"Arfagem (0.1°)", L"Stampen (0.1°)", L"Pochylenie (0.1°)", L"Yunuslama (0.1°)"),
 				-850, 850, pit10, [](void* ctx, int v) {
 					auto* self = (CMidiMonitorDlg*)ctx;
 					self->m_cam.pitchDeg = (float)v / 10.f;
@@ -6873,7 +6873,7 @@ void CMidiMonitorDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 					self->PersistSoft3D();
 					self->Invalidate(FALSE);
 				}, this);
-			view->AddSlider(LL14(L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"缩放 (%)", L"تكبير (%)", L"Масштаб (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)"),
+			view->AddSlider(LL14(L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"확대 (%)", L"缩放 (%)", L"تكبير (%)", L"Масштаб (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)"),
 				35, 400, zoomPct, [](void* ctx, int v) {
 					auto* self = (CMidiMonitorDlg*)ctx;
 					self->m_cam.zoom = (float)v / 100.f;
@@ -6882,11 +6882,11 @@ void CMidiMonitorDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 					self->Invalidate(FALSE);
 				}, this);
 			view->AddCommand(IDM_MM_CAM_RESET,
-				LL14(L"視点をリセット", L"Reset view", L"Reinitialiser la vue", L"Reimposta vista", L"Restablecer vista", L"시점 재설정", L"重置视角", L"إعادة ضبط العرض", L"Сбросить вид", L"Ansicht zuruecksetzen", L"Redefinir vista", L"Weergave resetten", L"Resetuj widok", L"Gorunumu sifirla"));
+				LL14(L"視点をリセット", L"Reset view", L"Réinitialiser la vue", L"Reimposta vista", L"Restablecer vista", L"시점 재설정", L"重置视角", L"إعادة ضبط العرض", L"Сбросить вид", L"Ansicht zurücksetzen", L"Redefinir vista", L"Weergave resetten", L"Resetuj widok", L"Görünümu sifirla"));
 		}
 	}
 	CCustomPopupMenu* ops = menu.AddSubMenu(
-		LL14(L"操作", L"Actions", L"Actions", L"Azioni", L"Acciones", L"조작", L"操作", L"إجراءات", L"Действия", L"Aktionen", L"Acoes", L"Acties", L"Akcje", L"Islemler"),
+		LL14(L"操作", L"Actions", L"Actions", L"Azioni", L"Acciónes", L"조작", L"操作", L"إجراءات", L"Действия", L"Aktionen", L"Acoes", L"Acties", L"Akcje", L"Islemler"),
 		LL14(L"フリーズ、最前面、状態コピー、再読込", L"Freeze, always on top, copy state, reload", L"Gel, premier plan, copier, recharger", L"Congela, primo piano, copia, ricarica", L"Congelar, siempre visible, copiar, recargar", L"프리즈, 항상 위, 상태 복사, 다시 읽기", L"冻结、置顶、复制状态、重新读取", L"تجميد، أعلى، نسخ، إعادة تحميل", L"Заморозка, поверх, копия, перечитать", L"Einfrieren, immer oben, kopieren, neu laden", L"Congelar, topo, copiar, recarregar", L"Bevriezen, bovenop, kopieren, herladen", L"Zamroz, na wierzchu, kopiuj, wczytaj ponownie", L"Dondur, ustte, kopyala, yeniden yukle"));
 	if (ops) {
 		ops->AddCheck(IDM_MM_FREEZE, LL14(L"フリーズ", L"Freeze", L"Gel", L"Congela", L"Congelar", L"정지", L"冻结", L"تجميد", L"Заморозка", L"Einfrieren", L"Congelar", L"Bevriezen", L"Zamroz", L"Dondur"), m_frozen);
@@ -6905,9 +6905,9 @@ void CMidiMonitorDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 		LL14(L"MIDI In", L"MIDI In", L"MIDI In", L"MIDI In", L"MIDI In", L"MIDI In", L"MIDI 输入", L"MIDI In", L"MIDI In", L"MIDI In", L"MIDI In", L"MIDI In", L"MIDI In", L"MIDI In"),
 		LL14(L"MIDI In 1/2 のデバイス、SMF保存、MIDI出力。選択はモニタへ即反映。",
 			L"MIDI In 1/2 devices, SMF save, and MIDI Out. Selection applies to this monitor immediately.",
-			L"MIDI In 1/2, SMF et MIDI Out. La selection s'applique tout de suite.",
+			L"MIDI In 1/2, SMF et MIDI Out. La sélection s'applique tout de suite.",
 			L"MIDI In 1/2, SMF e MIDI Out. La selezione si applica subito.",
-			L"MIDI In 1/2, SMF y MIDI Out. La seleccion se aplica al instante.",
+			L"MIDI In 1/2, SMF y MIDI Out. La selección se aplica al instante.",
 			L"MIDI In 1/2 장치, SMF 저장, MIDI 출력. 선택은 즉시 모니터에 반영.",
 			L"MIDI In 1/2 设备、SMF 保存、MIDI 输出。选择立即反映到监视器。",
 			L"MIDI In 1/2 وSMF وMIDI Out. الاختيار يطبق فوراً.",
@@ -6916,7 +6916,7 @@ void CMidiMonitorDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 			L"MIDI In 1/2, SMF e MIDI Out. A selecao aplica-se imediatamente.",
 			L"MIDI In 1/2, SMF en MIDI Out. Selectie geldt meteen op de monitor.",
 			L"MIDI In 1/2, SMF i MIDI Out. Wybor od razu na monitorze.",
-			L"MIDI In 1/2, SMF ve MIDI Out. Secim izleyiciye hemen yansir."));
+			L"MIDI In 1/2, SMF ve MIDI Out. Secim izleyiciye hemen yansır."));
 	if (midiIn)
 		PcHwMidiInAppendToMenu(midiIn);
 	CCustomPopupMenu* map = menu.AddSubMenu(
@@ -6924,10 +6924,10 @@ void CMidiMonitorDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 			? CString(LL14(L"ささみ☆ﾐ 音源モード", L"Sasami MIDI map", L"Carte Sasami MIDI", L"Mappa Sasami MIDI", L"Mapa Sasami MIDI", L"사사미 MIDI 맵", L"ささみ☆ﾐ 音源模式", L"خريطة Sasami MIDI", L"Карта Sasami MIDI", L"Sasami-Klangkarte", L"Mapa Sasami MIDI", L"Sasami MIDI-kaart", L"Mapa Sasami MIDI", L"Sasami MIDI haritasi"))
 			: CString(LL14(L"音色マップ", L"Tone map", L"Carte de timbres", L"Mappa timbri", L"Mapa de timbres", L"음색 맵", L"音色映射", L"خريطة الأصوات", L"Карта тембров", L"Klangkarte", L"Mapa de timbres", L"Klankkaart", L"Mapa barw", L"Timbir haritasi")),
 		(m_sourcePath[0] && SasamiPathIsMidi(m_sourcePath))
-			? CString(LL14(L".mpy/.mpw2 の SMF 変換音源。55map / 88map / XG 等", L"Sound source for .mpy/.mpw2 SMF conversion (55map, 88map, XG…)", L"Source sonore pour conversion SMF .mpy/.mpw2", L"Sorgente per conversione SMF .mpy/.mpw2", L"Fuente sonora para conversion SMF .mpy/.mpw2", L".mpy/.mpw2 SMF 변환 음원", L".mpy/.mpw2 的 SMF 转换音源", L"مصدر صوت لتحويل SMF لـ .mpy/.mpw2", L"Источник звука для SMF из .mpy/.mpw2", L"Klangquelle fur .mpy/.mpw2-SMF", L"Fonte sonora para conversao SMF .mpy/.mpw2", L"Geluidbron voor .mpy/.mpw2 SMF", L"Zrodlo dzwieku konwersji SMF .mpy/.mpw2", L".mpy/.mpw2 SMF donusum ses kaynagi"))
-			: CString(LL14(L"名前引きに使う音色マップ（自動／GS／XG／55／88／LA など）", L"Tone map for names (Auto / GS / XG / 55 / 88 / LA…)", L"Carte de timbres pour les noms (Auto / GS / XG / 55 / 88 / LA…)", L"Mappa timbri per i nomi (Auto / GS / XG / 55 / 88 / LA…)", L"Mapa de timbres para nombres (Auto / GS / XG / 55 / 88 / LA…)", L"이름에 쓸 음색 맵 (자동 / GS / XG / 55 / 88 / LA…)", L"用于查名的音色映射（自动／GS／XG／55／88／LA 等）", L"خريطة الأصوات للأسماء (Auto / GS / XG / 55 / 88 / LA…)", L"Карта тембров для имён (Auto / GS / XG / 55 / 88 / LA…)", L"Klangkarte fuer Namen (Auto / GS / XG / 55 / 88 / LA…)", L"Mapa de timbres para nomes (Auto / GS / XG / 55 / 88 / LA…)", L"Klankkaart voor namen (Auto / GS / XG / 55 / 88 / LA…)", L"Mapa barw do nazw (Auto / GS / XG / 55 / 88 / LA…)", L"Isimler icin timbir haritasi (Auto / GS / XG / 55 / 88 / LA…)")));
+			? CString(LL14(L".mpy/.mpw2 の SMF 変換音源。55map / 88map / XG 等", L"Sound source for .mpy/.mpw2 SMF conversion (55map, 88map, XG…)", L"Source sonore pour conversion SMF .mpy/.mpw2", L"Sorgente per conversione SMF .mpy/.mpw2", L"Fuente sonora para conversion SMF .mpy/.mpw2", L".mpy/.mpw2 SMF 변환 음원", L".mpy/.mpw2 的 SMF 转换音源", L"مصدر صوت لتحويل SMF لـ .mpy/.mpw2", L"Источник звука для SMF из .mpy/.mpw2", L"Klangquelle für .mpy/.mpw2-SMF", L"Fonte sonora para conversao SMF .mpy/.mpw2", L"Geluidbron voor .mpy/.mpw2 SMF", L"Zrodlo dzwieku konwersji SMF .mpy/.mpw2", L".mpy/.mpw2 SMF donusum ses kaynagi"))
+			: CString(LL14(L"名前引きに使う音色マップ（自動／GS／XG／55／88／LA など）", L"Tone map for names (Auto / GS / XG / 55 / 88 / LA…)", L"Carte de timbres pour les noms (Auto / GS / XG / 55 / 88 / LA…)", L"Mappa timbri per i nomi (Auto / GS / XG / 55 / 88 / LA…)", L"Mapa de timbres para nombres (Auto / GS / XG / 55 / 88 / LA…)", L"이름에 쓸 음색 맵 (자동 / GS / XG / 55 / 88 / LA…)", L"用于查名的音色映射（自动／GS／XG／55／88／LA 等）", L"خريطة الأصوات للأسماء (Auto / GS / XG / 55 / 88 / LA…)", L"Карта тембров для имён (Auto / GS / XG / 55 / 88 / LA…)", L"Klangkarte für Namen (Auto / GS / XG / 55 / 88 / LA…)", L"Mapa de timbres para nomes (Auto / GS / XG / 55 / 88 / LA…)", L"Klankkaart voor namen (Auto / GS / XG / 55 / 88 / LA…)", L"Mapa barw do nazw (Auto / GS / XG / 55 / 88 / LA…)", L"Isimler için timbir haritasi (Auto / GS / XG / 55 / 88 / LA…)")));
 	if (map) {
-		map->AddCheck(IDM_MM_MAP_AUTO, LL14(L"自動 (SysEx / 曲名)", L"Auto (SysEx / title)", L"Auto (SysEx / titre)", L"Auto (SysEx / titolo)", L"Auto (SysEx / titulo)", L"자동 (SysEx / 제목)", L"自动 (SysEx / 曲名)", L"تلقائي (SysEx / عنوان)", L"Авто (SysEx / название)", L"Auto (SysEx / Titel)", L"Auto (SysEx / titulo)", L"Auto (SysEx / titel)", L"Auto (SysEx / tytul)", L"Otomatik (SysEx / baslik)"), m_mapForce == 0);
+		map->AddCheck(IDM_MM_MAP_AUTO, LL14(L"自動 (SysEx / 曲名)", L"Auto (SysEx / title)", L"Auto (SysEx / titre)", L"Auto (SysEx / titolo)", L"Auto (SysEx / título)", L"자동 (SysEx / 제목)", L"自动 (SysEx / 曲名)", L"تلقائي (SysEx / عنوان)", L"Авто (SysEx / название)", L"Auto (SysEx / Titel)", L"Auto (SysEx / título)", L"Auto (SysEx / titel)", L"Auto (SysEx / tytul)", L"Otomatik (SysEx / baslik)"), m_mapForce == 0);
 		map->AddCheck(IDM_MM_MAP_GS, L"GS", m_mapForce == 1);
 		map->AddCheck(IDM_MM_MAP_XG, L"XG", m_mapForce == 2);
 		map->AddSeparator();
@@ -6955,14 +6955,14 @@ void CMidiMonitorDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 		}
 	}
 	CCustomPopupMenu* openSub = menu.AddSubMenu(
-		LL14(L"開く", L"Open", L"Ouvrir", L"Apri", L"Abrir", L"열기", L"打开", L"فتح", L"Открыть", L"Offnen", L"Abrir", L"Openen", L"Otworz", L"Ac"),
-		LL14(L"イコライザ／ピアノロール／アナライザ／VSTホスト／操作ガイド", L"Equalizer / piano roll / analyzer / VST host / guide", L"Egaliseur / piano roll / analyseur / hote VST / guide", L"Equalizzatore / piano roll / analizzatore / host VST / guida", L"Ecualizador / piano roll / analizador / host VST / guia", L"이퀄라이저/피아노 롤/분석기/VST 호스트/가이드", L"均衡器/钢琴卷帘/分析器/VST主机/指南", L"المعادل / البيانو / المحلل / مضيف VST / الدليل", L"Эквалайзер / пианоролл / анализатор / хост VST / руководство", L"Equalizer / Piano-Roll / Analyzer / VST-Host / Anleitung", L"Equalizador / piano roll / analisador / host VST / guia", L"Equalizer / piano-roll / analyser / VST-host / gids", L"Equalizer / piano roll / analizator / host VST / przewodnik", L"Equalizer / piano roll / analizor / VST host / kilavuz"));
+		LL14(L"開く", L"Open", L"Ouvrir", L"Apri", L"Abrir", L"열기", L"打开", L"فتح", L"Открыть", L"Öffnen", L"Abrir", L"Openen", L"Otworz", L"Ac"),
+		LL14(L"イコライザ／ピアノロール／アナライザ／VSTホスト／操作ガイド", L"Equalizer / piano roll / analyzer / VST host / guide", L"Égaliseur / piano roll / analyseur / hote VST / guide", L"Equalizzatore / piano roll / analizzatore / host VST / guida", L"Ecualizador / piano roll / analizador / host VST / guia", L"이퀄라이저/피아노 롤/분석기/VST 호스트/가이드", L"均衡器/钢琴卷帘/分析器/VST主机/指南", L"المعادل / البيانو / المحلل / مضيف VST / الدليل", L"Эквалайзер / пианоролл / анализатор / хост VST / руководство", L"Equalizer / Piano-Roll / Analyzer / VST-Host / Anleitung", L"Equalizador / piano roll / analisador / host VST / guia", L"Equalizer / piano-roll / analyser / VST-host / gids", L"Equalizer / piano roll / analizator / host VST / przewodnik", L"Equalizer / piano roll / analizor / VST host / kılavuz"));
 	if (openSub) {
-		openSub->AddCommand(ID_MP_OPEN_EQ, LL14(L"イコライザを開く", L"Open equalizer", L"Ouvrir l'egaliseur", L"Apri equalizzatore", L"Abrir ecualizador", L"이퀄라이저 열기", L"打开均衡器", L"فتح المعادل", L"Открыть эквалайзер", L"Equalizer öffnen", L"Abrir equalizador", L"Equalizer openen", L"Otworz equalizer", L"Equalizeri ac"));
+		openSub->AddCommand(ID_MP_OPEN_EQ, LL14(L"イコライザを開く", L"Open equalizer", L"Ouvrir l'égaliseur", L"Apri equalizzatore", L"Abrir ecualizador", L"이퀄라이저 열기", L"打开均衡器", L"فتح المعادل", L"Открыть эквалайзер", L"Equalizer öffnen", L"Abrir equalizador", L"Equalizer openen", L"Otworz equalizer", L"Equalizeri ac"));
 		openSub->AddCommand(ID_MP_OPEN_PIANOROLL, LL14(L"ピアノロールを開く", L"Open piano roll", L"Ouvrir le piano roll", L"Apri piano roll", L"Abrir piano roll", L"피아노 롤 열기", L"打开钢琴卷帘", L"فتح لفافة البيانو", L"Открыть пианоролл", L"Piano-Roll öffnen", L"Abrir piano roll", L"Piano-roll openen", L"Otworz piano roll", L"Piyano rolunu ac"));
 		openSub->AddCommand(ID_MP_OPEN_ANALYZER, LL14(L"アナライザを開く", L"Open analyzer", L"Ouvrir l'analyseur", L"Apri analizzatore", L"Abrir analizador", L"분석기 열기", L"打开分析器", L"فتح المحلل", L"Открыть анализатор", L"Analyzer öffnen", L"Abrir analisador", L"Analyzer openen", L"Otworz analizator", L"Analizoru ac"));
 		openSub->AddCommand(ID_MP_OPEN_VSTHOST, LL14(L"VSTホストを開く", L"Open VST host", L"Ouvrir l'hote VST", L"Apri host VST", L"Abrir host VST", L"VST 호스트 열기", L"打开 VST 主机", L"فتح مضيف VST", L"Открыть хост VST", L"VST-Host öffnen", L"Abrir host VST", L"VST-host openen", L"Otworz host VST", L"VST hostu ac"));
-		openSub->AddCommand(ID_MP_OPEN_WRD, LL14(L"WRD画面を開く", L"Open WRD screen", L"Ouvrir ecran WRD", L"Apri schermo WRD", L"Abrir pantalla WRD", L"WRD 화면 열기", L"打开WRD画面", L"فتح شاشة WRD", L"Открыть экран WRD", L"WRD-Bildschirm öffnen", L"Abrir tela WRD", L"WRD-scherm openen", L"Otworz ekran WRD", L"WRD ekranini ac"));
+		openSub->AddCommand(ID_MP_OPEN_WRD, LL14(L"WRD画面を開く", L"Open WRD screen", L"Ouvrir écran WRD", L"Apri schermo WRD", L"Abrir pantalla WRD", L"WRD 화면 열기", L"打开WRD画面", L"فتح شاشة WRD", L"Открыть экран WRD", L"WRD-Bildschirm öffnen", L"Abrir tela WRD", L"WRD-scherm openen", L"Otworz ekran WRD", L"WRD ekranini ac"));
 		openSub->AddCommand(ID_HELP_SHOWSHEET, LL14(L"操作ガイド", L"Operation guide", L"Guide d'utilisation", L"Guida operativa", L"Guía de operación", L"조작 가이드", L"操作指南", L"دليل التشغيل", L"Руководство", L"Bedienungsanleitung", L"Guia de operação", L"Handleiding", L"Przewodnik", L"İşlem kılavuzu"));
 	}
 

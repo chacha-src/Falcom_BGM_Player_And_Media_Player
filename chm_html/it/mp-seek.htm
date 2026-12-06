@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="it">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Leggere la barra di posizione</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommario</a></div>
+<div class="langbar"><a href="../ja/mp-seek.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/mp-seek.htm">English</a> &nbsp;|&nbsp; <a href="../fr/mp-seek.htm">Français</a> &nbsp;|&nbsp; <b>Italiano</b> &nbsp;|&nbsp; <a href="../es/mp-seek.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/mp-seek.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/mp-seek.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/mp-seek.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/mp-seek.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/mp-seek.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/mp-seek.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/mp-seek.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/mp-seek.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/mp-seek.htm">Türkçe</a></div>
+
+<h1>Leggere la barra di posizione</h1>
+
+<p class="lead">La barra di posizione non è solo un'asta per spostare la riproduzione. Vi si disegnano più strati di informazioni: quando sai leggerli, vedi a colpo d'occhio dove sta che cosa nel brano.</p>
+<h2>Gli strati</h2>
+<pre class="fig">┌────────────────────────────────────┐
+│  Panoramica della forma d'onda (fondo)   │
+│  ┃ ┃ ┃ ┃  griglia (Alt+trascina, allinea)│
+│  ┊ ┊ ┊     marcatori LRC ciano (clic)    │
+│  ████rosa = loop██  A blu──B  ♥ posizione│
+└────────────────────────────────────┘</pre>
+<dl>
+<dt>Panoramica della forma d'onda</dt>
+<dd>È la forma del volume del brano. Si riempie in tempo reale mentre ascolti. Per i file WAV viene sostituita da una vista dell'intero file. Dal clic destro si accende e si spegne.</dd>
+<dt>Griglia dei battiti</dt>
+<dd>Linee verticali sottili che segnano i battiti. Nascono dal tempo misurato in <a href="bpm.htm">Misurare il BPM</a>. Se le linee non cadono sul battito vero, tieni premuto <kbd>Alt</kbd> e trascina sulla barra di posizione per correggere lo scarto. Questo aggiustamento si ricorda per brano, insieme al BPM e alla chiave.</dd>
+<dt>Marcatori LRC</dt>
+<dd>Linee ciano sottili con i tempi del file dei testi. Un clic salta all'inizio di quella riga; sono anche comodi come candidati per l'A-B. Passando il mouse compare una lente su quella zona.</dd>
+<dt>Intervallo di loop (rosa)</dt>
+<dd>È l'intervallo di loop della BGM di gioco: una fascia rosa con le sue maniglie. Con la spunta di blocco le maniglie restano ferme e non si spostano per sbaglio (bloccate per impostazione predefinita).</dd>
+<dt>Intervallo A-B (blu)</dt>
+<dd>L'intervallo di ripetizione che decidi tu. Colore e maniglie sono diversi dal loop, quindi non si confondono.</dd>
+<dt>Nastro dello spettro</dt>
+<dd>Sopra la barra di posizione corre una visualizzazione sottile delle frequenze. Si segue a occhio come cresce il brano.</dd>
+</dl>
+<h2>Che cosa fa il mouse</h2>
+<ul>
+<li><b>Clic</b> …… va a quella posizione.</li>
+<li><b>Passaggio</b> …… un suggerimento mostra il tempo in quel punto.</li>
+<li><b>Trascinamento</b> …… sposta le maniglie del loop o dell'A-B.</li>
+<li><kbd>Alt</kbd>+<b>trascinamento</b> …… sposta la posizione della griglia dei battiti.</li>
+<li><b>Clic destro</b> …… regolazione fine di posizione, loop e A-B, impostazione dei punti A e B, aggiunta di un cue, accensione e spegnimento della forma d'onda.</li>
+</ul>
+<h2>Quanti giri ha fatto l'A-B</h2>
+<p>Mentre l'intervallo A-B si ripete, il numero dopo <code>L</code> conta i giri. Serve da riferimento quando vuoi ripetere una frase finché non la sai.</p>
+<div class="tip"><span class="label">Suggerimento</span>
+<p>Se la forma d'onda è troppo minuta per leggerla, apri l'<a href="analyzer.htm">analizzatore di forma d'onda e spettro</a>. Lì vedi insieme una forma d'onda grande che scorre e la risposta in frequenza.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Griglia dei battiti e chiave si salvano per brano in <code>SongParams.dat</code> e tornano alla riproduzione successiva. Se un aggiustamento sembra sparito, controlla lo stato per brano (la stella) in <a href="fileinfo.htm">Vedere e correggere le informazioni del file</a>.</p>
+</div>
+<div class="related"><span class="label">Vedi anche</span><ul><li><a href="mp-cues.htm">Cue, A-B e tempo di pratica</a></li><li><a href="bpm.htm">Misurare il BPM</a></li><li><a href="lyrics.htm">Mostrare i testi</a></li><li><a href="analyzer.htm">Analizzatore di forma d'onda e spettro</a></li><li><a href="details.htm">Dettagli di riproduzione</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Indietro: <a href="mp-transport.htm">Riproduzione, stop e volume</a></span>
+<span class="next">Avanti: <a href="mp-cues.htm">Cue, A-B e tempo di pratica</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommario</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lettore « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

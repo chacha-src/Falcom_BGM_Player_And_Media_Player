@@ -1,0 +1,61 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>测量 BPM</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/bpm.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/bpm.htm">English</a> &nbsp;|&nbsp; <a href="../fr/bpm.htm">Français</a> &nbsp;|&nbsp; <a href="../it/bpm.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/bpm.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/bpm.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/bpm.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/bpm.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/bpm.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/bpm.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/bpm.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/bpm.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/bpm.htm">Türkçe</a></div>
+
+<h1>测量 BPM</h1>
+
+<p class="lead">BPM 是每分钟的拍数，也就是曲子的快慢。测得的 BPM 可以用来画进度条上的节拍网格，也可以用来决定交叉淡化的秒数。</p>
+<div class="shot">
+<img src="../img/bpm.png" alt="BPM 检测">
+<p class="cap">BPM 检测</p>
+</div>
+<h2>测量步骤</h2>
+<ol>
+<li>按媒体播放器底栏的「BPM」按钮。</li>
+<li>播放曲子（或使用电脑里正在响的声音）。</li>
+<li>勾上测量后，就会边听边开始测。</li>
+<li>播放一会儿，等数字稳定下来，再取消勾选。</li>
+<li>取消勾选时的数值，会反映到节拍网格和导出交叉淡化的秒数上。</li>
+</ol>
+<h2>测得的数值用在哪里</h2>
+<dl>
+<dt>节拍网格</dt>
+<dd>进度条上会画出拍的竖线。这样就能按「再过 4 小节」这种感觉来定位置。见 <a href="mp-seek.htm">怎样看进度条</a>。</dd>
+<dt>对齐拍的位置</dt>
+<dd>线的位置和实际的拍对不上时，在进度条上按住 <kbd>Alt</kbd> 拖动即可挪开。这项调整会和 BPM 一起按曲记住。</dd>
+<dt>交叉淡化的秒数</dt>
+<dd>知道速度之后，就比较容易定出在拍的分界上自然接上的秒数。<a href="crossfade.htm">连续播放交叉淡化</a> 和 <a href="export.htm">音频导出（WAV / mp3 / FLAC）</a> 两边都能用上。</dd>
+<dt>±拍的操作</dt>
+<dd><a href="djpad.htm">用 DJ 垫来玩</a> 的「±拍」就会正确地起作用。</dd>
+</dl>
+<h2>想当作节拍器来用时</h2>
+<p>若想让声音响起来、跟着练习，适合用 <a href="tuner.htm">调音练习场</a> 的点击（节拍器）。可以选择 BPM 和拍号，只有每一小节的第一拍用较高的音。</p>
+<h2>记住的数值去了哪里</h2>
+<p>BPM、拍的偏差，以及调性，会按曲保存在 <code>SongParams.dat</code> 里，下次播放时会回来。认真测过一次之后，以后就可以一直用。</p>
+<div class="tip"><span class="label">提示</span>
+<p>电脑里其他软件正在响的声音也可以测。想知道视频网站上那首曲子的速度时也能用。</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>速度中途会变的曲子，或拍点不明显的曲子，有时测不好。这时请只播放拍点清楚的那一段。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="mp-seek.htm">怎样看进度条</a></li><li><a href="crossfade.htm">连续播放交叉淡化</a></li><li><a href="djpad.htm">用 DJ 垫来玩</a></li><li><a href="tuner.htm">调音练习场</a></li><li><a href="tools.htm">各种附属工具</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="djpad.htm">用 DJ 垫来玩</a></span>
+<span class="next">下一页: <a href="midi.htm">用 MIDI 键盘操作</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

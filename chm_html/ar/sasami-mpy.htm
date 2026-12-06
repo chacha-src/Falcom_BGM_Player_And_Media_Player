@@ -1,0 +1,121 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ar" dir="rtl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>أوامر SASAMI .mpy (كلها)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">المحتويات</a></div>
+<div class="langbar"><a href="../ja/sasami-mpy.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpy.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpy.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpy.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpy.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mpy.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mpy.htm">中文</a> &nbsp;|&nbsp; <b>العربية</b> &nbsp;|&nbsp; <a href="../ru/sasami-mpy.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mpy.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpy.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mpy.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mpy.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mpy.htm">Türkçe</a></div>
+
+<h1>أوامر SASAMI .mpy (كلها)</h1>
+
+<p class="lead">نضع كل الأوامر حين ينشر kbsasami ‏.mpy إلى SMF وينطقه. ‏64 مسارًا أو المنفذ المزدوج في <a href="sasami-mpw2.htm">فرق .mpw2</a>، وربط VST في <a href="sasami-mpsmv.htm">فرق .mpsmv</a>.</p>
+<h2>شكل الملف</h2>
+<ul>
+<li>بلا رقم سحري (البداية مؤشر المسار). بايت النسخة 0x80/0x81 (مثل 0x33 0x75).</li>
+<li>‏0x82=منفذ MIDI مزدوج، و0x83=واسع (1 يعني 64 مسارًا). الكلاسيكي .mpy هو 32 مسارًا ومؤشر 16bit (ch0 عند الإزاحة 0، ومن ch32 فصاعدًا 0x100).</li>
+<li>اسم المقطع من 0x160 بصيغة Shift-JIS ‏64×3 (العنوان／المؤلف／التعليق).</li>
+<li>التدفق من قرب 0x200. العنوان هو إزاحة الملف＋0x1000.</li>
+<li>الأمر أساسًا 3 بايتات. ‏cmd13/14/15 و37 و46 و47 هي 4 بايتات. ‏cmd36/40 طول متغيّر.</li>
+<li>معامل القفز (cmd10/24) مطلق 16bit (0x1xxx). ‏0xF0 ينهي المسار.</li>
+</ul>
+<h2>الخريطة</h2>
+<p>‏GS/XG/55/88 وغيرها عند التشغيل هي <code>kbsasami.midimode</code> و«وضع مصدر الصوت في Sasami☆Mi» في قائمة التشغيل. حتى الأمر بالرقم نفسه قد يستخدم b1 في 88map وb2 في 55map (cmd2/5/7/12).</p>
+<h2>الأوامر الثنائية (كلها)</h2>
+<table class="grid">
+<tr><th>cmd</th><th>الطول</th><th>الاسم</th><th>العمل</th></tr>
+<tr><td>0</td><td>—</td><td>النهاية</td><td>إيقاف المسار. لا يوضع في المنتصف.</td></tr>
+<tr><td>1</td><td>3</td><td>NOTE</td><td>إيقاف السابقة ثم تشغيل نغمة. ‏b1=الصوت، وb2=الانتظار. السرعة هي cmd19. نغمة Composer.</td></tr>
+<tr><td>2</td><td>3</td><td>PROG</td><td>البرنامج. ‏88 هو b1، و55/GM هو b2. ‏<code>@n</code> / <code>@n:m</code> / <code>@PROG</code>.</td></tr>
+<tr><td>3</td><td>3</td><td>TIE</td><td>يمد الصوت فقط (انتظار b2). ‏<code>^</code>.</td></tr>
+<tr><td>4</td><td>3</td><td>MASTERVOL</td><td>‏GS LCD＋GS 40 00 04＋GM Master. مستوى الصوت الكلي.</td></tr>
+<tr><td>5</td><td>3</td><td>TRACKVOL</td><td>‏CC7. ‏88=b1، و55=b2. ‏<code>v</code> / <code>@V</code> / ‏Vol المدوّنة.</td></tr>
+<tr><td>6</td><td>3</td><td>MOD</td><td>‏CC1 (مسار MICP). ‏<code>@MOD</code> في Composer هو cmd41.</td></tr>
+<tr><td>7</td><td>3</td><td>BANK</td><td>‏CC0/32. يفرّق b1/b2 بالخريطة. بنك <code>@BANK</code> / <code>@n:m</code>.</td></tr>
+<tr><td>8</td><td>3</td><td>REST</td><td>إيقاف السابقة ثم انتظار. <code>r</code>. ‏<code>r</code> في ch10 له لهجة تصير رايد.</td></tr>
+<tr><td>9</td><td>3</td><td>TEMPO</td><td>‏w1=T. ميتا SMF ‏0x51. ‏<code>t</code> / <code>T</code>.</td></tr>
+<tr><td>10</td><td>3</td><td>JUMP</td><td>‏w1=عنوان مطلق. ‏0xF0＝النهاية. القفز إلى الخلف يُسجَّل بداية حلقة. <code>J</code>.</td></tr>
+<tr><td>11</td><td>3</td><td>PITCH</td><td>انحناء طبقة 14bit (b1,b2). ‏<code>@P</code> / ‏Pitch المدوّنة.</td></tr>
+<tr><td>12</td><td>3</td><td>PAN</td><td>‏CC10. ‏88 هو b2، وغير ذلك b1. ‏<code>P64</code>.</td></tr>
+<tr><td>13</td><td>4</td><td>LAREV</td><td>‏GS SysEx 10 00 01 + 3 بايتات. خط <code>@L</code>.</td></tr>
+<tr><td>14</td><td>4</td><td>REVERB</td><td>نوع الصدى ومستواه في GS/XG. ‏b1/b2/b3.</td></tr>
+<tr><td>15</td><td>4</td><td>CHORUS</td><td>جوقة GS/XG.</td></tr>
+<tr><td>16</td><td>3</td><td>WHAT1 / H</td><td>الأصل قطعة داخلية (لا تُخرج MIDI). ‏<code>H</code> في MICP.</td></tr>
+<tr><td>17</td><td>3</td><td>REV SEND</td><td>CC91。<code>I</code> / <code>@REV</code>。</td></tr>
+<tr><td>18</td><td>3</td><td>CHO SEND</td><td>CC93。<code>@CHO</code>。</td></tr>
+<tr><td>19</td><td>3</td><td>VEL</td><td>سرعة النغمات التالية. جزء من <code>v</code>.</td></tr>
+<tr><td>20</td><td>3</td><td>PEDON</td><td>CC64=127。<code>@PEDON</code>。</td></tr>
+<tr><td>21</td><td>3</td><td>PEDOFF</td><td>CC64=0。<code>@PEDOFF</code>。</td></tr>
+<tr><td>22</td><td>3</td><td>WHAT2</td><td>عمل داخلي في الأصل فقط.</td></tr>
+<tr><td>23</td><td>3</td><td>LOOP START</td><td>العدد b1 إلى المكدس. <code>|:n</code>.</td></tr>
+<tr><td>24</td><td>3</td><td>LOOP END</td><td>ينقص العدد، وإن بقي ذهب إلى dest. وإذا نفد فإلى التالي. <code>:|</code>.</td></tr>
+<tr><td>25</td><td>3</td><td>NOP</td><td>تخطي قراءة 3 بايتات.</td></tr>
+<tr><td>26</td><td>3</td><td>PICH2</td><td>عرض انحناء الطبقة RPN (CC101/100/6).</td></tr>
+<tr><td>27</td><td>3</td><td>WHAT4</td><td>تتمة CC6＋RPN null.</td></tr>
+<tr><td>28</td><td>3</td><td>TITL</td><td>‏11 حرفًا من الترويسة 0xC0 إلى GS LCD.</td></tr>
+<tr><td>29</td><td>3</td><td>KAKU1</td><td>جزء الطبل. XG هو CC0، وGS هو 40 1x 15.</td></tr>
+<tr><td>30</td><td>3</td><td>KAKU2</td><td>GS 40 1x 30。</td></tr>
+<tr><td>31</td><td>3</td><td>KAKU3</td><td>GS 40 1x 36。</td></tr>
+<tr><td>32</td><td>3</td><td>KAKU4</td><td>GS 40 1x 32。</td></tr>
+<tr><td>33</td><td>3</td><td>KAKU5</td><td>GS 40 1x 33。</td></tr>
+<tr><td>34</td><td>3</td><td>EXPR</td><td>‏CC11. ‏<code>@EXP</code> / ‏Exp المدوّنة.</td></tr>
+<tr><td>35</td><td>3</td><td>MD5588</td><td>‏XG فقط CC32=b1+1، وCC0=0.</td></tr>
+<tr><td>36</td><td>متغيّر</td><td>SYSEX</td><td>‏0xF0..0xF7 كما هي، أو مع مجموع تحقق GS. ‏<code>@EX</code>. النهاية 0xFF.</td></tr>
+<tr><td>37</td><td>4</td><td>NRPN</td><td>CC99/98/6。<code>@NRPN msb,lsb,data</code>。</td></tr>
+<tr><td>38</td><td>3</td><td>PORT1</td><td>من هنا يُرسل هذا المسار إلى منفذ MIDI 2.</td></tr>
+<tr><td>39</td><td>3</td><td>MAPKILL</td><td>إذا طابق b1 الخريطة الحالية انتهى المسار (جزء خاص بالآلة).</td></tr>
+<tr><td>40</td><td>متغيّر</td><td>MAP SYSEX</td><td>‏SysEx فقط حين يطابق عمود الوسم الخريطة الحالية.</td></tr>
+<tr><td>41</td><td>3</td><td>CC</td><td>‏CC اعتباطي b1=الرقم، وb2=القيمة. <code>@CC</code> (Composer هو .mpsmv).</td></tr>
+<tr><td>42</td><td>3</td><td>PROG2</td><td>برنامج لـ XG／GM الجديد.</td></tr>
+<tr><td>43</td><td>3</td><td>BANK2</td><td>‏XG CC32 / ‏GM الجديد CC0.</td></tr>
+<tr><td>44</td><td>3</td><td>VOL2</td><td>‏CC7 في XG／GM الجديد.</td></tr>
+<tr><td>45</td><td>3</td><td>PAN2</td><td>‏CC10 في XG／GM الجديد.</td></tr>
+<tr><td>46</td><td>4</td><td>SOFTVIB</td><td>mode وdelay وdepth. للكتابة اليدوية. <code>@SVIB</code> في Composer يُفصَّل.</td></tr>
+<tr><td>47</td><td>4</td><td>PORTA</td><td>semi+64 وdelay وglide. للكتابة اليدوية. <code>@SPORTA</code> يُفصَّل.</td></tr>
+</table>
+<h2>Composer / MML (الكلاسيكي .mpy)</h2>
+<table class="grid">
+<tr><th>Composer / MML</th><th>الأمر الناتج</th><th>ملاحظة</th></tr>
+<tr><td><code>#n</code> / <code>[midiCh:dataArea]</code></td><td>المسار＋قناة MIDI</td><td>‏1..32. صيغة DO--.MPY ممكنة أيضًا</td></tr>
+<tr><td><code>TIT"…"</code></td><td>الترويسة＋cmd28</td><td>Shift-JIS</td></tr>
+<tr><td><code>cdefgab</code>، والنقطة، وثلاثية <code>(3</code></td><td>cmd1</td><td>قناة الطبل ch10 لهجة s/b/h</td></tr>
+<tr><td><code>r</code></td><td>cmd8</td><td>في ch10 قد يصير رايد</td></tr>
+<tr><td><code>^</code></td><td>cmd3</td><td></td></tr>
+<tr><td><code>t</code> / <code>T</code></td><td>cmd9</td><td>‏Tempo المدوّنة</td></tr>
+<tr><td><code>v</code> / <code>@V</code></td><td>cmd5 / cmd19</td><td>شريط Vol</td></tr>
+<tr><td><code>P</code></td><td>cmd12</td><td>‏0=يسار و64=وسط و127=يمين. القيمة الثانوية <code>P64:85</code> تُتجاهل</td></tr>
+<tr><td><code>@P</code></td><td>cmd11</td><td>‏14bit، و8192=الوسط. شريط Pitch</td></tr>
+<tr><td><code>@n</code> / <code>@n:m</code></td><td>cmd2（±cmd7）</td><td>البرنامج:البنك</td></tr>
+<tr><td><code>@PROG</code> / <code>@BANK</code></td><td>cmd2 / cmd7</td><td>إذا كُتب لـ VST صار .mpsmv</td></tr>
+<tr><td><code>@METER</code> / <code>@TS</code></td><td>(لا يظهر في المتن)</td><td>الميزان هو .mpsmv. في الكلاسيكي غالبًا يُتجاهل</td></tr>
+<tr><td><code>@RPN</code></td><td>عمود RPN</td><td>‏Exc/RPN المدوّنة</td></tr>
+<tr><td><code>@NRPN</code></td><td>cmd37</td><td></td></tr>
+<tr><td><code>@EX</code></td><td>cmd36</td><td>اسم أو F0…F7</td></tr>
+<tr><td><code>@PEDON</code> / <code>@PEDOFF</code></td><td>cmd20 / 21</td><td></td></tr>
+<tr><td><code>|:n</code> … <code>:|</code></td><td>cmd23 / 24</td><td>درجة واحدة .mpy. من درجتين فأكثر .mpw2</td></tr>
+<tr><td><code>｛:n … ｝:</code></td><td>نشر النص</td><td>الكلاسيكي يصف. الحفظ الأصلي .mpsmv</td></tr>
+<tr><td><code>Q</code> / <code>J</code></td><td>cmd10</td><td>حلقة لينة. ‏0xE000 يُرقَّع إلى |: في رأس المقطع</td></tr>
+<tr><td>أنواع <code>@SVIB</code></td><td>تفصيل (cmd11/5/12)</td><td>لا يستخدم cmd46. الصيغة لا تتغيّر بهذا وحده</td></tr>
+<tr><td><code>;MIDI</code></td><td>وضع MIDI</td><td>إذا لم يوجد صف OPNA فـ MIDI</td></tr>
+</table>
+<h2>متى يختار Composer ‏.mpy</h2>
+<p>بلا ربط VST، وبلا أصلي <code>｛:</code>، وبلا أنواع <code>@CC</code>، وتداخل الحلقة حتى درجة واحدة. القاعدة نفسها في Save As للمدوّنة.</p>
+<div class="tip"><span class="label">تلميح</span>
+<p>‏kbsasami يستطيع تفسير cmd41/46/47 في .mpy أيضًا. أنواع <code>@CC</code> في Composer تصير .mpsmv＋cmd41 من أجل التوافق. <code>@SVIB</code> يُفصَّل في أي صيغة، ولا يُخرج cmd46/47.</p>
+</div>
+<div class="related"><span class="label">انظر أيضًا</span><ul><li><a href="sasami-composer.htm">التأليف «Sasami☆Mi»</a></li><li><a href="sasami-fpy.htm">أوامر SASAMI .fpy (كلها)</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — الفرق عن .fpy</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — الفرق عن .mpy</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — الفرق عن .mpw2</a></li><li><a href="kpi.htm">زيادة الصيغ المدعومة بملحقات KPI</a></li><li><a href="formats.htm">الصيغ والعناوين المدعومة</a></li><li><a href="midi-monitor.htm">مراقب FM/MIDI</a></li><li><a href="vst-midi.htm">تشغيل .mid بمصدر VST</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; السابق: <a href="sasami-fpy2.htm">SASAMI .fpy2 — الفرق عن .fpy</a></span>
+<span class="next">التالي: <a href="sasami-mpw2.htm">SASAMI .mpw2 — الفرق عن .mpy</a> &#187;</span>
+<span class="up"><a href="index.htm">المحتويات</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">مشغّل الوسائط Raira (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

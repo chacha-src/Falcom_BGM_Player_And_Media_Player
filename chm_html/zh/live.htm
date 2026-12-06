@@ -1,0 +1,66 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>进行直播</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/live.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/live.htm">English</a> &nbsp;|&nbsp; <a href="../fr/live.htm">Français</a> &nbsp;|&nbsp; <a href="../it/live.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/live.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/live.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/live.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/live.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/live.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/live.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/live.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/live.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/live.htm">Türkçe</a></div>
+
+<h1>进行直播</h1>
+
+<p class="lead">勾选 <a href="capture.htm">录制画面</a> 中的「Live」后，不再生成 MP4，而是把影像和声音送到直播目的地。支持 YouTube Live、Niconico，以及自己指定 URL 的自定义 RTMP。</p>
+<h2>事先要准备的东西</h2>
+<div class="note"><span class="label">注意</span>
+<p>进行直播时，可执行文件所在的位置必须有 <b>ffmpeg.exe</b>。若没有，可以从直播界面取得官方构建，并放在那里。没有它，直播就不会开始。</p>
+</div>
+<h2>送到 YouTube Live</h2>
+<ol>
+<li>输入 Google 的 OAuth Client ID 和 Secret。</li>
+<li>执行认证，与账户连上。</li>
+<li>建立直播场次。决定标题和公开范围（公开、不公开列出、私人）。</li>
+<li>按开始直播。</li>
+</ol>
+<p>第一次试的时候，把公开范围设为<b>私人</b>比较稳妥。确认好画面和音量之后，再改成公开。</p>
+<h2>送到 Niconico / 自定义 RTMP</h2>
+<ol>
+<li>打开直播网站的直播页面，确认 RTMP 的 URL 和流密钥。</li>
+<li>把这两项填入本界面。</li>
+<li>按开始直播。</li>
+</ol>
+<h2>声音的品质</h2>
+<p>可以选择 AAC 的配置。</p>
+<ul>
+<li><b>128 kbps</b> …… 用于普通的直播。</li>
+<li><b>192 kbps</b> …… 想把音乐听得更干净时。</li>
+<li><b>低延迟 96 kbps</b> …… 想把延迟做小时。</li>
+</ul>
+<h2>把直播画面布置好</h2>
+<ul>
+<li>用 <a href="capture.htm">录制画面</a> 的窗口合成，可以把游戏画面和媒体播放器排在一起。</li>
+<li><a href="remote.htm">用手机或电脑来操作</a> 的 <code>/overlay</code> 是用来做透明曲名显示的简易 HTML。可以放进 OBS 的浏览器源。</li>
+<li>正在播放的曲名也可以写成 <code>nowplaying.txt</code>。见 <a href="tools.htm">各种附属工具</a>。</li>
+<li>想让换曲更自然时，<a href="crossfade.htm">连续播放交叉淡化</a> 会起作用。</li>
+</ul>
+<div class="tip"><span class="label">提示</span>
+<p>直播时往往腾不出手。事先打开可以用手机点歌、改音量的 <a href="remote.htm">用手机或电脑来操作</a>，会很方便。想让听众来选下一首时，也可以使用共同队列。</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>打开 Live 的期间不会生成 MP4 文件。想以后再看时，请另外录像，或使用直播网站一侧的存档。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="capture.htm">录制画面</a></li><li><a href="remote.htm">用手机或电脑来操作</a></li><li><a href="device-rec.htm">录下正在播放的声音</a></li><li><a href="crossfade.htm">连续播放交叉淡化</a></li><li><a href="tools.htm">各种附属工具</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="capture.htm">录制画面</a></span>
+<span class="next">下一页: <a href="prompt.htm">用演奏提示推动曲子</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

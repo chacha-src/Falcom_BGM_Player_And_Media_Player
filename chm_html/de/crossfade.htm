@@ -1,0 +1,63 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="de">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Crossfade bei fortlaufender Wiedergabe</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhalt</a></div>
+<div class="langbar"><a href="../ja/crossfade.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/crossfade.htm">English</a> &nbsp;|&nbsp; <a href="../fr/crossfade.htm">Français</a> &nbsp;|&nbsp; <a href="../it/crossfade.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/crossfade.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/crossfade.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/crossfade.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/crossfade.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/crossfade.htm">Русский</a> &nbsp;|&nbsp; <b>Deutsch</b> &nbsp;|&nbsp; <a href="../pt/crossfade.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/crossfade.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/crossfade.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/crossfade.htm">Türkçe</a></div>
+
+<h1>Crossfade bei fortlaufender Wiedergabe</h1>
+
+<p class="lead">Ist die fortlaufende Wiedergabe an, überlappt am Ende der nächste Titel um die angegebene Sekundenzahl. Das eignet sich, wenn etwas durchlaufen soll oder die Stille zwischen Titeln stört.</p>
+<h2>So verwenden Sie ihn</h2>
+<ol>
+<li>Schalten Sie „Fortlaufende Wiedergabe“ unter <a href="mp-transport.htm">Wiedergabe, Stopp und Lautstärke</a> ein. Das ist die Voraussetzung.</li>
+<li>Setzen Sie das Häkchen beim Crossfade. Einstellen lässt sich das von der Hauptansicht und von der Media-Player-Ansicht.</li>
+<li>Tragen Sie die Überlappung in Sekunden ein. Dezimalstellen sind möglich. Vorgegeben sind 5,00 Sekunden.</li>
+<li>Hören Sie weiter, legt sich am Ende der nächste Titel darüber.</li>
+</ol>
+<h2>Wie die Titel verbunden werden</h2>
+<ul>
+<li>Nähert sich das Ende, wird der nächste Titel im Hintergrund geöffnet.</li>
+<li>Für die angegebene Dauer werden der aktuelle und der nächste Titel weich gemischt. Keiner wird zu leise, die Lautstärke sackt nicht ab.</li>
+<li>Danach ist der nächste Titel die eigentliche Wiedergabe. Das Zeichen ♪, Cover, Zeit und Tags in der Wiedergabeliste werden dabei aktualisiert.</li>
+<li>Auch das Kanalzeichen (grünes <b>MONO</b> / <b>LR</b> / <b>2.1</b> …) steht fest, sobald der nächste Titel im Hintergrund geöffnet ist, und hängt sich an die Liste. Formate, deren Kopf nicht reicht, etwa VST-MIDI oder m4a, erhalten das Zeichen wie bei der normalen Wiedergabe.</li>
+<li>Videozeilen und nicht abspielbare Zeilen werden übersprungen, es geht zum nächsten Audiotitel.</li>
+</ul>
+<h2>Unterschied zum Export-Crossfade</h2>
+<table class="grid">
+<tr><th></th><th>Crossfade bei fortlaufender Wiedergabe</th><th>Export-Crossfade</th></tr>
+<tr><td>Zweck</td><td>Den Schnitt beim Hören aufheben</td><td>Zu einer Datei verbunden speichern</td></tr>
+<tr><td>Einstellort</td><td>Häkchen und Sekunden in Hauptansicht und Media-Player</td><td>In <a href="export.htm">Audioexport (WAV / mp3 / FLAC)</a></td></tr>
+<tr><td>Ergebnis</td><td>Nur der gerade hörbare Klang ändert sich</td><td>Es entsteht eine Datei</td></tr>
+</table>
+<h2>Wenn der verbundene Klang so aufgenommen werden soll</h2>
+<p>Zusammen mit <a href="wav-save.htm">Als WAV speichern</a> wird das der Prüfmodus.</p>
+<ul>
+<li>Es wird fortlaufend an die WAV-Datei des zuerst gespielten Titels angehängt.</li>
+<li>Die Ausgabe ist fest ein klareres WAV. Es bewahrt den gehörten Klang so, wie er war.</li>
+<li>Mit Stopp wird die Datei abgeschlossen.</li>
+</ul>
+<div class="tip"><span class="label">Tipp</span>
+<p>Sollen die Titel besser ineinander übergehen, messen Sie das Tempo mit <a href="bpm.htm">BPM messen</a> und übernehmen es in die Crossfade-Sekunden, dann trifft der Schlag eher. Auch „Tonart festlegen / Camelot-Passung“ unter <a href="tools.htm">Die Begleitwerkzeuge</a> hilft, als Nächstes einen Titel mit passender Tonart zu legen.</p>
+</div>
+<div class="note"><span class="label">Hinweis</span>
+<p>Während des Crossfades werden zwei Titel zugleich erzeugt. Auf einem älteren Rechner kann das schwerer werden. Stockt der Ton, vergrößern Sie den Puffer unter <a href="render.htm">Render-Einstellungen</a>.</p>
+</div>
+<div class="related"><span class="label">Siehe auch</span><ul><li><a href="mp-transport.htm">Wiedergabe, Stopp und Lautstärke</a></li><li><a href="export.htm">Audioexport (WAV / mp3 / FLAC)</a></li><li><a href="wav-save.htm">Als WAV speichern</a></li><li><a href="bpm.htm">BPM messen</a></li><li><a href="render.htm">Render-Einstellungen</a></li><li><a href="playlist.htm">Wiedergabelisten verwenden</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Zurück: <a href="tempo-pitch.htm">Tempo und Tonhöhe ändern</a></span>
+<span class="next">Weiter: <a href="details.htm">Wiedergabedetails</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhalt</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Medienplayer „Raira“ (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

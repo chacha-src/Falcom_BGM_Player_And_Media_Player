@@ -1,0 +1,86 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Analyseur de forme d'onde et de spectre</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommaire</a></div>
+<div class="langbar"><a href="../ja/analyzer.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/analyzer.htm">English</a> &nbsp;|&nbsp; <b>Français</b> &nbsp;|&nbsp; <a href="../it/analyzer.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/analyzer.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/analyzer.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/analyzer.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/analyzer.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/analyzer.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/analyzer.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/analyzer.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/analyzer.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/analyzer.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/analyzer.htm">Türkçe</a></div>
+
+<h1>Analyseur de forme d'onde et de spectre</h1>
+
+<p class="lead">L'analyseur est l'écran pour voir le son qui joue. En haut, la forme d'onde et les indicateurs. En bas, les fréquences et la largeur gauche-droite. Plusieurs apparences : on se cale sur le style que l'on connaît.</p>
+<div class="shot">
+<img src="../img/analyzer.png" alt="Analyseur de forme d'onde et de spectre">
+<p class="cap">Analyseur de forme d'onde et de spectre</p>
+</div>
+<h2>Moitié haute — la forme d'onde</h2>
+<p>L'onde la plus récente ne commence pas au bord droit : elle commence juste à gauche de l'indicateur de niveau (et de l'indicateur d'équilibre). L'onde ne se cache pas sous les indicateurs, donc le début affiché et l'onde réelle coïncident.</p>
+<ul>
+<li><b>Onde qui défile</b> — l'onde du son coule vers le côté. La vitesse se change par le clic droit.</li>
+<li><b>Enveloppe</b> — l'ampleur est peinte en plein, comme dans un logiciel d'enregistrement.</li>
+<li><b>Centre / largeur</b> — le son du centre et la largeur gauche-droite, sur deux étages.</li>
+<li><b>Historique du niveau</b> — le niveau moyen, et une ligne de repère.</li>
+<li><b>Figer l'onde</b> — les débuts d'onde sont alignés, et l'affichage a l'air arrêté.</li>
+<li><b>Onde à rémanence</b> — le même alignement, avec une image qui persiste par-dessus.</li>
+</ul>
+<h2>Les indicateurs du bord droit</h2>
+<ul>
+<li><b>Indicateur de niveau</b> — le niveau moyen, et la marque du plus fort. Clic droit « Indicateur », ou <kbd>M</kbd>, pour le masquer.</li>
+<li><b>Équilibre gauche-droite</b> — les deux côtés sont-ils alignés. Même si le niveau est masqué, cet indicateur reste. Quand les deux sont affichés, l'équilibre est à gauche du niveau. Si seul le niveau est masqué, l'équilibre passe au bord droit.</li>
+<li>Le défilement de l'onde commence au bord gauche des indicateurs affichés.</li>
+</ul>
+<h2>Moitié basse — fréquences et largeur</h2>
+<p>On choisit dans le clic droit « Affichage du bas ». En 3D simplifiée, les mêmes types se dessinent.</p>
+<ul>
+<li><b>Réponse en fréquence</b> — la courbe du grave à l'aigu. Des apparences courantes (Ozone, Cubase, SPAN, etc.) sont aussi proposées.</li>
+<li><b>Barres par bande</b> — l'équilibre du moment, du grave à l'aigu, coupé en bandes. Utile pour voir comment une pièce sonne.</li>
+<li><b>Spectrogramme</b> — une carte de la façon dont le grave et l'aigu bougent à mesure que le temps avance.</li>
+<li><b>Mouvement gauche-droite</b> — si les deux côtés vont dans le même sens, cela se voit à la verticale ; en sens inverse, à l'horizontale.</li>
+<li><b>Largeur (densité)</b> — on voit la largeur gauche-droite, et si le son se rapproche du centre.</li>
+<li><b>Gauche-droite par bande</b> — pour vérifier, par exemple, que seul le grave est décalé.</li>
+<li><b>Décalage par bande</b> — pour chaque bande, les deux côtés vont-ils dans le même sens, ou en sens inverse.</li>
+</ul>
+<h2>Disposition</h2>
+<p>Pour la réponse en fréquence, le clic droit propose : superposition, partage haut-bas, partage gauche-droite, 2×2, 2×4. Pratique quand on veut voir un par un les canaux d'une source qui en a beaucoup.</p>
+<h2>Superposition d'égaliseur</h2>
+<p>Les 15 curseurs de <a href="eq.htm">Égaliseur et modèles d'environnement</a> peuvent se dessiner par-dessus les bosses de fréquence. On voit à l'œil « le curseur que je tiens agit sur quelle bosse » : régler l'égaliseur devient bien plus simple.</p>
+<h2>Commandes au clavier</h2>
+<table class="grid">
+<tr><th>Touche</th><th>Effet</th></tr>
+<tr><td><kbd>W</kbd></td><td>Enchaîne les types de dessin du haut</td></tr>
+<tr><td><kbd>S</kbd></td><td>Enchaîne les types de dessin du bas</td></tr>
+<tr><td><kbd>M</kbd></td><td>Affiche ou masque l'indicateur de niveau (l'équilibre reste)</td></tr>
+<tr><td><kbd>F</kbd></td><td>Fige l'affichage</td></tr>
+<tr><td><kbd>P</kbd></td><td>Bascule le maintien de crête</td></tr>
+<tr><td><kbd>E</kbd></td><td>Bascule la superposition d'égaliseur</td></tr>
+<tr><td><kbd>Space</kbd> / double-clic</td><td>Remet les crêtes à zéro</td></tr>
+</table>
+<h2>Lire avec la souris</h2>
+<p>Le survol de l'affichage donne en chiffres la hauteur (grave à aigu) et le niveau de cet endroit. En affichage partagé, ce sont les valeurs du panneau sous le curseur.</p>
+<h2>3D simplifiée</h2>
+<p>Le clic droit « Affichage du panneau haut » ou « Affichage du panneau bas » bascule vers Soft3D. Glisser change le point de vue, la molette zoome, <kbd>0</kbd> remet le point de vue. L'onde, les barres et l'affichage de la largeur se voient en volume, du même type.</p>
+<h2>Garder une image</h2>
+<p>« Pochette spectro » dans <a href="tools.htm">Les outils fournis</a> enregistre l'affichage de l'analyseur en image. Utile pour garder l'ambiance d'un morceau sous forme de dessin.</p>
+<div class="tip"><span class="label">Conseil</span>
+<p>Même si l'on bouge l'affichage, le son a peu de chances de se couper. Le flou acrylique est aussi pris en charge. En mode acrylique, l'onde défile toujours depuis la gauche des indicateurs, et la bande des indicateurs est dessinée par-dessus.</p>
+</div>
+<div class="note"><span class="label">À noter</span>
+<p>Un clic droit sur un morceau dans la liste ouvre l'analyseur directement. <a href="pianoroll.htm">Voir la musique sur le rouleau de piano</a> s'ouvre de la même façon.</p>
+</div>
+<div class="related"><span class="label">Voir aussi</span><ul><li><a href="eq.htm">Égaliseur et modèles d'environnement</a></li><li><a href="pianoroll.htm">Voir la musique sur le rouleau de piano</a></li><li><a href="mp-seek.htm">Lire la barre de position</a></li><li><a href="tools.htm">Les outils fournis</a></li><li><a href="acrylic.htm">Affichage acrylique et menus contextuels</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Précédent: <a href="lyrics.htm">Afficher les paroles</a></span>
+<span class="next">Suivant: <a href="pianoroll.htm">Voir la musique sur le rouleau de piano</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommaire</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lecteur « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

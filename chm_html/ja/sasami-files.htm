@@ -1,0 +1,42 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ja">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>どのファイルになるか</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目次</a></div>
+<div class="langbar"><b>日本語</b> &nbsp;|&nbsp; <a href="../en/sasami-files.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-files.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-files.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-files.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-files.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-files.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-files.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-files.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-files.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-files.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-files.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-files.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-files.htm">Türkçe</a></div>
+
+<h1>どのファイルになるか</h1>
+
+<p class="lead">保存する種類は、曲の中身に合わせて決まります。シンプルな曲は、昔の再生環境でも鳴る形になります。</p>
+<table class="grid">
+<tr><th>曲の中身</th><th>ファイル</th></tr>
+<tr><td>FM。繰り返しは一段まで。追加の機能なし</td><td>.fpy</td></tr>
+<tr><td>FM。繰り返しが深い、波形パート、細かい揺らしやつなぎ</td><td>.fpy2</td></tr>
+<tr><td>MIDI。音源なし。繰り返しは一段まで</td><td>.mpy</td></tr>
+<tr><td>MIDI。繰り返しが深い。音源はまだ無い</td><td>.mpw2</td></tr>
+<tr><td>手持ちの音源、効果、曲の途中での拍子変更など</td><td>.mpsmv</td></tr>
+</table>
+<p>揺らし、トレモロ、左右の移動、音のつなぎだけでは、種類は変わりません。</p>
+<p>らいらのプレイリストへ載せると、KPI の kbsasami が鳴らします。FM（.fpy / .fpy2）は <a href="midi-monitor.htm">FM/MIDIモニタ</a> の FM 側、MIDI（.mpy / .mpw2 / .mpsmv）は同じ窓の MIDI 側です。音色データ（programs.txt と xg.wopn / gs.wopn）はプラグインと同じ場所に置きます。kpi だけあって wopn が無いときは、起動時の差し替えで足されます。</p>
+<p>各種類の命令そのものは、次の頁に全部載っています。<a href="sasami-fpy.htm">.fpy</a>、<a href="sasami-fpy2.htm">.fpy2</a>、<a href="sasami-mpy.htm">.mpy</a>、<a href="sasami-mpw2.htm">.mpw2</a>、<a href="sasami-mpsmv.htm">.mpsmv</a>。文字の命令は <a href="sasami-mml.htm">MML</a> と <a href="sasami-mml-ext.htm">拡張命令</a> です。</p>
+<div class="note"><span class="label">注意</span>
+<p>再生確認は一時的に鳴らすだけで、プレイリストには載せません。残したいときは、曲ファイルを保存するか、音声を書き出してください。</p>
+</div>
+<div class="related"><span class="label">あわせて読みたい</span><ul><li><a href="sasami-composer.htm">作曲「ささみ☆ミ」</a></li><li><a href="sasami-fpy.htm">SASAMI .fpy コマンド（全部）</a></li><li><a href="sasami-mpy.htm">SASAMI .mpy コマンド（全部）</a></li><li><a href="sasami-mml.htm">SASAMI MML（MICP 標準）</a></li><li><a href="formats.htm">対応形式と対応タイトル</a></li><li><a href="export.htm">音声書き出し（WAV / mp3 / FLAC）</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 前へ: <a href="sasami-roll.htm">ピアノロール</a></span>
+<span class="next">次へ: <a href="sasami-mml.htm">SASAMI MML（MICP 標準）</a> &#187;</span>
+<span class="up"><a href="index.htm">目次</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">メディアプレイヤー「らいら」 (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

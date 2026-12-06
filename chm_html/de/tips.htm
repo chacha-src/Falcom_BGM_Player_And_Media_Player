@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="de">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Kleine Kniffe</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhalt</a></div>
+<div class="langbar"><a href="../ja/tips.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/tips.htm">English</a> &nbsp;|&nbsp; <a href="../fr/tips.htm">Français</a> &nbsp;|&nbsp; <a href="../it/tips.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/tips.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/tips.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/tips.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/tips.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/tips.htm">Русский</a> &nbsp;|&nbsp; <b>Deutsch</b> &nbsp;|&nbsp; <a href="../pt/tips.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/tips.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/tips.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/tips.htm">Türkçe</a></div>
+
+<h1>Kleine Kniffe</h1>
+
+<p class="lead">Hier sind kleine Dinge gesammelt, deren Kenntnis sich auszahlt. Auch als Ort zum Nachsehen, wenn etwas hakt.</p>
+<h2>Kein Ton, oder der Ton ist falsch</h2>
+<dl>
+<dt>Es kommt überhaupt kein Ton</dt>
+<dd>Prüfen Sie das Wiedergabegerät unter <a href="render.htm">Render-Einstellungen</a>. Ist diese Anwendung im Mixer von Windows stumm, erscheint beim Start eine Warnung.</dd>
+<dt>Der Ton reißt ab</dt>
+<dd>Vergrößern Sie den Puffer unter <a href="render.htm">Render-Einstellungen</a>. Nutzen Sie <a href="crossfade.htm">Crossfade bei fortlaufender Wiedergabe</a> oder eine Aufnahme, ist die Last höher.</dd>
+<dt>Lauter reicht nicht</dt>
+<dd>Die Lautstärke des Programms, der Master von <a href="eq.htm">Equalizer und Umgebungsmodelle</a> und die erweiterte Lautstärke sind getrennte Wege. Prüfen Sie alle drei.</dd>
+<dt>Der Ton ist dumpf, oder ein seltsamer Effekt bleibt liegen</dt>
+<dd>Sehen Sie nach, ob Filter oder Kill von <a href="djpad.htm">Mit dem DJ-Pad spielen</a> noch anliegen und ob ein Umgebungsmodell von <a href="eq.htm">Equalizer und Umgebungsmodelle</a> wirkt.</dd>
+<dt>In Mono wird der Ton dünn</dt>
+<dd>Sehen Sie die Links-rechts-Balance unter <a href="protools.htm">Werkzeuge für den Klang</a> und stellen Sie die Breite ein.</dd>
+</dl>
+<h2>Ein Titel wird nicht gefunden</h2>
+<ul>
+<li>Bei Spielmusik prüfen Sie <a href="folder-setup.htm">Spielordner einrichten</a>.</li>
+<li>Fehlmarken der Wiedergabeliste korrigieren Sie gesammelt über die Prüfung fehlender Dateien unter <a href="playlist.htm">Wiedergabelisten verwenden</a>.</li>
+<li>Sehen Sie nach, ob sich der Laufwerksbuchstabe eines externen Laufwerks geändert hat.</li>
+</ul>
+<h2>Verbindungen, die sich zu merken lohnen</h2>
+<ul>
+<li><a href="bpm.htm">BPM messen</a> führt zum Taktgitter, zu den Sekunden von <a href="crossfade.htm">Crossfade bei fortlaufender Wiedergabe</a> und zu ± Schlag von <a href="djpad.htm">Mit dem DJ-Pad spielen</a></li>
+<li>Tonart festlegen führt über die Camelot-Passung zu Kandidaten für den nächsten Titel und zum Vorschlag Tonart, dann EQ</li>
+<li><a href="tags.htm">Tags bearbeiten</a> führt zum Holen aus dem Netz unter <a href="lyrics.htm">Liedtext anzeigen</a> und zu den Bedingungen von <a href="smart-lib.htm">Intelligente Listen und der Bibliotheksbaum</a></li>
+<li><a href="mp-cues.htm">Cues, A-B und Übungstempo</a> führt zum Ausschneiden mit dem A-B-/Cue-Materialpaket</li>
+<li><a href="prompt.htm">Ein Stück mit Prompts steuern</a> geht mit „Prompt-Ablauf anwenden“ unter <a href="export.htm">Audioexport (WAV / mp3 / FLAC)</a> in die Datei</li>
+<li><a href="sasami-composer.htm">Komponist „Sasami☆Mi“</a> führt zu <a href="sasami-arrange.htm">Automatische Begleitung</a>, in die Wiedergabeliste, zu <a href="kpi.htm">kbsasami</a> und zum <a href="midi-monitor.htm">FM/MIDI-Monitor</a>: FM ist die Tastatur, MIDI sind 32 Parts</li>
+<li>Öffnen Sie <a href="games.htm">Extras</a> zum ersten Mal, kommen Bilder und Musik. <a href="tactics.htm">Taktik „Raira X“</a> ordnen Sie in der Basis und gehen dann in den Einsatz</li>
+</ul>
+<h2>Was sich je Titel merken lässt</h2>
+<p>BPM, Schlagversatz und Tonart liegen titelweise in <code>SongParams.dat</code> und kehren bei der nächsten Wiedergabe zurück.</p>
+<p>Einstellungen wie Lautstärke und EQ werden in Titeln mit ★ gespeichert, wenn „Einstellungen je Titel speichern“ an ist. Nehmen Sie das Häkchen weg, wird der aktuelle Stand zuerst in den Titel geschrieben, danach ist die Funktion aus.</p>
+<h2>Wenn Sie versehentlich gelöscht haben</h2>
+<p>Ist eine Zeile der Wiedergabeliste weg, holt „Löschen rückgängig“ im Rechtsklick nur eine Stufe zurück. Mehrere Stufen gehen nicht, führen Sie es aus, sobald Sie es bemerken.</p>
+<div class="tip"><span class="label">Tipp</span>
+<p>Verirren Sie sich in einer Ansicht, klicken Sie zuerst mit der rechten Maustaste. Es erscheint, was sich dort tun lässt. „Bedienhilfe“ steht in den meisten Rechtsklickmenüs. Siehe <a href="help-buttons.htm">Die „?“-Anleitung auf jedem Fenster</a>.</p>
+</div>
+<div class="related"><span class="label">Siehe auch</span><ul><li><a href="help-buttons.htm">Die „?“-Anleitung auf jedem Fenster</a></li><li><a href="render.htm">Render-Einstellungen</a></li><li><a href="playlist.htm">Wiedergabelisten verwenden</a></li><li><a href="bpm.htm">BPM messen</a></li><li><a href="update.htm">Nach Updates suchen</a></li><li><a href="sasami-composer.htm">Komponist „Sasami☆Mi“</a></li><li><a href="tactics.htm">Taktik „Raira X“</a></li><li><a href="games.htm">Die Extra-Spiele</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Zurück: <a href="help-buttons.htm">Die „?“-Anleitung auf jedem Fenster</a></span>
+<span class="next">Weiter: <a href="update.htm">Nach Updates suchen</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhalt</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Medienplayer „Raira“ (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

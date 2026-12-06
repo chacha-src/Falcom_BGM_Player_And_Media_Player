@@ -1,0 +1,74 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Hacer sonar un .mid con un instrumento VST</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Contenido</a></div>
+<div class="langbar"><a href="../ja/vst-midi.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/vst-midi.htm">English</a> &nbsp;|&nbsp; <a href="../fr/vst-midi.htm">Français</a> &nbsp;|&nbsp; <a href="../it/vst-midi.htm">Italiano</a> &nbsp;|&nbsp; <b>Español</b> &nbsp;|&nbsp; <a href="../ko/vst-midi.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/vst-midi.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/vst-midi.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/vst-midi.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/vst-midi.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/vst-midi.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/vst-midi.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/vst-midi.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/vst-midi.htm">Türkçe</a></div>
+
+<h1>Hacer sonar un .mid con un instrumento VST</h1>
+
+<p class="lead">Un .mid (o .midi / .kar / .rmi) puesto en la lista se puede hacer sonar con un instrumento VST como SOUND Canvas VA o S-YXG50. Es distinto de <a href="vst.htm">Hacer sonar instrumentos con el host VST</a>, que es tocar el teclado en tiempo real: aquí el ajuste es «interpretar el archivo del tema con un VST».</p>
+<div class="shot">
+<img src="../img/vst-host.png" alt="Entrada MIDI y partes en el host VST">
+<p class="cap">Entrada MIDI y partes en el host VST</p>
+</div>
+<h2>Preparación (ajustes de renderizado)</h2>
+<ol>
+<li>Abra <a href="render.htm">Ajustes de renderizado</a>.</li>
+<li>En «Reproducción MIDI», elija <b>prioridad VST</b> (si se queda en prioridad KPI, no pasa al lado VST).</li>
+<li>En «GS VST», indique el archivo o la carpeta de un instrumento para GS (SC-VA, etc.).</li>
+<li>En «XG VST», indique un instrumento para XG (S-YXG50, etc.).</li>
+<li>Si hace falta, con «Otra vez» vuelve a buscar los complementos. A veces sale una pantalla de espera: «Buscando complementos VST…».</li>
+</ol>
+<h2>Cuál se usa, GS o XG</h2>
+<ul>
+<li>Si dentro del tema hay <b>XG System On</b> (reinicio XG) → <b>XG VST</b></li>
+<li>Si no lo hay → <b>GS VST</b></li>
+<li>Si solo está indicado uno de los dos, con ese se reproducen tanto GS como XG.</li>
+<li>Si los dos están vacíos, la salida es el MIDI de Windows. Como no hay instrumento, en este reproductor no hay sonido, pero el tema sigue hasta el final.</li>
+</ul>
+<h2>32 partes (puerto A / puerto B)</h2>
+<p>Un tema de 32 partes hace sonar las 16 primeras y las 16 siguientes con instrumentos distintos. Qué parte es la batería lo decide el tema. A01–A16 / B01–B16 de <a href="midi-monitor.htm">Monitor MIDI</a> usan la misma división.</p>
+<h2>Probar a reproducirlo</h2>
+<ol>
+<li>Ponga el archivo .mid en la lista.</li>
+<li>Haga doble clic (o reproduzca).</li>
+<li>Si en el banner sale algo como <code>file:mid VST (32)</code> o <code>file:mid VST (64)</code>, está sonando a través del VST. Si no hay VST, queda <code>file:mid MIDI Mapper</code>.</li>
+<li>Cuando empieza la reproducción (o la lectura anticipada de <a href="crossfade.htm">Fundido cruzado de la reproducción continua</a>), en la marca de la lista se pone un <b>LR</b> verde (u otra). Como en MIDI el canal no se sabe solo por la cabecera, se confirma después de abrirlo.</li>
+</ol>
+<p>El tiempo de la interpretación sale teniendo en cuenta también los cambios de tempo. A veces, después del tema, queda un poco de cola.</p>
+<h2>Ver cómo va la interpretación</h2>
+<p>Si abre <a href="midi-monitor.htm">Monitor MIDI</a> mientras suena, se ven en tiempo real el timbre, el volumen y el efecto de las 32 partes. Viene bien ponerlo al lado de <a href="pianoroll.htm">Ver el sonido en el piano roll</a>.</p>
+<h2>El programa es x64; la diferencia del lado del complemento es ogghost32</h2>
+<p>El reproductor es x64. Un VST de 64 bits (SC-VA x64, etc.) lo lee el propio programa, y solo un VST de 32 bits levanta el IPC x86. El proyecto se llama KpiHost32 y el archivo es <code>ogghost32.exe</code>. Déjelo en el mismo sitio que el ejecutable. Si sale «No se pudo abrir el host», mire primero si está. Es el mismo mecanismo que <a href="kpi.htm">Ampliar formatos con complementos KPI</a>.</p>
+<h2>En qué se diferencia del host VST</h2>
+<table class="grid">
+<tr><th></th><th>Esta página (reproducción de .mid)</th><th>Host VST</th></tr>
+<tr><td>Para qué sirve</td><td>Hacer sonar el SMF de la lista</td><td>Hacerlo sonar en tiempo real desde el teclado</td></tr>
+<tr><td>Cómo se abre</td><td>El VST GS/XG de los ajustes de renderizado</td><td>El botón «VST» de la fila inferior</td></tr>
+<tr><td>Dónde está el ajuste</td><td>GS VST / XG VST / prioridad VST</td><td>El lienzo de cableado y los preajustes</td></tr>
+</table>
+<div class="tip"><span class="label">Consejo</span>
+<p>Si en la carpeta del proyecto no hay un .mid, a veces sale «No se encuentra el MIDI. Exporte un .mid en la misma carpeta.».</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Si sale «No se pudo abrir el VST MIDI.», compruebe por este orden la ruta de la DLL indicada, que no haya un desajuste entre 32 y 64 bits, y si está <code>ogghost32.exe</code>.</p>
+</div>
+<div class="related"><span class="label">Véase también</span><ul><li><a href="render.htm">Ajustes de renderizado</a></li><li><a href="midi-monitor.htm">Monitor de FM/MIDI</a></li><li><a href="vst.htm">Hacer sonar instrumentos con el host VST</a></li><li><a href="kpi.htm">Ampliar formatos con complementos KPI</a></li><li><a href="playlist.htm">Usar las listas de reproducción</a></li><li><a href="crossfade.htm">Fundido cruzado de la reproducción continua</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="vst.htm">Hacer sonar instrumentos con el host VST</a></span>
+<span class="next">Siguiente: <a href="remote.htm">Controlar desde el teléfono o el PC</a> &#187;</span>
+<span class="up"><a href="index.htm">Contenido</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reproductor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

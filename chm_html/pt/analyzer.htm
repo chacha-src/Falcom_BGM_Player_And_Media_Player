@@ -1,0 +1,86 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pt">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Analisador de forma de onda e frequência</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Conteúdo</a></div>
+<div class="langbar"><a href="../ja/analyzer.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/analyzer.htm">English</a> &nbsp;|&nbsp; <a href="../fr/analyzer.htm">Français</a> &nbsp;|&nbsp; <a href="../it/analyzer.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/analyzer.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/analyzer.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/analyzer.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/analyzer.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/analyzer.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/analyzer.htm">Deutsch</a> &nbsp;|&nbsp; <b>Português</b> &nbsp;|&nbsp; <a href="../nl/analyzer.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/analyzer.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/analyzer.htm">Türkçe</a></div>
+
+<h1>Analisador de forma de onda e frequência</h1>
+
+<p class="lead">O analisador é a tela para «ver» o som que está tocando. Em cima ficam a forma de onda e os medidores; embaixo, a frequência e a abertura esquerda/direita. Há vários visuais, então dá para aproximar do estilo a que você está acostumado.</p>
+<div class="shot">
+<img src="../img/analyzer.png" alt="Analisador de forma de onda e frequência">
+<p class="cap">Analisador de forma de onda e frequência</p>
+</div>
+<h2>Metade de cima — forma de onda</h2>
+<p>A onda mais nova não começa na borda direita: começa logo à esquerda do medidor de nível (e do medidor de equilíbrio esquerda/direita). A forma de onda não se esconde debaixo do medidor, então o ponto de início coincide com a onda real.</p>
+<ul>
+<li><b>Onda em rolagem</b> …… a onda do som corre para o lado. A velocidade se muda pelo botão direito.</li>
+<li><b>Envelope</b> …… a forma de onda com a faixa de amplitude preenchida, no estilo de um programa de gravação.</li>
+<li><b>Centro / abertura</b> …… vê em duas faixas o som do centro e a abertura esquerda/direita.</li>
+<li><b>Histórico de amplitude</b> …… a amplitude média e uma linha de referência.</li>
+<li><b>Ver a onda parada</b> …… alinha o início das ondas e faz parecer que estão paradas.</li>
+<li><b>Onda com persistência</b> …… o mesmo alinhamento, com o rastro sobreposto.</li>
+</ul>
+<h2>Medidores da borda direita</h2>
+<ul>
+<li><b>Medidor de nível</b> …… a amplitude média e a marca do pico. Some com o botão direito em «Medidor» ou com <kbd>M</kbd>.</li>
+<li><b>Equilíbrio esquerda/direita</b> …… se os lados estão alinhados. Mesmo apagando o nível, este medidor fica. Com os dois visíveis, o equilíbrio fica à esquerda do nível; se só o nível some, ele passa para a borda direita.</li>
+<li>A rolagem da forma de onda começa na borda esquerda dos medidores que estão visíveis.</li>
+</ul>
+<h2>Metade de baixo — frequência e abertura esquerda/direita</h2>
+<p>Escolha no botão direito, em «Exibição inferior». Mesmo no 3D simples, os mesmos tipos podem ser desenhados.</p>
+<ul>
+<li><b>Resposta de frequência</b> …… os picos do grave ao agudo. Também dá para escolher visuais conhecidos (Ozone, Cubase, SPAN e outros).</li>
+<li><b>Barras por banda</b> …… o equilíbrio atual, com grave a agudo divididos em bandas. Serve para ver como a sala soa.</li>
+<li><b>Espectrograma</b> …… um mapa de como o grave e o agudo se movem conforme o tempo avança.</li>
+<li><b>Movimento esquerda/direita</b> …… se os lados vão na mesma direção, o traço sobe; se vão ao contrário, ele se abre para os lados.</li>
+<li><b>Abertura (densidade)</b> …… mostra a abertura esquerda/direita e se o som está concentrado no centro.</li>
+<li><b>Esquerda/direita por banda</b> …… para conferir, por exemplo, se só o grave está deslocado entre os lados.</li>
+<li><b>Desvio por banda</b> …… vê, banda a banda, se esquerda e direita apontam para o mesmo lado ou para lados opostos.</li>
+</ul>
+<h2>Disposição (layout)</h2>
+<p>Na resposta de frequência, o botão direito oferece sobrepor, dividir em cima e embaixo, dividir à esquerda e à direita, 2x2 e 2x4. Ajuda quando você quer ver, um a um, uma fonte com muitos canais.</p>
+<h2>Sobreposição de EQ</h2>
+<p>Os 15 controles de <a href="eq.htm">Equalizador e modelos de ambiente</a> podem aparecer sobre os picos de frequência. Dá para ver em qual pico o controle que você está mexendo atua, e o ajuste do EQ fica bem mais fácil.</p>
+<h2>Operação por teclas</h2>
+<table class="grid">
+<tr><th>Tecla</th><th>Função</th></tr>
+<tr><td><kbd>W</kbd></td><td>Troca, em sequência, o tipo de desenho da parte de cima</td></tr>
+<tr><td><kbd>S</kbd></td><td>Troca, em sequência, o tipo de desenho da parte de baixo</td></tr>
+<tr><td><kbd>M</kbd></td><td>Mostra ou esconde o medidor de nível (o equilíbrio esquerda/direita permanece)</td></tr>
+<tr><td><kbd>F</kbd></td><td>Congelar (para a exibição)</td></tr>
+<tr><td><kbd>P</kbd></td><td>Alterna a retenção de pico</td></tr>
+<tr><td><kbd>E</kbd></td><td>Alterna a sobreposição de EQ</td></tr>
+<tr><td><kbd>Space</kbd> / clique duplo</td><td>Redefine o pico</td></tr>
+</table>
+<h2>Ler com o mouse</h2>
+<p>Ao passar o mouse sobre a exibição, a altura daquele ponto (grave a agudo) e a amplitude saem em números. Na exibição dividida, sai o valor do painel que está sob o cursor.</p>
+<h2>3D simples</h2>
+<p>Pelo botão direito, em «Exibição do painel de cima» e «Exibição do painel de baixo», dá para passar ao Soft3D. Arrastar muda o ponto de vista, a roda dá zoom e <kbd>0</kbd> redefine a vista. Onda, barras e abertura podem ser vistas em volume, no mesmo tipo.</p>
+<h2>Guardar como imagem</h2>
+<p>Com a «Capa espectro» de <a href="tools.htm">Ferramentas extras</a>, a exibição do analisador pode ser salva como imagem. Serve para guardar o clima da faixa em forma de desenho.</p>
+<div class="tip"><span class="label">Dica</span>
+<p>Mesmo com a exibição em movimento, o som tende a não cortar. A exibição acrílica (desfoque) também é compatível. No acrílico, a onda continua rolando a partir da esquerda do medidor, e a faixa do medidor é desenhada por cima.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>O botão direito numa faixa da lista abre o analisador direto dali. <a href="pianoroll.htm">Ver o som no piano roll</a> abre do mesmo jeito.</p>
+</div>
+<div class="related"><span class="label">Ver também</span><ul><li><a href="eq.htm">Equalizador e modelos de ambiente</a></li><li><a href="pianoroll.htm">Ver o som no piano roll</a></li><li><a href="mp-seek.htm">Como ler a barra de posição</a></li><li><a href="tools.htm">Ferramentas extras</a></li><li><a href="acrylic.htm">Exibição acrílica e menu de contexto</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="lyrics.htm">Exibir a letra</a></span>
+<span class="next">Seguinte: <a href="pianoroll.htm">Ver o som no piano roll</a> &#187;</span>
+<span class="up"><a href="index.htm">Conteúdo</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reprodutor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

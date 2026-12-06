@@ -1,0 +1,66 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="de">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Live streamen</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhalt</a></div>
+<div class="langbar"><a href="../ja/live.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/live.htm">English</a> &nbsp;|&nbsp; <a href="../fr/live.htm">Français</a> &nbsp;|&nbsp; <a href="../it/live.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/live.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/live.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/live.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/live.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/live.htm">Русский</a> &nbsp;|&nbsp; <b>Deutsch</b> &nbsp;|&nbsp; <a href="../pt/live.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/live.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/live.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/live.htm">Türkçe</a></div>
+
+<h1>Live streamen</h1>
+
+<p class="lead">Ist „Live“ unter <a href="capture.htm">Den Bildschirm aufnehmen</a> angehakt, entsteht kein MP4. Bild und Ton gehen ans Ziel. Unterstützt werden YouTube Live, Niconico und ein eigenes RTMP, dessen URL Sie selbst angeben.</p>
+<h2>Was Sie vorher brauchen</h2>
+<div class="note"><span class="label">Hinweis</span>
+<p>Für das Live-Streaming muss <b>ffmpeg.exe</b> neben der Programmdatei liegen. Fehlt sie, lässt sie sich aus der Streaming-Ansicht als offizieller Build holen und dort ablegen. Ohne sie startet kein Stream.</p>
+</div>
+<h2>An YouTube Live senden</h2>
+<ol>
+<li>Tragen Sie die OAuth Client ID und das Secret von Google ein.</li>
+<li>Führen Sie die Anmeldung aus und verbinden Sie das Konto.</li>
+<li>Legen Sie den Sendeplatz an. Bestimmen Sie den Titel und die Sichtbarkeit: öffentlich, nicht gelistet oder privat.</li>
+<li>Drücken Sie „Stream starten“.</li>
+</ol>
+<p>Beim ersten Versuch ist <b>privat</b> die sichere Sichtbarkeit. Prüfen Sie Bild und Lautstärke, danach schalten Sie auf öffentlich.</p>
+<h2>An Niconico oder ein eigenes RTMP senden</h2>
+<ol>
+<li>Öffnen Sie die Sendeseite der Plattform und notieren Sie die RTMP-URL und den Stream-Schlüssel.</li>
+<li>Tragen Sie beides in diese Ansicht ein.</li>
+<li>Drücken Sie „Stream starten“.</li>
+</ol>
+<h2>Qualität des Tons</h2>
+<p>Das AAC-Profil ist wählbar.</p>
+<ul>
+<li><b>128 kbps</b> …… für einen gewöhnlichen Stream.</li>
+<li><b>192 kbps</b> …… wenn die Musik klar zu hören sein soll.</li>
+<li><b>Niedrige Latenz, 96 kbps</b> …… wenn die Verzögerung klein bleiben soll.</li>
+</ul>
+<h2>Die Stream-Ansicht aufbauen</h2>
+<ul>
+<li>Im Zusammenbau der Fenster von <a href="capture.htm">Den Bildschirm aufnehmen</a> lassen sich Spielbild und Media-Player nebeneinander stellen.</li>
+<li><code>/overlay</code> unter <a href="remote.htm">Vom Smartphone oder PC steuern</a> ist einfaches HTML für eine durchsichtige Titelanzeige. Es lässt sich als Browserquelle in OBS legen.</li>
+<li>Der gerade spielende Titel lässt sich auch als <code>nowplaying.txt</code> schreiben. Siehe <a href="tools.htm">Die Begleitwerkzeuge</a>.</li>
+<li>Für einen natürlichen Titelwechsel wirkt <a href="crossfade.htm">Crossfade bei fortlaufender Wiedergabe</a>.</li>
+</ul>
+<div class="tip"><span class="label">Tipp</span>
+<p>Während des Streams sind die Hände nicht frei. Öffnen Sie <a href="remote.htm">Vom Smartphone oder PC steuern</a>, dann lassen sich vom Telefon Titel schicken und die Lautstärke ändern. Sollen Zuhörer den nächsten Titel wählen, gibt es auch die gemeinsame Warteschlange.</p>
+</div>
+<div class="note"><span class="label">Hinweis</span>
+<p>Solange Live an ist, entsteht keine MP4-Datei. Zum späteren Ansehen nehmen Sie getrennt auf oder nutzen das Archiv der Plattform.</p>
+</div>
+<div class="related"><span class="label">Siehe auch</span><ul><li><a href="capture.htm">Den Bildschirm aufnehmen</a></li><li><a href="remote.htm">Vom Smartphone oder PC steuern</a></li><li><a href="device-rec.htm">Den gehörten Ton aufnehmen</a></li><li><a href="crossfade.htm">Crossfade bei fortlaufender Wiedergabe</a></li><li><a href="tools.htm">Die Begleitwerkzeuge</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Zurück: <a href="capture.htm">Den Bildschirm aufnehmen</a></span>
+<span class="next">Weiter: <a href="prompt.htm">Ein Stück mit Prompts steuern</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhalt</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Medienplayer „Raira“ (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

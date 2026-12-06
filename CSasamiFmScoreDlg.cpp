@@ -2435,7 +2435,7 @@ LRESULT CSasamiFmScoreDlg::OnPalDur(WPARAM w, LPARAM l)
 				PushDocToText();
 				InvalidateRect(m_bodyRc, FALSE);
 				m_status.SetWindowText(LL14(L"ソフトFXを赤バーに配置/更新しました", L"Soft FX placed/updated at red bar",
-					L"FX place a la barre rouge", L"FX sulla barra rossa", L"FX en barra roja",
+					L"FX place à la barre rouge", L"FX sulla barra rossa", L"FX en barra roja",
 					L"빨간 바에 소프트 FX", L"已在红条放置软效果", L"FX عند الشريط الأحمر",
 					L"FX на красной метке", L"FX an roter Markierung", L"FX na barra vermelha",
 					L"FX op rode balk", L"FX na czerwonym pasku", L"FX kırmızı çubukta"));
@@ -2738,9 +2738,9 @@ void CSasamiFmScoreDlg::OnBnClickedOpen()
 	if (!ok) {
 		HeapFree(GetProcessHeap(), 0, buf);
 		m_status.SetWindowText(LL14(
-			L"読込失敗", L"Load failed", L"Echec lecture", L"Caricamento fallito", L"Carga fallida",
-			L"Load failed", L"读取失败", L"Load failed", L"Load failed", L"Laden fehlgeschlagen",
-			L"Falha", L"Laden mislukt", L"Wczytywanie nieudane", L"Yukleme basarisiz"));
+			L"読込失敗", L"Load failed", L"Échec lecture", L"Caricamento fallito", L"Carga fallida",
+			L"불러오기 실패", L"读取失败", L"فشل التحميل", L"Ошибка загрузки", L"Laden fehlgeschlagen",
+			L"Falha", L"Laden mislukt", L"Wczytywanie nieudane", L"Yükleme başarısız"));
 		return;
 	}
 	ScFmDoc* tmp = (ScFmDoc*)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(ScFmDoc));

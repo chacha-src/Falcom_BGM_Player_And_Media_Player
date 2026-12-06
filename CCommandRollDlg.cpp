@@ -955,7 +955,7 @@ void CCommandRollView::PaintRollSoft3D(CDC& dc, const CRect& rc)
 			dc.TextOut(8, 26, LL14(
 				L"重いときは右クリックから 2D に戻せます（編集は2Dのみ）",
 				L"Feeling heavy? Switch to 2D from the context menu (edit is 2D-only)",
-				L"Trop lourd ? Passez en 2D (edition 2D seulement)",
+				L"Trop lourd ? Passez en 2D (édition 2D seulement)",
 				L"Troppo pesante? Torna al 2D (modifica solo in 2D)",
 				L"¿Va lento? Pase a 2D (edición solo en 2D)",
 				L"무거우면 우클릭에서 2D로 (편집은 2D만)",
@@ -963,7 +963,7 @@ void CCommandRollView::PaintRollSoft3D(CDC& dc, const CRect& rc)
 				L"ثقيل؟ عد إلى 2D (التحرير في 2D فقط)",
 				L"Тяжело? Вернитесь в 2D (правка только в 2D)",
 				L"Zu zäh? Zurück zu 2D (Bearbeiten nur in 2D)",
-				L"Pesado? Volte ao 2D (edicao so em 2D)",
+				L"Pesado? Volte ao 2D (edição so em 2D)",
 				L"Te zwaar? Terug naar 2D (bewerken alleen in 2D)",
 				L"Za ciężko? Wróć do 2D (edycja tylko w 2D)",
 				L"Ağır mı? 2B'ye dön (düzenleme yalnız 2B)"));
@@ -1407,14 +1407,14 @@ void CCommandRollView::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 	};
 	CCustomPopupMenu menu;
 	CCustomPopupMenu* subView = menu.AddSubMenu(
-		LL14(L"表示モード", L"View mode", L"Mode d'affichage", L"Modalita di visualizzazione", L"Modo de visualizacion", L"표시 모드", L"显示模式", L"وضع العرض", L"Режим отображения", L"Anzeigemodus", L"Modo de exibicao", L"Weergavemodus", L"Tryb wyswietlania", L"Goruntuleme modu"),
-		LL14(L"ロールの表示モード（通常2D／簡易3D）を選びます。編集は2Dのみです。", L"Choose roll view mode (normal 2D / soft 3D). Edit only in 2D.", L"Choisir le mode (2D / 3D). Edition en 2D seulement.", L"Scegli modalita (2D / 3D). Modifica solo in 2D.", L"Elegir modo (2D / 3D). Edicion solo en 2D.", L"표시 모드(일반 2D/간이 3D). 편집은 2D만.", L"选择显示模式（普通2D/简易3D）。仅在2D中编辑。", L"اختر الوضع (2D / 3D). التحرير في 2D فقط.", L"Режим (2D / 3D). Правка только в 2D.", L"Anzeigemodus (2D / 3D). Bearbeiten nur in 2D.", L"Modo (2D / 3D). Edicao apenas em 2D.", L"Modus (2D / 3D). Bewerken alleen in 2D.", L"Tryb (2D / 3D). Edycja tylko w 2D.", L"Gorunum (2D / 3D). Duzenleme sadece 2D."));
+		LL14(L"表示モード", L"View mode", L"Mode d'affichage", L"Modalità di visualizzazione", L"Modo de visualización", L"표시 모드", L"显示模式", L"وضع العرض", L"Режим отображения", L"Anzeigemodus", L"Modo de exibição", L"Weergavemodus", L"Tryb wyświetlania", L"Görüntüleme modu"),
+		LL14(L"ロールの表示モード（通常2D／簡易3D）を選びます。編集は2Dのみです。", L"Choose roll view mode (normal 2D / soft 3D). Edit only in 2D.", L"Choisir le mode (2D / 3D). Édition en 2D seulement.", L"Scegli modalità (2D / 3D). Modifica solo in 2D.", L"Elegir modo (2D / 3D). Edición solo en 2D.", L"표시 모드(일반 2D/간이 3D). 편집은 2D만.", L"选择显示模式（普通2D/简易3D）。仅在2D中编辑。", L"اختر الوضع (2D / 3D). التحرير في 2D فقط.", L"Режим (2D / 3D). Правка только в 2D.", L"Anzeigemodus (2D / 3D). Bearbeiten nur in 2D.", L"Modo (2D / 3D). Edição apenas em 2D.", L"Modus (2D / 3D). Bewerken alleen in 2D.", L"Tryb (2D / 3D). Edycja tylko w 2D.", L"Görünüm (2D / 3D). Düzenleme sadece 2D."));
 	if (subView) {
 		subView->AddCheck(IDM_CR_VIEW_2D,
-			LL14(L"通常 (2D)", L"Normal (2D)", L"Normal (2D)", L"Normale (2D)", L"Normal (2D)", L"일반 (2D)", L"普通 (2D)", L"عادي (2D)", L"Обычный (2D)", L"Normal (2D)", L"Normal (2D)", L"Normaal (2D)", L"Zwykly (2D)", L"Normal (2D)"),
+			LL14(L"通常 (2D)", L"Normal (2D)", L"Normal (2D)", L"Normale (2D)", L"Normal (2D)", L"일반 (2D)", L"普通 (2D)", L"عادي (2D)", L"Обычный (2D)", L"Normal (2D)", L"Normal (2D)", L"Normaal (2D)", L"Zwykły (2D)", L"Normal (2D)"),
 			!IsSoft3D());
 		subView->AddCheck(IDM_CR_VIEW_3D,
-			LL14(L"簡易3D", L"Soft 3D", L"3D simplifie", L"3D semplificato", L"3D simple", L"간이 3D", L"简易3D", L"ثلاثي الأبعاد مبسط", L"Простой 3D", L"Einfaches 3D", L"3D simples", L"Eenvoudig 3D", L"Uproszczone 3D", L"Basit 3B"),
+			LL14(L"簡易3D", L"Soft 3D", L"3D simplifié", L"3D semplificato", L"3D simple", L"간이 3D", L"简易3D", L"ثلاثي الأبعاد مبسط", L"Простой 3D", L"Einfaches 3D", L"3D simples", L"Eenvoudig 3D", L"Uproszczone 3D", L"Basit 3B"),
 			IsSoft3D());
 		if (IsSoft3D()) {
 			int yaw10 = (int)(m_cam3d.yawDeg * 10.f);
@@ -1424,23 +1424,23 @@ void CCommandRollView::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 			if (pit10 < -850) pit10 = -850; if (pit10 > 850) pit10 = 850;
 			if (zoomPct < 35) zoomPct = 35; if (zoomPct > 400) zoomPct = 400;
 			subView->AddSeparator();
-			subView->AddSlider(LL14(L"Yaw (0.1°)", L"Yaw (0.1°)", L"Lacet (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"偏航 (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)"),
+			subView->AddSlider(LL14(L"Yaw (0.1°)", L"Yaw (0.1°)", L"Lacet (0.1°)", L"Imbardata (0.1°)", L"Guiñada (0.1°)", L"요 (0.1°)", L"偏航 (0.1°)", L"انعراج (0.1°)", L"Рыскание (0.1°)", L"Gier (0.1°)", L"Guinada (0.1°)", L"Gieren (0.1°)", L"Odchylenie (0.1°)", L"Sapma (0.1°)"),
 				-1800, 1800, yaw10, &CCommandRollView::Soft3dYawCb, this,
-				LL14(L"水平回転（ドラッグ中に反映）", L"Horizontal rotation (live)", L"Rotation horizontale (direct)", L"Rotazione orizzontale (live)", L"Rotacion horizontal (en vivo)", L"수평 회전(즉시)", L"水平旋转（即时）", L"دوران أفقي (مباشر)", L"Горизонтальный поворот (сразу)", L"Horizontale Drehung (live)", L"Rotacao horizontal (ao vivo)", L"Horizontale rotatie (live)", L"Obrot poziomy (na zywo)", L"Yatay donus (anlik)"));
-			subView->AddSlider(LL14(L"Pitch (0.1°)", L"Pitch (0.1°)", L"Tangage (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"俯仰 (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)"),
+				LL14(L"水平回転（ドラッグ中に反映）", L"Horizontal rotation (live)", L"Rotation horizontale (direct)", L"Rotazione orizzontale (live)", L"Rotación horizontal (en vivo)", L"수평 회전(즉시)", L"水平旋转（即时）", L"دوران أفقي (مباشر)", L"Горизонтальный поворот (сразу)", L"Horizontale Drehung (live)", L"Rotação horizontal (ao vivo)", L"Horizontale rotatie (live)", L"Obrót poziomy (na żywo)", L"Yatay donus (anlik)"));
+			subView->AddSlider(LL14(L"Pitch (0.1°)", L"Pitch (0.1°)", L"Tangage (0.1°)", L"Beccheggio (0.1°)", L"Cabeceo (0.1°)", L"피치 (0.1°)", L"俯仰 (0.1°)", L"انحدار (0.1°)", L"Тангаж (0.1°)", L"Nick (0.1°)", L"Arfagem (0.1°)", L"Stampen (0.1°)", L"Pochylenie (0.1°)", L"Yunuslama (0.1°)"),
 				-850, 850, pit10, &CCommandRollView::Soft3dPitchCb, this,
-				LL14(L"仰角（ドラッグ中に反映）", L"Elevation angle (live)", L"Angle d'elevation (direct)", L"Angolo di elevazione (live)", L"Angulo de elevacion (en vivo)", L"앙각(즉시)", L"仰角（即时）", L"زاوية الارتفاع (مباشر)", L"Угол наклона (сразу)", L"Neigungswinkel (live)", L"Angulo de elevacao (ao vivo)", L"Elevatiehoek (live)", L"Kat nachylenia (na zywo)", L"Yukselis acisi (anlik)"));
-			subView->AddSlider(LL14(L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"缩放 (%)", L"تكبير (%)", L"Масштаб (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)"),
+				LL14(L"仰角（ドラッグ中に反映）", L"Elevation angle (live)", L"Angle d'élévation (direct)", L"Angolo di elevazione (live)", L"Ángulo de elevacion (en vivo)", L"앙각(즉시)", L"仰角（即时）", L"زاوية الارتفاع (مباشر)", L"Угол наклона (сразу)", L"Neigungswinkel (live)", L"Ângulo de elevação (ao vivo)", L"Elevatiehoek (live)", L"Kat nachylenia (na żywo)", L"Yukselis acisi (anlik)"));
+			subView->AddSlider(LL14(L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"확대 (%)", L"缩放 (%)", L"تكبير (%)", L"Масштаб (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)"),
 				35, 400, zoomPct, &CCommandRollView::Soft3dZoomCb, this,
-				LL14(L"拡大縮小（ドラッグ中に反映）", L"Zoom (live)", L"Zoom (direct)", L"Zoom (live)", L"Zoom (en vivo)", L"확대/축소(즉시)", L"缩放（即时）", L"تكبير (مباشر)", L"Масштаб (сразу)", L"Zoom (live)", L"Zoom (ao vivo)", L"Zoom (live)", L"Powiększenie (na zywo)", L"Yakinlastirma (anlik)"));
+				LL14(L"拡大縮小（ドラッグ中に反映）", L"Zoom (live)", L"Zoom (direct)", L"Zoom (live)", L"Zoom (en vivo)", L"확대/축소(즉시)", L"缩放（即时）", L"تكبير (مباشر)", L"Масштаб (сразу)", L"Zoom (live)", L"Zoom (ao vivo)", L"Zoom (live)", L"Powiększenie (na żywo)", L"Yakınlaştırma (anlik)"));
 			subView->AddSeparator();
 			subView->AddCommand(IDM_CR_VIEW_RESET,
-				LL14(L"視点をリセット", L"Reset view", L"Reinitialiser la vue", L"Reimposta vista", L"Restablecer vista",
-					L"시점 재설정", L"重置视角", L"إعادة ضبط العرض", L"Сбросить вид", L"Ansicht zurucksetzen",
-					L"Redefinir vista", L"Weergave resetten", L"Resetuj widok", L"Gorunumu sifirla"),
-				LL14(L"カメラを既定の視点（Yaw/Pitch/Zoom）に戻します。", L"Restore the default camera (yaw / pitch / zoom).", L"Retablir la camera par defaut (lacet / tangage / zoom).", L"Ripristina la camera predefinita (yaw / pitch / zoom).", L"Restaurar la camara predeterminada (yaw / pitch / zoom).",
-					L"기본 카메라(요/피치/줌)로 되돌립니다.", L"将相机恢复为默认视角（偏航/俯仰/缩放）。", L"استعادة الكاميرا الافتراضية (الانحراف / الميل / التكبير).", L"Вернуть камеру к значениям по умолчанию (yaw / pitch / zoom).", L"Kamera auf Standardansicht (Yaw / Pitch / Zoom) zurucksetzen.",
-					L"Restaurar a camera padrao (yaw / pitch / zoom).", L"Herstel de standaardcamera (yaw / pitch / zoom).", L"Przywroc domyslna kamere (yaw / pitch / zoom).", L"Kamerayi varsayilan gorunume (yaw / pitch / zoom) dondur."));
+				LL14(L"視点をリセット", L"Reset view", L"Réinitialiser la vue", L"Reimposta vista", L"Restablecer vista",
+					L"시점 재설정", L"重置视角", L"إعادة ضبط العرض", L"Сбросить вид", L"Ansicht zurücksetzen",
+					L"Redefinir vista", L"Weergave resetten", L"Resetuj widok", L"Görünümu sifirla"),
+				LL14(L"カメラを既定の視点（Yaw/Pitch/Zoom）に戻します。", L"Restore the default camera (yaw / pitch / zoom).", L"Rétablir la caméra par défaut (lacet / tangage / zoom).", L"Ripristina la camera predefinita (yaw / pitch / zoom).", L"Restaurar la cámara predeterminada (yaw / pitch / zoom).",
+					L"기본 카메라(요/피치/줌)로 되돌립니다.", L"将相机恢复为默认视角（偏航/俯仰/缩放）。", L"استعادة الكاميرا الافتراضية (الانحراف / الميل / التكبير).", L"Вернуть камеру к значениям по умолчанию (yaw / pitch / zoom).", L"Kamera auf Standardansicht (Yaw / Pitch / Zoom) zurücksetzen.",
+					L"Restaurar a camera padrao (yaw / pitch / zoom).", L"Herstel de standaardcamera (yaw / pitch / zoom).", L"Przywróć domyslna kamere (yaw / pitch / zoom).", L"Kamerayi varsayilan gorunume (yaw / pitch / zoom) dondur."));
 		}
 	}
 	if (point.x == -1 && point.y == -1) {
@@ -1717,16 +1717,16 @@ void CCommandRollDlg::SetupTooltips()
 		if (!text || !w.GetSafeHwnd()) return;
 		m_tooltip.AddTool(&w, text);
 	};
-	addTip(m_close, LL14(L"閉じる(位置は保存)", L"Close (position saved)", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+	addTip(m_close, LL14(L"閉じる(位置は保存)", L"Close (position saved)", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	addTip(m_zoomIn, LL14(L"拡大 (Ctrl+ホイール上)", L"Zoom in (Ctrl+Wheel up)", L"Zoom +", L"Zoom +", L"Zoom +", L"확대", L"放大", L"Zoom +", L"Zoom +", L"Zoom +", L"Zoom +", L"Zoom +", L"Zoom +", L"Zoom +"));
 	addTip(m_zoomOut, LL14(L"縮小 (Ctrl+ホイール下)", L"Zoom out (Ctrl+Wheel down)", L"Zoom -", L"Zoom -", L"Zoom -", L"축소", L"缩小", L"Zoom -", L"Zoom -", L"Zoom -", L"Zoom -", L"Zoom -", L"Zoom -", L"Zoom -"));
-	addTip(m_help, LL14(L"操作ガイドを表示", L"Show operation guide", L"Afficher le guide", L"Mostra guida", L"Mostrar guia", L"조작 가이드 표시", L"显示操作指南", L"Show guide", L"Показать руководство", L"Bedienungsanleitung", L"Mostrar guia", L"Handleiding tonen", L"Pokaz przewodnik", L"Islem kilavuzunu goster"));
-	addTip(m_run, LL14(L"ロールのコマンドを解析し、演奏中にパラメータを自動変更します。", L"Parse roll commands and apply parameter changes during playback.", L"Analyser et appliquer pendant la lecture.", L"Analizza e applica in riproduzione.", L"Analizar y aplicar durante la reproduccion.", L"롤 명령을 해석해 연주 중 자동 적용합니다.", L"解析卷轴命令并在播放中自动应用。", L"Parse and apply during playback.", L"Разобрать и применять при воспроизведении.", L"Parsen und waehrend Wiedergabe anwenden.", L"Analisar e aplicar na reproducao.", L"Parseren en tijdens afspelen toepassen.", L"Parsuj i stosuj podczas odtwarzania.", L"Ayristirip calma sirasinda uygula."));
-	addTip(m_analyze, LL14(L"選択曲を読込しながら解析し、コマンドを自動生成します(再生は一時停止)。", L"Analyze selected track and auto-generate commands (playback pauses).", L"Analyser la piste et generer des commandes.", L"Analizza la traccia e genera comandi.", L"Analizar la pista y generar comandos.", L"선택 곡을 분석해 명령을 자동 생성합니다.", L"分析所选曲目并自动生成命令。", L"Analyze track and generate commands.", L"Анализ трека и генерация команд.", L"Titel analysieren und Befehle erzeugen.", L"Analisar faixa e gerar comandos.", L"Track analyseren en opdrachten genereren.", L"Analizuj utwor i generuj komendy.", L"Parcayi analiz edip komut uret."));
-	addTip(m_stop, LL14(L"プロンプト実行を停止します(設定値は維持)。", L"Stop prompt execution (keep current settings).", L"Arreter l'execution.", L"Ferma l'esecuzione.", L"Detener la ejecucion.", L"실행을 중지합니다(값 유지).", L"停止执行(保留设置)。", L"Stop execution.", L"Остановить.", L"Ausfuehrung stoppen.", L"Parar execucao.", L"Uitvoering stoppen.", L"Zatrzymaj.", L"Calistirmayi durdur."));
-	addTip(m_reset, LL14(L"実行前の設定に戻し、実行を停止します。", L"Restore pre-run settings and stop.", L"Restaurer et arreter.", L"Ripristina e ferma.", L"Restaurar y detener.", L"실행 전으로 되돌리고 중지.", L"恢复执行前并停止。", L"Restore and stop.", L"Сбросить и остановить.", L"Zuruecksetzen und stoppen.", L"Restaurar e parar.", L"Herstellen en stoppen.", L"Przywroc i zatrzymaj.", L"Onceki ayara don ve durdur."));
-	addTip(m_clear, LL14(L"コマンドを消去し、設定も初期状態に戻します。", L"Clear commands and restore initial settings.", L"Effacer et reinitialiser.", L"Cancella e ripristina.", L"Borrar y restaurar.", L"명령을 지우고 초기화합니다.", L"清除命令并恢复初始设置。", L"Clear and reset.", L"Очистить и сбросить.", L"Leeren und zuruecksetzen.", L"Limpar e redefinir.", L"Wissen en resetten.", L"Wyczysc i zresetuj.", L"Temizle ve sifirla."));
-	addTip(m_mode, LL14(L"解析の雰囲気モード。自動生成コマンドの傾向が変わります。", L"Analyze mood mode. Changes generated command style.", L"Mode d ambiance.", L"Modalita atmosfera.", L"Modo de ambiente.", L"분석 분위기 모드.", L"分析氛围模式。", L"Mood mode.", L"Режим настроения.", L"Stimmungsmodus.", L"Modo de humor.", L"Sfeermodus.", L"Tryb nastroju.", L"Atmosfer modu."));
+	addTip(m_help, LL14(L"操作ガイドを表示", L"Show operation guide", L"Afficher le guide", L"Mostra guida", L"Mostrar guia", L"조작 가이드 표시", L"显示操作指南", L"Show guide", L"Показать руководство", L"Bedienungsanleitung", L"Mostrar guia", L"Handleiding tonen", L"Pokaż przewodnik", L"İşlem kılavuzunu göster"));
+	addTip(m_run, LL14(L"ロールのコマンドを解析し、演奏中にパラメータを自動変更します。", L"Parse roll commands and apply parameter changes during playback.", L"Analyser et appliquer pendant la lecture.", L"Analizza e applica in riproduzione.", L"Analizar y aplicar durante la reproducción.", L"롤 명령을 해석해 연주 중 자동 적용합니다.", L"解析卷轴命令并在播放中自动应用。", L"Parse and apply during playback.", L"Разобрать и применять при воспроизведении.", L"Parsen und während Wiedergabe anwenden.", L"Analisar e aplicar na reprodução.", L"Parseren en tijdens afspelen toepassen.", L"Parsuj i stosuj podczas odtwarzania.", L"Ayrıştırıp çalma sırasında uygula."));
+	addTip(m_analyze, LL14(L"選択曲を読込しながら解析し、コマンドを自動生成します(再生は一時停止)。", L"Analyze selected track and auto-generate commands (playback pauses).", L"Analyser la piste et générer des commandes.", L"Analizza la traccia e genera comandi.", L"Analizar la pista y generar comandos.", L"선택 곡을 분석해 명령을 자동 생성합니다.", L"分析所选曲目并自动生成命令。", L"Analyze track and generate commands.", L"Анализ трека и генерация команд.", L"Titel analysieren und Befehle erzeugen.", L"Analisar faixa e gerar comandos.", L"Track analyseren en opdrachten genereren.", L"Analizuj utwór i generuj komendy.", L"Parçayı analiz edip komut üret."));
+	addTip(m_stop, LL14(L"プロンプト実行を停止します(設定値は維持)。", L"Stop prompt execution (keep current settings).", L"Arrêter l'execution.", L"Ferma l'esecuzione.", L"Detener la ejecucion.", L"실행을 중지합니다(값 유지).", L"停止执行(保留设置)。", L"Stop execution.", L"Остановить.", L"Ausfuehrung stoppen.", L"Parar execução.", L"Uitvoering stoppen.", L"Zatrzymaj.", L"Çalıştırmayı durdur."));
+	addTip(m_reset, LL14(L"実行前の設定に戻し、実行を停止します。", L"Restore pre-run settings and stop.", L"Restaurer et arrêter.", L"Ripristina e ferma.", L"Restaurar y detener.", L"실행 전으로 되돌리고 중지.", L"恢复执行前并停止。", L"Restore and stop.", L"Сбросить и остановить.", L"Zurücksetzen und stoppen.", L"Restaurar e parar.", L"Herstellen en stoppen.", L"Przywróć i zatrzymaj.", L"Önceki ayara dön ve durdur."));
+	addTip(m_clear, LL14(L"コマンドを消去し、設定も初期状態に戻します。", L"Clear commands and restore initial settings.", L"Effacer et réinitialiser.", L"Cancella e ripristina.", L"Borrar y restaurar.", L"명령을 지우고 초기화합니다.", L"清除命令并恢复初始设置。", L"Clear and reset.", L"Очистить и сбросить.", L"Leeren und zurücksetzen.", L"Limpar e redefinir.", L"Wissen en resetten.", L"Wyczyść i zresetuj.", L"Temizle ve sifirla."));
+	addTip(m_mode, LL14(L"解析の雰囲気モード。自動生成コマンドの傾向が変わります。", L"Analyze mood mode. Changes generated command style.", L"Mode d ambiance.", L"Modalità atmosfera.", L"Modo de ambiente.", L"분석 분위기 모드.", L"分析氛围模式。", L"Mood mode.", L"Режим настроения.", L"Stimmungsmodus.", L"Modo de humor.", L"Sfeermodus.", L"Tryb nastroju.", L"Atmosfer modu."));
 	CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 320, 8000);
 }
 
@@ -1736,15 +1736,15 @@ BOOL CCommandRollDlg::OnInitDialog()
 	RestorePosFromSavedata();
 	ModifyStyle(WS_HSCROLL | WS_VSCROLL, 0);
 	ModifyStyleEx(WS_EX_TOPMOST, WS_EX_DLGMODALFRAME, SWP_FRAMECHANGED);
-	SetWindowText(LL14(L"コマンドロール", L"Command Roll", L"Rouleau", L"Command Roll", L"Command Roll", L"커맨드 롤", L"命令卷轴", L"Command Roll", L"Command Roll", L"Command Roll", L"Command Roll", L"Command Roll", L"Command Roll", L"Komut Rulosu"));
-	SetDlgItemText(IDC_MCR_CLOSE, LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+	SetWindowText(LL14(L"コマンドロール", L"Command Roll", L"Rouleau", L"Rullo comandi", L"Command Roll", L"커맨드 롤", L"命令卷轴", L"رول الأوامر", L"Ролл команд", L"Command Roll", L"Command Roll", L"Command Roll", L"Command Roll", L"Komut Rulosu"));
+	SetDlgItemText(IDC_MCR_CLOSE, LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	SetDlgItemText(IDC_MCR_HELP, L"?");
-	SetDlgItemText(IDC_MCR_MODE_L, LL14(L"モード:", L"Mode:", L"Mode:", L"Modo:", L"Modo:", L"모드:", L"模式:", L"Mode:", L"Режим:", L"Modus:", L"Modo:", L"Modus:", L"Tryb:", L"Mod:"));
+	SetDlgItemText(IDC_MCR_MODE_L, LL14(L"モード:", L"Mode:", L"Mode:", L"Modo:", L"Modo:", L"모드:", L"模式:", L"الوضع:", L"Режим:", L"Modus:", L"Modo:", L"Modus:", L"Tryb:", L"Mod:"));
 	SetDlgItemText(IDC_MCR_ANALYZE, LL14(L"解析", L"Analyze", L"Analyser", L"Analizza", L"Analizar", L"분석", L"分析", L"تحليل", L"Анализ", L"Analysieren", L"Analisar", L"Analyseren", L"Analizuj", L"Analiz"));
-	SetDlgItemText(IDC_MCR_RUN, LL14(L"実行", L"Run", L"Executer", L"Esegui", L"Ejecutar", L"실행", L"执行", L"تشغيل", L"Запуск", L"Ausfuehren", L"Executar", L"Uitvoeren", L"Uruchom", L"Calistir"));
-	SetDlgItemText(IDC_MCR_STOP, LL14(L"停止", L"Stop", L"Arret", L"Stop", L"Detener", L"중지", L"停止", L"إيقاف", L"Стоп", L"Stopp", L"Parar", L"Stoppen", L"Stop", L"Durdur"));
-	SetDlgItemText(IDC_MCR_RESET, LL14(L"リセット", L"Reset", L"Reinit.", L"Ripristina", L"Restablecer", L"리셋", L"重置", L"إعادة ضبط", L"Сброс", L"Zuruecksetzen", L"Redefinir", L"Reset", L"Reset", L"Sifirla"));
-	SetDlgItemText(IDC_MCR_CLEAR, LL14(L"クリア", L"Clear", L"Effacer", L"Cancella", L"Borrar", L"지우기", L"清除", L"مسح", L"Очистить", L"Leeren", L"Limpar", L"Wissen", L"Wyczysc", L"Temizle"));
+	SetDlgItemText(IDC_MCR_RUN, LL14(L"実行", L"Run", L"Exécuter", L"Esegui", L"Ejecutar", L"실행", L"执行", L"تشغيل", L"Запуск", L"Ausfuehren", L"Executar", L"Uitvoeren", L"Uruchom", L"Çalıştır"));
+	SetDlgItemText(IDC_MCR_STOP, LL14(L"停止", L"Stop", L"Arrêt", L"Stop", L"Detener", L"중지", L"停止", L"إيقاف", L"Стоп", L"Stopp", L"Parar", L"Stoppen", L"Stop", L"Durdur"));
+	SetDlgItemText(IDC_MCR_RESET, LL14(L"リセット", L"Reset", L"Reinit.", L"Ripristina", L"Restablecer", L"리셋", L"重置", L"إعادة ضبط", L"Сброс", L"Zurücksetzen", L"Redefinir", L"Reset", L"Reset", L"Sifirla"));
+	SetDlgItemText(IDC_MCR_CLEAR, LL14(L"クリア", L"Clear", L"Effacer", L"Cancella", L"Borrar", L"지우기", L"清除", L"مسح", L"Очистить", L"Leeren", L"Limpar", L"Wissen", L"Wyczyść", L"Temizle"));
 	m_close.SetGradation(RGB(235, 230, 240), RGB(205, 195, 215), 0, TRUE);
 	m_zoomIn.SetGradation(RGB(215, 235, 255), RGB(165, 205, 245), 0, TRUE);
 	m_zoomOut.SetGradation(RGB(215, 235, 255), RGB(165, 205, 245), 0, TRUE);
@@ -1934,7 +1934,7 @@ void CCommandRollDlg::OnRun()
 	if (!MpPromptExecute(text, &err)) {
 		CString msg = err;
 		if (msg.IsEmpty()) {
-			msg = LL14(L"プロンプトの解析に失敗しました。", L"Failed to parse prompt.", L"Echec analyse prompt.", L"Analisi prompt fallita.", L"Error al analizar prompt.", L"프롬프트 해석 실패.", L"提示解析失败。", L"Failed to parse prompt.", L"Ошибка разбора промпта.", L"Prompt parsen fehlgeschlagen.", L"Falha ao analisar prompt.", L"Prompt parseren mislukt.", L"Blad parsowania promptu.", L"Istem ayristirilamadi.");
+			msg = LL14(L"プロンプトの解析に失敗しました。", L"Failed to parse prompt.", L"Échec analyse prompt.", L"Analisi prompt fallita.", L"Error al analizar prompt.", L"프롬프트 해석 실패.", L"提示解析失败。", L"فشل تحليل الموجه.", L"Ошибка разбора промпта.", L"Prompt parsen fehlgeschlagen.", L"Falha ao analisar prompt.", L"Prompt parseren mislukt.", L"Błąd parsowania promptu.", L"İstem ayrıştırılamadı.");
 		}
 		AfxMessageBox(msg);
 	}
@@ -1988,7 +1988,7 @@ void CCommandRollDlg::AnalyzeProgressThunk(int percent, LPCTSTR status, void* us
 	if (status && status[0])
 		s.Format(L"%s  (%d%%)", status, percent);
 	else
-		s.Format(LL14(L"解析中… %d%%", L"Analyzing… %d%%", L"Analyse… %d%%", L"Analisi… %d%%", L"Analizando… %d%%", L"분석 중… %d%%", L"分析中… %d%%", L"Analyzing… %d%%", L"Анализ… %d%%", L"Analyse… %d%%", L"Analisando… %d%%", L"Analyseren… %d%%", L"Analiza… %d%%", L"Analiz… %d%%"), percent);
+		s.Format(LL14(L"解析中… %d%%", L"Analyzing… %d%%", L"Analyse… %d%%", L"Analisi… %d%%", L"Analizando… %d%%", L"분석 중… %d%%", L"分析中… %d%%", L"جارٍ التحليل… %d%%", L"Анализ… %d%%", L"Analyse… %d%%", L"Analisando… %d%%", L"Analyseren… %d%%", L"Analiza… %d%%", L"Analiz… %d%%"), percent);
 	if (self->m_timeLbl.GetSafeHwnd())
 		self->m_timeLbl.SetWindowText(s);
 	MSG msg;
@@ -2039,30 +2039,30 @@ void CCommandRollDlg::OnAnalyze()
 			L"Analyze the selected track while loading.\r\nPlayback will pause.\r\nCurrent commands will be replaced. Continue?",
 			L"Analyser la piste. Lecture interrompue. Commandes remplacees. Continuer ?",
 			L"Analizzare la traccia. Riproduzione interrotta. Comandi sostituiti. Continuare?",
-			L"Analizar la pista. La reproduccion se pausara. Los comandos se reemplazaran. Continuar?",
+			L"Analizar la pista. La reproducción se pausara. Los comandos se reemplazaran. Continuar?",
 			L"선택 곡을 분석합니다. 재생은 일시중단되고 명령이 덮어써집니다. 계속할까요?",
 			L"将分析所选曲目。播放会暂停，命令将被覆盖。是否继续？",
 			L"Analyze selected track. Playback pauses. Commands replaced. Continue?",
 			L"Анализ трека. Воспроизведение прервётся. Команды будут заменены. Продолжить?",
 			L"Titel analysieren. Wiedergabe pausiert. Befehle werden ersetzt. Fortfahren?",
-			L"Analisar a faixa. Reproducao pausada. Comandos substituidos. Continuar?",
+			L"Analisar a faixa. Reprodução pausada. Comandos substituidos. Continuar?",
 			L"Track analyseren. Afspelen pauzeert. Opdrachten worden vervangen. Doorgaan?",
 			L"Analiza utworu. Odtwarzanie wstrzymane. Komendy zostana zastapione. Kontynuowac?",
-			L"Parcayi analiz et. Calma duraklar. Komutlar degisir. Devam?"))
+			L"Parçayı analiz et. Çalma duraklar. Komutlar değişir. Devam?"))
 		: CString(LL14(L"選択中の曲を読込しながら解析します。\r\n再生中の曲は一時停止されます。よろしいですか？",
 			L"Analyze the selected track while loading.\r\nCurrent playback will pause. Continue?",
 			L"Analyser la piste. Lecture interrompue. Continuer ?",
 			L"Analizzare la traccia. Riproduzione interrotta. Continuare?",
-			L"Analizar la pista. La reproduccion se pausara. Continuar?",
+			L"Analizar la pista. La reproducción se pausara. Continuar?",
 			L"선택 곡을 분석합니다. 재생은 일시중단됩니다. 계속할까요?",
 			L"将分析所选曲目。播放会暂停。是否继续？",
 			L"Analyze selected track. Playback will pause. Continue?",
 			L"Анализ трека. Воспроизведение будет прервано. Продолжить?",
 			L"Titel analysieren. Wiedergabe wird pausiert. Fortfahren?",
-			L"Analisar a faixa. A reproducao sera pausada. Continuar?",
+			L"Analisar a faixa. A reprodução sera pausada. Continuar?",
 			L"Track analyseren. Afspelen wordt gepauzeerd. Doorgaan?",
 			L"Analiza utworu. Odtwarzanie zostanie wstrzymane. Kontynuowac?",
-			L"Parcayi analiz et. Calma duraklar. Devam?"));
+			L"Parçayı analiz et. Çalma duraklar. Devam?"));
 	if (AfxMessageBox(ask, MB_YESNO | MB_ICONQUESTION) != IDYES)
 		return;
 
@@ -2087,7 +2087,7 @@ void CCommandRollDlg::OnAnalyze()
 
 	if (!ok) {
 		AfxMessageBox(err.IsEmpty()
-			? CString(LL14(L"解析に失敗しました。", L"Analysis failed.", L"Echec analyse.", L"Analisi fallita.", L"Error de analisis.", L"분석 실패.", L"分析失败。", L"فشل التحليل.", L"Ошибка анализа.", L"Analyse fehlgeschlagen.", L"Falha na analise.", L"Analyse mislukt.", L"Blad analizy.", L"Analiz basarisiz."))
+			? CString(LL14(L"解析に失敗しました。", L"Analysis failed.", L"Échec analyse.", L"Analisi fallita.", L"Error de analisis.", L"분석 실패.", L"分析失败。", L"فشل التحليل.", L"Ошибка анализа.", L"Analyse fehlgeschlagen.", L"Falha na analise.", L"Analyse mislukt.", L"Błąd analizy.", L"Analiz başarısız."))
 			: err);
 		return;
 	}
@@ -2134,11 +2134,11 @@ BOOL CCmdRollHelpDlg::OnInitDialog()
 	ModifyStyleEx(0, WS_EX_DLGMODALFRAME, SWP_FRAMECHANGED);
 	SetWindowText(LL14(
 		L"プロンプトロール操作ガイド", L"Prompt Roll Guide", L"Guide du rouleau", L"Guida Prompt Roll",
-		L"Guia Prompt Roll", L"프롬프트 롤 가이드", L"提示卷轴操作指南", L"Prompt Roll Guide",
+		L"Guia Prompt Roll", L"프롬프트 롤 가이드", L"提示卷轴操作指南", L"دليل رول الموجه",
 		L"Руководство Prompt Roll", L"Prompt-Roll Anleitung", L"Guia Prompt Roll", L"Prompt-roll gids",
 		L"Przewodnik Prompt Roll", L"Prompt Roll Kilavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
-		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 
@@ -2229,7 +2229,7 @@ void CCmdRollHelpDlg::OnPaint()
 
 	int y = 8;
 	const int L = 12;
-	title(L, y, LL14(L"プロンプトロール操作ガイド", L"Prompt Roll — Operation Guide", L"Guide d'utilisation", L"Guida operativa", L"Guia de operacion", L"프롬프트 롤 조작 가이드", L"提示卷轴操作指南", L"Operation guide", L"Руководство", L"Bedienungsanleitung", L"Guia de operacao", L"Bedieningshandleiding", L"Przewodnik", L"Islem kilavuzu"));
+	title(L, y, LL14(L"プロンプトロール操作ガイド", L"Prompt Roll — Operation Guide", L"Guide d'utilisation", L"Guida operativa", L"Guia de operacion", L"프롬프트 롤 조작 가이드", L"提示卷轴操作指南", L"Operation guide", L"Руководство", L"Bedienungsanleitung", L"Guia de operacao", L"Bedieningshandleiding", L"Przewodnik", L"İşlem kılavuzu"));
 	y += titleLh;
 	muted(L, y, LL14(L"時間軸で @/% コマンドを置き、プロンプト本文と双方向に同期します。", L"Place @/% commands on a timeline; two-way sync with prompt text.", L"Placer des @/% synchronises au prompt.", L"Posiziona @/% sincronizzati col prompt.", L"Coloca @/% sincronizados con el prompt.", L"시간축에 @/% 명령을 두고 프롬프트와 양방향 동기화합니다.", L"在时间轴放置 @/% 命令，并与提示文本双向同步。", L"Place @/%; two-way sync with prompt.", L"Размещение @/% и двусторонняя синхронизация.", L"@/% setzen; Zweiwege-Sync mit Prompt.", L"Coloque @/%; sync bidirecional.", L"Plaats @/%; tweeweg sync.", L"Umiesc @/%; dwukierunkowy sync.", L"@/% yerlestir; cift yonlu senkron."));
 	y += lh + 6;
@@ -2274,12 +2274,12 @@ void CCmdRollHelpDlg::OnPaint()
 
 	const int rx = gx + gw + 16;
 	int ry = gy;
-	title(rx, ry, LL14(L"マウス / キー", L"Mouse / Keys", L"Souris / Touches", L"Mouse / Tasti", L"Raton / Teclas", L"마우스 / 키", L"鼠标 / 键", L"Mouse / Keys", L"Мышь / Клавиши", L"Maus / Tasten", L"Mouse / Teclas", L"Muis / Toetsen", L"Mysz / Klawisze", L"Fare / Tuslar"));
+	title(rx, ry, LL14(L"マウス / キー", L"Mouse / Keys", L"Souris / Touches", L"Mouse / Tasti", L"Raton / Teclas", L"마우스 / 키", L"鼠标 / 键", L"الفأرة / المفاتيح", L"Мышь / Клавиши", L"Maus / Tasten", L"Mouse / Teclas", L"Muis / Toetsen", L"Mysz / Klawisze", L"Fare / Tuslar"));
 	ry += titleLh;
 	body(rx, ry, LL14(L"ホイール …… 横スクロール", L"Wheel …… horizontal scroll", L"Molette …… horizontal", L"Rotella …… orizzontale", L"Rueda …… horizontal", L"휠 …… 가로 스크롤", L"滚轮 …… 横向滚动", L"Wheel …… H-scroll", L"Колесо …… гориз.", L"Rad …… horizontal", L"Roda …… horizontal", L"Wiel …… horizontaal", L"Kolo …… poziomo", L"Teker …… yatay")); ry += lh;
 	body(rx, ry, LL14(L"Shift+ホイール …… 縦スクロール", L"Shift+Wheel …… vertical scroll", L"Shift+molette …… vertical", L"Shift+rotella …… verticale", L"Shift+rueda …… vertical", L"Shift+휠 …… 세로 스크롤", L"Shift+滚轮 …… 纵向滚动", L"Shift+Wheel …… V-scroll", L"Shift+колесо …… верт.", L"Shift+Rad …… vertikal", L"Shift+roda …… vertical", L"Shift+wiel …… verticaal", L"Shift+kolo …… pionowo", L"Shift+teker …… dikey")); ry += lh;
-	body(rx, ry, LL14(L"Ctrl+ホイール …… ズーム", L"Ctrl+Wheel …… zoom", L"Ctrl+molette …… zoom", L"Ctrl+rotella …… zoom", L"Ctrl+rueda …… zoom", L"Ctrl+휠 …… 줌", L"Ctrl+滚轮 …… 缩放", L"Ctrl+Wheel …… zoom", L"Ctrl+колесо …… зум", L"Ctrl+Rad …… Zoom", L"Ctrl+roda …… zoom", L"Ctrl+wiel …… zoom", L"Ctrl+kolo …… zoom", L"Ctrl+teker …… zoom")); ry += lh;
-	body(rx, ry, LL14(L"バードラッグ …… 時間方向へ移動", L"Drag bar …… move in time", L"Glisser barre …… deplacer", L"Trascina barra …… sposta", L"Arrastrar barra …… mover", L"바 드래그 …… 시간 이동", L"拖动条 …… 沿时间移动", L"Drag bar …… move", L"Тянуть полосу …… сдвиг", L"Balken ziehen …… verschieben", L"Arrastar barra …… mover", L"Sleep balk …… verplaatsen", L"Przeciagnij pasek …… przesun", L"Cubuk surukle …… tasi")); ry += lh;
+	body(rx, ry, LL14(L"Ctrl+ホイール …… ズーム", L"Ctrl+Wheel …… zoom", L"Ctrl+molette …… zoom", L"Ctrl+rotella …… zoom", L"Ctrl+rueda …… zoom", L"Ctrl+휠 …… 줌", L"Ctrl+滚轮 …… 缩放", L"Ctrl+العجلة …… تكبير", L"Ctrl+колесо …… зум", L"Ctrl+Rad …… Zoom", L"Ctrl+roda …… zoom", L"Ctrl+wiel …… zoom", L"Ctrl+kolo …… zoom", L"Ctrl+teker …… zoom")); ry += lh;
+	body(rx, ry, LL14(L"バードラッグ …… 時間方向へ移動", L"Drag bar …… move in time", L"Glisser barre …… déplacer", L"Trascina barra …… sposta", L"Arrastrar barra …… mover", L"바 드래그 …… 시간 이동", L"拖动条 …… 沿时间移动", L"Drag bar …… move", L"Тянуть полосу …… сдвиг", L"Balken ziehen …… verschieben", L"Arrastar barra …… mover", L"Sleep balk …… verplaatsen", L"Przeciagnij pasek …… przesun", L"Cubuk surukle …… tasi")); ry += lh;
 	body(rx, ry, LL14(L"Home …… 再生ヘッド位置へ追随スクロール", L"Home …… scroll to follow playhead", L"Home …… suivre la tete", L"Home …… segui la testina", L"Home …… seguir el cabezal", L"Home …… 재생헤드로 추종 스크롤", L"Home …… 滚动跟随播放头", L"Home …… follow playhead", L"Home …… следовать за головой", L"Home …… Playhead folgen", L"Home …… seguir playhead", L"Home …… volg playhead", L"Home …… sledz glowe", L"Home …… playhead takip")); ry += lh;
 
 	y = max(gy + gh, ry) + lh;
@@ -2287,11 +2287,11 @@ void CCmdRollHelpDlg::OnPaint()
 	// 図キャプション(重ならないよう図の下だけ)
 	body(L, y, LL14(L"① 左のレーン名をドラッグして配置　　② 赤い縦線は再生ヘッド", L"1) Drag a lane label to place　　2) Red line = playhead", L"1) Glisser une piste　　2) Ligne rouge = tete", L"1) Trascina una corsia　　2) Linea rossa = testina", L"1) Arrastrar pista　　2) Linea roja = cabezal", L"1) 레인 이름 드래그로 배치　　2) 빨간 세로선 = 재생헤드", L"1) 拖动左侧轨道名放置　　2) 红色竖线 = 播放头", L"1) Drag lane to place　　2) Red line = playhead", L"1) Перетащите дорожку　　2) Красная линия = голова", L"1) Spur ziehen　　2) Rote Linie = Playhead", L"1) Arrastar faixa　　2) Linha vermelha = playhead", L"1) Sleep lane　　2) Rode lijn = playhead", L"1) Przeciagnij tor　　2) Czerwona linia = glowa", L"1) Serit surukle　　2) Kirmizi cizgi = playhead"));
 	y += lh + 4;
-	muted(L, y, LL14(L"同じレーンの細いバー/太いバーは値の大小を表します。", L"Thinner/thicker bars on a lane show smaller/larger values.", L"Barre fine/epaisse = petite/grande valeur.", L"Barra sottile/spessa = valore piccolo/grande.", L"Barra fina/gruesa = valor pequeno/grande.", L"같은 레인의 가는/굵은 바는 값의 대소를 나타냅니다.", L"同轨道上细/粗条表示数值大小。", L"Thin/thick bars show value size.", L"Тонкая/толстая полоса = малое/большое значение.", L"Duenne/dicke Balken = kleiner/groesserer Wert.", L"Barra fina/grossa = valor menor/maior.", L"Dunne/dikke balk = kleinere/grotere waarde.", L"Cienki/gruby pasek = mala/duza wartosc.", L"Ince/kalin cubuk = kucuk/buyuk deger."));
+	muted(L, y, LL14(L"同じレーンの細いバー/太いバーは値の大小を表します。", L"Thinner/thicker bars on a lane show smaller/larger values.", L"Barre fine/epaisse = petite/grande valeur.", L"Barra sottile/spessa = valore piccolo/grande.", L"Barra fina/gruesa = valor pequeno/grande.", L"같은 레인의 가는/굵은 바는 값의 대소를 나타냅니다.", L"同轨道上细/粗条表示数值大小。", L"Thin/thick bars show value size.", L"Тонкая/толстая полоса = малое/большое значение.", L"Dünne/dicke Balken = kleiner/größerer Wert.", L"Barra fina/grossa = valor menor/maior.", L"Dunne/dikke balk = kleinere/grotere waarde.", L"Cienki/gruby pasek = mala/duza wartosc.", L"Ince/kalin cubuk = kucuk/buyuk deger."));
 	y += lh + 8;
 
 	// --- 編集フロー図解 ---
-	title(L, y, LL14(L"編集の流れ", L"Edit flow", L"Flux d'edition", L"Flusso di modifica", L"Flujo de edicion", L"편집 흐름", L"编辑流程", L"Edit flow", L"Процесс правки", L"Bearbeitungsablauf", L"Fluxo de edicao", L"Bewerkingsstroom", L"Przebieg edycji", L"Duzenleme akisi"));
+	title(L, y, LL14(L"編集の流れ", L"Edit flow", L"Flux d'édition", L"Flusso di modifica", L"Flujo de edición", L"편집 흐름", L"编辑流程", L"سير التحرير", L"Процесс правки", L"Bearbeitungsablauf", L"Fluxo de edição", L"Bewerkingsstroom", L"Przebieg edycji", L"Düzenleme akisi"));
 	y += titleLh;
 
 	const int boxY = y;
@@ -2299,7 +2299,7 @@ void CCmdRollHelpDlg::OnPaint()
 	dc.FillSolidRect(L, boxY, 90, boxH, RGB(90, 180, 120));
 	dc.SetTextColor(RGB(255, 255, 255));
 	dc.TextOut(L + 8, boxY + 4, L"S 104→100");
-	muted(L + 8, boxY + 4 + lh, LL14(L"バーを選択", L"Select bar", L"Selection", L"Seleziona", L"Seleccionar", L"바 선택", L"选择条", L"Select", L"Выбрать", L"Waehlen", L"Selecionar", L"Selecteren", L"Zaznacz", L"Sec"));
+	muted(L + 8, boxY + 4 + lh, LL14(L"バーを選択", L"Select bar", L"Sélection", L"Seleziona", L"Seleccionar", L"바 선택", L"选择条", L"Select", L"Выбрать", L"Waehlen", L"Selecionar", L"Selecteren", L"Zaznacz", L"Sec"));
 	HelpDrawArrow(dc, L + 98, boxY + boxH / 2, L + 120, boxY + boxH / 2, RGB(80, 100, 180));
 
 	dc.FillSolidRect(L + 128, boxY, 120, boxH, RGB(255, 255, 255));
@@ -2312,37 +2312,37 @@ void CCmdRollHelpDlg::OnPaint()
 	dc.FillSolidRect(L + 286, boxY, 100, boxH, RGB(235, 245, 255));
 	dc.FrameRect(CRect(L + 286, boxY, L + 386, boxY + boxH), &frameBrush);
 	dc.SetTextColor(RGB(60, 60, 80));
-	dc.TextOut(L + 294, boxY + 4, LL14(L"プロンプト本文", L"Prompt text", L"Texte prompt", L"Testo prompt", L"Texto prompt", L"프롬프트 본문", L"提示正文", L"Prompt text", L"Текст промпта", L"Prompt-Text", L"Texto prompt", L"Prompttekst", L"Tekst promptu", L"Istem metni"));
+	dc.TextOut(L + 294, boxY + 4, LL14(L"プロンプト本文", L"Prompt text", L"Texte prompt", L"Testo prompt", L"Texto prompt", L"프롬프트 본문", L"提示正文", L"نص الموجه", L"Текст промпта", L"Prompt-Text", L"Texto prompt", L"Prompttekst", L"Tekst promptu", L"İstem metni"));
 	muted(L + 294, boxY + 4 + lh, L"@S80-100[104-100]");
 
 	y = boxY + boxH + lh;
-	body(L, y, LL14(L"ダブルクリックで編集　　Delete で選択バー削除　　変更はプロンプト本文へ即反映", L"Double-click to edit　　Delete removes selected bar　　Changes sync to prompt text", L"Double-clic = editer　　Suppr = supprimer　　Sync immediate", L"Doppio clic = modifica　　Canc = elimina　　Sync immediata", L"Doble clic = editar　　Supr = borrar　　Sync inmediata", L"더블클릭=편집　　Delete=선택 바 삭제　　변경은 프롬프트에 즉시 반영", L"双击编辑　　Delete删除所选条　　变更立即反映到提示正文", L"Double-click=edit　　Delete=remove　　Syncs immediately", L"Двойной щелчок=правка　　Delete=удалить　　Сразу в промпт", L"Doppelklick=bearbeiten　　Entf=loeschen　　Sofort im Prompt", L"Duplo clique=editar　　Delete=remover　　Sync imediato", L"Dubbelklik=bewerken　　Delete=verwijderen　　Direct sync", L"Dwuklik=edytuj　　Delete=usun　　Natychmiastowy sync", L"Cift tik=duzenle　　Delete=sil　　Hemen senkron"));
+	body(L, y, LL14(L"ダブルクリックで編集　　Delete で選択バー削除　　変更はプロンプト本文へ即反映", L"Double-click to edit　　Delete removes selected bar　　Changes sync to prompt text", L"Double-clic = éditer　　Suppr = supprimer　　Sync immediate", L"Doppio clic = modifica　　Canc = elimina　　Sync immediata", L"Doble clic = editar　　Supr = borrar　　Sync inmediata", L"더블클릭=편집　　Delete=선택 바 삭제　　변경은 프롬프트에 즉시 반영", L"双击编辑　　Delete删除所选条　　变更立即反映到提示正文", L"Double-click=edit　　Delete=remove　　Syncs immediately", L"Двойной щелчок=правка　　Delete=удалить　　Сразу в промпт", L"Doppelklick=bearbeiten　　Entf=löschen　　Sofort im Prompt", L"Duplo clique=editar　　Delete=remover　　Sync imediato", L"Dubbelklik=bewerken　　Delete=verwijderen　　Direct sync", L"Dwuklik=edytuj　　Delete=usun　　Natychmiastowy sync", L"Çift tık=duzenle　　Delete=sil　　Hemen senkron"));
 	y += lh + 8;
 
 	// --- 詳細: レーン意味 ---
 	title(L, y, LL14(L"レーンの意味", L"What each lane means", L"Signification des pistes", L"Significato delle corsie", L"Significado de las pistas", L"레인의 의미", L"各轨道含义", L"Lane meanings", L"Смысл дорожек", L"Bedeutung der Spuren", L"Significado das faixas", L"Betekenis van lanes", L"Znaczenie torow", L"Seritlerin anlami"));
 	y += titleLh;
 	body(L, y, LL14(L"Preset …… sb/br/sl など雰囲気プリセット", L"Preset …… mood presets (sb/br/sl etc.)", L"Preset …… ambiances", L"Preset …… atmosfere", L"Preset …… ambientes", L"Preset …… sb/br/sl 등 분위기 프리셋", L"Preset …… sb/br/sl 等氛围预设", L"Preset …… mood presets", L"Preset …… пресеты настроения", L"Preset …… Stimmungs-Presets", L"Preset …… predefinicoes", L"Preset …… sfeerpresets", L"Preset …… nastroje", L"Preset …… atmosfer presetleri")); y += lh;
-	body(L, y, LL14(L"N S I K M …… EQ項目(鮮明/立体/密度/高低/マスター)", L"N S I K M …… EQ items (clarity/space/density/balance/master)", L"N S I K M …… parametres EQ", L"N S I K M …… parametri EQ", L"N S I K M …… parametros EQ", L"N S I K M …… EQ 항목", L"N S I K M …… EQ 项", L"N S I K M …… EQ items", L"N S I K M …… параметры EQ", L"N S I K M …… EQ-Parameter", L"N S I K M …… itens EQ", L"N S I K M …… EQ-items", L"N S I K M …… parametry EQ", L"N S I K M …… EQ ogeleri")); y += lh;
-	body(L, y, LL14(L"p t d …… ピッチ / テンポ / DirectSound音量", L"p t d …… pitch / tempo / DirectSound volume", L"p t d …… hauteur / tempo / volume DS", L"p t d …… pitch / tempo / volume DS", L"p t d …… tono / tempo / volumen DS", L"p t d …… 피치 / 템포 / DS 음량", L"p t d …… 音高 / 速度 / DS 音量", L"p t d …… pitch / tempo / DS volume", L"p t d …… высота / темп / громкость DS", L"p t d …… Tonhoehe / Tempo / DS-Lautstaerke", L"p t d …… tom / tempo / volume DS", L"p t d …… toonhoogte / tempo / DS-volume", L"p t d …… wysokosc / tempo / glosnosc DS", L"p t d …… perde / tempo / DS ses")); y += lh;
+	body(L, y, LL14(L"N S I K M …… EQ項目(鮮明/立体/密度/高低/マスター)", L"N S I K M …… EQ items (clarity/space/density/balance/master)", L"N S I K M …… paramètres EQ", L"N S I K M …… parametri EQ", L"N S I K M …… parametros EQ", L"N S I K M …… EQ 항목", L"N S I K M …… EQ 项", L"N S I K M …… EQ items", L"N S I K M …… параметры EQ", L"N S I K M …… EQ-Parameter", L"N S I K M …… itens EQ", L"N S I K M …… EQ-items", L"N S I K M …… parametry EQ", L"N S I K M …… EQ ogeleri")); y += lh;
+	body(L, y, LL14(L"p t d …… ピッチ / テンポ / DirectSound音量", L"p t d …… pitch / tempo / DirectSound volume", L"p t d …… hauteur / tempo / volume DS", L"p t d …… pitch / tempo / volume DS", L"p t d …… tono / tempo / volumen DS", L"p t d …… 피치 / 템포 / DS 음량", L"p t d …… 音高 / 速度 / DS 音量", L"p t d …… pitch / tempo / DS volume", L"p t d …… высота / темп / громкость DS", L"p t d …… Tonhoehe / Tempo / DS-Lautstaerke", L"p t d …… tom / tempo / volume DS", L"p t d …… toonhoogte / tempo / DS-volume", L"p t d …… wysokość / tempo / głośność DS", L"p t d …… perde / tempo / DS ses")); y += lh;
 	body(L, y, LL14(L"r c y …… リバーブ / コーラス / ディレイ　　E F …… 環境番号 / かかり具合", L"r c y …… reverb / chorus / delay　　E F …… env id / amount", L"r c y …… reverb / chorus / delay　　E F …… env", L"r c y …… reverb / chorus / delay　　E F …… env", L"r c y …… reverb / chorus / delay　　E F …… env", L"r c y …… 리버브 / 코러스 / 딜레이　　E F …… 환경 / 강도", L"r c y …… 混响 / 合唱 / 延迟　　E F …… 环境 / 强度", L"r c y …… reverb / chorus / delay　　E F …… env", L"r c y …… реверб / хорус / дилей　　E F …… окружение", L"r c y …… Reverb / Chorus / Delay　　E F …… Umgebung", L"r c y …… reverb / chorus / delay　　E F …… ambiente", L"r c y …… reverb / chorus / delay　　E F …… omgeving", L"r c y …… reverb / chorus / delay　　E F …… srodowisko", L"r c y …… reverb / chorus / delay　　E F …… ortam")); y += lh;
-	body(L, y, LL14(L"a b e…o …… EQ周波数帯(25Hz〜16kHz)。※c/d はコーラス/DSのためEQ帯では未使用", L"a b e…o …… EQ bands (25Hz–16kHz). *c/d unused here (chorus/DS)", L"a b e…o …… bandes EQ. *c/d non utilises", L"a b e…o …… bande EQ. *c/d non usati", L"a b e…o …… bandas EQ. *c/d no usados", L"a b e…o …… EQ 주파수 대역. *c/d 미사용", L"a b e…o …… EQ 频段。*c/d 此处未用", L"a b e…o …… EQ bands. *c/d unused here", L"a b e…o …… полосы EQ. *c/d не используются", L"a b e…o …… EQ-Baender. *c/d unbenutzt", L"a b e…o …… faixas EQ. *c/d nao usados", L"a b e…o …… EQ-banden. *c/d ongebruikt", L"a b e…o …… pasma EQ. *c/d nieuzywane", L"a b e…o …… EQ bantlari. *c/d kullanilmaz")); y += lh + 6;
+	body(L, y, LL14(L"a b e…o …… EQ周波数帯(25Hz〜16kHz)。※c/d はコーラス/DSのためEQ帯では未使用", L"a b e…o …… EQ bands (25Hz–16kHz). *c/d unused here (chorus/DS)", L"a b e…o …… bandes EQ. *c/d non utilises", L"a b e…o …… bande EQ. *c/d non usati", L"a b e…o …… bandas EQ. *c/d no usados", L"a b e…o …… EQ 주파수 대역. *c/d 미사용", L"a b e…o …… EQ 频段。*c/d 此处未用", L"a b e…o …… EQ bands. *c/d unused here", L"a b e…o …… полосы EQ. *c/d не используются", L"a b e…o …… EQ-Baender. *c/d unbenutzt", L"a b e…o …… faixas EQ. *c/d não usados", L"a b e…o …… EQ-banden. *c/d ongebruikt", L"a b e…o …… pasma EQ. *c/d nieuzywane", L"a b e…o …… EQ bantlari. *c/d kullanilmaz")); y += lh + 6;
 
 	// --- 簡易3D(Soft3D) ---
-	title(L, y, LL14(L"簡易3D(Soft3D)表示", L"Soft 3D view", L"Vue 3D simplifiee", L"Vista 3D semplificata", L"Vista 3D simple", L"간이 3D(Soft3D) 표시", L"简易3D(Soft3D)显示", L"Soft 3D view", L"Простой 3D-вид", L"Soft-3D-Ansicht", L"Vista Soft 3D", L"Eenvoudige 3D-weergave", L"Widok Soft 3D", L"Soft 3B gorunum"));
+	title(L, y, LL14(L"簡易3D(Soft3D)表示", L"Soft 3D view", L"Vue 3D simplifiée", L"Vista 3D semplificata", L"Vista 3D simple", L"간이 3D(Soft3D) 표시", L"简易3D(Soft3D)显示", L"عرض ثلاثي مبسط", L"Простой 3D-вид", L"Soft-3D-Ansicht", L"Vista Soft 3D", L"Eenvoudige 3D-weergave", L"Widok Soft 3D", L"Soft 3B gorunum"));
 	y += titleLh;
-	body(L, y, LL14(L"・右クリック「表示」で 2D / 簡易3D を切替。3D は CPU 描画(OpenGL/Direct3D 不使用)", L"· Right-click View to switch 2D / Soft 3D. The 3D path is CPU-only (no OpenGL/Direct3D)", L"· Clic droit Affichage : 2D / 3D simplifiee (rendu CPU)", L"· Destro Vista: 2D / 3D semplificato (rendering CPU)", L"· Clic der. Vista: 2D / 3D simple (render CPU)", L"· 우클릭 「표시」로 2D / 간이 3D 전환. 3D는 CPU 렌더링", L"· 右键「显示」切换 2D / 简易3D。3D 为纯 CPU 绘制", L"· Right-click View: 2D / Soft 3D (CPU only)", L"· ПКМ «Вид»: 2D / простой 3D (только CPU)", L"· Rechtsklick Ansicht: 2D / Soft 3D (nur CPU)", L"· Direito Exibir: 2D / Soft 3D (so CPU)", L"· Rechtsklik Weergave: 2D / Soft 3D (alleen CPU)", L"· PPM Widok: 2D / Soft 3D (tylko CPU)", L"· Sag tik Gorunum: 2B / Soft 3B (yalnizca CPU)")); y += lh;
-	body(L, y, LL14(L"・左ドラッグで視点回転、ホイールでズーム、0 キー／「視点をリセット」で既定へ", L"· Left-drag orbits, wheel zooms, 0 or Reset view restores the default camera", L"· Glisser = orbite, molette = zoom, 0 / Reinit. = vue par defaut", L"· Trascina = orbita, rotella = zoom, 0 / Reset = vista default", L"· Arrastrar = orbita, rueda = zoom, 0 / Restablecer = vista pred.", L"· 좌드래그=회전, 휠=줌, 0/시점 재설정=기본", L"· 左键拖=旋转，滚轮=缩放，0/重置视角=默认", L"· Left-drag orbits, wheel zooms, 0 resets", L"· ЛКМ — облёт, колесо — зум, 0 — сброс", L"· Linksziehen = Orbit, Rad = Zoom, 0 = Reset", L"· Arrastar = orbita, roda = zoom, 0 = redefinir", L"· Links slepen = orbit, wiel = zoom, 0 = reset", L"· Przeciaganie LPM = orbita, kolko = zoom, 0 = reset", L"· Sol surukleme = yorunge, teker = zoom, 0 = sifirla")); y += lh;
+	body(L, y, LL14(L"・右クリック「表示」で 2D / 簡易3D を切替。3D は CPU 描画(OpenGL/Direct3D 不使用)", L"· Right-click View to switch 2D / Soft 3D. The 3D path is CPU-only (no OpenGL/Direct3D)", L"· Clic droit Affichage : 2D / 3D simplifiée (rendu CPU)", L"· Destro Vista: 2D / 3D semplificato (rendering CPU)", L"· Clic der. Vista: 2D / 3D simple (render CPU)", L"· 우클릭 「표시」로 2D / 간이 3D 전환. 3D는 CPU 렌더링", L"· 右键「显示」切换 2D / 简易3D。3D 为纯 CPU 绘制", L"· Right-click View: 2D / Soft 3D (CPU only)", L"· ПКМ «Вид»: 2D / простой 3D (только CPU)", L"· Rechtsklick Ansicht: 2D / Soft 3D (nur CPU)", L"· Direito Exibir: 2D / Soft 3D (so CPU)", L"· Rechtsklik Weergave: 2D / Soft 3D (alleen CPU)", L"· PPM Widok: 2D / Soft 3D (tylko CPU)", L"· Sag tik Görünüm: 2B / Soft 3B (yalnizca CPU)")); y += lh;
+	body(L, y, LL14(L"・左ドラッグで視点回転、ホイールでズーム、0 キー／「視点をリセット」で既定へ", L"· Left-drag orbits, wheel zooms, 0 or Reset view restores the default camera", L"· Glisser = orbite, molette = zoom, 0 / Reinit. = vue par défaut", L"· Trascina = orbita, rotella = zoom, 0 / Reset = vista default", L"· Arrastrar = orbita, rueda = zoom, 0 / Restablecer = vista pred.", L"· 좌드래그=회전, 휠=줌, 0/시점 재설정=기본", L"· 左键拖=旋转，滚轮=缩放，0/重置视角=默认", L"· Left-drag orbits, wheel zooms, 0 resets", L"· ЛКМ — облёт, колесо — зум, 0 — сброс", L"· Linksziehen = Orbit, Rad = Zoom, 0 = Reset", L"· Arrastar = orbita, roda = zoom, 0 = redefinir", L"· Links slepen = orbit, wiel = zoom, 0 = reset", L"· Przeciaganie LPM = orbita, kolko = zoom, 0 = reset", L"· Sol surukleme = yorunge, teker = zoom, 0 = sifirla")); y += lh;
 	body(L, y, LL14(L"・メニューの Yaw/Pitch/Zoom スライダーでも微調整可。重いときは 2D に戻す案内が出ます", L"· Yaw/Pitch/Zoom sliders in the menu fine-tune too. A tip appears if Soft 3D feels heavy", L"· Curseurs Yaw/Pitch/Zoom aussi. Astuce si trop lourd", L"· Anche slider Yaw/Pitch/Zoom. Suggerimento se pesante", L"· También deslizadores Yaw/Pitch/Zoom. Aviso si va lento", L"· 메뉴 Yaw/Pitch/Zoom 슬라이더로도 미세 조정. 무거우면 안내", L"· 菜单 Yaw/Pitch/Zoom 滑块也可微调。卡顿时会提示", L"· Yaw/Pitch/Zoom sliders too. Tip if heavy", L"· Также ползунки Yaw/Pitch/Zoom. Подсказка при нагрузке", L"· Auch Yaw/Pitch/Zoom-Slider. Hinweis bei Last", L"· Também sliders Yaw/Pitch/Zoom. Dica se pesado", L"· Ook Yaw/Pitch/Zoom-sliders. Hint als zwaar", L"· Też suwaki Yaw/Pitch/Zoom. Podpowiedź gdy ciężko", L"· Yaw/Pitch/Zoom kaydırıcıları da. Ağırsa ipucu")); y += lh;
-	muted(L, y, LL14(L"・3D 中はバーの編集を受け付けません(誤操作防止)。編集は 2D に戻してから。", L"· Editing bars is disabled while in 3D (to avoid mis-drags). Switch back to 2D to edit.", L"· L'edition est desactivee en 3D. Revenez en 2D pour editer.", L"· La modifica e disabilitata in 3D. Torna al 2D per modificare.", L"· La edicion esta desactivada en 3D. Vuelva a 2D para editar.", L"· 3D 중에는 바 편집이 잠깁니다. 편집은 2D로 돌린 뒤에.", L"· 3D 模式下不接受编辑（防误操作）。请先回到 2D。", L"· Editing is disabled in 3D. Switch back to 2D.", L"· В 3D правка отключена. Вернитесь в 2D.", L"· In 3D ist Bearbeiten gesperrt. Zurueck zu 2D.", L"· A edicao fica desativada em 3D. Volte ao 2D.", L"· Bewerken is uit in 3D. Ga terug naar 2D.", L"· W 3D edycja jest wylaczona. Wroc do 2D.", L"· 3B'de duzenleme kapalidir. 2B'ye donun."));
+	muted(L, y, LL14(L"・3D 中はバーの編集を受け付けません(誤操作防止)。編集は 2D に戻してから。", L"· Editing bars is disabled while in 3D (to avoid mis-drags). Switch back to 2D to edit.", L"· L'édition est desactivee en 3D. Revenez en 2D pour éditer.", L"· La modifica e disabilitata in 3D. Torna al 2D per modificare.", L"· La edición esta desactivada en 3D. Vuelva a 2D para editar.", L"· 3D 중에는 바 편집이 잠깁니다. 편집은 2D로 돌린 뒤에.", L"· 3D 模式下不接受编辑（防误操作）。请先回到 2D。", L"· Editing is disabled in 3D. Switch back to 2D.", L"· В 3D правка отключена. Вернитесь в 2D.", L"· In 3D ist Bearbeiten gesperrt. Zurück zu 2D.", L"· A edição fica desativada em 3D. Volte ao 2D.", L"· Bewerken is uit in 3D. Ga terug naar 2D.", L"· W 3D edycja jest wylaczona. Wroc do 2D.", L"· 3B'de düzenleme kapalıdir. 2B'ye donun."));
 	y += lh + 8;
 
 	// --- 詳細Tips ---
-	title(L, y, LL14(L"補足", L"Notes", L"Notes", L"Note", L"Notas", L"보완", L"补充", L"Notes", L"Заметки", L"Hinweise", L"Notas", L"Opmerkingen", L"Uwagi", L"Notlar"));
+	title(L, y, LL14(L"補足", L"Notes", L"Notes", L"Note", L"Notas", L"보완", L"补充", L"ملاحظات", L"Заметки", L"Hinweise", L"Notas", L"Opmerkingen", L"Uwagi", L"Notlar"));
 	y += titleLh;
-	muted(L, y, LL14(L"・未演奏でも横に広くスクロールできます(最低約30分相当)。", L"· You can scroll far even before playback (about 30 min minimum).", L"· Defilement large meme sans lecture (~30 min).", L"· Scorri ampiamente anche senza riproduzione (~30 min).", L"· Puede desplazarse lejos sin reproducir (~30 min).", L"· 미연주여도 가로로 넓게 스크롤 가능(최소 약 30분).", L"· 未播放也可横向大幅滚动(至少约30分钟)。", L"· Scroll far even when idle (~30 min min).", L"· Можно листать далеко без воспроизведения (~30 мин).", L"· Auch ohne Wiedergabe weit scrollen (~30 Min).", L"· Role longe mesmo sem reproducao (~30 min).", L"· Ver scrollen ook zonder afspelen (~30 min).", L"· Mozna przewijac daleko bez odtwarzania (~30 min).", L"· Calmadan da genis kaydirabilirsiniz (~30 dk).")); y += lh;
-	muted(L, y, LL14(L"・「メインに追従」をオンにすると、メイン窓の移動に合わせて位置が動きます。", L"· Enable Follow-main to keep this window aligned when the main window moves.", L"· Suivre la fenetre principale pour aligner la position.", L"· Segui finestra principale per allineare la posizione.", L"· Seguir ventana principal para alinear la posicion.", L"· 「메인 추종」을 켜면 메인 창 이동에 맞춰 위치가 움직입니다.", L"· 开启「跟随主窗口」后，会随主窗口移动。", L"· Follow-main keeps position aligned with the main window.", L"· «Следовать за главным» выравнивает позицию.", L"· «Hauptfenster folgen» richtet die Position aus.", L"· Seguir principal alinha a posicao.", L"· Volg-hoofdvenster houdt positie uitgelijnd.", L"· Podazaj za glownym wyrownuje pozycje.", L"· Ana pencereyi takip acikken konum hizalanir.")); y += lh;
-	muted(L, y, LL14(L"・ロールとプロンプトは同じコマンド列を共有します。片方を直せばもう片方も更新されます。", L"· Roll and prompt share the same command list; editing either updates the other.", L"· Rouleau et prompt partagent les commandes.", L"· Roll e prompt condividono i comandi.", L"· Roll y prompt comparten los comandos.", L"· 롤과 프롬프트는 같은 명령열을 공유합니다.", L"· 卷轴与提示共享同一命令列。", L"· Roll and prompt share commands.", L"· Ролл и промпт делят одни команды.", L"· Roll und Prompt teilen dieselben Befehle.", L"· Roll e prompt compartilham os comandos.", L"· Roll en prompt delen dezelfde opdrachten.", L"· Roll i prompt wspoldziela komendy.", L"· Rulo ve istem ayni komutlari paylasir."));
+	muted(L, y, LL14(L"・未演奏でも横に広くスクロールできます(最低約30分相当)。", L"· You can scroll far even before playback (about 30 min minimum).", L"· Defilement large meme sans lecture (~30 min).", L"· Scorri ampiamente anche senza riproduzione (~30 min).", L"· Puede desplazarse lejos sin reproducir (~30 min).", L"· 미연주여도 가로로 넓게 스크롤 가능(최소 약 30분).", L"· 未播放也可横向大幅滚动(至少约30分钟)。", L"· Scroll far even when idle (~30 min min).", L"· Можно листать далеко без воспроизведения (~30 мин).", L"· Auch ohne Wiedergabe weit scrollen (~30 Min).", L"· Role longe mesmo sem reprodução (~30 min).", L"· Ver scrollen ook zonder afspelen (~30 min).", L"· Mozna przewijac daleko bez odtwarzania (~30 min).", L"· Calmadan da genis kaydirabilirsiniz (~30 dk).")); y += lh;
+	muted(L, y, LL14(L"・「メインに追従」をオンにすると、メイン窓の移動に合わせて位置が動きます。", L"· Enable Follow-main to keep this window aligned when the main window moves.", L"· Suivre la fenêtre principale pour aligner la position.", L"· Segui finestra principale per allineare la posizione.", L"· Seguir ventana principal para alinear la posicion.", L"· 「메인 추종」을 켜면 메인 창 이동에 맞춰 위치가 움직입니다.", L"· 开启「跟随主窗口」后，会随主窗口移动。", L"· Follow-main keeps position aligned with the main window.", L"· «Следовать за главным» выравнивает позицию.", L"· «Hauptfenster folgen» richtet die Position aus.", L"· Seguir principal alinha a posição.", L"· Volg-hoofdvenster houdt positie uitgelijnd.", L"· Podazaj za glownym wyrownuje pozycję.", L"· Ana pencereyi takip acikken konum hizalanir.")); y += lh;
+	muted(L, y, LL14(L"・ロールとプロンプトは同じコマンド列を共有します。片方を直せばもう片方も更新されます。", L"· Roll and prompt share the same command list; editing either updates the other.", L"· Rouleau et prompt partagent les commandes.", L"· Roll e prompt condividono i comandi.", L"· Roll y prompt comparten los comandos.", L"· 롤과 프롬프트는 같은 명령열을 공유합니다.", L"· 卷轴与提示共享同一命令列。", L"· Roll and prompt share commands.", L"· Ролл и промпт делят одни команды.", L"· Roll und Prompt teilen dieselben Befehle.", L"· Roll e prompt compartilham os comandos.", L"· Roll en prompt delen dezelfde opdrachten.", L"· Roll i prompt wspoldziela komendy.", L"· Rulo ve istem aynı komutlari paylasir."));
 
 	dc.SelectObject(oldFont);
 	CCC_GdiHelpEndPaint(hp);

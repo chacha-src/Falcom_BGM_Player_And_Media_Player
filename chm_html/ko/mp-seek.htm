@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>시크 바 읽는 법</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">목차</a></div>
+<div class="langbar"><a href="../ja/mp-seek.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/mp-seek.htm">English</a> &nbsp;|&nbsp; <a href="../fr/mp-seek.htm">Français</a> &nbsp;|&nbsp; <a href="../it/mp-seek.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/mp-seek.htm">Español</a> &nbsp;|&nbsp; <b>한국어</b> &nbsp;|&nbsp; <a href="../zh/mp-seek.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/mp-seek.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/mp-seek.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/mp-seek.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/mp-seek.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/mp-seek.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/mp-seek.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/mp-seek.htm">Türkçe</a></div>
+
+<h1>시크 바 읽는 법</h1>
+
+<p class="lead">시크 바는 재생 위치만 움직이는 막대가 아닙니다. 여러 겹의 정보가 겹쳐 그려져 있어, 보는 법을 알면 「곡의 어디에 무엇이 있는지」가 한눈에 들어옵니다.</p>
+<h2>겹쳐 있는 층</h2>
+<pre class="fig">┌────────────────────────────────────┐
+│  파형 오버뷰(가장 뒤)              │
+│  ┃ ┃ ┃ ┃  박자 그리드(Alt+끌기로 위치 맞추기)│
+│  ┊ ┊ ┊     LRC 하늘색 마커(클릭으로 이동) │
+│  ████분홍=루프██  파랑A──파랑B   ♥재생 위치    │
+└────────────────────────────────────┘</pre>
+<dl>
+<dt>파형 오버뷰</dt>
+<dd>곡의 소리 크기 형태입니다. 재생하면서 실시간으로 채워집니다. WAV 파일은 파일 전체의 개요로 바뀝니다. 오른쪽 클릭으로 켜고 끌 수 있습니다.</dd>
+<dt>박자 그리드</dt>
+<dd>세로로 가는 선으로 박의 위치를 나타냅니다. <a href="bpm.htm">BPM 재기</a>에서 잰 템포가 기준이 됩니다. 선의 위치가 실제 박과 어긋나 있으면 시크 바 위에서 <kbd>Alt</kbd>를 누른 채 끌면 어긋남을 고칠 수 있습니다. 이 조정은 BPM과 키와 함께 곡마다 기억합니다.</dd>
+<dt>LRC 마커</dt>
+<dd>가사 파일의 시각을 하늘색 가는 선으로 표시합니다. 클릭하면 그 줄의 처음으로 이동합니다. A-B 후보 위치로도 편리합니다. 선 위에 마우스를 올리면 그 주변을 확대하는 돋보기가 나옵니다.</dd>
+<dt>루프 범위(분홍)</dt>
+<dd>게임 BGM의 루프 범위입니다. 분홍 띠와 손잡이로 나타냅니다. 잠금을 선택하면 손잡이가 고정되어 실수로 움직일 걱정이 없습니다(기본값은 잠금).</dd>
+<dt>A-B 범위(파랑)</dt>
+<dd>직접 정하는 반복 범위입니다. 루프와는 다른 색·다른 손잡이이므로 섞이지 않습니다.</dd>
+<dt>스펙트럼 리본</dt>
+<dd>시크 바 위에 가는 주파수 표시가 올라탑니다. 곡이 고조되는 모습을 눈으로 따라갈 수 있습니다.</dd>
+</dl>
+<h2>마우스로 할 수 있는 일</h2>
+<ul>
+<li><b>클릭</b> …… 그 위치로 이동합니다.</li>
+<li><b>가리키기</b> …… 그 위치의 시각이 툴팁으로 나옵니다.</li>
+<li><b>끌기</b> …… 루프나 A-B의 손잡이를 움직입니다.</li>
+<li><kbd>Alt</kbd>+<b>끌기</b> …… 박자 그리드의 위치를 옮깁니다.</li>
+<li><b>오른쪽 클릭</b> …… 탐색／루프／A-B의 미세 조정, A 지점·B 지점 설정, 큐 추가, 파형 표시 켜기/끄기 등이 나옵니다.</li>
+</ul>
+<h2>A-B 반복 횟수</h2>
+<p>A-B 범위를 반복하는 동안에는 몇 바퀴째인지가 <code>L</code> 뒤의 숫자로 표시됩니다. 프레이즈를 익힐 때까지 반복할 때의 기준이 됩니다.</p>
+<div class="tip"><span class="label">힌트</span>
+<p>파형이 너무 잘게 보여 알아보기 어려우면 <a href="analyzer.htm">파형·주파수 애널라이저</a>를 열어 보십시오. 이쪽은 가로로 스크롤되는 큰 파형과 주파수 특성을 동시에 볼 수 있습니다.</p>
+</div>
+<div class="note"><span class="label">참고</span>
+<p>박자 그리드와 키는 <code>SongParams.dat</code>에 곡마다 저장되어 다음 재생에서도 복원됩니다. 「전에 조정했는데」 싶을 때는 곡마다 설정(★)의 상태를 <a href="fileinfo.htm">파일 정보 보기·고치기</a>에서 확인하십시오.</p>
+</div>
+<div class="related"><span class="label">함께 보기</span><ul><li><a href="mp-cues.htm">큐, A-B, 연습 템포</a></li><li><a href="bpm.htm">BPM 재기</a></li><li><a href="lyrics.htm">가사 표시</a></li><li><a href="analyzer.htm">파형·주파수 애널라이저</a></li><li><a href="details.htm">재생 상세</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 이전: <a href="mp-transport.htm">재생과 정지, 음량</a></span>
+<span class="next">다음: <a href="mp-cues.htm">큐, A-B, 연습 템포</a> &#187;</span>
+<span class="up"><a href="index.htm">목차</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">미디어 플레이어 「Raira」 (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

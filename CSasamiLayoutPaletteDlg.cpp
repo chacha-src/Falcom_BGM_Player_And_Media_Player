@@ -179,7 +179,7 @@ void CSasamiLayoutPaletteDlg::BuildTabItems()
 		{
 			wchar_t partLab[24];
 			_snwprintf_s(partLab, _TRUNCATE, LL14(L"パート Ch%d", L"Part Ch%d", L"Partie Ch%d", L"Parte Ch%d", L"Parte Ch%d",
-				L"파트 Ch%d", L"声部 Ch%d", L"Part Ch%d", L"Партия Ch%d", L"Part Ch%d", L"Parte Ch%d", L"Partij Ch%d", L"Partia Ch%d", L"Parti Ch%d"),
+				L"파트 Ch%d", L"声部 Ch%d", L"جزء Ch%d", L"Партия Ch%d", L"Part Ch%d", L"Parte Ch%d", L"Partij Ch%d", L"Partia Ch%d", L"Parti Ch%d"),
 				m_st.curCh + 1);
 			AddItem(LAY_ITEM_TR_SCOPE, 1, 0, partLab);
 		}

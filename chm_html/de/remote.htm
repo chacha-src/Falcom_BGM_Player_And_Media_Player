@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="de">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Vom Smartphone oder PC steuern</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhalt</a></div>
+<div class="langbar"><a href="../ja/remote.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/remote.htm">English</a> &nbsp;|&nbsp; <a href="../fr/remote.htm">Français</a> &nbsp;|&nbsp; <a href="../it/remote.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/remote.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/remote.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/remote.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/remote.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/remote.htm">Русский</a> &nbsp;|&nbsp; <b>Deutsch</b> &nbsp;|&nbsp; <a href="../pt/remote.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/remote.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/remote.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/remote.htm">Türkçe</a></div>
+
+<h1>Vom Smartphone oder PC steuern</h1>
+
+<p class="lead">Ist die lokale Fernsteuerung an, lässt sich dieses Programm aus dem Browser eines Smartphones oder PCs im selben WLAN oder LAN steuern. Bis zu 6 Geräte zugleich. Ins Internet wird nichts veröffentlicht.</p>
+<div class="shot">
+<img src="../img/remote.png" alt="Einstellungen der lokalen Fernsteuerung">
+<p class="cap">Einstellungen der lokalen Fernsteuerung</p>
+</div>
+<h2>So verbinden Sie</h2>
+<ol>
+<li>Drücken Sie „Fern“ in der unteren Leiste des Media-Players.</li>
+<li>Setzen Sie das Häkchen bei „HTTP im WLAN/LAN“.</li>
+<li>Es erscheint eine Adresse <code>http://(LAN-IP):Port/</code>.</li>
+<li>Öffnen Sie diese Adresse im Browser des Telefons. Vom selben Computer aus geht auch <code>127.0.0.1</code>.</li>
+</ol>
+<div class="note"><span class="label">Hinweis</span>
+<p>Beim ersten Einschalten kann Windows nach der Firewall-Freigabe fragen. Ohne Freigabe erreichen andere Geräte das Programm nicht.</p>
+</div>
+<h2>Registerkarten im Browser</h2>
+<dl>
+<dt>Bedienung</dt>
+<dd>Wiedergabe, Stopp, voriger und nächster Titel, Lautstärke und die übrigen Grundbefehle.</dd>
+<dt>EQ</dt>
+<dd><a href="eq.htm">Equalizer und Umgebungsmodelle</a> lassen sich aus der Ferne berühren.</dd>
+<dt>Wiedergabelisten</dt>
+<dd>Die Titelliste ansehen, wählen und abspielen.</dd>
+<dt>Liedtext</dt>
+<dd><a href="lyrics.htm">Liedtext anzeigen</a> lässt sich auf dem Telefon lesen.</dd>
+<dt>DJ-Scratch</dt>
+<dd>Die Platte auf dem Bildschirm lässt sich mit dem Finger reiben. Ein Teil von <a href="djpad.htm">Mit dem DJ-Pad spielen</a>, mitgenommen auf das Telefon.</dd>
+<dt>Klavier</dt>
+<dd>Die Tastatur auf dem Bildschirm erzeugt Ton. Kombinierbar mit <a href="vst.htm">Instrumente mit dem VST-Host spielen</a>.</dd>
+<dt>Analyse</dt>
+<dd>Die Anzeige von <a href="analyzer.htm">Wellenform- und Spektrumanalysator</a> lässt sich im Browser sehen.</dd>
+</dl>
+<h2>Ausgänge für den Stream</h2>
+<dl>
+<dt>Overlay für OBS</dt>
+<dd>Öffnen Sie <code>http://…/overlay</code>, erscheint einfaches HTML mit durchsichtigem Titel und Status. Als Browserquelle in OBS legt es den Titelnamen ins Stream-Bild. Siehe <a href="live.htm">Live-Streaming</a>.</dd>
+<dt>Gemeinsame Warteschlange</dt>
+<dd>Öffnen Sie <code>…/api/queue-add?i=Zeile</code>, wird diese Zeile als Nächstes vorgemerkt. So können Anwesende den nächsten Titel wählen. Gedacht für den lokalen Gebrauch, ohne Anmeldung.</dd>
+<dt>AAC-Ton verteilen</dt>
+<dd>Ist „AAC listen stream“ an, lässt sich der klingende Ton im Browser hören. Die Qualität ist 128, 192 oder niedrige Latenz mit 96 kbps.</dd>
+</dl>
+<h2>Den Port ändern</h2>
+<p>Kollidiert der Port mit einem anderen Programm, ändern Sie die Nummer. Danach verwendet auch die Adresse auf dem Telefon die neue Nummer.</p>
+<div class="tip"><span class="label">Tipp</span>
+<p>Am nützlichsten während eines Streams oder wenn die Musik läuft und Sie nicht am Computer sitzen. Zusammen mit <a href="live.htm">Live-Streaming</a> lässt sich der Titel auch dann wechseln, wenn die Hände nicht frei sind.</p>
+</div>
+<div class="note"><span class="label">Hinweis</span>
+<p>Diese Funktion veröffentlicht nichts ins Internet. Sie ist für dasselbe Netz gedacht und hat keine Anmeldung. Verwenden Sie sie nicht an einem Ort, an dem Unbekannte verbinden können, etwa in einem öffentlichen WLAN.</p>
+</div>
+<div class="related"><span class="label">Siehe auch</span><ul><li><a href="live.htm">Live streamen</a></li><li><a href="djpad.htm">Mit dem DJ-Pad spielen</a></li><li><a href="eq.htm">Equalizer und Umgebungsmodelle</a></li><li><a href="mirror.htm">Ton zugleich an einen zweiten Lautsprecher</a></li><li><a href="tools.htm">Die Begleitwerkzeuge</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Zurück: <a href="vst-midi.htm">.mid über einen VST abspielen</a></span>
+<span class="next">Weiter: <a href="mirror.htm">Ton zugleich an einen zweiten Lautsprecher</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhalt</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Medienplayer „Raira“ (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

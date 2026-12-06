@@ -1,0 +1,66 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Transmisja na żywo</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Spis treści</a></div>
+<div class="langbar"><a href="../ja/live.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/live.htm">English</a> &nbsp;|&nbsp; <a href="../fr/live.htm">Français</a> &nbsp;|&nbsp; <a href="../it/live.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/live.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/live.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/live.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/live.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/live.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/live.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/live.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/live.htm">Nederlands</a> &nbsp;|&nbsp; <b>Polski</b> &nbsp;|&nbsp; <a href="../tr/live.htm">Türkçe</a></div>
+
+<h1>Transmisja na żywo</h1>
+
+<p class="lead">Gdy w <a href="capture.htm">Nagrywaniu ekranu</a> zaznaczysz „Live”, obraz i dźwięk idą do celu transmisji bez tworzenia MP4. Obsługiwane są YouTube Live, Niconico i własny RTMP, w którym sam podajesz adres URL.</p>
+<h2>Co przygotować wcześniej</h2>
+<div class="note"><span class="label">Uwaga</span>
+<p>Do transmisji na żywo obok pliku wykonywalnego musi leżeć <b>ffmpeg.exe</b>. Gdy go nie ma, z ekranu transmisji pobierzesz oficjalną kompilację i położysz ją tam. Bez tego transmisja się nie zacznie.</p>
+</div>
+<h2>Wysyłanie na YouTube Live</h2>
+<ol>
+<li>Wpisz identyfikator klienta OAuth Google i sekret.</li>
+<li>Uruchom uwierzytelnienie i połącz z kontem.</li>
+<li>Utwórz pozycję transmisji. Ustal tytuł i zasięg: publiczna, z ograniczonym dostępem albo prywatna.</li>
+<li>Naciśnij rozpoczęcie transmisji.</li>
+</ol>
+<p>Przy pierwszej próbie bezpiecznie zostawić zasięg jako <b>prywatny</b>. Po sprawdzeniu obrazu i głośności przełączysz na publiczny.</p>
+<h2>Wysyłanie na Niconico albo własny RTMP</h2>
+<ol>
+<li>Otwórz stronę transmisji w serwisie i sprawdź adres URL RTMP oraz klucz strumienia.</li>
+<li>Wpisz te dwie rzeczy na tym ekranie.</li>
+<li>Naciśnij rozpoczęcie transmisji.</li>
+</ol>
+<h2>Jakość dźwięku</h2>
+<p>Wybierasz profil AAC.</p>
+<ul>
+<li><b>128 kbps</b> …… do zwykłej transmisji.</li>
+<li><b>192 kbps</b> …… gdy chcesz, żeby muzykę było słychać wyraźnie.</li>
+<li><b>Niskie opóźnienie 96 kbps</b> …… gdy chcesz mniejsze opóźnienie.</li>
+</ul>
+<h2>Ułożenie ładnego ekranu transmisji</h2>
+<ul>
+<li>W składaniu okien <a href="capture.htm">Nagrywania ekranu</a> ustawisz obok siebie ekran gry i odtwarzacz.</li>
+<li><code>/overlay</code> w <a href="remote.htm">Sterowaniu z telefonu lub komputera</a> to prosty HTML do półprzezroczystego pokazywania tytułu. Da się go włożyć jako źródło przeglądarki w OBS.</li>
+<li>Nazwę właśnie grającego utworu da się też zapisać jako <code>nowplaying.txt</code>. Zobacz <a href="tools.htm">Dołączone narzędzia</a>.</li>
+<li>Gdy chcesz naturalną zmianę utworów, działa <a href="crossfade.htm">Przenikanie przy odtwarzaniu ciągłym</a>.</li>
+</ul>
+<div class="tip"><span class="label">Wskazówka</span>
+<p>W trakcie transmisji ręce są zajęte. Wygodnie mieć otwarte <a href="remote.htm">Sterowanie z telefonu lub komputera</a>, żeby z telefonu puścić utwór albo zmienić głośność. Gdy chcesz, żeby słuchacze wybierali następny utwór, jest też wspólna kolejka.</p>
+</div>
+<div class="note"><span class="label">Uwaga</span>
+<p>Gdy Live jest włączone, plik MP4 nie powstaje. Gdy chcesz obejrzeć później, nagraj osobno albo użyj archiwum po stronie serwisu.</p>
+</div>
+<div class="related"><span class="label">Zobacz też</span><ul><li><a href="capture.htm">Nagrywanie ekranu</a></li><li><a href="remote.htm">Sterowanie z telefonu lub komputera</a></li><li><a href="device-rec.htm">Nagrywanie odtwarzanego dźwięku</a></li><li><a href="crossfade.htm">Przenikanie przy odtwarzaniu ciągłym</a></li><li><a href="tools.htm">Dołączone narzędzia</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Wstecz: <a href="capture.htm">Nagrywanie ekranu</a></span>
+<span class="next">Dalej: <a href="prompt.htm">Sterowanie utworem z promptu wykonawczego</a> &#187;</span>
+<span class="up"><a href="index.htm">Spis treści</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Odtwarzacz „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

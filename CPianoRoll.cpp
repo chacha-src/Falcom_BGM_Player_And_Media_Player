@@ -83,7 +83,7 @@ BOOL CPrHelpDlg::OnInitDialog()
 		L"Przewodnik piano roll", L"Piano roll kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 
@@ -216,7 +216,7 @@ void CPrHelpDlg::OnPaint()
 		L"· 右键「显示模式」→ 简易3D。仅 CPU（无 OpenGL/Direct3D）。整窗一场景",
 		L"· يمين ← العرض ← Soft 3D (معالج فقط). مشهد واحد لكامل النافذة",
 		L"· ПКМ «Вид» → Soft 3D (только CPU). Одна сцена на всё окно",
-		L"· Rechtsklick Ansicht → Soft 3D (nur CPU). Eine Szene fuer das ganze Fenster",
+		L"· Rechtsklick Ansicht → Soft 3D (nur CPU). Eine Szene für das ganze Fenster",
 		L"· Direito Exibir → Soft 3D (so CPU). Uma cena em todo o cliente",
 		L"· Rechtsklik Weergave → Soft 3D (alleen CPU). Een scene voor heel het venster",
 		L"· PPM Widok → Soft 3D (tylko CPU). Jedna scena na całe okno",
@@ -246,7 +246,7 @@ void CPrHelpDlg::OnPaint()
 		L"· 按 0 或「重置视角」回默认相机。首次开启有提示。卡顿时切回 2D",
 		L"· 0 أو إعادة العرض = الكاميرا الافتراضية. تلميح عند التشغيل الأول. عد إلى 2D إن ثقل",
 		L"· 0 или «Сбросить вид» — камера по умолч. Подсказка при первом ON. Вернитесь в 2D если тяжело",
-		L"· Taste 0 oder Ansicht zuruecksetzen = Standardkamera. Hinweis beim ersten ON. Bei Last zu 2D",
+		L"· Taste 0 oder Ansicht zurücksetzen = Standardkamera. Hinweis beim ersten ON. Bei Last zu 2D",
 		L"· 0 ou Redefinir vista = camera padrao. Dica no 1.o ON. Volte ao 2D se pesado",
 		L"· 0 of Weergave resetten = standaardcamera. Hint bij eerste ON. Naar 2D als zwaar",
 		L"· 0 lub Resetuj widok = kamera domyślna. Podpowiedź przy pierwszym ON. Wróć do 2D gdy ciężko",
@@ -343,8 +343,8 @@ void CPrHelpDlg::OnPaint()
 		L"· 和弦的三度、五度不当泛音丢掉。低音的高次泛音不抹掉旋律",
 		L"· ثالثات/خامسات الوتر ليست توافقيات. توافقيات الباس العليا لا تمحو اللحن",
 		L"· Терции/квинты аккорда не отбрасываются как обертоны. Верхние гармоники баса не стирают мелодию",
-		L"· Akkordterzen/-quinten nicht als Obertöne streichen. Hohe Bass-Harmonische loeschen die Melodie nicht",
-		L"· 3as/5as de acorde nao sao harmonicos. Harmonicos altos do baixo nao apagam a melodia",
+		L"· Akkordterzen/-quinten nicht als Obertöne streichen. Hohe Bass-Harmonische löschen die Melodie nicht",
+		L"· 3as/5as de acorde não sao harmonicos. Harmonicos altos do baixo não apagam a melodia",
 		L"· Akkoordtertsen/-kwinten niet als boventonen schrappen. Hoge basharmonischen wissen de melodie niet",
 		L"· Tercje/kwinty akordu nie sa obertonami. Wysokie harmoniczne basu nie kasuja melodii",
 		L"· Akor 3./5. derecelerini armonik sayma. Basin ust armonikleri melodiyi silmesin")); y += lh;
@@ -3010,7 +3010,7 @@ void CPianoRoll::SaveCapturedMidi()
 
     if (evN < 1) {
         CCC_ModalUiGuard modal;
-        MessageBox(LL14(L"録ったノートがありません。再生(またはPC音譜面化)しながらチェックを入れてください。", L"No notes captured. Check the item while playing (or PC-audio score).", L"Aucune note. Cochez pendant la lecture.", L"Nessuna nota. Spunta durante la riproduzione.", L"Sin notas. Marque durante la reproduccion.", L"녹음된 음이 없습니다. 재생 중 체크하세요.", L"没有录到音符。请在播放时勾选。", L"لا نغمات. فعّل أثناء التشغيل.", L"Нет нот. Включите во время воспроизведения.", L"Keine Noten. Wahrend Wiedergabe aktivieren.", L"Sem notas. Marque durante a reproducao.", L"Geen noten. Vink aan tijdens afspelen.", L"Brak nut. Zaznacz podczas odtwarzania.", L"Nota yok. Calarken isaretleyin."),
+        MessageBox(LL14(L"録ったノートがありません。再生(またはPC音譜面化)しながらチェックを入れてください。", L"No notes captured. Check the item while playing (or PC-audio score).", L"Aucune note. Cochez pendant la lecture.", L"Nessuna nota. Spunta durante la riproduzione.", L"Sin notas. Marque durante la reproducción.", L"녹음된 음이 없습니다. 재생 중 체크하세요.", L"没有录到音符。请在播放时勾选。", L"لا نغمات. فعّل أثناء التشغيل.", L"Нет нот. Включите во время воспроизведения.", L"Keine Noten. Wahrend Wiedergabe aktivieren.", L"Sem notas. Marque durante a reprodução.", L"Geen noten. Vink aan tijdens afspelen.", L"Brak nut. Zaznacz podczas odtwarzania.", L"Nota yok. Calarken isaretleyin."),
             LL14(L"MIDI録り", L"MIDI capture", L"Enregistrement MIDI", L"Registrazione MIDI", L"Captura MIDI", L"MIDI 녹음", L"MIDI录制", L"تسجيل MIDI", L"Запись MIDI", L"MIDI-Aufnahme", L"Captura MIDI", L"MIDI-opname", L"Zapis MIDI", L"MIDI kayit"),
             MB_OK | MB_ICONINFORMATION);
         return;
@@ -3066,7 +3066,7 @@ void CPianoRoll::SaveCapturedMidi()
     CFile f;
     if (!f.Open(path, CFile::modeCreate | CFile::modeWrite | CFile::typeBinary)) {
         CCC_ModalUiGuard modal;
-        MessageBox(LL14(L"ファイルを書けませんでした。", L"Could not write file.", L"Impossible d'ecrire le fichier.", L"Impossibile scrivere il file.", L"No se pudo escribir el archivo.", L"파일을 쓸 수 없습니다.", L"无法写入文件。", L"تعذر كتابة الملف.", L"Не удалось записать файл.", L"Datei konnte nicht geschrieben werden.", L"Nao foi possivel gravar o arquivo.", L"Kon bestand niet schrijven.", L"Nie udalo sie zapisac pliku.", L"Dosya yazilamadi."),
+        MessageBox(LL14(L"ファイルを書けませんでした。", L"Could not write file.", L"Impossible d'ecrire le fichier.", L"Impossibile scrivere il file.", L"No se pudo escribir el archivo.", L"파일을 쓸 수 없습니다.", L"无法写入文件。", L"تعذر كتابة الملف.", L"Не удалось записать файл.", L"Datei konnte nicht geschrieben werden.", L"Não foi possivel gravar o arquivo.", L"Kon bestand niet schrijven.", L"Nie udalo sie zapisac pliku.", L"Dosya yazilamadi."),
             LL14(L"MIDI録り", L"MIDI capture", L"Enregistrement MIDI", L"Registrazione MIDI", L"Captura MIDI", L"MIDI 녹음", L"MIDI录制", L"تسجيل MIDI", L"Запись MIDI", L"MIDI-Aufnahme", L"Captura MIDI", L"MIDI-opname", L"Zapis MIDI", L"MIDI kayit"),
             MB_OK | MB_ICONWARNING);
         return;
@@ -3099,7 +3099,7 @@ void CPianoRoll::SaveCapturedMusicXml()
 
     if (frameN < 2) {
         CCC_ModalUiGuard modal;
-        MessageBox(LL14(L"録った譜面が足りません。再生(またはPC音譜面化)しながらチェックを入れてください。", L"Not enough score captured. Check while playing (or PC-audio score).", L"Partition insuffisante. Cochez pendant la lecture.", L"Partitura insufficiente. Spunta durante la riproduzione.", L"Partitura insuficiente. Marque durante la reproduccion.", L"녹음된 악보가 부족합니다. 재생 중 체크하세요.", L"录到的谱面不足。请在播放时勾选。", L"النوتة غير كافية. فعّل أثناء التشغيل.", L"Недостаточно партитуры. Включите во время воспроизведения.", L"Zu wenig Partitur. Wahrend Wiedergabe aktivieren.", L"Partitura insuficiente. Marque durante a reproducao.", L"Te weinig partituur. Vink aan tijdens afspelen.", L"Za malo partytury. Zaznacz podczas odtwarzania.", L"Parti yetersiz. Calarken isaretleyin."),
+        MessageBox(LL14(L"録った譜面が足りません。再生(またはPC音譜面化)しながらチェックを入れてください。", L"Not enough score captured. Check while playing (or PC-audio score).", L"Partition insuffisante. Cochez pendant la lecture.", L"Partitura insufficiente. Spunta durante la riproduzione.", L"Partitura insuficiente. Marque durante la reproducción.", L"녹음된 악보가 부족합니다. 재생 중 체크하세요.", L"录到的谱面不足。请在播放时勾选。", L"النوتة غير كافية. فعّل أثناء التشغيل.", L"Недостаточно партитуры. Включите во время воспроизведения.", L"Zu wenig Partitur. Wahrend Wiedergabe aktivieren.", L"Partitura insuficiente. Marque durante a reprodução.", L"Te weinig partituur. Vink aan tijdens afspelen.", L"Za malo partytury. Zaznacz podczas odtwarzania.", L"Parti yetersiz. Calarken isaretleyin."),
             LL14(L"MusicXML録り", L"MusicXML capture", L"Enregistrement MusicXML", L"Registrazione MusicXML", L"Captura MusicXML", L"MusicXML 녹음", L"MusicXML录制", L"تسجيل MusicXML", L"Запись MusicXML", L"MusicXML-Aufnahme", L"Captura MusicXML", L"MusicXML-opname", L"Zapis MusicXML", L"MusicXML kayit"),
             MB_OK | MB_ICONINFORMATION);
         return;
@@ -3170,7 +3170,7 @@ void CPianoRoll::SaveCapturedMusicXml()
     CFile f;
     if (!f.Open(path, CFile::modeCreate | CFile::modeWrite | CFile::typeBinary)) {
         CCC_ModalUiGuard modal;
-        MessageBox(LL14(L"ファイルを書けませんでした。", L"Could not write file.", L"Impossible d'ecrire le fichier.", L"Impossibile scrivere il file.", L"No se pudo escribir el archivo.", L"파일을 쓸 수 없습니다.", L"无法写入文件。", L"تعذر كتابة الملف.", L"Не удалось записать файл.", L"Datei konnte nicht geschrieben werden.", L"Nao foi possivel gravar o arquivo.", L"Kon bestand niet schrijven.", L"Nie udalo sie zapisac pliku.", L"Dosya yazilamadi."),
+        MessageBox(LL14(L"ファイルを書けませんでした。", L"Could not write file.", L"Impossible d'ecrire le fichier.", L"Impossibile scrivere il file.", L"No se pudo escribir el archivo.", L"파일을 쓸 수 없습니다.", L"无法写入文件。", L"تعذر كتابة الملف.", L"Не удалось записать файл.", L"Datei konnte nicht geschrieben werden.", L"Não foi possivel gravar o arquivo.", L"Kon bestand niet schrijven.", L"Nie udalo sie zapisac pliku.", L"Dosya yazilamadi."),
             LL14(L"MusicXML録り", L"MusicXML capture", L"Enregistrement MusicXML", L"Registrazione MusicXML", L"Captura MusicXML", L"MusicXML 녹음", L"MusicXML录制", L"تسجيل MusicXML", L"Запись MusicXML", L"MusicXML-Aufnahme", L"Captura MusicXML", L"MusicXML-opname", L"Zapis MusicXML", L"MusicXML kayit"),
             MB_OK | MB_ICONWARNING);
         return;
@@ -3198,7 +3198,7 @@ void CPianoRoll::OnToggleLoopbackScore()
     // 譜面録り中は PC 音を切れない（連動維持）
     if (savedata.mpLoopbackScore && (m_scoreCapMidi || m_scoreCapXml)) {
         CCC_ModalUiGuard modal;
-        MessageBox(LL14(L"MIDI/MusicXML録り中はPC音譜面化をオフにできません。先に録りを終えてください。", L"Cannot turn off PC-audio score while MIDI/MusicXML capture is on. Finish capture first.", L"Impossible de desactiver l'audio PC pendant l'enregistrement. Terminez d'abord.", L"Impossibile disattivare audio PC durante la registrazione. Termina prima.", L"No se puede desactivar audio PC durante la captura. Termine primero.", L"MIDI/MusicXML 녹음 중에는 PC 소리 악보화를 끌 수 없습니다. 먼저 녹음을 끝내세요.", L"MIDI/MusicXML录制中无法关闭PC声音成谱。请先结束录制。", L"لا يمكن إيقاف صوت الجهاز أثناء التسجيل. أنهِ التسجيل أولاً.", L"Нельзя выключить звук ПК во время записи. Сначала завершите запись.", L"PC-Audio-Partitur kann wahrend Aufnahme nicht aus. Zuerst Aufnahme beenden.", L"Nao e possivel desligar audio do PC durante a captura. Finalize antes.", L"Pc-audio kan niet uit tijdens opname. Beëindig eerst de opname.", L"Nie mozna wylaczyc dzwieku PC podczas zapisu. Najpierw zakoncz zapis.", L"Kayit sirasinda PC sesi kapatilamaz. Once kaydi bitirin."),
+        MessageBox(LL14(L"MIDI/MusicXML録り中はPC音譜面化をオフにできません。先に録りを終えてください。", L"Cannot turn off PC-audio score while MIDI/MusicXML capture is on. Finish capture first.", L"Impossible de desactiver l'audio PC pendant l'enregistrement. Terminez d'abord.", L"Impossibile disattivare audio PC durante la registrazione. Termina prima.", L"No se puede desactivar audio PC durante la captura. Termine primero.", L"MIDI/MusicXML 녹음 중에는 PC 소리 악보화를 끌 수 없습니다. 먼저 녹음을 끝내세요.", L"MIDI/MusicXML录制中无法关闭PC声音成谱。请先结束录制。", L"لا يمكن إيقاف صوت الجهاز أثناء التسجيل. أنهِ التسجيل أولاً.", L"Нельзя выключить звук ПК во время записи. Сначала завершите запись.", L"PC-Audio-Partitur kann wahrend Aufnahme nicht aus. Zuerst Aufnahme beenden.", L"Não e possivel desligar audio do PC durante a captura. Finalize antes.", L"Pc-audio kan niet uit tijdens opname. Beëindig eerst de opname.", L"Nie mozna wylaczyc dzwieku PC podczas zapisu. Najpierw zakoncz zapis.", L"Kayit sirasinda PC sesi kapatilamaz. Once kaydi bitirin."),
             LL14(L"PC音を譜面化", L"Score from PC audio", L"Partition depuis le PC", L"Partitura da audio PC", L"Partitura desde audio PC", L"PC 소리로 악보화", L"从PC声音成谱", L"تدوين من صوت الجهاز", L"Ноты с ПК-звука", L"Partitur aus PC-Audio", L"Partitura do audio do PC", L"Partituur van pc-audio", L"Partytura z dzwieku PC", L"PC sesinden parti"),
             MB_OK | MB_ICONINFORMATION);
         return;
@@ -3371,14 +3371,14 @@ void CPianoRoll::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
     CCustomPopupMenu& menu = *pMenu;
 
     CCustomPopupMenu* subView = menu.AddSubMenu(
-        LL14(L"表示モード", L"View mode", L"Mode d'affichage", L"Modalita di visualizzazione", L"Modo de visualizacion", L"표시 모드", L"显示模式", L"وضع العرض", L"Режим отображения", L"Anzeigemodus", L"Modo de exibicao", L"Weergavemodus", L"Tryb wyswietlania", L"Goruntuleme modu"),
-        LL14(L"ロールの表示モード（通常2D／簡易3D）を選びます。", L"Choose roll view mode (normal 2D / soft 3D).", L"Choisir le mode d'affichage (2D normal / 3D simplifie).", L"Scegli la modalita di vista (2D normale / 3D semplificato).", L"Elegir el modo de vista (2D normal / 3D simple).", L"롤 표시 모드(일반 2D/간이 3D)를 고릅니다.", L"选择卷帘显示模式（普通2D/简易3D）。", L"اختر وضع عرض اللفة (2D عادي / 3D مبسط).", L"Выбрать режим отображения ролла (обычный 2D / простой 3D).", L"Anzeigemodus der Rolle wahlen (normal 2D / einfaches 3D).", L"Escolher o modo de vista do roll (2D normal / 3D simples).", L"Kies weergavemodus van de roll (normaal 2D / eenvoudig 3D).", L"Wybierz tryb widoku rolki (zwykly 2D / uproszczone 3D).", L"Roll goruntuleme modunu sec (normal 2D / basit 3B)."));
+        LL14(L"表示モード", L"View mode", L"Mode d'affichage", L"Modalità di visualizzazione", L"Modo de visualización", L"표시 모드", L"显示模式", L"وضع العرض", L"Режим отображения", L"Anzeigemodus", L"Modo de exibição", L"Weergavemodus", L"Tryb wyświetlania", L"Görüntüleme modu"),
+        LL14(L"ロールの表示モード（通常2D／簡易3D）を選びます。", L"Choose roll view mode (normal 2D / soft 3D).", L"Choisir le mode d'affichage (2D normal / 3D simplifié).", L"Scegli la modalità di vista (2D normale / 3D semplificato).", L"Elegir el modo de vista (2D normal / 3D simple).", L"롤 표시 모드(일반 2D/간이 3D)를 고릅니다.", L"选择卷帘显示模式（普通2D/简易3D）。", L"اختر وضع عرض اللفة (2D عادي / 3D مبسط).", L"Выбрать режим отображения ролла (обычный 2D / простой 3D).", L"Anzeigemodus der Rolle wählen (normal 2D / einfaches 3D).", L"Escolher o modo de vista do roll (2D normal / 3D simples).", L"Kies weergavemodus van de roll (normaal 2D / eenvoudig 3D).", L"Wybierz tryb widoku rolki (zwykly 2D / uproszczone 3D).", L"Roll goruntuleme modunu seç (normal 2D / basit 3B)."));
     if (subView) {
         subView->AddCheck(IDM_ROLL_VIEW_BASE + 0,
-            LL14(L"通常 (2D)", L"Normal (2D)", L"Normal (2D)", L"Normale (2D)", L"Normal (2D)", L"일반 (2D)", L"普通 (2D)", L"عادي (2D)", L"Обычный (2D)", L"Normal (2D)", L"Normal (2D)", L"Normaal (2D)", L"Zwykly (2D)", L"Normal (2D)"),
+            LL14(L"通常 (2D)", L"Normal (2D)", L"Normal (2D)", L"Normale (2D)", L"Normal (2D)", L"일반 (2D)", L"普通 (2D)", L"عادي (2D)", L"Обычный (2D)", L"Normal (2D)", L"Normal (2D)", L"Normaal (2D)", L"Zwykły (2D)", L"Normal (2D)"),
             m_viewMode == 0);
         subView->AddCheck(IDM_ROLL_VIEW_BASE + 1,
-            LL14(L"簡易3D", L"Soft 3D", L"3D simplifie", L"3D semplificato", L"3D simple", L"간이 3D", L"简易3D", L"ثلاثي الأبعاد مبسط", L"Простой 3D", L"Einfaches 3D", L"3D simples", L"Eenvoudig 3D", L"Uproszczone 3D", L"Basit 3B"),
+            LL14(L"簡易3D", L"Soft 3D", L"3D simplifié", L"3D semplificato", L"3D simple", L"간이 3D", L"简易3D", L"ثلاثي الأبعاد مبسط", L"Простой 3D", L"Einfaches 3D", L"3D simples", L"Eenvoudig 3D", L"Uproszczone 3D", L"Basit 3B"),
             m_viewMode == 1);
         if (IsView3D()) {
             int yaw10 = (int)(m_view3dYawDeg * 10.0f);
@@ -3396,44 +3396,44 @@ void CPianoRoll::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
             if (zoomPct > zmax) zoomPct = zmax;
             subView->AddSeparator();
             subView->AddSlider(
-                LL14(L"Yaw (0.1°)", L"Yaw (0.1°)", L"Lacet (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)",
-                    L"Yaw (0.1°)", L"偏航 (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)",
-                    L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)"),
+                LL14(L"Yaw (0.1°)", L"Yaw (0.1°)", L"Lacet (0.1°)", L"Imbardata (0.1°)", L"Guiñada (0.1°)",
+                    L"요 (0.1°)", L"偏航 (0.1°)", L"انعراج (0.1°)", L"Рыскание (0.1°)", L"Gier (0.1°)",
+                    L"Guinada (0.1°)", L"Gieren (0.1°)", L"Odchylenie (0.1°)", L"Sapma (0.1°)"),
                 -1800, 1800, yaw10, &CPianoRoll::YawSliderCb, this,
-                LL14(L"水平回転（ドラッグ中に反映）", L"Horizontal rotation (live)", L"Rotation horizontale (direct)", L"Rotazione orizzontale (live)", L"Rotacion horizontal (en vivo)",
+                LL14(L"水平回転（ドラッグ中に反映）", L"Horizontal rotation (live)", L"Rotation horizontale (direct)", L"Rotazione orizzontale (live)", L"Rotación horizontal (en vivo)",
                     L"수평 회전(즉시)", L"水平旋转（即时）", L"دوران أفقي (مباشر)", L"Горизонтальный поворот (сразу)", L"Horizontale Drehung (live)",
-                    L"Rotacao horizontal (ao vivo)", L"Horizontale rotatie (live)", L"Obrot poziomy (na zywo)", L"Yatay donus (anlik)"));
+                    L"Rotação horizontal (ao vivo)", L"Horizontale rotatie (live)", L"Obrót poziomy (na żywo)", L"Yatay donus (anlik)"));
             subView->AddSlider(
-                LL14(L"Pitch (0.1°)", L"Pitch (0.1°)", L"Tangage (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)",
-                    L"Pitch (0.1°)", L"俯仰 (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)",
-                    L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)"),
+                LL14(L"Pitch (0.1°)", L"Pitch (0.1°)", L"Tangage (0.1°)", L"Beccheggio (0.1°)", L"Cabeceo (0.1°)",
+                    L"피치 (0.1°)", L"俯仰 (0.1°)", L"انحدار (0.1°)", L"Тангаж (0.1°)", L"Nick (0.1°)",
+                    L"Arfagem (0.1°)", L"Stampen (0.1°)", L"Pochylenie (0.1°)", L"Yunuslama (0.1°)"),
                 pmin, pmax, pit10, &CPianoRoll::PitchSliderCb, this,
-                LL14(L"仰角（ドラッグ中に反映）", L"Elevation angle (live)", L"Angle d'elevation (direct)", L"Angolo di elevazione (live)", L"Angulo de elevacion (en vivo)",
+                LL14(L"仰角（ドラッグ中に反映）", L"Elevation angle (live)", L"Angle d'élévation (direct)", L"Angolo di elevazione (live)", L"Ángulo de elevacion (en vivo)",
                     L"앙각(즉시)", L"仰角（即时）", L"زاوية الارتفاع (مباشر)", L"Угол наклона (сразу)", L"Neigungswinkel (live)",
-                    L"Angulo de elevacao (ao vivo)", L"Elevatiehoek (live)", L"Kat nachylenia (na zywo)", L"Yukselis acisi (anlik)"));
+                    L"Ângulo de elevação (ao vivo)", L"Elevatiehoek (live)", L"Kat nachylenia (na żywo)", L"Yukselis acisi (anlik)"));
             subView->AddSlider(
                 LL14(L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)",
-                    L"Zoom (%)", L"缩放 (%)", L"تكبير (%)", L"Масштаб (%)", L"Zoom (%)",
+                    L"확대 (%)", L"缩放 (%)", L"تكبير (%)", L"Масштаб (%)", L"Zoom (%)",
                     L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)"),
                 zmin, zmax, zoomPct, &CPianoRoll::ZoomSliderCb, this,
                 LL14(L"拡大縮小（ドラッグ中に反映）", L"Zoom (live)", L"Zoom (direct)", L"Zoom (live)", L"Zoom (en vivo)",
                     L"확대/축소(즉시)", L"缩放（即时）", L"تكبير (مباشر)", L"Масштаб (сразу)", L"Zoom (live)",
-                    L"Zoom (ao vivo)", L"Zoom (live)", L"Powiększenie (na zywo)", L"Yakinlastirma (anlik)"));
+                    L"Zoom (ao vivo)", L"Zoom (live)", L"Powiększenie (na żywo)", L"Yakınlaştırma (anlik)"));
             subView->AddSeparator();
             subView->AddCommand(IDM_ROLL_CAM_RESET,
-                LL14(L"視点をリセット", L"Reset view", L"Reinitialiser la vue", L"Reimposta vista", L"Restablecer vista",
-                    L"시점 재설정", L"重置视角", L"إعادة ضبط العرض", L"Сбросить вид", L"Ansicht zurucksetzen",
-                    L"Redefinir vista", L"Weergave resetten", L"Resetuj widok", L"Gorunumu sifirla"),
-                LL14(L"カメラを既定の視点（Yaw/Pitch/Zoom）に戻します。", L"Restore the default camera (yaw / pitch / zoom).", L"Retablir la camera par defaut (lacet / tangage / zoom).", L"Ripristina la camera predefinita (yaw / pitch / zoom).", L"Restaurar la camara predeterminada (yaw / pitch / zoom).",
-                    L"기본 카메라(요/피치/줌)로 되돌립니다.", L"将相机恢复为默认视角（偏航/俯仰/缩放）。", L"استعادة الكاميرا الافتراضية (الانحراف / الميل / التكبير).", L"Вернуть камеру к значениям по умолчанию (yaw / pitch / zoom).", L"Kamera auf Standardansicht (Yaw / Pitch / Zoom) zurucksetzen.",
-                    L"Restaurar a camera padrao (yaw / pitch / zoom).", L"Herstel de standaardcamera (yaw / pitch / zoom).", L"Przywroc domyslna kamere (yaw / pitch / zoom).", L"Kamerayi varsayilan gorunume (yaw / pitch / zoom) dondur."));
+                LL14(L"視点をリセット", L"Reset view", L"Réinitialiser la vue", L"Reimposta vista", L"Restablecer vista",
+                    L"시점 재설정", L"重置视角", L"إعادة ضبط العرض", L"Сбросить вид", L"Ansicht zurücksetzen",
+                    L"Redefinir vista", L"Weergave resetten", L"Resetuj widok", L"Görünümu sifirla"),
+                LL14(L"カメラを既定の視点（Yaw/Pitch/Zoom）に戻します。", L"Restore the default camera (yaw / pitch / zoom).", L"Rétablir la caméra par défaut (lacet / tangage / zoom).", L"Ripristina la camera predefinita (yaw / pitch / zoom).", L"Restaurar la cámara predeterminada (yaw / pitch / zoom).",
+                    L"기본 카메라(요/피치/줌)로 되돌립니다.", L"将相机恢复为默认视角（偏航/俯仰/缩放）。", L"استعادة الكاميرا الافتراضية (الانحراف / الميل / التكبير).", L"Вернуть камеру к значениям по умолчанию (yaw / pitch / zoom).", L"Kamera auf Standardansicht (Yaw / Pitch / Zoom) zurücksetzen.",
+                    L"Restaurar a camera padrao (yaw / pitch / zoom).", L"Herstel de standaardcamera (yaw / pitch / zoom).", L"Przywróć domyslna kamere (yaw / pitch / zoom).", L"Kamerayi varsayilan gorunume (yaw / pitch / zoom) dondur."));
         }
     }
     menu.AddSeparator();
 
     CCustomPopupMenu* subKeys = menu.AddSubMenu(
-        LL14(L"鍵盤レンジ", L"Keyboard range", L"Etendue du clavier", L"Estensione tastiera", L"Rango del teclado", L"건반 범위", L"键盘范围", L"مدى لوحة المفاتيح", L"Диапазон клавиатуры", L"Tastaturumfang", L"Faixa do teclado", L"Toetsenbereik", L"Zakres klawiatury", L"Klavye araligi"),
-        LL14(L"表示する鍵盤の範囲（88鍵／108鍵）を選びます。", L"Choose the visible keyboard range (88 / 108 keys).", L"Choisir l'etendue du clavier affichee (88 / 108 touches).", L"Scegli l'estensione tastiera visibile (88 / 108 tasti).", L"Elegir el rango de teclado visible (88 / 108 teclas).", L"표시할 건반 범위(88건/108건)를 고릅니다.", L"选择可见键盘范围（88键/108键）。", L"اختر مدى لوحة المفاتيح الظاهر (88 / 108 مفتاحا).", L"Выбрать видимый диапазон клавиатуры (88 / 108 клавиш).", L"Sichtbaren Tastaturumfang wahlen (88 / 108 Tasten).", L"Escolher a faixa de teclado visivel (88 / 108 teclas).", L"Kies zichtbaar toetsenbereik (88 / 108 toetsen).", L"Wybierz widoczny zakres klawiatury (88 / 108 klawiszy).", L"Gorunen klavye araligini sec (88 / 108 tus)."));
+        LL14(L"鍵盤レンジ", L"Keyboard range", L"Étendue du clavier", L"Estensione tastiera", L"Rango del teclado", L"건반 범위", L"键盘范围", L"مدى لوحة المفاتيح", L"Диапазон клавиатуры", L"Tastaturumfang", L"Faixa do teclado", L"Toetsenbereik", L"Zakres klawiatury", L"Klavye aralığı"),
+        LL14(L"表示する鍵盤の範囲（88鍵／108鍵）を選びます。", L"Choose the visible keyboard range (88 / 108 keys).", L"Choisir l'étendue du clavier affichee (88 / 108 touches).", L"Scegli l'estensione tastiera visibile (88 / 108 tasti).", L"Elegir el rango de teclado visible (88 / 108 teclas).", L"표시할 건반 범위(88건/108건)를 고릅니다.", L"选择可见键盘范围（88键/108键）。", L"اختر مدى لوحة المفاتيح الظاهر (88 / 108 مفتاحا).", L"Выбрать видимый диапазон клавиатуры (88 / 108 клавиш).", L"Sichtbaren Tastaturumfang wählen (88 / 108 Tasten).", L"Escolher a faixa de teclado visivel (88 / 108 teclas).", L"Kies zichtbaar toetsenbereik (88 / 108 toetsen).", L"Wybierz widoczny zakres klawiatury (88 / 108 klawiszy).", L"Gorunen klavye aralığıni seç (88 / 108 tus)."));
     if (subKeys) {
         subKeys->AddCheck(IDM_ROLL_KEYS_BASE + 0,
             LL14(L"88鍵 (A0～)", L"88 keys (A0-)", L"88 touches (A0-)", L"88 tasti (A0-)", L"88 teclas (A0-)", L"88건반 (A0-)", L"88键 (A0-)", L"88 مفتاحا (A0-)", L"88 клавиш (A0-)", L"88 Tasten (A0-)", L"88 teclas (A0-)", L"88 toetsen (A0-)", L"88 klawiszy (A0-)", L"88 tus (A0-)"),
@@ -3445,29 +3445,29 @@ void CPianoRoll::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 
     menu.AddSeparator();
     CCustomPopupMenu* subDisp = menu.AddSubMenu(
-        LL14(L"表示", L"Display", L"Affichage", L"Visualizzazione", L"Visualizacion", L"표시", L"显示", L"عرض", L"Отображение", L"Anzeige", L"Exibicao", L"Weergave", L"Wyswietlanie", L"Gorunum"),
+        LL14(L"表示", L"Display", L"Affichage", L"Visualizzazione", L"Visualización", L"표시", L"显示", L"عرض", L"Отображение", L"Anzeige", L"Exibição", L"Weergave", L"Wyswietlanie", L"Görünüm"),
         LL14(L"ノート名／凡例／表現記号／メーター／最前面などの表示切替。", L"Toggle note names, legend, expression marks, meter, always-on-top.", L"Basculer noms, legende, symboles, metre, premier plan.", L"Attiva/disattiva nomi, legenda, simboli, metro, primo piano.", L"Alternar nombres, leyenda, simbolos, medidor, siempre visible.", L"음이름/범례/표현 기호/미터/항상 위 표시 전환.", L"切换音名/图例/奏法记号/电平表/置顶等显示。", L"تبديل أسماء النغمات والدليل والرموز والمقياس والوضع الأمامي.", L"Переключать имена нот, легенду, знаки, метр, поверх всех.", L"Notennamen, Legende, Ausdruck, Pegel, Vordergrund umschalten.", L"Alternar nomes, legenda, simbolos, medidor, sempre no topo.", L"Schakel notennamen, legenda, tekens, meter, altijd-boven om.", L"Przelacz nazwy nut, legende, znaki, miernik, zawsze na wierzchu.", L"Nota adi, aciklama, ifade, olcer, her zaman ustte gecis."));
     if (subDisp) {
         subDisp->AddCheck(IDM_ROLL_NOTENAME,
-            LL14(L"ノート名を表示", L"Show note names", L"Afficher les noms de notes", L"Mostra nomi delle note", L"Mostrar nombres de notas", L"음이름 표시", L"显示音名", L"إظهار أسماء النغمات", L"Показывать названия нот", L"Notennamen anzeigen", L"Mostrar nomes das notas", L"Notennamen tonen", L"Pokazuj nazwy nut", L"Nota adlarini goster"),
+            LL14(L"ノート名を表示", L"Show note names", L"Afficher les noms de notes", L"Mostra nomi delle note", L"Mostrar nombres de notas", L"음이름 표시", L"显示音名", L"إظهار أسماء النغمات", L"Показывать названия нот", L"Notennamen anzeigen", L"Mostrar nomes das notas", L"Notennamen tonen", L"Pokazuj nazwy nut", L"Nota adlarini göster"),
             m_showNoteNames,
-            LL14(L"鍵盤／ノートに音名（C, D…）を表示します。", L"Show note names (C, D…) on the keyboard/notes.", L"Afficher les noms de notes (C, D…) sur le clavier/notes.", L"Mostra i nomi delle note (C, D…) su tastiera/note.", L"Mostrar nombres de notas (C, D…) en teclado/notas.", L"건반/노트에 음이름(C, D…)을 표시합니다.", L"在键盘/音符上显示音名（C、D…）。", L"إظهار أسماء النغمات (C, D…) على المفاتيح/النغمات.", L"Показывать имена нот (C, D…) на клавиатуре/нотах.", L"Notennamen (C, D…) auf Tastatur/Noten anzeigen.", L"Mostrar nomes das notas (C, D…) no teclado/notas.", L"Toon notennamen (C, D…) op toetsen/noten.", L"Pokazuj nazwy nut (C, D…) na klawiaturze/nutach.", L"Klavye/notalarda nota adlarini (C, D…) goster."));
+            LL14(L"鍵盤／ノートに音名（C, D…）を表示します。", L"Show note names (C, D…) on the keyboard/notes.", L"Afficher les noms de notes (C, D…) sur le clavier/notes.", L"Mostra i nomi delle note (C, D…) su tastiera/note.", L"Mostrar nombres de notas (C, D…) en teclado/notas.", L"건반/노트에 음이름(C, D…)을 표시합니다.", L"在键盘/音符上显示音名（C、D…）。", L"إظهار أسماء النغمات (C, D…) على المفاتيح/النغمات.", L"Показывать имена нот (C, D…) на клавиатуре/нотах.", L"Notennamen (C, D…) auf Tastatur/Noten anzeigen.", L"Mostrar nomes das notas (C, D…) no teclado/notas.", L"Toon notennamen (C, D…) op toetsen/noten.", L"Pokazuj nazwy nut (C, D…) na klawiaturze/nutach.", L"Klavye/notalarda nota adlarini (C, D…) göster."));
         subDisp->AddCheck(IDM_ROLL_LEGEND,
             LL14(L"記号の凡例", L"Symbol legend", L"Legende des symboles", L"Legenda simboli", L"Leyenda de simbolos", L"기호 범례", L"符号图例", L"دليل الرموز", L"Легенда символов", L"Symbollegende", L"Legenda de simbolos", L"Symbollegenda", L"Legenda symboli", L"Sembol aciklamasi"),
             m_showExprLegend,
-            LL14(L"表現記号の凡例パネルを表示します。", L"Show the expression-symbol legend panel.", L"Afficher le panneau legende des symboles d'expression.", L"Mostra il pannello legenda dei simboli espressivi.", L"Mostrar el panel de leyenda de simbolos de expresion.", L"표현 기호 범례 패널을 표시합니다.", L"显示奏法记号图例面板。", L"عرض لوحة دليل رموز التعبير.", L"Показывать панель легенды знаков экспрессии.", L"Legendenpanel fur Ausdruckszeichen anzeigen.", L"Mostrar o painel de legenda dos simbolos de expressao.", L"Toon het legenda-paneel voor expressietekens.", L"Pokaz panel legendy znakow ekspresji.", L"Ifade isareti aciklama panelini goster."));
+            LL14(L"表現記号の凡例パネルを表示します。", L"Show the expression-symbol legend panel.", L"Afficher le panneau legende des symboles d'expression.", L"Mostra il pannello legenda dei simboli espressivi.", L"Mostrar el panel de leyenda de simbolos de expresion.", L"표현 기호 범례 패널을 표시합니다.", L"显示奏法记号图例面板。", L"عرض لوحة دليل رموز التعبير.", L"Показывать панель легенды знаков экспрессии.", L"Legendenpanel für Ausdruckszeichen anzeigen.", L"Mostrar o painel de legenda dos simbolos de expressao.", L"Toon het legenda-paneel voor expressietekens.", L"Pokaż panel legendy znakow ekspresji.", L"Ifade isareti aciklama panelini göster."));
         subDisp->AddCheck(IDM_ROLL_EXPR,
-            LL14(L"表現記号を表示", L"Show expression marks", L"Afficher les symboles d'expression", L"Mostra simboli espressivi", L"Mostrar simbolos de expresion", L"표현 기호 표시", L"显示奏法记号", L"إظهار رموز التعبير", L"Показывать знаки экспрессии", L"Ausdruckszeichen anzeigen", L"Mostrar simbolos de expressao", L"Expressietekens tonen", L"Pokazuj znaki ekspresji", L"Ifade isaretlerini goster"),
+            LL14(L"表現記号を表示", L"Show expression marks", L"Afficher les symboles d'expression", L"Mostra simboli espressivi", L"Mostrar simbolos de expresion", L"표현 기호 표시", L"显示奏法记号", L"إظهار رموز التعبير", L"Показывать знаки экспрессии", L"Ausdruckszeichen anzeigen", L"Mostrar simbolos de expressao", L"Expressietekens tonen", L"Pokazuj znaki ekspresji", L"Ifade işaretlerini göster"),
             m_showExprMarks,
-            LL14(L"検出した表現記号（ダイナミクスなど）をロール上に表示します。", L"Show detected expression marks (dynamics, etc.) on the roll.", L"Afficher les symboles d'expression detectes (dynamiques…) sur le roll.", L"Mostra i simboli espressivi rilevati (dinamiche…) sul roll.", L"Mostrar simbolos de expresion detectados (dinamicas…) en el roll.", L"감지된 표현 기호(다이내믹스 등)를 롤에 표시합니다.", L"在卷帘上显示检测到的奏法记号（力度等）。", L"عرض رموز التعبير المكتشفة (الديناميكيات…) على اللفة.", L"Показывать обнаруженные знаки экспрессии (динамика…) на ролле.", L"Erkannte Ausdruckszeichen (Dynamik usw.) auf der Rolle anzeigen.", L"Mostrar simbolos de expressao detectados (dinamicas…) no roll.", L"Toon gedetecteerde expressietekens (dynamiek enz.) op de roll.", L"Pokaz wykryte znaki ekspresji (dynamika itd.) na rolce.", L"Algilanan ifade isaretlerini (dinamikler vb.) roll uzerinde goster."));
+            LL14(L"検出した表現記号（ダイナミクスなど）をロール上に表示します。", L"Show detected expression marks (dynamics, etc.) on the roll.", L"Afficher les symboles d'expression detectes (dynamiques…) sur le roll.", L"Mostra i simboli espressivi rilevati (dinamiche…) sul roll.", L"Mostrar simbolos de expresion detectados (dinamicas…) en el roll.", L"감지된 표현 기호(다이내믹스 등)를 롤에 표시합니다.", L"在卷帘上显示检测到的奏法记号（力度等）。", L"عرض رموز التعبير المكتشفة (الديناميكيات…) على اللفة.", L"Показывать обнаруженные знаки экспрессии (динамика…) на ролле.", L"Erkannte Ausdruckszeichen (Dynamik usw.) auf der Rolle anzeigen.", L"Mostrar simbolos de expressao detectados (dinamicas…) no roll.", L"Toon gedetecteerde expressietekens (dynamiek enz.) op de roll.", L"Pokaż wykryte znaki ekspresji (dynamika itd.) na rolce.", L"Algilanan ifade işaretlerini (dinamikler vb.) roll uzerinde göster."));
         subDisp->AddCheck(IDM_ROLL_METER,
             LL14(L"レベルメーター", L"Level meter", L"Indicateur de niveau", L"Misuratore di livello", L"Medidor de nivel", L"레벨 미터", L"电平表", L"مقياس المستوى", L"Уровень сигнала", L"Pegelanzeige", L"Medidor de nivel", L"Niveaumeter", L"Miernik poziomu", L"Seviye olcer"),
             m_showLevelMeter,
-            LL14(L"レベルメーターの表示／非表示を切り替えます。", L"Show or hide the level meters.", L"Afficher ou masquer les indicateurs de niveau.", L"Mostra o nasconde i misuratori di livello.", L"Mostrar u ocultar los medidores de nivel.", L"레벨 미터 표시/숨기기를 전환합니다.", L"显示或隐藏电平表。", L"إظهار أو إخفاء مقاييس المستوى.", L"Показать или скрыть измерители уровня.", L"Pegelanzeigen ein- oder ausblenden.", L"Mostrar ou ocultar os medidores de nivel.", L"Niveaumeters tonen of verbergen.", L"Pokaz lub ukryj mierniki poziomu.", L"Seviye olcerlerini goster veya gizle."));
+            LL14(L"レベルメーターの表示／非表示を切り替えます。", L"Show or hide the level meters.", L"Afficher ou masquer les indicateurs de niveau.", L"Mostra o nasconde i misuratori di livello.", L"Mostrar u ocultar los medidores de nivel.", L"레벨 미터 표시/숨기기를 전환합니다.", L"显示或隐藏电平表。", L"إظهار أو إخفاء مقاييس المستوى.", L"Показать или скрыть измерители уровня.", L"Pegelanzeigen ein- oder ausblenden.", L"Mostrar ou ocultar os medidores de nivel.", L"Niveaumeters tonen of verbergen.", L"Pokaż lub ukryj mierniki poziomu.", L"Seviye ölçerlerini göster veya gizle."));
         subDisp->AddCheck(IDM_ROLL_TOPMOST,
             LL14(L"常に手前に表示", L"Always on top", L"Toujours au premier plan", L"Sempre in primo piano", L"Siempre visible", L"항상 위에 표시", L"始终置顶", L"دائما في المقدمة", L"Поверх всех окон", L"Immer im Vordergrund", L"Sempre no topo", L"Altijd op voorgrond", L"Zawsze na wierzchu", L"Her zaman ustte"),
             m_alwaysOnTop,
-            LL14(L"ウィンドウを常に他のウィンドウの手前に表示します。", L"Keep this window always on top of others.", L"Garder cette fenetre toujours au premier plan.", L"Mantieni questa finestra sempre in primo piano.", L"Mantener esta ventana siempre delante de las demas.", L"이 창을 항상 다른 창 위에 표시합니다.", L"将此窗口始终置于其他窗口之上。", L"إبقاء هذه النافذة دائماً فوق النوافذ الأخرى.", L"Держать это окно поверх остальных.", L"Dieses Fenster immer im Vordergrund halten.", L"Manter esta janela sempre acima das outras.", L"Houd dit venster altijd boven andere.", L"Trzymaj to okno zawsze na wierzchu.", L"Bu pencereyi her zaman digerlerinin ustunde tut."));
+            LL14(L"ウィンドウを常に他のウィンドウの手前に表示します。", L"Keep this window always on top of others.", L"Garder cette fenêtre toujours au premier plan.", L"Mantieni questa finestra sempre in primo piano.", L"Mantener esta ventana siempre delante de las demas.", L"이 창을 항상 다른 창 위에 표시합니다.", L"将此窗口始终置于其他窗口之上。", L"إبقاء هذه النافذة دائماً فوق النوافذ الأخرى.", L"Держать это окно поверх остальных.", L"Dieses Fenster immer im Vordergrund halten.", L"Manter esta janela sempre acima das outras.", L"Houd dit venster altijd boven andere.", L"Trzymaj to okno zawsze na wierzchu.", L"Bu pencereyi her zaman digerlerinin ustunde tut."));
     }
     menu.AddSeparator();
     CCustomPopupMenu* subScore = menu.AddSubMenu(
@@ -3477,17 +3477,17 @@ void CPianoRoll::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
         subScore->AddCheck(IDM_ROLL_CHORD_PANEL,
             LL14(L"コード進行パネル(実験)", L"Chord panel (experimental)", L"Panneau accords (exp.)", L"Pannello accordi (sper.)", L"Panel acordes (exp.)", L"코드 진행 패널(실험)", L"和弦进行面板(实验)", L"لوحة التآلفات (تجريبي)", L"Панель аккордов (эксп.)", L"Akkordpanel (exp.)", L"Painel de acordes (exp.)", L"Akkoordenpaneel (exp.)", L"Panel akordow (eksperymentalny)", L"Akor paneli (deneysel)"),
             savedata.mpChordPanel != 0,
-            LL14(L"検出コード進行を別パネルで表示します（実験機能）。", L"Show detected chord progressions in a side panel (experimental).", L"Affiche les accords detectes dans un panneau (experimental).", L"Mostra gli accordi rilevati in un pannello (sperimentale).", L"Muestra acordes detectados en un panel (experimental).", L"감지된 코드 진행을 별도 패널에 표시합니다(실험).", L"在侧面板显示检测到的和弦进行（实验）。", L"عرض تقدم التآلفات المكتشفة في لوحة (تجريبي).", L"Показывать аккорды в панели (экспериментально).", L"Erkannte Akkordfolgen in einem Panel anzeigen (experimentell).", L"Mostra progressoes de acordes num painel (experimental).", L"Toon gedetecteerde akkoorden in een paneel (experimenteel).", L"Pokaz wykryte akordy w panelu (eksperymentalnie).", L"Algilanan akor ilerlemelerini panelde goster (deneysel)."));
+            LL14(L"検出コード進行を別パネルで表示します（実験機能）。", L"Show detected chord progressions in a side panel (experimental).", L"Affiche les accords detectes dans un panneau (experimental).", L"Mostra gli accordi rilevati in un pannello (sperimentale).", L"Muestra acordes detectados en un panel (experimental).", L"감지된 코드 진행을 별도 패널에 표시합니다(실험).", L"在侧面板显示检测到的和弦进行（实验）。", L"عرض تقدم التآلفات المكتشفة في لوحة (تجريبي).", L"Показывать аккорды в панели (экспериментально).", L"Erkannte Akkordfolgen in einem Panel anzeigen (experimentell).", L"Mostra progressoes de acordes num painel (experimental).", L"Toon gedetecteerde akkoorden in een paneel (experimenteel).", L"Pokaż wykryte akordy w panelu (eksperymentalnie).", L"Algilanan akor ilerlemelerini panelde göster (deneysel)."));
         subScore->AddCheck(IDM_ROLL_LOOPBACK_SCORE,
             LL14(L"PC音を譜面化", L"Score from PC audio", L"Partition depuis le PC", L"Partitura da audio PC", L"Partitura desde audio PC", L"PC 소리로 악보화", L"从PC声音成谱", L"تدوين من صوت الجهاز", L"Ноты с ПК-звука", L"Partitur aus PC-Audio", L"Partitura do audio do PC", L"Partituur van pc-audio", L"Partytura z dzwieku PC", L"PC sesinden parti"),
             savedata.mpLoopbackScore != 0,
             LL14(L"PCの再生音（ループバック）をピアノロールへ。無演奏時はMIDI/FMモニタの鍵盤にも出します。", L"PC loopback audio to the piano roll. When idle, also light MIDI/FM monitor keys.", L"Creer une partition depuis l'audio PC (loopback).", L"Crea una partitura dall'audio PC (loopback).", L"Crear partitura desde audio PC (loopback).", L"PC 재생음(루프백)에서 악보를 만듭니다.", L"从 PC 环回音频生成乐谱。", L"إنشاء تدوين من صوت الجهاز (loopback).", L"Создавать ноты из звука ПК (loopback).", L"Partitur aus PC-Loopback-Audio erzeugen.", L"Gerar partitura do audio loopback do PC.", L"Maak partituur van pc-loopback-audio.", L"Tworz partyture z dzwieku PC (loopback).", L"PC loopback sesinden parti olustur."));
         subScore->AddCheck(IDM_ROLL_CAPTURE_MIDI,
-            LL14(L"MIDI録り (PC音連動)", L"MIDI capture (PC audio)", L"Enregistrement MIDI (audio PC)", L"Registrazione MIDI (audio PC)", L"Captura MIDI (audio PC)", L"MIDI 녹음 (PC 소리)", L"MIDI录制 (PC声音)", L"تسجيل MIDI (صوت الجهاز)", L"Запись MIDI (звук ПК)", L"MIDI-Aufnahme (PC-Audio)", L"Captura MIDI (audio PC)", L"MIDI-opname (pc-audio)", L"Zapis MIDI (dzwiek PC)", L"MIDI kayit (PC sesi)"),
+            LL14(L"MIDI録り (PC音連動)", L"MIDI capture (PC audio)", L"Enregistrement MIDI (audio PC)", L"Registrazione MIDI (audio PC)", L"Captura MIDI (audio PC)", L"MIDI 녹음 (PC 소리)", L"MIDI录制 (PC声音)", L"تسجيل MIDI (صوت الجهاز)", L"Запись MIDI (звук ПК)", L"MIDI-Aufnahme (PC-Audio)", L"Captura MIDI (audio PC)", L"MIDI-opname (pc-audio)", L"Zapis MIDI (dzwiek PC)", L"MIDI kayıt (PC sesi)"),
             m_scoreCapMidi,
             LL14(L"先に保存先を指定し、検出ノートを MIDI として記録します（再生中またはPC音）。", L"Pick a file first, then record detected notes as MIDI (playback or PC audio).", L"Enregistrer les notes detectees en MIDI (audio PC).", L"Registra le note rilevate come MIDI (audio PC).", L"Grabar notas detectadas como MIDI (audio PC).", L"PC 소리 연동으로 감지 노트를 MIDI로 기록합니다.", L"将检测到的音符记录为 MIDI（联动 PC 声音）。", L"تسجيل النغمات المكتشفة كـ MIDI مع صوت الجهاز.", L"Записывать найденные ноты в MIDI вместе со звуком ПК.", L"Erkannte Noten als MIDI mit PC-Audio aufzeichnen.", L"Gravar notas detectadas como MIDI com audio PC.", L"Gedetecteerde noten als MIDI opnemen met pc-audio.", L"Zapisuj wykryte nuty jako MIDI z dzwiekiem PC.", L"Algilanan notalari PC sesiyle MIDI olarak kaydet."));
         subScore->AddCheck(IDM_ROLL_CAPTURE_MUSICXML,
-            LL14(L"MusicXML録り (PC音連動)", L"MusicXML capture (PC audio)", L"Enregistrement MusicXML (audio PC)", L"Registrazione MusicXML (audio PC)", L"Captura MusicXML (audio PC)", L"MusicXML 녹음 (PC 소리)", L"MusicXML录制 (PC声音)", L"تسجيل MusicXML (صوت الجهاز)", L"Запись MusicXML (звук ПК)", L"MusicXML-Aufnahme (PC-Audio)", L"Captura MusicXML (audio PC)", L"MusicXML-opname (pc-audio)", L"Zapis MusicXML (dzwiek PC)", L"MusicXML kayit (PC sesi)"),
+            LL14(L"MusicXML録り (PC音連動)", L"MusicXML capture (PC audio)", L"Enregistrement MusicXML (audio PC)", L"Registrazione MusicXML (audio PC)", L"Captura MusicXML (audio PC)", L"MusicXML 녹음 (PC 소리)", L"MusicXML录制 (PC声音)", L"تسجيل MusicXML (صوت الجهاز)", L"Запись MusicXML (звук ПК)", L"MusicXML-Aufnahme (PC-Audio)", L"Captura MusicXML (audio PC)", L"MusicXML-opname (pc-audio)", L"Zapis MusicXML (dzwiek PC)", L"MusicXML kayıt (PC sesi)"),
             m_scoreCapXml,
             LL14(L"先に保存先を指定し、検出ノートを MusicXML として記録します（再生中またはPC音）。", L"Pick a file first, then record detected notes as MusicXML (playback or PC audio).", L"Enregistrer les notes detectees en MusicXML (audio PC).", L"Registra le note rilevate come MusicXML (audio PC).", L"Grabar notas detectadas como MusicXML (audio PC).", L"PC 소리 연동으로 감지 노트를 MusicXML로 기록합니다.", L"将检测到的音符记录为 MusicXML（联动 PC 声音）。", L"تسجيل النغمات المكتشفة كـ MusicXML مع صوت الجهاز.", L"Записывать найденные ноты в MusicXML вместе со звуком ПК.", L"Erkannte Noten als MusicXML mit PC-Audio aufzeichnen.", L"Gravar notas detectadas como MusicXML com audio PC.", L"Gedetecteerde noten als MusicXML opnemen met pc-audio.", L"Zapisuj wykryte nuty jako MusicXML z dzwiekiem PC.", L"Algilanan notalari PC sesiyle MusicXML olarak kaydet."));
         subScore->AddSeparator();
@@ -3496,22 +3496,22 @@ void CPianoRoll::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
     menu.AddSeparator();
 
     CCustomPopupMenu* subSpeed = menu.AddSubMenu(
-        LL14(L"表示の流れる速度", L"Display scroll speed", L"Vitesse de defilement", L"Velocita scorrimento", L"Velocidad de desplazamiento", L"표시 스크롤 속도", L"显示滚动速度", L"سرعة التمرير", L"Скорость прокрутки", L"Anzeigegeschwindigkeit", L"Velocidade de rolagem", L"Weergavesnelheid", L"Predkosc przewijania", L"Goruntuleme hizi"),
-        LL14(L"ロール表示の流れる速さを調整します（解析速度は変わりません）。", L"Adjust how fast the roll display scrolls (analysis rate is unchanged).", L"Regler la vitesse de defilement (l'analyse ne change pas).", L"Regola la velocita di scorrimento (l'analisi non cambia).", L"Ajustar la velocidad de desplazamiento (el analisis no cambia).", L"롤 표시 스크롤 속도를 조정합니다(분석 속도는 그대로).", L"调整卷帘显示滚动速度（分析速度不变）。", L"ضبط سرعة تمرير العرض (معدل التحليل لا يتغير).", L"Скорость прокрутки отображения (анализ не меняется).", L"Anzeigegeschwindigkeit anpassen (Analyse unverandert).", L"Ajustar a velocidade de rolagem (analise inalterada).", L"Pas weergavesnelheid aan (analyse blijft gelijk).", L"Dostosuj predkosc przewijania (analiza bez zmian).", L"Goruntuleme kaydirma hizini ayarla (analiz degismez)."));
+        LL14(L"表示の流れる速度", L"Display scroll speed", L"Vitesse de defilement", L"Velocita scorrimento", L"Velocidad de desplazamiento", L"표시 스크롤 속도", L"显示滚动速度", L"سرعة التمرير", L"Скорость прокрутки", L"Anzeigegeschwindigkeit", L"Velocidade de rolagem", L"Weergavesnelheid", L"Predkosc przewijania", L"Görüntüleme hizi"),
+        LL14(L"ロール表示の流れる速さを調整します（解析速度は変わりません）。", L"Adjust how fast the roll display scrolls (analysis rate is unchanged).", L"Regler la vitesse de defilement (l'analyse ne change pas).", L"Regola la velocita di scorrimento (l'analisi non cambia).", L"Ajustar la velocidad de desplazamiento (el analisis no cambia).", L"롤 표시 스크롤 속도를 조정합니다(분석 속도는 그대로).", L"调整卷帘显示滚动速度（分析速度不变）。", L"ضبط سرعة تمرير العرض (معدل التحليل لا يتغير).", L"Скорость прокрутки отображения (анализ не меняется).", L"Anzeigegeschwindigkeit anpassen (Analyse unverandert).", L"Ajustar a velocidade de rolagem (analise inalterada).", L"Pas weergavesnelheid aan (analyse blijft gelijk).", L"Dostosuj predkosc przewijania (analiza bez zmian).", L"Görüntüleme kaydirma hizini ayarla (analiz degismez)."));
     if (subSpeed) {
         subSpeed->AddSlider(
             LL14(L"速度 (%)", L"Speed (%)", L"Vitesse (%)", L"Velocita (%)", L"Velocidad (%)", L"속도 (%)", L"速度 (%)", L"السرعة (%)", L"Скорость (%)", L"Geschwindigkeit (%)", L"Velocidade (%)", L"Snelheid (%)", L"Predkosc (%)", L"Hiz (%)"),
             25, 200, m_rollSpeedPct, &CPianoRoll::RollSpeedSliderCb, this,
-            LL14(L"25%=遅い … 100%=標準 … 200%=速い（ドラッグ中に即反映）", L"25%=slow … 100%=normal … 200%=fast (live while dragging)", L"25%=lent … 100%=normal … 200%=rapide (temps reel)", L"25%=lento … 100%=normale … 200%=veloce (in tempo reale)", L"25%=lento … 100%=normal … 200%=rapido (en vivo)", L"25%=느림 … 100%=표준 … 200%=빠름(드래그 중 즉시 반영)", L"25%=慢 … 100%=标准 … 200%=快（拖动时即时生效）", L"25%=بطيء … 100%=عادي … 200%=سريع (مباشر أثناء السحب)", L"25%=медленно … 100%=обычно … 200%=быстро (сразу при перетаскивании)", L"25%=langsam … 100%=normal … 200%=schnell (live beim Ziehen)", L"25%=lento … 100%=normal … 200%=rapido (ao vivo)", L"25%=traag … 100%=normaal … 200%=snel (live tijdens slepen)", L"25%=wolno … 100%=normalnie … 200%=szybko (na zywo)", L"25%=yavas … 100%=normal … 200%=hizli (suruklerken anlik)"));
+            LL14(L"25%=遅い … 100%=標準 … 200%=速い（ドラッグ中に即反映）", L"25%=slow … 100%=normal … 200%=fast (live while dragging)", L"25%=lent … 100%=normal … 200%=rapide (temps reel)", L"25%=lento … 100%=normale … 200%=veloce (in tempo reale)", L"25%=lento … 100%=normal … 200%=rápido (en vivo)", L"25%=느림 … 100%=표준 … 200%=빠름(드래그 중 즉시 반영)", L"25%=慢 … 100%=标准 … 200%=快（拖动时即时生效）", L"25%=بطيء … 100%=عادي … 200%=سريع (مباشر أثناء السحب)", L"25%=медленно … 100%=обычно … 200%=быстро (сразу при перетаскивании)", L"25%=langsam … 100%=normal … 200%=schnell (live beim Ziehen)", L"25%=lento … 100%=normal … 200%=rapido (ao vivo)", L"25%=traag … 100%=normaal … 200%=snel (live tijdens slepen)", L"25%=wolno … 100%=normalnie … 200%=szybko (na żywo)", L"25%=yavas … 100%=normal … 200%=hizli (suruklerken anlik)"));
         subSpeed->AddSeparator();
         subSpeed->AddCommand(IDM_ROLL_SPEED_BASE + 3,
-            LL14(L"100% に戻す", L"Reset to 100%", L"Remettre a 100%", L"Ripristina a 100%", L"Restablecer a 100%", L"100%로 되돌리기", L"重置为 100%", L"إعادة إلى 100%", L"Сбросить на 100%", L"Auf 100% zurucksetzen", L"Redefinir para 100%", L"Terugzetten naar 100%", L"Przywroc 100%", L"100%'e sifirla"));
+            LL14(L"100% に戻す", L"Reset to 100%", L"Remettre a 100%", L"Ripristina a 100%", L"Restablecer a 100%", L"100%로 되돌리기", L"重置为 100%", L"إعادة إلى 100%", L"Сбросить на 100%", L"Auf 100% zurücksetzen", L"Redefinir para 100%", L"Terugzetten naar 100%", L"Przywróć 100%", L"100%'e sifirla"));
     }
 
     menu.AddSeparator();
     CCustomPopupMenu* subDetect = menu.AddSubMenu(
-        LL14(L"検出オプション", L"Detection options", L"Options de detection", L"Opzioni di rilevamento", L"Opciones de deteccion", L"검출 옵션", L"检测选项", L"خيارات الكشف", L"Параметры обнаружения", L"Erkennungsoptionen", L"Opcoes de deteccao", L"Detectie-opties", L"Opcje wykrywania", L"Algilama secenekleri"),
-        LL14(L"ノート検出のゴースト抑制や再アタック判定などを切り替えます。", L"Toggle ghost suppression, re-attack detection, and related options.", L"Activer/desactiver suppressions de fantomes et reattaque.", L"Attiva/disattiva soppressione fantasmi e riattacco.", L"Activar/desactivar supresion de fantasmas y reataque.", L"고스트 억제·리어택 등 검출 옵션을 전환합니다.", L"切换幽灵抑制、再起音检测等相关选项。", L"تبديل كبح الأشباح وكشف الهجوم المتكرر وغيرها.", L"Переключать подавление призраков и реатаку.", L"Geisterunterdruckung, Re-Attack u. a. umschalten.", L"Alternar supressao de fantasmas e reataque.", L"Schakel spookdemping, her-aanval e.d. om.", L"Przelaczaj tlumienie duchow i reatak.", L"Hayalet bastirma, yeniden saldiri vb. secenekleri ac/kapat."));
+        LL14(L"検出オプション", L"Detection options", L"Options de detection", L"Opzioni di rilevamento", L"Opciónes de deteccion", L"검출 옵션", L"检测选项", L"خيارات الكشف", L"Параметры обнаружения", L"Erkennungsoptionen", L"Opcoes de deteccao", L"Detectie-opties", L"Opcje wykrywania", L"Algilama seçenekleri"),
+        LL14(L"ノート検出のゴースト抑制や再アタック判定などを切り替えます。", L"Toggle ghost suppression, re-attack detection, and related options.", L"Activer/desactiver suppressions de fantomes et reattaque.", L"Attiva/disattiva soppressione fantasmi e riattacco.", L"Activar/desactivar supresion de fantasmas y reataque.", L"고스트 억제·리어택 등 검출 옵션을 전환합니다.", L"切换幽灵抑制、再起音检测等相关选项。", L"تبديل كبح الأشباح وكشف الهجوم المتكرر وغيرها.", L"Переключать подавление призраков и реатаку.", L"Geisterunterdruckung, Re-Attack u. a. umschalten.", L"Alternar supressao de fantasmas e reataque.", L"Schakel spookdemping, her-aanval e.d. om.", L"Przelaczaj tlumienie duchow i reatak.", L"Hayalet bastirma, yeniden saldiri vb. seçenekleri ac/kapat."));
     if (subDetect) {
         subDetect->AddCheck(IDM_ROLL_REATTACK,
             LL14(L"再アタック検出", L"Re-attack detect", L"Detection de reattaque", L"Rilevamento riattacco", L"Deteccion de reataque", L"리어택 검출", L"再起音检测", L"كشف الهجوم المتكرر", L"Обнаружение реатаки", L"Re-Attack-Erkennung", L"Detectar reataque", L"Her-aanval detectie", L"Wykrywanie reataku", L"Yeniden saldiri algilama"),
@@ -3529,49 +3529,49 @@ void CPianoRoll::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 
     menu.AddSeparator();
     CCustomPopupMenu* subOps = menu.AddSubMenu(
-        LL14(L"操作", L"Actions", L"Actions", L"Azioni", L"Acciones", L"조작", L"操作", L"إجراءات", L"Действия", L"Aktionen", L"Acoes", L"Acties", L"Akcje", L"Islemler"),
-        LL14(L"検出パラメータ調整、フリーズ、表示クリア。", L"Detection tuning, freeze, and clear display.", L"Reglage detection, gel, effacer l'affichage.", L"Regolazione rilevamento, congelamento, cancella.", L"Ajuste de deteccion, congelar y borrar.", L"검출 파라미터 조정, 프리즈, 표시 지우기.", L"检测参数调整、冻结、清除显示。", L"ضبط الكشف والتجميد ومسح العرض.", L"Настройка обнаружения, заморозка, очистка.", L"Erkennungsparameter, Einfrieren, Anzeige leeren.", L"Ajuste de deteccao, congelar e limpar.", L"Detectieparameters, bevriezen en wissen.", L"Parametry wykrywania, zamrozenie, wyczysc.", L"Algilama ayari, dondur ve temizle."));
+        LL14(L"操作", L"Actions", L"Actions", L"Azioni", L"Acciónes", L"조작", L"操作", L"إجراءات", L"Действия", L"Aktionen", L"Acoes", L"Acties", L"Akcje", L"Islemler"),
+        LL14(L"検出パラメータ調整、フリーズ、表示クリア。", L"Detection tuning, freeze, and clear display.", L"Réglage detection, gel, effacer l'affichage.", L"Regolazione rilevamento, congelamento, cancella.", L"Ajuste de deteccion, congelar y borrar.", L"검출 파라미터 조정, 프리즈, 표시 지우기.", L"检测参数调整、冻结、清除显示。", L"ضبط الكشف والتجميد ومسح العرض.", L"Настройка обнаружения, заморозка, очистка.", L"Erkennungsparameter, Einfrieren, Anzeige leeren.", L"Ajuste de deteccao, congelar e limpar.", L"Detectieparameters, bevriezen en wissen.", L"Parametry wykrywania, zamrozenie, wyczyść.", L"Algilama ayari, dondur ve temizle."));
     if (subOps) {
         subOps->AddCommand(IDM_ROLL_TUNE,
-            LL14(L"検出パラメータ調整...", L"Detection parameter tuning...", L"Regler les parametres...",
+            LL14(L"検出パラメータ調整...", L"Detection parameter tuning...", L"Regler les paramètres...",
                 L"Regola parametri rilevamento...", L"Ajustar parametros de deteccion...", L"검출 파라미터 조정...",
                 L"检测参数调整...", L"ضبط معلمات الكشف...", L"Настройка параметров...", L"Erkennungsparameter...",
                 L"Ajustar parametros...", L"Detectieparameters...", L"Dostosuj parametry...", L"Algilama parametreleri..."),
-            LL14(L"検出感度などの詳細パラメータを開きます。", L"Open detailed detection parameter tuning.", L"Ouvrir le reglage detaille des parametres.", L"Apri la regolazione dettagliata dei parametri.", L"Abrir el ajuste detallado de parametros.", L"검출 감도 등 상세 파라미터를 엽니다.", L"打开检测灵敏度等详细参数。", L"فتح ضبط معلمات الكشف التفصيلية.", L"Открыть детальную настройку параметров.", L"Detaillierte Erkennungsparameter offnen.", L"Abrir ajuste detalhado de parametros.", L"Open gedetailleerde detectieparameters.", L"Otworz szczegolowe parametry wykrywania.", L"Ayrintili algilama parametrelerini ac."));
+            LL14(L"検出感度などの詳細パラメータを開きます。", L"Open detailed detection parameter tuning.", L"Ouvrir le réglage detaille des paramètres.", L"Apri la regolazione dettagliata dei parametri.", L"Abrir el ajuste detallado de parametros.", L"검출 감도 등 상세 파라미터를 엽니다.", L"打开检测灵敏度等详细参数。", L"فتح ضبط معلمات الكشف التفصيلية.", L"Открыть детальную настройку параметров.", L"Detaillierte Erkennungsparameter öffnen.", L"Abrir ajuste detalhado de parametros.", L"Open gedetailleerde detectieparameters.", L"Otworz szczegolowe parametry wykrywania.", L"Ayrintili algilama parametrelerini ac."));
         subOps->AddCheck(IDM_ROLL_FREEZE,
             LL14(L"フリーズ", L"Freeze", L"Gel", L"Congela", L"Congelar", L"정지", L"冻结", L"تجميد", L"Заморозка", L"Einfrieren", L"Congelar", L"Bevriezen", L"Zamroz", L"Dondur"),
             m_frozen,
             LL14(L"ロールのスクロール表示だけを一時停止します（解析は継続）。", L"Freeze only the roll scroll display (analysis continues).", L"Geler uniquement le defilement du roll (l'analyse continue).", L"Congela solo lo scorrimento del roll (l'analisi continua).", L"Congelar solo el desplazamiento del roll (el analisis continua).", L"롤 스크롤 표시만 일시 정지합니다(분석은 계속).", L"仅冻结卷帘滚动显示（分析继续）。", L"تجميد تمرير اللفة فقط (التحليل يستمر).", L"Заморозить только прокрутку ролла (анализ продолжается).", L"Nur Scrollanzeige der Rolle einfrieren (Analyse lauft weiter).", L"Congelar so a rolagem do roll (a analise continua).", L"Bevries alleen de scrollweergave (analyse gaat door).", L"Zamroz tylko przewijanie rolki (analiza trwa).", L"Yalnizca roll kaydirma goruntusunu dondur (analiz surer)."));
         subOps->AddCommand(IDM_ROLL_CLEAR,
-            LL14(L"表示をクリア", L"Clear display", L"Effacer l'affichage", L"Cancella visualizzazione", L"Borrar pantalla", L"표시 지우기", L"清除显示", L"مسح العرض", L"Очистить экран", L"Anzeige leeren", L"Limpar exibicao", L"Weergave wissen", L"Wyczysc wyswietlacz", L"Goruntuyu temizle"),
-            LL14(L"ロール上の表示履歴（ノート跡など）をクリアします。", L"Clear roll display history (note traces, etc.).", L"Effacer l'historique d'affichage du roll (traces de notes…).", L"Cancella la cronologia di visualizzazione del roll (tracce note…).", L"Borrar el historial de pantalla del roll (trazas de notas…).", L"롤 표시 이력(노트 흔적 등)을 지웁니다.", L"清除卷帘显示历史（音符轨迹等）。", L"مسح سجل عرض اللفة (آثار النغمات…).", L"Очистить историю отображения ролла (следы нот…).", L"Anzeigehistorie der Rolle leeren (Notenspuren usw.).", L"Limpar o historico de exibicao do roll (trilhas de notas…).", L"Wis weergavegeschiedenis van de roll (nootsporen enz.).", L"Wyczysc historie wyswietlania rolki (slady nut itd.).", L"Roll goruntu gecmisini temizle (nota izleri vb.)."));
+            LL14(L"表示をクリア", L"Clear display", L"Effacer l'affichage", L"Cancella visualizzazione", L"Borrar pantalla", L"표시 지우기", L"清除显示", L"مسح العرض", L"Очистить экран", L"Anzeige leeren", L"Limpar exibição", L"Weergave wissen", L"Wyczyść wyświetlacz", L"Goruntuyu temizle"),
+            LL14(L"ロール上の表示履歴（ノート跡など）をクリアします。", L"Clear roll display history (note traces, etc.).", L"Effacer l'historique d'affichage du roll (traces de notes…).", L"Cancella la cronologia di visualizzazione del roll (tracce note…).", L"Borrar el historial de pantalla del roll (trazas de notas…).", L"롤 표시 이력(노트 흔적 등)을 지웁니다.", L"清除卷帘显示历史（音符轨迹等）。", L"مسح سجل عرض اللفة (آثار النغمات…).", L"Очистить историю отображения ролла (следы нот…).", L"Anzeigehistorie der Rolle leeren (Notenspuren usw.).", L"Limpar o historico de exibição do roll (trilhas de notas…).", L"Wis weergavegeschiedenis van de roll (nootsporen enz.).", L"Wyczyść historie wyświetlania rolki (slady nut itd.).", L"Roll goruntu gecmisini temizle (nota izleri vb.)."));
     }
     menu.AddSeparator();
     CCustomPopupMenu* subOpen = menu.AddSubMenu(
-        LL14(L"開く", L"Open", L"Ouvrir", L"Apri", L"Abrir", L"열기", L"打开", L"فتح", L"Открыть", L"Offnen", L"Abrir", L"Openen", L"Otworz", L"Ac"),
-        LL14(L"イコライザ／アナライザ／操作ガイドを開きます。", L"Open equalizer, analyzer, or the operation guide.", L"Ouvrir egaliseur, analyseur ou le guide.", L"Apri equalizzatore, analizzatore o la guida.", L"Abrir ecualizador, analizador o la guia.", L"이퀄라이저/분석기/조작 가이드를 엽니다.", L"打开均衡器/分析器/操作指南。", L"فتح المعادل أو المحلل أو دليل التشغيل.", L"Открыть эквалайзер, анализатор или руководство.", L"Equalizer, Analyzer oder Bedienungsanleitung offnen.", L"Abrir equalizador, analisador ou o guia.", L"Open equalizer, analyzer of handleiding.", L"Otworz equalizer, analizator lub przewodnik.", L"Equalizer, analizor veya islem kilavuzunu ac."));
+        LL14(L"開く", L"Open", L"Ouvrir", L"Apri", L"Abrir", L"열기", L"打开", L"فتح", L"Открыть", L"Öffnen", L"Abrir", L"Openen", L"Otworz", L"Ac"),
+        LL14(L"イコライザ／アナライザ／操作ガイドを開きます。", L"Open equalizer, analyzer, or the operation guide.", L"Ouvrir égaliseur, analyseur ou le guide.", L"Apri equalizzatore, analizzatore o la guida.", L"Abrir ecualizador, analizador o la guia.", L"이퀄라이저/분석기/조작 가이드를 엽니다.", L"打开均衡器/分析器/操作指南。", L"فتح المعادل أو المحلل أو دليل التشغيل.", L"Открыть эквалайзер, анализатор или руководство.", L"Equalizer, Analyzer oder Bedienungsanleitung öffnen.", L"Abrir equalizador, analisador ou o guia.", L"Open equalizer, analyzer of handleiding.", L"Otworz equalizer, analizator lub przewodnik.", L"Equalizer, analizor veya islem kılavuzunu ac."));
     if (subOpen) {
         subOpen->AddCommand(ID_MP_OPEN_EQ,
-            LL14(L"イコライザを開く", L"Open equalizer", L"Ouvrir l'egaliseur", L"Apri equalizzatore", L"Abrir ecualizador",
+            LL14(L"イコライザを開く", L"Open equalizer", L"Ouvrir l'égaliseur", L"Apri equalizzatore", L"Abrir ecualizador",
                 L"이퀄라이저 열기", L"打开均衡器", L"فتح المعادل", L"Открыть эквалайзер", L"Equalizer öffnen",
                 L"Abrir equalizador", L"Equalizer openen", L"Otworz equalizer", L"Equalizeri ac"),
-            LL14(L"イコライザウィンドウを開きます。", L"Open the equalizer window.", L"Ouvrir la fenetre de l'egaliseur.", L"Apri la finestra dell'equalizzatore.", L"Abrir la ventana del ecualizador.", L"이퀄라이저 창을 엽니다.", L"打开均衡器窗口。", L"فتح نافذة المعادل.", L"Открыть окно эквалайзера.", L"Equalizer-Fenster offnen.", L"Abrir a janela do equalizador.", L"Open het equalizer-venster.", L"Otworz okno equalizera.", L"Equalizer penceresini ac."));
+            LL14(L"イコライザウィンドウを開きます。", L"Open the equalizer window.", L"Ouvrir la fenêtre de l'égaliseur.", L"Apri la finestra dell'equalizzatore.", L"Abrir la ventana del ecualizador.", L"이퀄라이저 창을 엽니다.", L"打开均衡器窗口。", L"فتح نافذة المعادل.", L"Открыть окно эквалайзера.", L"Equalizer-Fenster öffnen.", L"Abrir a janela do equalizador.", L"Open het equalizer-venster.", L"Otworz okno equalizera.", L"Equalizer penceresini ac."));
         subOpen->AddCommand(ID_MP_OPEN_ANALYZER,
             LL14(L"アナライザを開く", L"Open analyzer", L"Ouvrir l'analyseur", L"Apri analizzatore", L"Abrir analizador",
                 L"분석기 열기", L"打开分析器", L"فتح المحلل", L"Открыть анализатор", L"Analyzer öffnen",
                 L"Abrir analisador", L"Analyzer openen", L"Otworz analizator", L"Analizoru ac"),
-            LL14(L"アナライザウィンドウを開きます。", L"Open the analyzer window.", L"Ouvrir la fenetre de l'analyseur.", L"Apri la finestra dell'analizzatore.", L"Abrir la ventana del analizador.", L"분석기 창을 엽니다.", L"打开分析器窗口。", L"فتح نافذة المحلل.", L"Открыть окно анализатора.", L"Analysator-Fenster offnen.", L"Abrir a janela do analisador.", L"Open het analyser-venster.", L"Otworz okno analizatora.", L"Analizor penceresini ac."));
+            LL14(L"アナライザウィンドウを開きます。", L"Open the analyzer window.", L"Ouvrir la fenêtre de l'analyseur.", L"Apri la finestra dell'analizzatore.", L"Abrir la ventana del analizador.", L"분석기 창을 엽니다.", L"打开分析器窗口。", L"فتح نافذة المحلل.", L"Открыть окно анализатора.", L"Analysator-Fenster öffnen.", L"Abrir a janela do analisador.", L"Open het analyser-venster.", L"Otworz okno analizatora.", L"Analizor penceresini ac."));
         subOpen->AddCommand(ID_MP_OPEN_MIDIMON,
             LL14(L"MIDIモニタを開く", L"Open MIDI monitor", L"Ouvrir le moniteur MIDI", L"Apri monitor MIDI", L"Abrir monitor MIDI",
                 L"MIDI 모니터 열기", L"打开MIDI监视器", L"فتح مراقب MIDI", L"Открыть MIDI-монитор", L"MIDI-Monitor öffnen",
                 L"Abrir monitor MIDI", L"MIDI-monitor openen", L"Otworz monitor MIDI", L"MIDI izleyiciyi ac"),
-            LL14(L"MIDI 32パート・モニタを開きます。", L"Open the 32-part MIDI monitor.", L"Ouvrir le moniteur MIDI 32 parties.", L"Apri il monitor MIDI a 32 parti.", L"Abrir el monitor MIDI de 32 partes.", L"MIDI 32파트 모니터를 엽니다.", L"打开 MIDI 32 声部监视器。", L"فتح مراقب MIDI ذا 32 جزءاً.", L"Открыть MIDI-монитор на 32 партии.", L"32-Part-MIDI-Monitor offnen.", L"Abrir o monitor MIDI de 32 partes.", L"Open de MIDI-monitor met 32 partijen.", L"Otworz monitor MIDI 32 partii.", L"32 part MIDI izleyiciyi ac."));
+            LL14(L"MIDI 32パート・モニタを開きます。", L"Open the 32-part MIDI monitor.", L"Ouvrir le moniteur MIDI 32 parties.", L"Apri il monitor MIDI a 32 parti.", L"Abrir el monitor MIDI de 32 partes.", L"MIDI 32파트 모니터를 엽니다.", L"打开 MIDI 32 声部监视器。", L"فتح مراقب MIDI ذا 32 جزءاً.", L"Открыть MIDI-монитор на 32 партии.", L"32-Part-MIDI-Monitor öffnen.", L"Abrir o monitor MIDI de 32 partes.", L"Open de MIDI-monitor met 32 partijen.", L"Otworz monitor MIDI 32 partii.", L"32 part MIDI izleyiciyi ac."));
         subOpen->AddCommand(ID_HELP_SHOWSHEET,
             LL14(L"操作ガイド", L"Operation guide", L"Guide d'utilisation", L"Guida operativa",
                 L"Guía de operación", L"조작 가이드", L"操作指南", L"دليل التشغيل",
                 L"Руководство", L"Bedienungsanleitung", L"Guia de operação", L"Handleiding",
                 L"Przewodnik", L"İşlem kılavuzu"),
-            LL14(L"ピアノロールの操作ガイドを表示します。", L"Show the piano roll operation guide.", L"Afficher le guide d'utilisation du piano roll.", L"Mostra la guida operativa del piano roll.", L"Mostrar la guia de operacion del piano roll.", L"피아노 롤 조작 가이드를 표시합니다.", L"显示钢琴卷帘操作指南。", L"عرض دليل تشغيل لفافة البيانو.", L"Показать руководство по пианороллу.", L"Bedienungsanleitung des Piano-Roll anzeigen.", L"Mostrar o guia de operacao do piano roll.", L"Toon de handleiding van de piano-roll.", L"Pokaz przewodnik po piano roll.", L"Piyano roll islem kilavuzunu goster."));
+            LL14(L"ピアノロールの操作ガイドを表示します。", L"Show the piano roll operation guide.", L"Afficher le guide d'utilisation du piano roll.", L"Mostra la guida operativa del piano roll.", L"Mostrar la guia de operacion del piano roll.", L"피아노 롤 조작 가이드를 표시합니다.", L"显示钢琴卷帘操作指南。", L"عرض دليل تشغيل لفافة البيانو.", L"Показать руководство по пианороллу.", L"Bedienungsanleitung des Piano-Roll anzeigen.", L"Mostrar o guia de operacao do piano roll.", L"Toon de handleiding van de piano-roll.", L"Pokaż przewodnik po piano roll.", L"Piyano roll islem kılavuzunu göster."));
     }
 
     if (point.x == -1 && point.y == -1) {

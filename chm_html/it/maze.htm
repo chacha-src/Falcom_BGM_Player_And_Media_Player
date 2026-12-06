@@ -1,0 +1,77 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="it">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Extra: labirinto</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommario</a></div>
+<div class="langbar"><a href="../ja/maze.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/maze.htm">English</a> &nbsp;|&nbsp; <a href="../fr/maze.htm">Français</a> &nbsp;|&nbsp; <b>Italiano</b> &nbsp;|&nbsp; <a href="../es/maze.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/maze.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/maze.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/maze.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/maze.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/maze.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/maze.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/maze.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/maze.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/maze.htm">Türkçe</a></div>
+
+<h1>Extra: labirinto</h1>
+
+<p class="lead">È un labirinto in prima persona con DirectX 11, che si apre da «Extra» nella fila in basso del lettore. È un extra per staccare mentre ascolti le BGM, in un riquadro distinto dalle funzioni di riproduzione principali. Il punto a cui sei arrivato si salva da solo, quindi se lo riapri continui da lì.</p>
+<div class="shot">
+<img src="../img/maze.png" alt="Labirinto">
+<p class="cap">Labirinto</p>
+</div>
+<h2>Operazione</h2>
+<table class="grid">
+<tr><th>Operazione</th><th>Effetto</th></tr>
+<tr><td><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd></td><td>Spostamento avanti e indietro</td></tr>
+<tr><td><kbd>A</kbd><kbd>D</kbd> / <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd></td><td>Spostamento laterale</td></tr>
+<tr><td><kbd>Q</kbd><kbd>E</kbd> / <kbd>←</kbd><kbd>→</kbd></td><td>Rotazione</td></tr>
+<tr><td>Clic sullo schermo (alto-basso / sinistra-destra)</td><td>Avanti-indietro e spostamento laterale. Trascinando a sinistra e a destra, ruoti</td></tr>
+<tr><td>Levetta sinistra del pad e croce</td><td>Avanti, indietro e spostamento laterale</td></tr>
+<tr><td>Levetta destra del pad / LB·RB</td><td>Rotazione</td></tr>
+<tr><td><kbd>SPACE</kbd> / clic della rotella</td><td>Commuta la mappa intera</td></tr>
+<tr><td>Clic destro</td><td>Rigenerare la dimensione, minimappa, tipi di oggetto e altro</td></tr>
+<tr><td>Guida <kbd>?</kbd></td><td>Tabella della legenda di aspetto e spiegazione</td></tr>
+</table>
+<h2>Come si legge la mappa</h2>
+<ul>
+<li>In alto a destra esce la <b>minimappa</b>.</li>
+<li>Con <kbd>SPACE</kbd> o il clic della rotella si passa alla <b>mappa intera</b>. Si chiude anche con <kbd>Esc</kbd>.</li>
+<li>Durante la mappa intera, zoom con la rotella e scorrimento trascinando.</li>
+<li>Con <kbd>Shift</kbd>+rotella, oppure <kbd>←</kbd><kbd>→</kbd>, cambi piano.</li>
+<li>I posti in cui non sei ancora stato sono neri; quelli in cui sei stato sono azzurro chiaro.</li>
+</ul>
+<h2>Scendere sottoterra</h2>
+<p>Con il menu «Sottosuolo» crei dal piano 0 fino a 3 piani sottoterra.</p>
+<ul>
+<li>Il motivo di muri e pavimenti cambia a ogni piano. In superficie, mattoni e vegetazione; B1, pietra umida; B2, metallo arrugginito; B3, roccia vulcanica. In tutti i casi nell'exe sono incorporate 50 texture fotografiche libere da licenza (tema e dettagli, oggetti / meccanismi / vetro, 512). Non servono file a parte. Il sottosuolo, con i cubi interni e le luci, ha una luminosità in cui i muri si vedono, e ci sono riflessione e diffusione.</li>
+<li>La <b>scala arancione</b> scende, la <b>scala azzurra</b> sale. Ti sposti in diagonale di 2 caselle.</li>
+<li>Anche su trappole semitrasparenti (viscido, spine, ghiaccio, buio), finestre e specchi esce in alto una piccola etichetta. Non c'è il teletrasporto.</li>
+<li>Se in un salvataggio vecchio le scale si sovrappongono sulla stessa casella, vengono ricostruite da sole.</li>
+<li>Il traguardo, secondo la difficoltà, è posato su un piano qualunque.</li>
+</ul>
+<h2>Difficoltà</h2>
+<p>Si sceglie da facilissima a difficilissima. Più è difficile, più i corridoi sono stretti, più scale ci sono e aumentano i saliscendi, e le trappole tendono ad aumentare.</p>
+<h2>Densità della maglia</h2>
+<p>Con il menu «Densità» scegli la finezza della maglia di muri, pavimenti, sfere e simili. Leggero è l'impostazione più grossolana; da 1 a 9 e da 11 a 19 sono gradini che aumentano di 8 volte ciascuno; Denso è circa 80 volte; Raffinato è il massimo (circa 160 volte). La parte che supera il tetto del buffer dei vertici di una sola superficie si disegna dividendola. Il predefinito è 5 (circa 40 volte), condivide la stessa impostazione della corsa e viene salvato.</p>
+<h2>Oggetti che agiscono sul brano</h2>
+<p>Se tocchi una sfera che fluttua, sul brano in riproduzione si applica un effetto: tempo su o giù, altezza su o giù, brano precedente o successivo, volume, equalizzatore e ritorno al piatto, riverbero, crossfade, commutazione del casuale e simili. Sono posate su tutti i piani. Dettagli in <a href="games.htm">Gli extra</a>.</p>
+<p>Le finestre nei muri sono decorazioni: non ci si passa attraverso.</p>
+<h2>Effetti sonori</h2>
+<p>Oltre a oggetti, chiavi, porte, scale e portali, anche l'urto contro un muro, una porta senza chiave, le trappole di spine, viscido, ghiaccio e buio, e l'arrivo al traguardo fanno suonare un effetto sul momento. È un percorso distinto dal brano in riproduzione, quindi la BGM resta com'è. Dal clic destro, «visualizzazione e punto di vista», si possono anche spegnere.</p>
+<div class="tip"><span class="label">Suggerimento</span>
+<p>Se hai toccato troppo tempo o altezza e vuoi tornare indietro, usa «riporta tempo e altezza a quando ho aperto» nel clic destro. Torna ai valori del momento in cui hai aperto il labirinto.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Non si apre insieme a <a href="race.htm">Extra: corsa aerea</a> né a <a href="tactics.htm">Tattica «Raira X»</a>. Se esce «inizializzazione di DirectX 11 non riuscita», prova ad aggiornare il driver grafico.</p>
+</div>
+<div class="related"><span class="label">Vedi anche</span><ul><li><a href="race.htm">Extra: corsa aerea</a></li><li><a href="tactics.htm">Tattica «Raira X»</a></li><li><a href="games.htm">Gli extra</a></li><li><a href="tempo-pitch.htm">Cambiare tempo e altezza</a></li><li><a href="eq.htm">Equalizzatore e modelli d'ambiente</a></li><li><a href="help-buttons.htm">La guida «?» di ogni finestra</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Indietro: <a href="games.htm">Gli extra</a></span>
+<span class="next">Avanti: <a href="race.htm">Extra: corsa aerea</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommario</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lettore « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Odtwarzacz CD</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Spis treści</a></div>
+<div class="langbar"><a href="../ja/cd.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/cd.htm">English</a> &nbsp;|&nbsp; <a href="../fr/cd.htm">Français</a> &nbsp;|&nbsp; <a href="../it/cd.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/cd.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/cd.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/cd.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/cd.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/cd.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/cd.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/cd.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/cd.htm">Nederlands</a> &nbsp;|&nbsp; <b>Polski</b> &nbsp;|&nbsp; <a href="../tr/cd.htm">Türkçe</a></div>
+
+<h1>Odtwarzacz CD</h1>
+
+<p class="lead">Otwierasz go przyciskiem „CD” w dolnym rzędzie odtwarzacza. W tym oknie wczytasz spis napędu, posłuchasz utworów, dociągniesz nazwy z MusicBrainz, GnuDB i innych, zgrasz do WAV, MP3 albo FLAC oraz nagrzesz płytę audio albo płytę z danymi.</p>
+<h2>Jak otworzyć</h2>
+<p>Naciśnij zawsze widoczny przycisk „<b>CD</b>” w dolnym rzędzie odtwarzacza, między MIDI a labiryntem. Da się też otworzyć z palety poleceń jako „Odtwarzacz CD”. Położenie i wielkość są pamiętane przy następnym otwarciu.</p>
+<h2>Odtwarzanie</h2>
+<ol>
+<li>Z listy napędów u góry wybierz napęd optyczny i wczytaj spis przyciskiem „Wczytaj”. Jeśli płyta ma CD-TEXT, pojawi się tutaj.</li>
+<li>Dwukrotne kliknięcie na liście albo „Odtwarzaj” puszcza ten utwór. To osobne odtwarzanie, więc listy nie trzeba zatrzymywać. Korektor programu, łącznie z dźwiękiem przestrzennym, działa zawsze. Gdy włączone jest czystsze odtwarzanie, dźwięk jest do niego dopasowany. Gdy ruszasz tempem albo wysokością, to też obowiązuje. Gdy w programie włączone jest przenikanie, na granicy utworów przechodzi do następnego. Dźwięk w trakcie odtwarzania idzie też do analizatora i pianorolla.</li>
+<li>Przewijanie to suwak zakresu. Obok przyciski <b>A</b> / <b>B</b> / <b>A-B×</b> zapętlają odcinek. Klawisz [ stawia A, ] stawia B, drugie naciśnięcie zdejmuje punkt. Uchwyty też da się przesunąć. Głośność, powtarzanie i losowanie są na dole ekranu. Tutejsza głośność dotyczy tylko odtwarzania CD i nie rusza głośności aplikacji w Windows ani głównej głośności programu i głośności DS.</li>
+<li>Wysunięcie otwiera tackę. Wymiana płyty jest wykrywana także automatycznie.</li>
+</ol>
+<h2>Tytuły i okładka</h2>
+<p>„Szukaj” ciągnie MusicBrainz i GnuDB z danych płyty, a do tego iTunes, Deezer i inne. Trafionego kandydata wybierasz z listy. Gdy znasz nazwę, wpisz ją w pole i naciśnij „Go”. Okładka jest pobierana z sieci tylko dla kandydatów z kompletem tytułów. Bez sieci strona online nic nie przyniesie.</p>
+<p>Po jednorazowym zastosowaniu kandydata program zapamiętuje go dla tej płyty w folderze TEMP. Gdy włożysz tę samą płytę ponownie i plik jeszcze jest, nie idzie do sieci, tylko używa zapamiętanych tytułów i okładki. Dopiero gdy pliku nie ma, znów pobiera i pokazuje listę kandydatów. „Go” przy nazwie nie korzysta z pamięci podręcznej i za każdym razem idzie po dane. Wybór innego kandydata nadpisuje pamięć. Opróżnienie TEMP sprawia, że następnym razem znów wybierasz z listy.</p>
+<h2>Edycja nazw</h2>
+<p>Nazwę albumu i artystę obok okładki wpisujesz wprost. Tytuł i artystę na liście utworów poprawisz, klikając zaznaczoną komórkę jeszcze raz albo klawiszem F2. Skopiowany tekst wkleisz naraz do wielu zaznaczonych wierszy. Przy rozdzieleniu tabulatorem tytuł i artysta idą razem. Na liście jest też kolumna kodu utworu, gdy płyta go ma. Nazwa poprawiona tutaj jest używana także w nazwie pliku przy zgrywaniu.</p>
+<h2>Zgrywanie</h2>
+<dl>
+<dt>Format</dt>
+<dd>WAV (bez kompresji), MP3, FLAC. Jakość to kbps dla MP3 i poziom kompresji dla FLAC.</dd>
+<dt>Zgraj zaznaczenie</dt>
+<dd>Zapisuje tylko utwory zaznaczone na liście, jeden utwór na plik.</dd>
+<dt>Zgraj wszystkie utwory</dt>
+<dd>Zapisuje wszystkie utwory, jeden utwór na plik.</dd>
+<dt>Złóż w jeden plik</dt>
+<dd>Składa płytę od początku do końca w jeden plik. Gdy przenikanie przy eksporcie WAV jest włączone, na granicach utworów łączy tak samo jak eksport wielu zaznaczonych utworów w programie głównym.</dd>
+<dt>Dodaj do listy odtwarzania</dt>
+<dd>Dokłada powstałe pliki na koniec bieżącej listy.</dd>
+</dl>
+<p>Odczyt dla pewności jest robiony dwa razy i powtarzany, gdy wyniki się nie zgadzają. Folder zapisu wybierasz przyciskiem „...”. Do zgrywania wchodzą też bieżące ustawienia programu: korektor, dźwięk przestrzenny, podniesienie częstotliwości próbkowania, tempo i wysokość. Gdy przenikanie eksportu WAV jest włączone i są co najmniej dwa utwory, składa je w jeden plik z przenikaniem. Dźwięk w trakcie zgrywania idzie też do analizatora i pianorolla. MP3 sięga najwyżej dwóch kanałów i 16 bitów, więc układ kanałów taki jak 5.1 jest dla WAV i FLAC.</p>
+<h2>Nagrywanie i kasowanie</h2>
+<ul>
+<li>Płyta audio …… wypala zaznaczone WAV, MP3 i FLAC jako płytę muzyczną, utwór po utworze.</li>
+<li>Płyta z danymi …… wypala pliki jako ścieżkę danych.</li>
+<li>Kasowanie RW …… czyści płytę wielokrotnego zapisu. Zawartość nie wraca.</li>
+</ul>
+<h2>Prawy przycisk</h2>
+<p>Napęd, odtwarzanie, zgrywanie według formatu, nagrywanie, szukanie i pomoc są w osobnych podmenu. Czynności, które da się zgrupować, schodzą o jeden poziom głębiej. Po włączeniu „Podążaj za oknem głównym” to okno jedzie za przesuwaniem okna programu.</p>
+<h2>Rysunek przewodnika</h2>
+<p>Przycisk „?” w oknie pokazuje przebieg odtwarzania i zgrywania na demonstracji fali Soft3D i rysunku płyty Soft2D. Wysokość akrylowego paska tytułu jest wliczona w układ tekstu, więc nic się na siebie nie nakłada i nic nie znika.</p>
+<div class="tip"><span class="label">Wskazówka</span>
+<p>W trakcie zgrywania odtwarzanie po stronie CD staje. Odtwarzanie głównego odtwarzacza idzie dalej.</p>
+</div>
+<div class="note"><span class="label">Uwaga</span>
+<p>Gdy nie ma napędu, płyta nie jest płytą muzyczną albo odczyt się nie uda, powód pojawia się w wierszu stanu.</p>
+</div>
+<div class="related"><span class="label">Zobacz też</span><ul><li><a href="tools.htm">Dołączone narzędzia</a></li><li><a href="device-rec.htm">Nagrywanie odtwarzanego dźwięku</a></li><li><a href="digitize.htm">Pulpit zgrywania analogowego</a></li><li><a href="export.htm">Eksport dźwięku (WAV / mp3 / FLAC)</a></li><li><a href="playlist.htm">Korzystanie z listy odtwarzania</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Wstecz: <a href="photoframe.htm">Ramka na zdjęcia</a></span>
+<span class="next">Dalej: <a href="sasami-composer.htm">Kompozytor „Sasami☆Mi”</a> &#187;</span>
+<span class="up"><a href="index.htm">Spis treści</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Odtwarzacz „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

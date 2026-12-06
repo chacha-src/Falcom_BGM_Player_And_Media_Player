@@ -1647,16 +1647,58 @@ void CSasamiAutoArrangeDlg::SyncInspectorFromNode()
 
 	if (m_nodeHdrLbl.GetSafeHwnd()) {
 		if (isLoop) {
-			wchar_t hdr[160];
-			swprintf_s(hdr, L"選択中ノード：| ループ区切り (#%d) — ここから進行・旋律・ボイスリードを先頭へリセット（0小節）", idx + 1);
+			wchar_t hdr[220];
+			swprintf_s(hdr, LL14(
+				L"選択中ノード：| ループ区切り (#%d) — ここから進行・旋律・ボイスリードを先頭へリセット（0小節）",
+				L"Selected node: | loop break (#%d) — reset progression, melody and voice lead (0 bars)",
+				L"Nœud : | rupture de boucle (#%d) — réinitialise progression, mélodie et voix (0 mesures)",
+				L"Nodo: | stacco loop (#%d) — azzera progresso, melodia e voce (0 battute)",
+				L"Nodo: | corte de bucle (#%d) — reinicia progreso, melodía y voz (0 compases)",
+				L"선택 노드: | 루프 구분 (#%d) — 진행·멜로디·보이스를 처음으로 (0마디)",
+				L"选中节点：| 循环分隔 (#%d) — 将进行、旋律与人声导回开头（0小节）",
+				L"العقدة: | فاصل تكرار (#%d) — إعادة التقدم واللحن والصوت (0 موازير)",
+				L"Узел: | разрыв цикла (#%d) — сброс хода, мелодии и вокала (0 тактов)",
+				L"Knoten: | Loop-Trennung (#%d) — Verlauf, Melodie und Stimme zurück (0 Takte)",
+				L"Nó: | quebra de loop (#%d) — reinicia progresso, melodia e voz (0 compassos)",
+				L"Knoop: | lusonderbreking (#%d) — zet verloop, melodie en stem terug (0 maten)",
+				L"Węzeł: | przerwa pętli (#%d) — reset przebiegu, melodii i głosu (0 taktów)",
+				L"Düğüm: | döngü ayrımı (#%d) — ilerleme, melodi ve vokal başa (0 ölçü)"), idx + 1);
 			m_nodeHdrLbl.SetWindowText(hdr);
 		} else if (nd) {
-			wchar_t hdr[128];
-			swprintf_s(hdr, L"選択中ノード設定：%s (#%d) — このカードだけの小節・アレンジ・形式・曲の運び",
+			wchar_t hdr[220];
+			swprintf_s(hdr, LL14(
+				L"選択中ノード設定：%s (#%d) — このカードだけの小節・アレンジ・形式・曲の運び",
+				L"Selected node: %s (#%d) — bars, arrange, form and flow for this card",
+				L"Nœud : %s (#%d) — mesures, arrangement, forme et déroulement de cette carte",
+				L"Nodo: %s (#%d) — battute, arrangiamento, forma e andamento di questa carta",
+				L"Nodo: %s (#%d) — compases, arreglo, forma y curso de esta tarjeta",
+				L"선택 노드: %s (#%d) — 이 카드만의 마디·어레인지·형식·진행",
+				L"选中节点：%s (#%d) — 仅此卡片的小节、编曲、形式与进行",
+				L"العقدة: %s (#%d) — موازير التوزيع والشكل والمسار لهذه البطاقة",
+				L"Узел: %s (#%d) — такты, аранжировка, форма и ход этой карточки",
+				L"Knoten: %s (#%d) — Takte, Arrangement, Form und Verlauf dieser Karte",
+				L"Nó: %s (#%d) — compassos, arranjo, forma e rumo deste cartão",
+				L"Knoop: %s (#%d) — maten, arrangement, vorm en verloop van deze kaart",
+				L"Węzeł: %s (#%d) — takty, aranżacja, forma i przebieg tej karty",
+				L"Düğüm: %s (#%d) — bu kartın ölçü, düzen, biçim ve akışı"),
 				CSecGraphCanvas::KindName(nd->kind), idx + 1);
 			m_nodeHdrLbl.SetWindowText(hdr);
 		} else {
-			m_nodeHdrLbl.SetWindowText(L"選択中ノード設定：（グラフ上のカードをクリックして選択）");
+			m_nodeHdrLbl.SetWindowText(LL14(
+				L"選択中ノード設定：（グラフ上のカードをクリックして選択）",
+				L"Selected node: (click a card on the graph)",
+				L"Nœud : (cliquez une carte sur le graphe)",
+				L"Nodo: (fai clic su una carta nel grafo)",
+				L"Nodo: (pulsa una tarjeta en el gráfico)",
+				L"선택 노드: (그래프의 카드를 클릭)",
+				L"选中节点：（点击图上的卡片）",
+				L"العقدة: (انقر بطاقة على الرسم)",
+				L"Узел: (нажмите карточку на графе)",
+				L"Knoten: (Karte im Graph anklicken)",
+				L"Nó: (clique num cartão no gráfico)",
+				L"Knoop: (klik een kaart op de grafiek)",
+				L"Węzeł: (kliknij kartę na grafie)",
+				L"Düğüm: (grafikteki karta tıklayın)"));
 		}
 	}
 	if (nd && !isLoop) {

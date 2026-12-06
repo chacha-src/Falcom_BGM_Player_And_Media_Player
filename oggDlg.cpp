@@ -1072,74 +1072,279 @@ static CString BuildGpuInfoString()
 	return S3GpuBuildInfoString();
 }
 
+static CString s_isaCore;
+static CString s_isaExtras;
+static CString s_isaGpu;
+static int s_isaReady;
+static int s_isaGpuReady;
+
 static void OggAppendStartupGpuLine(COggDlg* dlg)
 {
 	if (!dlg || !dlg->m_os3.GetSafeHwnd())
 		return;
-	CString cur;
-	dlg->m_os3.GetWindowText(cur);
-	if (cur.Find(L" / GPU: ") >= 0)
-		return;
-	const CString gpu = BuildGpuInfoString();
-	if (gpu.IsEmpty())
-		return;
-	cur += L" / GPU: ";
-	cur += gpu;
-	dlg->m_os3.SetWindowText(cur);
+	s_isaGpu = BuildGpuInfoString();
+	s_isaGpuReady = 1;
+	dlg->m_os3.SetWindowText(OggCpuIsaFitCompact(&dlg->m_os3, s_isaGpu));
 	extern CMediaPlayerDlg* mp;
-	if (mp && ::IsWindow(mp->GetSafeHwnd()) && mp->m_os3.GetSafeHwnd())
-		mp->m_os3.SetWindowText(cur);
+	if (mp && ::IsWindow(mp->GetSafeHwnd()) && dlg->lrcnum < 2)
+		OggCpuIsaApplyPlayerRows(&mp->m_os3, &mp->m_lrc4, &mp->m_lrc5);
 }
 
-static CString BuildCpuInstructionListString()
+static void CpuIsaEnsureParts()
 {
-	CString avx2 = LL14(L"使用可能命令：", L"Available instructions: ", L"Instructions disponibles : ", L"Istruzioni disponibili: ", L"Instrucciones disponibles: ", L"사용 가능 명령: ", L"可用指令：", L"التعليمات المتاحة: ", L"Доступные инструкции: ", L"Verfugbare Befehle: ", L"Instrucoes disponiveis: ", L"Beschikbare instructies: ", L"Dostepne instrukcje: ", L"Kullanilabilir talimatlar: ");
+	if (s_isaReady)
+		return;
+	s_isaCore.Empty();
+	s_isaExtras.Empty();
 	int CPUInfo[4] = { -1 };
 	__cpuid(CPUInfo, 0x00000001);
 	if (CPUInfo[0] >= 2) {
-		if (CPUInfo[3] & (1 << 23))  avx2 += L"MMX ";
-		if (CPUInfo[3] & (1 << 25))  avx2 += L"SSE ";
-		if (CPUInfo[3] & (1 << 26))  avx2 += L"SSE2 ";
-		if (CPUInfo[2] & (1))        avx2 += L"SSE3 ";
-		if (CPUInfo[2] & (1 << 9))   avx2 += L"SSSE3 ";
-		if (CPUInfo[2] & (1 << 19))  avx2 += L"SSE4.1 ";
-		if (CPUInfo[2] & (1 << 20))  avx2 += L"SSE4.2 ";
+		if (CPUInfo[3] & (1 << 23))  s_isaCore += L"MMX ";
+		if (CPUInfo[3] & (1 << 25))  s_isaCore += L"SSE ";
+		if (CPUInfo[3] & (1 << 26))  s_isaCore += L"SSE2 ";
+		if (CPUInfo[2] & (1))        s_isaCore += L"SSE3 ";
+		if (CPUInfo[2] & (1 << 9))   s_isaCore += L"SSSE3 ";
+		if (CPUInfo[2] & (1 << 19))  s_isaCore += L"SSE4.1 ";
+		if (CPUInfo[2] & (1 << 20))  s_isaCore += L"SSE4.2 ";
 	}
 	if (CPUInfo[0] >= 2) {
 		__cpuid(CPUInfo, 0x80000001);
-		if (CPUInfo[2] & (1 << 6))  avx2 += L"SSE4a ";
+		if (CPUInfo[2] & (1 << 6))  s_isaCore += L"SSE4a ";
 	}
 	__cpuid(CPUInfo, 0x00000001);
 	int fma3 = 0;
 	if (CPUInfo[0] >= 2) {
-		if (CPUInfo[2] & (1 << 28))  avx2 += L"AVX ";
+		if (CPUInfo[2] & (1 << 28))  s_isaCore += L"AVX ";
 		if (CPUInfo[2] & (1 << 12))  fma3 = 1;
 	}
 	if (fma3)
-		avx2 += L"FMA3 ";
+		s_isaCore += L"FMA3 ";
 	if (CPUInfo[0] >= 7) {
 		__cpuid(CPUInfo, 0x00000007);
-		if (CPUInfo[1] & (1 << 5))  avx2 += L"AVX2 ";
+		if (CPUInfo[1] & (1 << 5))  s_isaCore += L"AVX2 ";
 	}
 	/* 表示は実際にカーネルが走るときだけ。AVX10/512 はレガシー AVX512 ビットが無くても同じ経路。 */
 	if (CpuIsaHasAvx512() || CpuIsaHasAvx10_512())
-		avx2 += L"AVX512 ";
+		s_isaCore += L"AVX512 ";
 	if (CpuIsaHasAvx10())
-		avx2 += L"AVX10 ";
-	{
-		char extras[256];
-		if (CpuIsaFormatExtras(extras, (int)sizeof(extras)) > 0) {
-			avx2 += CString(extras);
+		s_isaCore += L"AVX10 ";
+	s_isaCore.Trim();
+	char extras[256];
+	if (CpuIsaFormatExtras(extras, (int)sizeof(extras)) > 0)
+		s_isaExtras = CString(extras).Trim();
+	s_isaReady = 1;
+}
+
+CString OggCpuIsaPrefix()
+{
+	return LL14(L"使用可能命令：", L"Available: ", L"Instructions : ", L"Istruzioni: ", L"Instrucciones: ",
+		L"사용 가능: ", L"可用指令：", L"التعليمات: ", L"Инструкции: ", L"Befehle: ",
+		L"Instruções: ", L"Instructies: ", L"Instrukcje: ", L"Talimatlar: ");
+}
+
+CString OggCpuIsaCoreTokens()
+{
+	CpuIsaEnsureParts();
+	return s_isaCore;
+}
+
+CString OggCpuIsaExtrasTokens()
+{
+	CpuIsaEnsureParts();
+	return s_isaExtras;
+}
+
+CString OggCpuIsaFullMultiline()
+{
+	CpuIsaEnsureParts();
+	CString s = OggCpuIsaPrefix();
+	s += s_isaCore;
+	if (!s_isaExtras.IsEmpty()) {
+		CString wrap, line, tok;
+		const CString& src = s_isaExtras;
+		for (int i = 0; i <= src.GetLength(); ++i) {
+			const WCHAR c = (i < src.GetLength()) ? src[i] : L' ';
+			if (c != L' ' && c != L'\t') {
+				tok += c;
+				continue;
+			}
+			if (tok.IsEmpty())
+				continue;
+			if (!line.IsEmpty() && line.GetLength() + 1 + tok.GetLength() > 72) {
+				if (!wrap.IsEmpty()) wrap += L"\r\n";
+				wrap += line;
+				line = tok;
+			} else {
+				if (!line.IsEmpty()) line += L' ';
+				line += tok;
+			}
+			tok.Empty();
 		}
-	}
-	{
-		CString gpu = BuildGpuInfoString();
-		if (!gpu.IsEmpty()) {
-			avx2 += L" / GPU: ";
-			avx2 += gpu;
+		if (!line.IsEmpty()) {
+			if (!wrap.IsEmpty()) wrap += L"\r\n";
+			wrap += line;
 		}
+		s += L"\r\n";
+		s += wrap.IsEmpty() ? s_isaExtras : wrap;
 	}
-	return avx2;
+	const CString gpu = OggCpuIsaGpuString();
+	if (!gpu.IsEmpty()) {
+		s += L"\r\nGPU: ";
+		s += gpu;
+	}
+	return s;
+}
+
+BOOL OggCpuIsaTextFits(CWnd* wnd, const CString& text, float minScale)
+{
+	if (!wnd || !wnd->GetSafeHwnd() || text.IsEmpty())
+		return FALSE;
+	CRect rc;
+	wnd->GetClientRect(&rc);
+	const int avail = rc.Width() - 4;
+	if (avail < 12)
+		return FALSE;
+	CClientDC dc(wnd);
+	CFont* f = wnd->GetFont();
+	CFont* old = f ? dc.SelectObject(f) : NULL;
+	const CSize sz = dc.GetTextExtent(text);
+	if (old) dc.SelectObject(old);
+	if (sz.cx <= 0)
+		return TRUE;
+	return ((float)avail / (float)sz.cx) >= minScale;
+}
+
+CString OggCpuIsaFitCompact(CWnd* wnd, const CString& gpu)
+{
+	CpuIsaEnsureParts();
+	const CString prefix = OggCpuIsaPrefix();
+	CString peak = s_isaCore;
+	const int sp = peak.ReverseFind(L' ');
+	if (sp > 0)
+		peak = peak.Mid(sp + 1);
+	CString shortCore = peak;
+	if (s_isaCore.Find(L"AVX2") >= 0 && peak.CompareNoCase(L"AVX2") != 0)
+		shortCore = L"AVX2 " + peak;
+	else if (s_isaCore.Find(L"AVX ") >= 0 && peak.Find(L"AVX") < 0)
+		shortCore = L"AVX " + peak;
+
+	if (!wnd || !wnd->GetSafeHwnd()) {
+		if (!gpu.IsEmpty())
+			return prefix + s_isaCore + L" / GPU: " + gpu;
+		return prefix + s_isaCore;
+	}
+	if (!gpu.IsEmpty() && OggCpuIsaTextFits(wnd, prefix + s_isaCore + L" / GPU: " + gpu, 0.90f))
+		return prefix + s_isaCore + L" / GPU: " + gpu;
+	if (OggCpuIsaTextFits(wnd, prefix + s_isaCore, 0.90f))
+		return prefix + s_isaCore;
+	if (!gpu.IsEmpty() && OggCpuIsaTextFits(wnd, prefix + shortCore + L" / GPU: " + gpu, 0.90f))
+		return prefix + shortCore + L" / GPU: " + gpu;
+	if (OggCpuIsaTextFits(wnd, prefix + shortCore, 0.90f))
+		return prefix + shortCore;
+	return prefix + peak;
+}
+
+CString OggCpuIsaGpuString()
+{
+	if (!s_isaGpuReady) {
+		s_isaGpu = BuildGpuInfoString();
+		s_isaGpuReady = 1;
+	}
+	return s_isaGpu;
+}
+
+static BOOL CpuIsaMeasureFits(CWnd* wnd, const CString& text, int avail, float minScale)
+{
+	if (!wnd || !wnd->GetSafeHwnd())
+		return FALSE;
+	if (avail < 12)
+		return FALSE;
+	if (text.IsEmpty())
+		return TRUE;
+	CClientDC dc(wnd);
+	CFont* f = wnd->GetFont();
+	CFont* old = f ? dc.SelectObject(f) : NULL;
+	const CSize sz = dc.GetTextExtent(text);
+	if (old) dc.SelectObject(old);
+	if (sz.cx <= 0)
+		return TRUE;
+	return ((float)avail / (float)sz.cx) >= minScale;
+}
+
+void OggCpuIsaFitExtraLines(CWnd* line1, CWnd* line2, CString& out1, CString& out2)
+{
+	out1.Empty();
+	out2.Empty();
+	CpuIsaEnsureParts();
+	if (s_isaExtras.IsEmpty())
+		return;
+	auto availOf = [](CWnd* w) -> int {
+		if (!w || !w->GetSafeHwnd())
+			return 0;
+		CRect rc;
+		w->GetClientRect(&rc);
+		return rc.Width() - 4;
+	};
+	const int a1 = availOf(line1);
+	const int a2 = availOf(line2);
+	CWnd* meas = (a1 >= 12) ? line1 : ((a2 >= 12) ? line2 : NULL);
+	if (!meas) {
+		return;
+	}
+	const int avail = (a1 >= 12) ? a1 : a2;
+	CString* destS[2] = { &out1, &out2 };
+	int li = (a1 >= 12) ? 0 : 1;
+	const int last = (a2 >= 12) ? 1 : 0;
+	if (li > last)
+		return;
+	int i = 0;
+	const int n = s_isaExtras.GetLength();
+	while (i < n) {
+		while (i < n && (s_isaExtras[i] == L' ' || s_isaExtras[i] == L'\t'))
+			++i;
+		if (i >= n)
+			break;
+		int j = i;
+		while (j < n && s_isaExtras[j] != L' ' && s_isaExtras[j] != L'\t')
+			++j;
+		const CString tok = s_isaExtras.Mid(i, j - i);
+		i = j;
+		const CString trial = destS[li]->IsEmpty() ? tok : (*destS[li] + L" " + tok);
+		if (destS[li]->IsEmpty() || CpuIsaMeasureFits(meas, trial, avail, 0.90f)) {
+			*destS[li] = trial;
+			continue;
+		}
+		if (li >= last)
+			break;
+		++li;
+		*destS[li] = tok;
+	}
+}
+
+void OggCpuIsaApplyPlayerRows(CWnd* os3, CWnd* extra1, CWnd* extra2)
+{
+	const CString gpu = OggCpuIsaGpuString();
+	if (os3 && os3->GetSafeHwnd()) {
+		CString want = OggCpuIsaFitCompact(os3, gpu);
+		CString cur;
+		os3->GetWindowText(cur);
+		if (cur != want)
+			os3->SetWindowText(want);
+	}
+	CString a, b;
+	OggCpuIsaFitExtraLines(extra1, extra2, a, b);
+	if (extra1 && extra1->GetSafeHwnd()) {
+		CString cur;
+		extra1->GetWindowText(cur);
+		if (cur != a)
+			extra1->SetWindowText(a);
+	}
+	if (extra2 && extra2->GetSafeHwnd()) {
+		CString cur;
+		extra2->GetWindowText(cur);
+		if (cur != b)
+			extra2->SetWindowText(b);
+	}
 }
 
 class CAboutDlg : public CCustomBlurDialogBase
@@ -1669,7 +1874,7 @@ static CString OggKpiAskDownloadMsg()
 	return LL14(
 		L"KPIプラグインが見つかりませんでした。\nダウンロードしますか？",
 		L"No KPI plugins were found.\nDownload them?",
-		L"Aucun plugin KPI trouve.\nTelecharger ?",
+		L"Aucun plugin KPI trouve.\nTélécharger ?",
 		L"Nessun plugin KPI trovato.\nScaricare?",
 		L"No se encontraron plugins KPI.\n¿Descargar?",
 		L"KPI 플러그인을 찾지 못했습니다.\n다운로드할까요?",
@@ -1680,7 +1885,7 @@ static CString OggKpiAskDownloadMsg()
 		L"Nenhum plugin KPI encontrado.\nDescarregar?",
 		L"Geen KPI-plugins gevonden.\nDownloaden?",
 		L"Nie znaleziono wtyczek KPI.\nPobrac?",
-		L"KPI eklentisi bulunamadi.\nIndirilsin mi?");
+		L"KPI eklentisi bulunamadı.\nİndirilsin mi?");
 }
 
 // TOPMOST の KPI 読み込み窓が MessageBox のボタンを覆うのを防ぐ。
@@ -1735,7 +1940,7 @@ BOOL OggKpiDownloadPlugins(CWnd* owner, BOOL confirm, BOOL startupEmpty, BOOL re
 	if (!ok) {
 		if (err.IsEmpty()) {
 			err = LL14(L"KPIプラグインの取得に失敗しました。", L"Failed to obtain KPI plugins.",
-				L"Echec de l'obtention des plugins KPI.", L"Acquisizione plugin KPI non riuscita.",
+				L"Échec de l'obtention des plugins KPI.", L"Acquisizione plugin KPI non riuscita.",
 				L"Fallo al obtener plugins KPI.", L"KPI 플러그인 확보 실패.", L"获取 KPI 插件失败。",
 				L"فشل الحصول على إضافات KPI.", L"Не удалось получить KPI-плагины.",
 				L"KPI-Plugins konnten nicht geholt werden.", L"Falha ao obter plugins KPI.",
@@ -1860,19 +2065,48 @@ BOOL CAboutDlg::OnInitDialog()
 	s = CPUBrandString;
 	m_cpu.SetWindowText(s);
 
-	if (og && ::IsWindow(og->GetSafeHwnd()))
-		og->m_os3.GetWindowText(s);
-	else
-		s = BuildCpuInstructionListString();
+	s = OggCpuIsaFullMultiline();
 	m_os3.SetWindowText(s);
 	m_os3.SetReadOnly(TRUE);
 
-	// 性能パネル: プレースホルダ矩形を DPI 密に最大化して載せ替え
 	CWnd* pPh = GetDlgItem(IDC_ABOUT_PERF);
 	CWnd* pLink = GetDlgItem(IDC_Link);
+	CRect rcClient;
+	GetClientRect(&rcClient);
+	HDC hdc = ::GetDC(m_hWnd);
+	const UINT dpi = hdc ? (UINT)GetDeviceCaps(hdc, LOGPIXELSX) : 96;
+	if (hdc) ::ReleaseDC(m_hWnd, hdc);
+	const int pad = MulDiv(4, (int)(dpi ? dpi : 96), 96);
+	const int gap = MulDiv(4, (int)(dpi ? dpi : 96), 96);
+
+	CRect rcIsa;
+	m_os3.GetWindowRect(&rcIsa);
+	ScreenToClient(&rcIsa);
+	rcIsa.left = rcClient.left + pad;
+	rcIsa.right = rcClient.right - pad;
+	m_os3.MoveWindow(rcIsa);
+	m_os3.SetWindowText(s);
+	{
+		CClientDC edc(&m_os3);
+		CFont* ef = m_os3.GetFont();
+		CFont* eold = ef ? edc.SelectObject(ef) : NULL;
+		TEXTMETRIC etm = {};
+		edc.GetTextMetrics(&etm);
+		if (eold) edc.SelectObject(eold);
+		int lineH = etm.tmHeight + etm.tmExternalLeading;
+		if (lineH < 12) lineH = 12;
+		int nLines = m_os3.GetLineCount();
+		if (nLines < 3) nLines = 3;
+		int needH = lineH * nLines + MulDiv(10, (int)(dpi ? dpi : 96), 96);
+		const int minH = MulDiv(40, (int)(dpi ? dpi : 96), 96);
+		const int maxH = MulDiv(96, (int)(dpi ? dpi : 96), 96);
+		if (needH < minH) needH = minH;
+		if (needH > maxH) needH = maxH;
+		rcIsa.bottom = rcIsa.top + needH;
+		m_os3.MoveWindow(rcIsa);
+	}
+
 	if (pPh && ::IsWindow(pPh->GetSafeHwnd())) {
-		CRect rcClient;
-		GetClientRect(&rcClient);
 		CRect rcPh;
 		pPh->GetWindowRect(&rcPh);
 		ScreenToClient(&rcPh);
@@ -1884,13 +2118,9 @@ BOOL CAboutDlg::OnInitDialog()
 			linkH = rcLink.Height();
 			if (linkH < 1) linkH = 12;
 		}
-		HDC hdc = ::GetDC(m_hWnd);
-		const UINT dpi = hdc ? (UINT)GetDeviceCaps(hdc, LOGPIXELSX) : 96;
-		if (hdc) ::ReleaseDC(m_hWnd, hdc);
-		const int pad = MulDiv(4, (int)(dpi ? dpi : 96), 96);
-		const int gap = MulDiv(2, (int)(dpi ? dpi : 96), 96);
 		rcPh.left = rcClient.left + pad;
 		rcPh.right = rcClient.right - pad;
+		rcPh.top = rcIsa.bottom + gap;
 		rcPh.bottom = rcClient.bottom - pad - linkH - gap;
 		if (rcPh.bottom < rcPh.top + MulDiv(120, (int)(dpi ? dpi : 96), 96))
 			rcPh.bottom = rcPh.top + MulDiv(120, (int)(dpi ? dpi : 96), 96);
@@ -3349,7 +3579,7 @@ void PlaylistEndModeFillCombo(CComboBox& cb)
 {
 	if (!cb.GetSafeHwnd()) return;
 	cb.ResetContent();
-	cb.AddString(LL14(L"最後で停止", L"Stop at end", L"Arret en fin", L"Stop a fine", L"Parar al final",
+	cb.AddString(LL14(L"最後で停止", L"Stop at end", L"Arrêt en fin", L"Stop a fine", L"Parar al final",
 		L"끝에서 정지", L"结束时停止", L"توقف عند النهاية", L"Стоп в конце", L"Am Ende stoppen",
 		L"Parar no fim", L"Stoppen aan einde", L"Stop na koncu", L"Sonda dur"));
 	cb.AddString(LL14(L"同じリストを繰返し", L"Repeat list", L"Repeter la liste", L"Ripeti lista", L"Repetir lista",
@@ -3360,7 +3590,7 @@ void PlaylistEndModeFillCombo(CComboBox& cb)
 		L"Proxima lista", L"Volgende lijst", L"Nastepna lista", L"Sonraki liste"));
 	cb.AddString(LL14(L"全リストを循環", L"Cycle all lists", L"Boucler toutes", L"Cicla tutte", L"Ciclar todas",
 		L"모든 목록 순환", L"循环全部列表", L"تدوير كل القوائم", L"Цикл всех списков", L"Alle Listen zyklisch",
-		L"Ciclar todas", L"Alle lijsten cyclisch", L"Cykl wszystkich", L"Tum listeleri dongule"));
+		L"Ciclar todas", L"Alle lijsten cyclisch", L"Cykl wszystkich", L"Tüm listeleri dongule"));
 	int m = savedata.plEndMode;
 	if (m < 0 || m > 3) m = 1;
 	cb.SetCurSel(m);
@@ -4242,11 +4472,11 @@ void RefreshTaskbarJumpList(BOOL mediaPlayerMode)
 	pushLink(L"*3", LL14(L"停止", L"Stop", L"Arrêt", L"Stop", L"Detener", L"중지", L"停止", L"إيقاف", L"Стоп", L"Stop", L"Parar", L"Stoppen", L"Stop", L"Durdur"));
 	pushSep();
 	if (mediaPlayerMode) {
-		pushLink(L"*7", LL14(L"次の曲", L"Next track", L"Piste suivante", L"Traccia succ.", L"Pista sig.", L"다음 곡", L"下一曲", L"التالي", L"Следующий", L"Naechster", L"Proxima", L"Volgende", L"Nastepny", L"Sonraki"));
-		pushLink(L"*8", LL14(L"前の曲", L"Previous track", L"Piste precedente", L"Traccia prec.", L"Pista ant.", L"이전 곡", L"上一曲", L"السابق", L"Предыдущий", L"Vorheriger", L"Anterior", L"Vorige", L"Poprzedni", L"Onceki"));
+		pushLink(L"*7", LL14(L"次の曲", L"Next track", L"Piste suivante", L"Traccia succ.", L"Pista sig.", L"다음 곡", L"下一曲", L"التالي", L"Следующий", L"Naechster", L"Proxima", L"Volgende", L"Następny", L"Sonraki"));
+		pushLink(L"*8", LL14(L"前の曲", L"Previous track", L"Piste précédente", L"Traccia prec.", L"Pista ant.", L"이전 곡", L"上一曲", L"السابق", L"Предыдущий", L"Vorheriger", L"Anterior", L"Vorige", L"Poprzedni", L"Onceki"));
 		pushSep();
-		pushLink(L"*9", LL14(L"イコライザー", L"Equalizer", L"Egaliseur", L"Equalizzatore", L"Ecualizador", L"이퀄라이저", L"均衡器", L"المعادل", L"Эквалайзер", L"Equalizer", L"Equalizador", L"Equalizer", L"Korektor", L"Ekolayzer"));
-		pushLink(L"*A", LL14(L"ジャケット", L"Jacket art", L"Pochette", L"Copertina", L"Caratula", L"자켓", L"封面", L"الغلاف", L"Обложка", L"Cover", L"Capa", L"Hoes", L"Okładka", L"Kapak"));
+		pushLink(L"*9", LL14(L"イコライザー", L"Equalizer", L"Égaliseur", L"Equalizzatore", L"Ecualizador", L"이퀄라이저", L"均衡器", L"المعادل", L"Эквалайзер", L"Equalizer", L"Equalizador", L"Equalizer", L"Korektor", L"Ekolayzer"));
+		pushLink(L"*A", LL14(L"ジャケット", L"Jacket art", L"Pochette", L"Copertina", L"Carátula", L"자켓", L"封面", L"الغلاف", L"Обложка", L"Cover", L"Capa", L"Hoes", L"Okładka", L"Kapak"));
 	} else {
 		pushLink(L"*4", LL14(L"プレイリスト開閉", L"Toggle playlist", L"Ouvrir/fermer la liste", L"Apri/chiudi lista", L"Abrir/cerrar lista", L"재생목록 열기/닫기", L"打开/关闭播放列表", L"فتح/إغلاق القائمة", L"Список вкл/выкл", L"Playlist ein/aus", L"Abrir/fechar lista", L"Afspeellijst aan/uit", L"Otwórz/zamknij listę", L"Listeyi aç/kapat"));
 	}
@@ -7201,76 +7431,76 @@ BOOL COggDlg::OnInitDialog()
 	// ウィンドウがダイアログでない時は自動的に設定しません。
 	SetIcon(m_hIcon, TRUE);			// 大きいアイコンを設定
 	SetIcon(m_hIcon, FALSE);		// 小さいアイコンを設定
-	SetWindowText(LL14(L"mp3/m4a簡易プレイヤ Ver 0.9a", L"mp3/m4a Simple Player Ver 0.9a", L"mp3/m4a Lecteur simple Ver 0.9a", L"mp3/m4a Lettore semplice Ver 0.9a", L"mp3/m4a Reproductor simple Ver 0.9a", L"mp3/m4a 간이 플레이어 Ver 0.9a", L"mp3/m4a 简易播放器 Ver 0.9a", L"mp3/m4a مشغل بسيط Ver 0.9a", L"mp3/m4a Простой плеер Ver 0.9a", L"mp3/m4a Einfacher Player Ver 0.9a", L"mp3/m4a Player simples Ver 0.9a", L"mp3/m4a Eenvoudige speler Ver 0.9a", L"mp3/m4a Prosty odtwarzacz Ver 0.9a", L"mp3/m4a Basit oynat?c? Ver 0.9a"));
+	SetWindowText(LL14(L"mp3/m4a簡易プレイヤ Ver 0.9a", L"mp3/m4a Simple Player Ver 0.9a", L"mp3/m4a Lecteur simple Ver 0.9a", L"mp3/m4a Lettore semplice Ver 0.9a", L"mp3/m4a Reproductor simple Ver 0.9a", L"mp3/m4a 간이 플레이어 Ver 0.9a", L"mp3/m4a 简易播放器 Ver 0.9a", L"mp3/m4a مشغل بسيط Ver 0.9a", L"mp3/m4a Простой плеер Ver 0.9a", L"mp3/m4a Einfacher Player Ver 0.9a", L"mp3/m4a Reprodutor simples Ver 0.9a", L"mp3/m4a Eenvoudige speler Ver 0.9a", L"mp3/m4a Prosty odtwarzacz Ver 0.9a", L"mp3/m4a Basit oynatıcı Ver 0.9a"));
 	SetDlgItemText(IDC_BUTTON8, LL14(L"Ys6 ナピシュテム", L"Ys6 Napishtim", L"Ys6 Napishtim", L"Ys6 Napishtim", L"Ys6 Napishtim", L"이스6 나피쉬팀", L"伊苏6", L"Ys6 Napishtim", L"Ys6 Napishtim", L"Ys6 Napishtim", L"Ys6 Napishtim", L"Ys6 Napishtim", L"Ys6 Napishtim", L"Ys6 Napishtim"));
 	SetDlgItemText(IDC_BUTTON7, LL14(L"Ys フェルガナ", L"Ys Felghana", L"Ys Felghana", L"Ys Felghana", L"Ys Felghana", L"이스 펠가나", L"伊苏菲尔盖纳", L"Ys Felghana", L"Ys Felghana", L"Ys Felghana", L"Ys Felghana", L"Ys Felghana", L"Ys Felghana", L"Ys Felghana"));
 	SetDlgItemText(IDC_BUTTON15, LL14(L"Ys オリジン", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"이스 오리진", L"伊苏起源", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin"));
-	SetDlgItemText(IDC_BUTTON6, LL14(L"空の軌跡FC", L"Trails in the Sky FC", L"Les Sentiers du Ciel FC", L"Trails in the Sky FC", L"Trails in the Sky FC", L"하늘의 궤적 FC", L"空之轨迹FC", L"Trails in the Sky FC", L"Тропы в Небе FC", L"Himmelsleitern FC", L"Trails in the Sky FC", L"Trails in the Sky FC", L"Trails in the Sky FC", L"Trails in the Sky FC"));
-	SetDlgItemText(IDC_BUTTON2, LL14(L"空の軌跡SC", L"Trails in the Sky SC", L"Les Sentiers du Ciel SC", L"Trails in the Sky SC", L"Trails in the Sky SC", L"하늘의 궤적 SC", L"空之轨迹SC", L"Trails in the Sky SC", L"Тропы в Небе SC", L"Himmelsleitern SC", L"Trails in the Sky SC", L"Trails in the Sky SC", L"Trails in the Sky SC", L"Trails in the Sky SC"));
-	SetDlgItemText(IDC_BUTTON17, LL14(L"空の軌跡The3rd", L"Trails in the Sky The 3rd", L"Les Sentiers du Ciel The 3rd", L"Trails in the Sky The 3rd", L"Trails in the Sky The 3rd", L"하늘의 궤적 The 3rd", L"空之轨迹The3rd", L"Trails in the Sky The 3rd", L"Тропы в Небе The 3rd", L"Himmelsleitern The 3rd", L"Trails in the Sky The 3rd", L"Trails in the Sky The 3rd", L"Trails in the Sky The 3rd", L"Trails in the Sky The 3rd"));
+	SetDlgItemText(IDC_BUTTON6, LL14(L"空の軌跡FC", L"Trails in the Sky FC", L"Les Sentiers du Ciel FC", L"I Sentieri del Cielo FC", L"Senderos del Cielo FC", L"하늘의 궤적 FC", L"空之轨迹FC", L"مسارات السماء FC", L"Тропы в Небе FC", L"Himmelsleitern FC", L"Trilhas no Céu FC", L"Paden in de Hemel FC", L"Szlaki w Niebie FC", L"Gökyüzü Patikaları FC"));
+	SetDlgItemText(IDC_BUTTON2, LL14(L"空の軌跡SC", L"Trails in the Sky SC", L"Les Sentiers du Ciel SC", L"I Sentieri del Cielo SC", L"Senderos del Cielo SC", L"하늘의 궤적 SC", L"空之轨迹SC", L"مسارات السماء SC", L"Тропы в Небе SC", L"Himmelsleitern SC", L"Trilhas no Céu SC", L"Paden in de Hemel SC", L"Szlaki w Niebie SC", L"Gökyüzü Patikaları SC"));
+	SetDlgItemText(IDC_BUTTON17, LL14(L"空の軌跡The3rd", L"Trails in the Sky The 3rd", L"Les Sentiers du Ciel The 3rd", L"I Sentieri del Cielo The 3rd", L"Senderos del Cielo The 3rd", L"하늘의 궤적 The 3rd", L"空之轨迹 The 3rd", L"مسارات السماء The 3rd", L"Тропы в Небе The 3rd", L"Himmelsleitern The 3rd", L"Trilhas no Céu The 3rd", L"Paden in de Hemel The 3rd", L"Szlaki w Niebie The 3rd", L"Gökyüzü Patikaları The 3rd"));
 	SetDlgItemText(IDC_BUTTON19, L"ZWEI II");
 	SetDlgItemText(IDC_BUTTON23, L"Ys I&&II Chronicles 1");
 	SetDlgItemText(IDC_BUTTON24, L"Ys I&&II Chronicles 2");
 	SetDlgItemText(IDC_BUTTON25, L"XANADU NEXT");
-	SetDlgItemText(IDC_BUTTON27, LL14(L"Ys 完全版 Ys1", L"Ys Complete Ys1", L"Ys Integral Ys1", L"Ys Complete Ys1", L"Ys Completo Ys1", L"이스 완전판 Ys1", L"伊苏完全版 Ys1", L"Ys النسخة الكاملة Ys1", L"Ys Complete Ys1", L"Ys Complete Ys1", L"Ys Completo Ys1", L"Ys Complete Ys1", L"Ys Complete Ys1", L"Ys Complete Ys1"));
-	SetDlgItemText(IDC_BUTTON28, LL14(L"Ys 完全版 Ys2", L"Ys Complete Ys2", L"Ys Integral Ys2", L"Ys Complete Ys2", L"Ys Completo Ys2", L"이스 완전판 Ys2", L"伊苏完全版 Ys2", L"Ys النسخة الكاملة Ys2", L"Ys Complete Ys2", L"Ys Complete Ys2", L"Ys Completo Ys2", L"Ys Complete Ys2", L"Ys Complete Ys2", L"Ys Complete Ys2"));
+	SetDlgItemText(IDC_BUTTON27, LL14(L"Ys 完全版 Ys1", L"Ys Complete Ys1", L"Ys Intégral Ys1", L"Ys Completo Ys1", L"Ys Completo Ys1", L"이스 완전판 Ys1", L"伊苏完全版 Ys1", L"إيس النسخة الكاملة Ys1", L"Ys Полная версия Ys1", L"Ys Complete Ys1", L"Ys Completo Ys1", L"Ys Compleet Ys1", L"Ys Kompletny Ys1", L"Ys Tam Sürüm Ys1"));
+	SetDlgItemText(IDC_BUTTON28, LL14(L"Ys 完全版 Ys2", L"Ys Complete Ys2", L"Ys Intégral Ys2", L"Ys Completo Ys2", L"Ys Completo Ys2", L"이스 완전판 Ys2", L"伊苏完全版 Ys2", L"إيس النسخة الكاملة Ys2", L"Ys Полная версия Ys2", L"Ys Complete Ys2", L"Ys Completo Ys2", L"Ys Compleet Ys2", L"Ys Kompletny Ys2", L"Ys Tam Sürüm Ys2"));
 	SetDlgItemText(IDC_BUTTON31, L"Sorcerian Original");
 	SetDlgItemText(IDC_BUTTON33, L"Zwei!!");
-	SetDlgItemText(IDC_BUTTON35, LL14(L"ぐるみん", L"Gurumin", L"Gurumin", L"Gurumin", L"Gurumin", L"그루민", L"咕噜小天使", L"Gurumin", L"Gurumin", L"Gurumin", L"Gurumin", L"Gurumin", L"Gurumin", L"Gurumin"));
+	SetDlgItemText(IDC_BUTTON35, LL14(L"ぐるみん", L"Gurumin", L"Gurumin", L"Gurumin", L"Gurumin", L"그루민", L"咕噜小天使", L"غورومين", L"Гурумин", L"Gurumin", L"Gurumin", L"Gurumin", L"Gurumin", L"Gurumin"));
 	SetDlgItemText(IDC_BUTTON37, LL14(L"ダイナソア", L"Dinosaur", L"Dinosaure", L"Dinosauro", L"Dinosaurio", L"공룡", L"恐龙", L"ديناصور", L"Динозавр", L"Dinosaurier", L"Dinossauro", L"Dinosaurus", L"Dinozaur", L"Dinozor"));
-	SetDlgItemText(IDC_BUTTON4, LL14(L"再演奏", L"Replay", L"Rejouer", L"Ripeti", L"Repetir", L"다시 재생", L"重新播放", L"إعادة التشغيل", L"Повтор", L"Erneut abspielen", L"Repetir", L"Opnieuw afspelen", L"Odtworz ponownie", L"Tekrar cal"));
+	SetDlgItemText(IDC_BUTTON4, LL14(L"再演奏", L"Replay", L"Rejouer", L"Ripeti", L"Repetir", L"다시 재생", L"重新播放", L"إعادة التشغيل", L"Повтор", L"Erneut abspielen", L"Repetir", L"Opnieuw afspelen", L"Odtwórz ponownie", L"Tekrar çal"));
 	SetDlgItemText(IDC_BUTTON3, LL14(L"一時停止", L"Pause", L"Pause", L"Pausa", L"Pausa", L"일시 정지", L"暂停", L"إيقاف مؤقت", L"Пауза", L"Pause", L"Pausar", L"Pauzeren", L"Wstrzymaj", L"Duraklat"));
-	SetDlgItemText(IDC_BUTTON1, LL14(L"停止", L"Stop", L"Arret", L"Stop", L"Detener", L"중지", L"停止", L"إيقاف", L"Стоп", L"Stop", L"Parar", L"Stoppen", L"Stop", L"Durdur"));
+	SetDlgItemText(IDC_BUTTON1, LL14(L"停止", L"Stop", L"Arrêt", L"Stop", L"Detener", L"중지", L"停止", L"إيقاف", L"Стоп", L"Stop", L"Parar", L"Stoppen", L"Stop", L"Durdur"));
 	SetDlgItemText(IDC_CHECK1, LL14(L"スペアナ", L"Spectrum", L"Spectre", L"Spettro", L"Espectro", L"스펙트럼", L"频谱", L"طيف", L"Спектр", L"Spektrum", L"Espectro", L"Spectrum", L"Widmo", L"Spektrum"));
-	SetDlgItemText(IDC_BUTTON5, LL14(L"フェードアウト", L"Fade out", L"Fondu", L"Dissolvenza", L"Desvanecer", L"페이드 아웃", L"淡出", L"تلاشي", L"Затухание", L"Ausblenden", L"Desvanecer", L"Fade out", L"Zanikanie", L"Solukla?t?r"));
-	SetDlgItemText(IDC_BUTTON21, LL14(L"設定", L"Settings", L"Parametres", L"Impostazioni", L"Ajustes", L"설정", L"设置", L"الإعدادات", L"Настройки", L"Einstellungen", L"Configuracoes", L"Instellingen", L"Ustawienia", L"Ayarlar"));
-	SetDlgItemText(IDC_BUTTON9, LL14(L"フォルダ設定", L"Folder settings", L"Parametres dossier", L"Impostazioni cartella", L"Configuracion carpeta", L"폴더 설정", L"文件夹设置", L"إعدادات المجلد", L"Настройки папки", L"Ordnereinstellungen", L"Config. pasta", L"Mapinstellingen", L"Ustawienia folderu", L"Klasor ayarlar?"));
+	SetDlgItemText(IDC_BUTTON5, LL14(L"フェードアウト", L"Fade out", L"Fondu", L"Dissolvenza", L"Desvanecer", L"페이드 아웃", L"淡出", L"تلاشي", L"Затухание", L"Ausblenden", L"Desvanecer", L"Fade out", L"Zanikanie", L"Soluklaştır"));
+	SetDlgItemText(IDC_BUTTON21, LL14(L"設定", L"Settings", L"Paramètres", L"Impostazioni", L"Ajustes", L"설정", L"设置", L"الإعدادات", L"Настройки", L"Einstellungen", L"Configurações", L"Instellingen", L"Ustawienia", L"Ayarlar"));
+	SetDlgItemText(IDC_BUTTON9, LL14(L"フォルダ設定", L"Folder settings", L"Paramètres dossier", L"Impostazioni cartella", L"Configuración carpeta", L"폴더 설정", L"文件夹设置", L"إعدادات المجلد", L"Настройки папки", L"Ordnereinstellungen", L"Config. pasta", L"Mapinstellingen", L"Ustawienia folderu", L"Klasör ayarları"));
 	SetDlgItemText(IDOK, LL14(L"終了", L"Exit", L"Quitter", L"Esci", L"Salir", L"종료", L"退出", L"خروج", L"Выход", L"Beenden", L"Sair", L"Afsluiten", L"Zakończ", L"Çıkış"));
-	SetDlgItemText(IDC_CHECK5, LL14(L"ランダム再生", L"Random play", L"Lecture aleatoire", L"Riproduzione casuale", L"Reproduccion aleatoria", L"랜덤 재생", L"随机播放", L"تشغيل عشوائي", L"Случайное воспроизведение", L"Zufallswiedergabe", L"Reproducao aleatoria", L"Willekeurig afspelen", L"Losowe odtwarzanie", L"Rastgele calma"));
-	SetDlgItemText(IDC_CHECK6, LL14(L"順次再生", L"Sequential play", L"Lecture sequentielle", L"Riproduzione sequenziale", L"Reproduccion secuencial", L"순차 재생", L"顺序播放", L"تشغيل متسلسل", L"Последовательное воспроизведение", L"Sequentielle Wiedergabe", L"Reproducao sequencial", L"Sequentieel afspelen", L"Kolejne odtwarzanie", L"S?ral? calma"));
-	SetDlgItemText(IDC_BUTTON14, LL14(L"演奏開始", L"Play", L"Lecture", L"Riproduci", L"Reproducir", L"재생", L"播放", L"تشغيل", L"Воспроизведение", L"Abspielen", L"Reproduzir", L"Afspelen", L"Odtworz", L"Cal"));
+	SetDlgItemText(IDC_CHECK5, LL14(L"ランダム再生", L"Random play", L"Lecture aléatoire", L"Riproduzione casuale", L"Reproducción aleatoria", L"랜덤 재생", L"随机播放", L"تشغيل عشوائي", L"Случайное воспроизведение", L"Zufallswiedergabe", L"Reprodução aleatória", L"Willekeurig afspelen", L"Losowe odtwarzanie", L"Rastgele çalma"));
+	SetDlgItemText(IDC_CHECK6, LL14(L"順次再生", L"Sequential play", L"Lecture séquentielle", L"Riproduzione sequenziale", L"Reproducción secuencial", L"순차 재생", L"顺序播放", L"تشغيل متسلسل", L"Последовательное воспроизведение", L"Sequenzielle Wiedergabe", L"Reprodução sequencial", L"Sequentieel afspelen", L"Kolejne odtwarzanie", L"Sıralı çalma"));
+	SetDlgItemText(IDC_BUTTON14, LL14(L"演奏開始", L"Play", L"Lecture", L"Riproduci", L"Reproducir", L"재생", L"播放", L"تشغيل", L"Воспроизведение", L"Abspielen", L"Reproduzir", L"Afspelen", L"Odtwórz", L"Çal"));
 
-	SetDlgItemText(IDC_CHECK7, LL14(L"YS6 ナピシュテムの匣", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 纳比斯汀的方舟", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako"));
-	SetDlgItemText(IDC_CHECK8, LL14(L"YS フェルガナの誓い", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys 菲尔盖纳之誓", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai"));
-	SetDlgItemText(IDC_CHECK9, LL14(L"英雄伝説6空の軌跡FC", L"Legend of Heroes VI Trails in the Sky FC", L"Legende des Heros VI Les Sentiers du Ciel FC", L"Legend of Heroes VI Trails in the Sky FC", L"Legend of Heroes VI Trails in the Sky FC", L"영웅전설6 하늘의 궤적 FC", L"英雄传说6 空之轨迹FC", L"Legend of Heroes VI Trails in the Sky FC", L"Legend of Heroes VI Trails in the Sky FC", L"Legend of Heroes VI Trails in the Sky FC", L"Legend of Heroes VI Trails in the Sky FC", L"Legend of Heroes VI Trails in the Sky FC", L"Legend of Heroes VI Trails in the Sky FC", L"Legend of Heroes VI Trails in the Sky FC"));
-	SetDlgItemText(IDC_CHECK10, LL14(L"英雄伝説6空の軌跡SC", L"Legend of Heroes VI Trails in the Sky SC", L"Legende des Heros VI Les Sentiers du Ciel SC", L"Legend of Heroes VI Trails in the Sky SC", L"Legend of Heroes VI Trails in the Sky SC", L"영웅전설6 하늘의 궤적 SC", L"英雄传说6 空之轨迹SC", L"Legend of Heroes VI Trails in the Sky SC", L"Legend of Heroes VI Trails in the Sky SC", L"Legend of Heroes VI Trails in the Sky SC", L"Legend of Heroes VI Trails in the Sky SC", L"Legend of Heroes VI Trails in the Sky SC", L"Legend of Heroes VI Trails in the Sky SC", L"Legend of Heroes VI Trails in the Sky SC"));
-	SetDlgItemText(IDC_CHECK11, LL14(L"イース・オリジン", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"이스 오리진", L"伊苏起源", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin"));
-	SetDlgItemText(IDC_CHECK12, LL14(L"英雄伝説6空の軌跡TC", L"Legend of Heroes VI Trails in the Sky The 3rd", L"Legende des Heros VI Les Sentiers du Ciel The 3rd", L"Legend of Heroes VI Trails in the Sky The 3rd", L"Legend of Heroes VI Trails in the Sky The 3rd", L"영웅전설6 하늘의 궤적 The 3rd", L"英雄传说6 空之轨迹The3rd", L"Legend of Heroes VI Trails in the Sky The 3rd", L"Legend of Heroes VI Trails in the Sky The 3rd", L"Legend of Heroes VI Trails in the Sky The 3rd", L"Legend of Heroes VI Trails in the Sky The 3rd", L"Legend of Heroes VI Trails in the Sky The 3rd", L"Legend of Heroes VI Trails in the Sky The 3rd", L"Legend of Heroes VI Trails in the Sky The 3rd"));
+	SetDlgItemText(IDC_CHECK7, LL14(L"YS6 ナピシュテムの匣", L"Ys VI: The Ark of Napishtim", L"Ys VI : L'Arche de Napishtim", L"Ys VI: L'Arca di Napishtim", L"Ys VI: El Arca de Napishtim", L"이스6 나피슈템의 방주", L"伊苏6 纳比斯汀的方舟", L"إيس 6: تابوت نابيشتيم", L"Ys VI: Ковчег Напиштима", L"Ys VI: Die Arche von Napishtim", L"Ys VI: A Arca de Napishtim", L"Ys VI: De Ark van Napishtim", L"Ys VI: Arka Napishtima", L"Ys VI: Napishtim'in Gemisi"));
+	SetDlgItemText(IDC_CHECK8, LL14(L"YS フェルガナの誓い", L"Ys: The Oath in Felghana", L"Ys : Le Serment de Felghana", L"Ys: Il Giuramento di Felghana", L"Ys: El Juramento de Felghana", L"이스 펠가나의 맹세", L"伊苏：菲尔盖纳之誓", L"إيس: قسم فيلغانا", L"Ys: Клятва Фельганы", L"Ys: Der Schwur von Felghana", L"Ys: O Juramento de Felghana", L"Ys: De Eed van Felghana", L"Ys: Przysięga Felghany", L"Ys: Felghana Yemini"));
+	SetDlgItemText(IDC_CHECK9, LL14(L"英雄伝説6空の軌跡FC", L"Legend of Heroes VI Trails in the Sky FC", L"Légende des Héros VI : Les Sentiers du Ciel FC", L"La Leggenda degli Eroi VI: I Sentieri del Cielo FC", L"La Leyenda de los Héroes VI: Senderos del Cielo FC", L"영웅전설6 하늘의 궤적 FC", L"英雄传说6 空之轨迹FC", L"أسطورة الأبطال 6: مسارات السماء FC", L"Легенда героев VI: Тропы в Небе FC", L"Die Legende der Helden VI: Himmelsleitern FC", L"A Lenda dos Heróis VI: Trilhas no Céu FC", L"De Legende van de Helden VI: Paden in de Hemel FC", L"Legenda Bohaterów VI: Szlaki w Niebie FC", L"Kahramanlar Efsanesi VI: Gökyüzü Patikaları FC"));
+	SetDlgItemText(IDC_CHECK10, LL14(L"英雄伝説6空の軌跡SC", L"Legend of Heroes VI Trails in the Sky SC", L"Légende des Héros VI : Les Sentiers du Ciel SC", L"La Leggenda degli Eroi VI: I Sentieri del Cielo SC", L"La Leyenda de los Héroes VI: Senderos del Cielo SC", L"영웅전설6 하늘의 궤적 SC", L"英雄传说6 空之轨迹SC", L"أسطورة الأبطال 6: مسارات السماء SC", L"Легенда героев VI: Тропы в Небе SC", L"Die Legende der Helden VI: Himmelsleitern SC", L"A Lenda dos Heróis VI: Trilhas no Céu SC", L"De Legende van de Helden VI: Paden in de Hemel SC", L"Legenda Bohaterów VI: Szlaki w Niebie SC", L"Kahramanlar Efsanesi VI: Gökyüzü Patikaları SC"));
+	SetDlgItemText(IDC_CHECK11, LL14(L"イース・オリジン", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"이스 오리진", L"伊苏起源", L"إيس أوريجن", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin"));
+	SetDlgItemText(IDC_CHECK12, LL14(L"英雄伝説6空の軌跡TC", L"Legend of Heroes VI Trails in the Sky The 3rd", L"Légende des Héros VI : Les Sentiers du Ciel The 3rd", L"La Leggenda degli Eroi VI: I Sentieri del Cielo The 3rd", L"La Leyenda de los Héroes VI: Senderos del Cielo The 3rd", L"영웅전설6 하늘의 궤적 The 3rd", L"英雄传说6 空之轨迹The 3rd", L"أسطورة الأبطال 6: مسارات السماء The 3rd", L"Легенда героев VI: Тропы в Небе The 3rd", L"Die Legende der Helden VI: Himmelsleitern The 3rd", L"A Lenda dos Heróis VI: Trilhas no Céu The 3rd", L"De Legende van de Helden VI: Paden in de Hemel The 3rd", L"Legenda Bohaterów VI: Szlaki w Niebie The 3rd", L"Kahramanlar Efsanesi VI: Gökyüzü Patikaları The 3rd"));
 	SetDlgItemText(IDC_CHECK13, L"ZWEI II");
 	SetDlgItemText(IDC_CHECK14, L"Ys Chronicles Ys 1");
 	SetDlgItemText(IDC_CHECK15, L"Ys Chronicles Ys 2");
 	SetDlgItemText(IDC_CHECK16, L"XANADU NEXT");
-	SetDlgItemText(IDC_CHECK17, LL14(L"Ys 完全版 Ys 1", L"Ys Complete Ys 1", L"Ys Complete Ys 1", L"Ys Complete Ys 1", L"Ys Complete Ys 1", L"Ys Complete Ys 1", L"Ys 完全版 Ys 1", L"Ys Complete Ys 1", L"Ys Complete Ys 1", L"Ys Complete Ys 1", L"Ys Complete Ys 1", L"Ys Complete Ys 1", L"Ys Complete Ys 1", L"Ys Complete Ys 1"));
-	SetDlgItemText(IDC_CHECK18, LL14(L"Ys 完全版 Ys 2", L"Ys Complete Ys 2", L"Ys Complete Ys 2", L"Ys Complete Ys 2", L"Ys Complete Ys 2", L"Ys Complete Ys 2", L"Ys 完全版 Ys 2", L"Ys Complete Ys 2", L"Ys Complete Ys 2", L"Ys Complete Ys 2", L"Ys Complete Ys 2", L"Ys Complete Ys 2", L"Ys Complete Ys 2", L"Ys Complete Ys 2"));
+	SetDlgItemText(IDC_CHECK17, LL14(L"Ys 完全版 Ys 1", L"Ys Complete Ys 1", L"Ys Intégral Ys 1", L"Ys Completo Ys 1", L"Ys Completo Ys 1", L"이스 완전판 Ys 1", L"伊苏完全版 Ys 1", L"إيس النسخة الكاملة Ys 1", L"Ys Полная версия Ys 1", L"Ys Complete Ys 1", L"Ys Completo Ys 1", L"Ys Compleet Ys 1", L"Ys Kompletny Ys 1", L"Ys Tam Sürüm Ys 1"));
+	SetDlgItemText(IDC_CHECK18, LL14(L"Ys 完全版 Ys 2", L"Ys Complete Ys 2", L"Ys Intégral Ys 2", L"Ys Completo Ys 2", L"Ys Completo Ys 2", L"이스 완전판 Ys 2", L"伊苏完全版 Ys 2", L"إيس النسخة الكاملة Ys 2", L"Ys Полная версия Ys 2", L"Ys Complete Ys 2", L"Ys Completo Ys 2", L"Ys Compleet Ys 2", L"Ys Kompletny Ys 2", L"Ys Tam Sürüm Ys 2"));
 	SetDlgItemText(IDC_CHECK19, L"Sorcerian Original");
 	SetDlgItemText(IDC_CHECK20, L"Zwei!!");
-	SetDlgItemText(IDC_CHECK21, LL14(L"ぐるみん", L"Gurumin", L"Gurumin", L"Gurumin", L"Gurumin", L"그루민", L"咕噜小天使", L"Gurumin", L"Gurumin", L"Gurumin", L"Gurumin", L"Gurumin", L"Gurumin", L"Gurumin"));
-	SetDlgItemText(IDC_CHECK22, LL14(L"ダイナソア リザレクション", L"Dinosaur Resurrection", L"Resurrection Dinosaure", L"Resurrezione Dinosauro", L"Resurreccion Dinosaurio", L"공룡 부활", L"恐龙复活", L"ديناصور القيامة", L"Динозавр: Воскрешение", L"Dinosaurier Auferstehung", L"Ressurreicao Dinossauro", L"Dinosaurus Herrijzenis", L"Dinozaur Zmartwychwstanie", L"Dinozor Dirili?"));
-	SetDlgItemText(IDC_STATICaaad, LL14(L"ループ回数", L"Loop count", L"Nombre de boucles", L"Conteggio loop", L"Cuenta de bucle", L"루프 횟수", L"循环次数", L"عدد الحلقات", L"Количество повторов", L"Schleifenzahler", L"Contagem de loop", L"Loopaantal", L"Liczba p?tli", L"Dongu say?s?"));
+	SetDlgItemText(IDC_CHECK21, LL14(L"ぐるみん", L"Gurumin", L"Gurumin", L"Gurumin", L"Gurumin", L"그루민", L"咕噜小天使", L"غورومين", L"Гурумин", L"Gurumin", L"Gurumin", L"Gurumin", L"Gurumin", L"Gurumin"));
+	SetDlgItemText(IDC_CHECK22, LL14(L"ダイナソア リザレクション", L"Dinosaur Resurrection", L"Résurrection Dinosaure", L"Resurrezione Dinosauro", L"Resurrección Dinosaurio", L"공룡 부활", L"恐龙复活", L"قيامة الديناصور", L"Динозавр: Воскрешение", L"Dinosaurier Auferstehung", L"Ressurreição Dinossauro", L"Dinosaurus Herrijzenis", L"Dinozaur Zmartwychwstanie", L"Dinozor Diriliş"));
+	SetDlgItemText(IDC_STATICaaad, LL14(L"ループ回数", L"Loop count", L"Nombre de boucles", L"Conteggio loop", L"Cuenta de bucle", L"루프 횟수", L"循环次数", L"عدد الحلقات", L"Количество повторов", L"Schleifenzähler", L"Contagem de loop", L"Loopaantal", L"Liczba pętli", L"Döngü sayısı"));
 	SetDlgItemText(IDC_CHECK2, LL14(L"WAVファイルへ保存", L"Save to WAV file", L"Enregistrer en WAV", L"Salva come WAV", L"Guardar como WAV", L"WAV 파일로 저장", L"保存到WAV文件", L"حفظ كـ WAV", L"Сохранить в WAV", L"Als WAV speichern", L"Salvar como WAV", L"Opslaan als WAV", L"Zapisz jako WAV", L"WAV olarak kaydet"));
 	SetDlgItemText(IDC_CHECK_MICMIX, LL14(L"マイクミックス", L"Mic mix", L"Mix micro", L"Mix microfono", L"Mezcla micro", L"마이크 믹스", L"麦克风混音", L"مزج الميكروفون", L"Микс микрофона", L"Mikrofon-Mix", L"Mix microfone", L"Mic-mix", L"Mix mikrofonu", L"Mikrofon karışımı"));
-	SetDlgItemText(IDC_CHECK3, LL14(L"動画も表示する", L"Show video", L"Afficher video", L"Mostra video", L"Mostrar video", L"동영상 표시", L"显示视频", L"عرض الفيديو", L"Показывать видео", L"Video anzeigen", L"Mostrar video", L"Video tonen", L"Poka? wideo", L"Videoyu goster"));
-	SetDlgItemText(IDC_STATICaaab, LL14(L"主音量", L"Master volume", L"Volume principal", L"Volume master", L"Volumen maestro", L"마스터 볼륨", L"主音量", L"مستوى الصوت الرئيسي", L"Общая громкость", L"Hauptlautstarke", L"Volume mestre", L"Hoofdvolume", L"Głośność główna", L"Ana ses"));
-	SetDlgItemText(IDC_STATICaaa, LL14(L"DirectSound音量", L"DirectSound volume", L"Volume DirectSound", L"Volume DirectSound", L"Volumen DirectSound", L"DirectSound 볼륨", L"DirectSound音量", L"مستوى DirectSound", L"Громкость DirectSound", L"DirectSound-Lautstarke", L"Volume DirectSound", L"DirectSound-volume", L"G?o?no?? DirectSound", L"DirectSound sesi"));
-	SetDlgItemText(IDC_STATICaaac, LL14(L"拡張音量", L"Extended volume", L"Volume etendu", L"Volume esteso", L"Volumen extendido", L"확장 볼륨", L"扩展音量", L"مستوى الصوت الممتد", L"Доп. громкость", L"Erweiterte Lautstarke", L"Volume estendido", L"Uitgebreid volume", L"G?o?no?? rozszerzona", L"Geni?letilmi? ses"));
+	SetDlgItemText(IDC_CHECK3, LL14(L"動画も表示する", L"Show video", L"Afficher vidéo", L"Mostra video", L"Mostrar video", L"동영상 표시", L"显示视频", L"عرض الفيديو", L"Показывать видео", L"Video anzeigen", L"Mostrar video", L"Video tonen", L"Pokaż wideo", L"Videoyu göster"));
+	SetDlgItemText(IDC_STATICaaab, LL14(L"主音量", L"Master volume", L"Volume principal", L"Volume master", L"Volumen maestro", L"마스터 볼륨", L"主音量", L"مستوى الصوت الرئيسي", L"Общая громкость", L"Hauptlautstärke", L"Volume mestre", L"Hoofdvolume", L"Głośność główna", L"Ana ses"));
+	SetDlgItemText(IDC_STATICaaa, LL14(L"DirectSound音量", L"DirectSound volume", L"Volume DirectSound", L"Volume DirectSound", L"Volumen DirectSound", L"DirectSound 볼륨", L"DirectSound音量", L"مستوى DirectSound", L"Громкость DirectSound", L"DirectSound-Lautstärke", L"Volume DirectSound", L"DirectSound-volume", L"Głośność DirectSound", L"DirectSound sesi"));
+	SetDlgItemText(IDC_STATICaaac, LL14(L"拡張音量", L"Extended volume", L"Volume étendu", L"Volume esteso", L"Volumen extendido", L"확장 볼륨", L"扩展音量", L"مستوى الصوت الممتد", L"Доп. громкость", L"Erweiterte Lautstärke", L"Volume estendido", L"Uitgebreid volume", L"Głośność rozszerzona", L"Genişletilmiş ses"));
 	SetDlgItemText(IDC_STATIC_t, LL14(L"テンポ", L"Tempo", L"Tempo", L"Tempo", L"Tempo", L"템포", L"速度", L"الإيقاع", L"Темп", L"Tempo", L"Andamento", L"Tempo", L"Tempo", L"Tempo"));
-	SetDlgItemText(IDC_STATIC_p, LL14(L"ピッチ", L"Pitch", L"Hauteur", L"Tono", L"Tono", L"피치", L"音高", L"درجة الصوت", L"Высота тона", L"Tonhohe", L"Tom", L"Toonhoogte", L"Wysoko??", L"Perde"));
+	SetDlgItemText(IDC_STATIC_p, LL14(L"ピッチ", L"Pitch", L"Hauteur", L"Tono", L"Tono", L"피치", L"音高", L"درجة الصوت", L"Высота тона", L"Tonhöhe", L"Tom", L"Toonhoogte", L"Wysokość", L"Perde"));
 	SetDlgItemText(IDC_BUTTON39, L"Brandish4");
-	SetDlgItemText(IDC_CHECK23, LL14(L"ブランディッシュ４", L"Brandish4", L"Brandish4", L"Brandish4", L"Brandish4", L"Brandish4", L"Brandish 4", L"Brandish4", L"Brandish4", L"Brandish4", L"Brandish4", L"Brandish4", L"Brandish4", L"Brandish4"));
-	SetDlgItemText(IDC_BUTTON44, LL14(L"白き魔女", L"White Witch", L"Sorciere Blanche", L"Strega Bianca", L"Bruja Blanca", L"흰 마녀", L"白之魔女", L"الساحرة البيضاء", L"Белая Ведьма", L"Weise Hexe", L"Bruxa Branca", L"Witte Heks", L"Bia?a Czarownica", L"Beyaz Cad?"));
-	SetDlgItemText(IDC_BUTTON45, LL14(L"朱紅い雫", L"Tear of Vermillion", L"Larme de Vermillon", L"Lacrima di Vermiglio", L"Lagrima de Bermellon", L"주홍의 눈물", L"朱红之泪", L"دمعة فيرميليون", L"Слеза Вермиллиона", L"Trane der Purpur", L"Lagrima de Vermelho", L"Traan van Vermiljoen", L"?za Vermillion", L"Vermilyon Gozya??"));
-	SetDlgItemText(IDC_BUTTON46, LL14(L"海の檻歌", L"Cagesong of the Ocean", L"Chant des Profondeurs", L"Canto dell'Oceano", L"Cantico del Oceano", L"바다의 감옥가", L"海之槛歌", L"أغنية محيط الأقفاص", L"Песнь Океана", L"Kafiglied des Ozeans", L"Cantico do Oceano", L"Kooi van de Oceaan", L"Pie?? Oceanu", L"Okyanus Kafes ?ark?s?"));
-	SetDlgItemText(IDC_CHECK24, LL14(L"英雄伝説III 白き魔女", L"Legend of Heroes III White Witch", L"Legende des Heros III Sorciere Blanche", L"Legend of Heroes III Strega Bianca", L"Legend of Heroes III Bruja Blanca", L"영웅전설III 흰 마녀", L"英雄传说III 白之魔女", L"Legend of Heroes III White Witch", L"Legend of Heroes III White Witch", L"Legend of Heroes III Weise Hexe", L"Legend of Heroes III Bruxa Branca", L"Legend of Heroes III White Witch", L"Legend of Heroes III Bia?a Czarownica", L"Legend of Heroes III White Witch"));
-	SetDlgItemText(IDC_CHECK25, LL14(L"英雄伝説IV 朱紅い雫", L"Legend of Heroes IV Tear of Vermillion", L"Legende des Heros IV Larme de Vermillon", L"Legend of Heroes IV Lacrima di Vermiglio", L"Legend of Heroes IV Lagrima de Bermellon", L"영웅전설IV 주홍의 눈물", L"英雄传说IV 朱红之泪", L"Legend of Heroes IV Tear of Vermillion", L"Legend of Heroes IV Tear of Vermillion", L"Legend of Heroes IV Trane der Purpur", L"Legend of Heroes IV Tear of Vermillion", L"Legend of Heroes IV Tear of Vermillion", L"Legend of Heroes IV Tear of Vermillion", L"Legend of Heroes IV Tear of Vermillion"));
-	SetDlgItemText(IDC_CHECK26, LL14(L"英雄伝説V 海の檻歌", L"Legend of Heroes V Cagesong of the Ocean", L"Legende des Heros V Chant des Profondeurs", L"Legend of Heroes V Canto dell'Oceano", L"Legend of Heroes V Cantico del Oceano", L"영웅전설V 바다의 감옥가", L"英雄传说V 海之槛歌", L"Legend of Heroes V Cagesong of the Ocean", L"Legend of Heroes V Cagesong of the Ocean", L"Legend of Heroes V Kafiglied des Ozeans", L"Legend of Heroes V Cagesong of the Ocean", L"Legend of Heroes V Cagesong of the Ocean", L"Legend of Heroes V Cagesong of the Ocean", L"Legend of Heroes V Cagesong of the Ocean"));
-	SetDlgItemText(IDC_BUTTON47, LL14(L"月影", L"TSUKI", L"TSUKI", L"TSUKI", L"TSUKI", L"TSUKI", L"月影", L"TSUKI", L"TSUKI", L"TSUKI", L"TSUKI", L"TSUKI", L"TSUKI", L"TSUKI"));
-	SetDlgItemText(IDC_BUTTON48, LL14(L"西風", L"Nishi", L"Nishi", L"Nishi", L"Nishi", L"Nishi", L"西风", L"Nishi", L"Nishi", L"Nishi", L"Nishi", L"Nishi", L"Nishi", L"Nishi"));
-	SetDlgItemText(IDC_BUTTON51, LL14(L"アーク", L"Arc", L"Arc", L"Arc", L"Arc", L"아크", L"弧", L"Arc", L"Arc", L"Arc", L"Arc", L"Arc", L"Arc", L"Arc"));
-	SetDlgItemText(IDC_BUTTON53, LL14(L"三国志1", L"San1", L"San1", L"San1", L"San1", L"삼국지1", L"三国志1", L"San1", L"San1", L"San1", L"San1", L"San1", L"San1", L"San1"));
-	SetDlgItemText(IDC_BUTTON54, LL14(L"三国志2", L"San2", L"San2", L"San2", L"San2", L"삼국지2", L"三国志2", L"San2", L"San2", L"San2", L"San2", L"San2", L"San2", L"San2"));
-	SetDlgItemText(IDC_BUTTON57, LL14(L"プレイリスト", L"Playlist", L"Liste de lecture", L"Playlist", L"Lista de reproduccion", L"재생 목록", L"播放列表", L"قائمة التشغيل", L"Плейлист", L"Wiedergabeliste", L"Lista de reproducao", L"Afspeellijst", L"Lista odtwarzania", L"Calma listesi"));
-	SetDlgItemText(IDC_BUTTON58, LL14(L"ジャケ", L"Cover", L"Pochette", L"Copertina", L"Caratula", L"커버", L"封面", L"الغلاف", L"Обложка", L"Cover", L"Capa", L"Omslag", L"Ok?adka", L"Kapak"));
-	SetDlgItemText(IDC_OGG_SWITCHMODE, LL14(L"MP画面", L"MP screen", L"Ecran MP", L"Schermo MP", L"Pantalla MP", L"MP화면", L"MP画面", L"شاشة MP", L"Экран MP", L"MP-Ansicht", L"Tela MP", L"MP-scherm", L"Ekran MP", L"MP ekran?"));
+	SetDlgItemText(IDC_CHECK23, LL14(L"ブランディッシュ４", L"Brandish 4", L"Brandish 4", L"Brandish 4", L"Brandish 4", L"브랜디시 4", L"布兰迪什4", L"برانديش 4", L"Брандиш 4", L"Brandish 4", L"Brandish 4", L"Brandish 4", L"Brandish 4", L"Brandish 4"));
+	SetDlgItemText(IDC_BUTTON44, LL14(L"白き魔女", L"White Witch", L"Sorcière Blanche", L"Strega Bianca", L"Bruja Blanca", L"하얀 마녀", L"白之魔女", L"الساحرة البيضاء", L"Белая ведьма", L"Weiße Hexe", L"Bruxa Branca", L"Witte Heks", L"Biała Czarownica", L"Beyaz Cadı"));
+	SetDlgItemText(IDC_BUTTON45, LL14(L"朱紅い雫", L"A Tear of Vermillion", L"Larme de Vermillon", L"Lacrima di Vermiglio", L"Lágrima de Bermellón", L"주홍의 눈물", L"朱红之泪", L"دمعة القرمز", L"Алая слеза", L"Träne des Purpurs", L"Lágrima Vermelha", L"Traan van Vermiljoen", L"Łza Vermillion", L"Vermilyon Gözyaşı"));
+	SetDlgItemText(IDC_BUTTON46, LL14(L"海の檻歌", L"Cagesong of the Ocean", L"Chant des Profondeurs", L"Canto dell'Oceano", L"Cántico del Océano", L"바다의 감옥가", L"海之槛歌", L"أغنية قفص المحيط", L"Песнь океанской клетки", L"Käfiglied des Ozeans", L"Cântico do Oceano", L"Kooilied van de Oceaan", L"Pieśń Oceanu", L"Okyanus Kafes Şarkısı"));
+	SetDlgItemText(IDC_CHECK24, LL14(L"英雄伝説III 白き魔女", L"The Legend of Heroes III: White Witch", L"Légende des Héros III : La Sorcière Blanche", L"La Leggenda degli Eroi III: La Strega Bianca", L"La Leyenda de los Héroes III: La Bruja Blanca", L"영웅전설 III 하얀 마녀", L"英雄传说III 白之魔女", L"أسطورة الأبطال 3: الساحرة البيضاء", L"Легенда героев III: Белая ведьма", L"Die Legende der Helden III: Die Weiße Hexe", L"A Lenda dos Heróis III: A Bruxa Branca", L"De Legende van de Helden III: De Witte Heks", L"Legenda Bohaterów III: Biała Czarownica", L"Kahramanlar Efsanesi III: Beyaz Cadı"));
+	SetDlgItemText(IDC_CHECK25, LL14(L"英雄伝説IV 朱紅い雫", L"The Legend of Heroes IV: A Tear of Vermillion", L"Légende des Héros IV : Larme de Vermillon", L"La Leggenda degli Eroi IV: Lacrima di Vermiglio", L"La Leyenda de los Héroes IV: Lágrima de Bermellón", L"영웅전설 IV 주홍의 눈물", L"英雄传说IV 朱红之泪", L"أسطورة الأبطال 4: دمعة القرمز", L"Легенда героев IV: Алая слеза", L"Die Legende der Helden IV: Träne des Purpurs", L"A Lenda dos Heróis IV: Lágrima Vermelha", L"De Legende van de Helden IV: Traan van Vermiljoen", L"Legenda Bohaterów IV: Łza Vermillion", L"Kahramanlar Efsanesi IV: Vermilyon Gözyaşı"));
+	SetDlgItemText(IDC_CHECK26, LL14(L"英雄伝説V 海の檻歌", L"The Legend of Heroes V: A Cagesong of the Ocean", L"Légende des Héros V : Chant des Profondeurs", L"La Leggenda degli Eroi V: Canto dell'Oceano", L"La Leyenda de los Héroes V: Cántico del Océano", L"영웅전설 V 바다의 감옥가", L"英雄传说V 海之槛歌", L"أسطورة الأبطال 5: أغنية قفص المحيط", L"Легенда героев V: Песнь океанской клетки", L"Die Legende der Helden V: Käfiglied des Ozeans", L"A Lenda dos Heróis V: Cântico do Oceano", L"De Legende van de Helden V: Kooilied van de Oceaan", L"Legenda Bohaterów V: Pieśń Oceanu", L"Kahramanlar Efsanesi V: Okyanus Kafes Şarkısı"));
+	SetDlgItemText(IDC_BUTTON47, LL14(L"月影", L"Moon Shadow", L"Ombre de lune", L"Ombra lunare", L"Sombra lunar", L"월영", L"月影", L"ظل القمر", L"Лунная тень", L"Mondschatten", L"Sombra da lua", L"Maanschaduw", L"Księżycowy cień", L"Ay gölgesi"));
+	SetDlgItemText(IDC_BUTTON48, LL14(L"西風", L"West Wind", L"Vent d'ouest", L"Vento d'ovest", L"Viento del oeste", L"서풍", L"西风", L"الريح الغربية", L"Западный ветер", L"Westwind", L"Vento oeste", L"Westenwind", L"Wiatr zachodni", L"Batı rüzgârı"));
+	SetDlgItemText(IDC_BUTTON51, LL14(L"アーク", L"Arcturus", L"Arcturus", L"Arcturus", L"Arcturus", L"아크투루스", L"大角星", L"السماك الرامح", L"Арктур", L"Arcturus", L"Arcturus", L"Arcturus", L"Arktur", L"Arkturus"));
+	SetDlgItemText(IDC_BUTTON53, LL14(L"三国志1", L"Three Kingdoms 1", L"Trois Royaumes 1", L"Tre Regni 1", L"Tres Reinos 1", L"삼국지1", L"三国志1", L"الممالك الثلاث 1", L"Троецарствие 1", L"Drei Reiche 1", L"Três Reinos 1", L"Drie Koninkrijken 1", L"Trzy Królestwa 1", L"Üç Krallık 1"));
+	SetDlgItemText(IDC_BUTTON54, LL14(L"三国志2", L"Three Kingdoms 2", L"Trois Royaumes 2", L"Tre Regni 2", L"Tres Reinos 2", L"삼국지2", L"三国志2", L"الممالك الثلاث 2", L"Троецарствие 2", L"Drei Reiche 2", L"Três Reinos 2", L"Drie Koninkrijken 2", L"Trzy Królestwa 2", L"Üç Krallık 2"));
+	SetDlgItemText(IDC_BUTTON57, LL14(L"プレイリスト", L"Playlist", L"Liste de lecture", L"Playlist", L"Lista de reproducción", L"재생 목록", L"播放列表", L"قائمة التشغيل", L"Плейлист", L"Wiedergabeliste", L"Lista de reprodução", L"Afspeellijst", L"Lista odtwarzania", L"Çalma listesi"));
+	SetDlgItemText(IDC_BUTTON58, LL14(L"ジャケ", L"Cover", L"Pochette", L"Copertina", L"Carátula", L"커버", L"封面", L"الغلاف", L"Обложка", L"Cover", L"Capa", L"Omslag", L"Okładka", L"Kapak"));
+	SetDlgItemText(IDC_OGG_SWITCHMODE, LL14(L"MP画面", L"MP screen", L"Écran MP", L"Schermo MP", L"Pantalla MP", L"MP화면", L"MP画面", L"شاشة MP", L"Экран MP", L"MP-Ansicht", L"Tela MP", L"MP-scherm", L"Ekran MP", L"MP ekranı"));
 
 	// TODO: 特別な初期化を行う時はこの場所に追加してください。
 	//フォント設定
@@ -7370,9 +7600,9 @@ BOOL COggDlg::OnInitDialog()
 		m_random.SetCheck(1);
 	}
 	if (m_xfade.GetSafeHwnd()) {
-		m_xfade.SetWindowText(LL14(L"クロスフェード", L"Crossfade", L"Fondu croise", L"Crossfade", L"Fundido cruzado",
+		m_xfade.SetWindowText(LL14(L"クロスフェード", L"Crossfade", L"Fondu croisé", L"Crossfade", L"Fundido cruzado",
 			L"크로스페이드", L"交叉淡化", L"تلاشي متقاطع", L"Кроссфейд", L"Crossfade",
-			L"Crossfade", L"Crossfade", L"Przenikanie", L"Capraz gechis"));
+			L"Crossfade", L"Crossfade", L"Przenikanie", L"Çapraz gechis"));
 		m_xfade.SetCheck(savedata.play_xfade ? BST_CHECKED : BST_UNCHECKED);
 	}
 	if (m_xfadeL.GetSafeHwnd())
@@ -7572,7 +7802,7 @@ BOOL COggDlg::OnInitDialog()
 		loadingWnd.SetStatusText(LL14(
 			L"アーカイブデータ読み込み中…",
 			L"Loading archive data…",
-			L"Chargement des donnees archive…",
+			L"Chargement des données archive…",
 			L"Caricamento dati archivio…",
 			L"Cargando datos de archivo…",
 			L"아카이브 데이터 읽는 중…",
@@ -7588,7 +7818,7 @@ BOOL COggDlg::OnInitDialog()
 		loadingWnd.SetStatusText(CEmuCatalogCacheIsCurrent(CEmuMgrGet()->dataRoot) ? CString(LL14(
 			L"アーカイブデータ読み込み中…\n（キャッシュから復元）",
 			L"Loading archive data…\n(Restoring from cache)",
-			L"Chargement des donnees archive…\n(Depuis le cache)",
+			L"Chargement des données archive…\n(Depuis le cache)",
 			L"Caricamento dati archivio…\n(Dalla cache)",
 			L"Cargando datos de archivo…\n(Desde la cache)",
 			L"아카이브 데이터 읽는 중…\n(캐시에서 복원)",
@@ -7603,7 +7833,7 @@ BOOL COggDlg::OnInitDialog()
 		)) : CString(LL14(
 			L"アーカイブデータ読み込み中…\n（初回のみ時間がかかります）",
 			L"Loading archive data…\n(First time may take a while)",
-			L"Chargement des donnees archive…\n(La 1re fois peut etre longue)",
+			L"Chargement des données archive…\n(La 1re fois peut etre longue)",
 			L"Caricamento dati archivio…\n(La prima volta puo richiedere tempo)",
 			L"Cargando datos de archivo…\n(La primera vez puede tardar)",
 			L"아카이브 데이터 읽는 중…\n(처음만 시간이 걸릴 수 있습니다)",
@@ -7626,7 +7856,7 @@ BOOL COggDlg::OnInitDialog()
 		loadingWnd.SetStatusText(LL14(
 			L"起動処理中…\n（画面を準備しています）",
 			L"Starting up…\n(Preparing the screen)",
-			L"Demarrage…\n(Preparation de l'ecran)",
+			L"Démarrage…\n(Preparation de l'écran)",
 			L"Avvio…\n(Preparazione schermo)",
 			L"Iniciando…\n(Preparando la pantalla)",
 			L"시작 중…\n(화면 준비 중)",
@@ -7637,7 +7867,7 @@ BOOL COggDlg::OnInitDialog()
 			L"A iniciar…\n(A preparar o ecran)",
 			L"Bezig met starten…\n(Scherm voorbereiden)",
 			L"Uruchamianie…\n(Przygotowanie ekranu)",
-			L"Baslatiliyor…\n(Ekran hazirlaniyor)"
+			L"Başlatiliyor…\n(Ekran hazırlanıyor)"
 		));
 	}
 #if !WIN64
@@ -7704,47 +7934,6 @@ BOOL COggDlg::OnInitDialog()
 	s.Trim();
 	m_cpu.SetWindowText(s);
 
-	// CPU 拡張命令一覧
-	avx2 = LL14(L"使用可能命令：", L"Available instructions: ", L"Instructions disponibles : ", L"Istruzioni disponibili: ", L"Instrucciones disponibles: ", L"사용 가능 명령: ", L"可用指令：", L"التعليمات المتاحة: ", L"Доступные инструкции: ", L"Verfugbare Befehle: ", L"Instrucoes disponiveis: ", L"Beschikbare instructies: ", L"Dost?pne instrukcje: ", L"Kullan?labilir talimatlar: ");
-	__cpuid(CPUInfo, 0x00000001);
-	if (CPUInfo[0] >= 2) {
-		if (CPUInfo[3] & (1 << 23))  avx2 += "MMX ";
-		if (CPUInfo[3] & (1 << 25))  avx2 += "SSE ";
-		if (CPUInfo[3] & (1 << 26))  avx2 += "SSE2 ";
-		if (CPUInfo[2] & (1))        avx2 += "SSE3 ";
-		if (CPUInfo[2] & (1 << 9))   avx2 += "SSSE3 ";
-		if (CPUInfo[2] & (1 << 19))  avx2 += "SSE4.1 ";
-		if (CPUInfo[2] & (1 << 20))  avx2 += "SSE4.2 ";
-	}
-	if (CPUInfo[0] >= 2) {
-		__cpuid(CPUInfo, 0x80000001);
-		if (CPUInfo[2] & (1 << 6))  avx2 += "SSE4a ";
-	}
-	__cpuid(CPUInfo, 0x00000001);
-	int fma3 = 0;
-	if (CPUInfo[0] >= 2) {
-		if (CPUInfo[2] & (1 << 28))  avx2 += "AVX ";
-		if (CPUInfo[2] & (1 << 12))  fma3 = 1;
-	}
-	if (fma3)
-		avx2 += "FMA3 ";
-	if (CPUInfo[0] >= 7) {
-		__cpuid(CPUInfo, 0x00000007);
-		if (CPUInfo[1] & (1 << 5))  avx2 += "AVX2 ";
-	}
-	if (CpuIsaHasAvx512() || CpuIsaHasAvx10_512())
-		avx2 += "AVX512 ";
-	if (CpuIsaHasAvx10())
-		avx2 += "AVX10 ";
-	{
-		char extras[256];
-		if (CpuIsaFormatExtras(extras, (int)sizeof(extras)) > 0)
-			avx2 += CString(extras);
-	}
-	/* GPU(DXGI)列挙は起動をブロックするため DeferredHeavy へ。ここでは命令一覧のみ。 */
-	m_os3.SetWindowText(avx2);
-
-
 	m_kakuVol.SetRange(100, 900);
 	s.Format(_T("%.1f%%"), (double)savedata.kakuVal);
 	m_kakuVolval.SetWindowText(s);
@@ -7758,21 +7947,54 @@ BOOL COggDlg::OnInitDialog()
 	curFont = m_cpu.GetFont();
 	LOGFONTW mylf;
 	curFont->GetLogFont(&mylf);
-	mylf.lfHeight = (LONG)(16 * hD * 3);
-	mylf.lfWidth = (LONG)(7 * hD * 3);
+	mylf.lfHeight = -max(11, (LONG)(16 * hD * 3));
+	mylf.lfWidth = 0;
 	mylf.lfWeight = FW_NORMAL;
 	m_newFont = new CFont;
 	m_newFont->CreateFontIndirectW(&mylf);
 	m_cpu.SetFont(m_newFont);
+	m_OS.SetFont(m_newFont);
+	m_OS.SetKeepFontHeight(TRUE);
+	m_OS.SetPreferWideMode(FALSE);
+	m_cpu.SetKeepFontHeight(TRUE);
+	m_cpu.SetPreferWideMode(FALSE);
 
-	curFont = m_os3.GetFont();
-	curFont->GetLogFont(&mylf);
-	mylf.lfHeight = (LONG)(16 * hD * 3);
-	mylf.lfWidth = (LONG)(5 * hD * 3);
-	mylf.lfWeight = FW_NORMAL;
 	m_newFont1 = new CFont;
 	m_newFont1->CreateFontIndirectW(&mylf);
 	m_os3.SetFont(m_newFont1);
+	m_os3.SetKeepFontHeight(TRUE);
+	m_os3.SetPreferWideMode(FALSE);
+	{
+		CRect rcClient, r, lrc;
+		GetClientRect(&rcClient);
+		m_OS.GetWindowRect(&r);
+		ScreenToClient(&r);
+		m_lrc.GetWindowRect(&lrc);
+		ScreenToClient(&lrc);
+		const int right = rcClient.right - 8;
+		int w = right - r.left;
+		if (w < 80) w = r.Width();
+		CClientDC fdc(&m_os3);
+		CFont* of = m_os3.GetFont();
+		CFont* oold = of ? fdc.SelectObject(of) : NULL;
+		TEXTMETRIC tm = {};
+		fdc.GetTextMetrics(&tm);
+		if (oold) fdc.SelectObject(oold);
+		int h = r.Height();
+		const int need = tm.tmHeight + 2;
+		if (need > h) h = need;
+		const int maxBottom = lrc.top - 2;
+		if (r.top + h * 3 > maxBottom && maxBottom > r.top + 30)
+			h = (maxBottom - r.top) / 3;
+		if (h < 10) h = 10;
+		int y = r.top;
+		CWnd* rows[3] = { &m_OS, &m_cpu, &m_os3 };
+		for (int i = 0; i < 3; ++i) {
+			rows[i]->SetWindowPos(NULL, r.left, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
+			y += h;
+		}
+	}
+	m_os3.SetWindowText(OggCpuIsaFitCompact(&m_os3, CString()));
 //
 
 	SetTimer(15011, 200, NULL);
@@ -13520,7 +13742,7 @@ void COggDlg::play()
 	if (ss == "yc_d401.ogg") {
 		loop1 = 93865;
 		loop2 = 4349569;
-		stitle = LL14(L"導きの塔〜エルディールにくちづけを", L"Tower of Guidance -Kiss for Eldeel-", L"Tour de la Guidance -Un baiser pour Eldeel-", L"Torre della Guida -Un bacio per Eldeel-", L"Torre de la Guia -Un beso para Eldeel-", L"인도의 탑 ~ Eldeel에게 입맞춤을", L"引导之塔〜给 Eldeel 的吻", L"برج الإرشاد - قبلة لـ Eldeel", L"Башня Наставления -Поцелуй для Элдила-", L"Turm der Fuhrung -Kuss fur Eldeel-", L"Torre da Orientacao -Um beijo para Eldeel-", L"Toren van Geleiding -Kus voor Eldeel-", L"Wieża Przewodnictwa -Pocałunek dla Eldeel-", L"Rehberlik Kulesi -Eldeel icin Opucuk-");
+		stitle = LL14(L"導きの塔〜エルディールにくちづけを", L"Tower of Guidance -Kiss for Eldeel-", L"Tour de la Guidance -Un baiser pour Eldeel-", L"Torre della Guida -Un bacio per Eldeel-", L"Torre de la Guia -Un beso para Eldeel-", L"인도의 탑 ~ Eldeel에게 입맞춤을", L"引导之塔〜给 Eldeel 的吻", L"برج الإرشاد - قبلة لـ Eldeel", L"Башня Наставления -Поцелуй для Элдила-", L"Turm der Fuhrung -Kuss für Eldeel-", L"Torre da Orientacao -Um beijo para Eldeel-", L"Toren van Geleiding -Kus voor Eldeel-", L"Wieża Przewodnictwa -Pocałunek dla Eldeel-", L"Rehberlik Kulesi -Eldeel için Opucuk-");
 	}
 	if (ss == "yc_d501.ogg") {
 		loop1 = 832720;
@@ -13550,7 +13772,7 @@ void COggDlg::play()
 	if (ss == "yc_e002.ogg") {
 		loop1 = 326209;
 		loop2 = 3604271;
-		stitle = LL14(L"復活の儀式", L"Resurrection Ceremony", L"Ceremonie de resurrection", L"Cerimonia della resurrezione", L"Ceremonia de resurreccion", L"부활 의식", L"复活仪式", L"طقوس القيامة", L"Церемония воскрешения", L"Auferstehungszeremonie", L"Cerimonia de ressurreicao", L"Opstandingsceremonie", L"Ceremonia zmartwychwstania", L"Dirili? Toreni");
+		stitle = LL14(L"復活の儀式", L"Resurrection Ceremony", L"Ceremonie de resurrection", L"Cerimonia della resurrezione", L"Ceremonia de resurreccion", L"부활 의식", L"复活仪式", L"طقوس القيامة", L"Церемония воскрешения", L"Auferstehungszeremonie", L"Cerimonia de ressurreição", L"Opstandingsceremonie", L"Ceremonia zmartwychwstania", L"Diriliş Toreni");
 	}
 	if (ss == "yc_e003.ogg") {
 		loop1 = 806906;
@@ -14465,32 +14687,28 @@ open_mode_kpi:
 						L"The file is 0 bytes and has no song data.\r\n\r\n%s",
 						L"Le fichier fait 0 octet et ne contient pas de morceau.\r\n\r\n%s",
 						L"Il file e' di 0 byte e non contiene dati musicali.\r\n\r\n%s",
-						L"El archivo tiene 0 bytes y no tiene datos de la cancion.\r\n\r\n%s",
+						L"El archivo tiene 0 bytes y no tiene datos de la canción.\r\n\r\n%s",
 						L"파일이 0바이트라 곡 데이터가 없습니다.\r\n\r\n%s",
 						L"文件为 0 字节，没有曲目数据。\r\n\r\n%s",
 						L"الملف حجمه 0 وليس فيه بيانات المقطوعة.\r\n\r\n%s",
 						L"Файл размером 0 байт, данных песни нет.\r\n\r\n%s",
 						L"Die Datei ist 0 Byte und enthaelt keine Musikdaten.\r\n\r\n%s",
-						L"O arquivo tem 0 bytes e nao tem dados da musica.\r\n\r\n%s",
+						L"O arquivo tem 0 bytes e não tem dados da música.\r\n\r\n%s",
 						L"Het bestand is 0 bytes en bevat geen muziekdata.\r\n\r\n%s",
 						L"Plik ma 0 bajtow i nie zawiera danych utworu.\r\n\r\n%s",
 						L"Dosya 0 bayt, muzik verisi yok.\r\n\r\n%s"),
 						(const wchar_t*)ssMedia);
 				} else depMsg.Format(LL14(
 					L"KPIのOpenに失敗しました。\r\n依存DLL不足、または曲データ／PCM(PPC・P86・PPZ等)の読込失敗の可能性があります。\r\n\r\nKPI: %s\r\nログ: %%TEMP%%\\ogg_kpi32_host.log\r\n詳細: %%TEMP%%\\ogg_kbpmd_open.log （PMD時）", /* 日本語 */
-					L"KPI Open failed.\r\nA dependent DLL may be missing, or music/PCM (PPC/P86/PPZ) load may have failed.\r\n\r\nKPI: %s\r\nLog: %%TEMP%%\\ogg_kpi32_host.log\r\nDetail: %%TEMP%%\\ogg_kbpmd_open.log (PMD)", /* 英語 */
-					L"Echec Open KPI.\r\nDLL manquante ou echec chargement musique/PCM possible.\r\n\r\nKPI : %s\r\nJournal : %%TEMP%%\\ogg_kpi32_host.log", /* フランス語 */
-					L"Open KPI non riuscito.\r\nPossibile DLL mancante o fallimento caricamento musica/PCM.\r\n\r\nKPI: %s\r\nLog: %%TEMP%%\\ogg_kpi32_host.log", /* イタリア語 */
-					L"Fallo al Open del KPI.\r\nPuede faltar una DLL o fallar la carga de musica/PCM.\r\n\r\nKPI: %s\r\nRegistro: %%TEMP%%\\ogg_kpi32_host.log", /* スペイン語 */
+					L"KPI Open failed.\r\nA dependent DLL may be missing, or music/PCM (PPC/P86/PPZ) load may have failed.\r\n\r\nKPI: %s\r\nLog: %%TEMP%%\\ogg_kpi32_host.log\r\nDetail: %%TEMP%%\\ogg_kbpmd_open.log (PMD)", L"Échec Open KPI.\r\nDLL manquante ou échec chargement musique/PCM possible.\r\n\r\nKPI : %s\r\nJournal : %%TEMP%%\\ogg_kpi32_host.log", /* フランス語 */
+					L"Open KPI non riuscito.\r\nPossibile DLL mancante o fallimento caricamento musica/PCM.\r\n\r\nKPI: %s\r\nLog: %%TEMP%%\\ogg_kpi32_host.log", L"Fallo al Open del KPI.\r\nPuede faltar una DLL o fallar la carga de música/PCM.\r\n\r\nKPI: %s\r\nRegistro: %%TEMP%%\\ogg_kpi32_host.log", /* スペイン語 */
 					L"KPI Open 실패.\r\n종속 DLL 부족 또는 곡/PCM 로드 실패 가능.\r\n\r\nKPI: %s\r\n로그: %%TEMP%%\\ogg_kpi32_host.log", /* 韓国語 */
 					L"KPI Open 失败。\r\n可能缺少依赖 DLL，或曲目/PCM 加载失败。\r\n\r\nKPI: %s\r\n日志: %%TEMP%%\\ogg_kpi32_host.log", /* 中国語 */
 					L"فشل Open لـ KPI.\r\nقد يكون DLL ناقصًا أو فشل تحميل الموسيقى/PCM.\r\n\r\nKPI: %s\r\nالسجل: %%TEMP%%\\ogg_kpi32_host.log", /* アラビア語 */
 					L"Сбой Open KPI.\r\nВозможно нет DLL или ошибка загрузки музыки/PCM.\r\n\r\nKPI: %s\r\nЛог: %%TEMP%%\\ogg_kpi32_host.log", /* ロシア語 */
-					L"KPI-Open fehlgeschlagen.\r\nFehlende DLL oder Musik/PCM-Ladefehler moeglich.\r\n\r\nKPI: %s\r\nLog: %%TEMP%%\\ogg_kpi32_host.log", /* ドイツ語 */
-					L"Falha no Open do KPI.\r\nDLL ausente ou falha ao carregar musica/PCM.\r\n\r\nKPI: %s\r\nLog: %%TEMP%%\\ogg_kpi32_host.log", /* ポルトガル語 */
+					L"KPI-Open fehlgeschlagen.\r\nFehlende DLL oder Musik/PCM-Ladefehler moeglich.\r\n\r\nKPI: %s\r\nLog: %%TEMP%%\\ogg_kpi32_host.log", L"Falha no Open do KPI.\r\nDLL ausente ou falha ao carregar música/PCM.\r\n\r\nKPI: %s\r\nLog: %%TEMP%%\\ogg_kpi32_host.log", /* ポルトガル語 */
 					L"KPI Open mislukt.\r\nOntbrekende DLL of mislukte muziek/PCM-lading.\r\n\r\nKPI: %s\r\nLog: %%TEMP%%\\ogg_kpi32_host.log", /* オランダ語 */
-					L"Open KPI nie powiodlo sie.\r\nBrak DLL lub blad ladowania muzyki/PCM.\r\n\r\nKPI: %s\r\nDziennik: %%TEMP%%\\ogg_kpi32_host.log", /* ポーランド語 */
-					L"KPI Open basarisiz.\r\nEksik DLL veya muzik/PCM yukleme hatasi olabilir.\r\n\r\nKPI: %s\r\nGunluk: %%TEMP%%\\ogg_kpi32_host.log"), /* トルコ語 */
+					L"Open KPI nie powiodlo sie.\r\nBrak DLL lub blad ladowania muzyki/PCM.\r\n\r\nKPI: %s\r\nDziennik: %%TEMP%%\\ogg_kpi32_host.log", L"KPI Open başarısız.\r\nEksik DLL veya muzik/PCM yukleme hatasi olabilir.\r\n\r\nKPI: %s\r\nGunluk: %%TEMP%%\\ogg_kpi32_host.log"), /* トルコ語 */
 					(const wchar_t*)kpi);
 				MessageBox(depMsg, LL14(
 					L"KPI読み込みエラー",
@@ -15094,7 +15312,7 @@ open_mode_vst_midi:
 			MessageBox(LL14(
 				L"MIDIが見つかりません。同フォルダに .mid をエクスポートしてください。",
 				L"MIDI not found. Export a .mid next to the project.",
-				L"MIDI introuvable. Exportez un .mid a cote du projet.",
+				L"MIDI introuvable. Exportez un .mid à côté du projet.",
 				L"MIDI non trovato. Esporta un .mid accanto al progetto.",
 				L"No se encontro MIDI. Exporte un .mid junto al proyecto.",
 				L"MIDI를 찾을 수 없습니다. 프로젝트 옆에 .mid를 내보내세요.",
@@ -15102,10 +15320,10 @@ open_mode_vst_midi:
 				L"لم يتم العثور على MIDI. صدّر .mid بجانب المشروع.",
 				L"MIDI не найден. Экспортируйте .mid рядом с проектом.",
 				L"MIDI nicht gefunden. Exportieren Sie eine .mid neben dem Projekt.",
-				L"MIDI nao encontrado. Exporte um .mid ao lado do projeto.",
+				L"MIDI não encontrado. Exporte um .mid ao lado do projeto.",
 				L"MIDI niet gevonden. Exporteer een .mid naast het project.",
 				L"Nie znaleziono MIDI. Wyeksportuj .mid obok projektu.",
-				L"MIDI bulunamadi. Projenin yanina .mid disa aktarin."),
+				L"MIDI bulunamadı. Projenin yanina .mid disa aktarin."),
 				LL14(L"VST MIDI", L"VST MIDI", L"VST MIDI", L"VST MIDI", L"VST MIDI", L"VST MIDI", L"VST MIDI", L"VST MIDI", L"VST MIDI", L"VST MIDI", L"VST MIDI", L"VST MIDI", L"VST MIDI", L"VST MIDI"),
 				MB_ICONERROR | MB_OK);
 			m_saisai.EnableWindow(TRUE); endflg = 0; return;
@@ -15203,7 +15421,7 @@ open_mode_vst_midi:
 				L"تعذر فتح مضيف VST. تحقق من ogghost32.exe.",
 				L"Не удалось открыть VST-хост. Проверьте ogghost32.exe.",
 				L"VST-Host konnte nicht geöffnet werden. ogghost32.exe prüfen.",
-				L"Nao foi possivel abrir o host VST. Verifique ogghost32.exe.",
+				L"Não foi possivel abrir o host VST. Verifique ogghost32.exe.",
 				L"Kan de VST-host niet openen. Controleer ogghost32.exe.",
 				L"Nie mozna otworzyc hosta VST. Sprawdz ogghost32.exe.",
 				L"VST host acilamadi. ogghost32.exe kontrol edin."),
@@ -15236,7 +15454,7 @@ open_mode_vst_midi:
 					L"تعذر فتح VST MIDI.",
 					L"Не удалось открыть VST MIDI.",
 					L"VST-MIDI konnte nicht geöffnet werden.",
-					L"Nao foi possivel abrir VST MIDI.",
+					L"Não foi possivel abrir VST MIDI.",
 					L"Kan VST MIDI niet openen.",
 					L"Nie mozna otworzyc VST MIDI.",
 					L"VST MIDI acilamadi."),
@@ -15555,7 +15773,7 @@ open_mode_vst_midi:
 			CString a;
 			switch (_ttoi(ss.Mid(2, 4))) {
 			case 7001:
-				a = LL14(L"零の軌跡", L"Trails from Zero", L"Trails from Zero", L"Trails from Zero", L"Trails from Zero", L"영의 궤적", L"零之轨迹", L"مسارات من الصفر", L"Тропы от Нуля", L"Trails from Zero", L"Trilhas do Zero", L"Trails from Zero", L"Trails from Zero", L"Sıfırdan İzler");
+				a = LL14(L"零の軌跡", L"Trails from Zero", L"Les Sentiers de Zéro", L"I Sentieri dello Zero", L"Senderos desde Zero", L"영의 궤적", L"零之轨迹", L"مسارات من الصفر", L"Тропы из Нуля", L"Pfade aus Zero", L"Trilhas de Zero", L"Paden van Zero", L"Szlaki Zera", L"Sıfır Patikaları");
 				break;
 			case 7002:
 				a = L"way of live -Opening Version-";
@@ -15603,7 +15821,7 @@ open_mode_vst_midi:
 				a = L"Arc-en-ciel";
 				break;
 			case 7114:
-				a = LL14(L"黒月貿易公司", L"Heiyue Trading Company", L"Compagnie Heiyue", L"Heiyue Trading Company", L"Heiyue Trading Company", L"헤이위에 무역공사", L"黑月贸易公司", L"شركة هييو التجارية", L"Торговая Компания Хэйюэ", L"Heiyue Handelsgesellschaft", L"Heiyue Trading Company", L"Heiyue Trading Company", L"Heiyue Trading Company", L"Heiyue Trading Company");
+				a = LL14(L"黒月貿易公司", L"Heiyue Trading Company", L"Compagnie Heiyue", L"Compagnia Heiyue", L"Compañía Heiyue", L"흑월무역공사", L"黑月贸易公司", L"شركة هيه يوه التجارية", L"Торговая компания Хэйюэ", L"Handelsgesellschaft Heiyue", L"Companhia Heiyue", L"Handelscompagnie Heiyue", L"Kompania handlowa Heiyue", L"Heiyue Ticaret Şirketi");
 				break;
 			case 7116:
 				a = L"IGNIS";
@@ -15678,7 +15896,7 @@ open_mode_vst_midi:
 				a = LL14(L"七耀の煌き", L"Septium Radiance", L"Éclat du Septium", L"Splendore del Septium", L"Resplandor del Septium", L"칠요의 광채", L"七曜之光辉", L"تألق السفيتيوم", L"Сияние Септиума", L"Septium-Glanz", L"Resplendor do Septium", L"Septium Glinstering", L"Blask Septium", L"Septium Işıltısı");
 				break;
 			case 7302:
-				a = LL14(L"ルバーチェ商会", L"Revache Trading Company", L"Compagnie Revache", L"Revache Trading Company", L"Revache Trading Company", L"르바체 상회", L"鲁巴切商会", L"شركة ريفاش التجارية", L"Торговая Компания Реваш", L"Revache Handelsgesellschaft", L"Revache Trading Company", L"Revache Trading Company", L"Revache Trading Company", L"Revache Ticaret Şirketi");
+				a = LL14(L"ルバーチェ商会", L"Revache Trading Company", L"Maison de commerce Revache", L"Società Revache", L"Compañía Revache", L"르바체 상회", L"卢巴切商会", L"شركة ريفاش التجارية", L"Торговый дом Реваш", L"Handelsgesellschaft Revache", L"Companhia Revache", L"Handelscompagnie Revache", L"Dom handlowy Revache", L"Revache Ticaret Şirketi");
 				break;
 			case 7303:
 				a = LL14(L"鳴るはずのない鐘", L"The Bell That Shouldn't Ring", L"La Cloche Qui Ne Devrait Pas Sonner", L"La Campana Che Non Dovrebbe Suonare", L"La Campana Que No Debería Sonar", L"울릴 리 없는 종", L"不该鸣起的钟声", L"الجرس الذي لا يجب أن يرن", L"Колокол, Который Не Должен Звонить", L"Die Glocke, die nicht läuten sollte", L"O Sino Que Não Deveria Tocar", L"De Klok Die Niet Zou Moeten Luiden", L"Dzwon, Który Nie Powinien Bić", L"Çalmaması Gereken Çan");
@@ -17200,7 +17418,7 @@ BOOL COggDlg::ExportToWav(playlistdata0* pc, CString outputPath, int loopCount, 
 		MpDecodeProgressSetExpectedSec(expect);
 		MpDecodeProgressReport(1, LL14(
 			L"読込開始…", L"Loading...", L"Chargement...", L"Caricamento...", L"Cargando...",
-			L"로딩…", L"加载中…", L"Loading...", L"Загрузка...", L"Laden...",
+			L"로딩…", L"加载中…", L"جارٍ التحميل...", L"Загрузка...", L"Laden...",
 			L"Carregando...", L"Laden...", L"Wczytywanie...", L"Yukleniyor..."));
 	}
 	play();
@@ -17211,8 +17429,8 @@ BOOL COggDlg::ExportToWav(playlistdata0* pc, CString outputPath, int loopCount, 
 	if (ok) {
 		MpDecodeProgressBumpAfterPcm(LL14(
 			L"後処理中…", L"Post-processing...", L"Post-traitement...", L"Post-elaborazione...", L"Postproceso...",
-			L"후처리 중…", L"后处理中…", L"Post-processing...", L"Постобработка...", L"Nachbearbeitung...",
-			L"Pos-processamento...", L"Nabewerking...", L"Przetwarzanie...", L"Son islem..."));
+			L"후처리 중…", L"后处理中…", L"معالجة لاحقة...", L"Постобработка...", L"Nachbearbeitung...",
+			L"Pós-processamento...", L"Nabewerking...", L"Przetwarzanie...", L"Son işlem..."));
 	}
 	if (ok && localOpts.trimLeadEnable)
 		ok = TrimLeadingSilenceWavFile(outputPath, localOpts.trimKeepSec);
@@ -17359,7 +17577,7 @@ void CWread::wavread()
 			a = LL14(L"癒しの我が家", L"Healing Home", L"Foyer Apaisant", L"Casa Guaritrice", L"Hogar Sanador", L"치유의 우리 집", L"治愈的家", L"المنزل الشافي", L"Исцеляющий Дом", L"Heilendes Zuhause", L"Lar Curador", L"Helend Thuis", L"Uzdrawiający Dom", L"İyileştirici Ev");
 			break;
 		case 8109:
-			a = LL14(L"ダイニングバー《F》", L"Dining Bar F", L"Bar-Restaurant F", L"Dining Bar F", L"Bar Comedor F", L"다이닝 바 《F》", L"餐厅酒吧《F》", L"بار الطعام F", L"Обеденный Бар F", L"Dining Bar F", L"Bar Restaurante F", L"Dining Bar F", L"Bar Restauracyjny F", L"Yemek Barı F");
+			a = LL14(L"ダイニングバー《F》", L"Dining Bar F", L"Bar-restaurant F", L"Dining Bar F", L"Bar restaurante F", L"다이닝바 《F》", L"餐酒吧《F》", L"بار الطعام F", L"Бар-ресторан F", L"Dining Bar F", L"Bar-restaurante F", L"Diningbar F", L"Bar restauracyjny F", L"Yemek barı F");
 			break;
 		case 8110:
 			a = LL14(L"常在戦場の気概", L"Ever-Present War Spirit", L"Esprit de Guerre Omniprésent", L"Spirito di Guerra Onnipresente", L"Espíritu de Guerra Omnipresente", L"상재전장의 기개", L"常在战场的气概", L"روح الحرب الدائمة", L"Вечный Боевой Дух", L"Allgegenwärtiger Kriegsgeist", L"Espírito de Guerra Onipresente", L"Altijd Aanwezige Oorlogsgeest", L"Wszechobecny Duch Wojenny", L"Her Zaman Savaş Ruhu");
@@ -17821,7 +18039,7 @@ void CWread::wavread()
 			a = L"Operation SANDRAS"; fff = 1;
 		}
 		else if (ft == L"y_act_e002_s1.opus") {
-			a = LL14(L"Operation SANDRAS(重低音)", L"Operation SANDRAS (Bass Boost)", L"Operation SANDRAS (Renfort graves)", L"Operation SANDRAS (Rinforzo bassi)", L"Operation SANDRAS (Refuerzo graves)", L"Operation SANDRAS (저음 강조)", L"Operation SANDRAS (重低音)", L"Operation SANDRAS (تعزيز الجهير)", L"Operation SANDRAS (Усиление низких)", L"Operation SANDRAS (Bassverstärkung)", L"Operation SANDRAS (Reforço graves)", L"Operation SANDRAS (Basversterking)", L"Operation SANDRAS (Wzmocnienie basów)", L"Operation SANDRAS (Bas güçlendirme)");
+			a = LL14(L"Operation SANDRAS(重低音)", L"Operation SANDRAS (Bass Boost)", L"Opération SANDRAS (Renfort graves)", L"Operation SANDRAS (Rinforzo bassi)", L"Operation SANDRAS (Refuerzo graves)", L"Operation SANDRAS (저음 강조)", L"Operation SANDRAS (重低音)", L"Operation SANDRAS (تعزيز الجهير)", L"Operation SANDRAS (Усиление низких)", L"Operation SANDRAS (Bassverstärkung)", L"Operation SANDRAS (Reforço graves)", L"Operation SANDRAS (Basversterking)", L"Operation SANDRAS (Wzmocnienie basów)", L"Operation SANDRAS (Bas güçlendirme)");
 			fff = 1;
 		}
 		else if (ft == L"y_b100.opus") {
@@ -18613,7 +18831,7 @@ void CWread::wavread()
 				a = LL14(L"目の前にいる貴方へ", L"To You Standing Before Me", L"À toi devant moi", L"A te che stai davanti a me", L"A ti que estás frente a mí", L"눈앞의 당신에게", L"致眼前的你", L"إليك الواقف أمامي", L"Тебе, стоящему передо мной", L"An dich, der vor mir steht", L"A você diante de mim", L"Aan jou die voor mij staat", L"Do ciebie stojącego przede mną", L"Karşımdaki Sana"); fff = 1;
 			}
 			if (fff == 0 && ft == L"ed95100.opus") {
-				a = LL14(L"交差する意志", L"Crossing Wills", L"Volontés qui se croisent", L"Volontà che si incrociano", L"Voluntades que se cruzan", L"교차하는 의지", L"交错的意志", L"إرادات متقاطعة", L"Пересекающиеся воли", L"Kreuzende Willen", L"Vontades que se cruzam", L"Kruisende wilskrachten", L"Krzyżujące się wole", L"Kesişen İradeler"); fff = 1;
+				a = LL14(L"交差する意志", L"Crossing Wills", L"Volontés qui se croisént", L"Volontà che si incrociano", L"Voluntades que se cruzan", L"교차하는 의지", L"交错的意志", L"إرادات متقاطعة", L"Пересекающиеся воли", L"Kreuzende Willen", L"Vontades que se cruzam", L"Kruisende wilskrachten", L"Krzyżujące się wole", L"Kesişen İradeler"); fff = 1;
 			}
 			if (fff == 0 && ft == L"ed95101.opus") {
 				a = L"Dies irae -juncture of the dawn-"; fff = 1;
@@ -19364,7 +19582,7 @@ void CWread::wavread()
 				a = LL14(L"目の前にいる貴方へ", L"To You Standing Before Me", L"À toi devant moi", L"A te che stai davanti a me", L"A ti que estás frente a mí", L"눈앞의 당신에게", L"致眼前的你", L"إليك الواقف أمامي", L"Тебе, стоящему передо мной", L"An dich, der vor mir steht", L"A você diante de mim", L"Aan jou die voor mij staat", L"Do ciebie stojącego przede mną", L"Karşımdaki Sana"); fff = 1;
 			}
 			if (fff == 0 && ft == L"ed95100.opus") {
-				a = LL14(L"交差する意志", L"Crossing Wills", L"Volontés qui se croisent", L"Volontà che si incrociano", L"Voluntades que se cruzan", L"교차하는 의지", L"交错的意志", L"إرادات متقاطعة", L"Пересекающиеся воли", L"Kreuzende Willen", L"Vontades que se cruzam", L"Kruisende wilskrachten", L"Krzyżujące się wole", L"Kesişen İradeler"); fff = 1;
+				a = LL14(L"交差する意志", L"Crossing Wills", L"Volontés qui se croisént", L"Volontà che si incrociano", L"Voluntades que se cruzan", L"교차하는 의지", L"交错的意志", L"إرادات متقاطعة", L"Пересекающиеся воли", L"Kreuzende Willen", L"Vontades que se cruzam", L"Kruisende wilskrachten", L"Krzyżujące się wole", L"Kesişen İradeler"); fff = 1;
 			}
 			if (fff == 0 && ft == L"ed95101.opus") {
 				a = L"Dies irae -juncture of the dawn-"; fff = 1;
@@ -20207,7 +20425,7 @@ if (fff == 0)
 					a = LL14(L"黎明の鐘", L"Bell of Dawn", L"Cloche de l'aube", L"Campana dell'alba", L"Campana del alba", L"여명의 종", L"黎明之鐘", L"جرس الفجر", L"Колокол рассвета", L"Glocke der Dämmerung", L"Sino da aurora", L"Klok van de dageraad", L"Dzwon świtu", L"Şafak Canı");
 					break;
 				case 81018:
-					a = LL14(L"レメディファンタジア -仲間とともに-", L"Remedi Fantasia -With Comrades-", L"Remedi Fantasia -Avec des camarades-", L"Remedi Fantasia -Con i compagni-", L"Remedi Fantasia -Con camaradas-", L"레메디 판타지아 ~동료와 함께~", L"Remedi Fantasia -與夥伴一起-", L"ريميدي فانتازيا -مع الرفاق-", L"Remedi Fantasia -С товарищами-", L"Remedi Fantasia -Mit Kameraden-", L"Remedi Fantasia -Com camaradas-", L"Remedi Fantasia -Met kameraden-", L"Remedi Fantasia -Z towarzyszami-", L"Remedi Fantasia -Yoldaşlarla-");
+					a = LL14(L"レメディファンタジア -仲間とともに-", L"Remedi Fantasia -With Comrades-", L"Remedi Fantasia -Avec des camarades-", L"Remedi Fantasia -Con i compagni-", L"Remedi Fantasia -Con cámaradas-", L"레메디 판타지아 ~동료와 함께~", L"Remedi Fantasia -與夥伴一起-", L"ريميدي فانتازيا -مع الرفاق-", L"Remedi Fantasia -С товарищами-", L"Remedi Fantasia -Mit Kameraden-", L"Remedi Fantasia -Com camaradas-", L"Remedi Fantasia -Met kameraden-", L"Remedi Fantasia -Z towarzyszami-", L"Remedi Fantasia -Yoldaşlarla-");
 					break;
 				case 81019:
 					a = "Slight Suspicion";
@@ -26683,7 +26901,7 @@ void COggDlg::dp(CString a)
 					L"Kein KPI.\nkb_nez / kbgme aktivieren.",
 					L"Sem KPI.\nAtive kb_nez / kbgme.",
 					L"Geen KPI.\nZet kb_nez / kbgme aan.",
-					L"Brak KPI.\nWlacz kb_nez / kbgme.",
+					L"Brak KPI.\nWłącz kb_nez / kbgme.",
 					L"KPI yok.\nkb_nez / kbgme acin."));
 				return;
 			}
@@ -29600,7 +29818,7 @@ void COggDlg::timerp()
 		if (g.Right(4) == L".dff") g = L"(DSD(dff))";
 		if (g.Right(4) == L".wsd") g = L"(DSD(wsd))";
 		if (g.Right(4) == L".wav") g = L"(wav)";
-		s.Format(LL14(L"file:音声ファイル%s", L"file:Audio %s", L"file:Audio %s", L"file:Audio %s", L"file:Audio %s", L"file:오디오 %s", L"file:音频 %s", L"file:صوت %s", L"file:Аудио %s", L"file:Audio %s", L"file:Áudio %s", L"file:Audio %s", L"file:Audio %s", L"file:Ses %s"), g);
+		s.Format(LL14(L"file:音声ファイル%s", L"file:Audio %s", L"file:Audio %s", L"file:Audio %s", L"file:Audio %s", L"file:오디오 %s", L"file:音频%s", L"file:صوت %s", L"file:Аудио %s", L"file:Audio %s", L"file:Áudio %s", L"file:Audio %s", L"file:Dźwięk %s", L"file:Ses %s"), g);
 	}
 	if (mode == -2 || mode == -3 || IsForeignPluginMode(mode)) sss = filen.Right(filen.GetLength() - filen.ReverseFind('.') - 1);
 	if (mode == -3) {
@@ -29685,13 +29903,13 @@ void COggDlg::timerp()
 		L"file:Exploderende Doos (%s)",   /* オランダ語: 爆発寸前の箱 */
 		L"file:Wściekły Katalog (%s)",    /* ポーランド語: 激怒したカタログ */
 		L"file:Zıplayan Torba (%s)"), sss); /* トルコ語: 跳ねている袋 */
-	if (mode == 30) s = LL14(L"file:空の軌跡 The 1st", L"file:Trails in the Sky The 1st", L"file:Les Sentiers du Ciel The 1st", L"file:Trails in the Sky The 1st", L"file:Trails in the Sky The 1st", L"file:하늘의 궤적 The 1st", L"file:空之轨迹 The 1st", L"file:Trails in the Sky The 1st", L"file:Тропы в Небе The 1st", L"file:Himmelsleitern The 1st", L"file:Trails in the Sky The 1st", L"file:Trails in the Sky The 1st", L"file:Trails in the Sky The 1st", L"file:Trails in the Sky The 1st");
+	if (mode == 30) s = LL14(L"file:空の軌跡 The 1st", L"file:Trails in the Sky The 1st", L"file:Les Sentiers du Ciel The 1st", L"file:I Sentieri del Cielo The 1st", L"file:Senderos del Cielo The 1st", L"file:하늘의 궤적 The 1st", L"file:空之轨迹 The 1st", L"file:مسارات السماء The 1st", L"file:Тропы в Небе The 1st", L"file:Himmelsleitern The 1st", L"file:Trilhas no Céu The 1st", L"file:Paden in de Hemel The 1st", L"file:Szlaki w Niebie The 1st", L"file:Gökyüzü Patikaları The 1st");
 	// mode 31 は The 2nd（30 と同じ pac 内 WAV）。mode 32 は予約
-	else if (mode == 31) s = LL14(L"file:空の軌跡 The 2nd", L"file:Trails in the Sky The 2nd", L"file:Les Sentiers du Ciel The 2nd", L"file:Trails in the Sky The 2nd", L"file:Trails in the Sky The 2nd", L"file:하늘의 궤적 The 2nd", L"file:空之轨迹 The 2nd", L"file:Trails in the Sky The 2nd", L"file:Тропы в Небе The 2nd", L"file:Himmelsleitern The 2nd", L"file:Trails in the Sky The 2nd", L"file:Trails in the Sky The 2nd", L"file:Trails in the Sky The 2nd", L"file:Trails in the Sky The 2nd");
-	else if (mode == 32) s = LL14(L"file:空の軌跡 The 3rd", L"file:Trails in the Sky The 3rd", L"file:Les Sentiers du Ciel The 3rd", L"file:Trails in the Sky The 3rd", L"file:Trails in the Sky The 3rd", L"file:하늘의 궤적 The 3rd", L"file:空之轨迹 The 3rd", L"file:Trails in the Sky The 3rd", L"file:Тропы в Небе The 3rd", L"file:Himmelsleitern The 3rd", L"file:Trails in the Sky The 3rd", L"file:Trails in the Sky The 3rd", L"file:Trails in the Sky The 3rd", L"file:Trails in the Sky The 3rd");
-	else if (mode == 33) s = LL14(L"file:英雄伝説 黎の軌跡", L"file:The Legend of Heroes: Trails through Daybreak", L"file:The Legend of Heroes: Trails through Daybreak", L"file:The Legend of Heroes: Trails through Daybreak", L"file:The Legend of Heroes: Trails through Daybreak", L"file:영웅전설 여의 궤적", L"file:英雄传说 黎之轨迹", L"file:The Legend of Heroes: Trails through Daybreak", L"file:The Legend of Heroes: Trails through Daybreak", L"file:The Legend of Heroes: Trails through Daybreak", L"file:The Legend of Heroes: Trails through Daybreak", L"file:The Legend of Heroes: Trails through Daybreak", L"file:The Legend of Heroes: Trails through Daybreak", L"file:The Legend of Heroes: Trails through Daybreak");
-	else if (mode == 34) s = LL14(L"file:英雄伝説 黎の軌跡Ⅱ", L"file:The Legend of Heroes: Trails through Daybreak II", L"file:The Legend of Heroes: Trails through Daybreak II", L"file:The Legend of Heroes: Trails through Daybreak II", L"file:The Legend of Heroes: Trails through Daybreak II", L"file:영웅전설 여의 궤적 II", L"file:英雄传说 黎之轨迹Ⅱ", L"file:The Legend of Heroes: Trails through Daybreak II", L"file:The Legend of Heroes: Trails through Daybreak II", L"file:The Legend of Heroes: Trails through Daybreak II", L"file:The Legend of Heroes: Trails through Daybreak II", L"file:The Legend of Heroes: Trails through Daybreak II", L"file:The Legend of Heroes: Trails through Daybreak II", L"file:The Legend of Heroes: Trails through Daybreak II");
-	else if (mode == 35) s = LL14(L"file:英雄伝説 界の軌跡", L"file:The Legend of Heroes: Trails beyond the Horizon", L"file:The Legend of Heroes: Trails beyond the Horizon", L"file:The Legend of Heroes: Trails beyond the Horizon", L"file:The Legend of Heroes: Trails beyond the Horizon", L"file:영웅전설 계의 궤적", L"file:英雄传说 界之轨迹", L"file:The Legend of Heroes: Trails beyond the Horizon", L"file:The Legend of Heroes: Trails beyond the Horizon", L"file:The Legend of Heroes: Trails beyond the Horizon", L"file:The Legend of Heroes: Trails beyond the Horizon", L"file:The Legend of Heroes: Trails beyond the Horizon", L"file:The Legend of Heroes: Trails beyond the Horizon", L"file:The Legend of Heroes: Trails beyond the Horizon");
+	else if (mode == 31) s = LL14(L"file:空の軌跡 The 2nd", L"file:Trails in the Sky The 2nd", L"file:Les Sentiers du Ciel The 2nd", L"file:I Sentieri del Cielo The 2nd", L"file:Senderos del Cielo The 2nd", L"file:하늘의 궤적 The 2nd", L"file:空之轨迹 The 2nd", L"file:مسارات السماء The 2nd", L"file:Тропы в Небе The 2nd", L"file:Himmelsleitern The 2nd", L"file:Trilhas no Céu The 2nd", L"file:Paden in de Hemel The 2nd", L"file:Szlaki w Niebie The 2nd", L"file:Gökyüzü Patikaları The 2nd");
+	else if (mode == 32) s = LL14(L"file:空の軌跡 The 3rd", L"file:Trails in the Sky The 3rd", L"file:Les Sentiers du Ciel The 3rd", L"file:I Sentieri del Cielo The 3rd", L"file:Senderos del Cielo The 3rd", L"file:하늘의 궤적 The 3rd", L"file:空之轨迹 The 3rd", L"file:مسارات السماء The 3rd", L"file:Тропы в Небе The 3rd", L"file:Himmelsleitern The 3rd", L"file:Trilhas no Céu The 3rd", L"file:Paden in de Hemel The 3rd", L"file:Szlaki w Niebie The 3rd", L"file:Gökyüzü Patikaları The 3rd");
+	else if (mode == 33) s = LL14(L"file:英雄伝説 黎の軌跡", L"file:The Legend of Heroes: Trails through Daybreak", L"file:Légende des Héros : Les Sentiers de l'Aube", L"file:La Leggenda degli Eroi: I Sentieri dell'Alba", L"file:La Leyenda de los Héroes: Senderos del Amanecer", L"file:영웅전설 여의 궤적", L"file:英雄传说 黎之轨迹", L"file:أسطورة الأبطال: مسارات الفجر", L"file:Легенда героев: Тропы рассвета", L"file:Die Legende der Helden: Pfade des Tagesanbruchs", L"file:A Lenda dos Heróis: Trilhas do Amanhecer", L"file:De Legende van de Helden: Paden van het Ochtendgloren", L"file:Legenda Bohaterów: Szlaki Świtu", L"file:Kahramanlar Efsanesi: Şafak Patikaları");
+	else if (mode == 34) s = LL14(L"file:英雄伝説 黎の軌跡Ⅱ", L"file:The Legend of Heroes: Trails through Daybreak II", L"file:Légende des Héros : Les Sentiers de l'Aube II", L"file:La Leggenda degli Eroi: I Sentieri dell'Alba II", L"file:La Leyenda de los Héroes: Senderos del Amanecer II", L"file:영웅전설 여의 궤적 II", L"file:英雄传说 黎之轨迹Ⅱ", L"file:أسطورة الأبطال: مسارات الفجر II", L"file:Легенда героев: Тропы рассвета II", L"file:Die Legende der Helden: Pfade des Tagesanbruchs II", L"file:A Lenda dos Heróis: Trilhas do Amanhecer II", L"file:De Legende van de Helden: Paden van het Ochtendgloren II", L"file:Legenda Bohaterów: Szlaki Świtu II", L"file:Kahramanlar Efsanesi: Şafak Patikaları II");
+	else if (mode == 35) s = LL14(L"file:英雄伝説 界の軌跡", L"file:The Legend of Heroes: Trails beyond the Horizon", L"file:Légende des Héros : Au-delà de l'Horizon", L"file:La Leggenda degli Eroi: Oltre l'Orizzonte", L"file:La Leyenda de los Héroes: Más Allá del Horizonte", L"file:영웅전설 계의 궤적", L"file:英雄传说 界之轨迹", L"file:أسطورة الأبطال: ما وراء الأفق", L"file:Легенда героев: Тропы за горизонтом", L"file:Die Legende der Helden: Jenseits des Horizonts", L"file:A Lenda dos Heróis: Além do Horizonte", L"file:De Legende van de Helden: Voorbij de Horizon", L"file:Legenda Bohaterów: Szlaki za Horyzontem", L"file:Kahramanlar Efsanesi: Ufuk Ötesi Patikalar");
 	{
 		// file: は name と同じマーキー。相違メーターの手前、無ければ右端まで。
 		const int colon = s.Find(_T(':'));
@@ -30008,9 +30226,9 @@ void COggDlg::timerp()
 	}
 	else {
 		if (tcg < 50)
-			s.Format(LL14(L"Loop数:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"Boucle:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"Bucle:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"循环:%3d G:%3d:%02d.%02d", L"حلقة:%3d G:%3d:%02d.%02d", L"Петля:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"Pętla:%3d G:%3d:%02d.%02d", L"Döngü:%3d G:%3d:%02d.%02d"), loopcnt, tag, tbg, tcg);
+			s.Format(LL14(L"Loop数:%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"Boucles :%3d G:%3d:%02d.%02d", L"Loop:%3d G:%3d:%02d.%02d", L"Bucles:%3d G:%3d:%02d.%02d", L"루프수:%3d G:%3d:%02d.%02d", L"循环数:%3d G:%3d:%02d.%02d", L"حلقات:%3d G:%3d:%02d.%02d", L"Циклы:%3d G:%3d:%02d.%02d", L"Schleifen:%3d G:%3d:%02d.%02d", L"Loops:%3d G:%3d:%02d.%02d", L"Lussen:%3d G:%3d:%02d.%02d", L"Pętle:%3d G:%3d:%02d.%02d", L"Döngü:%3d G:%3d:%02d.%02d"), loopcnt, tag, tbg, tcg);
 		else
-			s.Format(LL14(L"Loop数:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"Boucle:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"Bucle:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"循环:%3d G:%3d:%02d %02d", L"حلقة:%3d G:%3d:%02d %02d", L"Петля:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"Pętla:%3d G:%3d:%02d %02d", L"Döngü:%3d G:%3d:%02d %02d"), loopcnt, tag, tbg, tcg);
+			s.Format(LL14(L"Loop数:%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"Boucles :%3d G:%3d:%02d %02d", L"Loop:%3d G:%3d:%02d %02d", L"Bucles:%3d G:%3d:%02d %02d", L"루프수:%3d G:%3d:%02d %02d", L"循环数:%3d G:%3d:%02d %02d", L"حلقات:%3d G:%3d:%02d %02d", L"Циклы:%3d G:%3d:%02d %02d", L"Schleifen:%3d G:%3d:%02d %02d", L"Loops:%3d G:%3d:%02d %02d", L"Lussen:%3d G:%3d:%02d %02d", L"Pętle:%3d G:%3d:%02d %02d", L"Döngü:%3d G:%3d:%02d %02d"), loopcnt, tag, tbg, tcg);
 		if (s != s_bannerPrevG && !s_bannerPrevG.IsEmpty()) {
 			const double factor = 1.0 - (0.7 * m_jacketFocus);
 			const BYTE ch = (BYTE)(239.0 * factor);
@@ -38417,6 +38635,7 @@ void COggDlg::plug(CString ff, KMPMODULE * mod)
 			g_pActiveLoadingWnd->SetRange(0, 1);
 			g_pActiveLoadingWnd->SetPos(1);
 		}
+		KpiEnumCache_NotifyEnumFinished();
 		return;
 	}
 
@@ -38437,6 +38656,7 @@ void COggDlg::plug(CString ff, KMPMODULE * mod)
 		FreeLibrary(hDLLk1[i]);
 	if (kpicnt > 0)
 		KpiEnumCache_Save(ff);
+	KpiEnumCache_NotifyEnumFinished();
 }
 void COggDlg::plugloop(CString ff)
 {
@@ -39406,7 +39626,7 @@ BOOL COggHelpDlg::OnInitDialog()
 		L"Przewodnik okna głównego", L"Ana pencere kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 

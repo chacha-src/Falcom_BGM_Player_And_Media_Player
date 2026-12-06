@@ -1,0 +1,86 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>波形与频率分析器</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/analyzer.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/analyzer.htm">English</a> &nbsp;|&nbsp; <a href="../fr/analyzer.htm">Français</a> &nbsp;|&nbsp; <a href="../it/analyzer.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/analyzer.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/analyzer.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/analyzer.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/analyzer.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/analyzer.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/analyzer.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/analyzer.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/analyzer.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/analyzer.htm">Türkçe</a></div>
+
+<h1>波形与频率分析器</h1>
+
+<p class="lead">分析器是用来「看」正在发声的声音的界面。上方是波形和电平表，下方是频率和左右宽度。外观有好几种可选，可以换成自己看惯的风格。</p>
+<div class="shot">
+<img src="../img/analyzer.png" alt="波形与频率分析器">
+<p class="cap">波形与频率分析器</p>
+</div>
+<h2>上半部分 — 波形</h2>
+<p>最新的波形不是从右端开始，而是从电平表（以及左右平衡表）的左侧开始。波形不会藏到表的下面，因此起点与实际波形是对齐的。</p>
+<ul>
+<li><b>滚动波形</b> …… 声波向旁边流动。速度可从右键菜单更改。</li>
+<li><b>包络</b> …… 把幅度涂满的、类似录音软件的波形。</li>
+<li><b>中央 / 宽度</b> …… 分两行观看正中的声音和左右展开。</li>
+<li><b>响度历史</b> …… 平均大小，以及作参考的线。</li>
+<li><b>停住波形来看</b> …… 把波的起点对齐，看起来像是停住的。</li>
+<li><b>余辉波形</b> …… 用同样的对齐方式，再叠上残像。</li>
+</ul>
+<h2>右端的表</h2>
+<ul>
+<li><b>电平表</b> …… 平均大小，以及曾经达到的最大标记。右键单击「表」或按 <kbd>M</kbd> 可以关掉。</li>
+<li><b>左右平衡</b> …… 左右是否整齐。即使关掉电平，这个表仍会留下。两个都显示时，平衡在电平的左侧；只关掉电平时，它会移到右端。</li>
+<li>波形的滚动，从当前显示着的表的左端开始。</li>
+</ul>
+<h2>下半部分 — 频率与左右宽度</h2>
+<p>从右键菜单「下部显示」中选择。换成简易 3D 后，同样的种类也能画出来。</p>
+<ul>
+<li><b>频率特性</b> …… 从低音到高音的峰。也可以选择常见的外观（Ozone / Cubase / SPAN 等）。</li>
+<li><b>按频段的条形图</b> …… 把低音到高音分成频段后，当前的平衡。适合用来看房间里的听感。</li>
+<li><b>频谱图</b> …… 随着时间推进，低音到高音如何变化的地图。</li>
+<li><b>左右的运动</b> …… 左右同向时看起来是竖着动，反向时是横着动。</li>
+<li><b>宽度（密度）</b> …… 可以看出左右展开了多少，以及是否靠向中央。</li>
+<li><b>按频段的左右</b> …… 用来确认「只有低音的左右偏了」这类情况。</li>
+<li><b>按频段的偏差</b> …… 看每个频段的左右是同向还是反向。</li>
+</ul>
+<h2>排列方式（布局）</h2>
+<p>在频率特性中，可从右键菜单选择叠画／上下分割／左右分割／2x2／2x4。想把声道较多的音源一个一个看时很方便。</p>
+<h2>EQ 叠加</h2>
+<p>可以把 <a href="eq.htm">均衡器与环境模型</a> 的 15 个滑块叠在频率的峰上显示。可以一眼看出「现在动的滑块作用在哪一座峰上」，调整 EQ 就轻松得多。</p>
+<h2>按键操作</h2>
+<table class="grid">
+<tr><th>键</th><th>作用</th></tr>
+<tr><td><kbd>W</kbd></td><td>按顺序切换上部的绘制种类</td></tr>
+<tr><td><kbd>S</kbd></td><td>按顺序切换下部的绘制种类</td></tr>
+<tr><td><kbd>M</kbd></td><td>显示或隐藏电平表（左右平衡仍保留）</td></tr>
+<tr><td><kbd>F</kbd></td><td>冻结（停住显示）</td></tr>
+<tr><td><kbd>P</kbd></td><td>切换峰值保持</td></tr>
+<tr><td><kbd>E</kbd></td><td>切换 EQ 叠加</td></tr>
+<tr><td><kbd>Space</kbd> / 双击</td><td>重置峰值</td></tr>
+</table>
+<h2>用鼠标读取</h2>
+<p>鼠标悬停在显示上时，会用数字给出该处的高度（从低到高）和大小。分割显示时，给出的是光标下面那一块面板的值。</p>
+<h2>简易 3D</h2>
+<p>可从右键菜单「上面板显示」「下面板显示」切换到 Soft3D。拖动改变视角，滚轮缩放，按 <kbd>0</kbd> 重置视角。波形、条形图和宽度显示，都可以用同样的种类看成立体。</p>
+<h2>保存为图像</h2>
+<p>使用 <a href="tools.htm">各种附属工具</a> 的「频谱封面」，可以把分析器的显示保存为图像。想把曲子的气氛留成一幅图时可以用。</p>
+<div class="tip"><span class="label">提示</span>
+<p>即使移动显示，声音也不容易中断。也支持亚克力（模糊）显示。开启亚克力时，波形仍从表的左侧滚动，表带则叠画上去。</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>在播放列表中右键单击曲子，可以直接从那里打开分析器。<a href="pianoroll.htm">用钢琴卷帘看声音</a> 也可以同样打开。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="eq.htm">均衡器与环境模型</a></li><li><a href="pianoroll.htm">用钢琴卷帘看声音</a></li><li><a href="mp-seek.htm">怎样看进度条</a></li><li><a href="tools.htm">各种附属工具</a></li><li><a href="acrylic.htm">亚克力显示与右键菜单</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="lyrics.htm">显示歌词</a></span>
+<span class="next">下一页: <a href="pianoroll.htm">用钢琴卷帘看声音</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

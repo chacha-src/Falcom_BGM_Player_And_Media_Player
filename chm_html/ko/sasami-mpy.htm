@@ -1,0 +1,121 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .mpy 명령(전부)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">목차</a></div>
+<div class="langbar"><a href="../ja/sasami-mpy.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpy.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpy.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpy.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpy.htm">Español</a> &nbsp;|&nbsp; <b>한국어</b> &nbsp;|&nbsp; <a href="../zh/sasami-mpy.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mpy.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mpy.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mpy.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpy.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mpy.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mpy.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mpy.htm">Türkçe</a></div>
+
+<h1>SASAMI .mpy 명령(전부)</h1>
+
+<p class="lead">kbsasami가 .mpy를 SMF로 전개하여 울릴 때의 명령을 전부 싣습니다. 64트랙이나 이중 포트는 <a href="sasami-mpw2.htm">.mpw2의 차이</a>, VST 바인드는 <a href="sasami-mpsmv.htm">.mpsmv의 차이</a>입니다.</p>
+<h2>파일의 형태</h2>
+<ul>
+<li>매직 없음(앞은 트랙 포인터). 판 바이트 0x80/0x81(예 0x33 0x75).</li>
+<li>0x82=이중 MIDI 포트, 0x83=wide(1이면 64트랙). 클래식 .mpy는 32트랙·16bit 포인터(ch0은 오프셋 0, ch32 이후는 0x100).</li>
+<li>곡 이름은 0x160부터 Shift-JIS 64×3(타이틀／작가／코멘트).</li>
+<li>스트림은 0x200 부근부터. 주소는 파일 오프셋+0x1000.</li>
+<li>명령은 기본적으로 3바이트. cmd13/14/15와 37, 46, 47은 4바이트. cmd36/40은 가변 길이.</li>
+<li>점프(cmd10/24)의 오퍼랜드는 16bit 절대(0x1xxx). 0xF0으로 트랙 종료.</li>
+</ul>
+<h2>맵</h2>
+<p>재생 시의 GS/XG/55/88 등은 <code>kbsasami.midimode</code>와 재생 목록 「Sasami☆Mi 음원 모드」입니다. 같은 번호의 명령이라도 88map에서는 b1, 55map에서는 b2를 쓰는 것이 있습니다(cmd2/5/7/12).</p>
+<h2>바이너리 명령(전부)</h2>
+<table class="grid">
+<tr><th>cmd</th><th>길이</th><th>이름</th><th>작용</th></tr>
+<tr><td>0</td><td>—</td><td>종료</td><td>트랙 정지. 도중에 두지 않습니다.</td></tr>
+<tr><td>1</td><td>3</td><td>NOTE</td><td>앞 음 오프→노트 온. b1=음, b2=대기. 벨로시티는 cmd19. Composer의 음표.</td></tr>
+<tr><td>2</td><td>3</td><td>PROG</td><td>프로그램. 88은 b1, 55/GM은 b2. <code>@n</code> / <code>@n:m</code> / <code>@PROG</code>.</td></tr>
+<tr><td>3</td><td>3</td><td>TIE</td><td>음을 늘리기만 합니다(대기 b2). <code>^</code>.</td></tr>
+<tr><td>4</td><td>3</td><td>MASTERVOL</td><td>GS LCD+GS 40 00 04+GM Master. 전체 음량.</td></tr>
+<tr><td>5</td><td>3</td><td>TRACKVOL</td><td>CC7. 88=b1, 55=b2. <code>v</code> / <code>@V</code> / 악보 Vol.</td></tr>
+<tr><td>6</td><td>3</td><td>MOD</td><td>CC1(MICP 경로). Composer의 <code>@MOD</code>는 cmd41.</td></tr>
+<tr><td>7</td><td>3</td><td>BANK</td><td>CC0/32. 맵에서 b1/b2를 나누어 씁니다. <code>@BANK</code> / <code>@n:m</code>의 뱅크.</td></tr>
+<tr><td>8</td><td>3</td><td>REST</td><td>앞 음을 오프하고 대기. <code>r</code>. ch10의 <code>r</code>는 라이드가 되는 방언이 있습니다.</td></tr>
+<tr><td>9</td><td>3</td><td>TEMPO</td><td>w1=T. SMF 메타 0x51. <code>t</code> / <code>T</code>.</td></tr>
+<tr><td>10</td><td>3</td><td>JUMP</td><td>w1=절대 주소. 0xF0=종료. 뒤쪽 점프는 루프 시작으로 기록. <code>J</code>.</td></tr>
+<tr><td>11</td><td>3</td><td>PITCH</td><td>피치 벤드 14bit(b1,b2). <code>@P</code> / 악보 Pitch.</td></tr>
+<tr><td>12</td><td>3</td><td>PAN</td><td>CC10. 88은 b2, 그 밖은 b1. <code>P64</code>.</td></tr>
+<tr><td>13</td><td>4</td><td>LAREV</td><td>GS SysEx 10 00 01 + 3바이트. <code>@L</code> 계열.</td></tr>
+<tr><td>14</td><td>4</td><td>REVERB</td><td>GS/XG 리버브 타입·레벨. b1/b2/b3.</td></tr>
+<tr><td>15</td><td>4</td><td>CHORUS</td><td>GS/XG 코러스.</td></tr>
+<tr><td>16</td><td>3</td><td>WHAT1 / H</td><td>원판은 내부 스텁(MIDI를 내지 않음). MICP의 <code>H</code>.</td></tr>
+<tr><td>17</td><td>3</td><td>REV SEND</td><td>CC91。<code>I</code> / <code>@REV</code>。</td></tr>
+<tr><td>18</td><td>3</td><td>CHO SEND</td><td>CC93。<code>@CHO</code>。</td></tr>
+<tr><td>19</td><td>3</td><td>VEL</td><td>이후의 노트 벨로시티. <code>v</code>의 일부.</td></tr>
+<tr><td>20</td><td>3</td><td>PEDON</td><td>CC64=127。<code>@PEDON</code>。</td></tr>
+<tr><td>21</td><td>3</td><td>PEDOFF</td><td>CC64=0。<code>@PEDOFF</code>。</td></tr>
+<tr><td>22</td><td>3</td><td>WHAT2</td><td>원판 내부 워크만.</td></tr>
+<tr><td>23</td><td>3</td><td>LOOP START</td><td>횟수 b1을 스택에. <code>|:n</code>.</td></tr>
+<tr><td>24</td><td>3</td><td>LOOP END</td><td>횟수를 줄이고, 남으면 dest로. 다하면 다음으로. <code>:|</code>.</td></tr>
+<tr><td>25</td><td>3</td><td>NOP</td><td>3바이트 건너뛰기.</td></tr>
+<tr><td>26</td><td>3</td><td>PICH2</td><td>RPN 피치 벤드 폭(CC101/100/6).</td></tr>
+<tr><td>27</td><td>3</td><td>WHAT4</td><td>CC6의 계속+RPN null.</td></tr>
+<tr><td>28</td><td>3</td><td>TITL</td><td>헤더 0xC0부터 11문자를 GS LCD로.</td></tr>
+<tr><td>29</td><td>3</td><td>KAKU1</td><td>드럼 파트. XG는 CC0, GS는 40 1x 15.</td></tr>
+<tr><td>30</td><td>3</td><td>KAKU2</td><td>GS 40 1x 30。</td></tr>
+<tr><td>31</td><td>3</td><td>KAKU3</td><td>GS 40 1x 36。</td></tr>
+<tr><td>32</td><td>3</td><td>KAKU4</td><td>GS 40 1x 32。</td></tr>
+<tr><td>33</td><td>3</td><td>KAKU5</td><td>GS 40 1x 33。</td></tr>
+<tr><td>34</td><td>3</td><td>EXPR</td><td>CC11. <code>@EXP</code> / 악보 Exp.</td></tr>
+<tr><td>35</td><td>3</td><td>MD5588</td><td>XG만 CC32=b1+1, CC0=0.</td></tr>
+<tr><td>36</td><td>가변</td><td>SYSEX</td><td>0xF0..0xF7을 그대로, 또는 GS 체크섬 포함. <code>@EX</code>. 끝 0xFF.</td></tr>
+<tr><td>37</td><td>4</td><td>NRPN</td><td>CC99/98/6。<code>@NRPN msb,lsb,data</code>。</td></tr>
+<tr><td>38</td><td>3</td><td>PORT1</td><td>이후 이 트랙을 MIDI 포트2로.</td></tr>
+<tr><td>39</td><td>3</td><td>MAPKILL</td><td>b1이 현재 맵과 일치하면 트랙 종료(기종 전용 파트).</td></tr>
+<tr><td>40</td><td>가변</td><td>MAP SYSEX</td><td>태그 열이 현재 맵에 맞을 때만 SysEx.</td></tr>
+<tr><td>41</td><td>3</td><td>CC</td><td>임의 CC b1=번호, b2=값. <code>@CC</code>(Composer는 .mpsmv).</td></tr>
+<tr><td>42</td><td>3</td><td>PROG2</td><td>XG/신GM용 프로그램.</td></tr>
+<tr><td>43</td><td>3</td><td>BANK2</td><td>XG CC32 / 신GM CC0.</td></tr>
+<tr><td>44</td><td>3</td><td>VOL2</td><td>XG/신GM의 CC7.</td></tr>
+<tr><td>45</td><td>3</td><td>PAN2</td><td>XG/신GM의 CC10.</td></tr>
+<tr><td>46</td><td>4</td><td>SOFTVIB</td><td>mode, delay, depth. 손으로 쓰기용. Composer의 <code>@SVIB</code>는 세분화.</td></tr>
+<tr><td>47</td><td>4</td><td>PORTA</td><td>semi+64, delay, glide. 손으로 쓰기용. <code>@SPORTA</code>는 세분화.</td></tr>
+</table>
+<h2>Composer / MML(클래식 .mpy)</h2>
+<table class="grid">
+<tr><th>Composer / MML</th><th>나오는 명령</th><th>메모</th></tr>
+<tr><td><code>#n</code> / <code>[midiCh:dataArea]</code></td><td>트랙+MIDI ch</td><td>1..32. DO--.MPY 형식도 가능</td></tr>
+<tr><td><code>TIT"…"</code></td><td>헤더+cmd28</td><td>Shift-JIS</td></tr>
+<tr><td><code>cdefgab</code>, 점, 셋잇단음표 <code>(3</code></td><td>cmd1</td><td>드럼 ch10은 s/b/h 방언</td></tr>
+<tr><td><code>r</code></td><td>cmd8</td><td>ch10에서는 라이드가 되는 경우가 있습니다</td></tr>
+<tr><td><code>^</code></td><td>cmd3</td><td></td></tr>
+<tr><td><code>t</code> / <code>T</code></td><td>cmd9</td><td>악보 Tempo</td></tr>
+<tr><td><code>v</code> / <code>@V</code></td><td>cmd5 / cmd19</td><td>Vol 스트립</td></tr>
+<tr><td><code>P</code></td><td>cmd12</td><td>0=왼쪽 64=중앙 127=오른쪽. 부값 <code>P64:85</code>는 무시</td></tr>
+<tr><td><code>@P</code></td><td>cmd11</td><td>14bit, 8192=중앙. Pitch 스트립</td></tr>
+<tr><td><code>@n</code> / <code>@n:m</code></td><td>cmd2（±cmd7）</td><td>프로그램:뱅크</td></tr>
+<tr><td><code>@PROG</code> / <code>@BANK</code></td><td>cmd2 / cmd7</td><td>VST용으로 쓰면 .mpsmv가 됩니다</td></tr>
+<tr><td><code>@METER</code> / <code>@TS</code></td><td>(본문에는 나오지 않음)</td><td>박자는 .mpsmv. 클래식에서는 무시되기 쉽습니다</td></tr>
+<tr><td><code>@RPN</code></td><td>RPN 열</td><td>악보 Exc/RPN</td></tr>
+<tr><td><code>@NRPN</code></td><td>cmd37</td><td></td></tr>
+<tr><td><code>@EX</code></td><td>cmd36</td><td>이름 또는 F0…F7</td></tr>
+<tr><td><code>@PEDON</code> / <code>@PEDOFF</code></td><td>cmd20 / 21</td><td></td></tr>
+<tr><td><code>|:n</code> … <code>:|</code></td><td>cmd23 / 24</td><td>1단이면 .mpy. 2단 이상은 .mpw2</td></tr>
+<tr><td><code>｛:n … ｝:</code></td><td>텍스트 전개</td><td>클래식은 늘어놓습니다. 네이티브 저장은 .mpsmv</td></tr>
+<tr><td><code>Q</code> / <code>J</code></td><td>cmd10</td><td>소프트 루프. 0xE000은 곡 앞의 |: 로 패치</td></tr>
+<tr><td><code>@SVIB</code> 류</td><td>세분화(cmd11/5/12)</td><td>cmd46을 쓰지 않습니다. 형식도 이것만으로는 바뀌지 않습니다</td></tr>
+<tr><td><code>;MIDI</code></td><td>MIDI 모드</td><td>OPNA 행이 없으면 MIDI</td></tr>
+</table>
+<h2>Composer가 .mpy를 고를 때</h2>
+<p>VST 바인드 없음, 네이티브 <code>｛:</code> 없음, <code>@CC</code> 류 없음, 루프 중첩 1단까지. 악보 Save As에서도 같은 규칙입니다.</p>
+<div class="tip"><span class="label">힌트</span>
+<p>kbsasami는 cmd41/46/47도 .mpy로 해석할 수 있습니다. Composer의 <code>@CC</code> 류는 호환을 위해 .mpsmv+cmd41로 합니다. <code>@SVIB</code>는 어느 형식이든 세분화이며 cmd46/47은 내지 않습니다.</p>
+</div>
+<div class="related"><span class="label">함께 보기</span><ul><li><a href="sasami-composer.htm">작곡 「Sasami☆Mi」</a></li><li><a href="sasami-fpy.htm">SASAMI .fpy 명령(전부)</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — .fpy에서의 차이</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — .mpy에서의 차이</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — .mpw2에서의 차이</a></li><li><a href="kpi.htm">KPI 플러그인으로 지원 형식 늘리기</a></li><li><a href="formats.htm">지원 형식과 지원 타이틀</a></li><li><a href="midi-monitor.htm">FM/MIDI 모니터</a></li><li><a href="vst-midi.htm">.mid를 VST 음원으로 울리기</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 이전: <a href="sasami-fpy2.htm">SASAMI .fpy2 — .fpy에서의 차이</a></span>
+<span class="next">다음: <a href="sasami-mpw2.htm">SASAMI .mpw2 — .mpy에서의 차이</a> &#187;</span>
+<span class="up"><a href="index.htm">목차</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">미디어 플레이어 「Raira」 (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

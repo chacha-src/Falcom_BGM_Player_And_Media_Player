@@ -1,0 +1,63 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Sürekli çalma çapraz geçişi</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/crossfade.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/crossfade.htm">English</a> &nbsp;|&nbsp; <a href="../fr/crossfade.htm">Français</a> &nbsp;|&nbsp; <a href="../it/crossfade.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/crossfade.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/crossfade.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/crossfade.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/crossfade.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/crossfade.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/crossfade.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/crossfade.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/crossfade.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/crossfade.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>Sürekli çalma çapraz geçişi</h1>
+
+<p class="lead">Sürekli çalma açıkken parçanın sonunda sonrakini belirtilen saniye kadar üst üste bindirip doğal geçiş olur. Partide sürekli akıtmak veya parçalar arası sessizlik rahatsız ediyorsa işe yarar.</p>
+<h2>Kullanım</h2>
+<ol>
+<li><a href="mp-transport.htm">Çalma, durdurma ve ses düzeyi</a> içindeki "Sürekli çalma"yı açın. Bu önkoşuldur.</li>
+<li>Çapraz geçiş kutusunu işaretleyin. Ana ekrandan da medya oynatıcı ekranından da ayarlanır.</li>
+<li>Bindirme saniyesini girin. Ondalık da olur. Öntanımlı 5,00 saniyedir.</li>
+<li>Öylece dinleyince parçanın sonunda sonraki parça üstüne biner.</li>
+</ol>
+<h2>Parçaların bağlanışı</h2>
+<ul>
+<li>Parçanın sonu yaklaşınca sonraki parça arkada usulca açılır.</li>
+<li>Belirtilen saniye boyunca şimdiki parça ile sonraki yumuşakça karışır. İkisi de fazla küçülmediği için ses düzeyi çökmez.</li>
+<li>Karışım bitince sonraki parça asıl çalma olur. Bu sırada çalma listesinin ♪ işareti, kapak, süre ve etiket sütunları da güncellenir.</li>
+<li>Kanal işareti (yeşil <b>MONO</b> / <b>LR</b> / <b>2.1</b>…) de sonraki parça arkada açıldığı anda kesinleşip listeye eklenir. VST MIDI ve m4a gibi başlıktan anlaşılamayan biçimlerde de olağan çalmayla aynı işaret çıkar.</li>
+<li>Video satırları ve çalınamayan satırlar atlanır, sonraki ses parçasına geçilir.</li>
+</ul>
+<h2>Yazma çapraz geçişinden farkı</h2>
+<table class="grid">
+<tr><th></th><th>Sürekli çalma çapraz geçişi</th><th>Yazma çapraz geçişi</th></tr>
+<tr><td>Amaç</td><td>Dinlerken kesintiyi kaldırmak</td><td>Tek dosyada bağlayıp kaydetmek</td></tr>
+<tr><td>Ayar yeri</td><td>Ana ekran / medya oynatıcının kutusu ve saniyesi</td><td><a href="export.htm">Ses dışa aktarma (WAV / mp3 / FLAC)</a> içinde</td></tr>
+<tr><td>Sonuç</td><td>Yalnızca o andaki ses değişir</td><td>Dosya oluşur</td></tr>
+</table>
+<h2>Bağlanan sesi olduğu gibi kaydetmek</h2>
+<p><a href="wav-save.htm">WAV olarak kaydetme</a> ile birlikte kullanılınca "denetim" kipi olur.</p>
+<ul>
+<li>İlk çalınan parça adının WAV dosyasına olduğu gibi eklenmeye devam eder.</li>
+<li>Çıktı daha temiz bir WAV'a sabitlenir. Duyulan sesin olduğu gibi kalanıdır.</li>
+<li>Durdurunca o dosya kesinleşir.</li>
+</ul>
+<div class="tip"><span class="label">İpucu</span>
+<p>Parçalar arası bağı iyileştirmek için <a href="bpm.htm">BPM ölçme</a> ile tempo ölçülüp çapraz geçiş saniyesine yansıtılırsa vuruş uyumlu geçiş kolaylaşır. <a href="tools.htm">Yan araçlar</a> içindeki "tonu kesinleştir / Camelot uyumu" ile tonu uyumlu parçayı sonraya koymak da etkilidir.</p>
+</div>
+<div class="note"><span class="label">Not</span>
+<p>Çapraz geçiş sırasında iki parça kadar ses üretildiği için eski bilgisayarlarda biraz ağırlaşabilir. Ses kesiliyorsa <a href="render.htm">İşleme ayarları</a>nda arabelleği büyütün.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="mp-transport.htm">Çalma, durdurma ve ses düzeyi</a></li><li><a href="export.htm">Ses dışa aktarma (WAV / mp3 / FLAC)</a></li><li><a href="wav-save.htm">WAV olarak kaydetme</a></li><li><a href="bpm.htm">BPM ölçme</a></li><li><a href="render.htm">İşleme ayarları</a></li><li><a href="playlist.htm">Çalma listesini kullanma</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="tempo-pitch.htm">Tempo ve perdeyi değiştirme</a></span>
+<span class="next">Sonraki: <a href="details.htm">Çalma ayrıntıları</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

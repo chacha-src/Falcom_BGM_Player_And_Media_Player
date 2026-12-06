@@ -1,0 +1,74 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="nl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Een .mid laten klinken met een VST-geluidsbron</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhoud</a></div>
+<div class="langbar"><a href="../ja/vst-midi.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/vst-midi.htm">English</a> &nbsp;|&nbsp; <a href="../fr/vst-midi.htm">Français</a> &nbsp;|&nbsp; <a href="../it/vst-midi.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/vst-midi.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/vst-midi.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/vst-midi.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/vst-midi.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/vst-midi.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/vst-midi.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/vst-midi.htm">Português</a> &nbsp;|&nbsp; <b>Nederlands</b> &nbsp;|&nbsp; <a href="../pl/vst-midi.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/vst-midi.htm">Türkçe</a></div>
+
+<h1>Een .mid laten klinken met een VST-geluidsbron</h1>
+
+<p class="lead">Een .mid (of .midi / .kar / .rmi) op de afspeellijst laat u klinken met een VST-geluidsbron zoals SOUND Canvas VA of S-YXG50. Dat staat los van <a href="vst.htm">Een geluidsbron laten klinken via de VST-host</a>, waarbij u in realtime op toetsen speelt. Dit zijn de instellingen om „een nummerbestand met VST uit te voeren”.</p>
+<div class="shot">
+<img src="../img/vst-host.png" alt="MIDI-ingang en partijen in de VST-host">
+<p class="cap">MIDI-ingang en partijen in de VST-host</p>
+</div>
+<h2>Voorbereiding (weergave-instellingen)</h2>
+<ol>
+<li>Open <a href="render.htm">Weergave-instellingen</a>.</li>
+<li>Kies bij „MIDI-weergave” <b>VST eerst</b> (blijft KPI eerst aan, dan gaat het niet naar de VST-kant).</li>
+<li>Wijs bij „GS VST” het bestand of de map van een GS-geluidsbron aan (zoals SC-VA).</li>
+<li>Wijs bij „XG VST” een XG-geluidsbron aan (zoals S-YXG50).</li>
+<li>Zoek zo nodig de plug-ins opnieuw met „Opnieuw”. Er kan een wachtscherm verschijnen: „VST-plug-ins worden gezocht…”.</li>
+</ol>
+<h2>Welke van GS en XG wordt gebruikt</h2>
+<ul>
+<li>Staat er in het nummer <b>XG System On</b> (een XG-reset) → <b>XG VST</b></li>
+<li>Ontbreekt die → <b>GS VST</b></li>
+<li>Is er maar één opgegeven, dan speelt die kant zowel GS als XG af.</li>
+<li>Zijn ze allebei leeg, dan wordt het de MIDI-uitvoer van Windows. Zonder geluidsbron blijft het aan de kant van deze speler stil, maar het nummer loopt wel tot het eind door.</li>
+</ul>
+<h2>32 partijen (poort A / poort B)</h2>
+<p>Een nummer met 32 partijen laat de eerste 16 en de laatste 16 op aparte geluidsbronnen klinken. Welke partij de drums zijn, volgt de opgave van het nummer. A01–A16 / B01–B16 van de <a href="midi-monitor.htm">MIDI-monitor</a> gebruiken dezelfde verdeling.</p>
+<h2>Eens afspelen</h2>
+<ol>
+<li>Zet het .mid-bestand op de afspeellijst.</li>
+<li>Dubbelklik (of kies afspelen).</li>
+<li>Verschijnt op de banner iets als <code>file:mid VST (32)</code> of <code>file:mid VST (64)</code>, dan klinkt het via VST. Zonder VST wordt het <code>file:mid MIDI Mapper</code>.</li>
+<li>Begint het afspelen (of het vooruitlezen van <a href="crossfade.htm">crossfade bij doorlopend afspelen</a>), dan komt op het teken van de afspeellijst een groen <b>LR</b> (en dergelijke). MIDI kent de kanalen niet uit de header alleen, dus ze staan vast nadat het bestand is geopend.</li>
+</ol>
+<p>De speelduur wordt getoond inclusief tempowisselingen. Na het nummer kan een korte nagalm blijven hangen.</p>
+<h2>De uitvoering bekijken</h2>
+<p>Opent u tijdens het klinken de <a href="midi-monitor.htm">MIDI-monitor</a>, dan ziet u klankkleur, volume en effect van 32 partijen in realtime. Naast <a href="pianoroll.htm">Geluid bekijken op de pianorol</a> is dat handig.</p>
+<h2>Het hoofdprogramma is x64, het verschil aan de plug-inkant is ogghost32</h2>
+<p>Het hoofdprogramma van de speler is x64. Een 64-bit-VST (zoals SC-VA x64) leest het hoofdprogramma rechtstreeks. Alleen een 32-bit-VST start IPC van x86. De projectnaam is KpiHost32, de bestandsnaam is <code>ogghost32.exe</code>. Zet die naast het programmabestand. Verschijnt „De host kon niet worden geopend”, kijk dan eerst of dat bestand er is. Het is hetzelfde mechanisme als <a href="kpi.htm">Meer formaten via KPI-plug-ins</a>.</p>
+<h2>Het verschil met de VST-host</h2>
+<table class="grid">
+<tr><th></th><th>Deze pagina (een .mid afspelen)</th><th>VST-host</th></tr>
+<tr><td>Doel</td><td>Een SMF op de afspeellijst laten klinken</td><td>In realtime vanaf de toetsen laten klinken</td></tr>
+<tr><td>Hoe u het opent</td><td>GS/XG VST in de weergave-instellingen</td><td>De knop „VST” onderaan</td></tr>
+<tr><td>Waar de instellingen staan</td><td>GS VST / XG VST / VST eerst</td><td>Het bedradingsdoek en de voorinstellingen</td></tr>
+</table>
+<div class="tip"><span class="label">Tip</span>
+<p>Staat er geen .mid in de projectmap, dan kan verschijnen: „MIDI niet gevonden. Exporteer een .mid naar dezelfde map.”</p>
+</div>
+<div class="note"><span class="label">Let op</span>
+<p>Verschijnt „VST MIDI kon niet worden geopend.”, controleer dan op volgorde het pad van de opgegeven DLL, of 32-bit en 64-bit niet door elkaar lopen, en of <code>ogghost32.exe</code> er is.</p>
+</div>
+<div class="related"><span class="label">Zie ook</span><ul><li><a href="render.htm">Weergave-instellingen</a></li><li><a href="midi-monitor.htm">FM/MIDI-monitor</a></li><li><a href="vst.htm">Een geluidsbron laten klinken via de VST-host</a></li><li><a href="kpi.htm">Meer formaten via KPI-plug-ins</a></li><li><a href="playlist.htm">De afspeellijst gebruiken</a></li><li><a href="crossfade.htm">Crossfade bij doorlopend afspelen</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Vorige: <a href="vst.htm">Een geluidsbron laten klinken via de VST-host</a></span>
+<span class="next">Volgende: <a href="remote.htm">Bedienen vanaf een telefoon of pc</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhoud</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Mediaspeler „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

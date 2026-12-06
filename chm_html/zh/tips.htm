@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>一点小窍门</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/tips.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/tips.htm">English</a> &nbsp;|&nbsp; <a href="../fr/tips.htm">Français</a> &nbsp;|&nbsp; <a href="../it/tips.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/tips.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/tips.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/tips.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/tips.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/tips.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/tips.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/tips.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/tips.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/tips.htm">Türkçe</a></div>
+
+<h1>一点小窍门</h1>
+
+<p class="lead">这里收集了「知道了会有好处」的小事。也可以当作遇到困难时的确认处。</p>
+<h2>没有声音，或声音不对</h2>
+<dl>
+<dt>根本没有声音</dt>
+<dd>请确认 <a href="render.htm">渲染设置</a> 的播放设备。若在 Windows 的混音器里这个应用被静音，启动时会给出警告。</dd>
+<dt>声音断断续续</dt>
+<dd>请在 <a href="render.htm">渲染设置</a> 里把缓冲调大。正在使用 <a href="crossfade.htm">连续播放交叉淡化</a> 或录像时，负载会变高。</dd>
+<dt>把音量开大了还不够</dt>
+<dd>本体的音量、<a href="eq.htm">均衡器与环境模型</a> 的主音量、扩展音量是不同的系统。请三个都确认。</dd>
+<dt>声音发闷，或奇怪的效果一直开着</dt>
+<dd>请看 <a href="djpad.htm">用 DJ 垫来玩</a> 的滤波器或 Kill 是否还留着，以及 <a href="eq.htm">均衡器与环境模型</a> 的环境模型是否开着。</dd>
+<dt>用单声道听时声音发薄</dt>
+<dd>请看 <a href="protools.htm">整理声音的工具</a> 的左右平衡，再调整宽度。</dd>
+</dl>
+<h2>找不到曲子</h2>
+<ul>
+<li>若是游戏 BGM，请确认 <a href="folder-setup.htm">游戏文件夹设置</a>。</li>
+<li>播放列表的缺失标记，可以用 <a href="playlist.htm">使用播放列表</a> 的缺失文件确认一次性修好。</li>
+<li>请看外接驱动器的盘符有没有变。</li>
+</ul>
+<h2>记住会方便的联系</h2>
+<ul>
+<li><a href="bpm.htm">测量 BPM</a> → 节拍网格、<a href="crossfade.htm">连续播放交叉淡化</a> 的秒数、<a href="djpad.htm">用 DJ 垫来玩</a> 的 ±拍</li>
+<li>调性确定 → 用 Camelot 相性提出下一首的候选，调性 → EQ 建议</li>
+<li><a href="tags.htm">编辑标签</a> → <a href="lyrics.htm">显示歌词</a> 的网络获取、<a href="smart-lib.htm">智能播放列表与资料库树</a> 的条件</li>
+<li><a href="mp-cues.htm">提示点、A-B、练习速度</a> → 用 A-B／提示点素材包来切出</li>
+<li><a href="prompt.htm">用演奏提示推动曲子</a> → 在 <a href="export.htm">音频导出（WAV / mp3 / FLAC）</a> 的「应用提示的执行」里反映到文件</li>
+<li><a href="sasami-composer.htm">作曲「Sasami☆Mi」</a> → <a href="sasami-arrange.htm">自动伴奏</a> → 播放列表 → <a href="kpi.htm">kbsasami</a> → <a href="midi-monitor.htm">FM/MIDI 监视器</a>（FM 是键盘，MIDI 是 32 声部）</li>
+<li>第一次打开 <a href="games.htm">附加</a> 时会载入图像和曲子 → <a href="tactics.htm">正统战术「Raira X」</a> 在据点安排好再出战</li>
+</ul>
+<h2>可以按每首曲子记住的东西</h2>
+<p>BPM、拍的偏移、调性会按每首曲子保存在 <code>SongParams.dat</code> 里，下次播放时会回来。</p>
+<p>音量和 EQ 等设置，打开「按每首曲子保存设置」后，会保存到带 ★ 的曲子上。取消勾选时，会先把当时的设置保存到那首曲子，然后再变为无效。</p>
+<h2>不小心删掉的时候</h2>
+<p>若删掉了播放列表的行，用右键单击的「撤销删除」只能退回一步。不能退回好几步，因此一发现就马上执行。</p>
+<div class="tip"><span class="label">提示</span>
+<p>在界面里拿不准时，请先在当场右键单击。能做的事会列成一览。「操作指南」也在大多数右键菜单里。请看 <a href="help-buttons.htm">各界面的「？」操作指南</a>。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="help-buttons.htm">各界面的「？」操作指南</a></li><li><a href="render.htm">渲染设置</a></li><li><a href="playlist.htm">使用播放列表</a></li><li><a href="bpm.htm">测量 BPM</a></li><li><a href="update.htm">检查更新</a></li><li><a href="sasami-composer.htm">作曲「Sasami☆Mi」</a></li><li><a href="tactics.htm">正统战术「Raira X」</a></li><li><a href="games.htm">附加小游戏</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="help-buttons.htm">各界面的「？」操作指南</a></span>
+<span class="next">下一页: <a href="update.htm">检查更新</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

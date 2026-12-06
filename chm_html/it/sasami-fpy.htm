@@ -1,0 +1,111 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="it">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Comandi SASAMI .fpy (tutti)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommario</a></div>
+<div class="langbar"><a href="../ja/sasami-fpy.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-fpy.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-fpy.htm">Français</a> &nbsp;|&nbsp; <b>Italiano</b> &nbsp;|&nbsp; <a href="../es/sasami-fpy.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-fpy.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-fpy.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-fpy.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-fpy.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-fpy.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-fpy.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-fpy.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-fpy.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-fpy.htm">Türkçe</a></div>
+
+<h1>Comandi SASAMI .fpy (tutti)</h1>
+
+<p class="lead">Elenca tutti i comandi usabili del .fpy classico che legge kbsasami (YM2608 OPNA / YM2203 OPN / BEEP). Il modo di lavorare di tutti i giorni è in <a href="sasami-composer.htm">Compositore «Sasami☆Mi»</a>; quale file si ottiene è in <a href="sasami-files.htm">Quale file si ottiene</a>. Loop annidati, Misao PCM e simili sono in <a href="sasami-fpy2.htm">Le differenze di .fpy2</a>.</p>
+<h2>Forma del file</h2>
+<p>Le prime 10 word sono i puntatori di canale (indirizzo assoluto 0x1xxx. Se non è usato, 0x10F0). Il versionWord a 0x1C, nel classico, è 0. Se 0x1E è 0xFFFF, è OPNA a 10 canali. Nome del brano, autore e commento sono in Shift-JIS, 64 byte ciascuno a partire da 0x50. Il corpo dello stream parte circa dall'offset di file 0x100, e le istruzioni sono in genere di 3 byte.</p>
+<ul>
+<li>Puntatore 0 oppure 0x10F0, e destinazione 0xF0, significano fine del canale.</li>
+<li>Quando l'operando di FNEIRO (cmd2) è 0xFE00|numero, viene applicata una patch al blocco timbro di 25 byte in fondo al file.</li>
+<li>Il modulo di riproduzione è «Modo FM Sasami» della playlist, oppure <code>kbsasami.fmmode</code>. 0=BEEP, 1=OPN (FM3+SSG3), 2=OPNA (predefinito).</li>
+</ul>
+<h2>Canali</h2>
+<p>All'interno si parte da 0. Il <code>#n</code> del testo parte da 1 (<code>#1</code> = ch0).</p>
+<table class="grid">
+<tr><th>Interno</th><th>Testo</th><th>Ruolo</th></tr>
+<tr><td>0..2</td><td>#1..#3</td><td>FM 1–3 (banco 0 dello YM2608)</td></tr>
+<tr><td>3..5</td><td>#4..#6</td><td>SSG A/B/C. Il volume è PSG 0..15</td></tr>
+<tr><td>6</td><td>#7</td><td>Ritmo ($10 dell'OPNA. In BEEP/OPN è una pausa)</td></tr>
+<tr><td>7..9</td><td>#8..#10</td><td>FM 4–6 (banco 1 dell'OPNA. Sull'OPN non si usa)</td></tr>
+</table>
+<h2>Unità del tempo</h2>
+<p>La T di cmd9 è «lunghezza di 1 tick = campioni di Hz di uscita × T / 1248000». T=0 è il valore predefinito. <code>t120</code> / <code>T120</code> di Composer vengono convertiti in questa T.</p>
+<h2>Istruzioni binarie (tutte)</h2>
+<p>Se non è indicato diversamente, 3 byte <code>[cmd][b1][b2]</code>. La word w1 è little-endian.</p>
+<table class="grid">
+<tr><th>cmd</th><th>Nome</th><th>Operando</th><th>Effetto</th></tr>
+<tr><td>0</td><td>FNOTE</td><td>b1=byte dell'altezza, b2=attesa</td><td>key-on di FM/SSG. L'altezza ha nel nibble alto l'ottava e nel nibble basso il nome della nota. Il canale ritmico ha solo l'attesa.</td></tr>
+<tr><td>1</td><td>FKYU</td><td>b2=attesa</td><td>Fa il key-off e scrive una pausa.</td></tr>
+<tr><td>2</td><td>FNEIRO</td><td>w1=timbro</td><td>Timbro incorporato 0..31, oppure l'indirizzo assoluto di un timbro incorporato di 25 byte. <code>@n</code> di Composer.</td></tr>
+<tr><td>3</td><td>FJUMP</td><td>w1=destinazione</td><td>Salto incondizionato. Con 0xF0 finisce. <code>J</code> di Composer.</td></tr>
+<tr><td>4</td><td>PSGVOL</td><td>b1=0..15</td><td>Volume SSG. La <code>v</code> di <code>#4..#6</code>. Sull'FM si scrive spostando il numero di registro.</td></tr>
+<tr><td>5</td><td>NEXTF</td><td>—</td><td>Salta la lettura di 3 byte (stub di compatibilità).</td></tr>
+<tr><td>6</td><td>PSGAND</td><td>b1=registro, b2=maschera</td><td>AND sul registro SSG.</td></tr>
+<tr><td>7</td><td>PSGOR</td><td>b1=registro, b2=bit</td><td>OR sul registro SSG.</td></tr>
+<tr><td>8</td><td>FMOUT / PSGOUT</td><td>b1=registro, b2=dato</td><td>Scrittura diretta sullo YM (dopo XCHG, equivale a AL=data, AH=reg).</td></tr>
+<tr><td>9</td><td>FTMPO</td><td>w1=T</td><td>Tempo. <code>t</code> / <code>T</code>.</td></tr>
+<tr><td>10</td><td>FSLR</td><td>b2=attesa</td><td>Attesa senza key-off. <code>@FSLR</code> di Composer (in scrittura tende a .fpy2).</td></tr>
+<tr><td>11</td><td>FVOL</td><td>b1=YM TL</td><td>0=forte, 127=silenzio. La <code>v</code> dell'FM.</td></tr>
+<tr><td>12</td><td>FPICH</td><td>b1=A4、b2=A0</td><td>Scrittura diretta dell'F-number (non è little-endian).</td></tr>
+<tr><td>13</td><td>Inizio del loop</td><td>b1=numero di ripetizioni</td><td>Mette il numero di ripetizioni sullo stack. <code>|:n</code>. Il player classico prevede 1 livello.</td></tr>
+<tr><td>14</td><td>Fine del loop</td><td>w1=posizione di ritorno</td><td>Decrementa il conteggio e, se ne resta, torna indietro. Prima di tornare fa il key-off. <code>:|</code>.</td></tr>
+<tr><td>15</td><td>PPICH</td><td>b1/b2=periodo</td><td>Scrittura diretta del periodo SSG (dopo l'aggiunta di DETUNE).</td></tr>
+<tr><td>16</td><td>FLR</td><td>b1=maschera L/R</td><td>Bit alti dello stereo $B4. <code>@FLR</code>.</td></tr>
+<tr><td>17</td><td>F2JP</td><td>w1=destinazione</td><td>FJUMP solo con OPNA a 10 canali. Altrimenti si salta la lettura.</td></tr>
+<tr><td>18</td><td>FDETUN</td><td>w1</td><td>0x8000 è il centro. <code>@DETUNE</code>.</td></tr>
+<tr><td>19</td><td>frzmvl</td><td>b1=0..5, b2=volume</td><td>Volume del timbro ritmico (parte bassa di $18+idx).</td></tr>
+<tr><td>20</td><td>Pan del ritmo</td><td>b1=0..5、b2</td><td>I 2 bit alti di $18+idx.</td></tr>
+<tr><td>21</td><td>FLFO_DP</td><td>b1=AMS/PMS</td><td>Parte bassa di $B4. Prima metà di <code>@LFO</code>.</td></tr>
+<tr><td>22</td><td>Abilitazione dell'LFO</td><td>b1</td><td>Registro $22. Seconda metà di <code>@LFO</code>.</td></tr>
+<tr><td>23</td><td>(riservato)</td><td>—</td><td>Nel classico non fa nulla e avanza di 3 byte. In <a href="sasami-fpy2.htm">.fpy2</a> si usa per EX.</td></tr>
+<tr><td>Tutto il resto</td><td>Salto della lettura</td><td>3 byte</td><td>Un comando sconosciuto scarta 3 byte e continua. La fine in cui un cmd, a metà, viene trattato come 0 sta dal lato di FNOTE.</td></tr>
+</table>
+<h2>Corrispondenza con Composer (.fpy classico)</h2>
+<p>Testo e spartito FM, in compilazione, si riducono alle istruzioni qui sopra. Se i loop annidati arrivano a 1 livello e non ci sono @ riservati a FPY2, diventa <b>.fpy</b>.</p>
+<table class="grid">
+<tr><th>Composer / MML</th><th>Istruzione che esce</th><th>Nota</th></tr>
+<tr><td>In testa <code>OPNA</code> / <code>OPN</code> / <code>;FM</code></td><td>Intestazione 0x1E</td><td>Se manca, tende a essere trattato come MIDI</td></tr>
+<tr><td><code>#1</code>..<code>#10</code></td><td>Cambio di canale</td><td>Si parte da 1</td></tr>
+<tr><td><code>cdefgab</code>、<code>+</code>/<code>-</code>、<code>#</code></td><td>cmd0 FNOTE</td><td>La durata è <code>l</code> e un numero; il punto di valore è <code>.</code></td></tr>
+<tr><td><code>r</code>, spazio di tick sullo spartito</td><td>cmd1 FKYU</td><td></td></tr>
+<tr><td><code>^</code></td><td>Aggiunge la durata al suono precedente</td><td>Legatura. Il collegamento senza key-off è il legato di .fpy2</td></tr>
+<tr><td><code>t120</code> / <code>T120</code></td><td>cmd9</td><td>Si sincronizza con il Tempo dello spartito</td></tr>
+<tr><td><code>o4</code>、＜ ＞</td><td>Ottava</td><td>Nibble alto del byte di altezza</td></tr>
+<tr><td><code>v</code>（FM）</td><td>cmd11 FVOL</td><td>YM TL</td></tr>
+<tr><td><code>v</code>（SSG #4-6）</td><td>cmd4 PSGVOL</td><td>0..15</td></tr>
+<tr><td><code>q90</code></td><td>Gate %</td><td>Accorcia l'attesa reale della nota (il resto si riempie di pause)</td></tr>
+<tr><td><code>@0</code>..<code>@31</code></td><td>cmd2 FNEIRO</td><td>Anche Voice dello spartito è lo stesso</td></tr>
+<tr><td><code>|:n</code> … <code>:|</code></td><td>cmd13 / cmd14</td><td>Nativo, senza espandere. Da 2 livelli di annidamento in su è .fpy2</td></tr>
+<tr><td><code>｛:n … ｝:</code>（MICP）</td><td>Si espande nel testo</td><td>Il .fpy classico mette in fila il risultato della ripetizione</td></tr>
+<tr><td><code>Q</code></td><td>Punto del soft loop</td><td>Il <code>J</code> che segue fa FJUMP qui</td></tr>
+<tr><td><code>J</code></td><td>cmd3 FJUMP</td><td>Se non c'è Q, è l'inizio del canale</td></tr>
+<tr><td><code>@SVIB</code> / <code>@STREM</code> / <code>@SPAN</code> / <code>@SPORTA</code></td><td>Suddivisione di altezza, volume e pan (la serie cmd12/11/16)</td><td>Non emette un opcode nuovo. Nemmeno il formato cambia. Suona anche sul player vecchio</td></tr>
+<tr><td><code>;</code> / <code>//</code></td><td>Si toglie</td><td></td></tr>
+<tr><td><code>|</code> <code>~</code> <code>$</code> e simili</td><td>Si ignora</td><td>Per la disposizione</td></tr>
+</table>
+<h2>Avvertenze sulla riproduzione</h2>
+<ul>
+<li>Il monitor FM (<a href="midi-monitor.htm">Monitor FM/MIDI</a>), quando <code>kbsasami.raira=1</code>, scrive il dump in %TEMP%\ogg_kbsasami\. Il BEEP è escluso.</li>
+<li>La forma d'onda del ritmo è <code>ym2608_adpcm_rom.bin</code> nella cartella dei plug-in, oppure <code>2608_*.WAV</code>.</li>
+<li>I cmd sconosciuti vengono ignorati, quindi anche uno stream rovinato va avanti. Se la destinazione è se stessa, si ferma.</li>
+</ul>
+<div class="tip"><span class="label">Suggerimento</span>
+<p>Save As dello spartito sceglie da solo .fpy / .fpy2 secondo la profondità dei loop annidati. Anche se cambi a mano solo l'estensione, se versionWord resta 0 viene trattato come classico.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Anche cmd10 / 16 / 18 / 21 / 22 stanno nell'FPY classico. Però, se Composer trova <code>@FSLR</code> <code>@FLR</code> <code>@DETUNE</code> <code>@LFO</code>, per sicurezza passa a <a href="sasami-fpy2.htm">.fpy2</a>.</p>
+</div>
+<div class="related"><span class="label">Vedi anche</span><ul><li><a href="sasami-composer.htm">Compositore «Sasami☆Mi»</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — differenze rispetto a .fpy</a></li><li><a href="sasami-mpy.htm">Comandi SASAMI .mpy (tutti)</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — differenze rispetto a .mpy</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — differenze rispetto a .mpw2</a></li><li><a href="kpi.htm">Aggiungere formati con i plug-in KPI</a></li><li><a href="formats.htm">Formati e titoli supportati</a></li><li><a href="midi-monitor.htm">Monitor FM/MIDI</a></li><li><a href="vst-midi.htm">Suonare un .mid con un modulo VST</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Indietro: <a href="sasami-mml-ext.htm">Comandi estesi dell'MML SASAMI</a></span>
+<span class="next">Avanti: <a href="sasami-fpy2.htm">SASAMI .fpy2 — differenze rispetto a .fpy</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommario</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lettore « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

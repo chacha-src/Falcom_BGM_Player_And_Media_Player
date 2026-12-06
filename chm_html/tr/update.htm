@@ -1,0 +1,68 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Güncelleme denetimi</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/update.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/update.htm">English</a> &nbsp;|&nbsp; <a href="../fr/update.htm">Français</a> &nbsp;|&nbsp; <a href="../it/update.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/update.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/update.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/update.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/update.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/update.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/update.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/update.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/update.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/update.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>Güncelleme denetimi</h1>
+
+<p class="lead">Bu yazılım başlatılınca yeni sürüm çıkmış mı bakar. Yenisi varsa doğrulama iletişim kutusu çıkar. "Bir dahaki sefere sorma" açık tutulursa sonraki başlatmadan çıkmaz, seçilen taraf (kur / kurma) kullanılır.</p>
+<h2>Ne zaman bakar</h2>
+<ul>
+<li>Başlatılınca. Yeni sürüm varsa doğrulama iletişim kutusu çıkar.</li>
+<li>Açık bırakılıp kullanılmaya devam edilince düzenli zaman. Bu yalnızca bildirimdir. Çalma sırasında kendiliğinden değiştirilmez.</li>
+<li><a href="render.htm">İşleme ayarları</a>ndaki "Güncellemeyi denetle"ye basılınca. "Bir dahaki sefere sorma"nın açık veya kapalı olmasıyla ilgisi yoktur, yenisi varsa aynı iletişim kutusu çıkar.</li>
+</ul>
+<h2>Doğrulama iletişim kutusu</h2>
+<p>Evet / hayır ve "Bir dahaki sefere sorma" kutusu vardır. Kutu baştan açıktır.</p>
+<ul>
+<li><b>Evet</b> …… şimdi yeni sürüm kurulur. Kutu açıksa sonraki başlatmada yeni sürüm varsa kendiliğinden kurulur.</li>
+<li><b>Hayır</b> …… bu sefer kurulmaz. Kutu açıksa sonraki başlatmada da kurulmaz.</li>
+<li>Kutu kaldırılıp evet / hayır denirse sonraki başlatmada yine sorulur.</li>
+</ul>
+<h2>İşleme ayarlarından değiştirme</h2>
+<p><a href="render.htm">İşleme ayarları</a>nın en altında aynı içerik her zaman değiştirilir.</p>
+<ul>
+<li><b>Bir dahaki sefere sorma</b> …… kaldırılırsa sonraki başlatmada yine doğrulama çıkar.</li>
+<li><b>Evet / hayır</b> …… kendiliğinden kurulsun mu kurulmasın mı.</li>
+<li><b>Güncellemeyi denetle</b> …… şimdi resmi ZIP'e bakılır. Yeni sürüm varken düğmenin yanında "(güncelleme var)" çıkar.</li>
+</ul>
+<p>Çalma sırasındaki düzenli denetimde bir dahaki sefere sorma açık olsa da kendiliğinden kurulmaz. Kendiliğinden değişirse çalma durur.</p>
+<p>Otomatik güncellemenin aldığı ZIP, dağıtım sayfasındaki <code>oggYSEDbgm09a_uni_avx2_VC2026.zip</code> ile aynıdır. Alma başarılı olunca site tarafının indirme sayısı da 1 artar. Önceki 1 gün içinde otomatik güncellemeyle sayı zaten eklenmişse artırılmaz.</p>
+<h2>Güncellerken dikkat</h2>
+<ul>
+<li><a href="kpi.htm">KPI eklentileriyle biçim ekleme</a>de kullanılan <code>Plugins</code> klasörünün içeriği olduğu gibi kalsın.</li>
+<li><a href="live.htm">Canlı yayın</a>da kullanılan <code>ffmpeg.exe</code> de yürütülebilir dosyayla aynı yerde kalsın.</li>
+<li>Parça başına ayarın bulunduğu <code>SongParams.dat</code> silinmesin. BPM, ton ve vuruş yeri içindedir.</li>
+</ul>
+<h2>Desteklenen işletim sistemi</h2>
+<p>Windows 11 ve sonrası desteklenir.</p>
+<h2>Yazar ve dağıtım yeri</h2>
+<p>Copyright (C) PrePrayerPower Soft</p>
+<p>Dağıtım yeri <code>https://ppp.oohara.jp/</code>dir.</p>
+<h2>Yararlanılanlar</h2>
+<ul>
+<li>Spektrum FFT: Copyright Takuya OOURA, 1996-2001</li>
+<li>Gurumin BGM döngü tablosu: Pokan's Home Page (Falcom veri arşivi dönüştürme aracı Ver.0.16b) kaynaklı</li>
+</ul>
+<div class="tip"><span class="label">İpucu</span>
+<p>Yeni sürümde eklenen işlevin yeri anlaşılmıyorsa her ekranın "?" düğmesinden kullanım kılavuzunu açmak hızlıdır. <a href="help-buttons.htm">Her ekranın "?" kullanım kılavuzu</a>na bakın.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="help-buttons.htm">Her ekranın "?" kullanım kılavuzu</a></li><li><a href="tips.htm">Küçük incelikler</a></li><li><a href="index.htm">Raira Yardım</a></li><li><a href="render.htm">İşleme ayarları</a></li><li><a href="kpi.htm">KPI eklentileriyle biçim ekleme</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="tips.htm">Küçük incelikler</a></span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Quel fichier obtient-on</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommaire</a></div>
+<div class="langbar"><a href="../ja/sasami-files.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-files.htm">English</a> &nbsp;|&nbsp; <b>Français</b> &nbsp;|&nbsp; <a href="../it/sasami-files.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-files.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-files.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-files.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-files.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-files.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-files.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-files.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-files.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-files.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-files.htm">Türkçe</a></div>
+
+<h1>Quel fichier obtient-on</h1>
+
+<p class="lead">Le type enregistré se décide selon le contenu du morceau. Un morceau simple prend une forme qui joue aussi sur un ancien environnement.</p>
+<table class="grid">
+<tr><th>Contenu du morceau</th><th>Fichier</th></tr>
+<tr><td>FM. Répétitions sur un niveau au plus. Pas de fonction ajoutée</td><td>.fpy</td></tr>
+<tr><td>FM. Répétitions profondes, partie de forme d'onde, oscillations fines ou enchaînements</td><td>.fpy2</td></tr>
+<tr><td>MIDI. Sans instrument. Répétitions sur un niveau au plus</td><td>.mpy</td></tr>
+<tr><td>MIDI. Répétitions profondes. Pas encore d'instrument</td><td>.mpw2</td></tr>
+<tr><td>Instrument que l'on a, effets, changement de mesure au milieu du morceau, etc.</td><td>.mpsmv</td></tr>
+</table>
+<p>Oscillation, trémolo, déplacement gauche-droite et enchaînement des sons, à eux seuls, ne changent pas le type.</p>
+<p>Mis dans la liste de lecture de Raira, c'est le KPI kbsasami qui fait jouer. Le FM (.fpy / .fpy2) est du côté FM de <a href="midi-monitor.htm">Moniteur FM/MIDI</a>, le MIDI (.mpy / .mpw2 / .mpsmv) du côté MIDI de la même fenêtre. Les données de timbres (programs.txt et xg.wopn / gs.wopn) se posent au même endroit que le plug-in. S'il n'y a que le kpi, sans wopn, le remplacement au lancement les ajoute.</p>
+<p>Les instructions de chaque type sont toutes sur les pages suivantes. <a href="sasami-fpy.htm">.fpy</a>, <a href="sasami-fpy2.htm">.fpy2</a>, <a href="sasami-mpy.htm">.mpy</a>, <a href="sasami-mpw2.htm">.mpw2</a>, <a href="sasami-mpsmv.htm">.mpsmv</a>. Les commandes en texte sont dans <a href="sasami-mml.htm">MML</a> et <a href="sasami-mml-ext.htm">Commandes étendues</a>.</p>
+<div class="note"><span class="label">À noter</span>
+<p>La vérification ne fait jouer que temporairement, et ne met pas dans la liste. Pour garder, enregistrez le fichier du morceau, ou exportez le son.</p>
+</div>
+<div class="related"><span class="label">Voir aussi</span><ul><li><a href="sasami-composer.htm">Compositeur « Sasami☆Mi »</a></li><li><a href="sasami-fpy.htm">Commandes SASAMI .fpy (toutes)</a></li><li><a href="sasami-mpy.htm">Commandes SASAMI .mpy (toutes)</a></li><li><a href="sasami-mml.htm">MML SASAMI (MICP standard)</a></li><li><a href="formats.htm">Formats pris en charge et titres compatibles</a></li><li><a href="export.htm">Export audio (WAV / mp3 / FLAC)</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Précédent: <a href="sasami-roll.htm">Rouleau de piano</a></span>
+<span class="next">Suivant: <a href="sasami-mml.htm">MML SASAMI (MICP standard)</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommaire</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lecteur « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

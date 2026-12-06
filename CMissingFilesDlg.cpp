@@ -116,7 +116,7 @@ BOOL CMissingFilesDlg::OnInitDialog()
 		L"Revisar arquivos ausentes",
 		L"Ontbrekende bestanden controleren",
 		L"Sprawdz brakujace pliki",
-		L"Eksik dosyalari incele"));
+		L"Eksik dosyaları incele"));
 
 	SetDlgItemText(IDC_MF_GRP_LIST, LL14(
 		L"存在しないファイル",
@@ -168,12 +168,12 @@ BOOL CMissingFilesDlg::OnInitDialog()
 	SetDlgItemText(IDC_MF_OPENFOL, LL14(
 		L"フォルダを開く", L"Open folder", L"Ouvrir le dossier", L"Apri cartella", L"Abrir carpeta",
 		L"폴더 열기", L"打开文件夹", L"فتح المجلد", L"Открыть папку", L"Ordner öffnen",
-		L"Abrir pasta", L"Map openen", L"Otworz folder", L"Klasoru ac"));
+		L"Abrir pasta", L"Map openen", L"Otworz folder", L"Klasöru ac"));
 
 	SetDlgItemText(IDC_MF_DELETE, LL14(
 		L"残件を削除", L"Delete remaining", L"Supprimer le reste", L"Elimina rimanenti", L"Eliminar restantes",
 		L"남은 항목 삭제", L"删除剩余项", L"حذف المتبقي", L"Удалить оставшиеся", L"Restliche löschen",
-		L"Excluir restantes", L"Resterende verwijderen", L"Usun pozostale", L"Kalanlari sil"));
+		L"Excluir restantes", L"Resterende verwijderen", L"Usuń pozostale", L"Kalanlari sil"));
 
 	SetDlgItemText(IDC_MF_CLOSE, LL14(
 		L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar",
@@ -183,7 +183,7 @@ BOOL CMissingFilesDlg::OnInitDialog()
 	SetDlgItemText(IDC_MF_HINT, LL14(
 		L"パスを修正して「適用」すると、ファイルが存在する場合はプレイリストに反映され、この一覧から外れます。ダブルクリックでパス列を直接編集できます。",
 		L"Fix the path and click Apply. If the file exists, it updates the playlist and leaves this list. Double-click the path column to edit inline.",
-		L"Corrigez le chemin puis Appliquer. S'il existe, la liste est mise a jour et l'entree disparait. Double-clic pour editer.",
+		L"Corrigez le chemin puis Appliquer. S'il existe, la liste est mise a jour et l'entree disparait. Double-clic pour éditer.",
 		L"Correggi il percorso e Applica. Se esiste, aggiorna la playlist e esce dall'elenco. Doppio clic per modificare.",
 		L"Corrija la ruta y pulse Aplicar. Si existe, se refleja en la lista y se quita de aqui. Doble clic para editar.",
 		L"경로를 고친 뒤 적용을 누르면, 파일이 있으면 재생목록에 반영되고 이 목록에서 빠집니다. 경로 열을 더블클릭하면 직접 편집할 수 있습니다.",
@@ -194,7 +194,7 @@ BOOL CMissingFilesDlg::OnInitDialog()
 		L"Corrija o caminho e clique Aplicar. Se existir, atualiza a playlist e sai desta lista. Clique duplo para editar.",
 		L"Herstel het pad en klik Toepassen. Bestaat het bestand, dan wordt de playlist bijgewerkt en verdwijnt het hier. Dubbelklik om te bewerken.",
 		L"Popraw sciezke i kliknij Zastosuj. Jesli plik istnieje, playlista sie zaktualizuje i pozycja zniknie. Podwojne klikniecie edytuje.",
-		L"Yolu duzeltip Uygula'ya basin. Dosya varsa listeye yansir ve buradan cikar. Yol sutununa cift tiklayarak duzenleyin."));
+		L"Yolu duzeltip Uygula'ya basin. Dosya varsa listeye yansır ve buradan cikar. Yol sutununa çift tıklayarak duzenleyin."));
 
 	m_browse.SetGradation(RGB(220, 240, 255), RGB(170, 210, 250), 0, TRUE);
 	m_apply.SetGradation(RGB(200, 240, 200), RGB(140, 210, 150), 0, TRUE);
@@ -224,10 +224,10 @@ BOOL CMissingFilesDlg::OnInitDialog()
 	UpdateButtonEnable();
 
 	CCustomControlUtility::BeginDialogToolTip(m_tooltip, this, TTS_NOPREFIX);
-	m_tooltip.AddTool(&m_browse, LL14(L"ファイルを参照してパスを設定します。", L"Browse for a file to set the path.", L"Parcourir un fichier.", L"Sfoglia un file.", L"Examinar un archivo.", L"파일을 찾아 경로 설정.", L"浏览文件以设置路径。", L"استعراض ملف لتعيين المسار.", L"Выбрать файл для пути.", L"Datei zum Pfad wählen.", L"Procurar arquivo para o caminho.", L"Bladeren naar bestand voor pad.", L"Przegladaj plik dla sciezki.", L"Yol icin dosya gozat."));
-	m_tooltip.AddTool(&m_apply, LL14(L"修正したパスをプレイリストへ適用します。", L"Apply the fixed path to the playlist.", L"Appliquer le chemin a la liste.", L"Applica il percorso alla playlist.", L"Aplicar la ruta a la lista.", L"수정 경로를 PL에 적용.", L"将修正路径应用到播放列表。", L"تطبيق المسار على القائمة.", L"Применить путь к плейлисту.", L"Pfad auf Playlist anwenden.", L"Aplicar caminho na playlist.", L"Pad op playlist toepassen.", L"Zastosuj sciezke do playlisty.", L"Duzeltilen yolu listeye uygula."));
-	m_tooltip.AddTool(&m_openFol, LL14(L"パスのフォルダをエクスプローラで開きます。", L"Open the path folder in Explorer.", L"Ouvrir le dossier dans l'Explorateur.", L"Apri la cartella in Esplora risorse.", L"Abrir la carpeta en el Explorador.", L"경로 폴더를 탐색기로 열기.", L"在资源管理器中打开路径文件夹。", L"فتح مجلد المسار في المستكشف.", L"Открыть папку пути в проводнике.", L"Pfadordner im Explorer öffnen.", L"Abrir pasta do caminho no Explorer.", L"Padmap in Verkenner openen.", L"Otworz folder sciezki w Eksploratorze.", L"Yol klasorunu Gezgin'de ac."));
-	m_tooltip.AddTool(&m_delete, LL14(L"一覧に残っている項目をプレイリストから削除します。", L"Delete remaining listed items from the playlist.", L"Supprimer le reste de la liste.", L"Elimina i rimanenti dalla playlist.", L"Eliminar los restantes de la lista.", L"남은 항목을 PL에서 삭제.", L"从播放列表删除剩余项。", L"حذف المتبقي من القائمة.", L"Удалить оставшиеся из плейлиста.", L"Restliche aus Playlist löschen.", L"Excluir restantes da playlist.", L"Resterende uit playlist verwijderen.", L"Usun pozostale z playlisty.", L"Kalanlari listeden sil."));
+	m_tooltip.AddTool(&m_browse, LL14(L"ファイルを参照してパスを設定します。", L"Browse for a file to set the path.", L"Parcourir un fichier.", L"Sfoglia un file.", L"Examinar un archivo.", L"파일을 찾아 경로 설정.", L"浏览文件以设置路径。", L"استعراض ملف لتعيين المسار.", L"Выбрать файл для пути.", L"Datei zum Pfad wählen.", L"Procurar arquivo para o caminho.", L"Bladeren naar bestand voor pad.", L"Przegladaj plik dla sciezki.", L"Yol için dosya gozat."));
+	m_tooltip.AddTool(&m_apply, LL14(L"修正したパスをプレイリストへ適用します。", L"Apply the fixed path to the playlist.", L"Appliquer le chemin à la liste.", L"Applica il percorso alla playlist.", L"Aplicar la ruta a la lista.", L"수정 경로를 PL에 적용.", L"将修正路径应用到播放列表。", L"تطبيق المسار على القائمة.", L"Применить путь к плейлисту.", L"Pfad auf Playlist anwenden.", L"Aplicar caminho na playlist.", L"Pad op playlist toepassen.", L"Zastosuj sciezke do playlisty.", L"Duzeltilen yolu listeye uygula."));
+	m_tooltip.AddTool(&m_openFol, LL14(L"パスのフォルダをエクスプローラで開きます。", L"Open the path folder in Explorer.", L"Ouvrir le dossier dans l'Explorateur.", L"Apri la cartella in Esplora risorse.", L"Abrir la carpeta en el Explorador.", L"경로 폴더를 탐색기로 열기.", L"在资源管理器中打开路径文件夹。", L"فتح مجلد المسار في المستكشف.", L"Открыть папку пути в проводнике.", L"Pfadordner im Explorer öffnen.", L"Abrir pasta do caminho no Explorer.", L"Padmap in Verkenner openen.", L"Otworz folder sciezki w Eksploratorze.", L"Yol klasörünü Gezgin'de ac."));
+	m_tooltip.AddTool(&m_delete, LL14(L"一覧に残っている項目をプレイリストから削除します。", L"Delete remaining listed items from the playlist.", L"Supprimer le reste de la liste.", L"Elimina i rimanenti dalla playlist.", L"Eliminar los restantes de la lista.", L"남은 항목을 PL에서 삭제.", L"从播放列表删除剩余项。", L"حذف المتبقي من القائمة.", L"Удалить оставшиеся из плейлиста.", L"Restliche aus Playlist löschen.", L"Excluir restantes da playlist.", L"Resterende uit playlist verwijderen.", L"Usuń pozostale z playlisty.", L"Kalanlari listeden sil."));
 	m_tooltip.AddTool(&m_close, LL14(L"閉じる（削除せず終了）。", L"Close without deleting.", L"Fermer sans supprimer.", L"Chiudi senza eliminare.", L"Cerrar sin eliminar.", L"삭제 없이 닫기.", L"关闭（不删除）。", L"إغلاق دون حذف.", L"Закрыть без удаления.", L"Schließen ohne Löschen.", L"Fechar sem excluir.", L"Sluiten zonder verwijderen.", L"Zamknij bez usuwania.", L"Silmeden kapat."));
 	CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 360, 8000);
 
@@ -292,7 +292,7 @@ void CMissingFilesDlg::UpdateStatus()
 		L"%d item(ns) (corrija o caminho para remover)",
 		L"%d item(s) (herstel pad om te verwijderen)",
 		L"%d poz. (popraw sciezke, by usunac)",
-		L"%d oge (listeden cikarmak icin yolu duzelt)"), (int)m_items.size());
+		L"%d oge (listeden cikarmak için yolu duzelt)"), (int)m_items.size());
 	SetDlgItemText(IDC_MF_STATUS, s);
 }
 
@@ -365,7 +365,7 @@ BOOL CMissingFilesDlg::ApplyPathToRow(int row, const CString& newPathRaw, BOOL s
 				L"المسار المحدد غير موجود. يرجى التحقق.",
 				L"Указанный путь не существует. Проверьте путь.",
 				L"Der angegebene Pfad existiert nicht. Bitte prüfen.",
-				L"O caminho especificado nao existe. Verifique o caminho.",
+				L"O caminho especificado não existe. Verifique o caminho.",
 				L"Het opgegeven pad bestaat niet. Controleer het pad.",
 				L"Podana sciezka nie istnieje. Sprawdz sciezke.",
 				L"Belirtilen yol yok. Lutfen yolu kontrol edin."),
@@ -393,10 +393,10 @@ BOOL CMissingFilesDlg::ApplyPathToRow(int row, const CString& newPathRaw, BOOL s
 			L"Todos os caminhos foram restaurados.",
 			L"Alle paden zijn hersteld.",
 			L"Wszystkie sciezki zostaly przywrocone.",
-			L"Tum yollar geri yuklendi."),
+			L"Tüm yollar geri yuklendi."),
 			LL14(L"ogg簡易プレイヤ", L"ogg Simple Player", L"ogg Lecteur simple", L"ogg Lettore semplice",
 				L"ogg Reproductor simple", L"ogg 간이 플레이어", L"ogg简易播放器", L"ogg مشغل بسيط",
-				L"ogg Простой плеер", L"ogg Einfacher Player", L"ogg Player simples", L"ogg Eenvoudige speler",
+				L"ogg Простой плеер", L"ogg Einfacher Player", L"ogg Reprodutor simples", L"ogg Eenvoudige speler",
 				L"ogg Prosty odtwarzacz", L"ogg Basit oynatıcı"), MB_ICONINFORMATION);
 		EndDialog(IDCANCEL);
 	}
@@ -433,7 +433,7 @@ CString CMissingFilesDlg::BrowseForFile(const CString& initialPath)
 			L"Todos os arquivos (*.*)|*.*||",
 			L"Alle bestanden (*.*)|*.*||",
 			L"Wszystkie pliki (*.*)|*.*||",
-			L"Tum dosyalar (*.*)|*.*||"),
+			L"Tüm dosyalar (*.*)|*.*||"),
 		this);
 	if (!initDir.IsEmpty())
 		fd.m_ofn.lpstrInitialDir = initDir;

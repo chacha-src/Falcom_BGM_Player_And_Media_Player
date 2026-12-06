@@ -66,7 +66,7 @@ static CString ScLiveMissingClientCredsMsg()
 		L"لم يُعيَّن Client ID / Secret. أدخل عميل OAuth في Google Cloud ضمن متقدم ثم سجّل الدخول عبر Google مجددًا.",
 		L"Client ID / Secret не заданы. Введите OAuth-клиент Google Cloud в «Дополнительно» и снова нажмите «Войти через Google».",
 		L"Client-ID / Secret fehlen. Geben Sie den Google-Cloud-OAuth-Client unter Erweitert ein und melden Sie sich erneut mit Google an.",
-		L"Client ID / Secret nao definidos. Introduza o cliente OAuth do Google Cloud em Avancado e entre com o Google novamente.",
+		L"Client ID / Secret não definidos. Introduza o cliente OAuth do Google Cloud em Avancado e entre com o Google novamente.",
 		L"Client ID / Secret ontbreken. Vul de Google Cloud OAuth-client in onder Geavanceerd en log opnieuw in met Google.",
 		L"Brak Client ID / Secret. Wprowadz klienta OAuth Google Cloud w Zaawansowane i ponownie kliknij Zaloguj przez Google.",
 		L"Client ID / Secret ayarlanmadi. Gelismis altina Google Cloud OAuth istemcisini girip Google ile oturum ac'a tekrar basin.");
@@ -88,7 +88,7 @@ static CString ScLiveNeedLoginMsg()
 		L"Login no YouTube necessario. Clique Entrar com o Google.",
 		L"YouTube-login vereist. Klik Inloggen met Google.",
 		L"Wymagane logowanie YouTube. Kliknij Zaloguj przez Google.",
-		L"YouTube girisi gerekli. Google ile oturum ac'a tiklayin.");
+		L"YouTube girişi gerekli. Google ile oturum ac'a tiklayin.");
 }
 
 static void ScLiveCopyField(TCHAR* dst, int dstCch, const CString& src)
@@ -1023,8 +1023,8 @@ static BOOL ScLiveDownloadUrlToFile(const TCHAR* url, const TCHAR* localPath, HW
 		errOut = LL14(L"ネットワークを初期化できません。", L"Could not init network.", L"Reseau indisponible.",
 			L"Rete non disponibile.", L"Red no disponible.", L"네트워크 초기화 실패.", L"无法初始化网络。",
 			L"تعذر تهيئة الشبكة.", L"Сеть недоступна.", L"Netzwerk nicht initialisierbar.",
-			L"Nao foi possivel iniciar a rede.", L"Netwerk starten mislukt.", L"Nie mozna zainicjowac sieci.",
-			L"Ag baslatilamadi.");
+			L"Não foi possivel iniciar a rede.", L"Netwerk starten mislukt.", L"Nie mozna zainicjowac sieci.",
+			L"Ag başlatilamadi.");
 		return FALSE;
 	}
 	DWORD timeout = 600000;
@@ -1037,10 +1037,10 @@ static BOOL ScLiveDownloadUrlToFile(const TCHAR* url, const TCHAR* localPath, HW
 	HINTERNET hUrl = InternetOpenUrl(hInet, url, NULL, 0, flags, 0);
 	if (!hUrl) {
 		InternetCloseHandle(hInet);
-		errOut = LL14(L"ダウンロードに失敗しました。", L"Download failed.", L"Echec du telechargement.",
+		errOut = LL14(L"ダウンロードに失敗しました。", L"Download failed.", L"Échec du telechargement.",
 			L"Download non riuscito.", L"Fallo la descarga.", L"다운로드 실패.", L"下载失败。",
 			L"فشل التنزيل.", L"Сбой загрузки.", L"Download fehlgeschlagen.",
-			L"Falha no download.", L"Download mislukt.", L"Pobieranie nieudane.", L"Indirme basarisiz.");
+			L"Falha no download.", L"Download mislukt.", L"Pobieranie nieudane.", L"Indirme başarısız.");
 		return FALSE;
 	}
 
@@ -1050,12 +1050,12 @@ static BOOL ScLiveDownloadUrlToFile(const TCHAR* url, const TCHAR* localPath, HW
 		InternetCloseHandle(hUrl);
 		InternetCloseHandle(hInet);
 		errOut = LL14(L"ダウンロードに失敗しました（サーバー応答エラー）。",
-			L"Download failed (server error).", L"Echec du telechargement (serveur).",
+			L"Download failed (server error).", L"Échec du telechargement (serveur).",
 			L"Download non riuscito (server).", L"Fallo la descarga (servidor).",
 			L"다운로드 실패(서버 오류).", L"下载失败（服务器错误）。", L"فشل التنزيل (خطأ بالخادم).",
 			L"Сбой загрузки (ошибка сервера).", L"Download fehlgeschlagen (Server).",
 			L"Falha no download (servidor).", L"Download mislukt (server).",
-			L"Pobieranie nieudane (serwer).", L"Indirme basarisiz (sunucu).");
+			L"Pobieranie nieudane (serwer).", L"Indirme başarısız (sunucu).");
 		return FALSE;
 	}
 
@@ -1068,7 +1068,7 @@ static BOOL ScLiveDownloadUrlToFile(const TCHAR* url, const TCHAR* localPath, HW
 			L"Impossibile creare file temporaneo.", L"No se pudo crear archivo temporal.",
 			L"임시 파일을 만들 수 없습니다.", L"无法创建临时文件。", L"تعذر إنشاء ملف مؤقت.",
 			L"Не удалось создать временный файл.", L"Temp-Datei nicht erstellbar.",
-			L"Nao foi possivel criar arquivo temporario.", L"Tijdelijk bestand maken mislukt.",
+			L"Não foi possivel criar arquivo temporario.", L"Tijdelijk bestand maken mislukt.",
 			L"Nie mozna utworzyc pliku tymczasowego.", L"Gecici dosya olusturulamadi.");
 		return FALSE;
 	}
@@ -1134,7 +1134,7 @@ static BOOL ScLiveExtractFfmpegFromZip(const TCHAR* zipPath, const TCHAR* destDi
 		errOut = LL14(L"ZIP を開けません。", L"Could not open ZIP.", L"ZIP illisible.",
 			L"ZIP non apribile.", L"No se pudo abrir el ZIP.", L"ZIP을 열 수 없습니다.",
 			L"无法打开 ZIP。", L"تعذر فتح ZIP.", L"Не удалось открыть ZIP.", L"ZIP nicht offenbar.",
-			L"Nao foi possivel abrir o ZIP.", L"ZIP openen mislukt.", L"Nie mozna otworzyc ZIP.",
+			L"Não foi possivel abrir o ZIP.", L"ZIP openen mislukt.", L"Nie mozna otworzyc ZIP.",
 			L"ZIP acilamadi.");
 		return FALSE;
 	}
@@ -1209,7 +1209,7 @@ static BOOL ScLiveExtractFfmpegFromZip(const TCHAR* zipPath, const TCHAR* destDi
 			L"No se encontro ffmpeg.exe en el ZIP.", L"ZIP에 ffmpeg.exe가 없습니다.",
 			L"ZIP 中找不到 ffmpeg.exe。", L"لم يُعثر على ffmpeg.exe في ZIP.",
 			L"В ZIP нет ffmpeg.exe.", L"ffmpeg.exe nicht in ZIP gefunden.",
-			L"ffmpeg.exe nao encontrado no ZIP.", L"ffmpeg.exe niet in ZIP gevonden.",
+			L"ffmpeg.exe não encontrado no ZIP.", L"ffmpeg.exe niet in ZIP gevonden.",
 			L"Brak ffmpeg.exe w ZIP.", L"ZIP icinde ffmpeg.exe yok.");
 		return FALSE;
 	}
@@ -1325,7 +1325,7 @@ BOOL CScreenCaptureDlg::EnsureFfmpegAvailable(BOOL promptIfMissing)
 	const int ans = AfxMessageBox(LL14(
 		L"ffmpeg.exe が見つかりません。\nライブ配信に必要です。\n公式ビルドをダウンロードして、このプログラムと同じフォルダに配置しますか？",
 		L"ffmpeg.exe was not found.\nIt is required for live streaming.\nDownload the official build and place it next to this program?",
-		L"ffmpeg.exe introuvable.\nNecessaire pour le live.\nTelecharger la build officielle a cote de ce programme ?",
+		L"ffmpeg.exe introuvable.\nNecessaire pour le live.\nTélécharger la build officielle à côté de ce programme ?",
 		L"ffmpeg.exe non trovato.\nServe per la diretta.\nScaricare la build ufficiale accanto a questo programma?",
 		L"No se encontro ffmpeg.exe.\nEs necesario para el directo.\n¿Descargar la build oficial junto a este programa?",
 		L"ffmpeg.exe를 찾을 수 없습니다.\n라이브에 필요합니다.\n공식 빌드를 받아 이 프로그램과 같은 폴더에 둘까요?",
@@ -1333,10 +1333,10 @@ BOOL CScreenCaptureDlg::EnsureFfmpegAvailable(BOOL promptIfMissing)
 		L"لم يُعثر على ffmpeg.exe.\nمطلوب للبث.\nتنزيل البناء الرسمي ووضعه بجانب البرنامج؟",
 		L"ffmpeg.exe не найден.\nНужен для эфира.\nСкачать официальную сборку рядом с программой?",
 		L"ffmpeg.exe nicht gefunden.\nFur Live noetig.\nOffizielle Build herunterladen und neben dieses Programm legen?",
-		L"ffmpeg.exe nao encontrado.\nNecessario para ao vivo.\nDescarregar a build oficial ao lado deste programa?",
+		L"ffmpeg.exe não encontrado.\nNecessario para ao vivo.\nDescarregar a build oficial ao lado deste programa?",
 		L"ffmpeg.exe niet gevonden.\nNodig voor live.\nOfficiele build downloaden en naast dit programma zetten?",
 		L"Nie znaleziono ffmpeg.exe.\nWymagane do live.\nPobrac oficjalny build i umiescic obok programu?",
-		L"ffmpeg.exe bulunamadi.\nCanli yayin icin gerekli.\nResmi surumu indirip bu programla ayni klasore koyayim mi?"),
+		L"ffmpeg.exe bulunamadı.\nCanli yayin için gerekli.\nResmi surumu indirip bu programla aynı klasore koyayim mi?"),
 		MB_YESNO | MB_ICONQUESTION);
 	if (ans != IDYES)
 		return FALSE;
@@ -1345,11 +1345,11 @@ BOOL CScreenCaptureDlg::EnsureFfmpegAvailable(BOOL promptIfMissing)
 	if (!ScLiveInstallFfmpegFromOfficial(this, err)) {
 		if (err.IsEmpty()) {
 			err = LL14(L"ffmpeg の導入に失敗しました。", L"Failed to install ffmpeg.",
-				L"Echec de l'installation de ffmpeg.", L"Installazione di ffmpeg non riuscita.",
+				L"Échec de l'installation de ffmpeg.", L"Installazione di ffmpeg non riuscita.",
 				L"Fallo la instalacion de ffmpeg.", L"ffmpeg 설치 실패.", L"安装 ffmpeg 失败。",
 				L"فشل تثبيت ffmpeg.", L"Не удалось установить ffmpeg.", L"Installation von ffmpeg fehlgeschlagen.",
 				L"Falha ao instalar ffmpeg.", L"Installatie van ffmpeg mislukt.", L"Instalacja ffmpeg nieudana.",
-				L"ffmpeg kurulumu basarisiz.");
+				L"ffmpeg kurulumu başarısız.");
 		}
 		AfxMessageBox(err, MB_ICONERROR);
 		return FALSE;
@@ -1368,7 +1368,7 @@ BOOL CScreenCaptureDlg::EnsureFfmpegAvailable(BOOL promptIfMissing)
 			L"ما زال ffmpeg.exe غير معروف.",
 			L"ffmpeg.exe всё ещё не распознан.",
 			L"ffmpeg.exe nach Installation nicht erkannt.",
-			L"ffmpeg.exe ainda nao reconhecido.",
+			L"ffmpeg.exe ainda não reconhecido.",
 			L"ffmpeg.exe nog niet herkend.",
 			L"ffmpeg.exe nadal nierozpoznany.",
 			L"ffmpeg.exe hala taninamadi."), MB_ICONERROR);

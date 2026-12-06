@@ -1,0 +1,116 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="it">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Extra: il suono delle macchine d'epoca</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommario</a></div>
+<div class="langbar"><a href="../ja/cemu.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/cemu.htm">English</a> &nbsp;|&nbsp; <a href="../fr/cemu.htm">Français</a> &nbsp;|&nbsp; <b>Italiano</b> &nbsp;|&nbsp; <a href="../es/cemu.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/cemu.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/cemu.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/cemu.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/cemu.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/cemu.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/cemu.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/cemu.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/cemu.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/cemu.htm">Türkçe</a></div>
+
+<h1>Extra: il suono delle macchine d'epoca</h1>
+
+<p class="lead">È un extra con cui, dalla schermata del lettore, riproduci dati musicali pensati per i vecchi computer e le schede arcade (spesso raccolte in zip). Non serve a far girare la schermata del gioco: fa suonare <b>solo il suono</b> dentro questo lettore. Come per un brano normale si usano playlist, barra di posizione ed equalizzatore.</p>
+<h2>Di che cosa si tratta</h2>
+<p>Le macchine d'epoca avevano, dentro il computer o la scheda del gioco, «un pezzo che fa uscire il suono». Questo extra imita il movimento di quel pezzo e fa uscire dalle casse i brani di allora. È un riquadro distinto da labirinto, corsa e tattica a schermo: se mai, è un extra vicino a «un altro modo di riprodurre».</p>
+<ul>
+<li>Il gioco in sé non gira. Solo il suono.</li>
+<li>È un percorso distinto dalle BGM lette dalla cartella di installazione delle opere Falcom (<a href="folder-setup.htm">Impostazioni delle cartelle di gioco</a>).</li>
+<li>Se metti in playlist una raccolta supportata, si attaccano segno e titolo e puoi riprodurla.</li>
+<li>Le tabelle di CPU e moduli sonori contengono solo gli zip di cui, adesso, è confermato che suonano. <a href="cemu-pc98.htm">PC-98</a>, <a href="cemu-pc88.htm">PC-88</a>, <a href="cemu-x68k.htm">X68000</a>, <a href="cemu-x1.htm">X1</a>, <a href="cemu-msx.htm">MSX</a>, <a href="cemu-fm7.htm">FM-7</a>, <a href="cemu-pcat.htm">PC/AT</a>, <a href="cemu-arcade.htm">Arcade</a>.</li>
+</ul>
+<h2>Che cosa preparare</h2>
+<ol>
+<li>Nello stesso posto dell'eseguibile (oggYSEDbgm e simili) deve esserci <code>arcdata.zip</code>. È l'elenco per capire «quale raccolta è per quale macchina». Se non c'è, anche se scarichi uno zip non identifichi il brano.</li>
+<li>Sempre vicino all'eseguibile deve esserci la cartella <code>data</code>, e dentro i posti per ogni macchina (per esempio <code>data\pc98</code>, <code>data\x68k</code>, <code>data\roms</code>).</li>
+<li>Metti in quel posto lo zip che contiene il brano che vuoi ascoltare. Va bene anche trascinare così com'è qualcosa che è già dentro.</li>
+</ol>
+<p>I nomi delle cartelle hanno più o meno questo significato. Anche se non le hai tutte, ascolti con la parte che hai a portata di mano.</p>
+<table class="grid">
+<tr><th>Esempio di cartella</th><th>Di quale macchina è il suono</th></tr>
+<tr><td><a href="cemu-pc98.htm">pc98 / pc9821</a></td><td>PC-9800. Anche i brani il cui catalogo è pc98vx su FM TOWNS stanno qui</td></tr>
+<tr><td><a href="cemu-pc88.htm">pc88 / pc88va</a></td><td>PC-8800. VA è il V30</td></tr>
+<tr><td><a href="cemu-x68k.htm">x68k</a></td><td>X68000. 68000 e OPM</td></tr>
+<tr><td><a href="cemu-fm7.htm">fm7</a></td><td>FM-7 (PSG) e FM77AV (OPN)</td></tr>
+<tr><td><a href="cemu-msx.htm">msx</a> / <a href="cemu-x1.htm">x1</a> / <a href="cemu-pcat.htm">pc</a></td><td>MSX, X1, computer DOS (PC/AT)</td></tr>
+<tr><td><a href="cemu-arcade.htm">roms</a></td><td>Il suono delle schede arcade</td></tr>
+</table>
+<div class="note"><span class="label">Nota</span>
+<p>I <code>roms</code> arcade hanno formati mescolati. Anche se sono in elenco, alcuni non fanno ancora uscire il suono. Se non suona, consideralo un titolo non ancora coperto da questo extra.</p>
+</div>
+<h2>Come si ascolta</h2>
+<ol>
+<li>Apri la schermata del lettore multimediale.</li>
+<li>Trascina lo zip da Esplora file sulla playlist, oppure fai doppio clic su una riga che è già nell'elenco.</li>
+<li>Se il brano parte, è riuscito. Quando in uno zip ci sono più brani, si allineano con numero o nome.</li>
+</ol>
+<p>Durante la riproduzione si usano gli stessi strumenti dell'altra musica.</p>
+<ul>
+<li>Sposti la posizione con <a href="mp-seek.htm">Leggere la barra di posizione</a></li>
+<li>Cambi il gusto del timbro con <a href="eq.htm">Equalizzatore e modelli d'ambiente</a></li>
+<li><a href="tempo-pitch.htm">Cambiare tempo e altezza</a></li>
+<li>Lo tieni in un file con <a href="export.htm">Esportazione audio (WAV / mp3 / FLAC)</a></li>
+<li>Ne guardi l'andamento con <a href="analyzer.htm">Analizzatore di forma d'onda e spettro</a> o <a href="midi-monitor.htm">Monitor MIDI</a> (secondo il modo in cui suona, il monitor MIDI si muove)</li>
+</ul>
+<h2>Scegliere come farlo suonare (suono incorporato / MIDI)</h2>
+<p>Secondo il titolo si possono scegliere modi di questo tipo. Se fai clic destro sulla riga della playlist, esce la voce del tipo di suono.</p>
+<dl>
+<dt>Far suonare con il chip sonoro incorporato</dt>
+<dd>È il suono del suono elettronico in sé, vicino al computer o alla scheda di allora. Sul segno possono attaccarsi <code>[OPNA]</code>, <code>[OPN]</code>, <code>[OPM]</code> e simili. Il nome è una specie di nomignolo del pezzo: non serve ricordarlo. Quando vuoi «il suono elettronico da gioco», è questo.</dd>
+<dt>Far suonare in MIDI</dt>
+<dd>È il percorso che esce le indicazioni del brano come MIDI e le ascolti con <a href="vst-midi.htm">Suonare un .mid con un modulo VST</a> o con un modulo KPI. Il segno diventa <code>[MIDI]</code>. Va bene quando vuoi ascoltare con il timbro di un modulo software, o combinare con spartito e monitor.</dd>
+</dl>
+<p>Quale dei due si può usare cambia da titolo a titolo. Se non si può scegliere, significa che quel titolo ha un solo modo di suonare. Se cambi, e il brano che stai ascoltando è della stessa raccolta, lo riascolta da solo.</p>
+<div class="tip"><span class="label">Suggerimento</span>
+<p>Se sei in dubbio, per prima cosa ascolta con il predefinito. Spesso basta scegliere così: se preferisci il suono elettronico, incorporato; se vuoi ammorbidirlo o sostituire il modulo, MIDI.</p>
+</div>
+<h2>Differenza rispetto alle BGM Falcom</h2>
+<table class="grid">
+<tr><th>Voce</th><th>Intorno alla schermata BGM Falcom</th><th>Questo extra</th></tr>
+<tr><td>Materiale principale</td><td>I file della cartella di installazione del gioco</td><td>Le raccolte zip sotto <code>data</code></td></tr>
+<tr><td>Scopo</td><td>Ascoltare i brani dell'opera con il loop</td><td>Gustare così com'è il suono delle macchine d'epoca</td></tr>
+<tr><td>Schermata</td><td>Si può usare anche la schermata dedicata all'elenco dei titoli</td><td>Al centro c'è la playlist del lettore</td></tr>
+<tr><td>Impostazione</td><td><a href="folder-setup.htm">Impostazioni delle cartelle di gioco</a></td><td><code>arcdata.zip</code> e la cartella <code>data</code></td></tr>
+</table>
+<h2>Quando non va</h2>
+<dl>
+<dt>Anche se scarichi lo zip non suona, o dà errore</dt>
+<dd>Controlla che accanto all'eseguibile ci sia <code>arcdata.zip</code> e che il nome della raccolta coincida con l'elenco. Uno zip con un altro nome, o uno di cui hai sostituito solo il contenuto, a volte non si identifica.</dd>
+<dt>Suona un istante e si ferma, oppure è silenzio</dt>
+<dd>Prova a cambiare il modo (incorporato / MIDI). Se è MIDI, guarda anche la preferenza del modulo in <a href="render.htm">Impostazioni di rendering</a> e la preparazione di VST e KPI.</dd>
+<dt>I brani arcade non escono affatto</dt>
+<dd>Può essere una scheda che questo extra non supporta ancora. È più chiaro provare dalla famiglia dei computer, come PC-98 o X68000.</dd>
+<dt>Diventa instabile alla chiusura o al cambio di brano</dt>
+<dd>È più sicuro chiudere la finestra dopo aver fermato la riproduzione. Se aggiorni all'ultima versione, i difetti intorno al rilascio a volte sono già corretti. Vedi anche <a href="update.htm">Controllo degli aggiornamenti</a>.</dd>
+</dl>
+<div class="note"><span class="label">Nota</span>
+<p>Questo extra non promette che «suoni tutto il software d'epoca». Anche se è in elenco, alcuni non fanno uscire il suono e altri avanzano solo fino a un certo punto. Il campo in cui si può giocare si allarga secondo la versione.</p>
+</div>
+<div class="tip"><span class="label">Suggerimento</span>
+<p>Come per un file musicale normale, li allinei in playlist e provi l'atmosfera del senza gap e del crossfade. Però il modo in cui il brano finisce cambia da titolo a titolo, quindi la sensazione di loop dipende da <a href="details.htm">Dettagli di riproduzione</a> e da come è fatto il brano stesso.</p>
+</div>
+<h2>Riconoscimenti</h2>
+<p>Intorno al suono di questo extra ci facciamo prestare i risultati che seguono. Ce ne sono anche altri che qui non stanno tutti. Grazie agli autori.</p>
+<ul>
+<li>Neko Project II / np2kai (NP2 developer team) — intorno alla CPU della famiglia PC-98</li>
+<li>Musashi (Karl Stenerud) — intorno alla CPU della famiglia 68000</li>
+<li>fmgen (cisc) — intorno al modulo FM</li>
+<li>ymfm (Aaron Giles) — intorno ai chip sonori della famiglia YM</li>
+<li>MAME e i risultati dei singoli autori (chip sonori, CPU e altro. Molti sono di famiglia BSD)</li>
+<li>I dati dell'elenco dei brani fanno riferimento al formato di catalogo della famiglia hoot</li>
+</ul>
+<div class="related"><span class="label">Vedi anche</span><ul><li><a href="games.htm">Gli extra</a></li><li><a href="formats.htm">Formati e titoli supportati</a></li><li><a href="cemu-pc98.htm">CEmu：PC-98</a></li><li><a href="cemu-pc88.htm">CEmu：PC-88</a></li><li><a href="cemu-arcade.htm">CEmu: Arcade</a></li><li><a href="playlist.htm">Usare le playlist</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Indietro: <a href="race.htm">Extra: corsa aerea</a></span>
+<span class="next">Avanti: <a href="tactics.htm">Tattica «Raira X»</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommario</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lettore « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

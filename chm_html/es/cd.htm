@@ -1,0 +1,72 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Reproductor de CD</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Contenido</a></div>
+<div class="langbar"><a href="../ja/cd.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/cd.htm">English</a> &nbsp;|&nbsp; <a href="../fr/cd.htm">Français</a> &nbsp;|&nbsp; <a href="../it/cd.htm">Italiano</a> &nbsp;|&nbsp; <b>Español</b> &nbsp;|&nbsp; <a href="../ko/cd.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/cd.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/cd.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/cd.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/cd.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/cd.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/cd.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/cd.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/cd.htm">Türkçe</a></div>
+
+<h1>Reproductor de CD</h1>
+
+<p class="lead">Se abre desde «CD», en la fila inferior del reproductor. En esta ventana cabe todo: leer el índice del disco, oír los temas, buscar los títulos en MusicBrainz, GnuDB y otros, extraer a WAV / MP3 / FLAC y grabar un CD de audio o un CD de datos.</p>
+<h2>Cómo abrirlo</h2>
+<p>Pulse «<b>CD</b>», el botón que está siempre visible en la fila inferior del reproductor, entre MIDI y el laberinto. También se abre desde la paleta de comandos, con «Reproductor de CD». La posición y el tamaño se recuerdan la próxima vez.</p>
+<h2>Reproducción</h2>
+<ol>
+<li>En la lista de unidades de arriba, elija la unidad óptica y pulse «Cargar» para leer el índice. Si el disco trae CD-TEXT, también se muestra aquí.</li>
+<li>Haga doble clic en un tema de la lista, o pulse «Reproducir», para que suene. Va aparte de la reproducción principal, así que no hace falta parar la lista. El ecualizador principal (incluido el surround) se aplica siempre. Si la reproducción más limpia está activada, se ajusta a eso. Si está moviendo el tempo o el tono, eso también se aplica. Si el fundido cruzado de la reproducción principal está activado, en el límite entre temas enlaza con el siguiente. Mientras suena, el sonido también se envía al analizador y al piano roll.</li>
+<li>La búsqueda es un control de intervalo. Con <b>A</b> / <b>B</b> / <b>A-B×</b>, al lado, se hace un bucle del tramo. Con [ se pone A, con ] se pone B y, al pulsar otra vez, se quita. También se puede mover con los tiradores. El volumen, la repetición y el aleatorio están abajo. El volumen de aquí solo afecta a la reproducción del CD: no mueve el volumen de la aplicación en Windows ni el volumen principal ni el volumen DS.</li>
+<li>Con expulsar se abre la bandeja. El cambio de disco también se detecta solo.</li>
+</ol>
+<h2>Títulos y carátula</h2>
+<p>«Buscar» consulta MusicBrainz y GnuDB a partir de los datos del disco, y además añade iTunes, Deezer y otros. Los candidatos que coinciden se eligen en la lista. Si ya sabe el nombre que busca, escríbalo en el cuadro de búsqueda y pulse «Go». La carátula solo se baja de internet para los candidatos que traen completos los datos del título. Sin conexión, el lado en línea no se puede obtener.</p>
+<p>Cuando aplica un candidato una vez, se recuerda en la carpeta TEMP para ese disco. Si vuelve a meter el mismo disco y el archivo sigue ahí, no va a internet: usa el título y la carátula guardados. Solo si el archivo ya no está vuelve a buscar y muestra la lista de candidatos. El «Go» del nombre no usa la caché: va a buscarlo cada vez. Si elige otro candidato, la caché se sobrescribe. Si vacía TEMP, la próxima vez podrá elegir otra vez en la lista.</p>
+<h2>Editar los nombres</h2>
+<p>El nombre del álbum y el del artista, junto a la carátula, se pueden escribir directamente. El título y el artista de la lista de temas se corrigen en el sitio: vuelva a pulsar la celda elegida, o pulse F2. Un texto copiado se puede pegar de una vez en varias filas seleccionadas. Si va separado por tabuladores, el título y el artista se pasan a la vez. La lista también tiene una columna de código de tema (cuando el disco lo trae). El nombre que corrija aquí se usa también en el nombre de archivo de la extracción.</p>
+<h2>Extracción</h2>
+<dl>
+<dt>Formato</dt>
+<dd>WAV (sin comprimir), MP3 y FLAC. La calidad, en MP3, son los kbps; en FLAC, el nivel de compresión.</dd>
+<dt>Extraer la selección</dt>
+<dd>Guarda solo los temas elegidos en la lista, un archivo por tema.</dd>
+<dt>Extraer todos</dt>
+<dd>Guarda todos los temas, un archivo por tema.</dd>
+<dt>Juntarlos en uno</dt>
+<dd>Hace un solo archivo desde el principio del disco hasta el final. Si el fundido cruzado de la exportación a WAV está activado, en el límite entre temas usa el mismo empalme que la exportación de varios temas elegidos del programa principal.</dd>
+<dt>Añadir a la lista</dt>
+<dd>Añade los archivos resultantes al final de la lista actual.</dd>
+</dl>
+<p>La lectura, por precaución, se mira dos veces, y si no coincide se repite. La carpeta de destino se elige con «...». En la extracción también se escriben los ajustes actuales del programa principal (ecualizador, surround, upscale, tempo y tono). Si el fundido cruzado de la exportación a WAV está activado y hay dos temas o más, se empalman en uno con fundido cruzado. Mientras se extrae, el sonido también se envía al analizador y al piano roll. El MP3 llega como máximo a 2 canales y 16 bits, así que desplegar canales al estilo 5.1 es para WAV y FLAC.</p>
+<h2>Grabación y borrado</h2>
+<ul>
+<li>CD de audio: los WAV / MP3 / FLAC elegidos se graban, tema a tema, como un CD de música.</li>
+<li>CD de datos: los archivos se graban como una pista de datos.</li>
+<li>Borrar RW: borra un disco regrabable. El contenido no se recupera.</li>
+</ul>
+<h2>Clic derecho</h2>
+<p>La unidad, la reproducción, la extracción (por formato), la grabación, la búsqueda y la ayuda están en submenús. Las operaciones que se pueden agrupar van en un submenú un nivel más adentro. Si activa «Seguir a la principal», esta ventana acompaña el movimiento de la ventana principal.</p>
+<h2>Figura de la guía de uso</h2>
+<p>El «?» de la ventana muestra, con una demo de forma de onda de Soft3D y un dibujo del disco de Soft2D, el recorrido de la reproducción y de la extracción. La altura del título acrílico ya está tenida en cuenta en la disposición del texto, así que no tapa nada.</p>
+<div class="tip"><span class="label">Consejo</span>
+<p>Durante la extracción se para la reproducción del lado del CD. La reproducción del reproductor principal sigue igual.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Si no hay unidad, si el disco no es un CD de música o si la lectura falla, el motivo sale en la línea de estado.</p>
+</div>
+<div class="related"><span class="label">Véase también</span><ul><li><a href="tools.htm">Herramientas incluidas</a></li><li><a href="device-rec.htm">Grabar el sonido que se está oyendo</a></li><li><a href="digitize.htm">Mesa de digitalización analógica</a></li><li><a href="export.htm">Exportación de audio (WAV / mp3 / FLAC)</a></li><li><a href="playlist.htm">Usar las listas de reproducción</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="photoframe.htm">El marco de fotos</a></span>
+<span class="next">Siguiente: <a href="sasami-composer.htm">Compositor Sasami☆Mi</a> &#187;</span>
+<span class="up"><a href="index.htm">Contenido</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reproductor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

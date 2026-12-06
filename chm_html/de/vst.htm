@@ -1,0 +1,83 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="de">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Instrumente mit dem VST-Host spielen</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhalt</a></div>
+<div class="langbar"><a href="../ja/vst.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/vst.htm">English</a> &nbsp;|&nbsp; <a href="../fr/vst.htm">Français</a> &nbsp;|&nbsp; <a href="../it/vst.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/vst.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/vst.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/vst.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/vst.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/vst.htm">Русский</a> &nbsp;|&nbsp; <b>Deutsch</b> &nbsp;|&nbsp; <a href="../pt/vst.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/vst.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/vst.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/vst.htm">Türkçe</a></div>
+
+<h1>Instrumente mit dem VST-Host spielen</h1>
+
+<p class="lead">Der VST-Host lädt vorhandene VST-Plug-ins, also Klangquellen, und spielt sie von einer MIDI-Tastatur in Echtzeit. Öffnen über „VST“ in der unteren Leiste des Media-Players. Wie eine .mid der Liste über VST klingt, steht unter <a href="vst-midi.htm">.mid über einen VST abspielen</a>.</p>
+<div class="shot">
+<img src="../img/vst-host.png" alt="VST-Host (Plug-ins und Part-Zuweisung)">
+<p class="cap">VST-Host (Plug-ins und Part-Zuweisung)</p>
+</div>
+<h2>Bis der Ton kommt</h2>
+<ol>
+<li>Drücken Sie „VST“ in der unteren Leiste, der Host öffnet sich. Links die Plug-in-Liste, rechts die Verdrahtung von Part 1 bis 32.</li>
+<li>Fehlt etwas in der Liste, führen Sie „Erneut suchen“ aus oder im Rechtsklick „Plug-ins erneut suchen“. In der Liste stehen nur Quellen, die sich einem Part zuweisen und spielen lassen, oder solche, die eine Klangwahl brauchen. Beim ersten Mal und beim erneuten Suchen erscheinen links der Reihe nach die, bei denen Ziehen und Ablegen sowie die Klangprobe gelungen sind. Liegt dieselbe Quelle in mehreren Ordnern, bleibt nur die zuerst gefundene, die sich wirklich zuweisen lässt. Gesucht wird auch die gemeinsame DLL der Einstellungen (GS/XG). Nach dem Namen bedeuten <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b> die Bitzahl, <b>&amp;lt;Klangwahl&amp;gt;</b> eine Quelle, deren Klang im Plug-in-Fenster gewählt wird, und <b>[M16ch]</b> einen Multimode mit 16 Kanälen. Was sich nicht zuweisen lässt, etwa Effekte, erscheint nicht. FX wie LoopMash FX sind keine Klangquelle und fehlen in der Liste. Was bis zum Abschluss der Prüfung nicht in der Liste steht, kommt nicht nach links. HALion, HALion Sonic, Kontakt, Groove Agent und Ähnliche werden nicht geöffnet, sondern sofort als <b>&amp;lt;Klangwahl&amp;gt;</b> geprüft. Die Warteanzeige der Suche steht im Part-Feld rechts.</li>
+<li>Ziehen Sie das gewünschte Plug-in auf eines von <b>Part 1 bis 32</b> rechts. Während des Ladens erscheint „VST wird initialisiert. Bitte warten“. Quellen mit Klangwahl laden nicht den ersten Bibliotheksklang, das Ablegen geht deshalb schneller.</li>
+<li>Oben wählen Sie unter „MIDI-Eingang 1 bis 3“ die Tastatur. Auch dasselbe Gerät erscheint als <b>1-16ch</b> (Part 1–16) und <b>17-32ch</b> (Part 17–32). Legen Sie das erste Gerät auf 1-16ch und das zweite auf 17-32ch, sind die Kanäle getrennt. Das dritte wählen Sie aus denselben Bereichen. Weisen Sie dasselbe Gerät mehreren Eingängen zu, erreicht es wie ein Super-MPU 32 Parts. Rechts unter „Hauptwiedergabe“ sendet „Hauptwiedergabe durchleiten“ den Ton des Players, mp3 und jedes andere Format, an diesen Host. Das geht zugleich mit MIDI-Eingang 1–3. Während des Durchleitens ist der Lautsprecher des Players stumm, der Ton kommt nur aus „Audioausgang“ des Hosts. Bei MIDI klingt auch das SMF zusammen mit dem Spiel auf der Tastatur.</li>
+<li>Drücken Sie eine Taste, klingt der Ton dieses Parts. Steht <b>&amp;lt;Klangwahl&amp;gt;</b> dabei, öffnen Sie mit der Schaltfläche des Slots das Plug-in-Fenster, wählen den Klang und spielen dann.</li>
+</ol>
+<h2>Die wichtigsten Befehle der Ansicht</h2>
+<dl>
+<dt>Preset</dt>
+<dd>Verdrahtung und Geräte lassen sich speichern, umschalten, umbenennen und löschen.</dd>
+<dt>Erneut suchen</dt>
+<dd>Die Plug-in-Liste wird neu gesucht. Es bleiben nur Klangquellen, die sich einem Part wirklich zuweisen lassen. Was Ziehen und Ablegen sowie die Klangprobe bestanden hat, erscheint links der Reihe nach. Nach dem Namen stehen <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b>, <b>&amp;lt;Klangwahl&amp;gt;</b> und <b>[M16ch]</b>. HALion, HALion Sonic, Kontakt, Groove Agent und Ähnliche werden nicht geöffnet und sofort als &amp;lt;Klangwahl&amp;gt; geführt. Eine klingende Quelle gilt als geprüft, sobald Ton gekommen ist. Die Warteanzeige steht im Part-Feld rechts.</dd>
+<dt>Speichern / Umbenennen / Löschen</dt>
+<dd>Die Verwaltung der Presets.</dd>
+<dt>Tastenkanal</dt>
+<dd>Normalerweise ch 1. Bei ch 2 bis 32 werden die Noten der Computertastatur und der MIDI-Tastatur intern auf diesen Part gelegt. Bei einer Multiquelle klingt der Klang dieses Kanals. Auch Page Up und Page Down wechseln. Bei ch 1 bleibt die MIDI-Tastatur auf 1-16ch und 17-32ch des Geräts.</dd>
+<dt>MIDI-Eingang 1 bis 3</dt>
+<dd>Hardware wie eine Tastatur. Jedes Gerät ist als 1-16ch (Part 1–16) und 17-32ch (Part 17–32) wählbar. Bis zu drei Geräte zugleich.</dd>
+<dt>Hauptwiedergabe</dt>
+<dd>„Hauptwiedergabe durchleiten“ sendet den Ton des Players an diesen Host. Zugleich mit MIDI-Eingang 1–3 verwendbar.</dd>
+<dt>Liste eingrenzen</dt>
+<dd>Grenzt die Liste nach dem Plug-in-Namen ein. Auch Marken wie &amp;lt;x64&amp;gt; grenzen ein.</dd>
+<dt>Lautstärke</dt>
+<dd>Die Ausgangslautstärke dieses Hosts. Sie gilt für Tastatur, VST und den gesamten Mix der durchgeleiteten Hauptwiedergabe, und mit demselben Faktor für die WAV-Ausgabe.</dd>
+<dt>WAV-Ausgabe</dt>
+<dd>Schreibt den Mix dieses Hosts nach WAV. Während der Durchleitung mischt sich auch der Ton des Players hinein. Ein weiteres Drücken schließt die Datei ab. Auch eine sehr lange Aufnahme ist möglich.</dd>
+</dl>
+<p>Die Liste der gefundenen Plug-ins liegt in <code>%LOCALAPPDATA%\oggYSED\vstscan.cache</code>, am selben Ort wie die Daten zum Fortsetzen einer unterbrochenen Wiedergabe. Es ist kein temporärer Ordner, Bereinigung der Platte und Neustart löschen ihn nicht. Er wird auch nicht mehr nach 24 Stunden verworfen. Haben Sie ein Plug-in hinzugefügt oder entfernt, wählen Sie „Erneut suchen“.</p>
+<h2>1-16ch und 17-32ch des MIDI-Eingangs</h2>
+<p>In der Liste von MIDI-Eingang 1, 2 und 3 stehen je angeschlossenem Gerät <b>Gerätename 1-16ch</b> und <b>Gerätename 17-32ch</b>. 1-16ch geht nach Part 1–16, 17-32ch nach Part 17–32. Ob Sie mehrere Tastaturen nach Kanal trennen oder dieselbe Tastatur auf 32 Parts legen möchten, diese Liste genügt. Geräte der Super-MPU-Linie, deren Name MPU enthält, schicken schon bei der Wahl von 1-16ch auch Nachrichten nach 17–32 (sie folgen auch der Kabelangabe von F5). Denselben Eintrag erreichen Sie im Rechtsklick der Verdrahtungsfläche über die Untermenüs MIDI-Eingang 1, 2 und 3.</p>
+<p>„Hauptwiedergabe“ ist keine Hardware, sondern der Schalter, der den Ton des Players an den Host schickt. Was in der MP-Ansicht gewöhnlich spielt, kommt hinein und lässt sich mit dem VST des Hosts mischen. Das Format ist gleichgültig: mp3, KPI, der Ton eines Videos. Läuft MIDI, klingt dessen SMF zusammen mit dem Spiel auf der Tastatur. Die WAV-Ausgabe nimmt diesen Mix auf. Während der Durchleitung ist der Lautsprecher des Players stumm, der Ton kommt nur aus „Audioausgang“ des Hosts. Zugleich mit MIDI-Eingang 1–3 verwendbar.</p>
+<h2>Bedienung der Slots (Parts)</h2>
+<ul>
+<li>Schaltfläche auf dem Slot …… öffnet die Einstellungen dieses Plug-ins.</li>
+<li>▼ …… wählt Kanal, Programm oder Kit.</li>
+<li>Rechtsklick …… „Einstellungen öffnen“, „Kanal an das Plug-in“ (den empfangenen Kanal lassen oder ch 1–16), „Programm / Kit“, MIDI-Eingang 1, 2 oder 3, Hauptwiedergabe durchleiten, „MIDI-Monitor öffnen“, „diesen Slot lösen“, „Plug-ins erneut suchen“, „Preset speichern“.</li>
+</ul>
+<h2>Auch mit der Tastatur des Computers</h2>
+<p>Ohne MIDI-Gerät lässt sich einfach auf der Computertastatur spielen. Die untere Reihe liegt ungefähr bei C4, die obere bei C5. <kbd>Space</kbd> stoppt alle Töne. Hat ein Textfeld den Fokus, ist das aus. Mit „Tastenkanal“ oder <kbd>Page Up</kbd> und <kbd>Page Down</kbd> wechseln Sie den klingenden Kanal auf ch 1 bis 32.</p>
+<h2>Umgang mit Multiquellen</h2>
+<p>Quellen, die in einem Gerät mehrere Instrumente tragen, wie SOUND Canvas VA oder SGP2, übernehmen in einem Slot 16 Kanäle. Je Kanal kann ein anderes Instrument klingen.</p>
+<h2>Plug-ins mit 64 Bit</h2>
+<p>Das Programm ogg selbst ist x64. Plug-ins mit 64 Bit liest es direkt. Plug-ins mit 32 Bit laufen über die IPC von x86, das Projekt KpiHost32, die Datei ist <code>ogghost32.exe</code>. Dasselbe Verfahren wie <a href="kpi.htm">Formate mit KPI-Plug-ins erweitern</a>.</p>
+<div class="tip"><span class="label">Tipp</span>
+<p>Ohne MIDI-Gerät lässt sich auch die Klavier-Registerkarte unter <a href="remote.htm">Vom Smartphone oder PC steuern</a> probieren. Für das laufende SMF und die Tastatureingabe des Hosts nehmen Sie den <a href="midi-monitor.htm">MIDI-Monitor</a>.</p>
+</div>
+<div class="note"><span class="label">Hinweis</span>
+<p>Erscheint „Dieses Plug-in hat keine Einstellungsansicht“, lässt sich kein Fenster öffnen. Der Ton klingt trotzdem.</p>
+</div>
+<div class="related"><span class="label">Siehe auch</span><ul><li><a href="vst-midi.htm">.mid über einen VST abspielen</a></li><li><a href="midi.htm">Mit einer MIDI-Tastatur steuern</a></li><li><a href="midi-monitor.htm">FM/MIDI-Monitor</a></li><li><a href="kpi.htm">Formate mit KPI-Plug-ins erweitern</a></li><li><a href="remote.htm">Vom Smartphone oder PC steuern</a></li><li><a href="wav-save.htm">Als WAV speichern</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Zurück: <a href="midi.htm">Mit einer MIDI-Tastatur steuern</a></span>
+<span class="next">Weiter: <a href="vst-midi.htm">.mid über einen VST abspielen</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhalt</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Medienplayer „Raira“ (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

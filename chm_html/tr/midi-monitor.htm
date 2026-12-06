@@ -1,0 +1,139 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>FM/MIDI izleyici</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/midi-monitor.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/midi-monitor.htm">English</a> &nbsp;|&nbsp; <a href="../fr/midi-monitor.htm">Français</a> &nbsp;|&nbsp; <a href="../it/midi-monitor.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/midi-monitor.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/midi-monitor.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/midi-monitor.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/midi-monitor.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/midi-monitor.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/midi-monitor.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/midi-monitor.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/midi-monitor.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/midi-monitor.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>FM/MIDI izleyici</h1>
+
+<p class="lead">FM/MIDI izleyici, eskiden ayrı olan MIDI part tablosu ile FM tuşlarını tek pencerede toplar. İkisi birden çalmadığı için çalan içeriğe göre iç değişir. MIDI iken SMF (.mid / .midi / .kar / .rmi) 32 partta (A01–A16 / B01–B16) izlenir. Piyano rulosu "hangi ses çaldı" ise MIDI yanı "her partın ses rengi, ses düzeyi ve efekti" listesidir.</p>
+<div class="shot">
+<img src="../img/midi-monitor.png" alt="MIDI izleyici">
+<p class="cap">MIDI izleyici</p>
+</div>
+<h2>Açma</h2>
+<ul>
+<li>Medya oynatıcının alt sırasında, VST ile CD arasında her zaman görünen "FM/MIDI" (açıkken basılı görünür. Dar genişlikte "F/M")</li>
+<li>Medya oynatıcının şeridine sağ tık → "Pencere" → "MIDI izleyici…"</li>
+<li>Çalma listesinin sağ tık menüsü → "Pencere" → "MIDI izleyiciyi aç"</li>
+<li><a href="pianoroll.htm">Piyano rulosunda sesi görme</a>, analizör ve ekolayzırın sağ tık menüsü → "Aç" → "MIDI izleyiciyi aç"</li>
+<li><a href="vst.htm">VST ana bilgisayarı</a>nın bağlantı tuvaline sağ tık → "MIDI izleyiciyi aç"</li>
+<li>Komut paletinden "MIDI izleyici" veya "FM izleyici"</li>
+</ul>
+<div class="tip"><span class="label">İpucu</span>
+<p>Pencerenin yeri ve boyutu hatırlanır. Sonraki açılışta da önceki yere döner. FM ile MIDI ayrı pencere olmaz.</p>
+</div>
+<h2>FM ile MIDI arasında geçiş</h2>
+<p>Pencerenin başlığı "FM/MIDI izleyici"dir. İçerik çalmaya göre yalnızca bir yan olur.</p>
+<ul>
+<li><b>MIDI</b> …… SMF, <a href="vst-midi.htm">.mid dosyasını VST ile çalma</a>, VST ana bilgisayarının tuşları, CEmu'nun MIDI çıkışı ve kbsasami'nin .mpy / .mpw2 / .mpsmv dosyaları. 32 partlık tablodur.</li>
+<li><b>FM</b> …… kbsasami'nin .fpy / .fpy2 dosyaları, PMD, FMP ve <a href="cemu.htm">eski makine sesi</a>nin OPN / OPNA / OPM / OPL gibi çipleri. Tuş ve yazmaçtır.</li>
+<li>Henüz hiçbir şey çalmıyorsa MIDI tablosundan başlar. FM parçasıyla durduktan sonra sonraki açılışta da FM kalır.</li>
+</ul>
+<h2>FM yanında çıkanlar</h2>
+<p>FM yanı, çalan çipe göre kabuk değiştirir. OPNA (YM2608) ise FM 6 ses, SSG, ritim ve ADPCM. OPN (YM2203) gövdesi FM 3 sestir, alt kat boş kalır. OPM, OPL ve arcade PCM de o çipin tuş ve paneli olur.</p>
+<ul>
+<li>Üst başlıkta çip adı ve bakılan aralık (tuş / yazmaç) çıkar.</li>
+<li>Ortada yazmacın onaltılığı ile kanal başına algoritma ve düzey vardır.</li>
+<li>Altta kanal tuşlarıdır. Basılan ses yanar.</li>
+<li>PMD ve FMP hem yazmaç hem tuştur. Yazmaç alınamayan yalnızca FMP, bazen yalnızca tuş olur.</li>
+<li>Yalnızca eski fmpmd.kpi ile PMD / FMP çalışmaz. Başlangıçta Plugins yeniyse sessizce değiştirilir. <a href="render.htm">İşleme ayarları</a>ndaki KPI alımı da aynı sürümü koyabilir.</li>
+</ul>
+<p>CEmu dökümü ile SASAMI dökümü karışmaz. Birincisi geçici klasörde ogg_cemu, ikincisi ogg_kbsasami'dir.</p>
+<h2>Başlıkta çıkanlar</h2>
+<ul>
+<li>BPM, tempo %, ton, zaman tabanı, ölçü, Transpose, dosya adı (dizi adı varsa yanında. Yalnızca "???" olan ad çıkmaz)</li>
+<li>Bütünün ses düzeyi % (DS), nota sayısı, DRUM</li>
+<li>DRUM'ın sağı: şimdiki ölçü / toplam ölçü (001/051), şimdiki vuruş / bir ölçünün vuruş sayısı (1/4→2/4→3/4→4/4), ölçü içi tick / bir ölçünün tick'i (0000/1920). Çalma yerine göre hareket eder. Ölçü yarıda değişirse payda da değişir.</li>
+<li>Reverb / chorus / variation (XG'de TYPE'ın MSB/LSB'si. GS Variation sütunu Delay makrosu 40 01 50. Rev/Cho 40 01 30/38. Ulaşmamışsa aygıtın sıfırlama başlangıç değeri)</li>
+<li>SYS (GM / GS / XG), INSERTION (ON/OFF değil Thru, Distortion, Stereo-EQ gibi. XG Insertion 1–4, Variation insertion bağlantısı, GS ve 88Pro EFX. Ad parçanın SysEx'inden çekilir)</li>
+<li>B16'nın altı: INSERTION ayrıntısı (olağan 2 satır, INS3/4 olan parçada 4 satır). Bağlı part, Drive ve EQ kazancı gibi etkili parametreler, EFX'ten Rev/Cho/Delay'e gönderim. HEX değil kullanım kılavuzunun adıdır (res/insertion.dat)</li>
+</ul>
+<h2>SysEx'in toplanışı</h2>
+<p>Gösterilen değer, parçaya yazılmış SysEx'in olduğu gibi yorumudur. GS, Roland DT1 (F0 41 dv 42 12) ile Korg NS5R/NX5R uyumlu DT1'i (F0 42 3n 42 12) aynı ele alır. Part 1x banka / program / alma kanalı / ritim geçişine ek olarak tuş kayması, düzey, pan ve chorus / reverb / delay gönderimidir. 2x vibrato, TVF (kesim / rezonans) ve TVA'dır (atak / sönüş / bırakma). 4x'in 22'si EFX ON'dur. Sistem 40 01, Reverb / Chorus'a ek Delay'dir (adres 50). XG, Multi Part 08 (A01–A16) ve 09 (B01–B16) ile banka, PC, Part Mode, ses düzeyi, pan, gönderim, vibrato, süzgeç ve EG'dir; EQ frekansı yalnızca 0–15 tablosundayken Hz olur. Insertion 03 00–03'tür (MU100'ün 03 10'u INS2). SD-90'ın GS dökümü de aynı DT1'dir, ses adı yerel banka MSB'sinden de çekilir.</p>
+<h2>32 satırlık kanal tablosu</h2>
+<p>Her satır bir parttır. Üst 16 satır ilk yarı, alt 16 satır ikinci yarıdır. Davul parçanın belirtimine uyar (yalnızca 10 numara davul olmak zorunda değildir). VST çalmada GS sıfırlamasından sonra A10/B10 ritme çevrilir. XG'de ch10'a davul bankası gönderilir. <a href="vst-midi.htm">.mid dosyasını VST ile çalma</a>ya da bakın.</p>
+<p>Çalma yerine yetişirken aynı tür SysEx ve kontrol değişimi yalnızca son değeri kullanır. 32 kanalın ilklemesi sürse de ara değerler kullanılmaz, çalma yerinin en yeni durumuna uydurulur.</p>
+<p>Çizim temelde 16 ms'de bir, yalnızca resmi değişen satır boyanır. İleti kuyruğu boşken nota ve tick ek olarak izlendiği için kısa davul da yanar, ölçü, vuruş ve tick akıcıdır (VST ana bilgisayarının tuş girişi de aynıdır). Başka uygulama meşgulse o pay bırakılır. Çubuk yalnızca 1 piksel kımıldayınca, mini tuş yalnızca basılan ses değişince güncellenir. 32 part aynı anda çalsa da tüm yüz yeniden çizilmez.</p>
+<dl>
+<dt>PC# / BNK / Map / Instrument</dt>
+<dd>Program numarası, banka, GS/XG haritası ve ses adıdır. Ses adı yerleşik SASAMI GS / XG tablosundan çekilir.</dd>
+<dt>Lev / Vol / Pan / Exp</dt>
+<dd>Çıkış düzeyi ile ses düzeyi, pan ve ekspresyondur. Çubuk dar olduğu için Vibrato'nun Rat/Dpt'si gibi iki satır yapılır, birer atlayarak yukarı aşağı yazılır.</dd>
+<dt>Rev / Crs / Var</dt>
+<dd>Reverb, chorus ve variation gönderim miktarıdır.</dd>
+<dt>Vibrato / Filter / Envelope / EQ / NRPN</dt>
+<dd>Vibrato, süzgeç, zarf, EQ ve NRPN durumudur. Başlık alttaki sayıyla aynı yatay yerdedir.</dd>
+<dt>Keyboard (sağ uçtaki mini tuş)</dt>
+<dd>O anda basılan tuş yanar. Kısa ses biraz kalarak yanar. Tıklayınca o partın sesi çalma yolundan çıkar.</dd>
+</dl>
+<h2>Rengin okunuşu</h2>
+<ul>
+<li>Kullanılan partın çalgı adı, parametresi ve mini tuşu bir satır beyaz, bir satır biraz koyu beyazdır.</li>
+<li>Nota, CC ve SysEx henüz gelmemiş kanal gridir. Mini tuşa tıklayıp çalınınca almaşık beyaz / kirli beyaza döner (davulsa sıcak renk).</li>
+<li>Davul partı satırın tümünü (CH#, ses adı, parametre, tuş) sıcak renge boyar.</li>
+<li>A01–B16 yalnızca ses çıkarken yeşil yanar, bırakılınca söner.</li>
+<li>PC# / BNK / Map ses çıkarken de satırın almaşık renginde kalır.</li>
+<li>Ses değişince çalgı alanı kehribar yanar. Lev/Vol gibi çubuklar solmaz.</li>
+<li>EFX (insertion) uygulanan partta çalgı adının solunda turuncu ◆ çıkar.</li>
+</ul>
+<h2>Mini tuş ve kaydırıcıyla çalma</h2>
+<p>Mini tuşa tıklama ve ses düzeyini sürükleme yalnızca görünüm değil gerçek sese de yansır. <a href="vst-midi.htm">.mid dosyasını VST ile çalma</a> sırasında parçayla aynı kaynağa girer. Tuşa tıklansa da parça geri sarılmaz. Windows MIDI ile çalınırken de aynı çıkışa ulaşır. <a href="kpi.htm">KPI eklentileriyle biçim ekleme</a> ile MIDI çalınırken işleme ayarlarındaki "MIDI çıkışı"ndan tuşun sesi çıkar.</p>
+<h2>Görünüm kipi (2B / basit 3B)</h2>
+<ul>
+<li><b>Olağan (2B)</b> …… tablo biçimi. Partlar arasında ince yatay çizgi. En okunaklı standarttır.</li>
+<li><b>Basit 3B</b> …… 32 partın düzeyi kutu olarak çizilir. OpenGL veya Direct3D kullanılmaz, yalnızca CPU çizer. Sürükleyerek dönüş, tekerlekle yakınlaşma, <kbd>0</kbd> ile bakışı sıfırlama. Ağır gelirse sağ tıkla 2B'ye dönün.</li>
+</ul>
+<h2>Sağ tık menüsü</h2>
+<dl>
+<dt>Görünüm kipi</dt>
+<dd>Olağan (2B) ile basit 3B değişir.</dd>
+<dt>Dondur</dt>
+<dd>Görünümün güncellenmesi durur. Doğrulamak istenen anı durdurmak için.</dd>
+<dt>Her zaman önde göster</dt>
+<dd>Başka pencerelerin üstüne konabilir.</dd>
+<dt>Durumu kopyala</dt>
+<dd>Şimdiki tablonun içeriği metin olarak kopyalanır.</dd>
+<dt>MIDI'yi yeniden oku</dt>
+<dd>Şimdiki parçanın MIDI'si yeniden okunur.</dd>
+<dt>Davul kipi</dt>
+<dd>Bu parta veya A10 ile B10'a GS ritim geçişi (USE FOR RHYTHM) gönderilir. XG ise davul bankasıdır.</dd>
+<dt>Ses haritası</dt>
+<dd>Otomatik / GS / XG gibi seçeneklerden seçilir. Parça adından uyan tablo da seçilebilir.</dd>
+<dt>Açma</dt>
+<dd>Ekolayzır, piyano rulosu, analizör, VST ana bilgisayarı ve kullanım kılavuzuna atlanır.</dd>
+</dl>
+<h2>Duyulan sesle zamanlama</h2>
+<p><a href="vst-midi.htm">.mid dosyasını VST ile çalma</a> ile çalınırken nota gösterimi eklentinin gecikmesi ve çıktının ilerlemesine göre biraz gecikebilir. Parçanın başında ise nota çıkana kadar SysEx ve kontrol değişiminin gösterimi geciktirilmez (baştaki ayar bilgisi gecikmesin diye). Nota bir kez çıkınca SysEx ve kontrol değişimi de duyulan yere uydurulur.</p>
+<h2>Başka özelliklerle ilişki</h2>
+<ul>
+<li><a href="pianoroll.htm">Piyano rulosunda sesi görme</a> …… notanın zaman ekseni. İzleyici kanal durumudur.</li>
+<li><a href="vst-midi.htm">.mid dosyasını VST ile çalma</a> …… GS/XG VST ile çalan parça izlenebilir.</li>
+<li><a href="vst.htm">VST ana bilgisayarıyla çalgı çalma</a> …… tuştan gerçek zamanlı çalma ekranı. Ana bilgisayar açılınca o MIDI girişi ve mini tuş bu izleyiciye bağlanır.</li>
+<li><a href="midi.htm">MIDI klavyeyle kumanda</a> …… çalma işlemlerini ve EQ'yu tuşa atama işlevidir.</li>
+</ul>
+<div class="tip"><span class="label">İpucu</span>
+<p>"?" düğmesine basınca bu ekrana özel çizim (kullanım kılavuzu) çıkar. <a href="help-buttons.htm">Her ekranın "?" kullanım kılavuzu</a>na da bakın.</p>
+</div>
+<div class="note"><span class="label">Not</span>
+<p>Yalnızca mp3 gibi ses dosyasıyla MIDI tablosu da FM tuşları da hareket etmez. SMF, Sasami parçaları (.fpy / .fpy2 / .mpy / .mpw2 / .mpsmv), PMD / FMP, <a href="cemu.htm">eski makine sesi</a> veya <a href="vst.htm">VST ana bilgisayarı</a>nın tuşları varken kullanılır.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="vst-midi.htm">.mid dosyasını VST ile çalma</a></li><li><a href="pianoroll.htm">Piyano rulosunda sesi görme</a></li><li><a href="vst.htm">VST ana bilgisayarıyla çalgı çalma</a></li><li><a href="midi.htm">MIDI klavyeyle kumanda</a></li><li><a href="render.htm">İşleme ayarları</a></li><li><a href="sasami-composer.htm">Beste "Sasami☆Mi"</a></li><li><a href="sasami-files.htm">Hangi dosya oluşur</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="pianoroll-tune.htm">Piyano rulosunun notayı yakalama biçimi</a></span>
+<span class="next">Sonraki: <a href="wrd.htm">WRD izleme</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

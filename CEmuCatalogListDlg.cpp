@@ -67,10 +67,10 @@ BOOL CEmuCatHelpDlg::OnInitDialog()
 		L"Cemu対応一覧ガイド", L"Cemu Supported List Guide", L"Guide liste Cemu", L"Guida elenco Cemu",
 		L"Guía lista Cemu", L"Cemu 대응 목록 가이드", L"Cemu 对应一览指南", L"دليل قائمة Cemu",
 		L"Руководство списка Cemu", L"Cemu-Listen-Anleitung", L"Guia lista Cemu", L"Cemu-lijstgids",
-		L"Przewodnik listy Cemu", L"Cemu liste kilavuzu"));
+		L"Przewodnik listy Cemu", L"Cemu liste kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 
@@ -113,7 +113,7 @@ void CEmuCatHelpDlg::OnPaint()
 		L"· Double-click a title row …… add every track in the zip and play",
 		L"· Double-clic …… ajouter le zip et lire",
 		L"· Doppio clic …… aggiungi zip e riproduci",
-		L"· Doble clic …… anadir zip y reproducir",
+		L"· Doble clic …… añadir zip y reproducir",
 		L"· 더블클릭 …… 대응 zip을 플레이리스트에 넣고 재생",
 		L"· 双击 …… 将对应 zip 加入播放列表并播放",
 		L"· نقر مزدوج …… إضافة zip والتشغيل",
@@ -121,8 +121,8 @@ void CEmuCatHelpDlg::OnPaint()
 		L"· Doppelklick …… Zip zur Playlist und abspielen",
 		L"· Duplo clique …… adicionar zip e tocar",
 		L"· Dubbelklik …… zip toevoegen en spelen",
-		L"· Dwuklik …… dodaj zip i odtworz",
-		L"· Cift tik …… zip ekle ve cal"));
+		L"· Dwuklik …… dodaj zip i odtwórz",
+		L"· Çift tık …… zip ekle ve cal"));
 	body(LL14(
 		L"・▶ / ▼ …… クリックで XML 曲一覧を開閉（絞り込みでは自動開閉しない）",
 		L"· ▶ / ▼ …… click to expand/collapse XML song list (filter never auto-opens)",
@@ -134,7 +134,7 @@ void CEmuCatHelpDlg::OnPaint()
 		L"· ▶ / ▼ …… انقر لفتح/إغلاق قائمة XML (التصفية لا تفتح وحدها)",
 		L"· ▶ / ▼ …… клик раскрывает XML-список (фильтр сам не раскрывает)",
 		L"· ▶ / ▼ …… Klick klappt XML-Titel auf/zu (Filter öffnet nicht selbst)",
-		L"· ▶ / ▼ …… clique abre/fecha a lista XML (filtro nao abre sozinho)",
+		L"· ▶ / ▼ …… clique abre/fecha a lista XML (filtro não abre sozinho)",
 		L"· ▶ / ▼ …… klik open/dicht XML-lijst (filter opent niet zelf)",
 		L"· ▶ / ▼ …… klik otwiera/zamyka XML (filtr sam nie otwiera)",
 		L"· ▶ / ▼ …… tik XML sarki listesini acar/kapatir (filtre kendiliginden acmaz)"));
@@ -143,7 +143,7 @@ void CEmuCatHelpDlg::OnPaint()
 		L"· Double-click a song …… add only that track and play",
 		L"· Double-clic sur un titre …… ajouter seulement ce morceau",
 		L"· Doppio clic su un brano …… aggiungi solo quel brano",
-		L"· Doble clic en una pista …… anadir solo esa pista",
+		L"· Doble clic en una pista …… añadir solo esa pista",
 		L"· 곡 더블클릭 …… 그 곡만 플레이리스트에 넣고 재생",
 		L"· 双击曲名 …… 只加入该曲并播放",
 		L"· نقر مزدوج على أغنية …… إضافة تلك الأغنية فقط",
@@ -152,7 +152,7 @@ void CEmuCatHelpDlg::OnPaint()
 		L"· Duplo clique numa faixa …… adicionar so essa",
 		L"· Dubbelklik op een nummer …… alleen dat nummer",
 		L"· Dwuklik na utworze …… dodaj tylko ten utwor",
-		L"· Sarkiya cift tik …… sadece o sarkiyi ekle"));
+		L"· Sarkiya çift tık …… sadece o sarkiyi ekle"));
 	body(LL14(
 		L"・絞り込み …… 空白区切りで複数指定（すべて含む）。全角空白・, / も可",
 		L"· Filter …… space-separated terms (AND). Full-width space, comma, / also split",
@@ -227,7 +227,7 @@ void CEmuCatHelpDlg::OnPaint()
 		L"· Coluna som …… OPN/OPNA/MIDI numa linha; mude no menu da playlist",
 		L"· Geluidskolom …… OPN/OPNA/MIDI op één regel; wissel via playlist-menu",
 		L"· Kolumna dzwieku …… OPN/OPNA/MIDI w jednym wierszu; zmiana w playliscie",
-		L"· Ses sutunu …… OPN/OPNA/MIDI tek satir; playlist sag tik ile degistir"));
+		L"· Ses sutunu …… OPN/OPNA/MIDI tek satir; playlist sağ tık ile degistir"));
 	body(LL14(
 		L"・zip 探索 …… プレイリストに Cemu 曲があればその周辺から検索",
 		L"· Zip search …… if a Cemu track is in the playlist, search nearby",
@@ -254,10 +254,10 @@ void CEmuCatHelpDlg::OnPaint()
 		L"· وإلا …… اختر مجلد جذر البحث",
 		L"· Иначе …… выберите корневую папку",
 		L"· Sonst …… Ordner als Suchwurzel wählen",
-		L"· Senao …… escolha uma pasta raiz",
+		L"· Senão …… escolha uma pasta raiz",
 		L"· Anders …… kies een rootmap",
 		L"· Inaczej …… wybierz folder glowny",
-		L"· Yoksa …… arama kok klasorunu sec"));
+		L"· Yoksa …… arama kok klasörünü seç"));
 	dc.SelectObject(oldFont);
 	CCC_GdiHelpEndPaint(hp);
 }
@@ -347,7 +347,7 @@ static int CEmuBrowseFolder(CWnd* owner, wchar_t* out, int outCch)
 		L"Escolha uma pasta para procurar zips Cemu",
 		L"Kies een map om Cemu-zips te zoeken",
 		L"Wybierz folder do szukania zipow Cemu",
-		L"Cemu zip aramak icin klasor secin");
+		L"Cemu zip aramak için klasor seçin");
 	LPITEMIDLIST pidl = SHBrowseForFolderW(&bi);
 	if (!pidl) return 0;
 	const BOOL ok = SHGetPathFromIDListW(pidl, out);
@@ -392,10 +392,10 @@ static int CEmuResolveZipForArchive(CWnd* owner, const char* archiveStem, wchar_
 		L"لم يُعثر على zip.\nالاسم: ",
 		L"Соответствующий zip не найден.\nИмя: ",
 		L"Passendes Zip nicht gefunden.\nDateiname: ",
-		L"Zip correspondente nao encontrado.\nNome: ",
+		L"Zip correspondente não encontrado.\nNome: ",
 		L"Bijbehorende zip niet gevonden.\nBestandsnaam: ",
 		L"Nie znaleziono zip.\nNazwa: ",
-		L"Eslesen zip bulunamadi.\nDosya adi: ");
+		L"Eslesen zip bulunamadı.\nDosya adi: ");
 	msg += fileName;
 	AfxMessageBox(msg, MB_ICONINFORMATION);
 	return 0;
@@ -1105,13 +1105,13 @@ void CEmuCatListCtrl::BuildToolTipText(int row, int col, CString& out)
 			L"Song: %s\nTitle: %s\n(Double-click to add this song only)",
 			L"Morceau: %s\nTitre: %s\n(Double-clic = ce morceau seul)",
 			L"Brano: %s\nTitolo: %s\n(Doppio clic = solo questo)",
-			L"Pista: %s\nTitulo: %s\n(Doble clic = solo esta)",
+			L"Pista: %s\nTítulo: %s\n(Doble clic = solo esta)",
 			L"곡: %s\n제목: %s\n(더블클릭으로 이 곡만 추가)",
 			L"曲目：%s\n标题：%s\n（双击只加入此曲）",
 			L"أغنية: %s\nعنوان: %s",
 			L"Трек: %s\nНазвание: %s",
 			L"Titel: %s\nSpiel: %s",
-			L"Faixa: %s\nTitulo: %s",
+			L"Faixa: %s\nTítulo: %s",
 			L"Nummer: %s\nTitel: %s",
 			L"Utwor: %s\nTytul: %s",
 			L"Sarki: %s\nBaslik: %s"),
@@ -1132,8 +1132,7 @@ void CEmuCatListCtrl::BuildToolTipText(int row, int col, CString& out)
 		L"zip: %s\n(Changer le son via le menu contextuel de la liste)",
 		L"Titolo: %s\nGenere: %hs\nArchivio: %hs\nPiattaforma: %hs\nSuono: %s\nMonitor: %s\ndata: %hs\n"
 		L"zip: %s\n(Cambia il suono dal menu contestuale della playlist)",
-		L"Titulo: %s\nGenero: %hs\nArchivo: %hs\nPlataforma: %hs\nSonido: %s\nMonitor: %s\ndata: %hs\n"
-		L"zip: %s\n(Cambia el sonido desde el menu contextual de la lista)",
+		L"Título: %s\nGenero: %hs\nArchivo: %hs\nPlataforma: %hs\nSonido: %s\nMonitor: %s\ndata: %hs\nzip: %s\n(Cambia el sonido desde el menu contextual de la lista)",
 		L"제목: %s\n장르: %hs\n아카이브: %hs\n기종: %hs\n음원: %s\n모니터: %s\ndata: %hs\n"
 		L"zip: %s\n(음원은 플레이리스트 우클릭으로 전환)",
 		L"标题：%s\n类型：%hs\n归档：%hs\n机种：%hs\n音源：%s\n监视器：%s\ndata：%hs\n"
@@ -1144,14 +1143,12 @@ void CEmuCatListCtrl::BuildToolTipText(int row, int col, CString& out)
 		L"zip: %s\n(Звук переключается в меню плейлиста)",
 		L"Titel: %s\nGenre: %hs\nArchiv: %hs\nPlattform: %hs\nSound: %s\nMonitor: %s\ndata: %hs\n"
 		L"zip: %s\n(Sound per Playlist-Kontextmenu wechseln)",
-		L"Titulo: %s\nGenero: %hs\nArquivo: %hs\nPlataforma: %hs\nSom: %s\nMonitor: %s\ndata: %hs\n"
-		L"zip: %s\n(Troque o som no menu da playlist)",
+		L"Título: %s\nGenero: %hs\nArquivo: %hs\nPlataforma: %hs\nSom: %s\nMonitor: %s\ndata: %hs\nzip: %s\n(Troque o som no menu da playlist)",
 		L"Titel: %s\nGenre: %hs\nArchief: %hs\nPlatform: %hs\nGeluid: %s\nMonitor: %s\ndata: %hs\n"
 		L"zip: %s\n(Wissel geluid via playlist-snelmenu)",
 		L"Tytul: %s\nGatunek: %hs\nArchiwum: %hs\nPlatforma: %hs\nDzwiek: %s\nMonitor: %s\ndata: %hs\n"
 		L"zip: %s\n(Dzwiek zmienisz w menu playlisty)",
-		L"Baslik: %s\nTur: %hs\nArsiv: %hs\nPlatform: %hs\nSes: %s\nMonitor: %s\ndata: %hs\n"
-		L"zip: %s\n(Sesi playlist sag tik menuden degistir)"),
+		L"Baslik: %s\nTur: %hs\nArsiv: %hs\nPlatform: %hs\nSes: %s\nMonitor: %s\ndata: %hs\nzip: %s\n(Sesi playlist sağ tık menuden degistir)"),
 		(LPCTSTR)title,
 		ge->genre[0] ? ge->genre : "-",
 		ge->archive[0] ? ge->archive : "-",
@@ -1215,7 +1212,7 @@ void CEmuCatalogListDlg::Show(CWnd* pParent)
 		AfxMessageBox(LL14(
 			L"exe と同じ場所に arcdata.oxz / 7z / zip がありません。",
 			L"arcdata.oxz/7z/zip was not found next to the executable.",
-			L"arcdata.zip introuvable a cote de l'exe.",
+			L"arcdata.zip introuvable à côté de l'exe.",
 			L"arcdata.zip non trovato accanto all'exe.",
 			L"No hay arcdata.zip junto al exe.",
 			L"실행 파일 옆에 arcdata.zip 이 없습니다.",
@@ -1223,7 +1220,7 @@ void CEmuCatalogListDlg::Show(CWnd* pParent)
 			L"لا يوجد arcdata.zip بجانب البرنامج.",
 			L"Рядом с exe нет arcdata.zip.",
 			L"arcdata.zip fehlt neben der Exe.",
-			L"arcdata.zip nao esta ao lado do exe.",
+			L"arcdata.zip não esta ao lado do exe.",
 			L"arcdata.zip ontbreekt naast de exe.",
 			L"Brak arcdata.zip obok exe.",
 			L"exe yaninda arcdata.zip yok."), MB_ICONINFORMATION);
@@ -1265,7 +1262,7 @@ void CEmuCatalogListDlg::Show(CWnd* pParent)
 				L"Nenhum zip correspondente na pasta escolhida.",
 				L"Geen passende zips onder de gekozen map.",
 				L"Brak pasujacych zip w wybranym folderze.",
-				L"Secilen klasorde eslesen zip yok."), MB_ICONINFORMATION);
+				L"Seçilen klasorde eslesen zip yok."), MB_ICONINFORMATION);
 			return;
 		}
 	}
@@ -1319,7 +1316,7 @@ BOOL CEmuCatalogListDlg::OnInitDialog()
 			L"▶ songs. Double-click title = all tracks, song = one (local zips; sound variants share a row)",
 			L"Double-clic pour ajouter et lire (zips locaux uniquement ; variantes son sur une ligne)",
 			L"Doppio clic per aggiungere e riprodurre (solo zip locali; varianti audio in una riga)",
-			L"Doble clic para anadir y reproducir (solo zips locales; variantes en una fila)",
+			L"Doble clic para añadir y reproducir (solo zips locales; variantes en una fila)",
 			L"더블클릭으로 추가·재생(로컬 zip만 표시. 같은 zip 음원은 한 줄)",
 			L"双击加入并播放（仅显示本地 zip；同 zip 音源合并一行）",
 			L"نقر مزدوج للإضافة والتشغيل (الملفات المحلية فقط؛ صف واحد للصوت)",
@@ -1327,8 +1324,8 @@ BOOL CEmuCatalogListDlg::OnInitDialog()
 			L"Doppelklick: abspielen (nur lokale Zips; Sound-Varianten in einer Zeile)",
 			L"Duplo clique: tocar (somente zips locais; variantes numa linha)",
 			L"Dubbelklik: spelen (alleen lokale zips; geluidsvarianten op één regel)",
-			L"Dwuklik: odtworz (tylko lokalne zip; warianty w jednym wierszu)",
-			L"Cift tik: cal (yalniz yerel zip; ses varyantlari tek satir)"));
+			L"Dwuklik: odtwórz (tylko lokalne zip; warianty w jednym wierszu)",
+			L"Çift tık: cal (yalniz yerel zip; ses varyantlari tek satir)"));
 	if (m_filterLbl.GetSafeHwnd())
 		m_filterLbl.SetWindowText(LL14(L"絞り込み", L"Filter", L"Filtrer", L"Filtro", L"Filtro", L"필터", L"筛选", L"تصفية", L"Фильтр", L"Filter", L"Filtro", L"Filter", L"Filtr", L"Filtre"));
 	m_help.SetWindowText(L"?");
@@ -1344,13 +1341,13 @@ BOOL CEmuCatalogListDlg::OnInitDialog()
 			L"Filter by title, songs, genre, platform, sound, monitor, data. Space-separated (AND). Matching a song does not auto-expand.",
 			L"Filtrer titre/genre/plateforme/son/data. Mots separes par espace (ET). Espace pleine chasse, virgule, / aussi.",
 			L"Filtra titolo/genere/piattaforma/suono/data. Termini separati da spazio (AND). Spazio pieno, virgola, /.",
-			L"Filtrar titulo/genero/plataforma/sonido/data. Terminos separados por espacio (AND). Espacio ancho, coma, /.",
+			L"Filtrar título/genero/plataforma/sonido/data. Terminos separados por espacio (AND). Espacio ancho, coma, /.",
 			L"제목·장르·기종·음원·data로 필터. 공백으로 여러 단어(모두 포함). 전각 공백·,/ 도 가능. 비우면 전체. RPG/STG 가능.",
 			L"按标题/类型/机种/音源/data 筛选。空格分隔多项（需全部匹配）。全角空格、逗号、/ 也可。空则全显示。RPG/STG 也可。",
 			L"تصفية بالعنوان والنوع والمنصة والصوت. افصل بمسافة (يجب أن تطابق كلها).",
 			L"Фильтр по названию, жанру, платформе, звуку. Слова через пробел (И).",
 			L"Nach Titel, Genre, Plattform, Sound, data filtern. Leerzeichen trennt (UND). Vollbreite Leerzeichen, Komma, /.",
-			L"Filtrar por titulo, genero, plataforma, som, data. Espacos separam (E). Espaco largo, virgula, /.",
+			L"Filtrar por título, genero, plataforma, som, data. Espacos separam (E). Espaco largo, virgula, /.",
 			L"Filter op titel, genre, platform, geluid, data. Spaties scheiden (EN). Volledige spatie, komma, /.",
 			L"Filtruj tytul/gatunek/platforme/dzwiek/data. Spacje oddzielaja (AND). Pelna spacja, przecinek, /.",
 			L"Baslik, tur, platform, ses, data ile filtre. Boslukla birden fazla (hepsi). Tam bosluk, virgul, /."));
@@ -1375,7 +1372,7 @@ BOOL CEmuCatalogListDlg::OnInitDialog()
 	if (m_lc.GetSafeHwnd()) {
 		m_lc.SetExtendedStyle(m_lc.GetExtendedStyle() | LVS_EX_FULLROWSELECT | LVS_EX_INFOTIP | LVS_EX_LABELTIP);
 		m_lc.EnableToolTips(TRUE);
-		m_lc.InsertColumn(0, LL14(L"タイトル", L"Title", L"Titre", L"Titolo", L"Titulo", L"제목", L"标题", L"العنوان", L"Название", L"Titel", L"Titulo", L"Titel", L"Tytul", L"Baslik"), LVCFMT_LEFT, 180);
+		m_lc.InsertColumn(0, LL14(L"タイトル", L"Title", L"Titre", L"Titolo", L"Título", L"제목", L"标题", L"العنوان", L"Название", L"Titel", L"Título", L"Titel", L"Tytul", L"Baslik"), LVCFMT_LEFT, 180);
 		m_lc.InsertColumn(1, LL14(L"ジャンル", L"Genre", L"Genre", L"Genere", L"Genero", L"장르", L"类型", L"النوع", L"Жанр", L"Genre", L"Genero", L"Genre", L"Gatunek", L"Tur"), LVCFMT_LEFT, 108);
 		m_lc.InsertColumn(2, LL14(L"アーカイブ", L"Archive", L"Archive", L"Archivio", L"Archivo", L"아카이브", L"归档", L"الأرشيف", L"Архив", L"Archiv", L"Arquivo", L"Archief", L"Archiwum", L"Arsiv"), LVCFMT_LEFT, 100);
 		m_lc.InsertColumn(3, LL14(L"機種", L"Platform", L"Plateforme", L"Piattaforma", L"Plataforma", L"기종", L"机种", L"المنصة", L"Платформа", L"Plattform", L"Plataforma", L"Platform", L"Platforma", L"Platform"), LVCFMT_LEFT, 80);
@@ -1861,9 +1858,9 @@ int CEmuCatalogListDlg::PlayVisRow(int vis)
 		AfxMessageBox(LL14(
 			L"プレイリストへの追加に失敗しました。",
 			L"Failed to add to the playlist.",
-			L"Echec de l'ajout a la liste.",
+			L"Échec de l'ajout à la liste.",
 			L"Aggiunta alla playlist non riuscita.",
-			L"No se pudo anadir a la lista.",
+			L"No se pudo añadir a la lista.",
 			L"플레이리스트 추가에 실패했습니다.",
 			L"加入播放列表失败。",
 			L"فشلت الإضافة إلى القائمة.",
@@ -1872,7 +1869,7 @@ int CEmuCatalogListDlg::PlayVisRow(int vis)
 			L"Falha ao adicionar a playlist.",
 			L"Toevoegen aan afspeellijst mislukt.",
 			L"Nie udalo sie dodac do playlisty.",
-			L"Listeye ekleme basarisiz."), MB_ICONWARNING);
+			L"Listeye ekleme başarısız."), MB_ICONWARNING);
 		return 0;
 	}
 	return 1;

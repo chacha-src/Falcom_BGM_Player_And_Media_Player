@@ -144,11 +144,11 @@ void CSasamiTextDlg::ApplyLang()
 {
 	CString title = m_modeFm
 		? CString(LL14(L"SASAMI テキスト [FM/OPNA]", L"SASAMI Text [FM/OPNA]", L"Texte SASAMI [FM/OPNA]", L"Testo SASAMI [FM/OPNA]", L"Texto SASAMI [FM/OPNA]",
-			L"SASAMI 텍스트 [FM/OPNA]", L"SASAMI 文本 [FM/OPNA]", L"نص SASAMI [FM/OPNA]", L"Текст SASAMI [FM/OPNA]", L"SASAMI Text [FM/OPNA]",
-			L"Texto SASAMI [FM/OPNA]", L"SASAMI-tekst [FM/OPNA]", L"Tekst SASAMI [FM/OPNA]", L"SASAMI Metin [FM/OPNA]"))
+			L"SASAMI 텍스트 [FM/OPNA]", L"SASAMI 文本 [FM/OPNA]", L"نص SASAMI [FM/OPNA]", L"Текст SASAMI [FM/OPNA]", L"SASAMI-Text [FM/OPNA]",
+			L"Texto SASAMI [FM/OPNA]", L"SASAMI-tekst [FM/OPNA]", L"Tekst SASAMI [FM/OPNA]", L"SASAMI metin [FM/OPNA]"))
 		: CString(LL14(L"SASAMI テキスト [MIDI/MICP]", L"SASAMI Text [MIDI/MICP]", L"Texte SASAMI [MIDI/MICP]", L"Testo SASAMI [MIDI/MICP]", L"Texto SASAMI [MIDI/MICP]",
-			L"SASAMI 텍스트 [MIDI/MICP]", L"SASAMI 文本 [MIDI/MICP]", L"نص SASAMI [MIDI/MICP]", L"Текст SASAMI [MIDI/MICP]", L"SASAMI Text [MIDI/MICP]",
-			L"Texto SASAMI [MIDI/MICP]", L"SASAMI-tekst [MIDI/MICP]", L"Tekst SASAMI [MIDI/MICP]", L"SASAMI Metin [MIDI/MICP]"));
+			L"SASAMI 텍스트 [MIDI/MICP]", L"SASAMI 文本 [MIDI/MICP]", L"نص SASAMI [MIDI/MICP]", L"Текст SASAMI [MIDI/MICP]", L"SASAMI-Text [MIDI/MICP]",
+			L"Texto SASAMI [MIDI/MICP]", L"SASAMI-tekst [MIDI/MICP]", L"Tekst SASAMI [MIDI/MICP]", L"SASAMI metin [MIDI/MICP]"));
 	SetWindowText(title);
 	m_btnCompile.SetWindowText(LL14(L"反映", L"Apply", L"Appliquer", L"Applica", L"Aplicar", L"반영", L"反映", L"تطبيق", L"Применить", L"Übernehmen", L"Aplicar", L"Toepassen", L"Zastosuj", L"Uygula"));
 	m_btnSave.SetWindowText(LL14(L"保存", L"Save", L"Enregistrer", L"Salva", L"Guardar", L"저장", L"保存", L"حفظ", L"Сохранить", L"Speichern", L"Salvar", L"Opslaan", L"Zapisz", L"Kaydet"));
@@ -594,7 +594,7 @@ int CSasamiTextDlg::CompileAndBuild(wchar_t* outPath, int outCch, int* isFm)
 	if (m_modeFm) {
 		if (!ScCompileFmText(text, &m_fm, &errLine, err, 256)) {
 			CString s;
-			s.Format(LL14(L"%d行: %s", L"L%d: %s", L"L%d: %s", L"L%d: %s", L"L%d: %s", L"%d행: %s", L"%d行: %s", L"L%d: %s", L"L%d: %s", L"Z%d: %s", L"L%d: %s", L"R%d: %s", L"W%d: %s", L"S%d: %s"), errLine, err);
+			s.Format(LL14(L"%d行: %s", L"L%d: %s", L"L%d : %s", L"Riga %d: %s", L"L%d: %s", L"%d행: %s", L"第%d行: %s", L"سطر %d: %s", L"Стр. %d: %s", L"Z.%d: %s", L"L%d: %s", L"R%d: %s", L"W%d: %s", L"%d. satır: %s"), errLine, err);
 			m_status.SetWindowText(s);
 			RevealErrorLine(errLine);
 			HeapFree(GetProcessHeap(), 0, bin);
@@ -619,7 +619,7 @@ int CSasamiTextDlg::CompileAndBuild(wchar_t* outPath, int outCch, int* isFm)
 	} else {
 		if (!ScCompileMidiMml(text, &m_midi, &errLine, err, 256)) {
 			CString s;
-			s.Format(LL14(L"%d行: %s", L"L%d: %s", L"L%d: %s", L"L%d: %s", L"L%d: %s", L"%d행: %s", L"%d行: %s", L"L%d: %s", L"L%d: %s", L"Z%d: %s", L"L%d: %s", L"R%d: %s", L"W%d: %s", L"S%d: %s"), errLine, err);
+			s.Format(LL14(L"%d行: %s", L"L%d: %s", L"L%d : %s", L"Riga %d: %s", L"L%d: %s", L"%d행: %s", L"第%d行: %s", L"سطر %d: %s", L"Стр. %d: %s", L"Z.%d: %s", L"L%d: %s", L"R%d: %s", L"W%d: %s", L"%d. satır: %s"), errLine, err);
 			m_status.SetWindowText(s);
 			RevealErrorLine(errLine);
 			HeapFree(GetProcessHeap(), 0, bin);
@@ -1033,7 +1033,7 @@ void CSasamiTextDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 		L"Reprodução", L"Afspelen", L"Odtwarzanie", L"Çalma"));
 	if (play) {
 		play->AddCommand(IDC_SASAMI_TEXT_PLAY, LL14(L"再生確認\tF5", L"Preview\tF5", L"Aperçu\tF5", L"Anteprima\tF5", L"Vista previa\tF5", L"미리듣기\tF5", L"试听\tF5", L"معاينة\tF5", L"Превью\tF5", L"Vorschau\tF5", L"Prévia\tF5", L"Voorbeeld\tF5", L"Podgląd\tF5", L"Önizle\tF5"));
-		play->AddCommand(0x5F84, LL14(L"停止\tShift+F5", L"Stop\tShift+F5", L"Arrêter\tShift+F5", L"Ferma\tShift+F5", L"Detener\tShift+F5", L"정지\tShift+F5", L"停止\tShift+F5", L"إيقاف\tShift+F5", L"Стоп\tShift+F5", L"Stopp\tUmschalt+F5", L"Parar\tShift+F5", L"Stop\tShift+F5", L"Stop\tShift+F5", L"Dur\tShift+F5"));
+		play->AddCommand(0x5F84, LL14(L"停止\tShift+F5", L"Stop\tShift+F5", L"Arrêt\tShift+F5", L"Stop\tShift+F5", L"Detener\tShift+F5", L"중지\tShift+F5", L"停止\tShift+F5", L"إيقاف\tShift+F5", L"Стоп\tShift+F5", L"Stopp\tShift+F5", L"Parar\tShift+F5", L"Stoppen\tShift+F5", L"Stop\tShift+F5", L"Durdur\tShift+F5"));
 		play->AddCommand(IDC_SASAMI_TEXT_COMPILE, LL14(L"譜面へ反映\tCtrl+Enter", L"Apply to score\tCtrl+Enter", L"Appliquer\tCtrl+Entrée", L"Applica\tCtrl+Invio", L"Aplicar\tCtrl+Intro", L"악보 반영\tCtrl+Enter", L"反映到谱面\tCtrl+Enter", L"تطبيق\tCtrl+Enter", L"Применить\tCtrl+Enter", L"Übernehmen\tStrg+Enter", L"Aplicar\tCtrl+Enter", L"Toepassen\tCtrl+Enter", L"Zastosuj\tCtrl+Enter", L"Uygula\tCtrl+Enter"));
 	}
 	CCustomPopupMenu* ed = menu.AddSubMenu(LL14(
@@ -1062,7 +1062,7 @@ void CSasamiTextDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 		L"파일", L"文件", L"ملف", L"Файл", L"Datei",
 		L"Arquivo", L"Bestand", L"Plik", L"Dosya"));
 	if (file) {
-		file->AddCommand(IDC_SASAMI_TEXT_EXPORT, LL14(L"音声書き出し…", L"Audio export…", L"Export audio…", L"Esporta audio…", L"Exportar audio…", L"오디오 내보내기…", L"导出音频…", L"تصدير صوت…", L"Экспорт аудио…", L"Audio export…", L"Exportar audio…", L"Audio exporteren…", L"Eksport audio…", L"Ses disa aktar…"));
+		file->AddCommand(IDC_SASAMI_TEXT_EXPORT, LL14(L"音声書き出し…", L"Audio export…", L"Export audio…", L"Esporta audio…", L"Exportar audio…", L"오디오 내보내기…", L"导出音频…", L"تصدير صوت…", L"Экспорт аудио…", L"Audio exportieren…", L"Exportar audio…", L"Audio exporteren…", L"Eksport audio…", L"Ses dışa aktar…"));
 		file->AddCommand(IDC_SASAMI_TEXT_B64FOLD, LL14(L"B64折畳/展開", L"B64 fold/expand", L"B64 plier/ouvrir", L"B64 piega/apri", L"B64 plegar/abrir", L"B64 접기/펼침", L"B64折叠/展开", L"B64 طي/فتح", L"B64 свернуть/развернуть", L"B64 zu/auf", L"B64 dobrar/abrir", L"B64 dicht/open", L"B64 zwin/rozwin", L"B64 katla/ac"));
 	}
 	menu.AddSeparator();
@@ -1307,7 +1307,7 @@ void CSasamiTextDlg::PushTextToScore()
 		int errLine = 0;
 		if (!CompileFmCache(&errLine, err, 128)) {
 			CString s;
-			s.Format(LL14(L"%d行: %s", L"L%d: %s", L"L%d: %s", L"L%d: %s", L"L%d: %s", L"%d행: %s", L"%d行: %s", L"L%d: %s", L"L%d: %s", L"Z%d: %s", L"L%d: %s", L"R%d: %s", L"W%d: %s", L"S%d: %s"), errLine, err);
+			s.Format(LL14(L"%d行: %s", L"L%d: %s", L"L%d : %s", L"Riga %d: %s", L"L%d: %s", L"%d행: %s", L"第%d行: %s", L"سطر %d: %s", L"Стр. %d: %s", L"Z.%d: %s", L"L%d: %s", L"R%d: %s", L"W%d: %s", L"%d. satır: %s"), errLine, err);
 			m_status.SetWindowText(s);
 			return;
 		}
@@ -1331,7 +1331,7 @@ void CSasamiTextDlg::PushTextToScore()
 	if (!ScCompileMidiMml(text, doc, &errLine, err, 128)) {
 		HeapFree(GetProcessHeap(), 0, doc);
 		CString s;
-		s.Format(LL14(L"%d行: %s", L"L%d: %s", L"L%d: %s", L"L%d: %s", L"L%d: %s", L"%d행: %s", L"%d行: %s", L"L%d: %s", L"L%d: %s", L"Z%d: %s", L"L%d: %s", L"R%d: %s", L"W%d: %s", L"S%d: %s"), errLine, err);
+		s.Format(LL14(L"%d行: %s", L"L%d: %s", L"L%d : %s", L"Riga %d: %s", L"L%d: %s", L"%d행: %s", L"第%d行: %s", L"سطر %d: %s", L"Стр. %d: %s", L"Z.%d: %s", L"L%d: %s", L"R%d: %s", L"W%d: %s", L"%d. satır: %s"), errLine, err);
 		m_status.SetWindowText(s);
 		return;
 	}

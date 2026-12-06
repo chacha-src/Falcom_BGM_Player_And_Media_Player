@@ -43,7 +43,7 @@ BOOL CPrtHelpDlg::OnInitDialog()
 		L"Przewodnik parametrów wykrywania", L"Algılama parametreleri kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 
@@ -211,7 +211,7 @@ void CPrtHelpDlg::OnPaint()
 		L"· Tüm parametreleri %100'e döndürür. Hemen uygulanır")); y += lh + 4;
 
 	title(L, y, LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-		L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+		L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	y += titleLh;
 	body(L, y, LL14(
 		L"・現在の値を保存してウィンドウを閉じます（スライダー操作でも随時保存）",
@@ -348,7 +348,7 @@ static LPCTSTR PrTuneRowLabel(int idx)
 	case 3:
 		return LL14(L"高音帯無音", L"Treble band silence", L"Silence aigu", L"Silenzio acuti",
 			L"Silencio agudos", L"고음역 무음", L"高音区静音", L"صمت الطبقة العالية", L"Тишина верха",
-			L"Hoehen-Stille", L"Silencio agudos", L"Hoge stilte", L"Cisza sopranu", L"Tiz band sessizligi");
+			L"Höhen-Stille", L"Silencio agudos", L"Hoge stilte", L"Cisza sopranu", L"Tiz band sessizligi");
 	case 4:
 		return LL14(L"低音ホールド", L"Bass hold envelope", L"Maintien graves", L"Sostegno graves",
 			L"Sostenido graves", L"저음 홀드", L"低音保持", L"ثبات الطبقة المنخفضة", L"Удержание баса",
@@ -360,7 +360,7 @@ static LPCTSTR PrTuneRowLabel(int idx)
 	case 6:
 		return LL14(L"高音ホールド", L"Treble hold envelope", L"Maintien aigu", L"Sostegno acuti",
 			L"Sostenido agudos", L"고음 홀드", L"高音保持", L"ثبات الطبقة العالية", L"Удержание верха",
-			L"Hoehen-Halte", L"Sustentacao agudos", L"Hoge vasthouden", L"Podtrzymanie sopranu", L"Tiz tutma zarfı");
+			L"Höhen-Halte", L"Sustentacao agudos", L"Hoge vasthouden", L"Podtrzymanie sopranu", L"Tiz tutma zarfı");
 	case 7:
 		return LL14(L"再トリガー比率", L"Retrigger ratio", L"Ratio redeclenchement", L"Rapport retrigger",
 			L"Relacion retrigger", L"재트리거 비율", L"再触发比率", L"نسبة إعادة التشغيل", L"Коэфф. ретриггера",
@@ -368,19 +368,19 @@ static LPCTSTR PrTuneRowLabel(int idx)
 	case 8:
 		return LL14(L"低音ピック感度", L"Bass pick sensitivity", L"Sensibilite grave", L"Sensibilita graves",
 			L"Sensibilidad graves", L"저음 픽 감도", L"低音拾取灵敏度", L"حساسية اختيار المنخفض", L"Чувствит. баса",
-			L"Bass-Empfindlichkeit", L"Sensibilidade graves", L"Bas pick-gevoeligheid", L"Czulosc basu", L"Bas secim hassasiyeti");
+			L"Bass-Empfindlichkeit", L"Sensibilidade graves", L"Bas pick-gevoeligheid", L"Czulosc basu", L"Bas seçim hassasiyeti");
 	case 9:
 		return LL14(L"低中域ピック感度", L"Low-mid pick sensitivity", L"Sensibilite bas-medium", L"Sensibilita medio-bassi",
 			L"Sensibilidad bajo-medios", L"저중역 픽 감도", L"低中域拾取灵敏度", L"حساسية اختيار متوسط-منخفض", L"Чувствит. низкой середины",
-			L"Tief-Mitten-Empfindlichkeit", L"Sensibilidade medio-graves", L"Laag-midden pick-gevoeligheid", L"Czulosc niskiego srodka", L"Alt-orta secim hassasiyeti");
+			L"Tief-Mitten-Empfindlichkeit", L"Sensibilidade medio-graves", L"Laag-midden pick-gevoeligheid", L"Czulosc niskiego srodka", L"Alt-orta seçim hassasiyeti");
 	case 10:
 		return LL14(L"メロディピック感度", L"Melody pick sensitivity", L"Sensibilite melodie", L"Sensibilita melodia",
 			L"Sensibilidad melodia", L"멜로디 픽 감도", L"旋律拾取灵敏度", L"حساسية اختيار اللحن", L"Чувствит. мелодии",
-			L"Melodie-Empfindlichkeit", L"Sensibilidade melodia", L"Melodie pick-gevoeligheid", L"Czulosc melodii", L"Melodi secim hassasiyeti");
+			L"Melodie-Empfindlichkeit", L"Sensibilidade melodia", L"Melodie pick-gevoeligheid", L"Czulosc melodii", L"Melodi seçim hassasiyeti");
 	case 11:
 		return LL14(L"高音ピック感度", L"Treble pick sensitivity", L"Sensibilite aigu", L"Sensibilita acuti",
 			L"Sensibilidad agudos", L"고음 픽 감도", L"高音拾取灵敏度", L"حساسية اختيار العالي", L"Чувствит. верха",
-			L"Hoehen-Empfindlichkeit", L"Sensibilidade agudos", L"Hoge pick-gevoeligheid", L"Czulosc sopranu", L"Tiz secim hassasiyeti");
+			L"Höhen-Empfindlichkeit", L"Sensibilidade agudos", L"Hoge pick-gevoeligheid", L"Czulosc sopranu", L"Tiz seçim hassasiyeti");
 	case 12:
 		return LL14(L"倍音ゴースト margin", L"Harmonic ghost margin", L"Marge fantome harmonique", L"Margine armonico fantasma",
 			L"Margen fantasma armonico", L"배음 고스트 margin", L"泛音幽灵余量", L"هامش شبح التوافق", L"Запас гармон. призрака",
@@ -419,7 +419,7 @@ static LPCTSTR PrTuneRowTip(int idx)
 			L"整体静音阈值。越高越易将弱音判为静音。",
 			L"عتبة الصمت العامة. الأعلى يعامل الأصوات الضعيفة كصمت.",
 			L"Общий порог тишины. Выше — слабые звуки считаются тишиной.",
-			L"Gesamt-Stille-Schwelle. Hoeher = schwache Toene als Stille.",
+			L"Gesamt-Stille-Schwelle. Höher = schwache Toene als Stille.",
 			L"Limiar de silencio global. Mais alto = sons fracos como silencio.",
 			L"Algemene stilte-drempel. Hoger = zwakke geluiden als stilte.",
 			L"Ogolny prog ciszy. Wyzej = slabe dzwieki jako cisza.",
@@ -464,7 +464,7 @@ static LPCTSTR PrTuneRowTip(int idx)
 			L"高音区静音阈值。影响高音检测。",
 			L"عتبة صمت الطبقة العالية. تؤثر على النوتات العالية.",
 			L"Порог тишины верха. Влияет на высокие ноты.",
-			L"Hoehen-Stille-Schwelle. Beeinflusst hohe Toene.",
+			L"Höhen-Stille-Schwelle. Beeinflusst hohe Toene.",
 			L"Limiar de silencio agudos. Afeta notas agudas.",
 			L"Hoge stilte-drempel. Beinvloedt hoge noten.",
 			L"Prog ciszy sopranu. Wplywa na wysokie nuty.",
@@ -479,7 +479,7 @@ static LPCTSTR PrTuneRowTip(int idx)
 			L"低音保持。越高短低音显示越久。",
 			L"ثبات النوتات المنخفضة. الأعلى يُبقي النوتات القصيرة أطول.",
 			L"Удержание басовых нот. Выше — короткие ноты дольше видны.",
-			L"Bass-Halte. Hoeher = kurze Toene laenger sichtbar.",
+			L"Bass-Halte. Höher = kurze Toene laenger sichtbar.",
 			L"Sustentacao graves. Mais alto = notas curtas mais longas.",
 			L"Bas vasthouden. Hoger = korte noten langer zichtbaar.",
 			L"Podtrzymanie basu. Wyzej = krotsze nuty dluzej widoczne.",
@@ -498,7 +498,7 @@ static LPCTSTR PrTuneRowTip(int idx)
 			L"Sustentacao medios. Afeta sustain de acordes/melodia.",
 			L"Midden vasthouden. Beinvloedt sustain van akkoorden.",
 			L"Podtrzymanie srodka. Wplywa na sustain akordow.",
-			L"Orta tutma. Akor/melodi sustain gosterimini etkiler.");
+			L"Orta tutma. Akor/melodi sustain gösterimini etkiler.");
 	case 6:
 		return LL14(L"高音ノートの持続時間。短い装飾音の表示長に影響します。",
 			L"Treble note hold envelope. Affects short high-note display length.",
@@ -509,7 +509,7 @@ static LPCTSTR PrTuneRowTip(int idx)
 			L"高音保持。影响短高音显示长度。",
 			L"ثبات النوتات العالية. يؤثر على طول عرض النوتات القصيرة.",
 			L"Удержание высоких нот. Влияет на короткие верхние ноты.",
-			L"Hoehen-Halte. Beeinflusst kurze hohe Toene.",
+			L"Höhen-Halte. Beeinflusst kurze hohe Toene.",
 			L"Sustentacao agudos. Afeta notas agudas curtas.",
 			L"Hoge vasthouden. Beinvloedt korte hoge noten.",
 			L"Podtrzymanie sopranu. Wplywa na krotkie wysokie nuty.",
@@ -524,11 +524,11 @@ static LPCTSTR PrTuneRowTip(int idx)
 			L"再触发比率。越高越易重复检测同音。",
 			L"نسبة إعادة التشغيل. الأعلى يعيد كشف نفس النغمة بسهولة.",
 			L"Коэфф. ретриггера. Выше — повторное обнаружение той же ноты.",
-			L"Retrigger-Verhaeltnis. Hoeher = gleiche Tonhoehe oefter neu.",
+			L"Retrigger-Verhaeltnis. Höher = gleiche Tonhoehe oefter neu.",
 			L"Proporcao retrigger. Mais alto = re-detecta mesma nota.",
 			L"Retrigger-verhouding. Hoger = zelfde toon opnieuw detecteren.",
 			L"Wspolczynnik retrigger. Wyzej = latwiej ponownie ta sama nuta.",
-			L"Yeniden tetikleme. Yuksek = ayni perde tekrar algilanir.");
+			L"Yeniden tetikleme. Yuksek = aynı perde tekrar algilanir.");
 	case 8:
 		return LL14(L"低音域のピッチ検出感度。上げると弱いベース音も拾いやすくなります。",
 			L"Bass pick sensitivity. Higher detects weaker bass pitches.",
@@ -539,11 +539,11 @@ static LPCTSTR PrTuneRowTip(int idx)
 			L"低音拾取灵敏度。越高越易检测弱低音。",
 			L"حساسية اختيار المنخفض. الأعلى يكشف النوتات المنخفضة الضعيفة.",
 			L"Чувствительность баса. Выше — слабые низкие ноты.",
-			L"Bass-Empfindlichkeit. Hoeher = schwache Basstoene.",
+			L"Bass-Empfindlichkeit. Höher = schwache Basstoene.",
 			L"Sensibilidade graves. Mais alta = graves fracos.",
 			L"Bas pick-gevoeligheid. Hoger = zwakke basnoten.",
 			L"Czulosc basu. Wyzej = slabe niskie nuty.",
-			L"Bas secim hassasiyeti. Yuksek = zayif bas notalari.");
+			L"Bas seçim hassasiyeti. Yuksek = zayif bas notalari.");
 	case 9:
 		return LL14(L"低中域のピッチ検出感度。ギター/ピアノ中低域の拾い方に影響します。",
 			L"Low-mid pick sensitivity. Affects guitar/piano low-mid detection.",
@@ -558,7 +558,7 @@ static LPCTSTR PrTuneRowTip(int idx)
 			L"Sensibilidade medio-graves. Afeta guitarra/piano.",
 			L"Laag-midden pick-gevoeligheid. Beinvloedt gitaar/piano.",
 			L"Czulosc niskiego srodka. Wplywa na gitare/pianino.",
-			L"Alt-orta secim hassasiyeti. Gitar/piyano alt-ortasini etkiler.");
+			L"Alt-orta seçim hassasiyeti. Gitar/piyano alt-ortasini etkiler.");
 	case 10:
 		return LL14(L"メロディ域のピッチ検出感度。主旋律ラインの拾い方に影響します。",
 			L"Melody pick sensitivity. Affects main melody line detection.",
@@ -573,7 +573,7 @@ static LPCTSTR PrTuneRowTip(int idx)
 			L"Sensibilidade melodia. Afeta linha melodica principal.",
 			L"Melodie pick-gevoeligheid. Beinvloedt hoofdmelodie.",
 			L"Czulosc melodii. Wplywa na glowna linie melodyczna.",
-			L"Melodi secim hassasiyeti. Ana melodi hattini etkiler.");
+			L"Melodi seçim hassasiyeti. Ana melodi hattini etkiler.");
 	case 11:
 		return LL14(L"高音域のピッチ検出感度。上げると弱い高音も拾いやすくなります。",
 			L"Treble pick sensitivity. Higher detects weaker high pitches.",
@@ -584,11 +584,11 @@ static LPCTSTR PrTuneRowTip(int idx)
 			L"高音拾取灵敏度。越高越易检测弱高音。",
 			L"حساسية اختيار العالي. الأعلى يكشف النوتات العالية الضعيفة.",
 			L"Чувствительность верха. Выше — слабые высокие ноты.",
-			L"Hoehen-Empfindlichkeit. Hoeher = schwache hohe Toene.",
+			L"Höhen-Empfindlichkeit. Höher = schwache hohe Toene.",
 			L"Sensibilidade agudos. Mais alta = agudos fracos.",
 			L"Hoge pick-gevoeligheid. Hoger = zwakke hoge noten.",
 			L"Czulosc sopranu. Wyzej = slabe wysokie nuty.",
-			L"Tiz secim hassasiyeti. Yuksek = zayif tiz notalar.");
+			L"Tiz seçim hassasiyeti. Yuksek = zayif tiz notalar.");
 	case 12:
 		return LL14(L"既に鳴っている音の倍音位置に出た候補に求める、説明しきれない残りの大きさ。上げるとゴーストが減ります。",
 			L"Unexplained energy required at another note's harmonic position. Higher = fewer harmonic ghosts.",
@@ -644,7 +644,7 @@ static LPCTSTR PrTuneRowTip(int idx)
 			L"噪声底。越高越忽略噪声，越低越拾取细节。",
 			L"أرضية الضوضاء. الأعلى يتجاهل الضوضاء؛ الأدنى يلتقط التفاصيل.",
 			L"Базовый шумовой порог. Выше — игнор шума; ниже — детали.",
-			L"Rauschuntergrenze. Hoeher = Rauschen ignorieren.",
+			L"Rauschuntergrenze. Höher = Rauschen ignorieren.",
 			L"Piso de ruido. Mais alto = ignora ruido; mais baixo = detalhe.",
 			L"Ruisvloer. Hoger = ruis negeren; lager = fijner detail.",
 			L"Prog szumu. Wyzej = ignoruje szum; nizej = wiecej detali.",
@@ -659,7 +659,7 @@ static LPCTSTR PrTuneRowTip(int idx)
 			L"起音 delta 阈值。越高越只检测明显起音。",
 			L"عتبة دلتا البداية. الأعلى يفضّل بدايات حادة فقط.",
 			L"Порог delta атаки. Выше — только резкие атаки.",
-			L"Onset-Delta-Schwelle. Hoeher = nur scharfe Ansaetze.",
+			L"Onset-Delta-Schwelle. Höher = nur scharfe Ansaetze.",
 			L"Limiar delta ataque. Mais alto = so ataques bruscos.",
 			L"Onset-delta-drempel. Hoger = alleen scherpe attacks.",
 			L"Prog delta ataku. Wyzej = tylko ostre ataki.",
@@ -686,18 +686,18 @@ void CPianoRollTuneDlg::SetupTooltips()
 	if (m_reset.GetSafeHwnd())
 		m_tooltip.AddTool(&m_reset, LL14(L"すべての検出パラメータを100%（既定）に戻します。",
 			L"Reset all detection parameters to 100% (defaults).",
-			L"Reinitialiser tous les parametres a 100%.",
+			L"Réinitialiser tous les paramètres a 100%.",
 			L"Ripristina tutti i parametri al 100%.",
 			L"Restablecer todos los parametros al 100%.",
 			L"모든 검출 파라미터를 100%로 되돌립니다.",
 			L"将所有检测参数重置为100%。",
 			L"إعادة جميع معلمات الكشف إلى 100%.",
 			L"Сбросить все параметры на 100%.",
-			L"Alle Parameter auf 100% zuruecksetzen.",
+			L"Alle Parameter auf 100% zurücksetzen.",
 			L"Redefinir todos os parametros para 100%.",
 			L"Alle parameters resetten naar 100%.",
-			L"Przywroc wszystkie parametry do 100%.",
-			L"Tum algilama parametrelerini %100'e sifirla."));
+			L"Przywróć wszystkie parametry do 100%.",
+			L"Tüm algilama parametrelerini %100'e sifirla."));
 	if (m_help.GetSafeHwnd())
 		m_tooltip.AddTool(&m_help, LL14(L"操作ガイドを表示", L"Show operation guide", L"Afficher le guide", L"Mostra guida", L"Mostrar guía", L"조작 가이드 표시", L"显示操作指南", L"إظهار الدليل", L"Показать руководство", L"Bedienungsanleitung", L"Mostrar guia", L"Handleiding tonen", L"Pokaż przewodnik", L"İşlem kılavuzunu göster"));
 	CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 480, 12000);
@@ -757,7 +757,7 @@ BOOL CPianoRollTuneDlg::OnInitDialog()
 {
 	CCustomBlurDialogExBase::OnInitDialog();
 	SetWindowText(LL14(L"ピアノロール検出パラメータ", L"Piano roll detection parameters",
-		L"Parametres de detection piano roll", L"Parametri rilevamento piano roll",
+		L"Paramètres de detection piano roll", L"Parametri rilevamento piano roll",
 		L"Parametros de deteccion piano roll", L"피아노롤 검출 파라미터", L"钢琴卷帘检测参数",
 		L"معلمات كشف البيانو", L"Параметры обнаружения piano roll", L"Piano-Roll-Erkennungsparameter",
 		L"Parametros de deteccao piano roll", L"Piano roll detectieparameters",
@@ -796,8 +796,8 @@ BOOL CPianoRollTuneDlg::OnInitDialog()
 	m_help.SetWindowText(L"?");
 	m_help.SetFlat(TRUE);
 	m_help.SetGradation(RGB(255, 245, 220), RGB(240, 210, 160), 0, TRUE);
-	SetDlgItemText(IDC_PRT_RESET, LL14(L"既定に戻す", L"Reset to defaults", L"Reinitialiser", L"Ripristina", L"Restablecer", L"기본값", L"恢复默认", L"إعادة ضبط", L"Сброс", L"Zuruecksetzen", L"Redefinir", L"Reset", L"Reset", L"Sifirla"));
-	SetDlgItemText(IDC_PRT_OK, LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+	SetDlgItemText(IDC_PRT_RESET, LL14(L"既定に戻す", L"Reset to defaults", L"Réinitialiser", L"Ripristina", L"Restablecer", L"기본값", L"恢复默认", L"إعادة ضبط", L"Сброс", L"Zurücksetzen", L"Redefinir", L"Reset", L"Reset", L"Sifirla"));
+	SetDlgItemText(IDC_PRT_OK, LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	StyleRows();
 	SyncSlidersFromSavedata();
 	EnableMainWindowLock(&savedata.prTuneMainLock);

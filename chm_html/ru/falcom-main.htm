@@ -1,0 +1,53 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Экран BGM Falcom</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Содержание</a></div>
+<div class="langbar"><a href="../ja/falcom-main.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/falcom-main.htm">English</a> &nbsp;|&nbsp; <a href="../fr/falcom-main.htm">Français</a> &nbsp;|&nbsp; <a href="../it/falcom-main.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/falcom-main.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/falcom-main.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/falcom-main.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/falcom-main.htm">العربية</a> &nbsp;|&nbsp; <b>Русский</b> &nbsp;|&nbsp; <a href="../de/falcom-main.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/falcom-main.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/falcom-main.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/falcom-main.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/falcom-main.htm">Türkçe</a></div>
+
+<h1>Экран BGM Falcom</h1>
+
+<p class="lead">Экран BGM Falcom нужен, чтобы слушать музыку серий Ys, Trails и других так, «как она шла в игре». Он воспроизводит тот самый цикл: в конце композиция естественно возвращается к месту после вступления.</p>
+<h2>Как добраться до музыки</h2>
+<ol>
+<li>Выберите игру на экране. Поддерживаемые названия собраны в <a href="formats.htm">Форматах и играх</a>.</li>
+<li>Появится список музыки этой игры. Щелчок по названию начинает воспроизведение.</li>
+<li>Если список пуст или трек молчит, проверьте <a href="folder-setup.htm">папки с играми</a>.</li>
+</ol>
+<h2>Как устроено зацикливание</h2>
+<p>У игровой музыки заранее задано: «дойдя сюда, вернись сюда». Программа хранит точки цикла для каждой игры, поэтому в конце трека она пропускает вступление и возвращается в естественное место. Можно указать, сколько циклов сделать, прежде чем перейти дальше.</p>
+<p>Если хотите поправить точки сами, в <a href="details.htm">Подробностях воспроизведения</a> задаются точка входа цикла, точка выхода и затухание на границе.</p>
+<h2>Экспорт в WAV</h2>
+<p>Выбранную композицию можно преобразовать в файл WAV и сохранить. Число циклов и затухание задаются, так что получается удобная форма вроде «два цикла, затем медленное затухание». Шаги — в <a href="wav-save.htm">Сохранении в WAV</a>.</p>
+<p>Если нужен mp3 или FLAC, воспользуйтесь <a href="export.htm">экспортом звука</a> на экране медиаплеера.</p>
+<h2>Что открывается с этого экрана</h2>
+<ul>
+<li><a href="eq.htm">Эквалайзер и модели окружения</a> — меняет характер звука</li>
+<li><a href="render.htm">Параметры вывода</a> — устройство воспроизведения и язык</li>
+<li><a href="folder-setup.htm">Папки с играми</a> — где искать музыку</li>
+<li><a href="help-buttons.htm">Кнопка «?» на каждом окне</a> — схема этого экрана</li>
+</ul>
+<div class="note"><span class="label">Примечание</span>
+<p>Brandish 4 и трилогия Gagharv сначала требуют скопировать файлы WAV на жёсткий диск. Имя папки зависит от игры: <code>WAVE</code>, <code>WAVEDV</code>, <code>WAVEDVD</code> и другие.</p>
+</div>
+<div class="tip"><span class="label">Совет</span>
+<p>Обычные файлы WAV не из игры идут через DirectShow, и для них нет цикла и затухания. Такие удобнее слушать на <a href="mp-overview.htm">экране медиаплеера</a>.</p>
+</div>
+<div class="related"><span class="label">См. также</span><ul><li><a href="folder-setup.htm">Папки с играми</a></li><li><a href="formats.htm">Форматы и игры</a></li><li><a href="wav-save.htm">Сохранение в WAV</a></li><li><a href="details.htm">Подробности воспроизведения</a></li><li><a href="modes.htm">Два режима экрана</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Назад: <a href="modes.htm">Два режима экрана</a></span>
+<span class="next">Далее: <a href="folder-setup.htm">Папки с играми</a> &#187;</span>
+<span class="up"><a href="index.htm">Содержание</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Медиаплеер «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

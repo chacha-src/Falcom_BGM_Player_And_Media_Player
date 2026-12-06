@@ -1,0 +1,63 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Fundido cruzado de la reproducción continua</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Contenido</a></div>
+<div class="langbar"><a href="../ja/crossfade.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/crossfade.htm">English</a> &nbsp;|&nbsp; <a href="../fr/crossfade.htm">Français</a> &nbsp;|&nbsp; <a href="../it/crossfade.htm">Italiano</a> &nbsp;|&nbsp; <b>Español</b> &nbsp;|&nbsp; <a href="../ko/crossfade.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/crossfade.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/crossfade.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/crossfade.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/crossfade.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/crossfade.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/crossfade.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/crossfade.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/crossfade.htm">Türkçe</a></div>
+
+<h1>Fundido cruzado de la reproducción continua</h1>
+
+<p class="lead">Con la reproducción continua activada, al acabar un tema se solapa el siguiente durante los segundos que indique, y el cambio queda natural. Sirve para dejar la música puesta en una fiesta, o cuando molesta el silencio entre temas.</p>
+<h2>Cómo usarlo</h2>
+<ol>
+<li>Active «Reproducción continua» en <a href="mp-transport.htm">Reproducción, parada y volumen</a>. Es el requisito.</li>
+<li>Marque la casilla del fundido cruzado. Se puede ajustar tanto desde la pantalla principal como desde la pantalla del reproductor.</li>
+<li>Escriba los segundos de solapamiento. También valen los decimales. El valor predeterminado es 5,00 segundos.</li>
+<li>Si sigue escuchando, al final del tema entra el siguiente por encima.</li>
+</ol>
+<h2>Cómo se unen los temas</h2>
+<ul>
+<li>Cuando se acerca el final, el tema siguiente se abre con cuidado, en segundo plano.</li>
+<li>Durante los segundos indicados, el tema actual y el siguiente se mezclan con suavidad. Ninguno de los dos baja demasiado, así que el volumen no se hunde.</li>
+<li>Cuando acaba la mezcla, el tema siguiente pasa a ser la reproducción principal. En ese momento también se actualizan el ♪ de la lista, la carátula y las columnas de tiempo y de etiquetas.</li>
+<li>La marca de canales (en verde, <b>MONO</b> / <b>LR</b> / <b>2.1</b>…) también queda fijada y se pone en la lista en el momento en que el tema siguiente se abre en segundo plano. Los formatos que no se pueden saber solo por la cabecera, como VST MIDI o m4a, muestran la marca igual que en una reproducción normal.</li>
+<li>Las filas de vídeo y las que no se pueden reproducir se saltan, y se sigue con el siguiente tema de audio.</li>
+</ul>
+<h2>En qué se diferencia del fundido cruzado de la exportación</h2>
+<table class="grid">
+<tr><th></th><th>Fundido cruzado de la reproducción continua</th><th>Fundido cruzado de la exportación</th></tr>
+<tr><td>Para qué sirve</td><td>Quitar el corte mientras se escucha</td><td>Unirlos y guardarlos en un solo archivo</td></tr>
+<tr><td>Dónde se ajusta</td><td>La casilla y los segundos, en la pantalla principal o en la del reproductor</td><td>Dentro de <a href="export.htm">Exportación de audio (WAV / mp3 / FLAC)</a></td></tr>
+<tr><td>Resultado</td><td>Solo cambia el sonido de ese momento</td><td>Se crea un archivo</td></tr>
+</table>
+<h2>Cuando quiere grabar tal cual el sonido ya unido</h2>
+<p>Si se usa junto con <a href="wav-save.htm">Guardar en WAV</a>, pasa al modo «para comprobar».</p>
+<ul>
+<li>Sigue añadiendo al archivo WAV que lleva el título del primer tema que sonó.</li>
+<li>La salida queda fijada en un WAV más limpio. Es el sonido que se está oyendo, dejado tal cual.</li>
+<li>Al parar, ese archivo queda cerrado.</li>
+</ul>
+<div class="tip"><span class="label">Consejo</span>
+<p>Si quiere que los temas enlacen mejor, mida el tempo con <a href="bpm.htm">Medir el BPM</a> y llévelo a los segundos del fundido cruzado: así es más fácil pasar de uno a otro con el pulso alineado. También ayuda poner a continuación un tema de tonalidad compatible, con «Confirmar tonalidad / afinidad Camelot» de <a href="tools.htm">Herramientas incluidas</a>.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Durante el fundido cruzado se prepara el sonido de dos temas, así que en un ordenador antiguo puede ir un poco más justo. Si el sonido se corta, pruebe a agrandar el búfer en <a href="render.htm">Ajustes de renderizado</a>.</p>
+</div>
+<div class="related"><span class="label">Véase también</span><ul><li><a href="mp-transport.htm">Reproducción, parada y volumen</a></li><li><a href="export.htm">Exportación de audio (WAV / mp3 / FLAC)</a></li><li><a href="wav-save.htm">Guardar en WAV</a></li><li><a href="bpm.htm">Medir el BPM</a></li><li><a href="render.htm">Ajustes de renderizado</a></li><li><a href="playlist.htm">Usar las listas de reproducción</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="tempo-pitch.htm">Cambiar el tempo y el tono</a></span>
+<span class="next">Siguiente: <a href="details.htm">Detalles de reproducción</a> &#187;</span>
+<span class="up"><a href="index.htm">Contenido</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reproductor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

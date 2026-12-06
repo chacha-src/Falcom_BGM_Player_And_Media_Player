@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Piloter depuis un téléphone ou un PC</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommaire</a></div>
+<div class="langbar"><a href="../ja/remote.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/remote.htm">English</a> &nbsp;|&nbsp; <b>Français</b> &nbsp;|&nbsp; <a href="../it/remote.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/remote.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/remote.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/remote.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/remote.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/remote.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/remote.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/remote.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/remote.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/remote.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/remote.htm">Türkçe</a></div>
+
+<h1>Piloter depuis un téléphone ou un PC</h1>
+
+<p class="lead">Avec la télécommande locale activée, un navigateur de téléphone ou de PC sur le même Wi-Fi ou le même réseau local peut piloter ce logiciel. Jusqu'à 6 appareils en même temps. Rien n'est publié sur Internet.</p>
+<div class="shot">
+<img src="../img/remote.png" alt="Réglage de la télécommande locale">
+<p class="cap">Réglage de la télécommande locale</p>
+</div>
+<h2>Comment se connecter</h2>
+<ol>
+<li>Appuyez sur « Télécommande », sur la rangée du bas du lecteur.</li>
+<li>Cochez « HTTP on Wi-Fi/LAN ».</li>
+<li>Une adresse <code>http://(IP du LAN):port/</code> apparaît à l'écran.</li>
+<li>Ouvrez cette adresse dans le navigateur du téléphone. Depuis le même ordinateur, <code>127.0.0.1</code> ouvre aussi.</li>
+</ol>
+<div class="note"><span class="label">À noter</span>
+<p>La première fois que l'on active, Windows peut demander l'autorisation du pare-feu. Sans elle, les autres appareils ne se connectent pas.</p>
+</div>
+<h2>Les onglets du navigateur</h2>
+<dl>
+<dt>Action</dt>
+<dd>Lecture, arrêt, morceau précédent et suivant, volume : les gestes de base.</dd>
+<dt>EQ</dt>
+<dd>On touche <a href="eq.htm">Égaliseur et modèles d'environnement</a> à distance.</dd>
+<dt>Listes de lecture</dt>
+<dd>On voit la liste des morceaux, on en choisit un, on le lance.</dd>
+<dt>Paroles</dt>
+<dd>On lit <a href="lyrics.htm">Afficher les paroles</a> sur l'écran du téléphone.</dd>
+<dt>Scratch DJ</dt>
+<dd>On frotte du doigt le disque à l'écran. C'est une partie de <a href="djpad.htm">Jouer avec le pad DJ</a>, emportée dehors.</dd>
+<dt>Piano</dt>
+<dd>Le clavier à l'écran fait du son. Cela se combine avec <a href="vst.htm">Jouer des instruments avec l'hôte VST</a>.</dd>
+<dt>Analyse</dt>
+<dd>L'affichage de <a href="analyzer.htm">l'analyseur de forme d'onde et de spectre</a> se voit dans le navigateur.</dd>
+</dl>
+<h2>Des sorties utiles en diffusion</h2>
+<dl>
+<dt>Incrustation pour OBS</dt>
+<dd>Ouvrir <code>http://…/overlay</code> donne un HTML simple : titre et état, en transparence. On le place dans une source navigateur d'OBS, et le titre apparaît sur l'image de diffusion. Voir <a href="live.htm">Diffuser en direct</a>.</dd>
+<dt>File partagée</dt>
+<dd>Ouvrir <code>…/api/queue-add?i=numéro de ligne</code> réserve cette ligne pour qu'elle passe ensuite. On peut laisser les gens présents choisir le morceau suivant. C'est prévu pour un usage local, sans authentification.</dd>
+<dt>Distribuer le son en AAC</dt>
+<dd>Activez « AAC listen stream » : le son qui joue s'écoute dans le navigateur. La qualité se choisit parmi 128, 192, et 96 kbps à faible latence.</dd>
+</dl>
+<h2>Changer le port</h2>
+<p>Si le port entre en conflit avec un autre logiciel, changez le numéro. Ensuite, l'adresse côté téléphone prend aussi le nouveau numéro.</p>
+<div class="tip"><span class="label">Conseil</span>
+<p>C'est le plus utile pendant une diffusion, ou quand la musique tourne loin de l'ordinateur. Ouvert avec <a href="live.htm">Diffuser en direct</a>, on change de morceau même quand les mains ne sont pas libres.</p>
+</div>
+<div class="note"><span class="label">À noter</span>
+<p>Cette fonction ne se publie pas sur Internet. Elle est prévue pour le seul réseau local, et n'a pas d'authentification. Ne l'utilisez pas là où des inconnus peuvent se connecter (un Wi-Fi public, par exemple).</p>
+</div>
+<div class="related"><span class="label">Voir aussi</span><ul><li><a href="live.htm">Diffuser en direct</a></li><li><a href="djpad.htm">Jouer avec le pad DJ</a></li><li><a href="eq.htm">Égaliseur et modèles d'environnement</a></li><li><a href="mirror.htm">Envoyer en même temps vers d'autres enceintes</a></li><li><a href="tools.htm">Les outils fournis</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Précédent: <a href="vst-midi.htm">Jouer un .mid avec un instrument VST</a></span>
+<span class="next">Suivant: <a href="mirror.htm">Envoyer en même temps vers d'autres enceintes</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommaire</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lecteur « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

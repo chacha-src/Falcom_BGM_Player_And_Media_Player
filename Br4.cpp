@@ -713,7 +713,7 @@ void CBr4::OnDblclkList1()
 BOOL CBr4::OnInitDialog() 
 {
 	CCustomBlurDialogBase::OnInitDialog();
-	SetWindowText(LL14(L"ブランディッシュ４ 眠れる神の塔", L"Brandish4 Tower of the Sleeping God", L"Brandish4 Tour du Dieu Dormant", L"Brandish4 Torre del Dio Dormiente", L"Brandish4 Torre del Dios Durmiente", L"브랜디시4 잠든 신의 탑", L"撼天神塔4", L"Brandish4 Tower of the Sleeping God", L"Brandish4 Башня Спящего Бога", L"Brandish4 Turm des Schlafenden Gottes", L"Brandish4 Torre do Deus Adormecido", L"Brandish4 Tower of the Sleeping God", L"Brandish4 Wieża Śpiącego Boga", L"Brandish4 Tower of the Sleeping God"));
+	SetWindowText(LL14(L"ブランディッシュ４ 眠れる神の塔", L"Brandish 4: Tower of the Sleeping God", L"Brandish 4 : Tour du Dieu endormi", L"Brandish 4: Torre del Dio addormentato", L"Brandish 4: Torre del Dios dormido", L"브랜디시 4: 잠든 신의 탑", L"布兰迪什4 沉睡之神的塔", L"برانديش 4: برج الإله النائم", L"Брандиш 4: Башня спящего бога", L"Brandish 4: Turm des schlafenden Gottes", L"Brandish 4: Torre do Deus adormecido", L"Brandish 4: Toren van de slapende god", L"Brandish 4: Wieża śpiącego boga", L"Brandish 4: Uyuyan Tanrı'nın Kulesi"));
 	SetDlgItemText(IDOK, LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	
 	// TODO: この位置に初期化の補足処理を追加してください

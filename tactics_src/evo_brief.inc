@@ -1299,7 +1299,7 @@ static void EvoAxis(const ClassDef& d, wchar_t* dst, int cap)
 	wchar_t rng[240];
 	if (d.rMax < 0) {
 		wcscpy_s(rng, LangPick14(
-			L"通常攻撃は武器の射程。", L"Basic attacks use the weapon's range. ", L"L'attaque normale a la portée de l'arme. ", L"L'attacco normale ha la gittata dell'arma. ", L"El ataque normal usa el alcance del arma. ",
+			L"通常攻撃は武器の射程。", L"Basic attacks use the weapon's range. ", L"L'attaque normale à la portée de l'arme. ", L"L'attacco normale ha la gittata dell'arma. ", L"El ataque normal usa el alcance del arma. ",
 			L"통상 공격은 무기의 사거리다. ", L"普通攻击是武器的射程。", L"الهجوم العادي بمدى السلاح. ", L"Обычная атака на дальности оружия. ", L"Der normale Angriff hat die Reichweite der Waffe. ",
 			L"O ataque normal usa o alcance da arma. ", L"De gewone aanval heeft het bereik van het wapen. ", L"Zwykły atak ma zasięg broni. ", L"Normal saldırı silahın menzilindedir. "));
 	} else if (d.rMin >= 2) {

@@ -1,0 +1,139 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>FM/MIDI 监视器</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/midi-monitor.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/midi-monitor.htm">English</a> &nbsp;|&nbsp; <a href="../fr/midi-monitor.htm">Français</a> &nbsp;|&nbsp; <a href="../it/midi-monitor.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/midi-monitor.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/midi-monitor.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/midi-monitor.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/midi-monitor.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/midi-monitor.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/midi-monitor.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/midi-monitor.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/midi-monitor.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/midi-monitor.htm">Türkçe</a></div>
+
+<h1>FM/MIDI 监视器</h1>
+
+<p class="lead">FM/MIDI 监视器把以前分开的 MIDI 声部表和 FM 键盘收进同一个窗口。两种曲子不会同时响，因此窗口里的内容会跟着正在播放的内容更换。是 MIDI 时，用 32 个声部（A01–A16 / B01–B16）看着 SMF（.mid / .midi / .kar / .rmi）。若钢琴卷帘回答的是「哪个音响了」，MIDI 这一侧就是「各声部的音色、音量和效果」一览。</p>
+<div class="shot">
+<img src="../img/midi-monitor.png" alt="MIDI 监视器">
+<p class="cap">MIDI 监视器</p>
+</div>
+<h2>打开</h2>
+<ul>
+<li>媒体播放器底栏、位于 VST 和 CD 之间、始终显示的「FM/MIDI」（打开期间按钮呈按下的样子。宽度较窄时显示「F/M」）</li>
+<li>右键单击媒体播放器的条幅 → 「窗口」→ 「MIDI 监视器…」</li>
+<li>播放列表的右键菜单 → 「窗口」→ 「打开 MIDI 监视器」</li>
+<li><a href="pianoroll.htm">用钢琴卷帘看声音</a>、分析器、均衡器的右键菜单 → 「打开」→ 「打开 MIDI 监视器」</li>
+<li>右键单击 <a href="vst.htm">VST 宿主</a> 的接线画布 → 「打开 MIDI 监视器」</li>
+<li>从命令面板打开「MIDI 监视器」或「FM 监视器」</li>
+</ul>
+<div class="tip"><span class="label">提示</span>
+<p>窗口的位置和大小会被记住。下次打开时，会回到上次的地方。FM 和 MIDI 不会变成两扇不同的窗口。</p>
+</div>
+<h2>FM 与 MIDI 的切换</h2>
+<p>窗口的标题是「FM/MIDI 监视器」。里面的内容会配合播放，只留下其中一边。</p>
+<ul>
+<li><b>MIDI</b> …… SMF、<a href="vst-midi.htm">.mid 用 VST 音源播放</a>、VST 宿主的键盘、CEmu 的 MIDI 输出，以及 kbsasami 的 .mpy / .mpw2 / .mpsmv。这是 32 声部的表。</li>
+<li><b>FM</b> …… kbsasami 的 .fpy / .fpy2、PMD、FMP，以及 <a href="cemu.htm">旧机器音源</a> 的 OPN / OPNA / OPM / OPL 等。这是键盘和寄存器。</li>
+<li>还什么都没响的时候，从 MIDI 的表开始。在 FM 的曲子上停下之后，下次打开仍会留在 FM。</li>
+</ul>
+<h2>FM 一侧会出现的内容</h2>
+<p>FM 一侧会随着正在响的芯片更换外壳。若是 OPNA（YM2608），则为 FM 6 音、SSG、节奏和 ADPCM。OPN（YM2203）以 FM 3 音为主体，下面一排是空的。OPM、OPL，以及街机的 PCM，也会变成该芯片的键盘和面板。</p>
+<ul>
+<li>上方的页眉显示芯片名，以及正在看的范围（键盘 / 寄存器）。</li>
+<li>中央是寄存器的十六进制，以及每个通道的算法和电平。</li>
+<li>下方是通道键盘。按下的音会点亮。</li>
+<li>PMD 和 FMP 同时有寄存器和键盘。只有取不到寄存器的 FMP，有时会只剩键盘。</li>
+<li>只有旧的 fmpmd.kpi 时，PMD / FMP 不会动。启动时若 Plugins 里有较新的，会悄悄替换。在 <a href="render.htm">渲染设置</a> 里获取 KPI，也可以放上同一版本。</li>
+</ul>
+<p>CEmu 的转储和 SASAMI 的转储不会混在一起。前者在临时文件夹的 ogg_cemu，后者是 ogg_kbsasami。</p>
+<h2>页眉上会出现的内容</h2>
+<ul>
+<li>BPM、速度%、调、时基、拍号、Transpose、文件名（若有序列名则写在旁边。只有「???」的名字不显示）</li>
+<li>整体音量%（DS）、音符数、DRUM</li>
+<li>DRUM 的右侧：当前小节/总小节（001/051）、当前拍/一小节的拍数（1/4→2/4→3/4→4/4）、小节内 tick / 一小节的 tick（0000/1920）。会跟着播放位置移动。拍号中途改变时，分母也会变。</li>
+<li>混响／合唱／变化（XG 是 TYPE 的 MSB/LSB。GS 的 Variation 列是 Delay 宏 40 01 50。Rev/Cho 是 40 01 30/38。还没收到时，用该机型复位后的初始值）</li>
+<li>SYS（GM / GS / XG）、INSERTION（不是 ON/OFF，而是 Thru、Distortion、Stereo-EQ 等。XG 是 Insertion 1–4，把 Variation 接成插入时，以及 GS、88Pro 的 EFX。名称从曲子的 SysEx 查出）</li>
+<li>B16 的下方：INSERTION 的详情（通常 2 行，有 INS3/4 的曲子为 4 行）。连接的声部、正在起作用的 Drive 和 EQ 增益等参数，以及从 EFX 送到 Rev/Cho/Delay 的量。不是 HEX，而是使用说明书上的名称（res/insertion.dat）</li>
+</ul>
+<h2>怎样拾取 SysEx</h2>
+<p>显示的数值，是按曲子里所写的 SysEx 原样解释的。GS 把 Roland DT1（F0 41 dv 42 12）和 Korg NS5R/NX5R 的兼容 DT1（F0 42 3n 42 12）当作同一种。声部 1x 除了库、程序、接收通道和节奏切换之外，还有移调、电平、声像，以及合唱／混响／延迟的发送。2x 是颤音、TVF（截止／共振）和 TVA（起音／衰减／释音）。4x 的 22 是 EFX ON。系统 40 01 除了 Reverb／Chorus，还有 Delay（地址 50）。XG 在 Multi Part 08（A01–A16）和 09（B01–B16）上处理库、PC、Part Mode、音量、声像、发送、颤音、滤波器和 EG；EQ 频率只在落在 0–15 这张表里时才换成 Hz。Insertion 是 03 00–03（MU100 的 03 10 是 INS2）。SD-90 的 GS 转储也使用同一个 DT1，音色名也会从原生库的 MSB 查出。</p>
+<h2>32 行的通道表</h2>
+<p>每一行是一个声部。上面 16 行是前半，下面 16 行是后半。鼓组遵从曲子的指定（并不一定只有第 10 号是鼓）。用 VST 播放时，会在 GS 复位之后把 A10/B10 切换成节奏。XG 则会向 ch10 送出鼓组库。也请看 <a href="vst-midi.htm">.mid 用 VST 音源播放</a>。</p>
+<p>要追上播放位置时，同一种 SysEx 和控制变更只采用最后的值。即使连续做 32 个通道的初始化，也不使用中途的值，而是对齐到播放位置上最新的状态。</p>
+<p>绘制原则上每 16 毫秒一次，只重画有变化的行。消息队列空着时，会额外跟上音符和 tick，因此很短的鼓也能点亮，小节、拍和 tick 会平滑移动（VST 宿主的键盘输入也一样）。其他应用忙的时候，会把这部分时间让出去。条只在移动了 1 像素时才重画，迷你键盘只在按下的音发生变化时才重画。即使 32 个声部同时发声，也不会把整面重画一遍。</p>
+<dl>
+<dt>PC# / BNK / Map / Instrument</dt>
+<dd>这是程序号、库、GS/XG 映射和音色名。音色名从内置的 SASAMI GS / XG 表查出。</dd>
+<dt>Lev / Vol / Pan / Exp</dt>
+<dd>这是输出电平，以及音量、声像和表情。条比较窄，因此和 Vibrato 的 Rat/Dpt 一样排成两行，每隔一个写到上一行或下一行。</dd>
+<dt>Rev / Crs / Var</dt>
+<dd>这是混响、合唱和变化的发送量。</dd>
+<dt>Vibrato / Filter / Envelope / EQ / NRPN</dt>
+<dd>这是颤音、滤波器、包络、EQ 和 NRPN 的状态。标题与下面的数值处在同一横向位置。</dd>
+<dt>Keyboard（右端的迷你键盘）</dt>
+<dd>当前按下的键会点亮。很短的音会稍留一会儿再灭。单击后，该声部的声音会从播放通路出来。</dd>
+</dl>
+<h2>颜色怎么看</h2>
+<ul>
+<li>正在使用的声部，其乐器名、参数和迷你键盘，以白色和稍暗的白一行隔一行。</li>
+<li>音符、CC、SysEx 都还没到的通道是灰色。单击迷你键盘让它发声后，会回到交错的白／米白（若是鼓组则为暖色）。</li>
+<li>鼓组声部会把整行（CH#、音色名、参数、键盘）改成暖色。</li>
+<li>A01–B16 只在发声时点成绿色，松开就灭。</li>
+<li>PC# / BNK / Map 即使在发声中，也保持该行的交错色。</li>
+<li>音色一变，乐器栏就会点成琥珀色。Lev/Vol 等的条不会淡出。</li>
+<li>加了 EFX（插入效果）的声部，会在乐器名左侧出现橙色的 ◆。</li>
+</ul>
+<h2>用迷你键盘和滑块来演奏</h2>
+<p>单击迷你键盘，或拖动音量，不只是改显示，也会反映到实际的声音上。在 <a href="vst-midi.htm">.mid 用 VST 音源播放</a> 时，会进入与曲子相同的音源。即使单击键盘，曲子也不会倒回去。用 Windows 的 MIDI 演奏时，也会送到同一个出口。用 <a href="kpi.htm">用 KPI 插件增加支持格式</a> 播放 MIDI 时，键盘的声音从渲染设置的「MIDI 输出」出来。</p>
+<h2>显示模式（2D / 简易 3D）</h2>
+<ul>
+<li><b>通常（2D）</b> …… 表格式。声部之间有浅的横线。这是最好看清的标准样子。</li>
+<li><b>简易 3D</b> …… 把 32 个声部的电平画成方块。不使用 OpenGL 或 Direct3D，只用 CPU 绘制。拖动旋转，滚轮缩放，按 <kbd>0</kbd> 重置视角。若觉得吃力，请从右键菜单回到 2D。</li>
+</ul>
+<h2>右键菜单</h2>
+<dl>
+<dt>显示模式</dt>
+<dd>在通常（2D）和简易 3D 之间切换。</dd>
+<dt>冻结</dt>
+<dd>停止更新显示。想停在要确认的那一瞬间时使用。</dd>
+<dt>始终显示在前面</dt>
+<dd>可以叠在其他窗口之上。</dd>
+<dt>复制状态</dt>
+<dd>把当前表的内容作为文本复制。</dd>
+<dt>重新读取 MIDI</dt>
+<dd>重新读取当前曲子的 MIDI。</dd>
+<dt>鼓组模式</dt>
+<dd>向这个声部，或向 A10 与 B10，送出 GS 的节奏切换（USE FOR RHYTHM）。若是 XG，则为鼓组库。</dd>
+<dt>音色映射</dt>
+<dd>可以从自动／GS／XG 等之中选择。也可以根据曲名选择合适的表。</dd>
+<dt>打开</dt>
+<dd>可跳到均衡器／钢琴卷帘／分析器／VST 宿主／操作指南。</dd>
+</dl>
+<h2>与听到的声音在时间上的关系</h2>
+<p>用 <a href="vst-midi.htm">.mid 用 VST 音源播放</a> 播放时，音符的显示有时会稍晚一点，以配合插件的延迟和输出的提前。不过在曲子开头，直到音符出现之前，SysEx 和控制变更的显示不会被推迟（以免开头的设置信息迟到）。一旦出现过音符，SysEx 和控制变更也会对齐到听得到的位置。</p>
+<h2>与其他功能的关系</h2>
+<ul>
+<li><a href="pianoroll.htm">用钢琴卷帘看声音</a> …… 音符的时间轴。监视器是通道的状态。</li>
+<li><a href="vst-midi.htm">.mid 用 VST 音源播放</a> …… 可以看着正在用 GS/XG VST 播放的曲子。</li>
+<li><a href="vst.htm">用 VST 宿主播放音源</a> …… 从键盘实时演奏的界面。打开宿主后，其 MIDI 输入和迷你键盘会与这个监视器相连。</li>
+<li><a href="midi.htm">用 MIDI 键盘操作</a> …… 把播放操作和 EQ 分配到键盘上的功能。</li>
+</ul>
+<div class="tip"><span class="label">提示</span>
+<p>按「？」按钮，会显示这个界面专用的图解（操作指南）。也请看 <a href="help-buttons.htm">各界面的「？」操作指南</a>。</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>只有 mp3 这类音频文件时，MIDI 的表和 FM 的键盘都不会动。请在播放 SMF、Sasami 的曲子（.fpy / .fpy2 / .mpy / .mpw2 / .mpsmv）、PMD / FMP、<a href="cemu.htm">旧机器音源</a>，或 <a href="vst.htm">VST 宿主</a> 的键盘时使用。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="vst-midi.htm">用 VST 音源播放 .mid</a></li><li><a href="pianoroll.htm">用钢琴卷帘看声音</a></li><li><a href="vst.htm">用 VST 宿主播放音源</a></li><li><a href="midi.htm">用 MIDI 键盘操作</a></li><li><a href="render.htm">渲染设置</a></li><li><a href="sasami-composer.htm">作曲「Sasami☆Mi」</a></li><li><a href="sasami-files.htm">会变成哪个文件</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="pianoroll-tune.htm">钢琴卷帘怎样拾音</a></span>
+<span class="next">下一页: <a href="wrd.htm">查看 WRD</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

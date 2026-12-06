@@ -1,0 +1,83 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>用 VST 宿主播放音源</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/vst.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/vst.htm">English</a> &nbsp;|&nbsp; <a href="../fr/vst.htm">Français</a> &nbsp;|&nbsp; <a href="../it/vst.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/vst.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/vst.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/vst.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/vst.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/vst.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/vst.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/vst.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/vst.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/vst.htm">Türkçe</a></div>
+
+<h1>用 VST 宿主播放音源</h1>
+
+<p class="lead">VST 宿主用来读入您手头的 VST 插件（音源），并从 MIDI 键盘实时演奏。从媒体播放器底栏的「VST」按钮打开。用 VST 播放列表中的 .mid，请看 <a href="vst-midi.htm">.mid 用 VST 音源播放</a>。</p>
+<div class="shot">
+<img src="../img/vst-host.png" alt="VST 宿主（插件与声部分配）">
+<p class="cap">VST 宿主（插件与声部分配）</p>
+</div>
+<h2>直到发出声音</h2>
+<ol>
+<li>按底栏的「VST」打开宿主。左侧是插件列表，右侧是 Part 1 到 32 的接线。</li>
+<li>列表里没有时，请执行「重新扫描」，或右键菜单中的「重新扫描插件」。列表里只出现真正可以分配到声部并发声的项目，或需要选择音色的项目。初次扫描和重新扫描时，通过拖放和发声确认的项目会依次出现在左侧。同一音源位于多个文件夹时，只保留先找到、并且确实能够分配的那一个。也会查找设置共用的 DLL（GS/XG）。名称后面的 <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b> 是位数，<b>&amp;lt;音色选择&amp;gt;</b> 是要在插件界面里选音色的音源，<b>[M16ch]</b> 是 16 通道的多音色。效果器等不能分配的项目不会出现（LoopMash FX 这类 FX 不是音源，因此不进列表）。确认完成之前不会出现的项目，也不会放到左侧。HALion / HALion Sonic / Kontakt / Groove Agent 等不必打开，会立刻作为 <b>&amp;lt;音色选择&amp;gt;</b> 来确认。扫描的等待显示出现在右侧的声部栏。</li>
+<li>把要用的插件拖到右侧 <b>Part 1 到 32</b> 中的某一个上。读取过程中会显示「正在初始化 VST。请稍候」。选择音色型不会载入开头的音色库音色，因此放下也会更快。</li>
+<li>在上方的「MIDI 输入 1 到 3」中选择键盘。即使是同一台设备，也会并排出现 <b>1-16ch</b>（声部 1–16）和 <b>17-32ch</b>（声部 17–32）。把第 1 台设为 1-16ch、第 2 台设为 17-32ch，就可以按通道分开；第 3 台也可以从同样的范围里选。把同一台设备分配到多个输入时，会像 Super-MPU 那样送到 32 个声部。在其右侧的「主播放」里选择「主播放直通」，就会把播放器里正在响的声音（mp3 等，不限格式）送到这个宿主。可以和 MIDI 输入 1–3 同时使用。直通期间，播放器本体的扬声器没有声音，声音只从宿主的「音频输出」出来。若是 MIDI，SMF 也会和键盘的演奏一起响。</li>
+<li>按下键盘，该声部就会发声。标有 <b>&amp;lt;音色选择&amp;gt;</b> 的，要用插槽上的按钮打开插件界面，选好音色再弹。</li>
+</ol>
+<h2>界面上的主要操作</h2>
+<dl>
+<dt>预设</dt>
+<dd>可以保存、切换、改名、删除接线与设备的组合。</dd>
+<dt>重新扫描</dt>
+<dd>重新查找插件列表。只留下真正能分配到声部的音源。通过拖放和发声确认的项目会依次出现在左侧。名称后面会带上 <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b>、<b>&amp;lt;音色选择&amp;gt;</b>、<b>[M16ch]</b>。HALion / HALion Sonic / Kontakt / Groove Agent 等不必打开，会立刻标成 &amp;lt;音色选择&amp;gt;。能响的音源在发出声音的那一刻即确认完成。等待显示出现在右侧的声部栏。</dd>
+<dt>保存 / 改名 / 删除</dt>
+<dd>这是预设的管理。</dd>
+<dt>键盘通道</dt>
+<dd>通常是 ch 1。设为 ch 2 到 32 时，会在内部把电脑键盘和 MIDI 键盘的音符切换到该声部。若是多音色音源，就会响起该通道的音色。Page Up / Page Down 也可以切换。在 ch 1 时，MIDI 键盘仍保持设备自己的 1-16ch / 17-32ch。</dd>
+<dt>MIDI 输入 1 到 3</dt>
+<dd>键盘等硬件。每台设备都可以按 1-16ch（声部 1–16）和 17-32ch（声部 17–32）来选择。最多可以同时打开 3 台。</dd>
+<dt>主播放</dt>
+<dd>用「主播放直通」，把播放器里正在响的声音送到这个宿主。可以和 MIDI 输入 1–3 同时使用。</dd>
+<dt>缩小列表</dt>
+<dd>按插件名缩小列表。也可以用 &amp;lt;x64&amp;gt; 这类标记来筛选。</dd>
+<dt>音量</dt>
+<dd>这是本宿主的输出音量。它作用于键盘、VST 和主播放直通混在一起的整体，写到 WAV 时也使用同样的倍率。</dd>
+<dt>WAV 输出</dt>
+<dd>把本宿主的混音写到 WAV。主播放直通期间，播放器里正在响的声音也会混进去。再按一次，文件即定稿。录得很长也没有问题。</dd>
+</dl>
+<p>找到的插件列表放在 <code>%LOCALAPPDATA%\oggYSED\vstscan.cache</code>（与中途播放的续播数据同一位置）。它不在临时文件夹里，因此清理磁盘或重新启动都不会消失。也不再像以前那样过 24 小时就丢弃。添加或删除了插件时，请「重新扫描」。</p>
+<h2>MIDI 输入的 1-16ch / 17-32ch</h2>
+<p>MIDI 输入 1、2、3 的列表里，每台已连接的设备都会并排出现 <b>设备名 1-16ch</b> 和 <b>设备名 17-32ch</b>。1-16ch 进入 Part 1–16，17-32ch 进入 Part 17–32。想用通道把两台以上的键盘分开，或想把同一台键盘叠到 32 个声部上，都只靠这一份列表就够了。名称里带 MPU 的 Super-MPU 系列，只要选了 1-16ch，消息也会飞到 17–32（并服从 F5 的线缆指定）。从接线画布的右键菜单里，也可以用 MIDI 输入 1 / 2 / 3 的子菜单做同样的指定。</p>
+<p>「主播放」不是硬件，而是把播放器里正在响的声音送到宿主的开关。在播放器界面等处正常播放的声音会进来，并可以和宿主的 VST 合成。mp3、KPI、视频的音频等，不限格式。正在播放 MIDI 时，该 SMF 也会和键盘的演奏一起响。WAV 输出录的就是这份混音。直通期间，播放器本体的扬声器没有声音，声音只从宿主的「音频输出」出来。可以和 MIDI 输入 1–3 同时使用。</p>
+<h2>插槽（声部）的操作</h2>
+<ul>
+<li>插槽上的按钮 …… 打开该插件的设置界面。</li>
+<li>▼ …… 选择通道，以及程序／套件。</li>
+<li>右键单击 …… 「打开设置界面」「交给插件的通道」（保持收到的通道／ch1–16）、「程序／套件」、MIDI 输入 1 / 2 / 3、主播放直通、「打开 MIDI 监视器」、「解除此插槽」「重新扫描插件」「保存预设」。</li>
+</ul>
+<h2>用电脑键盘也可以</h2>
+<p>即使没有 MIDI 设备，也可以用电脑键盘做简易演奏。下排的键大约在 C4 附近，上排大约在 C5 附近。按 <kbd>Space</kbd> 停止所有的音。焦点在正在输入文字的栏里时无效。用「键盘通道」或 <kbd>Page Up</kbd> / <kbd>Page Down</kbd>，可以把发声通道切换为 ch 1 到 32。</p>
+<h2>多音色音源怎么用</h2>
+<p>像 SOUND Canvas VA 和 SGP2 这样，一个插件里有多种乐器的音源，一个插槽负责 16 个通道。每个通道可以响起不同的乐器。</p>
+<h2>关于 64 位插件</h2>
+<p>本体 ogg 是 x64。64 位插件由本体直接读取。32 位插件经由 x86 的 IPC（项目名为 KpiHost32，文件是 <code>ogghost32.exe</code>）。机制与 <a href="kpi.htm">用 KPI 插件增加支持格式</a> 相同。</p>
+<div class="tip"><span class="label">提示</span>
+<p>没有 MIDI 设备时，也可以从 <a href="remote.htm">用手机或电脑来操作</a> 的钢琴选项卡来试。若要看正在演奏的 SMF，或宿主的键盘输入，请打开 <a href="midi-monitor.htm">MIDI 监视器</a>。</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>若提示「此插件没有设置界面」，那是打不开窗口的类型。声音仍然会响。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="vst-midi.htm">用 VST 音源播放 .mid</a></li><li><a href="midi.htm">用 MIDI 键盘操作</a></li><li><a href="midi-monitor.htm">FM/MIDI 监视器</a></li><li><a href="kpi.htm">用 KPI 插件增加支持格式</a></li><li><a href="remote.htm">用手机或电脑来操作</a></li><li><a href="wav-save.htm">保存为 WAV</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="midi.htm">用 MIDI 键盘操作</a></span>
+<span class="next">下一页: <a href="vst-midi.htm">用 VST 音源播放 .mid</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

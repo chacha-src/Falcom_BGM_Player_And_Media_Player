@@ -702,7 +702,7 @@ BOOL CCdHelpDlg::OnInitDialog()
 	CCC_ApplyWindowIconFromTemplate(this, IDD);
 	SetWindowText(LL14(L"CD 操作ガイド", L"CD Guide", L"Guide CD", L"Guida CD", L"Guía CD",
 		L"CD 가이드", L"CD 指南", L"دليل القرص", L"Руководство CD", L"CD-Anleitung",
-		L"Guia de CD", L"CD-gids", L"Przewodnik CD", L"CD kilavuzu"));
+		L"Guia de CD", L"CD-gids", L"Przewodnik CD", L"CD kılavuzu"));
 	if (CWnd* ok = GetDlgItem(IDOK))
 		ok->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
 			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
@@ -734,7 +734,7 @@ void CCdHelpDlg::OnPaint()
 	dc.SetTextColor(RGB(72, 48, 120));
 	dc.TextOut(x, y, LL14(L"CDプレイヤー", L"CD player", L"Lecteur CD", L"Lettore CD", L"Reproductor CD",
 		L"CD 플레이어", L"CD 播放器", L"مشغل أقراص", L"CD-плеер", L"CD-Player",
-		L"Leitor de CD", L"CD-speler", L"Odtwarzacz CD", L"CD oynatici"));
+		L"Leitor de CD", L"CD-speler", L"Odtwarzacz CD", L"CD oynatıcı"));
 	y += lh + 6;
 	y = CCC_GdiHelpDrawSoftDemoPair(dc, x, y, hp.rc.Width() - x * 2, 110, CCC_HELPDEMO_KWAVE);
 	{
@@ -759,44 +759,44 @@ void CCdHelpDlg::OnPaint()
 		L"· 从底栏「CD」打开。选择驱动器并读取目录。",
 		L"· افتح من زر CD. اختر المحرك واقرأ الفهرس.",
 		L"· Откройте кнопкой CD. Выберите привод и загрузите TOC.",
-		L"· Uber die CD-Taste unten offnen. Laufwerk wahlen und TOC laden.",
+		L"· Über die CD-Taste unten öffnen. Laufwerk wählen und TOC laden.",
 		L"· Abra pelo botao CD. Escolha o drive e carregue a TOC.",
 		L"· Open via de CD-knop. Kies het station en laad de TOC.",
 		L"· Otworz przyciskiem CD. Wybierz naped i wczytaj TOC.",
-		L"· Alt cubuk CD ile acin. Surucuyu secip TOC yukleyin.");
+		L"· Alt cubuk CD ile acin. Surucuyu seçip TOC yukleyin.");
 	lines[1] = LL14(L"· 再生／一時停止／停止／前後／音量。シーク横の A / B / 解除で A-B ループ（［ ］ でも可）。ここの音量はCDだけです（本体の主音量やDS音量は変わりません）。リピート、シャッフルもあります。",
 		L"· Play / pause / stop / prev / next / volume. A / B / Clear beside the seek bar set an A-B loop (or [ ]). CD volume is CD-only (main/DS sliders stay put). Repeat and shuffle too.",
-		L"· Lecture / pause / stop / prec. / suiv. / volume. A / B / Effacer a cote du seek font A-B (ou [ ]). Repetition et aleatoire aussi.",
+		L"· Lecture / pause / stop / prec. / suiv. / volume. A / B / Effacer à côté du seek font A-B (ou [ ]). Repetition et aléatoire aussi.",
 		L"· Play / pausa / stop / prec. / succ. / volume. A / B / Cancella accanto al seek fanno A-B (o [ ]). Ripetizione e casuale anche.",
-		L"· Reproducir / pausa / stop / ant. / sig. / volumen. A / B / Quitar junto al seek hacen A-B (o [ ]). Repeticion y aleatorio tambien.",
+		L"· Reproducir / pausa / stop / ant. / sig. / volumen. A / B / Quitar junto al seek hacen A-B (o [ ]). Repeticion y aleatorio también.",
 		L"· 재생/일시정지/정지/이전/다음/볼륨. 시크 옆 A / B / 해제로 A-B 루프([ ]도 가능). 반복과 셔플도 있습니다.",
 		L"· 播放／暂停／停止／前后／音量。定位条旁 A / B / 解除做 A-B 循环（也可用 ［］）。也有循环和随机。",
 		L"· تشغيل/إيقاف مؤقت/إيقاف/سابق/تالٍ/صوت. أزرار A / B / إلغاء بجانب الشريط لحلقة A-B (أو [ ]). التكرار والخلط أيضاً.",
 		L"· Воспр. / пауза / стоп / пред. / след. / громкость. A / B / Сброс у полосы — петля A-B (или [ ]). Повтор и перемешивание тоже.",
-		L"· Play / Pause / Stop / Zuruck / Vor / Lautstarke. A / B / Loeschen neben der Seekleiste setzen A-B (oder [ ]). Repeat und Zufall auch.",
-		L"· Play / pausa / parar / ant. / prox. / volume. A / B / Limpar ao lado do seek fazem A-B (ou [ ]). Repetir e aleatorio tambem.",
+		L"· Play / Pause / Stop / Zurück / Vor / Lautstärke. A / B / Löschen neben der Seekleiste setzen A-B (oder [ ]). Repeat und Zufall auch.",
+		L"· Play / pausa / parar / ant. / prox. / volume. A / B / Limpar ao lado do seek fazem A-B (ou [ ]). Repetir e aleatorio também.",
 		L"· Play / pauze / stop / vorige / volgende / volume. A / B / Wissen naast de seek maken A-B (of [ ]). Herhalen en shuffle ook.",
-		L"· Odtwarzaj / pauza / stop / poprz. / nastep. / glosnosc. A / B / Wyczysc przy pasku daja A-B (lub [ ]). Powtorz i losowo tez.",
+		L"· Odtwarzaj / pauza / stop / poprz. / nastep. / głośność. A / B / Wyczyść przy pasku daja A-B (lub [ ]). Powtorz i losowo tez.",
 		L"· Oynat / duraklat / durdur / onceki / sonraki / ses. Seek yanindaki A / B / Temizle A-B yapar ([ ] de olur). Tekrar ve karistir da var.");
 	lines[2] = LL14(L"・曲名・アルバム名・アーティストは直接編集でき、コピーして他の行やセルへ貼れます。CD-TEXT やネット検索の結果も上書きできます。",
 		L"· Title, album and artist can be edited in place. Copy and paste across rows or cells. CD-TEXT and lookup results can be overwritten.",
-		L"· Titre, album et artiste s'edite sur place. Copiez-collez vers d'autres lignes ou cellules. CD-TEXT et recherches restent ecrasables.",
+		L"· Titre, album et artiste s'édite sur place. Copiez-collez vers d'autres lignes ou cellules. CD-TEXT et recherches restent ecrasables.",
 		L"· Titolo, album e artista si modificano sul posto. Copia e incolla su altre righe o celle. CD-TEXT e ricerche si possono sovrascrivere.",
-		L"· Titulo, album y artista se editan in situ. Copie y pegue en otras filas o celdas. CD-TEXT y busquedas se pueden sobrescribir.",
+		L"· Título, album y artista se editan in situ. Copie y pegue en otras filas o celdas. CD-TEXT y busquedas se pueden sobrescribir.",
 		L"· 곡명, 앨범, 아티스트를 바로 고치고 다른 행이나 셀에 붙여넣을 수 있습니다. CD-TEXT와 검색 결과도 덮어씁니다.",
 		L"· 曲名、专辑、艺术家可直接改，并能复制到其他行或单元格。CD-TEXT 和联网查找的结果也能覆盖。",
 		L"· يمكن تحرير العنوان والألبوم والفنان مباشرة ولصقها في صفوف أو خلايا أخرى. ويمكن استبدال CD-TEXT والبحث.",
 		L"· Название, альбом и исполнитель правятся на месте. Копируйте в другие строки и ячейки. CD-TEXT и поиск можно перезаписать.",
 		L"· Titel, Album und Interpret sind direkt editierbar. Kopieren in andere Zeilen oder Zellen. CD-TEXT und Suche lassen sich ueberschreiben.",
-		L"· Titulo, album e artista editam-se no sitio. Copie para outras linhas ou celulas. CD-TEXT e buscas podem ser substituidos.",
+		L"· Título, album e artista editam-se no sitio. Copie para outras linhas ou celulas. CD-TEXT e buscas podem ser substituidos.",
 		L"· Titel, album en artiest zijn ter plekke te bewerken. Kopieer naar andere rijen of cellen. CD-TEXT en zoekresultaten overschrijfbaar.",
 		L"· Tytul, album i wykonawca edytujesz w miejscu. Kopiuj do innych wierszy lub komorek. CD-TEXT i wyszukiwanie mozna nadpisac.",
-		L"· Baslik, album ve sanatci yerinde duzenlenir. Diger satir veya hucrelere yapistirin. CD-TEXT ve arama uzerine yazilabilir.");
+		L"· Baslik, album ve sanatci yerinde duzenlenir. Diger satir veya hucrelere yapıştırin. CD-TEXT ve arama uzerine yazilabilir.");
 	lines[3] = LL14(L"・取り込みは WAV / MP3 / FLAC。選択曲、全曲を1ファイルずつ、全曲を1本にまとめられます。",
 		L"· Rip to WAV / MP3 / FLAC: selected tracks, all as separate files, or all as one file.",
-		L"· Extraction WAV / MP3 / FLAC : selection, toutes separees, ou tout en un fichier.",
+		L"· Extraction WAV / MP3 / FLAC : sélection, toutes séparées, ou tout en un fichier.",
 		L"· Estrazione WAV / MP3 / FLAC: selezionate, tutte separate, o tutte in un file.",
-		L"· Extraccion WAV / MP3 / FLAC: seleccion, todas sueltas, o todas en un archivo.",
+		L"· Extracción WAV / MP3 / FLAC: selección, todas sueltas, o todas en un archivo.",
 		L"· WAV/MP3/FLAC으로 추출. 선택 곡, 전곡 개별, 전곡 하나의 파일.",
 		L"· 可抓成 WAV/MP3/FLAC：所选曲、每曲一个文件、或整盘合成一个文件。",
 		L"· استخراج WAV/MP3/FLAC: المحدد، الكل منفصلاً، أو الكل في ملف واحد.",
@@ -805,40 +805,40 @@ void CCdHelpDlg::OnPaint()
 		L"· Extrair WAV/MP3/FLAC: selecionadas, todas separadas, ou todas num arquivo.",
 		L"· Rippen naar WAV/MP3/FLAC: selectie, alle apart, of alles in een bestand.",
 		L"· Zgrywanie WAV/MP3/FLAC: wybrane, wszystkie osobno, lub wszystko w jednym pliku.",
-		L"· WAV/MP3/FLAC aktarim: secilenler, hepsi ayri, veya hepsi tek dosya.");
+		L"· WAV/MP3/FLAC aktarim: seçilenler, hepsi ayri, veya hepsi tek dosya.");
 	lines[4] = LL14(L"・取り込んだファイルは「プレイリストへ追加」で本編のリストへ載せられます。",
 		L"· Ripped files can be added to the main playlist with Add to playlist.",
 		L"· Les fichiers extraits peuvent aller dans la playlist principale.",
 		L"· I file estratti si possono aggiungere alla playlist principale.",
-		L"· Los archivos extraidos se pueden anadir a la lista principal.",
+		L"· Los archivos extraidos se pueden añadir a la lista principal.",
 		L"· 추출한 파일은 재생목록에 넣을 수 있습니다.",
 		L"· 抓下来的文件可以用「加入播放列表」放到主列表。",
 		L"· يمكن إضافة الملفات المستخرجة إلى قائمة التشغيل.",
 		L"· Извлечённые файлы можно добавить в основной плейлист.",
-		L"· Gerippte Dateien lassen sich der Hauptplaylist hinzufugen.",
+		L"· Gerippte Dateien lassen sich der Hauptplaylist hinzufügen.",
 		L"· Os arquivos extraidos podem ir para a playlist principal.",
 		L"· Geripte bestanden kunnen naar de hoofdplaylist.",
 		L"· Zgrane pliki mozna dodac do glownej listy.",
 		L"· Aktarilan dosyalar ana listeye eklenebilir.");
 	lines[5] = LL14(L"・書き込みは音声CD／データCD、RWの消去もここから。再生中の取り込みは一旦止めます。",
 		L"· Burn audio or data CDs, or erase RW, from this window. Playback stops while ripping.",
-		L"· Gravez audio/donnees ou effacez un RW ici. La lecture s'arrete pendant l'extraction.",
+		L"· Gravez audio/données ou effacez un RW ici. La lecture s'arrête pendant l'extraction.",
 		L"· Masterizza audio/dati o cancella RW da qui. La riproduzione si ferma in estrazione.",
-		L"· Grabe audio/datos o borre RW aqui. La reproduccion se detiene al extraer.",
+		L"· Grabe audio/datos o borre RW aqui. La reproducción se detiene al extraer.",
 		L"· 오디오/데이터 CD 굽기와 RW 지우기도 여기. 추출 중에는 재생을 멈춥니다.",
 		L"· 可刻录音频/数据光盘或擦除 RW。抓轨时会先停止播放。",
 		L"· انسخ صوت/بيانات أو امسح RW من هنا. يتوقف التشغيل أثناء الاستخراج.",
 		L"· Запись Audio/Data и стирание RW. При извлечении воспроизведение останавливается.",
-		L"· Audio-/Daten-CD brennen oder RW loschen. Beim Rippen stoppt die Wiedergabe.",
+		L"· Audio-/Daten-CD brennen oder RW löschen. Beim Rippen stoppt die Wiedergabe.",
 		L"· Grave audio/dados ou apague RW aqui. A leitura para durante a extracao.",
 		L"· Brand audio/data of wis RW hier. Afspelen stopt tijdens rippen.",
-		L"· Wypal audio/dane lub wyczysc RW. Podczas zgrywania odtwarzanie sie zatrzymuje.",
+		L"· Wypal audio/dane lub wyczyść RW. Podczas zgrywania odtwarzanie sie zatrzymuje.",
 		L"· Ses/veri CD yazma ve RW silme. Aktarirken oynatma durur.");
 	lines[6] = LL14(L"・右クリックでドライブ／再生／取り込み／書き込みがサブメニューにまとまっています。",
 		L"· Right-click groups drive, playback, rip and burn into submenus.",
 		L"· Clic droit : lecteurs, lecture, extraction et gravure en sous-menus.",
 		L"· Clic destro: unita, riproduzione, estrazione e masterizzazione nei sottomenu.",
-		L"· Clic derecho: unidad, reproduccion, extraccion y grabacion en submenus.",
+		L"· Clic derecho: unidad, reproducción, extracción y grabacion en submenus.",
 		L"· 우클릭으로 드라이브/재생/추출/굽기가 하위 메뉴에 모입니다.",
 		L"· 右键把驱动器、播放、抓轨、刻录收进子菜单。",
 		L"· النقر الأيمن يجمع المحرك والتشغيل والاستخراج والنسخ في قوائم فرعية.",
@@ -861,7 +861,7 @@ void CCdHelpDlg::OnPaint()
 		L"· Uma escolha aplicada fica no TEMP. Sem cache, busca de novo e mostra a lista.",
 		L"· Een toegepaste zoekactie staat in TEMP. Zonder cache opnieuw ophalen en lijst.",
 		L"· Wybrany wynik zostaje w TEMP. Bez cache znow pobiera i pokazuje liste.",
-		L"· Uygulanan arama TEMP'te tutulur. Onbellek yoksa yeniden alir ve liste gosterir.");
+		L"· Uygulanan arama TEMP'te tutulur. Onbellek yoksa yeniden alir ve liste gösterir.");
 	for (int i = 0; i < 8; ++i) {
 		CRect tr(x, y, hp.rc.right - x, y + lh * 2);
 		dc.DrawText(lines[i], &tr, DT_LEFT | DT_WORDBREAK | DT_NOPREFIX);
@@ -1114,7 +1114,7 @@ void CCdPlayerDlg::ApplyLang()
 	m_stop.SetWindowText(LL14(L"停止", L"Stop", L"Stop", L"Stop", L"Detener", L"정지", L"停止", L"إيقاف",
 		L"Стоп", L"Stopp", L"Parar", L"Stop", L"Stop", L"Durdur"));
 	m_prev.SetWindowText(LL14(L"前へ", L"Prev", L"Prec.", L"Prec.", L"Ant.", L"이전", L"上一首", L"السابق",
-		L"Пред.", L"Zuruck", L"Ant.", L"Vorige", L"Poprz.", L"Onceki"));
+		L"Пред.", L"Zurück", L"Ant.", L"Vorige", L"Poprz.", L"Onceki"));
 	m_next.SetWindowText(LL14(L"次へ", L"Next", L"Suiv.", L"Succ.", L"Sig.", L"다음", L"下一首", L"التالي",
 		L"След.", L"Vor", L"Prox.", L"Volgende", L"Nastep.", L"Sonraki"));
 	m_abABtn.SetWindowText(L"A");
@@ -1127,9 +1127,9 @@ void CCdPlayerDlg::ApplyLang()
 		L"Искать", L"Suche", L"Pesquisar", L"Zoek", L"Szukaj", L"Ara"));
 	m_browse.SetWindowText(LL14(L"参照", L"Browse", L"Parcourir", L"Sfoglia", L"Examinar", L"찾아보기", L"浏览", L"استعراض",
 		L"Обзор", L"Durchsuchen", L"Procurar", L"Bladeren", L"Przegladaj", L"Gozat"));
-	m_ripSel.SetWindowText(LL14(L"選択を取り込み", L"Rip selected", L"Extraire selection", L"Estrai selezionate", L"Extraer seleccion",
+	m_ripSel.SetWindowText(LL14(L"選択を取り込み", L"Rip selected", L"Extraire sélection", L"Estrai selezionate", L"Extraer selección",
 		L"선택 추출", L"抓取所选", L"استخراج المحدد", L"Извлечь выбранные", L"Auswahl rippen",
-		L"Extrair selecionadas", L"Selectie rippen", L"Zgraj zaznaczone", L"Secileni aktar"));
+		L"Extrair selecionadas", L"Selectie rippen", L"Zgraj zaznaczone", L"Seçileni aktar"));
 	m_ripAll.SetWindowText(LL14(L"全曲を1曲ずつ", L"Rip all separately", L"Tout separe", L"Tutte separate", L"Todas sueltas",
 		L"전곡 개별", L"整盘分轨", L"الكل منفصلاً", L"Все по файлам", L"Alle einzeln",
 		L"Todas separadas", L"Alle apart", L"Wszystkie osobno", L"Hepsi ayri"));
@@ -1139,27 +1139,27 @@ void CCdPlayerDlg::ApplyLang()
 	m_burnAudio.SetWindowText(LL14(L"音声CD書き込み", L"Burn audio CD", L"Graver CD audio", L"Masterizza CD audio", L"Grabar CD audio",
 		L"오디오 CD 굽기", L"刻录音频光盘", L"نسخ قرص صوتي", L"Записать Audio CD", L"Audio-CD brennen",
 		L"Gravar CD de audio", L"Audio-CD branden", L"Wypal CD audio", L"Ses CD yaz"));
-	m_burnData.SetWindowText(LL14(L"データCD書き込み", L"Burn data CD", L"Graver CD donnees", L"Masterizza CD dati", L"Grabar CD datos",
+	m_burnData.SetWindowText(LL14(L"データCD書き込み", L"Burn data CD", L"Graver CD données", L"Masterizza CD dati", L"Grabar CD datos",
 		L"데이터 CD 굽기", L"刻录数据光盘", L"نسخ قرص بيانات", L"Записать Data CD", L"Daten-CD brennen",
 		L"Gravar CD de dados", L"Data-CD branden", L"Wypal CD danych", L"Veri CD yaz"));
 	m_erase.SetWindowText(LL14(L"RW消去", L"Erase RW", L"Effacer RW", L"Cancella RW", L"Borrar RW",
-		L"RW 지우기", L"擦除 RW", L"مسح RW", L"Стереть RW", L"RW loschen",
-		L"Apagar RW", L"RW wissen", L"Wyczysc RW", L"RW sil"));
+		L"RW 지우기", L"擦除 RW", L"مسح RW", L"Стереть RW", L"RW löschen",
+		L"Apagar RW", L"RW wissen", L"Wyczyść RW", L"RW sil"));
 	m_repeat.SetWindowText(LL14(L"リピート", L"Repeat", L"Repeter", L"Ripeti", L"Repetir", L"반복", L"循环", L"تكرار",
 		L"Повтор", L"Wiederholen", L"Repetir", L"Herhalen", L"Powtarzaj", L"Tekrar"));
-	m_shuffle.SetWindowText(LL14(L"シャッフル", L"Shuffle", L"Aleatoire", L"Casuale", L"Aleatorio", L"셔플", L"随机", L"خلط",
+	m_shuffle.SetWindowText(LL14(L"シャッフル", L"Shuffle", L"Aléatoire", L"Casuale", L"Aleatorio", L"셔플", L"随机", L"خلط",
 		L"Перемешать", L"Zufall", L"Aleatorio", L"Shuffle", L"Losowo", L"Karistir"));
-	m_addPl.SetWindowText(LL14(L"プレイリストへ追加", L"Add to playlist", L"Ajouter a la playlist", L"Aggiungi alla playlist", L"Anadir a la lista",
+	m_addPl.SetWindowText(LL14(L"プレイリストへ追加", L"Add to playlist", L"Ajouter à la playlist", L"Aggiungi alla playlist", L"Añadir a la lista",
 		L"재생목록에 추가", L"加入播放列表", L"إضافة للقائمة", L"В плейлист", L"Zur Playlist",
 		L"Adicionar a playlist", L"Naar playlist", L"Dodaj do listy", L"Listeye ekle"));
 	m_driveL.SetWindowText(LL14(L"ドライブ", L"Drive", L"Lecteur", L"Unita", L"Unidad", L"드라이브", L"驱动器", L"محرك",
 		L"Привод", L"Laufwerk", L"Unidade", L"Station", L"Naped", L"Surucu"));
 	m_fmtL.SetWindowText(LL14(L"形式", L"Format", L"Format", L"Formato", L"Formato", L"형식", L"格式", L"تنسيق",
 		L"Формат", L"Format", L"Formato", L"Formaat", L"Format", L"Bicim"));
-	m_qualL.SetWindowText(LL14(L"品質", L"Quality", L"Qualite", L"Qualita", L"Calidad", L"품질", L"质量", L"جودة",
-		L"Качество", L"Qualitat", L"Qualidade", L"Kwaliteit", L"Jakosc", L"Kalite"));
+	m_qualL.SetWindowText(LL14(L"品質", L"Quality", L"Qualité", L"Qualita", L"Calidad", L"품질", L"质量", L"جودة",
+		L"Качество", L"Qualität", L"Qualidade", L"Kwaliteit", L"Jakosc", L"Kalite"));
 	m_folderL.SetWindowText(LL14(L"保存先", L"Folder", L"Dossier", L"Cartella", L"Carpeta", L"폴더", L"文件夹", L"مجلد",
-		L"Папка", L"Ordner", L"Pasta", L"Map", L"Folder", L"Klasor"));
+		L"Папка", L"Ordner", L"Pasta", L"Map", L"Folder", L"Klasör"));
 	m_volL.SetWindowText(LL14(L"音量", L"Vol", L"Vol", L"Vol", L"Vol", L"볼륨", L"音量", L"صوت",
 		L"Громк.", L"Laut", L"Vol", L"Vol", L"Glosn.", L"Ses"));
 }
@@ -1234,9 +1234,9 @@ BOOL CCdPlayerDlg::OnInitDialog()
 
 	m_list.SetExtendedStyle(LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER | LVS_EX_LABELTIP);
 	m_list.InsertColumn(0, LL14(L"#", L"#", L"#", L"#", L"#", L"#", L"#", L"#", L"#", L"#", L"#", L"#", L"#", L"#"), LVCFMT_LEFT, 36);
-	m_list.InsertColumn(1, LL14(L"曲名", L"Title", L"Titre", L"Titolo", L"Titulo", L"제목", L"曲名", L"عنوان", L"Название", L"Titel", L"Titulo", L"Titel", L"Tytul", L"Baslik"), LVCFMT_LEFT, 240);
+	m_list.InsertColumn(1, LL14(L"曲名", L"Title", L"Titre", L"Titolo", L"Título", L"제목", L"曲名", L"عنوان", L"Название", L"Titel", L"Título", L"Titel", L"Tytul", L"Baslik"), LVCFMT_LEFT, 240);
 	m_list.InsertColumn(2, LL14(L"アーティスト", L"Artist", L"Artiste", L"Artista", L"Artista", L"아티스트", L"艺术家", L"فنان", L"Исполнитель", L"Interpret", L"Artista", L"Artiest", L"Wykonawca", L"Sanatci"), LVCFMT_LEFT, 160);
-	m_list.InsertColumn(3, LL14(L"時間", L"Time", L"Duree", L"Durata", L"Tiempo", L"시간", L"时间", L"مدة", L"Время", L"Dauer", L"Tempo", L"Tijd", L"Czas", L"Sure"), LVCFMT_LEFT, 56);
+	m_list.InsertColumn(3, LL14(L"時間", L"Time", L"Durée", L"Durata", L"Tiempo", L"시간", L"时间", L"مدة", L"Время", L"Dauer", L"Tempo", L"Tijd", L"Czas", L"Sure"), LVCFMT_LEFT, 56);
 	m_list.InsertColumn(4, L"ISRC", LVCFMT_LEFT, 110);
 
 	m_seek.SetRange(0, 1000);
@@ -1281,51 +1281,51 @@ BOOL CCdPlayerDlg::OnInitDialog()
 	LayoutHelpBtnAndCaption();
 	FillDrives();
 	if (CCustomControlUtility::BeginDialogToolTip(m_tooltip, this)) {
-		m_tooltip.AddTool(&m_help, LL14(L"この窓の操作ガイドを開きます", L"Open this window's guide", L"Ouvrir le guide", L"Apri la guida", L"Abrir la guia", L"이 창의 가이드를 엽니다", L"打开本窗口的操作指南", L"فتح دليل هذه النافذة", L"Открыть руководство", L"Anleitung oeffnen", L"Abrir o guia", L"Gids openen", L"Otworz przewodnik", L"Kilavuzu ac"));
-		m_tooltip.AddTool(&m_close, LL14(L"CDプレイヤーを閉じます", L"Close the CD player", L"Fermer le lecteur CD", L"Chiudi il lettore CD", L"Cerrar el reproductor CD", L"CD 플레이어를 닫습니다", L"关闭 CD 播放器", L"إغلاق مشغل الأقراص", L"Закрыть CD-плеер", L"CD-Player schliessen", L"Fechar o leitor de CD", L"CD-speler sluiten", L"Zamknij odtwarzacz CD", L"CD oynaticiyi kapat"));
+		m_tooltip.AddTool(&m_help, LL14(L"この窓の操作ガイドを開きます", L"Open this window's guide", L"Ouvrir le guide", L"Apri la guida", L"Abrir la guia", L"이 창의 가이드를 엽니다", L"打开本窗口的操作指南", L"فتح دليل هذه النافذة", L"Открыть руководство", L"Anleitung öffnen", L"Abrir o guia", L"Gids openen", L"Otworz przewodnik", L"Kilavuzu ac"));
+		m_tooltip.AddTool(&m_close, LL14(L"CDプレイヤーを閉じます", L"Close the CD player", L"Fermer le lecteur CD", L"Chiudi il lettore CD", L"Cerrar el reproductor CD", L"CD 플레이어를 닫습니다", L"关闭 CD 播放器", L"إغلاق مشغل الأقراص", L"Закрыть CD-плеер", L"CD-Player schließen", L"Fechar o leitor de CD", L"CD-speler sluiten", L"Zamknij odtwarzacz CD", L"CD oynatıcıyi kapat"));
 		m_tooltip.AddTool(&m_refresh, LL14(L"ドライブ一覧を更新します", L"Refresh the drive list", L"Actualiser la liste des lecteurs", L"Aggiorna l'elenco unita", L"Actualizar la lista de unidades", L"드라이브 목록을 새로고칩니다", L"刷新驱动器列表", L"تحديث قائمة المحركات", L"Обновить список приводов", L"Laufwerksliste aktualisieren", L"Atualizar a lista de drives", L"Stationslijst vernieuwen", L"Odswiez liste napedow", L"Surucu listesini yenile"));
-		m_tooltip.AddTool(&m_eject, LL14(L"トレイを開けます", L"Open the tray", L"Ouvrir le tiroir", L"Apri il vassoio", L"Abrir la bandeja", L"트레이를 엽니다", L"打开托盘", L"فتح الدرج", L"Открыть лоток", L"Schublade oeffnen", L"Abrir a bandeja", L"Lade openen", L"Otworz tacke", L"Tepsiyi ac"));
+		m_tooltip.AddTool(&m_eject, LL14(L"トレイを開けます", L"Open the tray", L"Ouvrir le tiroir", L"Apri il vassoio", L"Abrir la bandeja", L"트레이를 엽니다", L"打开托盘", L"فتح الدرج", L"Открыть лоток", L"Schublade öffnen", L"Abrir a bandeja", L"Lade openen", L"Otworz tacke", L"Tepsiyi ac"));
 		m_tooltip.AddTool(&m_load, LL14(L"ディスクの目次を読みます", L"Read the disc table of contents", L"Lire la TOC", L"Leggi la TOC", L"Leer la TOC", L"디스크 목차 읽기", L"读取光盘目录", L"قراءة فهرس القرص", L"Прочитать TOC", L"TOC lesen", L"Ler a TOC", L"TOC lezen", L"Wczytaj TOC", L"TOC oku"));
-		m_tooltip.AddTool(&m_play, LL14(L"選択した曲を再生します", L"Play the selected track", L"Lire la piste selectionnee", L"Riproduci la traccia selezionata", L"Reproducir la pista seleccionada", L"선택한 곡을 재생합니다", L"播放所选曲目", L"تشغيل المقطع المحدد", L"Играть выбранный трек", L"Auswahl wiedergeben", L"Tocar a faixa selecionada", L"Selectie afspelen", L"Odtwarzaj zaznaczone", L"Secilen parcayi oynat"));
+		m_tooltip.AddTool(&m_play, LL14(L"選択した曲を再生します", L"Play the selected track", L"Lire la piste sélectionnée", L"Riproduci la traccia selezionata", L"Reproducir la pista seleccionada", L"선택한 곡을 재생합니다", L"播放所选曲目", L"تشغيل المقطع المحدد", L"Играть выбранный трек", L"Auswahl wiedergeben", L"Tocar a faixa selecionada", L"Selectie afspelen", L"Odtwarzaj zaznaczone", L"Seçilen parçayı oynat"));
 		m_tooltip.AddTool(&m_pause, LL14(L"再生を一時停止／再開します", L"Pause or resume playback", L"Pause ou reprise", L"Pausa o riprendi", L"Pausar o reanudar", L"재생을 일시정지하거나 재개합니다", L"暂停或继续播放", L"إيقاف مؤقت أو استئناف", L"Пауза или продолжить", L"Pause oder fortsetzen", L"Pausar ou retomar", L"Pauzeren of hervatten", L"Pauza lub wznowienie", L"Duraklat veya surdur"));
-		m_tooltip.AddTool(&m_stop, LL14(L"再生を止めます", L"Stop playback", L"Arreter la lecture", L"Ferma la riproduzione", L"Detener la reproduccion", L"재생을 멈춥니다", L"停止播放", L"إيقاف التشغيل", L"Остановить воспроизведение", L"Wiedergabe stoppen", L"Parar a reproducao", L"Afspelen stoppen", L"Zatrzymaj odtwarzanie", L"Oynatmayı durdur"));
-		m_tooltip.AddTool(&m_prev, LL14(L"前の曲へ", L"Previous track", L"Piste precedente", L"Traccia precedente", L"Pista anterior", L"이전 곡", L"上一首", L"المقطع السابق", L"Предыдущий трек", L"Vorheriger Titel", L"Faixa anterior", L"Vorige track", L"Poprzedni utwor", L"Onceki parca"));
-		m_tooltip.AddTool(&m_next, LL14(L"次の曲へ", L"Next track", L"Piste suivante", L"Traccia successiva", L"Pista siguiente", L"다음 곡", L"下一首", L"المقطع التالي", L"Следующий трек", L"Naechster Titel", L"Faixa seguinte", L"Volgende track", L"Nastepny utwor", L"Sonraki parca"));
-		m_tooltip.AddTool(&m_abABtn, LL14(L"いまの位置を A 点にします。［ キーでも可。もう一度［］で解除", L"Set A at the playhead. Also [ key. [ or ] again clears", L"Poser A ici. Touche [ aussi. [ ou ] encore pour effacer", L"Imposta A qui. Anche tasto [. [ o ] di nuovo toglie", L"Poner A aqui. Tambien tecla [. [ o ] otra vez quita", L"지금 위치를 A로. [ 키도 가능. 다시 [ ] 로 해제", L"把当前位置设为 A。也可用 ［。再按 ［］ 解除", L"تعيين A هنا. مفتاح [ أيضاً. [ أو ] مرة أخرى للإلغاء", L"Поставить A здесь. Клавиша [ тоже. Ещё раз [ ] снимает", L"A hier setzen. Auch Taste [. Nochmal [ ] loescht", L"Definir A aqui. Tecla [ tambem. [ ou ] de novo limpa", L"A hier zetten. Ook toets [. [ of ] opnieuw wist", L"Ustaw A tutaj. Takze klawisz [. Ponowne [ ] kasuje", L"Burayi A yap. [ tusu da olur. Tekrar [ ] kaldirir"));
-		m_tooltip.AddTool(&m_abBBtn, LL14(L"いまの位置を B 点にして A-B ループを開始します。］ キーでも可", L"Set B at the playhead and start A-B loop. Also ] key", L"Poser B ici et lancer A-B. Touche ] aussi", L"Imposta B qui e avvia A-B. Anche tasto ]", L"Poner B aqui y empezar A-B. Tambien tecla ]", L"지금 위치를 B로 하고 A-B 루프 시작. ] 키도 가능", L"把当前位置设为 B 并开始 A-B 循环。也可用 ］", L"تعيين B هنا وبدء حلقة A-B. مفتاح ] أيضاً", L"Поставить B здесь и начать A-B. Клавиша ] тоже", L"B hier setzen und A-B starten. Auch Taste ]", L"Definir B aqui e iniciar A-B. Tecla ] tambem", L"B hier zetten en A-B starten. Ook toets ]", L"Ustaw B tutaj i uruchom A-B. Takze klawisz ]", L"Burayi B yap ve A-B baslat. ] tusu da olur"));
-		m_tooltip.AddTool(&m_abClrBtn, LL14(L"A-B ループを解除します。［ ］ Backspace Delete でも可", L"Clear the A-B loop. Also [, ], Backspace or Delete", L"Effacer la boucle A-B. Aussi [, ], Retour ou Suppr", L"Togli il loop A-B. Anche [, ], Backspace o Canc", L"Quitar el bucle A-B. Tambien [, ], Retroceso o Supr", L"A-B 루프 해제. [ ] Backspace Delete 도 가능", L"解除 A-B 循环。也可用 ［］、Backspace、Delete", L"إلغاء حلقة A-B. أيضاً [ ] Backspace أو Delete", L"Снять петлю A-B. Также [, ], Backspace или Delete", L"A-B-Schleife loeschen. Auch [, ], Backspace oder Entf", L"Limpar o loop A-B. Tambem [, ], Backspace ou Delete", L"A-B-lus wissen. Ook [, ], Backspace of Delete", L"Wyczysc petle A-B. Takze [, ], Backspace lub Delete", L"A-B dongusunu kaldir. [, ], Backspace veya Delete de olur"));
+		m_tooltip.AddTool(&m_stop, LL14(L"再生を止めます", L"Stop playback", L"Arrêter la lecture", L"Ferma la riproduzione", L"Detener la reproducción", L"재생을 멈춥니다", L"停止播放", L"إيقاف التشغيل", L"Остановить воспроизведение", L"Wiedergabe stoppen", L"Parar a reprodução", L"Afspelen stoppen", L"Zatrzymaj odtwarzanie", L"Oynatmayı durdur"));
+		m_tooltip.AddTool(&m_prev, LL14(L"前の曲へ", L"Previous track", L"Piste précédente", L"Traccia precedente", L"Pista anterior", L"이전 곡", L"上一首", L"المقطع السابق", L"Предыдущий трек", L"Vorheriger Titel", L"Faixa anterior", L"Vorige track", L"Poprzedni utwor", L"Onceki parca"));
+		m_tooltip.AddTool(&m_next, LL14(L"次の曲へ", L"Next track", L"Piste suivante", L"Traccia successiva", L"Pista siguiente", L"다음 곡", L"下一首", L"المقطع التالي", L"Следующий трек", L"Naechster Titel", L"Faixa seguinte", L"Volgende track", L"Następny utwor", L"Sonraki parca"));
+		m_tooltip.AddTool(&m_abABtn, LL14(L"いまの位置を A 点にします。［ キーでも可。もう一度［］で解除", L"Set A at the playhead. Also [ key. [ or ] again clears", L"Poser A ici. Touche [ aussi. [ ou ] encore pour effacer", L"Imposta A qui. Anche tasto [. [ o ] di nuovo toglie", L"Poner A aqui. También tecla [. [ o ] otra vez quita", L"지금 위치를 A로. [ 키도 가능. 다시 [ ] 로 해제", L"把当前位置设为 A。也可用 ［。再按 ［］ 解除", L"تعيين A هنا. مفتاح [ أيضاً. [ أو ] مرة أخرى للإلغاء", L"Поставить A здесь. Клавиша [ тоже. Ещё раз [ ] снимает", L"A hier setzen. Auch Taste [. Nochmal [ ] loescht", L"Definir A aqui. Tecla [ também. [ ou ] de novo limpa", L"A hier zetten. Ook toets [. [ of ] opnieuw wist", L"Ustaw A tutaj. Takze klawisz [. Ponowne [ ] kasuje", L"Burayi A yap. [ tusu da olur. Tekrar [ ] kaldirir"));
+		m_tooltip.AddTool(&m_abBBtn, LL14(L"いまの位置を B 点にして A-B ループを開始します。］ キーでも可", L"Set B at the playhead and start A-B loop. Also ] key", L"Poser B ici et lancer A-B. Touche ] aussi", L"Imposta B qui e avvia A-B. Anche tasto ]", L"Poner B aqui y empezar A-B. También tecla ]", L"지금 위치를 B로 하고 A-B 루프 시작. ] 키도 가능", L"把当前位置设为 B 并开始 A-B 循环。也可用 ］", L"تعيين B هنا وبدء حلقة A-B. مفتاح ] أيضاً", L"Поставить B здесь и начать A-B. Клавиша ] тоже", L"B hier setzen und A-B starten. Auch Taste ]", L"Definir B aqui e iniciar A-B. Tecla ] também", L"B hier zetten en A-B starten. Ook toets ]", L"Ustaw B tutaj i uruchom A-B. Takze klawisz ]", L"Burayi B yap ve A-B başlat. ] tusu da olur"));
+		m_tooltip.AddTool(&m_abClrBtn, LL14(L"A-B ループを解除します。［ ］ Backspace Delete でも可", L"Clear the A-B loop. Also [, ], Backspace or Delete", L"Effacer la boucle A-B. Aussi [, ], Retour ou Suppr", L"Togli il loop A-B. Anche [, ], Backspace o Canc", L"Quitar el bucle A-B. También [, ], Retroceso o Supr", L"A-B 루프 해제. [ ] Backspace Delete 도 가능", L"解除 A-B 循环。也可用 ［］、Backspace、Delete", L"إلغاء حلقة A-B. أيضاً [ ] Backspace أو Delete", L"Снять петлю A-B. Также [, ], Backspace или Delete", L"A-B-Schleife löschen. Auch [, ], Backspace oder Entf", L"Limpar o loop A-B. Também [, ], Backspace ou Delete", L"A-B-lus wissen. Ook [, ], Backspace of Delete", L"Wyczyść petle A-B. Takze [, ], Backspace lub Delete", L"A-B dongusunu kaldir. [, ], Backspace veya Delete de olur"));
 		m_tooltip.AddTool(&m_lookup, LL14(L"MusicBrainz / GnuDB / iTunes / Deezer を試し、候補から選びます。一度適用した内容は TEMP に覚え、無ければまた取ります", L"Try MusicBrainz, GnuDB, iTunes and Deezer, then pick. An applied match is cached in TEMP; without a cache it fetches again", L"Essayer MusicBrainz, GnuDB, iTunes et Deezer. Un choix va dans TEMP ; sans cache, nouvelle recherche", L"Prova MusicBrainz, GnuDB, iTunes e Deezer. La scelta resta in TEMP; senza cache, nuova ricerca", L"Probar MusicBrainz, GnuDB, iTunes y Deezer. La eleccion se guarda en TEMP; sin cache, busca de nuevo", L"MusicBrainz·GnuDB·iTunes·Deezer를 시험한 뒤 고릅니다. 적용분은 TEMP에 남고, 없으면 다시 받습니다", L"试 MusicBrainz / GnuDB / iTunes / Deezer。选过的记在 TEMP，没有缓存才再取", L"تجربة MusicBrainz وGnuDB وiTunes وDeezer. النتيجة في TEMP وإن غابت يُعاد الجلب", L"MusicBrainz, GnuDB, iTunes и Deezer. Выбор в TEMP; без кэша — снова запрос", L"MusicBrainz, GnuDB, iTunes und Deezer. Treffer in TEMP; ohne Cache erneut holen", L"Tentar MusicBrainz, GnuDB, iTunes e Deezer. A escolha fica no TEMP; sem cache busca de novo", L"MusicBrainz, GnuDB, iTunes en Deezer. De keuze staat in TEMP; zonder cache opnieuw ophalen", L"Sprobuj MusicBrainz, GnuDB, iTunes i Deezer. Wybor w TEMP; bez cache znow pobiera", L"MusicBrainz, GnuDB, iTunes ve Deezer dene. Uygulanan TEMP'te kalir; yoksa yeniden alir"));
 		m_tooltip.AddTool(&m_searchGo, LL14(L"検索欄の名前でネット検索します", L"Search the net by the name in the box", L"Chercher sur le net par le nom saisi", L"Cerca in rete col nome nel riquadro", L"Buscar en la red por el nombre escrito", L"칸의 이름으로 인터넷 검색합니다", L"用搜索栏的名字上网查找", L"البحث في الشبكة بالاسم المكتوب", L"Искать в сети по имени в поле", L"Im Netz nach dem Namen suchen", L"Pesquisar na rede pelo nome na caixa", L"Zoek op het net met de naam in het vak", L"Szukaj w sieci po nazwie w polu", L"Kutudaki ada gore agda ara"));
-		m_tooltip.AddTool(&m_browse, LL14(L"取り込み先フォルダを選びます", L"Choose the rip destination folder", L"Choisir le dossier d'extraction", L"Scegli la cartella di estrazione", L"Elegir la carpeta de extraccion", L"추출 폴더를 고릅니다", L"选择抓轨保存文件夹", L"اختيار مجلد الاستخراج", L"Выбрать папку извлечения", L"Zielordner fuer Rip waehlen", L"Escolher a pasta de extracao", L"Kies de rip-map", L"Wybierz folder zgrywania", L"Aktarma klasorunu sec"));
-		m_tooltip.AddTool(&m_ripSel, LL14(L"選択した曲を取り込みます", L"Rip the selected tracks", L"Extraire la selection", L"Estrai le selezionate", L"Extraer la seleccion", L"선택한 곡을 추출합니다", L"抓取所选曲目", L"استخراج المقاطع المحددة", L"Извлечь выбранные", L"Auswahl rippen", L"Extrair selecionadas", L"Selectie rippen", L"Zgraj zaznaczone", L"Secilenleri aktar"));
-		m_tooltip.AddTool(&m_ripAll, LL14(L"全曲を1ファイルずつ取り込みます", L"Rip every track as its own file", L"Extraire chaque piste dans un fichier", L"Estrai ogni traccia in un file", L"Extraer cada pista en un archivo", L"전곡을 파일마다 따로 추출합니다", L"整盘每曲一个文件抓取", L"استخراج كل مقطع في ملف", L"Извлечь каждый трек в файл", L"Jeden Titel als eigene Datei rippen", L"Extrair cada faixa num arquivo", L"Elke track als eigen bestand rippen", L"Zgraj kazdy utwor do osobnego pliku", L"Her parcayi ayri dosyaya aktar"));
-		m_tooltip.AddTool(&m_ripOne, LL14(L"全曲を1本のファイルにまとめます", L"Rip the whole disc as one file", L"Extraire tout le disque en un fichier", L"Estrai tutto il disco in un file", L"Extraer todo el disco en un archivo", L"전곡을 하나의 파일로 추출합니다", L"整盘合成一个文件抓取", L"استخراج القرص كله في ملف واحد", L"Извлечь весь диск в один файл", L"Die ganze Disc in einer Datei rippen", L"Extrair o disco inteiro num arquivo", L"De hele schijf als een bestand rippen", L"Zgraj cala plyte do jednego pliku", L"Tum diski tek dosyaya aktar"));
+		m_tooltip.AddTool(&m_browse, LL14(L"取り込み先フォルダを選びます", L"Choose the rip destination folder", L"Choisir le dossier d'extraction", L"Scegli la cartella di estrazione", L"Elegir la carpeta de extracción", L"추출 폴더를 고릅니다", L"选择抓轨保存文件夹", L"اختيار مجلد الاستخراج", L"Выбрать папку извлечения", L"Zielordner für Rip waehlen", L"Escolher a pasta de extracao", L"Kies de rip-map", L"Wybierz folder zgrywania", L"Aktarma klasörünü seç"));
+		m_tooltip.AddTool(&m_ripSel, LL14(L"選択した曲を取り込みます", L"Rip the selected tracks", L"Extraire la sélection", L"Estrai le selezionate", L"Extraer la selección", L"선택한 곡을 추출합니다", L"抓取所选曲目", L"استخراج المقاطع المحددة", L"Извлечь выбранные", L"Auswahl rippen", L"Extrair selecionadas", L"Selectie rippen", L"Zgraj zaznaczone", L"Seçilenleri aktar"));
+		m_tooltip.AddTool(&m_ripAll, LL14(L"全曲を1ファイルずつ取り込みます", L"Rip every track as its own file", L"Extraire chaque piste dans un fichier", L"Estrai ogni traccia in un file", L"Extraer cada pista en un archivo", L"전곡을 파일마다 따로 추출합니다", L"整盘每曲一个文件抓取", L"استخراج كل مقطع في ملف", L"Извлечь каждый трек в файл", L"Jeden Titel als eigene Datei rippen", L"Extrair cada faixa num arquivo", L"Elke track als eigen bestand rippen", L"Zgraj kazdy utwor do osobnego pliku", L"Her parçayı ayri dosyaya aktar"));
+		m_tooltip.AddTool(&m_ripOne, LL14(L"全曲を1本のファイルにまとめます", L"Rip the whole disc as one file", L"Extraire tout le disque en un fichier", L"Estrai tutto il disco in un file", L"Extraer todo el disco en un archivo", L"전곡을 하나의 파일로 추출합니다", L"整盘合成一个文件抓取", L"استخراج القرص كله في ملف واحد", L"Извлечь весь диск в один файл", L"Die ganze Disc in einer Datei rippen", L"Extrair o disco inteiro num arquivo", L"De hele schijf als een bestand rippen", L"Zgraj cala plyte do jednego pliku", L"Tüm diski tek dosyaya aktar"));
 		m_tooltip.AddTool(&m_burnAudio, LL14(L"音声CDを書き込みます", L"Burn an audio CD", L"Graver un CD audio", L"Masterizza un CD audio", L"Grabar un CD de audio", L"오디오 CD를 굽습니다", L"刻录音频光盘", L"نسخ قرص صوتي", L"Записать Audio CD", L"Audio-CD brennen", L"Gravar um CD de audio", L"Een audio-CD branden", L"Wypal CD audio", L"Ses CD yaz"));
-		m_tooltip.AddTool(&m_burnData, LL14(L"データCDを書き込みます", L"Burn a data CD", L"Graver un CD de donnees", L"Masterizza un CD dati", L"Grabar un CD de datos", L"데이터 CD를 굽습니다", L"刻录数据光盘", L"نسخ قرص بيانات", L"Записать Data CD", L"Daten-CD brennen", L"Gravar um CD de dados", L"Een data-CD branden", L"Wypal CD danych", L"Veri CD yaz"));
-		m_tooltip.AddTool(&m_erase, LL14(L"書き換えできるディスクを消します", L"Erase a rewritable disc", L"Effacer un disque reenregistrable", L"Cancella un disco riscrivibile", L"Borrar un disco regrabable", L"다시 쓸 수 있는 디스크를 지웁니다", L"擦除可擦写光盘", L"مسح قرص قابل لإعادة الكتابة", L"Стереть перезаписываемый диск", L"Wiederbeschreibbare Disc loeschen", L"Apagar um disco regravavel", L"Een herschrijfbare schijf wissen", L"Wyczysc plyte wielokrotnego zapisu", L"Yeniden yazilabilir diski sil"));
+		m_tooltip.AddTool(&m_burnData, LL14(L"データCDを書き込みます", L"Burn a data CD", L"Graver un CD de données", L"Masterizza un CD dati", L"Grabar un CD de datos", L"데이터 CD를 굽습니다", L"刻录数据光盘", L"نسخ قرص بيانات", L"Записать Data CD", L"Daten-CD brennen", L"Gravar um CD de dados", L"Een data-CD branden", L"Wypal CD danych", L"Veri CD yaz"));
+		m_tooltip.AddTool(&m_erase, LL14(L"書き換えできるディスクを消します", L"Erase a rewritable disc", L"Effacer un disque reenregistrable", L"Cancella un disco riscrivibile", L"Borrar un disco regrabable", L"다시 쓸 수 있는 디스크를 지웁니다", L"擦除可擦写光盘", L"مسح قرص قابل لإعادة الكتابة", L"Стереть перезаписываемый диск", L"Wiederbeschreibbare Disc löschen", L"Apagar um disco regravavel", L"Een herschrijfbare schijf wissen", L"Wyczyść plyte wielokrotnego zapisu", L"Yeniden yazilabilir diski sil"));
 		m_tooltip.AddTool(&m_drive, LL14(L"使う光学ドライブ", L"Optical drive to use", L"Lecteur optique a utiliser", L"Unita ottica da usare", L"Unidad optica a usar", L"사용할 광학 드라이브", L"要使用的光驱", L"المحرك البصري المستخدم", L"Оптический привод", L"Zu verwendendes Laufwerk", L"Drive optico a usar", L"Te gebruiken optische drive", L"Naped optyczny", L"Kullanilacak optik surucu"));
-		m_tooltip.AddTool(&m_fmt, LL14(L"取り込みの形式（WAV / MP3 / FLAC）", L"Rip format (WAV / MP3 / FLAC)", L"Format d'extraction (WAV / MP3 / FLAC)", L"Formato di estrazione (WAV / MP3 / FLAC)", L"Formato de extraccion (WAV / MP3 / FLAC)", L"추출 형식 (WAV / MP3 / FLAC)", L"抓轨格式（WAV / MP3 / FLAC）", L"تنسيق الاستخراج (WAV / MP3 / FLAC)", L"Формат извлечения (WAV / MP3 / FLAC)", L"Rip-Format (WAV / MP3 / FLAC)", L"Formato de extracao (WAV / MP3 / FLAC)", L"Rip-indeling (WAV / MP3 / FLAC)", L"Format zgrywania (WAV / MP3 / FLAC)", L"Aktarma bicimi (WAV / MP3 / FLAC)"));
-		m_tooltip.AddTool(&m_qual, LL14(L"取り込みの品質", L"Rip quality", L"Qualite d'extraction", L"Qualita di estrazione", L"Calidad de extraccion", L"추출 품질", L"抓轨质量", L"جودة الاستخراج", L"Качество извлечения", L"Rip-Qualitaet", L"Qualidade da extracao", L"Rip-kwaliteit", L"Jakosc zgrywania", L"Aktarma kalitesi"));
-		m_tooltip.AddTool(&m_list, LL14(L"曲リスト。ダブルクリックで再生。選んだセルをもう一度クリックするか F2 で名前を編集。Ctrl+C / Ctrl+V でコピーと貼り付け", L"Track list. Double-click to play. Click the selected cell again or press F2 to edit. Ctrl+C / Ctrl+V to copy and paste", L"Liste des pistes. Double-clic pour lire. Reclic ou F2 pour editer. Ctrl+C / Ctrl+V pour copier-coller", L"Elenco brani. Doppio clic per riprodurre. Di nuovo clic o F2 per modificare. Ctrl+C / Ctrl+V copia e incolla", L"Lista de pistas. Doble clic para reproducir. Otro clic o F2 para editar. Ctrl+C / Ctrl+V copiar y pegar", L"곡 목록. 더블클릭으로 재생. 선택한 셀을 다시 클릭하거나 F2로 편집. Ctrl+C / Ctrl+V로 복사와 붙여넣기", L"曲目列表。双击播放。再点选中的格子或 F2 改名。Ctrl+C / Ctrl+V 复制粘贴", L"قائمة المقاطع. نقر مزدوج للتشغيل. نقرة أخرى أو F2 للتحرير. Ctrl+C / Ctrl+V للنسخ واللصق", L"Список треков. Двойной щелчок — играть. Повторный щелчок или F2 — правка. Ctrl+C / Ctrl+V — копировать", L"Titelliste. Doppelklick spielt. Nochmal klicken oder F2 bearbeitet. Ctrl+C / Ctrl+V kopieren und einfuegen", L"Lista de faixas. Duplo clique toca. Clique de novo ou F2 edita. Ctrl+C / Ctrl+V copia e cola", L"Tracklijst. Dubbelklik speelt. Opnieuw klikken of F2 bewerkt. Ctrl+C / Ctrl+V kopieert en plakt", L"Lista utworow. Dwuklik odtwarza. Ponowne klikniecie lub F2 edytuje. Ctrl+C / Ctrl+V kopiuje i wkleja", L"Parca listesi. Cift tik oynatir. Secili hucreye tekrar tik veya F2 duzenler. Ctrl+C / Ctrl+V kopyala yapistir"));
+		m_tooltip.AddTool(&m_fmt, LL14(L"取り込みの形式（WAV / MP3 / FLAC）", L"Rip format (WAV / MP3 / FLAC)", L"Format d'extraction (WAV / MP3 / FLAC)", L"Formato di estrazione (WAV / MP3 / FLAC)", L"Formato de extracción (WAV / MP3 / FLAC)", L"추출 형식 (WAV / MP3 / FLAC)", L"抓轨格式（WAV / MP3 / FLAC）", L"تنسيق الاستخراج (WAV / MP3 / FLAC)", L"Формат извлечения (WAV / MP3 / FLAC)", L"Rip-Format (WAV / MP3 / FLAC)", L"Formato de extracao (WAV / MP3 / FLAC)", L"Rip-indeling (WAV / MP3 / FLAC)", L"Format zgrywania (WAV / MP3 / FLAC)", L"Aktarma bicimi (WAV / MP3 / FLAC)"));
+		m_tooltip.AddTool(&m_qual, LL14(L"取り込みの品質", L"Rip quality", L"Qualité d'extraction", L"Qualita di estrazione", L"Calidad de extracción", L"추출 품질", L"抓轨质量", L"جودة الاستخراج", L"Качество извлечения", L"Rip-Qualitaet", L"Qualidade da extracao", L"Rip-kwaliteit", L"Jakosc zgrywania", L"Aktarma kalitesi"));
+		m_tooltip.AddTool(&m_list, LL14(L"曲リスト。ダブルクリックで再生。選んだセルをもう一度クリックするか F2 で名前を編集。Ctrl+C / Ctrl+V でコピーと貼り付け", L"Track list. Double-click to play. Click the selected cell again or press F2 to edit. Ctrl+C / Ctrl+V to copy and paste", L"Liste des pistes. Double-clic pour lire. Reclic ou F2 pour éditer. Ctrl+C / Ctrl+V pour copier-coller", L"Elenco brani. Doppio clic per riprodurre. Di nuovo clic o F2 per modificare. Ctrl+C / Ctrl+V copia e incolla", L"Lista de pistas. Doble clic para reproducir. Otro clic o F2 para editar. Ctrl+C / Ctrl+V copiar y pegar", L"곡 목록. 더블클릭으로 재생. 선택한 셀을 다시 클릭하거나 F2로 편집. Ctrl+C / Ctrl+V로 복사와 붙여넣기", L"曲目列表。双击播放。再点选中的格子或 F2 改名。Ctrl+C / Ctrl+V 复制粘贴", L"قائمة المقاطع. نقر مزدوج للتشغيل. نقرة أخرى أو F2 للتحرير. Ctrl+C / Ctrl+V للنسخ واللصق", L"Список треков. Двойной щелчок — играть. Повторный щелчок или F2 — правка. Ctrl+C / Ctrl+V — копировать", L"Titelliste. Doppelklick spielt. Nochmal klicken oder F2 bearbeitet. Ctrl+C / Ctrl+V kopieren und einfügen", L"Lista de faixas. Duplo clique toca. Clique de novo ou F2 edita. Ctrl+C / Ctrl+V copia e cola", L"Tracklijst. Dubbelklik speelt. Opnieuw klikken of F2 bewerkt. Ctrl+C / Ctrl+V kopieert en plakt", L"Lista utworów. Dwuklik odtwarza. Ponowne klikniecie lub F2 edytuje. Ctrl+C / Ctrl+V kopiuje i wkleja", L"Parça listesi. Çift tık oynatir. Seçili hücreye tekrar tik veya F2 düzenler. Ctrl+C / Ctrl+V kopyala yapıştır"));
 		m_tooltip.AddTool(&m_cover, LL14(L"ジャケット。ネット検索で取れることがあります", L"Cover art. Lookup can fill this", L"Pochette. La recherche peut la remplir", L"Copertina. La ricerca puo riempirla", L"Portada. La busqueda puede rellenarla", L"재킷. 검색으로 채울 수 있습니다", L"封面。联网查找有时能填上", L"الغلاف. البحث قد يملأه", L"Обложка. Поиск может её заполнить", L"Cover. Die Suche kann es fuellen", L"Capa. A busca pode preenche-la", L"Omslag. Zoeken kan dit vullen", L"Okladka. Wyszukiwanie moze ja wypelnic", L"Kapak. Arama doldurabilir"));
 		m_tooltip.AddTool(&m_album, LL14(L"アルバム名（直接編集できます）", L"Album name (editable)", L"Nom d'album (modifiable)", L"Nome album (modificabile)", L"Nombre de album (editable)", L"앨범 이름 (직접 편집)", L"专辑名（可直接编辑）", L"اسم الألبوم (قابل للتحرير)", L"Название альбома (можно править)", L"Albumname (editierbar)", L"Nome do album (editavel)", L"Albumnaam (bewerkbaar)", L"Nazwa albumu (edytowalna)", L"Album adi (duzenlenebilir)"));
 		m_tooltip.AddTool(&m_artist, LL14(L"アーティスト名（直接編集できます）", L"Artist name (editable)", L"Nom d'artiste (modifiable)", L"Nome artista (modificabile)", L"Nombre de artista (editable)", L"아티스트 이름 (직접 편집)", L"艺术家名（可直接编辑）", L"اسم الفنان (قابل للتحرير)", L"Исполнитель (можно править)", L"Interpret (editierbar)", L"Nome do artista (editavel)", L"Artiestnaam (bewerkbaar)", L"Wykonawca (edytowalny)", L"Sanatci adi (duzenlenebilir)"));
-		m_tooltip.AddTool(&m_discid, LL14(L"このディスクの ID。ネット検索に使います", L"Disc ID used for lookup", L"ID du disque pour la recherche", L"ID del disco per la ricerca", L"ID del disco para la busqueda", L"검색에 쓰는 디스크 ID", L"用于联网查找的光盘 ID", L"معرّف القرص للبحث", L"ID диска для поиска", L"Disc-ID fuer die Suche", L"ID do disco para a busca", L"Schijf-ID voor zoeken", L"ID plyty do wyszukiwania", L"Arama icin disk kimligi"));
-		m_tooltip.AddTool(&m_time, LL14(L"再生位置と曲の長さ", L"Play position and track length", L"Position et duree de la piste", L"Posizione e durata della traccia", L"Posicion y duracion de la pista", L"재생 위치와 곡 길이", L"播放位置和曲长", L"موضع التشغيل وطول المقطع", L"Позиция и длина трека", L"Position und Titellaenge", L"Posicao e duracao da faixa", L"Afspeelpositie en tracklengte", L"Pozycja i dlugosc utworu", L"Oynatma konumu ve parca suresi"));
+		m_tooltip.AddTool(&m_discid, LL14(L"このディスクの ID。ネット検索に使います", L"Disc ID used for lookup", L"ID du disque pour la recherche", L"ID del disco per la ricerca", L"ID del disco para la busqueda", L"검색에 쓰는 디스크 ID", L"用于联网查找的光盘 ID", L"معرّف القرص للبحث", L"ID диска для поиска", L"Disc-ID für die Suche", L"ID do disco para a busca", L"Schijf-ID voor zoeken", L"ID plyty do wyszukiwania", L"Arama için disk kimligi"));
+		m_tooltip.AddTool(&m_time, LL14(L"再生位置と曲の長さ", L"Play position and track length", L"Position et durée de la piste", L"Posizione e durata della traccia", L"Posicion y duracion de la pista", L"재생 위치와 곡 길이", L"播放位置和曲长", L"موضع التشغيل وطول المقطع", L"Позиция и длина трека", L"Position und Titellaenge", L"Posição e duração da faixa", L"Afspeelpositie en tracklengte", L"Pozycja i dlugosc utworu", L"Oynatma konumu ve parça suresi"));
 		m_tooltip.AddTool(&m_status, LL14(L"いまの動作", L"Current status", L"Etat actuel", L"Stato attuale", L"Estado actual", L"지금 동작", L"当前状态", L"الحالة الحالية", L"Текущее состояние", L"Aktueller Status", L"Estado atual", L"Huidige status", L"Biezacy stan", L"Guncel durum"));
 		m_tooltip.AddTool(&m_driveL, LL14(L"光学ドライブ", L"Optical drive", L"Lecteur optique", L"Unita ottica", L"Unidad optica", L"광학 드라이브", L"光驱", L"محرك بصري", L"Оптический привод", L"Laufwerk", L"Drive optico", L"Optische drive", L"Naped optyczny", L"Optik surucu"));
-		m_tooltip.AddTool(&m_fmtL, LL14(L"取り込みの形式", L"Rip format", L"Format d'extraction", L"Formato di estrazione", L"Formato de extraccion", L"추출 형식", L"抓轨格式", L"تنسيق الاستخراج", L"Формат извлечения", L"Rip-Format", L"Formato de extracao", L"Rip-indeling", L"Format zgrywania", L"Aktarma bicimi"));
-		m_tooltip.AddTool(&m_qualL, LL14(L"取り込みの品質", L"Rip quality", L"Qualite d'extraction", L"Qualita di estrazione", L"Calidad de extraccion", L"추출 품질", L"抓轨质量", L"جودة الاستخراج", L"Качество извлечения", L"Rip-Qualitaet", L"Qualidade da extracao", L"Rip-kwaliteit", L"Jakosc zgrywania", L"Aktarma kalitesi"));
-		m_tooltip.AddTool(&m_folderL, LL14(L"取り込んだファイルの保存先", L"Folder for ripped files", L"Dossier des fichiers extraits", L"Cartella dei file estratti", L"Carpeta de los archivos extraidos", L"추출 파일 저장 폴더", L"抓轨文件的保存位置", L"مجلد الملفات المستخرجة", L"Папка извлечённых файлов", L"Ordner fuer gerippte Dateien", L"Pasta dos arquivos extraidos", L"Map voor geripte bestanden", L"Folder zgranych plikow", L"Aktarilan dosyalarin klasoru"));
-		m_tooltip.AddTool(&m_volL, LL14(L"再生音量", L"Playback volume", L"Volume de lecture", L"Volume di riproduzione", L"Volumen de reproduccion", L"재생 음량", L"播放音量", L"مستوى صوت التشغيل", L"Громкость воспроизведения", L"Wiedergabelautstaerke", L"Volume de reproducao", L"Afspeelvolume", L"Glosnosc odtwarzania", L"Oynatma sesi"));
-		m_tooltip.AddTool(&m_seek, LL14(L"ドラッグでシーク。A / B / 解除ボタン、または［ ］で A-B ループ。つまみでも区間を動かせます", L"Drag to seek. A / B / Clear buttons, or [ ], set the A-B loop. Drag the thumbs to move it", L"Glisser pour seek. Boutons A / B / Effacer, ou [ ], pour A-B. Poignees pour deplacer", L"Trascina per seek. Pulsanti A / B / Cancella, o [ ], per A-B. Maniglie per spostare", L"Arrastre para buscar. Botones A / B / Quitar, o [ ], para A-B. Asas para mover", L"드래그로 시크. A / B / 해제 버튼 또는 [ ] 로 A-B 루프. 손잡이로 구간 이동", L"拖动定位。A / B / 解除按钮或 ［］ 做 A-B 循环。也可用滑块", L"اسحب للبحث. أزرار A / B / إلغاء أو [ ] لحلقة A-B. المقابض للنقل", L"Перетащите для перемотки. Кнопки A / B / Сброс или [ ] — петля A-B. Ручки двигают диапазон", L"Ziehen zum Suchen. Tasten A / B / Loeschen oder [ ] fuer A-B. Griffe verschieben den Bereich", L"Arraste para buscar. Botoes A / B / Limpar, ou [ ], para A-B. Alcas movem o trecho", L"Sleep om te zoeken. Knoppen A / B / Wissen, of [ ], voor A-B. Grepen verplaatsen het bereik", L"Przeciagnij by przewinac. Przyciski A / B / Wyczysc lub [ ] dla A-B. Uchwyty przesuwaja zakres", L"Surukleyerek sar. A / B / Temizle dugmeleri veya [ ] ile A-B. Tutamaclar araligi tasir"));
-		m_tooltip.AddTool(&m_vol, LL14(L"再生音量", L"Playback volume", L"Volume de lecture", L"Volume di riproduzione", L"Volumen de reproduccion", L"재생 음량", L"播放音量", L"مستوى صوت التشغيل", L"Громкость воспроизведения", L"Wiedergabelautstaerke", L"Volume de reproducao", L"Afspeelvolume", L"Glosnosc odtwarzania", L"Oynatma sesi"));
+		m_tooltip.AddTool(&m_fmtL, LL14(L"取り込みの形式", L"Rip format", L"Format d'extraction", L"Formato di estrazione", L"Formato de extracción", L"추출 형식", L"抓轨格式", L"تنسيق الاستخراج", L"Формат извлечения", L"Rip-Format", L"Formato de extracao", L"Rip-indeling", L"Format zgrywania", L"Aktarma bicimi"));
+		m_tooltip.AddTool(&m_qualL, LL14(L"取り込みの品質", L"Rip quality", L"Qualité d'extraction", L"Qualita di estrazione", L"Calidad de extracción", L"추출 품질", L"抓轨质量", L"جودة الاستخراج", L"Качество извлечения", L"Rip-Qualitaet", L"Qualidade da extracao", L"Rip-kwaliteit", L"Jakosc zgrywania", L"Aktarma kalitesi"));
+		m_tooltip.AddTool(&m_folderL, LL14(L"取り込んだファイルの保存先", L"Folder for ripped files", L"Dossier des fichiers extraits", L"Cartella dei file estratti", L"Carpeta de los archivos extraidos", L"추출 파일 저장 폴더", L"抓轨文件的保存位置", L"مجلد الملفات المستخرجة", L"Папка извлечённых файлов", L"Ordner für gerippte Dateien", L"Pasta dos arquivos extraidos", L"Map voor geripte bestanden", L"Folder zgranych plikow", L"Aktarilan dosyaların klasoru"));
+		m_tooltip.AddTool(&m_volL, LL14(L"再生音量", L"Playback volume", L"Volume de lecture", L"Volume di riproduzione", L"Volumen de reproducción", L"재생 음량", L"播放音量", L"مستوى صوت التشغيل", L"Громкость воспроизведения", L"Wiedergabelautstaerke", L"Volume de reprodução", L"Afspeelvolume", L"Głośność odtwarzania", L"Oynatma sesi"));
+		m_tooltip.AddTool(&m_seek, LL14(L"ドラッグでシーク。A / B / 解除ボタン、または［ ］で A-B ループ。つまみでも区間を動かせます", L"Drag to seek. A / B / Clear buttons, or [ ], set the A-B loop. Drag the thumbs to move it", L"Glisser pour seek. Boutons A / B / Effacer, ou [ ], pour A-B. Poignees pour déplacer", L"Trascina per seek. Pulsanti A / B / Cancella, o [ ], per A-B. Maniglie per spostare", L"Arrastre para buscar. Botones A / B / Quitar, o [ ], para A-B. Asas para mover", L"드래그로 시크. A / B / 해제 버튼 또는 [ ] 로 A-B 루프. 손잡이로 구간 이동", L"拖动定位。A / B / 解除按钮或 ［］ 做 A-B 循环。也可用滑块", L"اسحب للبحث. أزرار A / B / إلغاء أو [ ] لحلقة A-B. المقابض للنقل", L"Перетащите для перемотки. Кнопки A / B / Сброс или [ ] — петля A-B. Ручки двигают диапазон", L"Ziehen zum Suchen. Tasten A / B / Löschen oder [ ] für A-B. Griffe verschieben den Bereich", L"Arraste para buscar. Botoes A / B / Limpar, ou [ ], para A-B. Alcas movem o trecho", L"Sleep om te zoeken. Knoppen A / B / Wissen, of [ ], voor A-B. Grepen verplaatsen het bereik", L"Przeciagnij by przewinac. Przyciski A / B / Wyczyść lub [ ] dla A-B. Uchwyty przesuwaja zakres", L"Surukleyerek sar. A / B / Temizle düğmeleri veya [ ] ile A-B. Tutamaclar aralığı tasir"));
+		m_tooltip.AddTool(&m_vol, LL14(L"再生音量", L"Playback volume", L"Volume de lecture", L"Volume di riproduzione", L"Volumen de reproducción", L"재생 음량", L"播放音量", L"مستوى صوت التشغيل", L"Громкость воспроизведения", L"Wiedergabelautstaerke", L"Volume de reprodução", L"Afspeelvolume", L"Głośność odtwarzania", L"Oynatma sesi"));
 		m_tooltip.AddTool(&m_repeat, LL14(L"最後まで行ったら最初から繰り返します", L"Repeat the disc from the start when it ends", L"Repeter le disque depuis le debut", L"Ripeti il disco dall'inizio", L"Repetir el disco desde el principio", L"끝나면 가면 처음부터 반복합니다", L"播完后从第一首再来", L"تكرار القرص من البداية عند الانتهاء", L"Повторить диск с начала", L"Die Disc von vorn wiederholen", L"Repetir o disco do comeco", L"De schijf vanaf het begin herhalen", L"Powtorz plyte od poczatku", L"Disk bitince bastan tekrarla"));
-		m_tooltip.AddTool(&m_shuffle, LL14(L"次の曲をランダムにします", L"Pick the next track at random", L"Choisir la piste suivante au hasard", L"Scegli la traccia successiva a caso", L"Elegir la siguiente pista al azar", L"다음 곡을 무작위로 고릅니다", L"下一首随机", L"اختيار المقطع التالي عشوائياً", L"Следующий трек случайно", L"Naechsten Titel zufaellig waehlen", L"Escolher a proxima faixa ao acaso", L"Volgende track willekeurig", L"Nastepny utwor losowo", L"Sonraki parcayi rastgele sec"));
-		m_tooltip.AddTool(&m_addPl, LL14(L"取り込み後に本編のプレイリストへ載せます", L"Add ripped files to the main playlist", L"Ajouter les extraits a la playlist principale", L"Aggiungi i file estratti alla playlist principale", L"Anadir los extraidos a la lista principal", L"추출한 파일을 메인 재생목록에 넣습니다", L"抓完后加入主播放列表", L"إضافة الملفات المستخرجة إلى القائمة الرئيسية", L"Добавить извлечённое в основной плейлист", L"Gerippte Dateien zur Hauptplaylist", L"Adicionar extraidos a playlist principal", L"Geripte bestanden naar de hoofdplaylist", L"Dodaj zgrane do glownej listy", L"Aktarilanlari ana listeye ekle"));
-		m_tooltip.AddTool(&m_search, LL14(L"名前で検索するとき入力します", L"Type a name to search", L"Tapez un nom a chercher", L"Scrivi un nome da cercare", L"Escriba un nombre para buscar", L"찾을 이름을 입력합니다", L"按名称搜索时在此输入", L"اكتب اسماً للبحث", L"Введите имя для поиска", L"Namen zum Suchen eingeben", L"Digite um nome para buscar", L"Typ een naam om te zoeken", L"Wpisz nazwe do wyszukania", L"Aramak icin ad yazin"));
-		m_tooltip.AddTool(&m_folder, LL14(L"取り込んだファイルの保存先", L"Folder for ripped files", L"Dossier des fichiers extraits", L"Cartella dei file estratti", L"Carpeta de los archivos extraidos", L"추출 파일 저장 폴더", L"抓轨文件的保存位置", L"مجلد الملفات المستخرجة", L"Папка извлечённых файлов", L"Ordner fuer gerippte Dateien", L"Pasta dos arquivos extraidos", L"Map voor geripte bestanden", L"Folder zgranych plikow", L"Aktarilan dosyalarin klasoru"));
-		m_tooltip.AddTool(&m_progress, LL14(L"取り込みと書き込みの進み", L"Rip and burn progress", L"Avancement extraction et gravure", L"Avanzamento estrazione e masterizzazione", L"Progreso de extraccion y grabacion", L"추출과 굽기 진행", L"抓轨和刻录进度", L"تقدم الاستخراج والنسخ", L"Ход извлечения и записи", L"Fortschritt von Rip und Brennen", L"Progresso da extracao e gravacao", L"Voortgang van rippen en branden", L"Postep zgrywania i wypalania", L"Aktarma ve yazma ilerlemesi"));
+		m_tooltip.AddTool(&m_shuffle, LL14(L"次の曲をランダムにします", L"Pick the next track at random", L"Choisir la piste suivante au hasard", L"Scegli la traccia successiva a caso", L"Elegir la siguiente pista al azar", L"다음 곡을 무작위로 고릅니다", L"下一首随机", L"اختيار المقطع التالي عشوائياً", L"Следующий трек случайно", L"Naechsten Titel zufaellig waehlen", L"Escolher a proxima faixa ao acaso", L"Volgende track willekeurig", L"Następny utwor losowo", L"Sonraki parçayı rastgele seç"));
+		m_tooltip.AddTool(&m_addPl, LL14(L"取り込み後に本編のプレイリストへ載せます", L"Add ripped files to the main playlist", L"Ajouter les extraits à la playlist principale", L"Aggiungi i file estratti alla playlist principale", L"Añadir los extraidos a la lista principal", L"추출한 파일을 메인 재생목록에 넣습니다", L"抓完后加入主播放列表", L"إضافة الملفات المستخرجة إلى القائمة الرئيسية", L"Добавить извлечённое в основной плейлист", L"Gerippte Dateien zur Hauptplaylist", L"Adicionar extraidos a playlist principal", L"Geripte bestanden naar de hoofdplaylist", L"Dodaj zgrane do glownej listy", L"Aktarilanlari ana listeye ekle"));
+		m_tooltip.AddTool(&m_search, LL14(L"名前で検索するとき入力します", L"Type a name to search", L"Tapez un nom a chercher", L"Scrivi un nome da cercare", L"Escriba un nombre para buscar", L"찾을 이름을 입력합니다", L"按名称搜索时在此输入", L"اكتب اسماً للبحث", L"Введите имя для поиска", L"Namen zum Suchen eingeben", L"Digite um nome para buscar", L"Typ een naam om te zoeken", L"Wpisz nazwe do wyszukania", L"Aramak için ad yazin"));
+		m_tooltip.AddTool(&m_folder, LL14(L"取り込んだファイルの保存先", L"Folder for ripped files", L"Dossier des fichiers extraits", L"Cartella dei file estratti", L"Carpeta de los archivos extraidos", L"추출 파일 저장 폴더", L"抓轨文件的保存位置", L"مجلد الملفات المستخرجة", L"Папка извлечённых файлов", L"Ordner für gerippte Dateien", L"Pasta dos arquivos extraidos", L"Map voor geripte bestanden", L"Folder zgranych plikow", L"Aktarilan dosyaların klasoru"));
+		m_tooltip.AddTool(&m_progress, LL14(L"取り込みと書き込みの進み", L"Rip and burn progress", L"Avancement extraction et gravure", L"Avanzamento estrazione e masterizzazione", L"Progreso de extracción y grabacion", L"추출과 굽기 진행", L"抓轨和刻录进度", L"تقدم الاستخراج والنسخ", L"Ход извлечения и записи", L"Fortschritt von Rip und Brennen", L"Progresso da extracao e gravacao", L"Voortgang van rippen en branden", L"Postep zgrywania i wypalania", L"Aktarma ve yazma ilerlemesi"));
 		CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 420, 10000);
 	}
 	RestoreWindowPos();
@@ -1336,8 +1336,8 @@ BOOL CCdPlayerDlg::OnInitDialog()
 	SetTimer(CD_TIMER_FOLLOW, 400, NULL);
 	PostMessage(CCC_MSG_REAPPLY_OPAQUE_FIXERS, 0, 0);
 	SetStatus(LL14(L"ドライブを選んで読込", L"Pick a drive and Load", L"Choisissez un lecteur", L"Scegli unita e Carica", L"Elija unidad y Cargar",
-		L"드라이브를 고르고 읽기", L"选择驱动器并读取", L"اختر محركاً وحمل", L"Выберите привод", L"Laufwerk wahlen und Laden",
-		L"Escolha o drive e Carregar", L"Kies station en Laden", L"Wybierz naped i Wczytaj", L"Surucu secip Yukle"));
+		L"드라이브를 고르고 읽기", L"选择驱动器并读取", L"اختر محركاً وحمل", L"Выберите привод", L"Laufwerk wählen und Laden",
+		L"Escolha o drive e Carregar", L"Kies station en Laden", L"Wybierz naped i Wczytaj", L"Surucu seçip Yukle"));
 	m_time.SetWindowText(_T("0:00 / 0:00"));
 	UpdateMetaUi();
 	m_ready = TRUE;
@@ -1744,8 +1744,8 @@ void CCdPlayerDlg::LoadToc()
 		FillTrackList();
 		UpdateMetaUi();
 		SetStatus(LL14(L"ドライブを開けません", L"Cannot open drive", L"Impossible d'ouvrir le lecteur", L"Impossibile aprire l'unita", L"No se puede abrir la unidad",
-			L"드라이브를 열 수 없습니다", L"无法打开驱动器", L"تعذر فتح المحرك", L"Не открыть привод", L"Laufwerk nicht zu offnen",
-			L"Nao foi possivel abrir o drive", L"Station niet te openen", L"Nie mozna otworzyc napedu", L"Surucu acilamadi"));
+			L"드라이브를 열 수 없습니다", L"无法打开驱动器", L"تعذر فتح المحرك", L"Не открыть привод", L"Laufwerk nicht zu öffnen",
+			L"Não foi possivel abrir o drive", L"Station niet te openen", L"Nie mozna otworzyc napedu", L"Surucu acilamadi"));
 		m_tocBusy = FALSE;
 		return;
 	}
@@ -1785,7 +1785,7 @@ void CCdPlayerDlg::LoadToc()
 		m_endLba[i] = end;
 		wsprintf(m_title[i], LL14(L"トラック %02d", L"Track %02d", L"Piste %02d", L"Traccia %02d", L"Pista %02d",
 			L"트랙 %02d", L"曲目 %02d", L"مقطع %02d", L"Дорожка %02d", L"Titel %02d",
-			L"Faixa %02d", L"Nummer %02d", L"Sciezka %02d", L"Parca %02d"), m_firstTrack + i);
+			L"Faixa %02d", L"Nummer %02d", L"Sciezka %02d", L"Parça %02d"), m_firstTrack + i);
 		m_trArtist[i][0] = 0;
 		m_isrc[i][0] = 0;
 	}
@@ -1946,7 +1946,7 @@ void CCdPlayerDlg::ApplyCellText(int row, int col, LPCTSTR text)
 		if (s.IsEmpty()) {
 			wsprintf(m_title[row], LL14(L"トラック %02d", L"Track %02d", L"Piste %02d", L"Traccia %02d", L"Pista %02d",
 				L"트랙 %02d", L"曲目 %02d", L"مقطع %02d", L"Дорожка %02d", L"Titel %02d",
-				L"Faixa %02d", L"Nummer %02d", L"Sciezka %02d", L"Parca %02d"), m_firstTrack + row);
+				L"Faixa %02d", L"Nummer %02d", L"Sciezka %02d", L"Parça %02d"), m_firstTrack + row);
 		} else
 			lstrcpyn(m_title[row], s, 128);
 		m_list.SetItemText(row, 1, m_title[row]);
@@ -3129,7 +3129,7 @@ void CCdPlayerDlg::OnAbA()
 	int tr = m_curTrack;
 	if (tr < 0 || tr >= m_trackN) tr = SelectedTrack();
 	if (tr < 0 || tr >= m_trackN) {
-		SetStatus(LL14(L"曲がありません", L"No track", L"Pas de piste", L"Nessuna traccia", L"No hay pista", L"곡이 없습니다", L"没有曲目", L"لا مقطع", L"Нет трека", L"Kein Titel", L"Sem faixa", L"Geen track", L"Brak utworu", L"Parca yok"));
+		SetStatus(LL14(L"曲がありません", L"No track", L"Pas de piste", L"Nessuna traccia", L"No hay pista", L"곡이 없습니다", L"没有曲目", L"لا مقطع", L"Нет трека", L"Kein Titel", L"Sem faixa", L"Geen track", L"Brak utworu", L"Parça yok"));
 		return;
 	}
 	SetAbAtPlayhead(FALSE);
@@ -3140,7 +3140,7 @@ void CCdPlayerDlg::OnAbB()
 	int tr = m_curTrack;
 	if (tr < 0 || tr >= m_trackN) tr = SelectedTrack();
 	if (tr < 0 || tr >= m_trackN) {
-		SetStatus(LL14(L"曲がありません", L"No track", L"Pas de piste", L"Nessuna traccia", L"No hay pista", L"곡이 없습니다", L"没有曲目", L"لا مقطع", L"Нет трека", L"Kein Titel", L"Sem faixa", L"Geen track", L"Brak utworu", L"Parca yok"));
+		SetStatus(LL14(L"曲がありません", L"No track", L"Pas de piste", L"Nessuna traccia", L"No hay pista", L"곡이 없습니다", L"没有曲目", L"لا مقطع", L"Нет трека", L"Kein Titel", L"Sem faixa", L"Geen track", L"Brak utworu", L"Parça yok"));
 		return;
 	}
 	SetAbAtPlayhead(TRUE);
@@ -3220,7 +3220,7 @@ LRESULT CCdPlayerDlg::OnEndedMsg(WPARAM wParam, LPARAM)
 	else if (wParam == 1)
 		SetStatus(LL14(L"読み取りエラー", L"Read error", L"Erreur de lecture", L"Errore di lettura", L"Error de lectura",
 			L"읽기 오류", L"读取错误", L"خطأ قراءة", L"Ошибка чтения", L"Lesefehler",
-			L"Erro de leitura", L"Leesfout", L"Blad odczytu", L"Okuma hatasi"));
+			L"Erro de leitura", L"Leesfout", L"Błąd odczytu", L"Okuma hatasi"));
 	return 0;
 }
 
@@ -3275,7 +3275,7 @@ void CCdPlayerDlg::OnBrowse()
 	TCHAR name[MAX_PATH] = {};
 	bi.hwndOwner = m_hWnd;
 	bi.pszDisplayName = name;
-	bi.lpszTitle = LL14(L"取り込み先フォルダ", L"Rip folder", L"Dossier d'extraction", L"Cartella estrazione", L"Carpeta de extraccion",
+	bi.lpszTitle = LL14(L"取り込み先フォルダ", L"Rip folder", L"Dossier d'extraction", L"Cartella estrazione", L"Carpeta de extracción",
 		L"추출 폴더", L"抓轨文件夹", L"مجلد الاستخراج", L"Папка извлечения", L"Rip-Ordner",
 		L"Pasta de extracao", L"Rip-map", L"Folder zgrywania", L"Aktarma klasoru");
 	bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
@@ -4042,9 +4042,9 @@ void CCdPlayerDlg::ShowCandPicker()
 	if (m_candN <= 0) return;
 	CCdCandDlg dlg(this);
 	if (dlg.DoModal() != IDOK || dlg.m_sel < 0) {
-		SetStatus(LL14(L"候補の選択をやめました", L"No match selected", L"Aucune selection", L"Nessuna scelta", L"Sin seleccion",
+		SetStatus(LL14(L"候補の選択をやめました", L"No match selected", L"Aucune sélection", L"Nessuna scelta", L"Sin selección",
 			L"후보를 선택하지 않았습니다", L"未选择候选", L"لم يُختر", L"Совпадение не выбрано", L"Kein Treffer gewaehlt",
-			L"Nenhuma escolha", L"Geen treffer gekozen", L"Nie wybrano", L"Esleme secilmedi"));
+			L"Nenhuma escolha", L"Geen treffer gekozen", L"Nie wybrano", L"Esleme seçilmedi"));
 		return;
 	}
 	ApplyCand(dlg.m_sel);
@@ -4218,7 +4218,7 @@ LRESULT CCdPlayerDlg::OnLookupMsg(WPARAM wParam, LPARAM)
 	} else if (m_trackN > 0) {
 		SetStatus(LL14(L"検索できませんでした", L"Lookup failed", L"Recherche echouee", L"Ricerca non riuscita", L"Busqueda fallida",
 			L"검색 실패", L"查找失败", L"فشل البحث", L"Поиск не удался", L"Suche fehlgeschlagen",
-			L"Falha na busca", L"Opzoeken mislukt", L"Wyszukiwanie nieudane", L"Arama basarisiz"));
+			L"Falha na busca", L"Opzoeken mislukt", L"Wyszukiwanie nieudane", L"Arama başarısız"));
 	}
 	return 0;
 }
@@ -4439,11 +4439,11 @@ LRESULT CCdPlayerDlg::OnBurnDoneMsg(WPARAM wParam, LPARAM)
 	m_progress.SetPos(wParam ? 100 : 0);
 	SetStatus(wParam
 		? CString(LL14(L"書き込み／消去が終わりました", L"Burn / erase finished", L"Gravure / effacement termine", L"Masterizzazione / cancellazione finita", L"Grabacion / borrado terminado",
-			L"굽기/지우기 완료", L"刻录/擦除完成", L"انتهى النسخ/المسح", L"Запись / стирание готово", L"Brennen / Loschen fertig",
+			L"굽기/지우기 완료", L"刻录/擦除完成", L"انتهى النسخ/المسح", L"Запись / стирание готово", L"Brennen / Löschen fertig",
 			L"Gravacao / apagamento concluido", L"Branden / wissen klaar", L"Wypalanie / czyszczenie zakonczone", L"Yazma / silme bitti"))
-		: CString(LL14(L"書き込み／消去に失敗しました", L"Burn / erase failed", L"Echec gravure / effacement", L"Masterizzazione / cancellazione non riuscita", L"Fallo de grabacion / borrado",
-			L"굽기/지우기 실패", L"刻录/擦除失败", L"فشل النسخ/المسح", L"Ошибка записи / стирания", L"Brennen / Loschen fehlgeschlagen",
-			L"Falha na gravacao / apagamento", L"Branden / wissen mislukt", L"Blad wypalania / czyszczenia", L"Yazma / silme basarisiz")));
+		: CString(LL14(L"書き込み／消去に失敗しました", L"Burn / erase failed", L"Échec gravure / effacement", L"Masterizzazione / cancellazione non riuscita", L"Fallo de grabacion / borrado",
+			L"굽기/지우기 실패", L"刻录/擦除失败", L"فشل النسخ/المسح", L"Ошибка записи / стирания", L"Brennen / Löschen fehlgeschlagen",
+			L"Falha na gravacao / apagamento", L"Branden / wissen mislukt", L"Błąd wypalania / czyszczenia", L"Yazma / silme başarısız")));
 	return 0;
 }
 
@@ -4468,7 +4468,7 @@ void CCdPlayerDlg::PopupMenu(CPoint screen)
 			L"셀 편집", L"编辑单元格", L"تحرير الخلية", L"Править ячейку", L"Zelle bearbeiten",
 			L"Editar celula", L"Cel bewerken", L"Edytuj komorke", L"Hucreyi duzenle"));
 		menu.AddCommand(IDM_CD_COPY, LL14(L"コピー", L"Copy", L"Copier", L"Copia", L"Copiar", L"복사", L"复制", L"نسخ", L"Копировать", L"Kopieren", L"Copiar", L"Kopieren", L"Kopiuj", L"Kopyala"));
-		menu.AddCommand(IDM_CD_PASTE, LL14(L"貼り付け", L"Paste", L"Coller", L"Incolla", L"Pegar", L"붙여넣기", L"粘贴", L"لصق", L"Вставить", L"Einfuegen", L"Colar", L"Plakken", L"Wklej", L"Yapistir"));
+		menu.AddCommand(IDM_CD_PASTE, LL14(L"貼り付け", L"Paste", L"Coller", L"Incolla", L"Pegar", L"붙여넣기", L"粘贴", L"لصق", L"Вставить", L"Einfügen", L"Colar", L"Plakken", L"Wklej", L"Yapıştır"));
 		menu.AddSeparator();
 	}
 	CCustomPopupMenu* drv = menu.AddSubMenu(LL14(L"ドライブ", L"Drive", L"Lecteur", L"Unita", L"Unidad", L"드라이브", L"驱动器", L"محرك", L"Привод", L"Laufwerk", L"Unidade", L"Station", L"Naped", L"Surucu"));
@@ -4477,30 +4477,30 @@ void CCdPlayerDlg::PopupMenu(CPoint screen)
 		drv->AddCommand(IDM_CD_LOAD, LL14(L"読込", L"Load", L"Charger", L"Carica", L"Cargar", L"읽기", L"读取", L"تحميل", L"Загрузить", L"Laden", L"Carregar", L"Laden", L"Wczytaj", L"Yukle"));
 		drv->AddCommand(IDM_CD_EJECT, LL14(L"取り出し", L"Eject", L"Ejecter", L"Espelli", L"Expulsar", L"꺼내기", L"弹出", L"إخراج", L"Извлечь", L"Auswerfen", L"Ejetar", L"Uitwerpen", L"Wysun", L"Cikar"));
 	}
-	CCustomPopupMenu* pb = menu.AddSubMenu(LL14(L"再生", L"Playback", L"Lecture", L"Riproduzione", L"Reproduccion", L"재생", L"播放", L"تشغيل", L"Воспроизведение", L"Wiedergabe", L"Reproducao", L"Afspelen", L"Odtwarzanie", L"Oynatma"));
+	CCustomPopupMenu* pb = menu.AddSubMenu(LL14(L"再生", L"Playback", L"Lecture", L"Riproduzione", L"Reproducción", L"재생", L"播放", L"تشغيل", L"Воспроизведение", L"Wiedergabe", L"Reprodução", L"Afspelen", L"Odtwarzanie", L"Oynatma"));
 	if (pb) {
 		pb->AddCommand(IDM_CD_PLAY, LL14(L"再生", L"Play", L"Lecture", L"Play", L"Reproducir", L"재생", L"播放", L"تشغيل", L"Играть", L"Play", L"Play", L"Play", L"Odtwarzaj", L"Oynat"));
 		pb->AddCommand(IDM_CD_PAUSE, LL14(L"一時停止", L"Pause", L"Pause", L"Pausa", L"Pausa", L"일시정지", L"暂停", L"إيقاف مؤقت", L"Пауза", L"Pause", L"Pausa", L"Pauze", L"Pauza", L"Duraklat"));
 		pb->AddCommand(IDM_CD_STOP, LL14(L"停止", L"Stop", L"Stop", L"Stop", L"Detener", L"정지", L"停止", L"إيقاف", L"Стоп", L"Stopp", L"Parar", L"Stop", L"Stop", L"Durdur"));
-		pb->AddCommand(IDM_CD_PREV, LL14(L"前へ", L"Prev", L"Prec.", L"Prec.", L"Ant.", L"이전", L"上一首", L"السابق", L"Пред.", L"Zuruck", L"Ant.", L"Vorige", L"Poprz.", L"Onceki"));
+		pb->AddCommand(IDM_CD_PREV, LL14(L"前へ", L"Prev", L"Prec.", L"Prec.", L"Ant.", L"이전", L"上一首", L"السابق", L"Пред.", L"Zurück", L"Ant.", L"Vorige", L"Poprz.", L"Onceki"));
 		pb->AddCommand(IDM_CD_NEXT, LL14(L"次へ", L"Next", L"Suiv.", L"Succ.", L"Sig.", L"다음", L"下一首", L"التالي", L"След.", L"Vor", L"Prox.", L"Volgende", L"Nastep.", L"Sonraki"));
 		pb->AddSeparator();
 		pb->AddCheck(IDM_CD_REPEAT, LL14(L"リピート", L"Repeat", L"Repeter", L"Ripeti", L"Repetir", L"반복", L"循环", L"تكرار", L"Повтор", L"Wiederholen", L"Repetir", L"Herhalen", L"Powtarzaj", L"Tekrar"), m_repeat.GetCheck() != 0);
-		pb->AddCheck(IDM_CD_SHUFFLE, LL14(L"シャッフル", L"Shuffle", L"Aleatoire", L"Casuale", L"Aleatorio", L"셔플", L"随机", L"خلط", L"Перемешать", L"Zufall", L"Aleatorio", L"Shuffle", L"Losowo", L"Karistir"), m_shuffle.GetCheck() != 0);
+		pb->AddCheck(IDM_CD_SHUFFLE, LL14(L"シャッフル", L"Shuffle", L"Aléatoire", L"Casuale", L"Aleatorio", L"셔플", L"随机", L"خلط", L"Перемешать", L"Zufall", L"Aleatorio", L"Shuffle", L"Losowo", L"Karistir"), m_shuffle.GetCheck() != 0);
 		pb->AddSeparator();
 		pb->AddCommand(IDM_CD_ABA, LL14(L"ここを A（［）", L"Set A here ([)", L"Definir A ici ([)", L"Imposta A qui ([)", L"Poner A aqui ([)", L"여기를 A ([)", L"把这里设为 A（［）", L"تعيين A هنا ([)", L"Поставить A здесь ([)", L"A hier setzen ([)", L"Definir A aqui ([)", L"A hier zetten ([)", L"Ustaw A tutaj ([)", L"Burayi A yap ([)"));
 		pb->AddCommand(IDM_CD_ABB, LL14(L"ここを B（］）", L"Set B here (])", L"Definir B ici (])", L"Imposta B qui (])", L"Poner B aqui (])", L"여기를 B (])", L"把这里设为 B（］）", L"تعيين B هنا (])", L"Поставить B здесь (])", L"B hier setzen (])", L"Definir B aqui (])", L"B hier zetten (])", L"Ustaw B tutaj (])", L"Burayi B yap (])"));
-		pb->AddCommand(IDM_CD_ABCLR, LL14(L"A-B ループ解除", L"Clear A-B loop", L"Effacer la boucle A-B", L"Togli il loop A-B", L"Quitar el bucle A-B", L"A-B 루프 해제", L"解除 A-B 循环", L"إلغاء حلقة A-B", L"Снять петлю A-B", L"A-B-Schleife loeschen", L"Limpar loop A-B", L"A-B-lus wissen", L"Wyczysc petle A-B", L"A-B dongusunu kaldir"));
+		pb->AddCommand(IDM_CD_ABCLR, LL14(L"A-B ループ解除", L"Clear A-B loop", L"Effacer la boucle A-B", L"Togli il loop A-B", L"Quitar el bucle A-B", L"A-B 루프 해제", L"解除 A-B 循环", L"إلغاء حلقة A-B", L"Снять петлю A-B", L"A-B-Schleife löschen", L"Limpar loop A-B", L"A-B-lus wissen", L"Wyczyść petle A-B", L"A-B dongusunu kaldir"));
 	}
-	CCustomPopupMenu* rip = menu.AddSubMenu(LL14(L"取り込み", L"Rip", L"Extraction", L"Estrazione", L"Extraccion", L"추출", L"抓轨", L"استخراج", L"Извлечение", L"Rippen", L"Extracao", L"Rippen", L"Zgrywanie", L"Aktarma"));
+	CCustomPopupMenu* rip = menu.AddSubMenu(LL14(L"取り込み", L"Rip", L"Extraction", L"Estrazione", L"Extracción", L"추출", L"抓轨", L"استخراج", L"Извлечение", L"Rippen", L"Extracao", L"Rippen", L"Zgrywanie", L"Aktarma"));
 	if (rip) {
-		CCustomPopupMenu* sel = rip->AddSubMenu(LL14(L"選択曲", L"Selected", L"Selection", L"Selezionate", L"Seleccion", L"선택", L"所选", L"المحدد", L"Выбранные", L"Auswahl", L"Selecionadas", L"Selectie", L"Zaznaczone", L"Secilen"));
+		CCustomPopupMenu* sel = rip->AddSubMenu(LL14(L"選択曲", L"Selected", L"Sélection", L"Selezionate", L"Selección", L"선택", L"所选", L"المحدد", L"Выбранные", L"Auswahl", L"Selecionadas", L"Selectie", L"Zaznaczone", L"Seçilen"));
 		if (sel) {
 			sel->AddCommand(IDM_CD_RIPSEL_WAV, L"WAV");
 			sel->AddCommand(IDM_CD_RIPSEL_MP3, L"MP3");
 			sel->AddCommand(IDM_CD_RIPSEL_FLAC, L"FLAC");
 		}
-		CCustomPopupMenu* all = rip->AddSubMenu(LL14(L"全曲 1曲ずつ", L"All separately", L"Toutes separees", L"Tutte separate", L"Todas sueltas", L"전곡 개별", L"整盘分轨", L"الكل منفصل", L"Все по файлам", L"Alle einzeln", L"Todas separadas", L"Alle apart", L"Wszystkie osobno", L"Hepsi ayri"));
+		CCustomPopupMenu* all = rip->AddSubMenu(LL14(L"全曲 1曲ずつ", L"All separately", L"Toutes séparées", L"Tutte separate", L"Todas sueltas", L"전곡 개별", L"整盘分轨", L"الكل منفصل", L"Все по файлам", L"Alle einzeln", L"Todas separadas", L"Alle apart", L"Wszystkie osobno", L"Hepsi ayri"));
 		if (all) {
 			all->AddCommand(IDM_CD_RIPALL_WAV, L"WAV");
 			all->AddCommand(IDM_CD_RIPALL_MP3, L"MP3");
@@ -4513,13 +4513,13 @@ void CCdPlayerDlg::PopupMenu(CPoint screen)
 			one->AddCommand(IDM_CD_RIPONE_FLAC, L"FLAC");
 		}
 		rip->AddSeparator();
-		rip->AddCheck(IDM_CD_ADDPL, LL14(L"プレイリストへ追加", L"Add to playlist", L"Ajouter a la playlist", L"Aggiungi alla playlist", L"Anadir a la lista", L"재생목록에 추가", L"加入播放列表", L"إضافة للقائمة", L"В плейлист", L"Zur Playlist", L"Adicionar a playlist", L"Naar playlist", L"Dodaj do listy", L"Listeye ekle"), m_addPl.GetCheck() != 0);
+		rip->AddCheck(IDM_CD_ADDPL, LL14(L"プレイリストへ追加", L"Add to playlist", L"Ajouter à la playlist", L"Aggiungi alla playlist", L"Añadir a la lista", L"재생목록에 추가", L"加入播放列表", L"إضافة للقائمة", L"В плейлист", L"Zur Playlist", L"Adicionar a playlist", L"Naar playlist", L"Dodaj do listy", L"Listeye ekle"), m_addPl.GetCheck() != 0);
 	}
 	CCustomPopupMenu* burn = menu.AddSubMenu(LL14(L"書き込み", L"Burn", L"Gravure", L"Masterizzazione", L"Grabacion", L"굽기", L"刻录", L"نسخ", L"Запись", L"Brennen", L"Gravacao", L"Branden", L"Wypalanie", L"Yazma"));
 	if (burn) {
 		burn->AddCommand(IDM_CD_BURNAUD, LL14(L"音声CD", L"Audio CD", L"CD audio", L"CD audio", L"CD audio", L"오디오 CD", L"音频光盘", L"قرص صوتي", L"Audio CD", L"Audio-CD", L"CD de audio", L"Audio-CD", L"CD audio", L"Ses CD"));
-		burn->AddCommand(IDM_CD_BURNDATA, LL14(L"データCD", L"Data CD", L"CD donnees", L"CD dati", L"CD datos", L"데이터 CD", L"数据光盘", L"قرص بيانات", L"Data CD", L"Daten-CD", L"CD de dados", L"Data-CD", L"CD danych", L"Veri CD"));
-		burn->AddCommand(IDM_CD_ERASE, LL14(L"RW消去", L"Erase RW", L"Effacer RW", L"Cancella RW", L"Borrar RW", L"RW 지우기", L"擦除 RW", L"مسح RW", L"Стереть RW", L"RW loschen", L"Apagar RW", L"RW wissen", L"Wyczysc RW", L"RW sil"));
+		burn->AddCommand(IDM_CD_BURNDATA, LL14(L"データCD", L"Data CD", L"CD données", L"CD dati", L"CD datos", L"데이터 CD", L"数据光盘", L"قرص بيانات", L"Data CD", L"Daten-CD", L"CD de dados", L"Data-CD", L"CD danych", L"Veri CD"));
+		burn->AddCommand(IDM_CD_ERASE, LL14(L"RW消去", L"Erase RW", L"Effacer RW", L"Cancella RW", L"Borrar RW", L"RW 지우기", L"擦除 RW", L"مسح RW", L"Стереть RW", L"RW löschen", L"Apagar RW", L"RW wissen", L"Wyczyść RW", L"RW sil"));
 	}
 	menu.AddSeparator();
 	{
@@ -4529,7 +4529,7 @@ void CCdPlayerDlg::PopupMenu(CPoint screen)
 			net->AddCommand(IDM_CD_SEARCH, LL14(L"名前で検索", L"Search by name", L"Chercher par nom", L"Cerca per nome", L"Buscar por nombre", L"이름으로 찾기", L"按名称搜索", L"بحث بالاسم", L"Поиск по имени", L"Suche nach Name", L"Pesquisar por nome", L"Zoek op naam", L"Szukaj po nazwie", L"Ada gore ara"));
 		}
 	}
-	menu.AddCheck(IDM_CD_FOLLOW, LL14(L"メインに追随", L"Follow main", L"Suivre la fenetre principale", L"Segui la finestra principale", L"Seguir la ventana principal",
+	menu.AddCheck(IDM_CD_FOLLOW, LL14(L"メインに追随", L"Follow main", L"Suivre la fenêtre principale", L"Segui la finestra principale", L"Seguir la ventana principal",
 		L"메인 창을 따라가기", L"跟随主窗口", L"اتباع النافذة الرئيسية", L"Следовать за главным", L"Hauptfenster folgen",
 		L"Seguir a janela principal", L"Hoofdvenster volgen", L"Podazaj za glownym", L"Ana pencereyi izle"), savedata.cdMainLock != 0);
 	menu.AddCommand(IDM_CD_HELP, LL14(L"操作ガイド", L"Guide", L"Guide", L"Guida", L"Guia", L"가이드", L"操作指南", L"دليل", L"Руководство", L"Anleitung", L"Guia", L"Gids", L"Przewodnik", L"Kilavuz"));

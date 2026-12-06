@@ -1,0 +1,58 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pt">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Ampliar formatos com plug-ins KPI</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Conteúdo</a></div>
+<div class="langbar"><a href="../ja/kpi.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/kpi.htm">English</a> &nbsp;|&nbsp; <a href="../fr/kpi.htm">Français</a> &nbsp;|&nbsp; <a href="../it/kpi.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/kpi.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/kpi.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/kpi.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/kpi.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/kpi.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/kpi.htm">Deutsch</a> &nbsp;|&nbsp; <b>Português</b> &nbsp;|&nbsp; <a href="../nl/kpi.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/kpi.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/kpi.htm">Türkçe</a></div>
+
+<h1>Ampliar formatos com plug-ins KPI</h1>
+
+<p class="lead">Um formato de áudio raro, que em geral não abre, às vezes passa a tocar se você colocar um plug-in kpi do Kb Media Player. Há suporte ao kpi antigo e a parte do kpi novo.</p>
+<h2>Como colocar</h2>
+<ol>
+<li>Coloque o arquivo do plug-in kpi que você obteve na pasta <code>Plugins</code>, no mesmo lugar do executável.</li>
+<li>Inicie o programa de novo.</li>
+<li>Abra a lista de plug-ins (lista kpi) e confira o plug-in que deseja usar.</li>
+<li>Experimente reproduzir um arquivo do formato correspondente.</li>
+</ol>
+<h2>Como usar a lista kpi</h2>
+<ul>
+<li>Ao digitar o texto da extensão, a lista se filtra na hora. Se você digitar «mid», ficam só os plug-ins da família MIDI.</li>
+<li>O estado da marca se guarda por faixa. Dá para indicar «esta faixa é lida por este plug-in».</li>
+</ul>
+<h2>O programa é x64. O plug-in de 32 bits fica com o ogghost32</h2>
+<p>O player em si é x64. O lado de bits diferentes (KPI ou VST de 32 bits, plug-ins de entrada do Winamp / XMPlay / AIMP) fica a cargo do IPC x86. O nome do projeto é KpiHost32, o arquivo é <code>ogghost32.exe</code>. Coloque-o no mesmo lugar do executável. Um plug-in de 64 bits é lido direto pelo programa. <a href="vst.htm">Tocar instrumentos no host VST</a> usa a mesma divisão. O resumo dos bits também está em <a href="datasheet.htm">Folha de dados compatíveis</a>.</p>
+<h2>kbsasami (Sasami☆Mi)</h2>
+<p>As faixas do Sasami são tocadas pelo <code>kbsasami</code> do KPI. FM (.fpy / .fpy2) fica no lado FM de <a href="midi-monitor.htm">Monitor FM/MIDI</a>, e MIDI (.mpy / .mpw2 / .mpsmv) fica no lado MIDI da mesma janela. Os dados de timbre (<code>programs.txt</code> e <code>xg.wopn</code> / <code>gs.wopn</code>) ficam no mesmo lugar do plug-in. Se houver só o kpi e faltar o wopn, a troca na inicialização acrescenta.</p>
+<p>O modo de fazer a faixa é <a href="sasami-composer.htm">Composição «Sasami☆Mi»</a>; o tipo que fica salvo é <a href="sasami-files.htm">Qual arquivo é gerado</a>.</p>
+<h2>Plug-ins que pedem ajuste fino</h2>
+<ul>
+<li><b>Configuração de parâmetros exclusiva do KPI ver5</b> …… o ajuste fino do plug-in do tipo novo.</li>
+<li><b>Configuração do caminho PVI do fmpmd.kpi</b> …… indica o lugar dos arquivos de dados adicionais.</li>
+</ul>
+<h2>Cuidado na hora de exportar</h2>
+<p>Uma faixa tocada por kpi às vezes não tem duração conhecida. Em «Duração (segundos)» de <a href="export.htm">Exportação de áudio (WAV / mp3 / FLAC)</a>, ponha os segundos que deseja exportar.</p>
+<div class="tip"><span class="label">Dica</span>
+<p>Primeiro confira em <a href="formats.htm">Formatos e títulos compatíveis</a> se o programa já trata o formato. Se o programa lê, o plug-in não é necessário.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Os plug-ins kpi são feitos por terceiros. Há plug-ins que não funcionam bem. Se não funcionar, troque por outro plug-in daquele formato e experimente.</p>
+</div>
+<div class="related"><span class="label">Ver também</span><ul><li><a href="formats.htm">Formatos e títulos compatíveis</a></li><li><a href="vst.htm">Tocar instrumentos no host VST</a></li><li><a href="export.htm">Exportação de áudio (WAV / mp3 / FLAC)</a></li><li><a href="render.htm">Configurações de renderização</a></li><li><a href="tips.htm">Pequenos macetes</a></li><li><a href="sasami-composer.htm">Composição «Sasami☆Mi»</a></li><li><a href="midi-monitor.htm">Monitor FM/MIDI</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="mirror.htm">Enviar ao mesmo tempo para outro alto-falante</a></span>
+<span class="next">Seguinte: <a href="render.htm">Configurações de renderização</a> &#187;</span>
+<span class="up"><a href="index.htm">Conteúdo</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reprodutor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

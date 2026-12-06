@@ -18126,7 +18126,7 @@ BOOL CCustomSysPerfCtrl::OnToolTipNotify(UINT, NMHDR* pNMHDR, LRESULT* pResult)
 	tip.Format(LL14(
 		L"CPU %u%% / 利用可能メモリ ",
 		L"CPU %u%% / Available memory ",
-		L"CPU %u%% / Memoire disponible ",
+		L"CPU %u%% / Mémoire disponible ",
 		L"CPU %u%% / Memoria disponibile ",
 		L"CPU %u%% / Memoria disponible ",
 		L"CPU %u%% / 사용 가능 메모리 ",
@@ -18134,7 +18134,7 @@ BOOL CCustomSysPerfCtrl::OnToolTipNotify(UINT, NMHDR* pNMHDR, LRESULT* pResult)
 		L"CPU %u%% / الذاكرة المتاحة ",
 		L"CPU %u%% / Доступная память ",
 		L"CPU %u%% / Verfugbarer Speicher ",
-		L"CPU %u%% / Memoria disponivel ",
+		L"CPU %u%% / Memória disponivel ",
 		L"CPU %u%% / Beschikbaar geheugen ",
 		L"CPU %u%% / Dostepna pamiec ",
 		L"CPU %u%% / Kullanilabilir bellek "),
@@ -18516,8 +18516,8 @@ void CCustomSysPerfCtrl::DrawMemory(CDC& dc, const CRect& rc, BOOL bAeroTrans)
 	CString sAvailL = LL14(L"利用可能", L"Available", L"Disponible", L"Disponibile", L"Disponible", L"사용 가능", L"可用", L"متاح", L"Доступно", L"Verfugbar", L"Disponivel", L"Beschikbaar", L"Dostepne", L"Kullanilabilir");
 	CString sCommitL = LL14(L"コミット済み", L"Committed", L"Valide", L"Assegnato", L"Confirmado", L"커밋됨", L"已提交", L"ملتزم", L"Выделено", L"Festgeschrieben", L"Confirmado", L"Vastgelegd", L"Zadeklarowane", L"Ayrilmis");
 	CString sCacheL = LL14(L"キャッシュ済み", L"Cached", L"Cache", L"Cache", L"Cache", L"캐시됨", L"已缓存", L"مخزن مؤقت", L"Кэш", L"Zwischengespeichert", L"Em cache", L"Gecached", L"W pamieci podrecznej", L"Onbellekte");
-	CString sPagedL = LL14(L"ページ プール", L"Paged pool", L"Pool page", L"Pool paginato", L"Grupo paginado", L"페이지 풀", L"分页池", L"تجمع الصفحات", L"Выгружаемый пул", L"Seitenpool", L"Pool paginado", L"Wisselpool", L"Stronicowany pul", L"Sayfali havuz");
-	CString sNonPagedL = LL14(L"非ページ プール", L"Non-paged pool", L"Pool non page", L"Pool non paginato", L"Grupo no paginado", L"비페이지 풀", L"非分页池", L"تجمع غير صفحات", L"Невыгружаемый пул", L"Nichtseitenpool", L"Pool nao paginado", L"Niet-wisselpool", L"Niestronicowany pul", L"Sayfasiz havuz");
+	CString sPagedL = LL14(L"ページ プール", L"Paged pool", L"Pool page", L"Pool paginato", L"Grupo páginado", L"페이지 풀", L"分页池", L"تجمع الصفحات", L"Выгружаемый пул", L"Seitenpool", L"Pool páginado", L"Wisselpool", L"Stronicowany pul", L"Sayfali havuz");
+	CString sNonPagedL = LL14(L"非ページ プール", L"Non-paged pool", L"Pool non page", L"Pool non paginato", L"Grupo no páginado", L"비페이지 풀", L"非分页池", L"تجمع غير صفحات", L"Невыгружаемый пул", L"Nichtseitenpool", L"Pool não páginado", L"Niet-wisselpool", L"Niestronicowany pul", L"Sayfasiz havuz");
 	CString sSpeedL = LL14(L"速度", L"Speed", L"Vitesse", L"Velocita", L"Velocidad", L"속도", L"速度", L"السرعة", L"Скорость", L"Geschwindigkeit", L"Velocidade", L"Snelheid", L"Predkosc", L"Hiz");
 	CString sSlotsL = LL14(L"スロットの使用", L"Slots used", L"Emplacements", L"Slot usati", L"Ranuras usadas", L"슬롯 사용", L"已用插槽", L"الفتحات المستخدمة", L"Слоты", L"Steckplatze", L"Slots usados", L"Slots gebruikt", L"Uzyte sloty", L"Kullanilan yuvalar");
 	CString sFormL = LL14(L"フォーム ファクター", L"Form factor", L"Facteur de forme", L"Fattore di forma", L"Factor de forma", L"폼 팩터", L"外形规格", L"عامل الشكل", L"Форм-фактор", L"Formfaktor", L"Fator de forma", L"Vormfactor", L"Forma", L"Form faktoru");
@@ -18659,7 +18659,7 @@ void CCustomSysPerfCtrl::DrawOverallCpu(CDC& dc, const CRect& rc, BOOL bAeroTran
 		L"CPU  60 秒利用率 (%)",
 		L"CPU  الاستخدام خلال 60 ثانية (%)",
 		L"CPU  Использование за 60 с (%)",
-		L"CPU  Auslastung uber 60 Sekunden (%)",
+		L"CPU  Auslastung über 60 Sekunden (%)",
 		L"CPU  Utilizacao em 60 segundos (%)",
 		L"CPU  Gebruik over 60 seconden (%)",
 		L"CPU  Uzycie przez 60 sekund (%)",
@@ -18933,28 +18933,28 @@ void CCustomSysPerfCtrl::ShowCtxMenu(CPoint screenPt)
 	CCustomPopupMenu menu;
 	{
 		CCustomPopupMenu* viewSub = menu.AddSubMenu(
-			LL14(L"表示モード", L"View mode", L"Mode d'affichage", L"Modalita di visualizzazione", L"Modo de visualizacion", L"표시 모드", L"显示模式", L"وضع العرض", L"Режим отображения", L"Anzeigemodus", L"Modo de exibicao", L"Weergavemodus", L"Tryb wyswietlania", L"Goruntuleme modu"),
-			LL14(L"メモリ／CPU全体／グリッドなどの表示切替。", L"Switch memory / overall CPU / grid display modes.", L"Basculer memoire / CPU global / grille.", L"Alterna memoria / CPU totale / griglia.", L"Alternar memoria / CPU total / cuadrícula.", L"메모리/CPU 전체/그리드 표시 전환.", L"切换内存/总体 CPU/网格等显示。", L"تبديل عرض الذاكرة / المعالج الكلي / الشبكة.", L"Переключать память / общий CPU / сетку.", L"Speicher / Gesamt-CPU / Raster umschalten.", L"Alternar memoria / CPU geral / grade.", L"Schakel geheugen / totale CPU / raster om.", L"Przelacz pamiec / CPU ogolne / siatke.", L"Bellek / genel CPU / izgara gorunumunu degistir."));
+			LL14(L"表示モード", L"View mode", L"Mode d'affichage", L"Modalità di visualizzazione", L"Modo de visualización", L"표시 모드", L"显示模式", L"وضع العرض", L"Режим отображения", L"Anzeigemodus", L"Modo de exibição", L"Weergavemodus", L"Tryb wyświetlania", L"Görüntüleme modu"),
+			LL14(L"メモリ／CPU全体／グリッドなどの表示切替。", L"Switch memory / overall CPU / grid display modes.", L"Basculer mémoire / CPU global / grille.", L"Alterna memoria / CPU totale / griglia.", L"Alternar memoria / CPU total / cuadrícula.", L"메모리/CPU 전체/그리드 표시 전환.", L"切换内存/总体 CPU/网格等显示。", L"تبديل عرض الذاكرة / المعالج الكلي / الشبكة.", L"Переключать память / общий CPU / сетку.", L"Speicher / Gesamt-CPU / Raster umschalten.", L"Alternar memória / CPU geral / grade.", L"Schakel geheugen / totale CPU / raster om.", L"Przelacz pamiec / CPU ogolne / siatke.", L"Bellek / genel CPU / izgara gorunumunu degistir."));
 		if (viewSub) {
 			viewSub->AddCheck(kCmdViewAll,
-				LL14(L"すべて表示", L"Show all", L"Tout afficher", L"Mostra tutto", L"Mostrar todo", L"모두 표시", L"全部显示", L"عرض الكل", L"Показать все", L"Alles anzeigen", L"Mostrar tudo", L"Alles tonen", L"Pokaz wszystko", L"Tumunu goster"),
+				LL14(L"すべて表示", L"Show all", L"Tout afficher", L"Mostra tutto", L"Mostrar todo", L"모두 표시", L"全部显示", L"عرض الكل", L"Показать все", L"Alles anzeigen", L"Mostrar tudo", L"Alles tonen", L"Pokaż wszystko", L"Tümünü göster"),
 				m_viewMode == VIEW_ALL,
 				LL14(L"メモリ＋CPU全体＋コアグリッドをまとめて表示", L"Show memory + overall CPU + per-core grid together",
-					L"Afficher memoire + CPU global + grille", L"Mostra memoria + CPU totale + griglia",
+					L"Afficher mémoire + CPU global + grille", L"Mostra memoria + CPU totale + griglia",
 					L"Mostrar memoria + CPU total + cuadrícula", L"메모리+CPU 전체+코어 그리드를 함께 표시",
 					L"同时显示内存+CPU总体+核心网格", L"عرض الذاكرة + المعالج الكلي + الشبكة",
 					L"Показать память + общий CPU + сетку ядер", L"Speicher + Gesamt-CPU + Kernraster zusammen",
-					L"Mostrar memoria + CPU geral + grade", L"Geheugen + totale CPU + kernraster tonen",
-					L"Pokaz pamiec + CPU ogolne + siatke rdzeni", L"Bellek + genel CPU + cekirdek ızgarasini goster"));
+					L"Mostrar memória + CPU geral + grade", L"Geheugen + totale CPU + kernraster tonen",
+					L"Pokaż pamiec + CPU ogolne + siatke rdzeni", L"Bellek + genel CPU + cekirdek ızgarasini göster"));
 			viewSub->AddCheck(kCmdViewMem,
-				LL14(L"メモリのみ", L"Memory only", L"Memoire seule", L"Solo memoria", L"Solo memoria", L"메모리만", L"仅内存", L"الذاكرة فقط", L"Только память", L"Nur Speicher", L"Somente memoria", L"Alleen geheugen", L"Tylko pamiec", L"Yalniz bellek"),
+				LL14(L"メモリのみ", L"Memory only", L"Mémoire seule", L"Solo memoria", L"Solo memoria", L"메모리만", L"仅内存", L"الذاكرة فقط", L"Только память", L"Nur Speicher", L"Somente memória", L"Alleen geheugen", L"Tylko pamiec", L"Yalniz bellek"),
 				m_viewMode == VIEW_MEM,
 				LL14(L"メモリ使用量グラフだけを表示（CPUは非表示）", L"Show only the memory graph (hide CPU)",
-					L"Afficher seulement le graphe memoire (masquer CPU)", L"Solo grafico memoria (nascondi CPU)",
+					L"Afficher seulement le graphe mémoire (masquer CPU)", L"Solo grafico memoria (nascondi CPU)",
 					L"Solo grafico de memoria (ocultar CPU)", L"메모리 그래프만 표시(CPU 숨김)",
 					L"仅显示内存图（隐藏 CPU）", L"عرض رسم الذاكرة فقط (إخفاء المعالج)",
 					L"Только график памяти (скрыть CPU)", L"Nur Speicherdiagramm (CPU aus)",
-					L"Somente grafico de memoria (ocultar CPU)", L"Alleen geheugengrafiek (CPU verbergen)",
+					L"Somente grafico de memória (ocultar CPU)", L"Alleen geheugengrafiek (CPU verbergen)",
 					L"Tylko wykres pamieci (ukryj CPU)", L"Yalniz bellek grafigi (CPU gizle)"));
 			viewSub->AddCheck(kCmdViewCpuOverall,
 				LL14(L"CPU 全体のみ", L"CPU overall only", L"CPU global seul", L"Solo CPU totale", L"Solo CPU total", L"CPU 전체만", L"仅 CPU 总体", L"وحدة المعالجة فقط", L"Только CPU общий", L"Nur CPU gesamt", L"Somente CPU geral", L"Alleen CPU totaal", L"Tylko CPU ogolne", L"Yalniz CPU genel"),
@@ -18980,11 +18980,11 @@ void CCustomSysPerfCtrl::ShowCtxMenu(CPoint screenPt)
 				LL14(L"CPU のみ (全体+グリッド)", L"CPU only (overall+grid)", L"CPU seul (global+grille)", L"Solo CPU (totale+griglia)", L"Solo CPU (total+cuadrícula)", L"CPU만 (전체+그리드)", L"仅 CPU（总体+网格）", L"المعالج فقط (كلي+شبكة)", L"Только CPU (общий+сетка)", L"Nur CPU (gesamt+Raster)", L"Somente CPU (geral+grade)", L"Alleen CPU (totaal+raster)", L"Tylko CPU (ogolne+siatka)", L"Yalniz CPU (genel+izgara)"),
 				m_viewMode == VIEW_CPU_BOTH,
 				LL14(L"CPU全体＋コアグリッドのみ（メモリは非表示）", L"Overall CPU + per-core grid only (hide memory)",
-					L"CPU global + grille seulement (masquer memoire)", L"Solo CPU totale + griglia (nascondi memoria)",
+					L"CPU global + grille seulement (masquer mémoire)", L"Solo CPU totale + griglia (nascondi memoria)",
 					L"Solo CPU total + cuadrícula (ocultar memoria)", L"CPU 전체+코어 그리드만(메모리 숨김)",
 					L"仅总体 CPU+核心网格（隐藏内存）", L"المعالج الكلي + الشبكة فقط (إخفاء الذاكرة)",
 					L"Только общий CPU + сетка (скрыть память)", L"Nur Gesamt-CPU + Raster (Speicher aus)",
-					L"Somente CPU geral + grade (ocultar memoria)", L"Alleen totale CPU + raster (geheugen uit)",
+					L"Somente CPU geral + grade (ocultar memória)", L"Alleen totale CPU + raster (geheugen uit)",
 					L"Tylko CPU ogolne + siatka (ukryj pamiec)", L"Yalniz genel CPU + izgara (bellek gizle)"));
 		}
 	}
@@ -19000,21 +19000,21 @@ void CCustomSysPerfCtrl::ShowCtxMenu(CPoint screenPt)
 			L"暂停/恢复监视器实时更新", L"إيقاف أو استئناف تحديثات المراقبة",
 			L"Пауза / возобновление живого обновления", L"Live-Updates pausieren / fortsetzen",
 			L"Pausar ou retomar atualizacoes ao vivo", L"Live-updates pauzeren / hervatten",
-			L"Wstrzymaj lub wznow aktualizacje na zywo", L"Canli monitor guncellemelerini duraklat/devam et"));
+			L"Wstrzymaj lub wznow aktualizacje na żywo", L"Canli monitor guncellemelerini duraklat/devam et"));
 	menu.AddCommand(kCmdCopy,
 		LL14(L"統計をコピー", L"Copy statistics", L"Copier les stats", L"Copia statistiche", L"Copiar estadisticas", L"통계 복사", L"复制统计", L"نسخ الإحصاءات", L"Копировать статистику", L"Statistik kopieren", L"Copiar estatisticas", L"Statistieken kopieren", L"Kopiuj statystyki", L"Istatistikleri kopyala"),
 		LL14(L"現在のCPU／メモリ統計をクリップボードへコピー", L"Copy current CPU/memory stats to the clipboard",
-			L"Copier les stats CPU/memoire dans le presse-papiers", L"Copia stats CPU/memoria negli appunti",
+			L"Copier les stats CPU/mémoire dans le presse-papiers", L"Copia stats CPU/memoria negli appunti",
 			L"Copiar stats CPU/memoria al portapapeles", L"현재 CPU/메모리 통계를 클립보드에 복사",
 			L"将当前 CPU/内存统计复制到剪贴板", L"نسخ إحصاءات المعالج/الذاكرة إلى الحافظة",
 			L"Копировать статистику CPU/памяти в буфер", L"CPU-/Speicherstatistik in Zwischenablage",
-			L"Copiar stats CPU/memoria para a area de transferencia", L"CPU-/geheugenstatistieken naar klembord",
+			L"Copiar stats CPU/memória para a área de transferência", L"CPU-/geheugenstatistieken naar klembord",
 			L"Kopiuj statystyki CPU/pamieci do schowka", L"Guncel CPU/bellek istatistiklerini panoya kopyala"));
 	menu.AddSeparator();
 	{
 		CCustomPopupMenu* cols = menu.AddSubMenu(
 			LL14(L"グリッド列", L"Grid columns", L"Colonnes", L"Colonne", L"Columnas", L"그리드 열", L"网格列", L"أعمدة الشبكة", L"Столбцы", L"Rasterspalten", L"Colunas", L"Rasterkolommen", L"Kolumny", L"Izgara sutun"),
-			LL14(L"CPUグリッドの列数", L"Column count for the CPU grid", L"Nombre de colonnes de la grille CPU", L"Numero di colonne griglia CPU", L"Numero de columnas de la cuadrícula CPU", L"CPU 그리드 열 수", L"CPU 网格列数", L"عدد أعمدة شبكة المعالج", L"Число столбцов сетки CPU", L"Spaltenanzahl des CPU-Rasters", L"Numero de colunas da grade CPU", L"Aantal kolommen CPU-raster", L"Liczba kolumn siatki CPU", L"CPU izgara sutun sayisi"));
+			LL14(L"CPUグリッドの列数", L"Column count for the CPU grid", L"Nombre de colonnes de la grille CPU", L"Numero di colonne griglia CPU", L"Número de columnas de la cuadrícula CPU", L"CPU 그리드 열 수", L"CPU 网格列数", L"عدد أعمدة شبكة المعالج", L"Число столбцов сетки CPU", L"Spaltenanzahl des CPU-Rasters", L"Número de colunas da grade CPU", L"Aantal kolommen CPU-raster", L"Liczba kolumn siatki CPU", L"CPU izgara sutun sayisi"));
 		if (cols) {
 			cols->AddCheck(kCmdColsAuto,
 				LL14(L"自動", L"Auto", L"Auto", L"Auto", L"Auto", L"자동", L"自动", L"تلقائي", L"Авто", L"Auto", L"Auto", L"Auto", L"Auto", L"Otomatik"),
@@ -21861,7 +21861,7 @@ void CCC_CaptionPlaceHelpBtn(HWND hDlg, CWnd* pHelp)
                 L"打开离线帮助（F1）",
                 L"فتح التعليمات دون اتصال (F1)",
                 L"Открыть офлайн-справку (F1)",
-                L"Offline-Hilfe offnen (F1)",
+                L"Offline-Hilfe öffnen (F1)",
                 L"Abrir ajuda offline (F1)",
                 L"Offline-help openen (F1)",
                 L"Otworz pomoc offline (F1)",
@@ -22883,7 +22883,7 @@ static const CString& CCC_MainLockLabel()
 {
     // 「メイン固定」だと何を固定するか不明瞭 → メイン窓への位置追従だと分かる文言へ
     static const CString s = LL14(
-        L"メインに追従", L"Follow main", L"Suivre la fenetre principale",
+        L"メインに追従", L"Follow main", L"Suivre la fenêtre principale",
         L"Segui finestra principale", L"Seguir ventana principal", L"메인 따라가기",
         L"跟随主窗口", L"متابعة النافذة الرئيسية", L"Следовать за главным",
         L"Hauptfenster folgen", L"Seguir janela principal", L"Volg hoofdvenster",
@@ -24222,13 +24222,13 @@ static void CCC_CaptionInstallCore(CWnd* pDlg, CToolTipCtrl* pTip)
         e->pCapTip = pTip;
         CCustomControlUtility::BeginDialogToolTip(*pTip, pDlg, TTS_NOPREFIX);
         if (e->pClose)
-            pTip->AddTool(e->pClose, LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+            pTip->AddTool(e->pClose, LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
         if (e->pMin)
             pTip->AddTool(e->pMin, LL14(L"最小化", L"Minimize", L"Reduire", L"Riduci a icona", L"Minimizar", L"최소화", L"最小化", L"تصغير", L"Свернуть", L"Minimieren", L"Minimizar", L"Minimaliseren", L"Minimalizuj", L"Kucult"));
         if (e->pMax)
-            pTip->AddTool(e->pMax, LL14(L"最大化 / 元のサイズ", L"Maximize / Restore", L"Agrandir / Restaurer", L"Ingrandisci / Ripristina", L"Maximizar / Restaurar", L"최대화 / 복원", L"最大化 / 还原", L"تكبير / استعادة", L"Развернуть / Восстановить", L"Maximieren / Wiederherstellen", L"Maximizar / Restaurar", L"Maximaliseren / Herstellen", L"Maksymalizuj / Przywroc", L"Buyut / Geri yukle"));
+            pTip->AddTool(e->pMax, LL14(L"最大化 / 元のサイズ", L"Maximize / Restore", L"Agrandir / Restaurer", L"Ingrandisci / Ripristina", L"Maximizar / Restaurar", L"최대화 / 복원", L"最大化 / 还原", L"تكبير / استعادة", L"Развернуть / Восстановить", L"Maximieren / Wiederherstellen", L"Maximizar / Restaurar", L"Maximaliseren / Herstellen", L"Maksymalizuj / Przywróć", L"Buyut / Geri yukle"));
         if (e->pSettings)
-            pTip->AddTool(e->pSettings, LL14(L"設定（描画・アクリルなど）", L"Settings (render, acrylic, etc.)", L"Parametres (rendu, acrylique...)", L"Impostazioni (render, acrilico...)", L"Ajustes (render, acrilico...)", L"설정(렌더/아크릴 등)", L"设置（渲染、亚克力等）", L"الإعدادات (العرض، الأكريليك...)", L"Настройки (рендер, акрил...)", L"Einstellungen (Render, Acryl...)", L"Configuracoes (render, acrilico...)", L"Instellingen (render, acryl...)", L"Ustawienia (render, akryl...)", L"Ayarlar (render, akrilik...)"));
+            pTip->AddTool(e->pSettings, LL14(L"設定（描画・アクリルなど）", L"Settings (render, acrylic, etc.)", L"Paramètres (rendu, acrylique...)", L"Impostazioni (render, acrilico...)", L"Ajustes (render, acrilico...)", L"설정(렌더/아크릴 등)", L"设置（渲染、亚克力等）", L"الإعدادات (العرض، الأكريليك...)", L"Настройки (рендер, акрил...)", L"Einstellungen (Render, Acryl...)", L"Configurações (render, acrilico...)", L"Instellingen (render, acryl...)", L"Ustawienia (render, akryl...)", L"Ayarlar (render, akrilik...)"));
         if (e->pPin)
             pTip->AddTool(e->pPin, LL14(L"常に手前に表示", L"Always on top", L"Toujours au premier plan", L"Sempre in primo piano", L"Siempre visible", L"항상 위", L"总在最前", L"دائماً في المقدمة", L"Поверх всех окон", L"Immer im Vordergrund", L"Sempre no topo", L"Altijd bovenop", L"Zawsze na wierzchu", L"Her zaman ustte"));
         CCustomControlUtility::FinalizeDialogToolTip(*pTip);
@@ -25667,41 +25667,41 @@ static void CCC_CaptionTrackContextMenu(CWnd* pDlg, CPoint ptClient, int* pMainL
     CCustomPopupMenu menu;
     const BOOL zoomed = pDlg->IsZoomed();
     menu.AddCommand(SC_RESTORE,
-        LL14(L"元のサイズに戻す", L"Restore", L"Restaurer", L"Ripristina", L"Restaurar", L"이전 크기로", L"还原", L"استعادة", L"Восстановить", L"Wiederherstellen", L"Restaurar", L"Vorige grootte", L"Przywroc", L"Onceki boyut"),
+        LL14(L"元のサイズに戻す", L"Restore", L"Restaurer", L"Ripristina", L"Restaurar", L"이전 크기로", L"还原", L"استعادة", L"Восстановить", L"Wiederherstellen", L"Restaurar", L"Vorige grootte", L"Przywróć", L"Onceki boyut"),
         LL14(L"最大化前の位置・サイズに戻します", L"Restore the window to its previous size and position",
-            L"Restaurer la taille et la position precedentes", L"Ripristina dimensioni e posizione precedenti",
+            L"Restaurer la taille et la position précédentes", L"Ripristina dimensioni e posizione precedenti",
             L"Restaurar tamano y posicion anteriores", L"최대화 전 위치·크기로 되돌림",
             L"还原为最大化前的位置和大小", L"استعادة الحجم والموضع السابقين",
-            L"Вернуть прежний размер и положение", L"Vorherige Groesse und Position wiederherstellen",
-            L"Restaurar tamanho e posicao anteriores", L"Vorige grootte en positie herstellen",
-            L"Przywroc poprzedni rozmiar i pozycje", L"Onceki boyut ve konuma geri yukle"),
+            L"Вернуть прежний размер и положение", L"Vorherige Größe und Position wiederherstellen",
+            L"Restaurar tamanho e posição anteriores", L"Vorige grootte en positie herstellen",
+            L"Przywróć poprzedni rozmiar i pozycję", L"Onceki boyut ve konuma geri yukle"),
         zoomed);
     menu.AddCommand(SC_MOVE,
-        LL14(L"移動", L"Move", L"Deplacer", L"Sposta", L"Mover", L"이동", L"移动", L"تحريك", L"Переместить", L"Verschieben", L"Mover", L"Verplaatsen", L"Przesun", L"Tasi"),
+        LL14(L"移動", L"Move", L"Déplacer", L"Sposta", L"Mover", L"이동", L"移动", L"تحريك", L"Переместить", L"Verschieben", L"Mover", L"Verplaatsen", L"Przesun", L"Tasi"),
         LL14(L"タイトルバーをドラッグしてウィンドウを移動", L"Drag the title bar to move the window",
-            L"Glisser la barre de titre pour deplacer", L"Trascina la barra del titolo per spostare",
-            L"Arrastrar la barra de titulo para mover", L"제목 표시줄을 끌어 창 이동",
+            L"Glisser la barre de titre pour déplacer", L"Trascina la barra del titolo per spostare",
+            L"Arrastrar la barra de título para mover", L"제목 표시줄을 끌어 창 이동",
             L"拖动标题栏移动窗口", L"اسحب شريط العنوان لتحريك النافذة",
             L"Перетащить за заголовок для перемещения", L"Titelleiste ziehen zum Verschieben",
-            L"Arrastar a barra de titulo para mover", L"Titelbalk slepen om te verplaatsen",
-            L"Przeciagnij pasek tytulu aby przesunac", L"Tasimak icin baslik cubugunu surukle"));
+            L"Arrastar a barra de título para mover", L"Titelbalk slepen om te verplaatsen",
+            L"Przeciagnij pasek tytulu aby przesunac", L"Tasimak için baslik cubugunu surukle"));
     if (pDlg->GetStyle() & WS_THICKFRAME)
         menu.AddCommand(SC_SIZE,
-            LL14(L"サイズ変更", L"Size", L"Taille", L"Dimensiona", L"Tamano", L"크기 조정", L"大小", L"الحجم", L"Размер", L"Groesse", L"Tamanho", L"Grootte", L"Rozmiar", L"Boyut"),
+            LL14(L"サイズ変更", L"Size", L"Taille", L"Dimensiona", L"Tamano", L"크기 조정", L"大小", L"الحجم", L"Размер", L"Größe", L"Tamanho", L"Grootte", L"Rozmiar", L"Boyut"),
             LL14(L"枠をドラッグしてウィンドウサイズを変更", L"Drag the window borders to resize",
                 L"Glisser les bords pour redimensionner", L"Trascina i bordi per ridimensionare",
                 L"Arrastrar los bordes para cambiar tamano", L"테두리를 끌어 창 크기 변경",
                 L"拖动边框调整窗口大小", L"اسحب حواف النافذة لتغيير الحجم",
-                L"Потянуть края для изменения размера", L"Raender ziehen zum Groesse aendern",
+                L"Потянуть края для изменения размера", L"Raender ziehen zum Größe ändern",
                 L"Arrastar as bordas para redimensionar", L"Randen slepen om te vergroten/verkleinen",
-                L"Przeciagnij krawedzie aby zmienic rozmiar", L"Boyut degistirmek icin kenarlari surukle"),
+                L"Przeciagnij krawedzie aby zmienic rozmiar", L"Boyut degistirmek için kenarlari surukle"),
             !zoomed);
     CCC_CaptionEntry* e = CCC_FindCaption(hWnd);
     if (e && e->hasMin)
         menu.AddCommand(SC_MINIMIZE,
             LL14(L"最小化", L"Minimize", L"Reduire", L"Riduci a icona", L"Minimizar", L"최소화", L"最小化", L"تصغير", L"Свернуть", L"Minimieren", L"Minimizar", L"Minimaliseren", L"Minimalizuj", L"Kucult"),
             LL14(L"タスクバーへ最小化します", L"Minimize the window to the taskbar",
-                L"Reduire la fenetre dans la barre des taches", L"Riduci a icona nella barra delle applicazioni",
+                L"Reduire la fenêtre dans la barre des taches", L"Riduci a icona nella barra delle applicazioni",
                 L"Minimizar a la barra de tareas", L"작업 표시줄로 최소화",
                 L"最小化到任务栏", L"تصغير النافذة إلى شريط المهام",
                 L"Свернуть окно на панель задач", L"Fenster in die Taskleiste minimieren",
@@ -25711,33 +25711,33 @@ static void CCC_CaptionTrackContextMenu(CWnd* pDlg, CPoint ptClient, int* pMainL
         menu.AddCommand(SC_MAXIMIZE,
             LL14(L"最大化", L"Maximize", L"Agrandir", L"Ingrandisci", L"Maximizar", L"최대화", L"最大化", L"تكبير", L"Развернуть", L"Maximieren", L"Maximizar", L"Maximaliseren", L"Maksymalizuj", L"Buyut"),
             LL14(L"画面いっぱいに最大化します", L"Maximize the window to fill the screen",
-                L"Agrandir la fenetre pour remplir l'ecran", L"Ingrandisci per riempire lo schermo",
+                L"Agrandir la fenêtre pour remplir l'écran", L"Ingrandisci per riempire lo schermo",
                 L"Maximizar para llenar la pantalla", L"화면 가득 최대화",
                 L"最大化以填满屏幕", L"تكبير النافذة لملء الشاشة",
-                L"Развернуть на весь экран", L"Fenster auf Bildschirmgroesse maximieren",
+                L"Развернуть на весь экран", L"Fenster auf Bildschirmgröße maximieren",
                 L"Maximizar para preencher a tela", L"Maximaliseren om het scherm te vullen",
-                L"Maksymalizuj aby wypelnic ekran", L"Ekrani dolduracak sekilde buyut"),
+                L"Maksymalizuj aby wypelnic ekran", L"Ekranı dolduracak şekilde büyüt"),
             !zoomed);
     menu.AddSeparator();
     if (e && e->hasSettings)
         menu.AddCommand(IDC_CAP_SETTINGS,
-            LL14(L"設定", L"Settings", L"Parametres", L"Impostazioni", L"Ajustes", L"설정", L"设置", L"الإعدادات", L"Настройки", L"Einstellungen", L"Configuracoes", L"Instellingen", L"Ustawienia", L"Ayarlar"),
+            LL14(L"設定", L"Settings", L"Paramètres", L"Impostazioni", L"Ajustes", L"설정", L"设置", L"الإعدادات", L"Настройки", L"Einstellungen", L"Configurações", L"Instellingen", L"Ustawienia", L"Ayarlar"),
             LL14(L"キャプション／ウィンドウ関連の設定を開く", L"Open caption / window-related settings",
-                L"Ouvrir les reglages barre de titre / fenetre", L"Apri impostazioni titolo / finestra",
-                L"Abrir ajustes de titulo / ventana", L"캡션/창 관련 설정 열기",
+                L"Ouvrir les réglages barre de titre / fenêtre", L"Apri impostazioni titolo / finestra",
+                L"Abrir ajustes de título / ventana", L"캡션/창 관련 설정 열기",
                 L"打开标题栏/窗口相关设置", L"فتح إعدادات شريط العنوان / النافذة",
-                L"Открыть настройки заголовка / окна", L"Titelleisten-/Fenstereinstellungen oeffnen",
-                L"Abrir configuracoes de titulo / janela", L"Titelbalk-/vensterinstellingen openen",
-                L"Otworz ustawienia paska tytulu / okna", L"Baslik cubugu / pencere ayarlarini ac"));
+                L"Открыть настройки заголовка / окна", L"Titelleisten-/Fenstereinstellungen öffnen",
+                L"Abrir configurações de título / janela", L"Titelbalk-/vensterinstellingen openen",
+                L"Otworz ustawienia paska tytulu / okna", L"Baslik cubugu / pencere ayarlarıni ac"));
     if (e)
         menu.AddCheck(IDC_CAP_PIN,
             LL14(L"常に手前に表示", L"Always on top", L"Toujours au premier plan", L"Sempre in primo piano", L"Siempre visible", L"항상 위", L"总在最前", L"دائماً في المقدمة", L"Поверх всех окон", L"Immer im Vordergrund", L"Sempre no topo", L"Altijd bovenop", L"Zawsze na wierzchu", L"Her zaman ustte"),
             e->topmost,
             LL14(L"他ウィンドウの上に常に表示（ピン留め）", L"Keep this window above others (pin / always on top)",
-                L"Garder cette fenetre au-dessus des autres", L"Mantieni questa finestra sopra le altre",
+                L"Garder cette fenêtre au-dessus des autres", L"Mantieni questa finestra sopra le altre",
                 L"Mantener esta ventana sobre las demas", L"다른 창 위에 항상 표시(핀)",
                 L"始终显示在其他窗口之上（置顶）", L"إبقاء هذه النافذة فوق الأخريات",
-                L"Держать окно поверх остальных", L"Fenster immer ueber anderen halten",
+                L"Держать окно поверх остальных", L"Fenster immer über anderen halten",
                 L"Manter esta janela acima das outras", L"Dit venster boven andere houden",
                 L"Trzymaj to okno nad innymi", L"Bu pencereyi digerlerinin ustunde tut"));
 
@@ -25746,8 +25746,8 @@ static void CCC_CaptionTrackContextMenu(CWnd* pDlg, CPoint ptClient, int* pMainL
         menu.AddCheck(IDC_MAINWIN_LOCK, CCC_MainLockLabel(), (le && le->locked) ? TRUE : FALSE,
             LL14(L"メイン窓の位置・サイズを固定", L"Lock main window position and size", L"Verrouiller position/taille", L"Blocca posizione/dimensione",
                 L"Bloquear posicion/tamano", L"메인 창 위치·크기 고정", L"锁定主窗口位置和大小", L"قفل موضع/حجم النافذة",
-                L"Зафиксировать положение/размер", L"Position/Groesse sperren", L"Travar posicao/tamanho", L"Positie/grootte vergrendelen",
-                L"Zablokuj pozycje/rozmiar", L"Ana pencere konum/boyut kilitle"));
+                L"Зафиксировать положение/размер", L"Position/Größe sperren", L"Travar posição/tamanho", L"Positie/grootte vergrendelen",
+                L"Zablokuj pozycję/rozmiar", L"Ana pencere konum/boyut kilitle"));
     }
     {
         if (e && e->sysExtraCount > 0) {
@@ -25757,12 +25757,12 @@ static void CCC_CaptionTrackContextMenu(CWnd* pDlg, CPoint ptClient, int* pMainL
                     continue;
                 menu.AddCommand(e->sysExtraId[i], e->sysExtraText[i],
                     LL14(L"このシステムメニュー／キャプチャ操作を実行", L"Run this system-menu / capture action",
-                        L"Executer cette action systeme / capture", L"Esegui questa azione di sistema / cattura",
-                        L"Ejecutar esta accion de sistema / captura", L"이 시스템 메뉴/캡처 동작 실행",
+                        L"Exécuter cette action système / capture", L"Esegui questa azione di sistema / cattura",
+                        L"Ejecutar esta acción de sistema / captura", L"이 시스템 메뉴/캡처 동작 실행",
                         L"执行此系统菜单/捕获操作", L"تشغيل أمر قائمة النظام / الالتقاط هذا",
                         L"Выполнить эту команду системного меню / захвата", L"Diesen Systemmenü-/Capture-Befehl ausführen",
                         L"Executar esta acao de menu do sistema / captura", L"Deze systeemmenu-/capture-actie uitvoeren",
-                        L"Wykonaj te polecenie menu systemu / przechwytu", L"Bu sistem menusu / yakalama eylemini calistir"));
+                        L"Wykonaj te polecenie menu systemu / przechwytu", L"Bu sistem menüsü / yakalama eylemini çalıştır"));
             }
         } else if (HMENU hSys = ::GetSystemMenu(hWnd, FALSE)) {
             const int nSys = ::GetMenuItemCount(hSys);
@@ -25786,24 +25786,24 @@ static void CCC_CaptionTrackContextMenu(CWnd* pDlg, CPoint ptClient, int* pMainL
                     if (text[0])
                         menu.AddCommand(id, text,
                             LL14(L"このシステムメニュー／キャプチャ操作を実行", L"Run this system-menu / capture action",
-                                L"Executer cette action systeme / capture", L"Esegui questa azione di sistema / cattura",
-                                L"Ejecutar esta accion de sistema / captura", L"이 시스템 메뉴/캡처 동작 실행",
+                                L"Exécuter cette action système / capture", L"Esegui questa azione di sistema / cattura",
+                                L"Ejecutar esta acción de sistema / captura", L"이 시스템 메뉴/캡처 동작 실행",
                                 L"执行此系统菜单/捕获操作", L"تشغيل أمر قائمة النظام / الالتقاط هذا",
                                 L"Выполнить эту команду системного меню / захвата", L"Diesen Systemmenü-/Capture-Befehl ausführen",
                                 L"Executar esta acao de menu do sistema / captura", L"Deze systeemmenu-/capture-actie uitvoeren",
-                                L"Wykonaj te polecenie menu systemu / przechwytu", L"Bu sistem menusu / yakalama eylemini calistir"));
+                                L"Wykonaj te polecenie menu systemu / przechwytu", L"Bu sistem menüsü / yakalama eylemini çalıştır"));
                 }
             }
         }
     }
     menu.AddSeparator();
     menu.AddCommand(SC_CLOSE,
-        LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"),
+        LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"),
         LL14(L"このウィンドウを閉じます", L"Close this window",
-            L"Fermer cette fenetre", L"Chiudi questa finestra",
+            L"Fermer cette fenêtre", L"Chiudi questa finestra",
             L"Cerrar esta ventana", L"이 창을 닫습니다",
             L"关闭此窗口", L"إغلاق هذه النافذة",
-            L"Закрыть это окно", L"Dieses Fenster schliessen",
+            L"Закрыть это окно", L"Dieses Fenster schließen",
             L"Fechar esta janela", L"Dit venster sluiten",
             L"Zamknij to okno", L"Bu pencereyi kapat"));
     const UINT cmd = menu.Track(scr, pDlg);

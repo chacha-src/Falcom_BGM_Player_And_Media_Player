@@ -55,7 +55,7 @@ BOOL CPtHelpDlg::OnInitDialog()
 		L"Przewodnik szczegółów odtwarzania", L"Oynatma ayrıntıları kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 
@@ -220,7 +220,7 @@ void CPtHelpDlg::OnPaint()
 		L"应用确认循环等。OK/关闭关闭窗口（保留已应用值）。",
 		L"تطبيق يؤكد. موافق/إغلاق يغلق (تُحفظ القيم).",
 		L"Применить фиксирует. OK/Закрыть закрывает (значения остаются).",
-		L"Anwenden bestätigt. OK/Schliessen schliesst (Werte bleiben).",
+		L"Anwenden bestätigt. OK/Schließen schliesst (Werte bleiben).",
 		L"Aplicar confirma. OK/Fechar fecha (valores aplicados ficam).",
 		L"Toepassen bevestigt. OK/Sluiten sluit (toegepaste waarden blijven).",
 		L"Zastosuj zatwierdza. OK/Zamknij zamyka (wartości zostają).",
@@ -468,8 +468,8 @@ BOOL CProToolsDlg::OnInitDialog()
 {
 	CCustomBlurDialogBase::OnInitDialog();
 	SetWindowText(LL14(L"再生詳細", L"Playback details", L"Details lecture", L"Dettagli riproduzione",
-		L"Detalles de reproduccion", L"재생 상세", L"播放详情", L"تفاصيل التشغيل",
-		L"Параметры воспроизведения", L"Wiedergabedetails", L"Detalhes de reproducao", L"Afspeeldetails",
+		L"Detalles de reproducción", L"재생 상세", L"播放详情", L"تفاصيل التشغيل",
+		L"Параметры воспроизведения", L"Wiedergabedetails", L"Detalhes de reprodução", L"Afspeeldetails",
 		L"Szczegoly odtwarzania", L"Oynatma ayrintilari"));
 	m_help.SetWindowText(L"?");
 	m_help.SetFlat(TRUE);
@@ -563,9 +563,9 @@ BOOL CProToolsDlg::OnInitDialog()
 		rcVal.OffsetRect(0, rcMs.Height() + gap);
 
 		m_vocalLab.Create(
-			LL14(L"ボーカルMid", L"Vocal Mid", L"Vocal Mid", L"Vocal Mid", L"Vocal Mid",
-				L"보컬 Mid", L"人声 Mid", L"Vocal Mid", L"Vocal Mid", L"Vocal Mid",
-				L"Vocal Mid", L"Vocal Mid", L"Vocal Mid", L"Vocal Mid"),
+			LL14(L"ボーカルMid", L"Vocal Mid", L"Médium vocal", L"Medio vocale", L"Medios vocal",
+				L"보컬 Mid", L"人声 Mid", L"وسط صوتي", L"Вокал СЧ", L"Gesangsmitte",
+				L"Médios vocais", L"Vocaal midden", L"Wokal śr.", L"Vokal orta"),
 			WS_CHILD | WS_VISIBLE | SS_LEFT, rcLab, this, IDC_PT_VOCAL_NAME);
 		m_vocalVal.Create(_T(""), WS_CHILD | WS_VISIBLE | SS_LEFT, rcVal, this, IDC_PT_VOCAL_LBL);
 		m_vocalCenter.Create(WS_CHILD | WS_VISIBLE | TBS_HORZ | TBS_NOTICKS, rcSl, this, IDC_PT_VOCAL_SLIDER);
@@ -640,31 +640,31 @@ void CProToolsDlg::SetupToolTips()
 		L"Tighten silence between tracks on continuous play.",
 		L"Reduit le silence entre les pistes en lecture continue.",
 		L"Riduce il silenzio tra i brani in riproduzione continua.",
-		L"Reduce el silencio entre pistas en reproduccion continua.",
+		L"Reduce el silencio entre pistas en reproducción continua.",
 		L"연속 재생에서 곡 사이 무음 간격을 줄입니다.",
 		L"连续播放时缩短曲间静音。",
 		L"تقليل الصمت بين المقاطع في التشغيل المتصل.",
 		L"Сокращает паузу между треками при непрерывном воспроизведении.",
 		L"Verkuerzt Stille zwischen Titeln bei Dauerwiedergabe.",
-		L"Reduz o silencio entre faixas na reproducao continua.",
+		L"Reduz o silencio entre faixas na reprodução continua.",
 		L"Verkort stilte tussen nummers bij doorlopend afspelen.",
 		L"Zmniejsza cisze miedzy utworami przy ciaglej.",
 		L"Surekli oynatmada parcalar arasindaki sessizligi kisaltir."));
 	addTip(IDC_PRO_RGMODE, LL14(
 		L"ReplayGain: Off / Track / Album。再生ゲインを自動補正します。",
 		L"ReplayGain: Off / Track / Album. Auto level correction.",
-		L"ReplayGain: Off / Track / Album.",
-		L"ReplayGain: Off / Track / Album.",
-		L"ReplayGain: Off / Track / Album.",
-		L"ReplayGain: Off / Track / Album.",
-		L"ReplayGain：关 / 曲 / 专辑。",
-		L"ReplayGain: Off / Track / Album.",
-		L"ReplayGain: Off / Track / Album.",
-		L"ReplayGain: Aus / Track / Album.",
-		L"ReplayGain: Off / Track / Album.",
-		L"ReplayGain: Uit / Track / Album.",
-		L"ReplayGain: Off / Track / Album.",
-		L"ReplayGain: Kapali / Track / Album."));
+		L"ReplayGain : Off / Piste / Album. Correction automatique du niveau.",
+		L"ReplayGain: Off / Traccia / Album. Correzione automatica del livello.",
+		L"ReplayGain: Off / Pista / Álbum. Corrección automática de nivel.",
+		L"ReplayGain: 끔 / 곡 / 앨범. 재생 음량을 자동 보정합니다.",
+		L"ReplayGain：关 / 曲 / 专辑。自动校正播放增益。",
+		L"ReplayGain: إيقاف / مقطع / ألبوم. تصحيح مستوى التشغيل تلقائياً.",
+		L"ReplayGain: Выкл / Трек / Альбом. Автокоррекция уровня.",
+		L"ReplayGain: Aus / Titel / Album. Automatische Pegelkorrektur.",
+		L"ReplayGain: Off / Faixa / Álbum. Correção automática de nível.",
+		L"ReplayGain: Uit / Track / Album. Automatische niveau-correctie.",
+		L"ReplayGain: Wył / Utwór / Album. Automatyczna korekcja poziomu.",
+		L"ReplayGain: Kapalı / Parça / Albüm. Seviyeyi otomatik düzeltir."));
 	addTip(IDC_PRO_RGTARGET, LL14(
 		L"ReplayGain の目標ラウドネス(LUFS相当のdB)。",
 		L"ReplayGain target loudness (dB, LUFS-like).",
@@ -678,8 +678,8 @@ void CProToolsDlg::SetupToolTips()
 		L"ReplayGain-Ziel-Lautheit (dB).",
 		L"Loudness alvo ReplayGain (dB).",
 		L"ReplayGain-doelluidheid (dB).",
-		L"Docelowa glosnosc ReplayGain (dB).",
-		L"ReplayGain hedef sesliligi (dB)."));
+		L"Docelowa głośność ReplayGain (dB).",
+		L"ReplayGain hedef sesliliği (dB)."));
 	addTip(IDC_PRO_MSWIDTH, LL14(
 		L"Mid/Side 幅。100=通常、小さくすると狭く、大きくすると広がります。0は中央寄せ。",
 		L"Mid/Side width. 100=normal; lower=narrower; higher=wider. 0=center.",
@@ -705,15 +705,15 @@ void CProToolsDlg::SetupToolTips()
 		L"压低 Side 以便单声道兼容检查。",
 		L"تقليل Side للتوافق الأحادي.",
 		L"Приглушить Side для проверки моно.",
-		L"Side dämpfen fur Mono-Kompatibilitat.",
+		L"Side dämpfen für Mono-Kompatibilitat.",
 		L"Reduz Side para checagem mono.",
 		L"Side dempen voor mono-compatibiliteit.",
 		L"Tlumi Side do sprawdzenia mono.",
-		L"Mono uyumluluk icin Side azalt."));
+		L"Mono uyumluluk için Side azalt."));
 	addTip(IDC_PRO_CORR, LL14(
 		L"左右相関メーター(φ)を表示します。メイン画面のメーターに反映。",
 		L"Show L/R correlation (φ) meter on the main UI.",
-		L"Affiche le compteur de correlation L/R (φ).",
+		L"Affiche le compteur de corrélation L/R (φ).",
 		L"Mostra il misuratore di correlazione L/R (φ).",
 		L"Muestra el medidor de correlacion I/D (φ).",
 		L"좌우 상관(φ) 미터 표시.",
@@ -723,12 +723,12 @@ void CProToolsDlg::SetupToolTips()
 		L"L/R-Korrelationsmesser (φ) anzeigen.",
 		L"Mostra medidor de correlacao E/D (φ).",
 		L"Toon L/R-correlatiemeter (φ).",
-		L"Pokaz miernik korelacji L/P (φ).",
-		L"L/R korelasyon olcerini (φ) goster."));
+		L"Pokaż miernik korelacji L/P (φ).",
+		L"L/R korelasyon olcerini (φ) göster."));
 	addTip(IDC_PRO_EXPLIMIT, LL14(
 		L"書き出し時にピークリミッターをかけます。",
 		L"Apply peak limiter on export.",
-		L"Applique un limiteur de crete a l'export.",
+		L"Applique un limiteur de crete à l'export.",
 		L"Applica un limitatore di picco in esportazione.",
 		L"Aplica limitador de picos al exportar.",
 		L"내보내기 시 피크 리미터 적용.",
@@ -765,11 +765,11 @@ void CProToolsDlg::SetupToolTips()
 		L"用估计 True Peak 控制限制器。",
 		L"التحكم بالمحدد عبر True Peak تقديري.",
 		L"Управление лимитером по оценке True Peak.",
-		L"Limiter uber geschatztes True Peak steuern.",
+		L"Limiter über geschatztes True Peak steuern.",
 		L"Controla o limitador com True Peak estimado.",
 		L"Limiter via geschat True Peak.",
 		L"Steruj limiterem przez szacowany True Peak.",
-		L"Tahmini True Peak ile sinirlayiciyi yonet."));
+		L"Tahmini True Peak ile sinirlayiciyi yönet."));
 	addTip(IDC_PRO_WAVE, LL14(
 		L"波形概要。クリック=In、Shift+クリック=Out。緑=In、赤=Out。",
 		L"Wave overview. Click=In, Shift+click=Out. Green=In, red=Out.",
@@ -785,33 +785,33 @@ void CProToolsDlg::SetupToolTips()
 		L"Golfoverzicht. Klik=In, Shift+klik=Out.",
 		L"Podglad fali. Klik=In, Shift+klik=Out.",
 		L"Dalga ozeti. Tik=In, Shift+tik=Out."));
-	addTip(IDC_PRO_LOOPIN, LL14(L"ループ開始フレーム。", L"Loop start frame.", L"Frame de debut de boucle.", L"Frame inizio loop.", L"Frame de inicio de bucle.", L"루프 시작 프레임.", L"循环起始帧。", L"إطار بداية الحلقة.", L"Кадр начала цикла.", L"Loop-Startframe.", L"Frame de inicio do loop.", L"Loop-startframe.", L"Ramka poczatku petli.", L"Dongu baslangic karesi."));
-	addTip(IDC_PRO_LOOPOUT, LL14(L"ループ終了フレーム。", L"Loop end frame.", L"Frame de fin de boucle.", L"Frame fine loop.", L"Frame de fin de bucle.", L"루프 종료 프레임.", L"循环结束帧。", L"إطار نهاية الحلقة.", L"Кадр конца цикла.", L"Loop-Endframe.", L"Frame de fim do loop.", L"Loop-eindframe.", L"Ramka konca petli.", L"Dongu bitis karesi."));
-	addTip(IDC_PRO_LOOPFADE, LL14(L"ループ境界のフェード(ms)。", L"Fade at loop boundary (ms).", L"Fondu a la boucle (ms).", L"Fade al bordo del loop (ms).", L"Fundido en el bucle (ms).", L"루프 경계 페이드(ms).", L"循环边界淡化(ms)。", L"تلاشي عند حدود الحلقة (ms).", L"Фейд на границе цикла (мс).", L"Fade an der Loop-Grenze (ms).", L"Fade no limite do loop (ms).", L"Fade bij lusgrens (ms).", L"Fade na granicy petli (ms).", L"Dongu sinirinda fade (ms)."));
-	addTip(IDC_PRO_LOOPIN_BTN, LL14(L"現在の再生位置を In に設定。", L"Set In to current playback position.", L"Definir In a la position actuelle.", L"Imposta In sulla posizione attuale.", L"Poner In en la posicion actual.", L"현재 재생 위치를 In으로.", L"将当前位置设为 In。", L"تعيين In إلى الموضع الحالي.", L"Поставить In на текущую позицию.", L"In auf aktuelle Position setzen.", L"Definir In na posicao atual.", L"Zet In op huidige positie.", L"Ustaw In na biezaca pozycje.", L"In'i mevcut konuma ayarla."));
-	addTip(IDC_PRO_LOOPOUT_BTN, LL14(L"現在の再生位置を Out に設定。", L"Set Out to current playback position.", L"Definir Out a la position actuelle.", L"Imposta Out sulla posizione attuale.", L"Poner Out en la posicion actual.", L"현재 재생 위치를 Out으로.", L"将当前位置设为 Out。", L"تعيين Out إلى الموضع الحالي.", L"Поставить Out на текущую позицию.", L"Out auf aktuelle Position setzen.", L"Definir Out na posicao atual.", L"Zet Out op huidige positie.", L"Ustaw Out na biezaca pozycje.", L"Out'u mevcut konuma ayarla."));
+	addTip(IDC_PRO_LOOPIN, LL14(L"ループ開始フレーム。", L"Loop start frame.", L"Frame de debut de boucle.", L"Frame inizio loop.", L"Frame de inicio de bucle.", L"루프 시작 프레임.", L"循环起始帧。", L"إطار بداية الحلقة.", L"Кадр начала цикла.", L"Loop-Startframe.", L"Frame de inicio do loop.", L"Loop-startframe.", L"Ramka poczatku petli.", L"Döngü baslangic karesi."));
+	addTip(IDC_PRO_LOOPOUT, LL14(L"ループ終了フレーム。", L"Loop end frame.", L"Frame de fin de boucle.", L"Frame fine loop.", L"Frame de fin de bucle.", L"루프 종료 프레임.", L"循环结束帧。", L"إطار نهاية الحلقة.", L"Кадр конца цикла.", L"Loop-Endframe.", L"Frame de fim do loop.", L"Loop-eindframe.", L"Ramka konca petli.", L"Döngü bitis karesi."));
+	addTip(IDC_PRO_LOOPFADE, LL14(L"ループ境界のフェード(ms)。", L"Fade at loop boundary (ms).", L"Fondu à la boucle (ms).", L"Fade al bordo del loop (ms).", L"Fundido en el bucle (ms).", L"루프 경계 페이드(ms).", L"循环边界淡化(ms)。", L"تلاشي عند حدود الحلقة (ms).", L"Фейд на границе цикла (мс).", L"Fade an der Loop-Grenze (ms).", L"Fade no limite do loop (ms).", L"Fade bij lusgrens (ms).", L"Fade na granicy petli (ms).", L"Döngü sinirinda fade (ms)."));
+	addTip(IDC_PRO_LOOPIN_BTN, LL14(L"現在の再生位置を In に設定。", L"Set In to current playback position.", L"Definir In à la position actuelle.", L"Imposta In sulla posizione attuale.", L"Poner In en la posicion actual.", L"현재 재생 위치를 In으로.", L"将当前位置设为 In。", L"تعيين In إلى الموضع الحالي.", L"Поставить In на текущую позицию.", L"In auf aktuelle Position setzen.", L"Definir In na posição atual.", L"Zet In op huidige positie.", L"Ustaw In na biezaca pozycję.", L"In'i mevcut konuma ayarla."));
+	addTip(IDC_PRO_LOOPOUT_BTN, LL14(L"現在の再生位置を Out に設定。", L"Set Out to current playback position.", L"Definir Out à la position actuelle.", L"Imposta Out sulla posizione attuale.", L"Poner Out en la posicion actual.", L"현재 재생 위치를 Out으로.", L"将当前位置设为 Out。", L"تعيين Out إلى الموضع الحالي.", L"Поставить Out на текущую позицию.", L"Out auf aktuelle Position setzen.", L"Definir Out na posição atual.", L"Zet Out op huidige positie.", L"Ustaw Out na biezaca pozycję.", L"Out'u mevcut konuma ayarla."));
 	addTip(IDC_PRO_CUES, LL14(L"キューポイント一覧。Jump でシーク。", L"Cue list. Jump seeks to the cue.", L"Liste des cues. Jump seek.", L"Elenco cue. Jump cerca.", L"Lista de cues. Jump busca.", L"큐 목록. Jump로 시크.", L"标记列表。Jump 跳转。", L"قائمة الإشارات. Jump للانتقال.", L"Список меток. Jump — переход.", L"Cue-Liste. Jump springt hin.", L"Lista de cues. Jump busca.", L"Cue-lijst. Jump zoekt.", L"Lista cue. Jump przewija.", L"Cue listesi. Jump atlar."));
-	addTip(IDC_PRO_CUEADD, LL14(L"現在位置にキューを追加。", L"Add cue at current position.", L"Ajouter un cue a la position actuelle.", L"Aggiungi cue alla posizione attuale.", L"Anadir cue en la posicion actual.", L"현재 위치에 큐 추가.", L"在当前位置添加标记。", L"إضافة إشارة في الموضع الحالي.", L"Добавить метку на текущей позиции.", L"Cue an aktueller Position hinzufugen.", L"Adicionar cue na posicao atual.", L"Cue toevoegen op huidige positie.", L"Dodaj cue na biezacej pozycji.", L"Mevcut konuma cue ekle."));
-	addTip(IDC_PRO_CUEDEL, LL14(L"選択中のキューを削除。", L"Delete selected cue.", L"Supprimer le cue selectionne.", L"Elimina il cue selezionato.", L"Eliminar el cue seleccionado.", L"선택한 큐 삭제.", L"删除所选标记。", L"حذف الإشارة المحددة.", L"Удалить выбранную метку.", L"Ausgewahlten Cue loschen.", L"Excluir cue selecionado.", L"Geselecteerde cue verwijderen.", L"Usun zaznaczony cue.", L"Secili cue'yu sil."));
-	addTip(IDC_PRO_CUEJUMP, LL14(L"選択キューへシーク。", L"Seek to selected cue.", L"Aller au cue selectionne.", L"Vai al cue selezionato.", L"Ir al cue seleccionado.", L"선택한 큐로 이동.", L"跳到所选标记。", L"الانتقال إلى الإشارة المحددة.", L"Перейти к выбранной метке.", L"Zum ausgewahlten Cue springen.", L"Ir ao cue selecionado.", L"Ga naar geselecteerde cue.", L"Przejdz do zaznaczonego cue.", L"Secili cue'ya git."));
-	addTip(IDC_PRO_TAG_TITLE, LL14(L"タイトルタグ。", L"Title tag.", L"Balise titre.", L"Tag titolo.", L"Etiqueta titulo.", L"제목 태그.", L"标题标签。", L"وسم العنوان.", L"Тег названия.", L"Titel-Tag.", L"Tag de titulo.", L"Titel-tag.", L"Tag tytulu.", L"Baslik etiketi."));
+	addTip(IDC_PRO_CUEADD, LL14(L"現在位置にキューを追加。", L"Add cue at current position.", L"Ajouter un cue à la position actuelle.", L"Aggiungi cue alla posizione attuale.", L"Añadir cue en la posicion actual.", L"현재 위치에 큐 추가.", L"在当前位置添加标记。", L"إضافة إشارة في الموضع الحالي.", L"Добавить метку на текущей позиции.", L"Cue an aktueller Position hinzufügen.", L"Adicionar cue na posição atual.", L"Cue toevoegen op huidige positie.", L"Dodaj cue na biezacej pozycji.", L"Mevcut konuma cue ekle."));
+	addTip(IDC_PRO_CUEDEL, LL14(L"選択中のキューを削除。", L"Delete selected cue.", L"Supprimer le cue sélectionné.", L"Elimina il cue selezionato.", L"Eliminar el cue seleccionado.", L"선택한 큐 삭제.", L"删除所选标记。", L"حذف الإشارة المحددة.", L"Удалить выбранную метку.", L"Ausgewählten Cue löschen.", L"Excluir cue selecionado.", L"Geselecteerde cue verwijderen.", L"Usuń zaznaczony cue.", L"Seçili cue'yu sil."));
+	addTip(IDC_PRO_CUEJUMP, LL14(L"選択キューへシーク。", L"Seek to selected cue.", L"Aller au cue sélectionné.", L"Vai al cue selezionato.", L"Ir al cue seleccionado.", L"선택한 큐로 이동.", L"跳到所选标记。", L"الانتقال إلى الإشارة المحددة.", L"Перейти к выбранной метке.", L"Zum ausgewählten Cue springen.", L"Ir ao cue selecionado.", L"Ga naar geselecteerde cue.", L"Przejdź do zaznaczonego cue.", L"Seçili cue'ya git."));
+	addTip(IDC_PRO_TAG_TITLE, LL14(L"タイトルタグ。", L"Title tag.", L"Balise titre.", L"Tag titolo.", L"Etiqueta título.", L"제목 태그.", L"标题标签。", L"وسم العنوان.", L"Тег названия.", L"Titel-Tag.", L"Tag de título.", L"Titel-tag.", L"Tag tytulu.", L"Baslik etiketi."));
 	addTip(IDC_PRO_TAG_ARTIST, LL14(L"アーティストタグ。", L"Artist tag.", L"Balise artiste.", L"Tag artista.", L"Etiqueta artista.", L"아티스트 태그.", L"艺术家标签。", L"وسم الفنان.", L"Тег исполнителя.", L"Kunstler-Tag.", L"Tag de artista.", L"Artiest-tag.", L"Tag artysty.", L"Sanatci etiketi."));
 	addTip(IDC_PRO_TAG_ALBUM, LL14(L"アルバムタグ。", L"Album tag.", L"Balise album.", L"Tag album.", L"Etiqueta album.", L"앨범 태그.", L"专辑标签。", L"وسم الألبوم.", L"Тег альбома.", L"Album-Tag.", L"Tag de album.", L"Album-tag.", L"Tag albumu.", L"Album etiketi."));
 	addTip(IDC_PRO_TAG_YEAR, LL14(L"年タグ。", L"Year tag.", L"Balise annee.", L"Tag anno.", L"Etiqueta ano.", L"연도 태그.", L"年份标签。", L"وسم السنة.", L"Тег года.", L"Jahr-Tag.", L"Tag de ano.", L"Jaar-tag.", L"Tag roku.", L"Yil etiketi."));
-	addTip(IDC_PRO_TAG_TRACK, LL14(L"トラック番号タグ。", L"Track number tag.", L"Balise numero de piste.", L"Tag numero traccia.", L"Etiqueta numero de pista.", L"트랙 번호 태그.", L"曲目标签。", L"وسم رقم المقطع.", L"Тег номера трека.", L"Titelnummer-Tag.", L"Tag de numero da faixa.", L"Tracknummer-tag.", L"Tag numeru utworu.", L"Parca no etiketi."));
+	addTip(IDC_PRO_TAG_TRACK, LL14(L"トラック番号タグ。", L"Track number tag.", L"Balise numéro de piste.", L"Tag numero traccia.", L"Etiqueta número de pista.", L"트랙 번호 태그.", L"曲目标签。", L"وسم رقم المقطع.", L"Тег номера трека.", L"Titelnummer-Tag.", L"Tag de número da faixa.", L"Tracknummer-tag.", L"Tag numeru utworu.", L"Parça no etiketi."));
 	addTip(IDC_PRO_TAG_GENRE, LL14(L"ジャンルタグ。", L"Genre tag.", L"Balise genre.", L"Tag genere.", L"Etiqueta genero.", L"장르 태그.", L"流派标签。", L"وسم النوع.", L"Тег жанра.", L"Genre-Tag.", L"Tag de genero.", L"Genre-tag.", L"Tag gatunku.", L"Tur etiketi."));
 	addTip(IDC_PRO_TAG_COMMENT, LL14(
 		L"コメント。ループ上書きは LOOPSTART/END/LENGTH も書き込めます。",
 		L"Comment. Loop overrides can also write LOOPSTART/END/LENGTH.",
 		L"Commentaire. Peut aussi ecrire LOOPSTART/END/LENGTH.",
 		L"Commento. Puo anche scrivere LOOPSTART/END/LENGTH.",
-		L"Comentario. Tambien puede escribir LOOPSTART/END/LENGTH.",
+		L"Comentario. También puede escribir LOOPSTART/END/LENGTH.",
 		L"코멘트. LOOPSTART/END/LENGTH 도 기록 가능.",
 		L"注释。也可写入 LOOPSTART/END/LENGTH。",
 		L"تعليق. يمكن أيضاً كتابة LOOPSTART/END/LENGTH.",
 		L"Комментарий. Также LOOPSTART/END/LENGTH.",
 		L"Kommentar. Kann auch LOOPSTART/END/LENGTH schreiben.",
-		L"Comentario. Tambem LOOPSTART/END/LENGTH.",
+		L"Comentario. Também LOOPSTART/END/LENGTH.",
 		L"Opmerking. Kan ook LOOPSTART/END/LENGTH schrijven.",
 		L"Komentarz. Moze tez zapisac LOOPSTART/END/LENGTH.",
 		L"Yorum. LOOPSTART/END/LENGTH de yazabilir."));
@@ -828,7 +828,7 @@ void CProToolsDlg::SetupToolTips()
 		L"Angezeigte Tags in die Datei schreiben.",
 		L"Gravar tags exibidas no arquivo.",
 		L"Schrijf getoonde tags naar het bestand.",
-		L"Zapisz wyswietlone tagi do pliku.",
+		L"Zapisz wyświetlone tagi do pliku.",
 		L"Gorunen etiketleri dosyaya yaz."));
 	addTip(IDC_PRO_APPLY, LL14(
 		L"設定を保存し、ループ上書きなどを即時反映します。",
@@ -855,7 +855,7 @@ void CProToolsDlg::SetupToolTips()
 		L"关闭（保留已应用的更改）。",
 		L"إغلاق (تُحفظ التغييرات المطبّقة).",
 		L"Закрыть (применённые изменения сохраняются).",
-		L"Schliessen (angewendete Anderungen bleiben).",
+		L"Schließen (angewendete Anderungen bleiben).",
 		L"Fechar (mantem alteracoes aplicadas).",
 		L"Sluiten (toegepaste wijzigingen blijven).",
 		L"Zamknij (zachowuje zastosowane zmiany).",
@@ -1119,7 +1119,7 @@ void CProToolsDlg::OnBnClickedWriteTag()
 		AfxMessageBox(LL14(
 			L"タグの書き込みに失敗しました。\n対応: MP3 / FLAC / WAV / M4A / Ogg Vorbis",
 			L"Failed to write tags.\nSupported: MP3 / FLAC / WAV / M4A / Ogg Vorbis",
-			L"Echec ecriture tags.\nPris en charge: MP3 / FLAC / WAV / M4A / Ogg Vorbis",
+			L"Échec ecriture tags.\nPris en charge: MP3 / FLAC / WAV / M4A / Ogg Vorbis",
 			L"Scrittura tag non riuscita.\nSupportati: MP3 / FLAC / WAV / M4A / Ogg Vorbis",
 			L"Error al escribir etiquetas.\nCompatible: MP3 / FLAC / WAV / M4A / Ogg Vorbis",
 			L"태그 쓰기 실패.\n지원: MP3 / FLAC / WAV / M4A / Ogg Vorbis",
@@ -1198,15 +1198,15 @@ void CProToolsDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 	(void)pWnd;
 	CCustomPopupMenu menu;
 	menu.AddSlider(
-		LL14(L"ボーカル Mid", L"Vocal Mid", L"Vocal Mid", L"Vocal Mid", L"Vocal Mid",
-			L"보컬 Mid", L"人声 Mid", L"Vocal Mid", L"Vocal Mid", L"Vocal Mid",
-			L"Vocal Mid", L"Vocal Mid", L"Vocal Mid", L"Vocal Mid"),
+		LL14(L"ボーカル Mid", L"Vocal Mid", L"Médium vocal", L"Medio vocale", L"Medios vocal",
+			L"보컬 Mid", L"人声 Mid", L"وسط صوتي", L"Вокал СЧ", L"Gesangsmitte",
+			L"Médios vocais", L"Vocaal midden", L"Wokal śr.", L"Vokal orta"),
 		0, 200, ProClampI(savedata.mpVocalCenter, 0, 200), PtVocalSliderCb, this,
 		LL14(L"Mid帯 0=キャンセル寄り / 100=中立 / 200=強調（ドラッグ中に反映）", L"Mid 0=cancel-ish / 100=neutral / 200=emphasize (live)", L"Mid 0=annulation / 100=neutre / 200=accent (direct)", L"Mid 0=cancella / 100=neutro / 200=enfatizza (live)", L"Mid 0=cancelar / 100=neutral / 200=enfatizar (en vivo)",
 			L"Mid 0=캔슬 / 100=중립 / 200=강조(즉시)", L"Mid 0=消除 / 100=中性 / 200=强调（即时）", L"Mid 0=إلغاء / 100=محايد / 200=تأكيد (مباشر)", L"Mid 0=cancel / 100=нейтр. / 200=акцент (сразу)", L"Mid 0=Cancel / 100=neutral / 200=betonen (live)",
-			L"Mid 0=cancelar / 100=neutro / 200=enfatizar (ao vivo)", L"Mid 0=cancel / 100=neutraal / 200=benadrukken (live)", L"Mid 0=anuluj / 100=neutral / 200=akcent (na zywo)", L"Mid 0=iptal / 100=notr / 200=vurgu (anlik)"));
+			L"Mid 0=cancelar / 100=neutro / 200=enfatizar (ao vivo)", L"Mid 0=cancel / 100=neutraal / 200=benadrukken (live)", L"Mid 0=anuluj / 100=neutral / 200=akcent (na żywo)", L"Mid 0=iptal / 100=notr / 200=vurgu (anlik)"));
 	CCustomPopupMenu* subV = menu.AddSubMenu(
-		LL14(L"ボーカル Mid プリセット", L"Vocal Mid presets", L"Presets Vocal Mid", L"Preset Vocal Mid", L"Preajustes Vocal Mid", L"보컬 Mid 프리셋", L"人声 Mid 预设", L"إعدادات Vocal Mid", L"Пресеты Vocal Mid", L"Vocal-Mid-Presets", L"Predefinicoes Vocal Mid", L"Vocal Mid-presets", L"Presety Vocal Mid", L"Vocal Mid onayarlari"),
+		LL14(L"ボーカル Mid プリセット", L"Vocal Mid presets", L"Presets Vocal Mid", L"Preset Vocal Mid", L"Preajustes Vocal Mid", L"보컬 Mid 프리셋", L"人声 Mid 预设", L"إعدادات Vocal Mid", L"Пресеты Vocal Mid", L"Vocal-Mid-Presets", L"Predefinicoes Vocal Mid", L"Vocal Mid-presets", L"Presety Vocal Mid", L"Vocal Mid onayarları"),
 		LL14(L"Mid帯のプリセット（本体スライダーと同じ値）", L"Mid-band presets (same values as the main slider)",
 			L"Préréglages Mid (mêmes valeurs que le curseur)", L"Preset Mid (stessi valori dello slider)",
 			L"Preajustes Mid (mismos valores que el deslizador)", L"Mid 대역 프리셋(본체 슬라이더와 동일)",
@@ -1232,10 +1232,10 @@ void CProToolsDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 		0, 200, ProClampI(savedata.pro_ms_width, 0, 200), PtMsWidthSliderCb, this,
 		LL14(L"Mid/Side 幅（ドラッグ中に反映・モノ解除）", L"Mid/Side width (live; clears mono)", L"Largeur Mid/Side (direct; coupe mono)", L"Larghezza Mid/Side (live; toglie mono)", L"Ancho Mid/Side (en vivo; quita mono)",
 			L"Mid/Side 폭(즉시·모노 해제)", L"Mid/Side 宽度（即时；清除 mono）", L"عرض Mid/Side (مباشر؛ يلغي mono)", L"Ширина Mid/Side (сразу; сброс mono)", L"Mid/Side-Breite (live; Mono aus)",
-			L"Largura Mid/Side (ao vivo; limpa mono)", L"Mid/Side-breedte (live; mono uit)", L"Szerokosc Mid/Side (na zywo; bez mono)", L"Mid/Side genislik (anlik; mono kapat)"));
+			L"Largura Mid/Side (ao vivo; limpa mono)", L"Mid/Side-breedte (live; mono uit)", L"Szerokosc Mid/Side (na żywo; bez mono)", L"Mid/Side genislik (anlik; mono kapat)"));
 	CCustomPopupMenu* subMs = menu.AddSubMenu(
-		LL14(L"相関→M/S", L"Correlation→M/S", L"Correlation→M/S", L"Correlazione→M/S", L"Correlacion→M/S", L"상관→M/S", L"相关→M/S", L"ترابط→M/S", L"Корреляция→M/S", L"Korrelation→M/S", L"Correlacao→M/S", L"Correlatie→M/S", L"Korelacja→M/S", L"Korelasyon→M/S"),
-		LL14(L"相関メーターの傾向から Mid/Side 幅プリセットを適用します。", L"Apply Mid/Side width presets from correlation trends.", L"Appliquer des presets Mid/Side selon la correlation.", L"Applica preset Mid/Side dalla correlazione.", L"Aplicar presets Mid/Side segun la correlacion.", L"상관 추세에 따라 Mid/Side 폭 프리셋을 적용합니다.", L"根据相关趋势应用 Mid/Side 宽度预设。", L"تطبيق إعدادات عرض Mid/Side من اتجاه الترابط.", L"Применять пресеты ширины Mid/Side по корреляции.", L"Mid/Side-Breitenpresets aus Korrelationstrends.", L"Aplicar presets Mid/Side pela correlacao.", L"Pas Mid/Side-breedtepresets toe via correlatie.", L"Stosuj presety szerokosci Mid/Side z korelacji.", L"Korelasyon egiliminden Mid/Side genislik onayarlarini uygula."));
+		LL14(L"相関→M/S", L"Correlation→M/S", L"Corrélation→M/S", L"Correlazione→M/S", L"Correlación→M/S", L"상관→M/S", L"相关→M/S", L"ارتباط→M/S", L"Корреляция→M/S", L"Korrelation→M/S", L"Correlação→M/S", L"Correlatie→M/S", L"Korelacja→M/S", L"Korelasyon→M/S"),
+		LL14(L"相関メーターの傾向から Mid/Side 幅プリセットを適用します。", L"Apply Mid/Side width presets from correlation trends.", L"Appliquer des presets Mid/Side selon la corrélation.", L"Applica preset Mid/Side dalla correlazione.", L"Aplicar presets Mid/Side segun la correlacion.", L"상관 추세에 따라 Mid/Side 폭 프리셋을 적용합니다.", L"根据相关趋势应用 Mid/Side 宽度预设。", L"تطبيق إعدادات عرض Mid/Side من اتجاه الترابط.", L"Применять пресеты ширины Mid/Side по корреляции.", L"Mid/Side-Breitenpresets aus Korrelationstrends.", L"Aplicar presets Mid/Side pela correlacao.", L"Pas Mid/Side-breedtepresets toe via correlatie.", L"Stosuj presety szerokosci Mid/Side z korelacji.", L"Korelasyon egiliminden Mid/Side genislik onayarlarıni uygula."));
 	if (subMs) {
 		subMs->AddCheck(IDM_PT_MS_NARROW,
 			LL14(L"M/S 狭め (40%)", L"M/S narrow (40%)", L"M/S etroit (40%)", L"M/S stretto (40%)", L"M/S estrecho (40%)", L"M/S 좁게", L"M/S 窄", L"M/S ضيق", L"M/S узко", L"M/S schmal", L"M/S estreito", L"M/S smal", L"M/S wasko", L"M/S dar"),
@@ -1243,17 +1243,17 @@ void CProToolsDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 		subMs->AddCheck(IDM_PT_MS_WIDE,
 			LL14(L"M/S 広げ (160%)", L"M/S wide (160%)", L"M/S large (160%)", L"M/S ampio (160%)", L"M/S ancho (160%)", L"M/S 넓게", L"M/S 宽", L"M/S واسع", L"M/S широко", L"M/S breit", L"M/S largo", L"M/S breed", L"M/S szeroko", L"M/S genis"),
 			savedata.pro_ms_width == 160 && !savedata.pro_ms_mono);
-		subMs->AddCheck(IDM_PT_MS_MONO, LL14(L"M/S モノ", L"M/S mono", L"M/S mono", L"M/S mono", L"M/S mono", L"M/S 모노", L"M/S mono", L"M/S mono", L"M/S mono", L"M/S mono", L"M/S mono", L"M/S mono", L"M/S mono", L"M/S mono"),
+		subMs->AddCheck(IDM_PT_MS_MONO, LL14(L"M/S モノ", L"M/S mono", L"M/S mono", L"M/S mono", L"M/S mono", L"M/S 모노", L"M/S 单声道", L"M/S أحادي", L"M/S моно", L"M/S Mono", L"M/S mono", L"M/S mono", L"M/S mono", L"M/S mono"),
 			savedata.pro_ms_mono != 0);
-		subMs->AddCheck(IDM_PT_MS_RESET, LL14(L"M/S リセット", L"M/S reset", L"M/S reinit.", L"M/S reset", L"M/S reset", L"M/S 리셋", L"M/S 重置", L"M/S reset", L"M/S сброс", L"M/S reset", L"M/S reset", L"M/S reset", L"M/S reset", L"M/S sifirla"),
+		subMs->AddCheck(IDM_PT_MS_RESET, LL14(L"M/S リセット", L"M/S reset", L"Réinit. M/S", L"Reset M/S", L"Restablecer M/S", L"M/S 재설정", L"M/S 重置", L"إعادة ضبط M/S", L"Сброс M/S", L"M/S zurücksetzen", L"Redefinir M/S", L"M/S resetten", L"Reset M/S", L"M/S sıfırla"),
 			savedata.pro_ms_width == 100 && !savedata.pro_ms_mono);
 	}
 	menu.AddSeparator();
 	{
 		CCustomPopupMenu* playSub = menu.AddSubMenu(
-			LL14(L"再生/書き出し", L"Playback/Export", L"Lecture/Export", L"Riproduzione/Export", L"Reproduccion/Exportacion",
+			LL14(L"再生/書き出し", L"Playback/Export", L"Lecture/Export", L"Riproduzione/Export", L"Reproducción/Exportacion",
 				L"재생/내보내기", L"播放/导出", L"تشغيل/تصدير", L"Воспроизведение/Экспорт", L"Wiedergabe/Export",
-				L"Reproducao/Exportacao", L"Afspeelen/Export", L"Odtwarzanie/Eksport", L"Calma/Disa aktarma"),
+				L"Reprodução/Exportacao", L"Afspeelen/Export", L"Odtwarzanie/Eksport", L"Calma/Disa aktarma"),
 			LL14(L"ギャップレス、相関メーター、書き出しリミット／True Peak。", L"Gapless, correlation meter, export limit / True Peak.", L"Sans silence, correlometre, limites d'export / True Peak.", L"Senza gap, correlazione, limiti export / True Peak.", L"Sin pausa, correlacion, limites de exportacion / True Peak.", L"갭리스, 상관 미터, 내보내기 리밋/True Peak.", L"无缝、相关表、导出限制/True Peak。", L"بدون فجوة ومقياس الترابط وحدود التصدير/True Peak.", L"Без паузы, корреляция, лимиты экспорта / True Peak.", L"Luckenlos, Korrelation, Exportlimit / True Peak.", L"Sem intervalo, correlacao, limites de exportacao / True Peak.", L"Naadloos, correlatie, exportlimiet / True Peak.", L"Bez przerw, korelacja, limit eksportu / True Peak.", L"Bosluksuz, korelasyon, disa aktarma limiti / True Peak."));
 		if (playSub) {
 			playSub->AddCheck(IDM_PT_GAPLESS,
@@ -1274,19 +1274,19 @@ void CProToolsDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 					L"Medidor correlacao", L"Correlatiemeter", L"Miernik korelacji", L"Faz korelasyon"),
 				savedata.pro_corr_meter != 0,
 				LL14(L"ステレオ位相相関を表示します（-1…+1）。", L"Show stereo phase correlation (-1…+1).",
-					L"Afficher la correlation de phase stereo (-1…+1).", L"Mostra la correlazione di fase stereo (-1…+1).",
+					L"Afficher la corrélation de phase stéréo (-1…+1).", L"Mostra la correlazione di fase stereo (-1…+1).",
 					L"Mostrar correlacion de fase estereo (-1…+1).", L"스테레오 위상 상관을 표시합니다(-1…+1).",
 					L"显示立体声相位相关（-1…+1）。", L"عرض ترابط الطور الاستريو (-1…+1).",
 					L"Показывать фазовую корреляцию стерео (-1…+1).", L"Stereo-Phasenkorrelation anzeigen (-1…+1).",
 					L"Mostrar correlacao de fase stereo (-1…+1).", L"Stereo-fasecorrelatie tonen (-1…+1).",
-					L"Pokaz korelacje fazy stereo (-1…+1).", L"Stereo faz korelasyonunu goster (-1…+1)."));
+					L"Pokaż korelacje fazy stereo (-1…+1).", L"Stereo faz korelasyonunu göster (-1…+1)."));
 			playSub->AddCheck(IDM_PT_EXPLIMIT,
 				LL14(L"書き出しリミット", L"Export limit", L"Limite export", L"Limite export", L"Limite exportacion",
 					L"내보내기 리밋", L"导出限制", L"حد التصدير", L"Лимит экспорта", L"Exportlimit",
 					L"Limite de exportacao", L"Exportlimiet", L"Limit eksportu", L"Disa aktarma limiti"),
 				savedata.pro_export_limit != 0,
 				LL14(L"書き出し時のレベル上限を適用してクリップを防ぎます。", L"Apply an export level ceiling to help prevent clipping.",
-					L"Appliquer un plafond de niveau a l'export pour eviter le clipping.", L"Applica un tetto di livello in export per evitare clipping.",
+					L"Appliquer un plafond de niveau à l'export pour eviter le clipping.", L"Applica un tetto di livello in export per evitare clipping.",
 					L"Aplicar un tope de nivel al exportar para evitar clipping.", L"내보내기 레벨 상한을 적용해 클리핑을 막습니다.",
 					L"导出时应用电平上限以防削波。", L"تطبيق سقف مستوى عند التصدير لمنع القص.",
 					L"Применять потолок уровня при экспорте против клиппинга.", L"Pegeldeckel beim Export gegen Clipping anwenden.",
@@ -1298,7 +1298,7 @@ void CProToolsDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 					L"Limite True Peak", L"True Peak-limiet", L"Limit True Peak", L"True Peak limiti"),
 				savedata.pro_export_tp != 0,
 				LL14(L"書き出しで True Peak を制限して過大ピークを抑えます。", L"Limit True Peak on export to curb inter-sample peaks.",
-					L"Limiter le True Peak a l'export pour freiner les pics.", L"Limita il True Peak in export per contenere i picchi.",
+					L"Limiter le True Peak à l'export pour freiner les pics.", L"Limita il True Peak in export per contenere i picchi.",
 					L"Limitar True Peak al exportar para contener picos.", L"내보내기에서 True Peak를 제한해 과도 피크를 줄입니다.",
 					L"导出时限制 True Peak 以抑制过冲峰值。", L"تقييد True Peak عند التصدير لكبح الذروات.",
 					L"Ограничивать True Peak при экспорте от пиков.", L"True Peak beim Export begrenzen gegen Spitzen.",

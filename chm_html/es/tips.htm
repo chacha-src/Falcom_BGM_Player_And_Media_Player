@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Unos pequeños trucos</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Contenido</a></div>
+<div class="langbar"><a href="../ja/tips.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/tips.htm">English</a> &nbsp;|&nbsp; <a href="../fr/tips.htm">Français</a> &nbsp;|&nbsp; <a href="../it/tips.htm">Italiano</a> &nbsp;|&nbsp; <b>Español</b> &nbsp;|&nbsp; <a href="../ko/tips.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/tips.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/tips.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/tips.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/tips.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/tips.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/tips.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/tips.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/tips.htm">Türkçe</a></div>
+
+<h1>Unos pequeños trucos</h1>
+
+<p class="lead">Aquí se han reunido cosas pequeñas que compensan si se conocen. También sirve como sitio donde comprobar cuando algo falle.</p>
+<h2>No hay sonido, o suena raro</h2>
+<dl>
+<dt>Directamente no hay sonido</dt>
+<dd>Compruebe el dispositivo de reproducción de <a href="render.htm">Ajustes de renderizado</a>. Si en el mezclador de Windows esta aplicación está silenciada, al arrancar sale un aviso.</dd>
+<dt>El sonido se corta a trompicones</dt>
+<dd>Agrande el búfer en <a href="render.htm">Ajustes de renderizado</a>. Cuando se usan <a href="crossfade.htm">Fundido cruzado de la reproducción continua</a> o la grabación, la carga es más alta.</dd>
+<dt>Aunque suba el volumen, no basta</dt>
+<dd>El volumen del programa, el máster de <a href="eq.htm">Ecualizador y modelos de entorno</a> y el volumen ampliado son sistemas distintos. Compruebe los tres.</dd>
+<dt>El sonido está velado, o se ha quedado un efecto raro</dt>
+<dd>Mire si ha quedado puesto un filtro o Kill de <a href="djpad.htm">Jugar con el pad de DJ</a>, y si está aplicado un modelo de entorno de <a href="eq.htm">Ecualizador y modelos de entorno</a>.</dd>
+<dt>En mono el sonido queda pobre</dt>
+<dd>Mire el balance izquierda-derecha de <a href="protools.htm">Herramientas para dar forma al sonido</a> y ajuste la amplitud.</dd>
+</dl>
+<h2>No se encuentra el tema</h2>
+<ul>
+<li>Si es BGM de un juego, compruebe <a href="folder-setup.htm">Configurar las carpetas de los juegos</a>.</li>
+<li>La marca de ausencia de la lista se puede corregir de una vez en la comprobación de archivos ausentes de <a href="playlist.htm">Usar las listas de reproducción</a>.</li>
+<li>Mire si ha cambiado la letra de unidad de un disco externo.</li>
+</ul>
+<h2>Relaciones que conviene recordar</h2>
+<ul>
+<li><a href="bpm.htm">Medir el BPM</a> → la rejilla de pulsos, los segundos de <a href="crossfade.htm">Fundido cruzado de la reproducción continua</a>, y los ± pulsos de <a href="djpad.htm">Jugar con el pad de DJ</a>.</li>
+<li>Confirmar la tonalidad → candidatos del tema siguiente por afinidad Camelot, y la propuesta de EQ a partir de la tonalidad.</li>
+<li><a href="tags.htm">Editar etiquetas</a> → la obtención por la red de <a href="lyrics.htm">Mostrar la letra</a>, y las condiciones de <a href="smart-lib.htm">Listas inteligentes y el árbol de la fonoteca</a>.</li>
+<li><a href="mp-cues.htm">Cues, A-B y tempo de práctica</a> → el recorte con el paquete de material A-B / cues.</li>
+<li><a href="prompt.htm">Mover el tema con el prompt de interpretación</a> → se pasa al archivo con «Aplicar la ejecución del prompt» de <a href="export.htm">Exportación de audio (WAV / mp3 / FLAC)</a>.</li>
+<li><a href="sasami-composer.htm">Compositor Sasami☆Mi</a> → <a href="sasami-arrange.htm">Acompañamiento automático</a> → lista de reproducción → <a href="kpi.htm">kbsasami</a> → <a href="midi-monitor.htm">Monitor de FM/MIDI</a> (en FM, el teclado; en MIDI, 32 partes).</li>
+<li>La primera vez que se abre <a href="games.htm">Extras</a> entran las imágenes y la música → <a href="tactics.htm">Táctica Raira X</a> se prepara en la base y sale al campo.</li>
+</ul>
+<h2>Lo que se recuerda por tema</h2>
+<p>El BPM, el desfase del pulso y la tonalidad se guardan por tema en <code>SongParams.dat</code>, y vuelven la próxima vez que se reproduce.</p>
+<p>Los ajustes de volumen, de EQ y otros, si se pone en ON «Guardar ajustes por tema», se guardan en el tema que lleva ★. Al quitar la marca, primero se guardan en ese tema los ajustes de ese momento y después se desactiva.</p>
+<h2>Cuando se ha borrado sin querer</h2>
+<p>Si ha borrado una fila de la lista, con «Deshacer el borrado» del clic derecho se puede volver solo un paso. No se pueden deshacer varios pasos, así que ejecútelo en cuanto se dé cuenta.</p>
+<div class="tip"><span class="label">Consejo</span>
+<p>Si se pierde dentro de la pantalla, primero haga clic derecho en ese sitio. Sale la lista de lo que se puede hacer ahí. «Guía de uso» también está en casi todos los menús del clic derecho. Véase <a href="help-buttons.htm">Guía del botón «?» en cada ventana</a>.</p>
+</div>
+<div class="related"><span class="label">Véase también</span><ul><li><a href="help-buttons.htm">Guía del botón «?» en cada ventana</a></li><li><a href="render.htm">Ajustes de renderizado</a></li><li><a href="playlist.htm">Usar las listas de reproducción</a></li><li><a href="bpm.htm">Medir el BPM</a></li><li><a href="update.htm">Buscar actualizaciones</a></li><li><a href="sasami-composer.htm">Compositor Sasami☆Mi</a></li><li><a href="tactics.htm">Táctica Raira X</a></li><li><a href="games.htm">Los pasatiempos extra</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="help-buttons.htm">Guía del botón «?» en cada ventana</a></span>
+<span class="next">Siguiente: <a href="update.htm">Buscar actualizaciones</a> &#187;</span>
+<span class="up"><a href="index.htm">Contenido</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reproductor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

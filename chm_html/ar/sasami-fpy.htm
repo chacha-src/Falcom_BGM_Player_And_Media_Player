@@ -1,0 +1,111 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ar" dir="rtl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>أوامر SASAMI .fpy (كلها)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">المحتويات</a></div>
+<div class="langbar"><a href="../ja/sasami-fpy.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-fpy.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-fpy.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-fpy.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-fpy.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-fpy.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-fpy.htm">中文</a> &nbsp;|&nbsp; <b>العربية</b> &nbsp;|&nbsp; <a href="../ru/sasami-fpy.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-fpy.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-fpy.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-fpy.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-fpy.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-fpy.htm">Türkçe</a></div>
+
+<h1>أوامر SASAMI .fpy (كلها)</h1>
+
+<p class="lead">نضع كل الأوامر المتاحة في .fpy الكلاسيكي الذي يقرأه kbsasami (YM2608 OPNA / YM2203 OPN / BEEP). طريقة الصنع في العادة في <a href="sasami-composer.htm">التأليف «Sasami☆Mi»</a>، وأي ملف ينتج في <a href="sasami-files.htm">أي ملف ينتج</a>. الحلقات المتداخلة وMisao PCM وغيرهما في <a href="sasami-fpy2.htm">فرق .fpy2</a>.</p>
+<h2>شكل الملف</h2>
+<p>أول 10 كلمات مؤشرات قنوات (عنوان مطلق 0x1xxx. غير المستخدم 0x10F0). ‏versionWord عند 0x1C هو 0 للكلاسيكي. إذا كان 0x1E يساوي 0xFFFF فـ OPNA من 10 قنوات. اسم المقطع والمؤلف والتعليق Shift-JIS من 0x50 بمقدار 64 بايتًا لكل منها. جسم التدفق من إزاحة الملف قرب 0x100، والأمر أساسًا 3 بايتات.</p>
+<ul>
+<li>المؤشر 0 أو 0x10F0، والوجهة 0xF0، نهاية القناة.</li>
+<li>حين يكون معامل FNEIRO (cmd2) على صورة 0xFE00|رقم يُرقَّع إلى كتلة جرس من 25 بايتًا في نهاية الملف.</li>
+<li>مصدر التشغيل هو «وضع FM في Sasami☆Mi» في قائمة التشغيل أو <code>kbsasami.fmmode</code>. ‏0=BEEP، و1=OPN (FM3+SSG3)، و2=OPNA (الافتراضي).</li>
+</ul>
+<h2>القنوات</h2>
+<p>الداخل يبدأ من 0. ‏<code>#n</code> في النص يبدأ من 1 (<code>#1</code> = ch0).</p>
+<table class="grid">
+<tr><th>الداخل</th><th>النص</th><th>الدور</th></tr>
+<tr><td>0..2</td><td>#1..#3</td><td>FM 1–3 (بنك YM2608 رقم 0)</td></tr>
+<tr><td>3..5</td><td>#4..#6</td><td>SSG A/B/C. مستوى الصوت PSG من 0 إلى 15</td></tr>
+<tr><td>6</td><td>#7</td><td>الإيقاع ($10 في OPNA. في BEEP/OPN استراحة)</td></tr>
+<tr><td>7..9</td><td>#8..#10</td><td>FM 4–6 (بنك OPNA رقم 1. لا يُستخدم في OPN)</td></tr>
+</table>
+<h2>وحدة الإيقاع</h2>
+<p>‏T في cmd9 هو «طول tick واحد = عيّنات Hz الإخراج × T / 1248000». ‏T=0 القيمة الافتراضية. ‏<code>t120</code> / <code>T120</code> في Composer يُحوَّلان إلى هذا T.</p>
+<h2>الأوامر الثنائية (كلها)</h2>
+<p>ما لم يُذكر غير ذلك فـ 3 بايتات <code>[cmd][b1][b2]</code>. الكلمة w1 بالترتيب الصغير.</p>
+<table class="grid">
+<tr><th>cmd</th><th>الاسم</th><th>المعامل</th><th>العمل</th></tr>
+<tr><td>0</td><td>FNOTE</td><td>b1=بايت الطبقة، وb2=الانتظار</td><td>‏key-on لـ FM/SSG. الطبقة: النبل الأعلى = الأوكتاف، والأسفل = اسم النغمة. قناة الإيقاع انتظار فقط.</td></tr>
+<tr><td>1</td><td>FKYU</td><td>b2=الانتظار</td><td>‏key-off ثم صمت.</td></tr>
+<tr><td>2</td><td>FNEIRO</td><td>w1=الجرس</td><td>مدمج 0..31، أو العنوان المطلق لجرس مضمّن من 25 بايتًا. ‏<code>@n</code> في Composer.</td></tr>
+<tr><td>3</td><td>FJUMP</td><td>w1=الوجهة</td><td>قفز غير مشروط. ينتهي عند 0xF0. ‏<code>J</code> في Composer.</td></tr>
+<tr><td>4</td><td>PSGVOL</td><td>b1=0..15</td><td>مستوى صوت SSG. ‏<code>v</code> في <code>#4..#6</code>. في FM يُكتب بإزاحة رقم المسجّل.</td></tr>
+<tr><td>5</td><td>NEXTF</td><td>—</td><td>تخطي قراءة 3 بايتات (قطعة توافق).</td></tr>
+<tr><td>6</td><td>PSGAND</td><td>b1=المسجّل، وb2=القناع</td><td>‏AND لمسجّل SSG.</td></tr>
+<tr><td>7</td><td>PSGOR</td><td>b1=المسجّل، وb2=البت</td><td>‏OR لمسجّل SSG.</td></tr>
+<tr><td>8</td><td>FMOUT / PSGOUT</td><td>b1=المسجّل، وb2=البيانات</td><td>كتابة مباشرة إلى YM (بعد XCHG يعادل AL=data وAH=reg).</td></tr>
+<tr><td>9</td><td>FTMPO</td><td>w1=T</td><td>الإيقاع. <code>t</code> / <code>T</code>.</td></tr>
+<tr><td>10</td><td>FSLR</td><td>b2=الانتظار</td><td>انتظار بلا key-off. ‏<code>@FSLR</code> في Composer (الكتابة أميل إلى .fpy2).</td></tr>
+<tr><td>11</td><td>FVOL</td><td>b1=YM TL</td><td>‏0=كبير، و127=صمت. ‏<code>v</code> في FM.</td></tr>
+<tr><td>12</td><td>FPICH</td><td>b1=A4、b2=A0</td><td>كتابة F-number مباشرة (ليست بالترتيب الصغير).</td></tr>
+<tr><td>13</td><td>بداية الحلقة</td><td>b1=عدد المرات</td><td>عدد المرات إلى المكدس. <code>|:n</code>. المشغّل الكلاسيكي يفترض درجة واحدة.</td></tr>
+<tr><td>14</td><td>نهاية الحلقة</td><td>w1=موضع الرجوع</td><td>ينقص العدد، ويرجع إن بقي. ‏key-off قبل الرجوع. <code>:|</code>.</td></tr>
+<tr><td>15</td><td>PPICH</td><td>b1/b2=الدورة</td><td>كتابة دورة SSG مباشرة (بعد جمع DETUNE).</td></tr>
+<tr><td>16</td><td>FLR</td><td>b1=قناع LR</td><td>البتات العليا من ستيريو $B4. ‏<code>@FLR</code>.</td></tr>
+<tr><td>17</td><td>F2JP</td><td>w1=الوجهة</td><td>‏FJUMP فقط حين يكون OPNA من 10 قنوات. غير ذلك تخطي قراءة.</td></tr>
+<tr><td>18</td><td>FDETUN</td><td>w1</td><td>‏0x8000 هو الوسط. <code>@DETUNE</code>.</td></tr>
+<tr><td>19</td><td>frzmvl</td><td>b1=0..5، وb2=مستوى الصوت</td><td>مستوى صوت جرس الإيقاع (أدنى $18+idx).</td></tr>
+<tr><td>20</td><td>تحريك الإيقاع</td><td>b1=0..5、b2</td><td>البتان العلويان من $18+idx.</td></tr>
+<tr><td>21</td><td>FLFO_DP</td><td>b1=AMS/PMS</td><td>أدنى $B4. النصف الأول من <code>@LFO</code>.</td></tr>
+<tr><td>22</td><td>إذن LFO</td><td>b1</td><td>المسجّل $22. النصف الثاني من <code>@LFO</code>.</td></tr>
+<tr><td>23</td><td>(محجوز)</td><td>—</td><td>في الكلاسيكي لا يفعل شيئًا ويتقدّم 3 بايتات. يُستخدم لـ EX في <a href="sasami-fpy2.htm">.fpy2</a>.</td></tr>
+<tr><td>غير ذلك</td><td>تخطي القراءة</td><td>3 بايتات</td><td>الأمر المجهول يُرمى 3 بايتات وتُتابع. الانتهاء الذي يُعامل فيه cmd كـ 0 في المنتصف هو جانب FNOTE.</td></tr>
+</table>
+<h2>المقابلة مع Composer (الكلاسيكي .fpy)</h2>
+<p>النص／مدوّنة FM تُنزَّل إلى الأوامر أعلاه عند التصريف. إذا كان تداخل الحلقة حتى درجة واحدة، ولم يوجد @ خاص بـ FPY2، صار <b>.fpy</b>.</p>
+<table class="grid">
+<tr><th>Composer / MML</th><th>الأمر الناتج</th><th>ملاحظة</th></tr>
+<tr><td>في البداية <code>OPNA</code> / <code>OPN</code> / <code>;FM</code></td><td>الترويسة 0x1E</td><td>من دونها يسهل أن يُعامل MIDI</td></tr>
+<tr><td><code>#1</code>..<code>#10</code></td><td>تبديل القناة</td><td>يبدأ من 1</td></tr>
+<tr><td><code>cdefgab</code>、<code>+</code>/<code>-</code>、<code>#</code></td><td>cmd0 FNOTE</td><td>الطول <code>l</code> ورقم، والنقطة <code>.</code></td></tr>
+<tr><td><code>r</code>، وفراغ Tick في المدوّنة</td><td>cmd1 FKYU</td><td></td></tr>
+<tr><td><code>^</code></td><td>جمع طول الصوت السابق</td><td>ربطة. الوصل بلا key-off هو ليغاتو .fpy2</td></tr>
+<tr><td><code>t120</code> / <code>T120</code></td><td>cmd9</td><td>متزامن مع Tempo المدوّنة</td></tr>
+<tr><td><code>o4</code>、＜ ＞</td><td>الأوكتاف</td><td>النبل الأعلى من بايت الطبقة</td></tr>
+<tr><td><code>v</code>（FM）</td><td>cmd11 FVOL</td><td>YM TL</td></tr>
+<tr><td><code>v</code>（SSG #4-6）</td><td>cmd4 PSGVOL</td><td>0..15</td></tr>
+<tr><td><code>q90</code></td><td>نسبة البوابة</td><td>تقصير الانتظار الفعلي للنغمة (يُملأ بصمت)</td></tr>
+<tr><td><code>@0</code>..<code>@31</code></td><td>cmd2 FNEIRO</td><td>Voice المدوّنة مثله</td></tr>
+<tr><td><code>|:n</code> … <code>:|</code></td><td>cmd13 / cmd14</td><td>أصلي بلا نشر. التداخل من درجتين فأكثر هو .fpy2</td></tr>
+<tr><td><code>｛:n … ｝:</code>（MICP）</td><td>يُنشر في النص</td><td>الكلاسيكي .fpy يصف نتيجة التكرار</td></tr>
+<tr><td><code>Q</code></td><td>نقطة الحلقة اللينة</td><td>‏<code>J</code> اللاحق يقفز FJUMP إلى هنا</td></tr>
+<tr><td><code>J</code></td><td>cmd3 FJUMP</td><td>إذا لم يوجد Q فرأس القناة</td></tr>
+<tr><td><code>@SVIB</code> / <code>@STREM</code> / <code>@SPAN</code> / <code>@SPORTA</code></td><td>تفصيل الطبقة ومستوى الصوت والتحريك (عمود cmd12/11/16)</td><td>لا يُخرج opcode جديدًا. الصيغة لا تتغيّر أيضًا. ينطق حتى في المشغّل القديم</td></tr>
+<tr><td><code>;</code> / <code>//</code></td><td>إزالة</td><td></td></tr>
+<tr><td><code>|</code> <code>~</code> <code>$</code> وغيرها</td><td>تجاهل</td><td>للتخطيط</td></tr>
+</table>
+<h2>تنبيهات التشغيل</h2>
+<ul>
+<li>مراقب FM (<a href="midi-monitor.htm">مراقب FM/MIDI</a>) يفرّغ إلى %TEMP%\ogg_kbsasami\ حين يكون <code>kbsasami.raira=1</code>. ‏BEEP خارج النطاق.</li>
+<li>شكل موجة الإيقاع هو <code>ym2608_adpcm_rom.bin</code> في مجلد الملحق أو <code>2608_*.WAV</code>.</li>
+<li>يتجاهل cmd المجهول، فيتقدّم حتى في تدفق تالف. إذا كانت الوجهة هي نفسها توقف.</li>
+</ul>
+<div class="tip"><span class="label">تلميح</span>
+<p>‏Save As في المدوّنة يختار .fpy / .fpy2 تلقائيًا من عمق تداخل الحلقة. حتى لو غيّرت الامتداد يدويًا فقط، إذا بقي versionWord يساوي 0 عُومل كلاسيكيًا.</p>
+</div>
+<div class="note"><span class="label">تنبيه</span>
+<p>‏cmd10 / 16 / 18 / 21 / 22 موجودة في FPY الكلاسيكي أيضًا. لكن Composer إذا وجد <code>@FSLR</code> <code>@FLR</code> <code>@DETUNE</code> <code>@LFO</code> جعله <a href="sasami-fpy2.htm">.fpy2</a> من جانب الأمان.</p>
+</div>
+<div class="related"><span class="label">انظر أيضًا</span><ul><li><a href="sasami-composer.htm">التأليف «Sasami☆Mi»</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — الفرق عن .fpy</a></li><li><a href="sasami-mpy.htm">أوامر SASAMI .mpy (كلها)</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — الفرق عن .mpy</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — الفرق عن .mpw2</a></li><li><a href="kpi.htm">زيادة الصيغ المدعومة بملحقات KPI</a></li><li><a href="formats.htm">الصيغ والعناوين المدعومة</a></li><li><a href="midi-monitor.htm">مراقب FM/MIDI</a></li><li><a href="vst-midi.htm">تشغيل .mid بمصدر VST</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; السابق: <a href="sasami-mml-ext.htm">أوامر SASAMI MML الموسَّعة</a></span>
+<span class="next">التالي: <a href="sasami-fpy2.htm">SASAMI .fpy2 — الفرق عن .fpy</a> &#187;</span>
+<span class="up"><a href="index.htm">المحتويات</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">مشغّل الوسائط Raira (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

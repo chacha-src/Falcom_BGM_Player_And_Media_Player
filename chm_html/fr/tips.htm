@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Quelques astuces</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommaire</a></div>
+<div class="langbar"><a href="../ja/tips.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/tips.htm">English</a> &nbsp;|&nbsp; <b>Français</b> &nbsp;|&nbsp; <a href="../it/tips.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/tips.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/tips.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/tips.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/tips.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/tips.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/tips.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/tips.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/tips.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/tips.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/tips.htm">Türkçe</a></div>
+
+<h1>Quelques astuces</h1>
+
+<p class="lead">Ici sont rassemblées de petites choses « utiles à savoir ». Cela sert aussi de liste de vérifications quand on est bloqué.</p>
+<h2>Pas de son, ou un son bizarre</h2>
+<dl>
+<dt>Pas de son du tout</dt>
+<dd>Vérifiez le périphérique de lecture de <a href="render.htm">Réglages de rendu</a>. Si le mixeur Windows a mis cette application en sourdine, un avertissement s'affiche au démarrage.</dd>
+<dt>Le son se coupe par à-coups</dt>
+<dd>Agrandissez le tampon dans <a href="render.htm">Réglages de rendu</a>. Avec <a href="crossfade.htm">le fondu enchaîné de la lecture continue</a> ou un enregistrement, la charge est plus haute.</dd>
+<dt>Monter le volume ne suffit pas</dt>
+<dd>Le volume du logiciel, le niveau maître de <a href="eq.htm">Égaliseur et modèles d'environnement</a>, et le volume étendu sont des voies distinctes. Vérifiez les trois.</dd>
+<dt>Le son est sourd, ou un effet étrange reste appliqué</dt>
+<dd>Regardez si un filtre ou un Kill de <a href="djpad.htm">Jouer avec le pad DJ</a> est resté, et si un modèle d'environnement de <a href="eq.htm">Égaliseur et modèles d'environnement</a> est appliqué.</dd>
+<dt>En mono, le son est maigre</dt>
+<dd>Regardez l'équilibre gauche-droite de <a href="protools.htm">Outils pour mettre le son en forme</a>, et ajustez la largeur.</dd>
+</dl>
+<h2>Le morceau est introuvable</h2>
+<ul>
+<li>Pour un BGM de jeu, vérifiez <a href="folder-setup.htm">Réglage des dossiers de jeu</a>.</li>
+<li>La marque de fichier manquant de la liste se corrige d'un bloc dans la vérification des fichiers manquants de <a href="playlist.htm">Utiliser la liste de lecture</a>.</li>
+<li>Regardez si la lettre du lecteur externe a changé.</li>
+</ul>
+<h2>Des liens utiles à retenir</h2>
+<ul>
+<li><a href="bpm.htm">Mesurer le BPM</a> → grille de temps, secondes de <a href="crossfade.htm">le fondu enchaîné de la lecture continue</a>, ± temps de <a href="djpad.htm">Jouer avec le pad DJ</a></li>
+<li>Tonalité confirmée → candidats du morceau suivant par l'affinité Camelot, proposition d'égaliseur selon la tonalité</li>
+<li><a href="tags.htm">Modifier les balises</a> → récupération en ligne de <a href="lyrics.htm">Afficher les paroles</a>, conditions de <a href="smart-lib.htm">Listes intelligentes et arbre de la bibliothèque</a></li>
+<li><a href="mp-cues.htm">Repères, A-B et tempo d'exercice</a> → découpe par le pack de matériaux A-B et de repères</li>
+<li><a href="prompt.htm">Animer le morceau avec les consignes</a> → « Appliquer l'exécution des consignes » de <a href="export.htm">Export audio (WAV / mp3 / FLAC)</a> le reporte dans le fichier</li>
+<li><a href="sasami-composer.htm">Compositeur « Sasami☆Mi »</a> → <a href="sasami-arrange.htm">accompagnement automatique</a> → liste de lecture → <a href="kpi.htm">kbsasami</a> → <a href="midi-monitor.htm">Moniteur FM/MIDI</a> (le FM, c'est le clavier ; le MIDI, ce sont 32 parties)</li>
+<li><a href="games.htm">Bonus</a> au premier lancement installe images et morceaux → <a href="tactics.htm">Tactique « Raira X »</a> se prépare à la base, puis sort</li>
+</ul>
+<h2>Ce qui se retient morceau par morceau</h2>
+<p>Le BPM, le décalage de temps et la tonalité sont enregistrés par morceau dans <code>SongParams.dat</code>, et reviennent à la lecture suivante.</p>
+<p>Les réglages de volume, d'égaliseur, etc. s'enregistrent sur les morceaux marqués d'une étoile quand « Enregistrer les réglages par morceau » est activé. Quand on décoche, les réglages de ce moment sont d'abord enregistrés sur ce morceau, puis cela se désactive.</p>
+<h2>Quand on a effacé par mégarde</h2>
+<p>Si une ligne de la liste a été effacée, « Annuler la suppression » du clic droit ne ramène qu'un seul niveau. On ne revient pas de plusieurs niveaux : dès que l'on s'en aperçoit, faites-le tout de suite.</p>
+<div class="tip"><span class="label">Conseil</span>
+<p>Perdu dans un écran, commencez par un clic droit sur place. Ce que l'on peut y faire s'affiche en liste. « Guide d'utilisation » est aussi dans la plupart des menus du clic droit. Voir <a href="help-buttons.htm">Guide du « ? » sur chaque écran</a>.</p>
+</div>
+<div class="related"><span class="label">Voir aussi</span><ul><li><a href="help-buttons.htm">Guide du « ? » sur chaque écran</a></li><li><a href="render.htm">Réglages de rendu</a></li><li><a href="playlist.htm">Utiliser la liste de lecture</a></li><li><a href="bpm.htm">Mesurer le BPM</a></li><li><a href="update.htm">Recherche de mises à jour</a></li><li><a href="sasami-composer.htm">Compositeur « Sasami☆Mi »</a></li><li><a href="tactics.htm">Tactique « Raira X »</a></li><li><a href="games.htm">Les jeux bonus</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Précédent: <a href="help-buttons.htm">Guide du « ? » sur chaque écran</a></span>
+<span class="next">Suivant: <a href="update.htm">Recherche de mises à jour</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommaire</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lecteur « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

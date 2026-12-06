@@ -1,0 +1,154 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI MML genişletilmiş komutlar</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/sasami-mml-ext.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mml-ext.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mml-ext.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mml-ext.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mml-ext.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mml-ext.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mml-ext.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mml-ext.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mml-ext.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mml-ext.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mml-ext.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mml-ext.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mml-ext.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>SASAMI MML genişletilmiş komutlar</h1>
+
+<p class="lead">SASAMIM.HLP'nin genişletilmiş komutlarıdır. Baş <code>@</code> veya <code>$</code>, ilke yarım genişlik büyük harftir. Ses dizisi ve standart komutlar <a href="sasami-mml.htm">MML (MICP)</a>dir. ※ işaretli komutlar, eski yardımda çıkarıldıktan sonra 16'lıktan 64'lüğe kadar ve daha uzun sus alındığını söyler.</p>
+<div class="note"><span class="label">Not</span>
+<p>Sağ uç şimdiki metin Composer'dır. "Atar" argümanıyla birlikte atlar. <code>@</code> sayısı program numarası, <code>@V</code> ses düzeyi, <code>@P</code> perde, <code>@R</code> ile <code>@r</code> aynı 3 tamsayı komut olarak kalır. <code>$</code> komutları MIDI'ye çıkar. Komut olmayan yalnızca <code>$</code> ayraç olarak atlanır. Adlı <code>@PROG</code> <code>@BANK</code> <code>@CC</code> <code>@DRUM</code>, <a href="sasami-composer.htm">Composer</a> yazımıdır, bu tablonun 1 harfli komutundan ayrıdır.</p>
+</div>
+<h2>@ ses düzeyi, ses rengi, banka</h2>
+<table class="grid">
+<tr><th>Komut</th><th>Aralık</th><th>Başlangıç</th><th>Anlam</th><th>Şimdi</th></tr>
+<tr><td><code>@M n</code> ※</td><td>0～127</td><td>127</td><td>Master ses düzeyi. Ses kaynağının tümü.</td><td>Atar</td></tr>
+<tr><td><code>@N n</code></td><td>0～127</td><td>100</td><td>Nota ses düzeyi.</td><td>Çıkarır (hız. <code>v</code> ile aynı)</td></tr>
+<tr><td><code>@E n</code></td><td>0～127</td><td>127</td><td>Ekspresyon. Part ses düzeyi 127 sayılarak ince ayar.</td><td>Atar</td></tr>
+<tr><td><code>@N[:m][:k][:l]</code></td><td>1～128</td><td>1</td><td>Ses rengi. Atlama yoksa n=88, m=55, k=XG, l=GM. Tümü atlanırsa 55/88/XG/GM aynı numaradır. Yalnızca k atlanırsa n=88, m=55, XG ve GM m'dir. Lv2, @88Pro:88:XG:GM'dir. Örnek <code>@10</code>, <code>@5:8</code>, <code>@1:2:3</code>.</td><td><code>@sayı</code> ve <code>@sayı:sayı</code> programdır</td></tr>
+<tr><td><code>@V n[:m][:k][:l]</code></td><td>0～127</td><td>117</td><td>İz ses düzeyi. m ve k atlaması ses rengiyle aynı.</td><td>Çıkarır (ilk sayı)</td></tr>
+<tr><td><code>@B n[:m][:k][:l]</code></td><td>0～127</td><td>0</td><td>Banka (CC0). Ses renginden sonra etki etmez. Önce banka, sonra ses rengi.</td><td>Atar. <code>@BANK</code></td></tr>
+<tr><td><code>@~ n</code></td><td>0～127</td><td>0</td><td>Modülasyon. Büyük oldukça genlik büyüktür.</td><td>Atar</td></tr>
+</table>
+<h2>@ perde</h2>
+<p>Mutlak değer 0–16383, orta 8192'dir. Eski yardım 4 oktavlık der. Yarım sesin sayıları alttaki tablodadır. Göreli değişim 16383'ü aşmaz, 0'ın altına inmez denir.</p>
+<table class="grid">
+<tr><th>Komut</th><th>Aralık</th><th>Başlangıç</th><th>Anlam</th><th>Şimdi</th></tr>
+<tr><td><code>@P n</code></td><td>0～16383</td><td>8192</td><td>Perde bükmesinin mutlak değeri.</td><td>Çıkarır</td></tr>
+<tr><td><code>@^ n</code></td><td>0～</td><td>—</td><td>Şimdiki yerden n kadar yükseltir. Açılan döngüyle birleşir. Örnek <code>C4 ｛:48 @^4 ^64 :}</code>, dörtlükten sonra noktalı ikilik boyunca 64'lük adımla 4'er yükselir.</td><td>Atar</td></tr>
+<tr><td><code>@v n</code></td><td>0～</td><td>—</td><td>n kadar alçaltır. Örnek <code>C4 ｛:48 @v4 ^64 :}</code>.</td><td><code>@v</code> ses düzeyi olur</td></tr>
+</table>
+<h2>@ davul, harita, aktarım</h2>
+<table class="grid">
+<tr><th>Komut</th><th>Aralık</th><th>Başlangıç</th><th>Anlam</th><th>Şimdi</th></tr>
+<tr><td><code>@D n</code> ※</td><td>0, 1, 2</td><td>0 (10. part 1'dir)</td><td>Davul izni. 0 olağan, 1 ve 2 davul haritası. XG'de 1 de 2 de aynıdır. Lv2 XG: 0 ses rengi, 1=127, 48=Ex, 64=SFX, 126=SFX-K, 127=Drum.</td><td>Atar. <code>@DRUM 1</code> / <code>0</code></td></tr>
+<tr><td><code>@W n</code></td><td>0～3</td><td>0</td><td>SC-55 haritası (88/88Pro). Lv1: 0=55, 1=88. Lv2: 0 öntanımlı, 1=55, 2=88, 3=88Pro. Lv1 ile Lv2'de anlam farklıdır.</td><td>Atar</td></tr>
+<tr><td><code>@K n</code></td><td>52～76</td><td>64</td><td>Ton. 64 aktarımsız, 65 +1, 63 −1'dir. Parçanın ortasında da olur.</td><td>Atar</td></tr>
+</table>
+<h2>@ GS / XG efekti</h2>
+<table class="grid">
+<tr><th>Komut</th><th>Argüman</th><th>Anlam</th><th>Şimdi</th></tr>
+<tr><td><code>@R n:m:k</code> ※</td><td>n 0～7、m/k 0～127</td><td>GS reverb. n makro, m LEVEL, k TIME. XG'de numara çevrilir.</td><td>3 tamsayı olarak kalır</td></tr>
+<tr><td><code>@C n:m:k</code> ※</td><td>Aynı</td><td>GS chorus. m LEVEL, k RATE. XG'de numara çevrilir.</td><td>Atar</td></tr>
+<tr><td><code>@＜ n</code> ※</td><td>0～127</td><td>Atak oranı. Eski yardım açıklamayı atlar.</td><td>Derlenemez</td></tr>
+<tr><td><code>@＞ n</code> ※</td><td>0～127</td><td>Bırakma oranı. Aynı.</td><td>Derlenemez</td></tr>
+<tr><td><code>@S n</code> ※</td><td>0～127</td><td>Yumuşak. Aynı.</td><td>Atar</td></tr>
+<tr><td><code>@H n</code> ※</td><td>0～127</td><td>Sert. Aynı.</td><td>Atar. Baştaki <code>H n</code> ayrı komuttur</td></tr>
+</table>
+<h3>Ses renginin ince ayarı</h3>
+<p>Eski yardımın başlığı <code>@</code> ardından madde ve değerdir. Madde n 0–7, değer m 14–114'tür (64 sıfırdır, −50–+50). Şimdiki <code>@sayı</code> program numarası olduğu için bu ince ayar olarak kalmaz.</p>
+<table class="grid">
+<tr><th>n</th><th>Madde</th></tr>
+<tr><td>0</td><td>Vibrato oranı</td></tr>
+<tr><td>1</td><td>Vibrato derinliği</td></tr>
+<tr><td>2</td><td>Vibrato gecikmesi</td></tr>
+<tr><td>3</td><td>TVF kesimi</td></tr>
+<tr><td>4</td><td>TVF rezonansı</td></tr>
+<tr><td>5</td><td>TVF/TVA atak</td></tr>
+<tr><td>6</td><td>TVF/TVA sönüş</td></tr>
+<tr><td>7</td><td>TVF/TVA bırakma</td></tr>
+</table>
+<h3>Davul sesinin ince ayarı @r</h3>
+<p>Eski yardım <code>@r n:m:k</code>dir. m tuş numarasıdır, <code>O3C</code> 36'dır. Şimdiki Composer <code>@r</code> değerini <code>@R</code> ile aynı 3 tamsayı komut yapar.</p>
+<table class="grid">
+<tr><th>n</th><th>k'nin anlamı</th></tr>
+<tr><td>0</td><td>Perde. 0–127, 64 sıfırdır. −64–+64 yarım ses</td></tr>
+<tr><td>1</td><td>Düzey. 0–127</td></tr>
+<tr><td>2</td><td>Pan. 0 rastgele, 1–64–127 sol–orta–sağ</td></tr>
+<tr><td>3</td><td>Reverb gönderimi. 0–127</td></tr>
+<tr><td>4</td><td>Chorus gönderimi. 0–127</td></tr>
+</table>
+<h2>@ exclusive ve CC</h2>
+<p>Tek satıra yazılır. Onaltılık 2 basamak. Ayraç virgül veya boşluk, olmasa da olur. 0–9 ve A–F. Sondaki sağlama toplamı ve F7'yi derleyici ekler. Veride FF kullanılmaz (derleyici EOE için kullanır).</p>
+<ul>
+<li><code>@(10,20,30,40,50,60,7F,1F)</code> …… GS sabittir. Baştaki F0 41 10 42 12 kendiliğindendir. Yalnızca adres ve veri yazılır. ※</li>
+<li><code>@(M01:F0,41,10,45,12:10,00,00,35,35)</code> …… kipli. 0=55 (88Pro), 1=88, 2=XG. Birden çok olabilir. <code>@(M0:</code> yalnızca 55, <code>@(M02:</code> 55 ve XG. Baş ile adresin sınırı <code>:</code>dir. Sağlama toplamı ve F7 kendiliğindendir. ※</li>
+<li><code>@(B01,30)</code> veya <code>@(B 01,30)</code> …… CC. Bn kendiliğindendir, numara ve değer yazılır. Örnek modülasyon 0x30'dur. ※</li>
+</ul>
+<p>Bu <code>@(</code> değerleri şimdiki Composer'da <code>@</code> komutu olarak geçmez. SysEx <code>@EX</code>, istenen CC <code>@CC</code>dir.</p>
+<h2>$ komutları</h2>
+<p>Baş <code>$</code>dir. Büyük harf. Composer hız, CC ve GS/XG SysEx olarak çıkarır. <code>$M</code>, çalmadaki ses kaynağı kipi uyuşunca o partın devamını durdurur. <code>$CG</code> TIME sütununun GS'te adresi olmadığı için alınır ama çıkarılmaz. Komut biçiminde olmayan yalnızca <code>$</code> ayraç olarak atlanır.</p>
+<table class="grid">
+<tr><th>Komut</th><th>Aralık</th><th>Anlam</th></tr>
+<tr><td><code>$( n</code></td><td>1～99</td><td>Hızı @N'den n alçaltır. 0–127 denetimi yapmaz. Örnek <code>@N100 C $(20 C</code></td></tr>
+<tr><td><code>$) n</code></td><td>1～99</td><td>n yükseltir. Örnek <code>@N100 C $)20 C</code></td></tr>
+<tr><td><code>$M n</code></td><td>0～3</td><td>O kipte çıkarmaz. 0=55 (88Pro), 1=88, 2=XG, 3=GM (GM2, Windows sürümünden). <code>$M0$M1</code> 55 ve 88'i durdurur.</td></tr>
+<tr><td><code>$L</code> / <code>$l</code></td><td>—</td><td>88Pro legato açık / kapalı. Ses adının arkasında : olan ses. Örnek <code>C $L DEFGAB $l</code></td></tr>
+<tr><td><code>$I n</code></td><td>0, 1</td><td>88Pro EFX. 0 kapalı, 1 açık.</td></tr>
+<tr><td><code>$(I n:m,…)</code></td><td>n 0～64</td><td>88Pro EFX. 0 Thru, 1–64 numaradır. Parametre küçük numaradan. Atlama boşluktur (<code>,,</code>). Sayı uyuşmazsa hata. Çalıştıktan sonra $+ ve $# kullanılabilir (CC16 ve CC17).</td></tr>
+<tr><td><code>$+ n</code> / <code>$# n</code></td><td>0～127</td><td>EFX'in + parametresi / # parametresi. Başlangıç 0.</td></tr>
+</table>
+<h3>$(I yazımı</h3>
+<ul>
+<li><code>$(I37)</code> …… EFX 37 (OD→Delay). Parametreler başlangıç değeridir.</li>
+<li><code>$(I37:50,,02,01,30,)</code> …… Drive 50, pan atlanır, Amp 2, gecikme zamanı 30. Kalan atlanır.</li>
+<li><code>$(I37:50,40,02,01,30,40,7f,40,40,40,7f)</code> …… parametrelerin tümü yazılır.</li>
+</ul>
+<h3>GS / XG'yi topluca yazma</h3>
+<p>Atlama <code>,,</code>dir. GS türü ondalık, XG türü onaltılık 2 basamaktır (<code>$(I</code> ile aynı). 0 numarası kullanılamaz.</p>
+<table class="grid">
+<tr><th>Komut</th><th>İçerik</th></tr>
+<tr><td><code>$RG(...)</code></td><td>GS reverb. Macro, PRE-LPF, LEVEL, TIME, DELAY FEEDBACK, PREDELAY[88]</td></tr>
+<tr><td><code>$CG(...)</code></td><td>GS chorus. Macro, PRE-LPF, LEVEL, TIME, FEEDBACK, DELAY, RATE, DEPTH, SEND Rev, SEND Del[88]</td></tr>
+<tr><td><code>$VG(...)</code></td><td>GS delay (88 ve üzeri). Macro, PRE-LPF, T.Center, T.R.Left, T.R.Right, L.Center, L.Left, L.Right, LEVEL, FEEDBACK, SEND Rev</td></tr>
+<tr><td><code>$RX(...)</code></td><td>XG reverb. Numara ve 13 parametre. Uyuma göre 1–8. MU80'in 9–12'si de yazılıdır.</td></tr>
+<tr><td><code>$CX(...)</code></td><td>XG chorus. Numara ve 10 parametre. Uyuma göre 1–8.</td></tr>
+<tr><td><code>$VX(...)</code></td><td>XG variation. Parametre sayısı türe göredir. Uyuma göre 1–38. MU80'in 39–44'ü de yazılıdır.</td></tr>
+</table>
+<h2>Perdenin sayıları</h2>
+<p>Eski yardım "1 yarım ses 341.333 Hz, referans 8192 Hz" diye yazar. Birimin adı Hz'dir ama girilen değer <code>@P</code>nin 0–16383 aralığıdır. 8192 ortadaki do'dur. Parantez referansı C yapan nota adı, sayı yarım ses farkıdır.</p>
+<pre class="fig">Yarım ses  +24   +12    +0    -12    -24
+Ses        C     C      C     C      C
+@P        16383 12287  8192  4095    0
+
+Komşu yarım ses yaklaşık 341.33'tür. Örnek: +1 (C#) = 8533, −1 (B) = 7850.</pre>
+<table class="grid">
+<tr><th>Yarım ses</th><th>@P</th><th>Yarım ses</th><th>@P</th><th>Yarım ses</th><th>@P</th></tr>
+<tr><td>+24</td><td>16383</td><td>+8</td><td>10922</td><td>−8</td><td>5461</td></tr>
+<tr><td>+23</td><td>16042</td><td>+7</td><td>10571</td><td>−9</td><td>5119</td></tr>
+<tr><td>+22</td><td>15701</td><td>+6</td><td>10239</td><td>−10</td><td>4778</td></tr>
+<tr><td>+21</td><td>15359</td><td>+5</td><td>9898</td><td>−11</td><td>4437</td></tr>
+<tr><td>+20</td><td>15018</td><td>+4</td><td>9557</td><td>−12</td><td>4095</td></tr>
+<tr><td>+19</td><td>14677</td><td>+3</td><td>9215</td><td>−13</td><td>3754</td></tr>
+<tr><td>+18</td><td>14335</td><td>+2</td><td>8874</td><td>−14</td><td>3413</td></tr>
+<tr><td>+17</td><td>13994</td><td>+1</td><td>8533</td><td>−15</td><td>3071</td></tr>
+<tr><td>+16</td><td>13653</td><td>0</td><td>8192</td><td>−16</td><td>2730</td></tr>
+<tr><td>+15</td><td>13311</td><td>−1</td><td>7850</td><td>−17</td><td>2389</td></tr>
+<tr><td>+14</td><td>12970</td><td>−2</td><td>7509</td><td>−18</td><td>2047</td></tr>
+<tr><td>+13</td><td>12629</td><td>−3</td><td>7167</td><td>−19</td><td>1706</td></tr>
+<tr><td>+12</td><td>12287</td><td>−4</td><td>6826</td><td>−20</td><td>1365</td></tr>
+<tr><td>+11</td><td>11946</td><td>−5</td><td>6485</td><td>−21</td><td>1023</td></tr>
+<tr><td>+10</td><td>11605</td><td>−6</td><td>6143</td><td>−22</td><td>682</td></tr>
+<tr><td>+9</td><td>11263</td><td>−7</td><td>5802</td><td>−23</td><td>341</td></tr>
+<tr><td></td><td></td><td></td><td></td><td>−24</td><td>0</td></tr>
+</table>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="sasami-mml.htm">SASAMI MML (MICP standardı)</a></li><li><a href="sasami-composer.htm">Beste "Sasami☆Mi"</a></li><li><a href="sasami-mpy.htm">SASAMI .mpy komutları (tümü)</a></li><li><a href="midi-monitor.htm">FM/MIDI izleyici</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="sasami-mml.htm">SASAMI MML (MICP standardı)</a></span>
+<span class="next">Sonraki: <a href="sasami-fpy.htm">SASAMI .fpy komutları (tümü)</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

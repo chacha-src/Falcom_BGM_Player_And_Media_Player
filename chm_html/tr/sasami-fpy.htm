@@ -1,0 +1,111 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .fpy komutları (tümü)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/sasami-fpy.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-fpy.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-fpy.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-fpy.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-fpy.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-fpy.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-fpy.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-fpy.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-fpy.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-fpy.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-fpy.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-fpy.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-fpy.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>SASAMI .fpy komutları (tümü)</h1>
+
+<p class="lead">kbsasami'nin okuduğu klasik .fpy (YM2608 OPNA / YM2203 OPN / BEEP) kullanılabilen komutlarının tümünü koyar. Olağan kuruluş <a href="sasami-composer.htm">Beste "Sasami☆Mi"</a>, hangi dosyanın oluşacağı <a href="sasami-files.htm">Hangi dosya oluşur</a> içindedir. İç içe döngü ve Misao PCM gibi şeyler <a href="sasami-fpy2.htm">.fpy2 farkı</a>dır.</p>
+<h2>Dosyanın biçimi</h2>
+<p>Baştaki 10 word kanal işaretçisidir (mutlak adres 0x1xxx. Kullanılmayan 0x10F0). 0x1C'deki versionWord klasikse 0'dır. 0x1E 0xFFFF ise OPNA 10 kanaldır. Parça adı, yazar ve yorum Shift-JIS ile 0x50'den 64 baytlıktır. Akış gövdesi dosya ofseti 0x100 civarından başlar, komut temelde 3 bayttır.</p>
+<ul>
+<li>İşaretçi 0 veya 0x10F0, atlama hedefi 0xF0 kanal bitişidir.</li>
+<li>FNEIRO (cmd2) işleneni 0xFE00|numara ise dosya sonundaki 25 baytlık ses rengi bloğuna yama yapılır.</li>
+<li>Çalma ses kaynağı çalma listesinin "Sasami☆Mi FM kipi" veya <code>kbsasami.fmmode</code>dir. 0=BEEP, 1=OPN (FM3+SSG3), 2=OPNA (öntanımlı).</li>
+</ul>
+<h2>Kanal</h2>
+<p>İç 0'dan başlar. Metindeki <code>#n</code> 1'den başlar (<code>#1</code>＝ch0).</p>
+<table class="grid">
+<tr><th>İç</th><th>Metin</th><th>Rol</th></tr>
+<tr><td>0..2</td><td>#1..#3</td><td>FM 1–3 (YM2608 banka 0)</td></tr>
+<tr><td>3..5</td><td>#4..#6</td><td>SSG A/B/C. Ses düzeyi PSG 0..15</td></tr>
+<tr><td>6</td><td>#7</td><td>Ritim (OPNA'nın $10'u. BEEP/OPN'de susar)</td></tr>
+<tr><td>7..9</td><td>#8..#10</td><td>FM 4–6 (OPNA banka 1. OPN'de kullanılmaz)</td></tr>
+</table>
+<h2>Temponun birimi</h2>
+<p>cmd9'un T'si "1 tick uzunluğu = çıkış Hz × T / 1248000 örnek"tir. T=0 öntanımlı değerdir. Composer'ın <code>t120</code> / <code>T120</code> değeri bu T'ye çevrilir.</p>
+<h2>İkili komutlar (tümü)</h2>
+<p>Özel not yoksa 3 bayt <code>[cmd][b1][b2]</code>. Word w1 little-endian'dır.</p>
+<table class="grid">
+<tr><th>cmd</th><th>Ad</th><th>İşlenen</th><th>İşlev</th></tr>
+<tr><td>0</td><td>FNOTE</td><td>b1=perde baytı, b2=bekleme</td><td>FM/SSG key-on. Perdenin üst yarım baytı oktav, altı nota adıdır. Ritim kanalı yalnızca beklemedir.</td></tr>
+<tr><td>1</td><td>FKYU</td><td>b2=bekleme</td><td>key-off edip susar.</td></tr>
+<tr><td>2</td><td>FNEIRO</td><td>w1=ses rengi</td><td>Yerleşik 0..31 veya gömülü 25 baytlık ses renginin mutlak adresi. Composer'ın <code>@n</code> değeri.</td></tr>
+<tr><td>3</td><td>FJUMP</td><td>w1=atlama hedefi</td><td>Koşulsuz atlama. 0xF0 ile biter. Composer'ın <code>J</code> değeri.</td></tr>
+<tr><td>4</td><td>PSGVOL</td><td>b1=0..15</td><td>SSG ses düzeyi. <code>#4..#6</code> içindeki <code>v</code>. FM'de yazmaç numarası kaydırılarak yazılır.</td></tr>
+<tr><td>5</td><td>NEXTF</td><td>—</td><td>3 bayt atlama (uyumluluk saplaması).</td></tr>
+<tr><td>6</td><td>PSGAND</td><td>b1=yazmaç, b2=maske</td><td>SSG yazmacına AND.</td></tr>
+<tr><td>7</td><td>PSGOR</td><td>b1=yazmaç, b2=bit</td><td>SSG yazmacına OR.</td></tr>
+<tr><td>8</td><td>FMOUT / PSGOUT</td><td>b1=yazmaç, b2=veri</td><td>YM'ye doğrudan yazma (XCHG sonrası AL=data, AH=reg karşılığı).</td></tr>
+<tr><td>9</td><td>FTMPO</td><td>w1=T</td><td>Tempo. <code>t</code> / <code>T</code>.</td></tr>
+<tr><td>10</td><td>FSLR</td><td>b2=bekleme</td><td>key-off etmeyen bekleme. Composer'ın <code>@FSLR</code> değeri (yazım .fpy2'ye yakındır).</td></tr>
+<tr><td>11</td><td>FVOL</td><td>b1=YM TL</td><td>0=büyük, 127=sessiz. FM'nin <code>v</code> değeri.</td></tr>
+<tr><td>12</td><td>FPICH</td><td>b1=A4、b2=A0</td><td>F-number doğrudan yazma (little-endian değildir).</td></tr>
+<tr><td>13</td><td>Döngü başlangıcı</td><td>b1=kez</td><td>Yığına kez. <code>|:n</code>. Klasik oynatıcı 1 kat varsayar.</td></tr>
+<tr><td>14</td><td>Döngü sonu</td><td>w1=dönüş yeri</td><td>Kez azalır, kalmışsa döner. Dönmeden önce key-off. <code>:|</code>.</td></tr>
+<tr><td>15</td><td>PPICH</td><td>b1/b2=periyot</td><td>SSG periyodu doğrudan yazma (DETUNE ekinden sonra).</td></tr>
+<tr><td>16</td><td>FLR</td><td>b1=LR maskesi</td><td>Stereo $B4'ün üst bitleri. <code>@FLR</code>.</td></tr>
+<tr><td>17</td><td>F2JP</td><td>w1=atlama hedefi</td><td>Yalnızca OPNA 10 kanalda FJUMP. Diğerinde atlama.</td></tr>
+<tr><td>18</td><td>FDETUN</td><td>w1</td><td>0x8000 ortadır. <code>@DETUNE</code>.</td></tr>
+<tr><td>19</td><td>frzmvl</td><td>b1=0..5, b2=ses düzeyi</td><td>Ritim ses renginin ses düzeyi ($18+idx altı).</td></tr>
+<tr><td>20</td><td>Ritim pan</td><td>b1=0..5、b2</td><td>$18+idx'in üst 2 biti.</td></tr>
+<tr><td>21</td><td>FLFO_DP</td><td>b1=AMS/PMS</td><td>$B4 altı. <code>@LFO</code>nun ilk yarısı.</td></tr>
+<tr><td>22</td><td>LFO izni</td><td>b1</td><td>Yazmaç $22. <code>@LFO</code>nun ikinci yarısı.</td></tr>
+<tr><td>23</td><td>(ayrılmış)</td><td>—</td><td>Klasikte bir şey yapmadan 3 bayt ilerler. <a href="sasami-fpy2.htm">.fpy2</a>de EX için kullanılır.</td></tr>
+<tr><td>Onun dışı</td><td>Atlama</td><td>3 bayt</td><td>Bilinmeyen komut 3 bayt atılıp sürülür. cmd yarıda 0 sayılıp bitiş FNOTE tarafındadır.</td></tr>
+</table>
+<h2>Composer ile karşılık (klasik .fpy)</h2>
+<p>Metin ve FM partisyonu derlenirken üstteki komutlara düşer. Döngü iç içeliği 1 kata kadar ve FPY2'ye özel @ yoksa <b>.fpy</b> olur.</p>
+<table class="grid">
+<tr><th>Composer / MML</th><th>Çıkan komut</th><th>Not</th></tr>
+<tr><td>Baştaki <code>OPNA</code> / <code>OPN</code> / <code>;FM</code></td><td>Başlık 0x1E</td><td>Yoksa MIDI sayılıverir</td></tr>
+<tr><td><code>#1</code>..<code>#10</code></td><td>Kanal değiştirme</td><td>1'den başlar</td></tr>
+<tr><td><code>cdefgab</code>、<code>+</code>/<code>-</code>、<code>#</code></td><td>cmd0 FNOTE</td><td>Uzunluk <code>l</code> ve sayı, nokta <code>.</code></td></tr>
+<tr><td><code>r</code>, partisyonun Tick boşluğu</td><td>cmd1 FKYU</td><td></td></tr>
+<tr><td><code>^</code></td><td>Bir önceki sesin uzunluğuna ekleme</td><td>Bağ. key-off etmeyen bağ .fpy2 legato'sudur</td></tr>
+<tr><td><code>t120</code> / <code>T120</code></td><td>cmd9</td><td>Partisyon Tempo ile eşzamanlı</td></tr>
+<tr><td><code>o4</code>、＜ ＞</td><td>Oktav</td><td>Perde baytının üst yarım baytı</td></tr>
+<tr><td><code>v</code>（FM）</td><td>cmd11 FVOL</td><td>YM TL</td></tr>
+<tr><td><code>v</code>（SSG #4-6）</td><td>cmd4 PSGVOL</td><td>0..15</td></tr>
+<tr><td><code>q90</code></td><td>Kapı %</td><td>Notanın gerçek beklemesini kısaltır (sus ile doldurur)</td></tr>
+<tr><td><code>@0</code>..<code>@31</code></td><td>cmd2 FNEIRO</td><td>Partisyon Voice de aynı</td></tr>
+<tr><td><code>|:n</code> … <code>:|</code></td><td>cmd13 / cmd14</td><td>Açmadan yerel. 2 kat ve üzeri iç içe .fpy2</td></tr>
+<tr><td><code>｛:n … ｝:</code>（MICP）</td><td>Metinde açılır</td><td>Klasik .fpy yinelenen sonucu dizer</td></tr>
+<tr><td><code>Q</code></td><td>Yazılım döngü yeri</td><td>Sonraki <code>J</code> buraya FJUMP</td></tr>
+<tr><td><code>J</code></td><td>cmd3 FJUMP</td><td>Q yoksa kanal başı</td></tr>
+<tr><td><code>@SVIB</code> / <code>@STREM</code> / <code>@SPAN</code> / <code>@SPORTA</code></td><td>Perde, ses düzeyi ve panın incelmesi (cmd12/11/16 dizisi)</td><td>Yeni opcode çıkmaz. Biçim de değişmez. Eski oynatıcıda da çalar</td></tr>
+<tr><td><code>;</code> / <code>//</code></td><td>Kaldırma</td><td></td></tr>
+<tr><td><code>|</code> <code>~</code> <code>$</code> gibi</td><td>Yok sayma</td><td>Yerleşim için</td></tr>
+</table>
+<h2>Çalma uyarısı</h2>
+<ul>
+<li>FM izleyici (<a href="midi-monitor.htm">FM/MIDI izleyici</a>) <code>kbsasami.raira=1</code> iken %TEMP%\ogg_kbsasami\ altına döküm yapar. BEEP kapsam dışıdır.</li>
+<li>Ritim dalga biçimi eklenti klasöründeki <code>ym2608_adpcm_rom.bin</code> veya <code>2608_*.WAV</code>dir.</li>
+<li>Bilinmeyen cmd yok sayıldığı için bozuk akış da ileri gider. Atlama hedefi kendisiyse durur.</li>
+</ul>
+<div class="tip"><span class="label">İpucu</span>
+<p>Partisyon Save As, döngünün iç içe derinliğinden .fpy / .fpy2'yi kendiliğinden seçer. Elle yalnızca uzantı değişse de versionWord 0 kalırsa klasik sayılır.</p>
+</div>
+<div class="note"><span class="label">Not</span>
+<p>cmd10 / 16 / 18 / 21 / 22 klasik FPY'de de vardır. Composer <code>@FSLR</code> <code>@FLR</code> <code>@DETUNE</code> <code>@LFO</code> bulunca güvenli tarafta <a href="sasami-fpy2.htm">.fpy2</a> yapar.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="sasami-composer.htm">Beste "Sasami☆Mi"</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — .fpy'den fark</a></li><li><a href="sasami-mpy.htm">SASAMI .mpy komutları (tümü)</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — .mpy'den fark</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — .mpw2'den fark</a></li><li><a href="kpi.htm">KPI eklentileriyle biçim ekleme</a></li><li><a href="formats.htm">Desteklenen biçimler ve yapıtlar</a></li><li><a href="midi-monitor.htm">FM/MIDI izleyici</a></li><li><a href="vst-midi.htm">.mid dosyasını VST ile çalma</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="sasami-mml-ext.htm">SASAMI MML genişletilmiş komutlar</a></span>
+<span class="next">Sonraki: <a href="sasami-fpy2.htm">SASAMI .fpy2 — .fpy'den fark</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

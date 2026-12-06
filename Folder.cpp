@@ -151,18 +151,18 @@ BOOL CFolder::OnInitDialog()
 	SetDlgItemText(IDC_BUTTON57, LL14(
 		L"KPI ver5設定",
 		L"KPI ver5 Settings",
-		L"Parametres KPI ver5",
+		L"Paramètres KPI ver5",
 		L"Impostazioni KPI ver5",
-		L"Configuracion KPI ver5",
+		L"Configuración KPI ver5",
 		L"KPI ver5 설정",
 		L"KPI ver5 设置",
 		L"إعدادات KPI ver5",
 		L"Настройки KPI ver5",
 		L"KPI ver5 Einstellungen",
-		L"Configuracoes KPI ver5",
+		L"Configurações KPI ver5",
 		L"KPI ver5 instellingen",
 		L"Ustawienia KPI ver5",
-		L"KPI ver5 ayarlari"));
+		L"KPI ver5 ayarları"));
 	m_1s.SetWindowText(savedata.ys6);
 	m_2s.SetWindowText(savedata.ysf);
 	m_3s.SetWindowText(savedata.ed6fc);
@@ -244,7 +244,7 @@ UINT CFolder::GetOpenFolderName(HWND hWnd, LPCTSTR lpszDefaultFolder, LPTSTR lps
     //デフォルトで選択させておくフォルダを設定
     bi.lParam = (LPARAM)lpszDefaultFolder;
     //タイトルの設定
-    bi.lpszTitle = LL14(L"各ゲームのフォルダを指定してください。", L"Select folder for each game.", L"Veuillez sélectionner le dossier pour chaque jeu.", L"Seleziona la cartella per ogni gioco.", L"Seleccione la carpeta para cada juego.", L"각 게임의 폴더를 선택하세요.", L"请为每个游戏选择文件夹。", L"الرجاء تحديد المجلد لكل لعبة.", L"Выберите папку для каждой игры.", L"Ordner für jedes Spiel auswählen.", L"Selecione a pasta para cada jogo.", L"Selecteer map voor elk spel.", L"Wybierz folder dla każdej gry.", L"Her oyun için klasör seçin.");
+    bi.lpszTitle = LL14(L"各ゲームのフォルダを指定してください。", L"Select folder for each game.", L"Veuillez sélectionner le dossier pour chaque jeu.", L"Seleziona la cartella per ogni gioco.", L"Seleccióne la carpeta para cada juego.", L"각 게임의 폴더를 선택하세요.", L"请为每个游戏选择文件夹。", L"الرجاء تحديد المجلد لكل لعبة.", L"Выберите папку для каждой игры.", L"Ordner für jedes Spiel auswählen.", L"Selecione a pasta para cada jogo.", L"Selecteer map voor elk spel.", L"Wybierz folder dla każdej gry.", L"Her oyun için klasör seçin.");
 	bi.ulFlags =0x0040;//BIF_NEWDIALOGSTYLE;
     //フォルダダイヤログの起動
     pidl = SHBrowseForFolder(&bi);
@@ -750,7 +750,7 @@ BOOL CFdHelpDlg::OnInitDialog()
 		L"Przewodnik folderów", L"Klasör kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 
@@ -843,7 +843,7 @@ void CFdHelpDlg::OnPaint()
 		L"· OK …… сохранить пути и закрыть", L"· OK …… Pfade speichern und schließen", L"· OK …… gravar caminhos e fechar", L"· OK …… paden opslaan en sluiten",
 		L"· OK …… zapisz ścieżki i zamknij", L"· OK …… yolları kaydedip kapat")); y += lh;
 	body(L, y, LL14(L"・KPI ver5設定 …… KPI プラグイン ver5 の詳細設定を開きます", L"· KPI ver5 Settings …… open KPI plugin v5 options", L"· Paramètres KPI ver5 …… options du plugin", L"· Impostazioni KPI ver5 …… opzioni plugin",
-		L"· Config. KPI ver5 …… opciones del plugin", L"· KPI ver5 설정 …… KPI 플러그인 v5 옵션", L"· KPI ver5 设置 …… 打开 KPI 插件 v5 选项", L"· إعدادات KPI ver5 …… خيارات المكون",
+		L"· Config. KPI ver5 …… opciónes del plugin", L"· KPI ver5 설정 …… KPI 플러그인 v5 옵션", L"· KPI ver5 设置 …… 打开 KPI 插件 v5 选项", L"· إعدادات KPI ver5 …… خيارات المكون",
 		L"· KPI ver5 …… настройки плагина v5", L"· KPI ver5 …… Plugin-Optionen öffnen", L"· KPI ver5 …… opções do plugin", L"· KPI ver5 …… pluginopties openen",
 		L"· KPI ver5 …… otwórz opcje wtyczki", L"· KPI ver5 …… eklenti seçeneklerini aç")); y += lh + 4;
 

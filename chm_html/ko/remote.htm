@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>스마트폰이나 PC에서 조작</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">목차</a></div>
+<div class="langbar"><a href="../ja/remote.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/remote.htm">English</a> &nbsp;|&nbsp; <a href="../fr/remote.htm">Français</a> &nbsp;|&nbsp; <a href="../it/remote.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/remote.htm">Español</a> &nbsp;|&nbsp; <b>한국어</b> &nbsp;|&nbsp; <a href="../zh/remote.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/remote.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/remote.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/remote.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/remote.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/remote.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/remote.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/remote.htm">Türkçe</a></div>
+
+<h1>스마트폰이나 PC에서 조작</h1>
+
+<p class="lead">로컬 리모트를 켜면 같은 Wi-Fi나 LAN에 연결된 스마트폰이나 PC의 브라우저에서 이 프로그램을 조작할 수 있게 됩니다. 동시에 최대 6대까지 연결합니다. 인터넷으로는 공개하지 않습니다.</p>
+<div class="shot">
+<img src="../img/remote.png" alt="로컬 리모트 설정">
+<p class="cap">로컬 리모트 설정</p>
+</div>
+<h2>연결 절차</h2>
+<ol>
+<li>미디어 플레이어 하단의 「리모트」 버튼을 누릅니다.</li>
+<li>「HTTP on Wi-Fi/LAN」 확인란을 선택합니다.</li>
+<li>화면에 <code>http://(LAN의 IP):포트/</code>라는 주소가 나옵니다.</li>
+<li>스마트폰 브라우저에서 그 주소를 엽니다. 같은 컴퓨터라면 <code>127.0.0.1</code>로도 열 수 있습니다.</li>
+</ol>
+<div class="note"><span class="label">참고</span>
+<p>처음 켰을 때는 Windows 방화벽의 허용을 요구받을 수 있습니다. 허용하지 않으면 다른 기기에서 연결되지 않습니다.</p>
+</div>
+<h2>브라우저에 나오는 탭</h2>
+<dl>
+<dt>조작</dt>
+<dd>재생·정지·앞뒤 곡·음량 등 가장 기본적인 조작입니다.</dd>
+<dt>EQ</dt>
+<dd><a href="eq.htm">이퀄라이저와 환경 모델</a>을 멀리서 만질 수 있습니다.</dd>
+<dt>재생 목록</dt>
+<dd>곡 목록을 보고 골라 재생할 수 있습니다.</dd>
+<dt>가사</dt>
+<dd><a href="lyrics.htm">가사 표시</a>를 스마트폰 화면에서 읽을 수 있습니다.</dd>
+<dt>DJ 스크래치</dt>
+<dd>화면의 레코드판을 손가락으로 문질러 조작할 수 있습니다. <a href="djpad.htm">DJ 패드로 놀기</a>의 일부를 꺼내 온 것입니다.</dd>
+<dt>피아노</dt>
+<dd>화면의 건반으로 소리를 울릴 수 있습니다. <a href="vst.htm">VST 호스트로 음원 울리기</a>와 함께 쓸 수 있습니다.</dd>
+<dt>분석</dt>
+<dd><a href="analyzer.htm">파형·주파수 애널라이저</a>의 표시를 브라우저에서 볼 수 있습니다.</dd>
+</dl>
+<h2>방송에 쓸 수 있는 출구</h2>
+<dl>
+<dt>OBS용 오버레이</dt>
+<dd><code>http://…/overlay</code>를 열면 투명한 곡 이름·상태 표시가 되는 간이 HTML이 나옵니다. OBS의 브라우저 소스에 넣어 방송 화면에 곡 이름을 낼 수 있습니다. <a href="live.htm">라이브 방송하기</a>를 보십시오.</dd>
+<dt>공동 큐</dt>
+<dd><code>…/api/queue-add?i=행 번호</code>를 열면 그 행을 다음에 재생할 예약에 넣을 수 있습니다. 그 자리에 있는 사람에게 다음 곡을 고르게 하는 사용이 가능합니다. 로컬 용도이며 인증은 없습니다.</dd>
+<dt>AAC 소리를 나눕니다</dt>
+<dd>「AAC listen stream」을 켜면 울리는 소리를 브라우저에서 들을 수 있습니다. 품질은 128 / 192 / 저지연 96 kbps 중에서 고를 수 있습니다.</dd>
+</dl>
+<h2>포트를 바꿉니다</h2>
+<p>다른 소프트웨어와 포트가 겹치면 번호를 바꾸십시오. 바꾼 뒤에는 스마트폰 쪽 주소도 새 번호로 합니다.</p>
+<div class="tip"><span class="label">힌트</span>
+<p>방송 중이나 컴퓨터에서 떨어져 음악을 틀고 있을 때 가장 편리합니다. <a href="live.htm">라이브 방송하기</a>와 함께 열어 두면 손을 뗄 수 없는 장면에서도 곡을 바꿀 수 있습니다.</p>
+</div>
+<div class="note"><span class="label">참고</span>
+<p>이 기능은 인터넷으로 공개하지 않습니다. 같은 네트워크 안에서만 쓰는 것을 전제로 하므로 인증 구조는 없습니다. 모르는 사람이 연결되는 곳(공공 Wi-Fi 등)에서는 사용하지 마십시오.</p>
+</div>
+<div class="related"><span class="label">함께 보기</span><ul><li><a href="live.htm">라이브 방송하기</a></li><li><a href="djpad.htm">DJ 패드로 놀기</a></li><li><a href="eq.htm">이퀄라이저와 환경 모델</a></li><li><a href="mirror.htm">다른 스피커로 동시에 내보내기</a></li><li><a href="tools.htm">부속 도구 모음</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 이전: <a href="vst-midi.htm">.mid를 VST 음원으로 울리기</a></span>
+<span class="next">다음: <a href="mirror.htm">다른 스피커로 동시에 내보내기</a> &#187;</span>
+<span class="up"><a href="index.htm">목차</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">미디어 플레이어 「Raira」 (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

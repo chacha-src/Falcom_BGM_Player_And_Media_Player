@@ -1,0 +1,112 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="nl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Overzichtsblad van ondersteuning</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhoud</a></div>
+<div class="langbar"><a href="../ja/datasheet.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/datasheet.htm">English</a> &nbsp;|&nbsp; <a href="../fr/datasheet.htm">Français</a> &nbsp;|&nbsp; <a href="../it/datasheet.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/datasheet.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/datasheet.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/datasheet.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/datasheet.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/datasheet.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/datasheet.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/datasheet.htm">Português</a> &nbsp;|&nbsp; <b>Nederlands</b> &nbsp;|&nbsp; <a href="../pl/datasheet.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/datasheet.htm">Türkçe</a></div>
+
+<h1>Overzichtsblad van ondersteuning</h1>
+
+<p class="lead">Op één blad staat welke titels hun BGM in dezelfde loop laten horen als in het spel, en welke engine het geluid leest buiten CEmu (CPU-emulatie). Zip-bestanden van oude machines staan hier niet bij. Ze zijn verdeeld over <a href="cemu-pc98.htm">PC-98</a>, <a href="cemu-pc88.htm">PC-88</a>, <a href="cemu-x68k.htm">X68000</a>, <a href="cemu-x1.htm">X1</a>, <a href="cemu-msx.htm">MSX</a>, <a href="cemu-fm7.htm">FM-7</a>, <a href="cemu-pcat.htm">PC/AT</a> en <a href="cemu-arcade.htm">Arcade</a>.</p>
+<h2>Het hoofdprogramma en het proces ernaast</h2>
+<p>Het hoofdprogramma van de speler is <b>x64</b>. De IPC die plug-ins met een ander aantal bits bewaart, is <b>x86</b>. De projectnaam is KpiHost32, het geleverde bestand is <code>ogghost32.exe</code>.</p>
+<ul>
+<li>Een 64-bit-VST of KPI leest het hoofdprogramma rechtstreeks.</li>
+<li>Een 32-bit-VST of KPI, en de invoerplug-ins van Winamp, XMPlay en AIMP, starten <code>ogghost32.exe</code> en openen via een benoemde pipe. Zet die naast het programmabestand.</li>
+<li>Noten en geluid van een VST die u met de toetsen laat klinken, gaan niet door de pipe, maar via gedeeld geheugen. Alleen de procedure van openen en sluiten is de pipe.</li>
+</ul>
+<p>De <b>&amp;lt;x86&amp;gt;</b> en <b>&amp;lt;x64&amp;gt;</b> op de lijst zijn het aantal bits van die plug-in. Hoe u ze neerzet, staat in <a href="kpi.htm">Meer formaten via KPI-plug-ins</a> en <a href="vst.htm">Een geluidsbron laten klinken via de VST-host</a>.</p>
+<h2>Ingebouwde afspeelengines (buiten CEmu)</h2>
+<p>Gewone bestanden worden niet gelezen door CEmu, dat de processor nabootst, maar door de engines hieronder. Alleen een ongewoon formaat gaat naar <a href="kpi.htm">Meer formaten via KPI-plug-ins</a>.</p>
+<table class="grid">
+<tr><th>Engine</th><th>Belangrijkste extensies</th><th>Hoe het klinkt</th></tr>
+<tr><td>Vorbis（libvorbisfile）</td><td>ogg</td><td>Veel spel-BGM, en uw eigen Ogg Vorbis.</td></tr>
+<tr><td>WAV</td><td>wav</td><td>Een spel-WAV die intern wordt gelezen, kan loopen. Een gewone WAV gaat via DirectShow, en krijgt geen loop en geen fade-out.</td></tr>
+<tr><td>mp3</td><td>mp3 / mp2 / mp1</td><td>Interne decoder. Ook te kiezen als exportbestemming.</td></tr>
+<tr><td>AAC / ALAC</td><td>m4a / aac / alac</td><td>Intern.</td></tr>
+<tr><td>FLAC（libFLAC）</td><td>flac</td><td>Intern. Ook te kiezen als exportbestemming.</td></tr>
+<tr><td>TTA</td><td>tta</td><td>Intern.</td></tr>
+<tr><td>Monkey's Audio</td><td>ape</td><td>Intern.</td></tr>
+<tr><td>DSD</td><td>dsf / dff</td><td>Hi-res. Intern.</td></tr>
+<tr><td>Opus（libopusfile）</td><td>opus</td><td>Intern. Het decoderesultaat is 48 kHz.</td></tr>
+<tr><td>SMF</td><td>mid / midi / kar / rmi</td><td>Een VST van GS/XG, of MIDI van Windows. <a href="vst-midi.htm">Een .mid laten klinken met een VST-geluidsbron</a>.</td></tr>
+<tr><td>SASAMI / PMD / FMP</td><td>fpy / fpy2 / mpy / mpw2 / mpsmv</td><td>SASAMI is kbsasami. De commando’s lopen van <a href="sasami-fpy.htm">.fpy</a> tot <a href="sasami-mpsmv.htm">.mpsmv</a>. De monitor tijdens het afspelen is de <a href="midi-monitor.htm">FM/MIDI-monitor</a>.</td></tr>
+<tr><td>DirectShow / EVR</td><td>avi / mp4 / mkv / wmv / mov / webm</td><td>Video. <a href="video.htm">Video afspelen</a>.</td></tr>
+</table>
+<div class="note"><span class="label">Let op</span>
+<p>De processor en de geluidschips van CEmu staan niet in deze tabel. Ga voor zip-bundels vanaf <a href="cemu.htm">Extra: geluid van oude machines</a> naar de pagina van elke machine.</p>
+</div>
+<h2>Ys</h2>
+<p>De knoppen van het Falcom-BGM-scherm, en het vak wanneer u een Steam-versie vanuit een map opent. De map wijst u aan in <a href="folder-setup.htm">Spelmappen instellen</a>.</p>
+<table class="grid">
+<tr><th>Titel</th><th>De naam op het scherm</th><th>Notitie</th></tr>
+<tr><td>Ys I, volledige versie</td><td>Ys volledig Ys1</td><td>Windows, volledige versie. Ports uit de Eternal-lijn hoort u ook in dit vak.</td></tr>
+<tr><td>Ys II, volledige versie</td><td>Ys volledig Ys2</td><td>Hetzelfde. I en II zijn aparte mappen.</td></tr>
+<tr><td>Ys I Chronicles</td><td>Ys I&amp;II Chronicles 1</td><td>Chronicles. Andere nummergegevens dan de volledige versie.</td></tr>
+<tr><td>Ys II Chronicles</td><td>Ys I&amp;II Chronicles 2</td><td>Hetzelfde.</td></tr>
+<tr><td>Ys VI: The Ark of Napishtim</td><td>Ys6 Napishtim</td><td>Met loop.</td></tr>
+<tr><td>Ys: The Oath in Felghana</td><td>Ys Felghana</td><td>Met loop.</td></tr>
+<tr><td>Ys Origin</td><td>Ys Origin</td><td>Met loop.</td></tr>
+<tr><td>Ys: Memories of Celceta</td><td>Celceta</td><td>Steam-versie.</td></tr>
+<tr><td>Ys VIII</td><td>Hetzelfde vak als Trails of Cold Steel I en II</td><td>Steam-versie. Opent u de map van Ys VIII, dan speelt het zo af.</td></tr>
+<tr><td>Ys IX</td><td>Hetzelfde vak als Cold Steel III en IV, Reverie, Zero Kai en Ys X</td><td>Steam-versie.</td></tr>
+<tr><td>Ys X</td><td>Hetzelfde</td><td>Steam-versie. Nordics.</td></tr>
+</table>
+<h2>The Legend of Heroes, de Trails-reeks</h2>
+<table class="grid">
+<tr><th>Titel</th><th>De naam op het scherm</th><th>Notitie</th></tr>
+<tr><td>Trails in the Sky FC</td><td>Sky FC</td><td>The Legend of Heroes VI.</td></tr>
+<tr><td>Trails in the Sky SC</td><td>Sky SC</td><td></td></tr>
+<tr><td>Trails in the Sky the 3rd</td><td>Sky The 3rd</td><td></td></tr>
+<tr><td>Trails in the Sky the 1st</td><td>Sky The 1st</td><td>De remake op Steam.</td></tr>
+<tr><td>Trails in the Sky the 2nd</td><td>Sky The 2nd</td><td>Het vak aan de kant van de remake.</td></tr>
+<tr><td>Trails from Zero</td><td>Trails from Zero</td><td></td></tr>
+<tr><td>Trails from Zero Kai</td><td>Hetzelfde vak als Cold Steel III en verder</td><td>Kai. U herkent het aan de mapnaam.</td></tr>
+<tr><td>Trails to Azure</td><td>Trails to Azure</td><td>Er is geen looptabel, dus t_bgm van Trails from Zero wordt geleend.</td></tr>
+<tr><td>Trails of Cold Steel I / II</td><td>Cold Steel I en II, Ys8</td><td>Steam-versie.</td></tr>
+<tr><td>Trails of Cold Steel III / IV</td><td>Cold Steel III en IV, Reverie, Zero Kai, Ys9, Ys X</td><td>Steam-versie.</td></tr>
+<tr><td>Trails into Reverie</td><td>Hetzelfde</td><td>Reverie。</td></tr>
+<tr><td>Trails through Daybreak</td><td>The Legend of Heroes: Trails through Daybreak</td><td>Daybreak。</td></tr>
+<tr><td>Trails through Daybreak II</td><td>The Legend of Heroes: Trails through Daybreak II</td><td>Daybreak II。</td></tr>
+<tr><td>Trails beyond the Horizon</td><td>The Legend of Heroes: Trails beyond the Horizon</td><td>beyond the Horizon。</td></tr>
+</table>
+<h2>Andere Falcom-titels en titels in de buurt</h2>
+<table class="grid">
+<tr><th>Titel</th><th>De naam op het scherm</th><th>Notitie</th></tr>
+<tr><td>Zwei!!</td><td>Zwei!!</td><td>De cd-versie en de dvd-versie behandelen het geluid anders.</td></tr>
+<tr><td>Zwei II</td><td>ZWEI II</td><td></td></tr>
+<tr><td>Xanadu Next</td><td>XANADU NEXT</td><td></td></tr>
+<tr><td>Sorcerian Original</td><td>Sorcerian Original</td><td></td></tr>
+<tr><td>Gurumin</td><td>Gurumin</td><td></td></tr>
+<tr><td>Dinosaur Resurrection</td><td>Dinosaur</td><td></td></tr>
+<tr><td>Brandish 4: The Tower of Sleeping God</td><td>Brandish4</td><td>Kopieer de WAV naar de harde schijf en gebruik die.</td></tr>
+<tr><td>The Legend of Heroes III: White Witch</td><td>White Witch</td><td>Gagharv. De WAV wordt gekopieerd.</td></tr>
+<tr><td>The Legend of Heroes IV: A Tear of Vermillion</td><td>A Tear of Vermillion</td><td>Hetzelfde.</td></tr>
+<tr><td>The Legend of Heroes V: Cagesong of the Ocean</td><td>Cagesong of the Ocean</td><td>Hetzelfde.</td></tr>
+<tr><td>Rhapsody of the West Wind</td><td>West Wind</td><td></td></tr>
+<tr><td>Lunacy of the Moon</td><td>Moon Shadow</td><td></td></tr>
+<tr><td>Arcturus</td><td>Arc</td><td></td></tr>
+<tr><td>Genso Sangokushi 1</td><td>Sangokushi 1</td><td></td></tr>
+<tr><td>Genso Sangokushi 2</td><td>Sangokushi 2</td><td></td></tr>
+</table>
+<div class="tip"><span class="label">Tip</span>
+<p>Ook een Steam-titel zonder knop komt op de afspeellijst als u de installatiemap aanwijst in <a href="folder-setup.htm">Spelmappen instellen</a>. Een korte lijst staat ook in <a href="formats.htm">Ondersteunde formaten en titels</a>.</p>
+</div>
+<div class="related"><span class="label">Zie ook</span><ul><li><a href="formats.htm">Ondersteunde formaten en titels</a></li><li><a href="folder-setup.htm">Spelmappen instellen</a></li><li><a href="falcom-main.htm">Falcom-BGM-scherm</a></li><li><a href="kpi.htm">Meer formaten via KPI-plug-ins</a></li><li><a href="cemu.htm">Extra: geluid van oude machines</a></li><li><a href="vst.htm">Een geluidsbron laten klinken via de VST-host</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Vorige: <a href="formats.htm">Ondersteunde formaten en titels</a></span>
+<span class="next">Volgende: <a href="mp-overview.htm">Het mediaspelerscherm bekijken</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhoud</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Mediaspeler „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

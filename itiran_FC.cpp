@@ -951,7 +951,7 @@ static inline CString FC_TRACK(int i) { switch (savedata.lang) { case 0: return 
 																	   {
 																		   CCustomBlurDialogBase::OnInitDialog();
 
-																		   SetWindowText(LL14(L"空の軌跡 First Chapter", L"Trails in the Sky First Chapter", L"Les Sentiers du Ciel Premier Chapitre", L"Trails in the Sky First Chapter", L"Trails in the Sky First Chapter", L"하늘의 궤적 First Chapter", L"空之轨迹 First Chapter", L"Trails in the Sky First Chapter", L"Trails in the Sky First Chapter", L"Trails in the Sky First Chapter", L"Trails in the Sky First Chapter", L"Trails in the Sky First Chapter", L"Trails in the Sky First Chapter", L"Trails in the Sky First Chapter"));
+																		   SetWindowText(LL14(L"空の軌跡 First Chapter", L"Trails in the Sky First Chapter", L"Les Sentiers du Ciel First Chapter", L"I Sentieri del Cielo First Chapter", L"Senderos del Cielo First Chapter", L"하늘의 궤적 First Chapter", L"空之轨迹 First Chapter", L"مسارات السماء First Chapter", L"Тропы в Небе First Chapter", L"Himmelsleitern First Chapter", L"Trilhas no Céu First Chapter", L"Paden in de Hemel First Chapter", L"Szlaki w Niebie First Chapter", L"Gökyüzü Patikaları First Chapter"));
 																		   SetDlgItemText(IDOK, LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 
 																		   // TODO: この位置に初期化の補足処理を追加してください

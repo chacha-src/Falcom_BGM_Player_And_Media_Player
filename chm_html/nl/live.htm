@@ -1,0 +1,66 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="nl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Live uitzenden</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhoud</a></div>
+<div class="langbar"><a href="../ja/live.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/live.htm">English</a> &nbsp;|&nbsp; <a href="../fr/live.htm">Français</a> &nbsp;|&nbsp; <a href="../it/live.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/live.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/live.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/live.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/live.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/live.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/live.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/live.htm">Português</a> &nbsp;|&nbsp; <b>Nederlands</b> &nbsp;|&nbsp; <a href="../pl/live.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/live.htm">Türkçe</a></div>
+
+<h1>Live uitzenden</h1>
+
+<p class="lead">Met het vinkje „Live” in <a href="capture.htm">Het scherm opnemen</a> stuurt u beeld en geluid naar de bestemming zonder een MP4 te maken. YouTube Live, Niconico en een eigen RTMP waarvan u zelf de URL opgeeft, worden ondersteund.</p>
+<h2>Wat u vooraf klaarzet</h2>
+<div class="note"><span class="label">Let op</span>
+<p>Voor live uitzenden hebt u <b>ffmpeg.exe</b> nodig naast het programmabestand. Ontbreekt die, dan haalt u vanaf het uitzendscherm een officiële build op en zet u die daar neer. Zonder dit bestand begint de uitzending niet.</p>
+</div>
+<h2>Naar YouTube Live sturen</h2>
+<ol>
+<li>Vul de OAuth Client ID en het Secret van Google in.</li>
+<li>Voer de aanmelding uit en verbind het account.</li>
+<li>Maak een uitzendkader. Bepaal de titel en het bereik (openbaar, beperkt openbaar, niet openbaar).</li>
+<li>Druk op Uitzending starten.</li>
+</ol>
+<p>Probeert u het voor het eerst, zet het bereik dan op <b>niet openbaar</b>. U controleert beeld en volume en schakelt daarna over naar openbaar.</p>
+<h2>Naar Niconico of een eigen RTMP sturen</h2>
+<ol>
+<li>Open de uitzendpagina van de site en noteer de RTMP-URL en de streamsleutel.</li>
+<li>Vul die twee op dit scherm in.</li>
+<li>Druk op Uitzending starten.</li>
+</ol>
+<h2>Geluidskwaliteit</h2>
+<p>U kiest een AAC-profiel.</p>
+<ul>
+<li><b>128 kbps</b> …… voor een gewone uitzending.</li>
+<li><b>192 kbps</b> …… wanneer u de muziek helder wilt laten horen.</li>
+<li><b>Lage vertraging, 96 kbps</b> …… wanneer u de vertraging klein wilt houden.</li>
+</ul>
+<h2>Het uitzendbeeld netjes opbouwen</h2>
+<ul>
+<li>Met de venstersamenstelling van <a href="capture.htm">Het scherm opnemen</a> zet u het spelbeeld en de mediaspeler naast elkaar.</li>
+<li><code>/overlay</code> van <a href="remote.htm">Bedienen vanaf een telefoon of pc</a> is eenvoudige HTML om een doorzichtige titelweergave te maken. U zet die in een browserbron van OBS.</li>
+<li>De titel die nu klinkt, kunt u ook wegschrijven als <code>nowplaying.txt</code>. Zie <a href="tools.htm">Meegeleverde gereedschappen</a>.</li>
+<li>Wilt u de wissel tussen nummers natuurlijk houden, dan helpt <a href="crossfade.htm">Crossfade bij doorlopend afspelen</a>.</li>
+</ul>
+<div class="tip"><span class="label">Tip</span>
+<p>Tijdens een uitzending hebt u uw handen niet vrij. Houd <a href="remote.htm">Bedienen vanaf een telefoon of pc</a> open, zodat u vanaf een telefoon een nummer kunt sturen of het volume kunt wijzigen. Wilt u luisteraars het volgende nummer laten kiezen, dan is er ook een gedeelde wachtrij.</p>
+</div>
+<div class="note"><span class="label">Let op</span>
+<p>Zolang Live aanstaat, wordt er geen MP4-bestand gemaakt. Wilt u het later terugzien, neem dan apart op, of gebruik het archief van de uitzendsite.</p>
+</div>
+<div class="related"><span class="label">Zie ook</span><ul><li><a href="capture.htm">Het scherm opnemen</a></li><li><a href="remote.htm">Bedienen vanaf een telefoon of pc</a></li><li><a href="device-rec.htm">Het geluid dat speelt opnemen</a></li><li><a href="crossfade.htm">Crossfade bij doorlopend afspelen</a></li><li><a href="tools.htm">Meegeleverde gereedschappen</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Vorige: <a href="capture.htm">Het scherm opnemen</a></span>
+<span class="next">Volgende: <a href="prompt.htm">Het nummer sturen met het speelprompt</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhoud</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Mediaspeler „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

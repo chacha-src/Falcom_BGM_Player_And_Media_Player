@@ -1,0 +1,66 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Canlı yayın</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/live.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/live.htm">English</a> &nbsp;|&nbsp; <a href="../fr/live.htm">Français</a> &nbsp;|&nbsp; <a href="../it/live.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/live.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/live.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/live.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/live.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/live.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/live.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/live.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/live.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/live.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>Canlı yayın</h1>
+
+<p class="lead"><a href="capture.htm">Ekranı kaydetme</a>nin "Live" kutusu işaretlenince MP4 oluşmadan yayın hedefine görüntü ve ses gönderilir. YouTube Live, Niconico ve URL'si kendiniz belirtilen özel RTMP desteklenir.</p>
+<h2>Önce hazırlanacaklar</h2>
+<div class="note"><span class="label">Not</span>
+<p>Canlı yayın için yürütülebilir dosyayla aynı yerde <b>ffmpeg.exe</b> gerekir. Yoksa yayın ekranından resmi yapım alınıp oraya konabilir. Bu olmadan yayın başlamaz.</p>
+</div>
+<h2>YouTube Live'a gönderme</h2>
+<ol>
+<li>Google OAuth Client ID ve Secret girilir.</li>
+<li>Kimlik doğrulama çalıştırılıp hesap bağlanır.</li>
+<li>Yayın çerçevesi kurulur. Başlık ve görünürlük (herkese açık, bağlantıyla, gizli) belirlenir.</li>
+<li>Yayını başlat'a basın.</li>
+</ol>
+<p>İlk denemede görünürlüğü <b>gizli</b> tutmak rahatlatır. Görüntü ve ses düzeyi doğrulandıktan sonra herkese açığa geçilir.</p>
+<h2>Niconico / özel RTMP'ye gönderme</h2>
+<ol>
+<li>Yayın sitesinin yayın sayfasını açıp RTMP URL'sini ve akış anahtarını doğrulayın.</li>
+<li>Bu ikisini bu ekrana girin.</li>
+<li>Yayını başlat'a basın.</li>
+</ol>
+<h2>Sesin kalitesi</h2>
+<p>AAC profili seçilir.</p>
+<ul>
+<li><b>128 kbps</b> …… olağan yayın için.</li>
+<li><b>192 kbps</b> …… müziği temiz dinletmek için.</li>
+<li><b>Düşük gecikme 96 kbps</b> …… gecikmeyi küçültmek için.</li>
+</ul>
+<h2>Yayın ekranını temiz kurma</h2>
+<ul>
+<li><a href="capture.htm">Ekranı kaydetme</a>nin pencere birleştirmesiyle oyun ekranı ve medya oynatıcı yan yana konur.</li>
+<li><a href="remote.htm">Telefondan veya bilgisayardan kumanda</a>nun <code>/overlay</code> yolu, saydam parça adı gösterimi kuran basit HTML'dir. OBS tarayıcı kaynağına konabilir.</li>
+<li>O anda çalan parça adı <code>nowplaying.txt</code> olarak da yazılabilir. <a href="tools.htm">Yan araçlar</a>a bakın.</li>
+<li>Parça geçişini doğal yapmak için <a href="crossfade.htm">Sürekli çalma çapraz geçişi</a> işe yarar.</li>
+</ul>
+<div class="tip"><span class="label">İpucu</span>
+<p>Yayın sırasında eller serbest kalmaz. Telefondan parça gönderme ve ses düzeyi değiştirme için <a href="remote.htm">Telefondan veya bilgisayardan kumanda</a>yu açık tutmak elverişlidir. Dinleyicinin sonraki parçayı seçmesini istiyorsanız ortak kuyruk da kullanılır.</p>
+</div>
+<div class="note"><span class="label">Not</span>
+<p>Live açıkken MP4 dosyası oluşmaz. Sonra yeniden izlemek için ayrı kayıt yapın veya yayın sitesinin arşivini kullanın.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="capture.htm">Ekranı kaydetme</a></li><li><a href="remote.htm">Telefondan veya bilgisayardan kumanda</a></li><li><a href="device-rec.htm">Çalan sesi kaydetme</a></li><li><a href="crossfade.htm">Sürekli çalma çapraz geçişi</a></li><li><a href="tools.htm">Yan araçlar</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="capture.htm">Ekranı kaydetme</a></span>
+<span class="next">Sonraki: <a href="prompt.htm">Çalma istemleriyle parçayı yönetme</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

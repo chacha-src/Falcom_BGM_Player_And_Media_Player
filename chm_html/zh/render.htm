@@ -1,0 +1,86 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>渲染设置</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/render.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/render.htm">English</a> &nbsp;|&nbsp; <a href="../fr/render.htm">Français</a> &nbsp;|&nbsp; <a href="../it/render.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/render.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/render.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/render.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/render.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/render.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/render.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/render.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/render.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/render.htm">Türkçe</a></div>
+
+<h1>渲染设置</h1>
+
+<p class="lead">渲染设置是决定本软件根基的界面。「没有声音」「声音中断」「想把字变大」这类问题，多半在这里解决。</p>
+<h2>声音的出口</h2>
+<dl>
+<dt>播放设备</dt>
+<dd>选择从哪一只扬声器或耳机出声。没有声音时，请先看这里。</dd>
+<dt>缓冲区</dt>
+<dd>这是预先存下的声音的量。加大就不容易中断，减小则反应更快。声音一下一下断开时，请试着加大。</dd>
+<dt>位深度</dt>
+<dd>这是输出的精细程度。也支持采样率与位深度的升采样，以及多声道输出。</dd>
+</dl>
+<h2>麦克风设备</h2>
+<p><a href="wav-save.htm">保存为 WAV</a> 的麦克风混音所使用的录音设备，在这里选择。</p>
+<h2>关于显示</h2>
+<dl>
+<dt>语言</dt>
+<dd>可从 14 种语言中选择：日语、英语、法语、意大利语、西班牙语、韩语、中文、阿拉伯语、俄语、德语、葡萄牙语、荷兰语、波兰语、土耳其语。</dd>
+<dt>字体</dt>
+<dd>可以更换界面上的文字。请调成自己好认的大小。</dd>
+<dt>频谱刻度模式</dt>
+<dd>这是频率显示的刻度取法。会改变 <a href="analyzer.htm">波形与频率分析器</a> 的看法。</dd>
+</dl>
+<h2>文件关联</h2>
+<p>可以把扩展名关联起来，使在资源管理器里双击时用本软件打开。</p>
+<ul>
+<li><b>音频</b> …… mp3、flac、ogg、wav 等</li>
+<li><b>视频</b> …… avi、mp4、mkv、wmv、mov、webm 等</li>
+<li><b>播放列表</b> …… m3u 等</li>
+</ul>
+<h2>启动模式的确认</h2>
+<p>启动时是否询问「要用哪个界面启动？」，也可以从这里恢复。见 <a href="modes.htm">两种界面模式</a>。</p>
+<h2>MIDI 播放与 VST 音源</h2>
+<dl>
+<dt>MIDI 播放（KPI 优先 / VST 优先）</dt>
+<dd>选择播放列表中的 .mid 是用 kpi 来读，还是用 VST 来演奏。用 VST 演奏的详细步骤见 <a href="vst-midi.htm">.mid 用 VST 音源播放</a>。</dd>
+<dt>GS VST</dt>
+<dd>GS 用的 VST（如 SC-VA）。用于没有 XG 复位的 SMF。空着就走 XG 一侧。两边都空则使用 MIDI 映射器。</dd>
+<dt>XG VST</dt>
+<dd>XG 用的 VST（如 S-YXG50）。用于含有 XG System On 的 SMF。空着就走 GS 一侧。</dd>
+<dt>MIDI 输出</dt>
+<dd>GS/XG VST 两边都空着时使用的输出目的地，可以是硬件，也可以是 MIDI 映射器。</dd>
+<dt>重新</dt>
+<dd>从指定的文件夹或 DLL 重新查找 VST。</dd>
+</dl>
+<h2>自动更新</h2>
+<p>在界面最下方，可以改变确认官方 ZIP 的方式。详细流程见 <a href="update.htm">检查更新</a>。</p>
+<dl>
+<dt>下次不再询问</dt>
+<dd>保持打开并选择是或否之后，下次启动就不再确认。取消勾选后，下次启动会再次询问。</dd>
+<dt>是／否</dt>
+<dd>「是」会在下次启动时，若有新版本就自动装上。「否」则下次启动也不装。演奏过程中的定期检查，无论哪一种都不会擅自安装。</dd>
+<dt>检查更新</dt>
+<dd>立刻去查看官方的 ZIP。若有新的，会出现确认对话框。与「下次不再询问」的开或关无关。有新版本时，按钮旁边会显示「（有更新）」。</dd>
+</dl>
+<div class="tip"><span class="label">提示</span>
+<p>按「？」按钮，会显示这个界面专用的图解（Render Guide）。可以确认每一项作用在哪里。</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>若 Windows 混音器只把本程序静音，启动时会给出警告。复查设置后仍然没有声音时，也请看一下 Windows 一侧的音量混音器。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="first-start.htm">首次启动时</a></li><li><a href="vst-midi.htm">用 VST 音源播放 .mid</a></li><li><a href="midi-monitor.htm">FM/MIDI 监视器</a></li><li><a href="mirror.htm">同时输出到另一组扬声器</a></li><li><a href="help-buttons.htm">各界面的「？」操作指南</a></li><li><a href="update.htm">检查更新</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="kpi.htm">用 KPI 插件增加支持格式</a></span>
+<span class="next">下一页: <a href="tools.htm">各种附属工具</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

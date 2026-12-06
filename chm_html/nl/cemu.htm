@@ -1,0 +1,116 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="nl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Extra: geluid van oude machines</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhoud</a></div>
+<div class="langbar"><a href="../ja/cemu.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/cemu.htm">English</a> &nbsp;|&nbsp; <a href="../fr/cemu.htm">Français</a> &nbsp;|&nbsp; <a href="../it/cemu.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/cemu.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/cemu.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/cemu.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/cemu.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/cemu.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/cemu.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/cemu.htm">Português</a> &nbsp;|&nbsp; <b>Nederlands</b> &nbsp;|&nbsp; <a href="../pl/cemu.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/cemu.htm">Türkçe</a></div>
+
+<h1>Extra: geluid van oude machines</h1>
+
+<p class="lead">Een extra waarmee u vanuit het mediaspelerscherm muziekgegevens afspeelt die bedoeld waren voor oude computers en arcadesubstraten (vaak een zip-bundel). Het is niet bedoeld om een spelbeeld te laten lopen. U laat <b>alleen het geluid</b> klinken in deze speler. Net als bij een gewoon nummer gebruikt u afspeellijst, zoekbalk en equalizer.</p>
+<h2>Wat het is</h2>
+<p>Een oude machine had in de computer of het arcadesubstraat een „onderdeel dat geluid maakt”. Dit extra bootst de werking van dat onderdeel na, zodat de muziek van toen uit de luidspreker komt. Het staat los van doolhof, race en tactiek op het scherm, en ligt dichter bij „nog een manier van afspelen”.</p>
+<ul>
+<li>Het spel zelf loopt niet. Alleen het geluid.</li>
+<li>Dit is een andere route dan de BGM die wordt gelezen uit de installatiemap van een Falcom-titel (<a href="folder-setup.htm">Spelmappen instellen</a>).</li>
+<li>Zet u een ondersteunde bundel op de afspeellijst, dan komen er een teken en een titel bij, en kunt u afspelen.</li>
+<li>De tabellen van processor en geluidsbron bevatten alleen zip-bestanden waarvan nu is bevestigd dat ze klinken. <a href="cemu-pc98.htm">PC-98</a>, <a href="cemu-pc88.htm">PC-88</a>, <a href="cemu-x68k.htm">X68000</a>, <a href="cemu-x1.htm">X1</a>, <a href="cemu-msx.htm">MSX</a>, <a href="cemu-fm7.htm">FM-7</a>, <a href="cemu-pcat.htm">PC/AT</a>, <a href="cemu-arcade.htm">Arcade</a>.</li>
+</ul>
+<h2>Wat u klaarzet</h2>
+<ol>
+<li>Naast het programmabestand (zoals oggYSEDbgm) moet <code>arcdata.zip</code> staan. Dat is de lijst om te bepalen „welke bundel bij welke machine hoort”. Zonder die lijst kunt u een nummer niet thuisbrengen, ook al haalt u de zip op.</li>
+<li>Eveneens dicht bij het programmabestand staat een map <code>data</code>, en daarin een plek per machine (bijvoorbeeld <code>data\pc98</code>, <code>data\x68k</code>, <code>data\roms</code>).</li>
+<li>Zet de zip met de muziek die u wilt horen op die plek. Een bestand dat er al staat, mag u ook gewoon slepen.</li>
+</ol>
+<p>De mapnamen betekenen ongeveer het volgende. U hoeft ze niet allemaal te hebben. Wat u bij de hand hebt, is genoeg om te luisteren.</p>
+<table class="grid">
+<tr><th>Voorbeeld van een map</th><th>Van wat voor machine het geluid is</th></tr>
+<tr><td><a href="cemu-pc98.htm">pc98 / pc9821</a></td><td>PC-9800. Ook nummers waarvan de catalogus voor FM TOWNS pc98vx is, horen hier</td></tr>
+<tr><td><a href="cemu-pc88.htm">pc88 / pc88va</a></td><td>PC-8800. VA is V30</td></tr>
+<tr><td><a href="cemu-x68k.htm">x68k</a></td><td>X68000. 68000 en OPM</td></tr>
+<tr><td><a href="cemu-fm7.htm">fm7</a></td><td>FM-7 (PSG) en FM77AV (OPN)</td></tr>
+<tr><td><a href="cemu-msx.htm">msx</a> / <a href="cemu-x1.htm">x1</a> / <a href="cemu-pcat.htm">pc</a></td><td>MSX, X1, DOS-pc (PC/AT)</td></tr>
+<tr><td><a href="cemu-arcade.htm">roms</a></td><td>Het geluid van een arcadesubstraat</td></tr>
+</table>
+<div class="note"><span class="label">Let op</span>
+<p>De arcade-<code>roms</code> zijn een mengeling van formaten. Ook wat op de lijst staat, kan nog geen geluid geven. Klinkt het niet, neem dan aan dat die titel nog buiten dit extra valt.</p>
+</div>
+<h2>Hoe u luistert</h2>
+<ol>
+<li>Open het mediaspelerscherm.</li>
+<li>Sleep een zip vanuit Verkenner naar de afspeellijst, of dubbelklik op een rij die al in de lijst staat.</li>
+<li>Begint het nummer, dan is het gelukt. Bevat één zip meerdere nummers, dan staan ze op een rij met nummer of naam.</li>
+</ol>
+<p>Tijdens het afspelen gebruikt u hetzelfde gereedschap als bij andere muziek.</p>
+<ul>
+<li>De positie verplaatsen met <a href="mp-seek.htm">De zoekbalk lezen</a></li>
+<li>De klankvoorkeur wijzigen met <a href="eq.htm">Equalizer en omgevingsmodel</a></li>
+<li><a href="tempo-pitch.htm">Tempo en toonhoogte wijzigen</a></li>
+<li>Bewaren in een bestand met <a href="export.htm">Audio exporteren (WAV / mp3 / FLAC)</a></li>
+<li>De toestand bekijken met de <a href="analyzer.htm">golfvorm- en frequentie-analyzer</a> of de <a href="midi-monitor.htm">MIDI-monitor</a> (afhankelijk van hoe het klinkt, beweegt de MIDI-monitor)</li>
+</ul>
+<h2>Kiezen hoe het klinkt (ingebouwd geluid / MIDI)</h2>
+<p>Bij sommige titels kiest u een manier van laten klinken zoals hieronder. Een rechtsklik op een rij van de afspeellijst toont een onderdeel voor het soort geluid.</p>
+<dl>
+<dt>Laten klinken met de ingebouwde geluidschip</dt>
+<dd>De klank van het elektronische geluid zelf, dicht bij de computer of het substraat van toen. Op het teken kunnen <code>[OPNA]</code>, <code>[OPN]</code>, <code>[OPM]</code> en meer staan. De namen zijn een soort koosnaam van het onderdeel. U hoeft ze niet te onthouden. Wilt u „elektronisch geluid dat naar een spel klinkt”, kies dan dit.</dd>
+<dt>Laten klinken met MIDI</dt>
+<dd>De aanwijzingen van het nummer gaan als MIDI naar buiten, en u hoort ze via <a href="vst-midi.htm">Een .mid laten klinken met een VST-geluidsbron</a> of een geluidsbron van KPI. Het teken wordt <code>[MIDI]</code>. Dat past wanneer u de klankkleur van een softwarebron wilt horen, of wanneer u het met partituur en monitor wilt combineren.</dd>
+</dl>
+<p>Wat beschikbaar is, verschilt per titel. Kunt u niet kiezen, dan heeft die titel maar één manier van laten klinken. Wisselt u, en is het nummer dat u nu hoort uit dezelfde bundel, dan wordt het automatisch opnieuw beluisterd.</p>
+<div class="tip"><span class="label">Tip</span>
+<p>Twijfelt u, luister dan eerst zoals het standaard staat. Elektronisch geluid: ingebouwd. Zachter, of de bron vervangen: MIDI. Die keuze is vaak genoeg.</p>
+</div>
+<h2>Het verschil met Falcom-BGM</h2>
+<table class="grid">
+<tr><th>Onderdeel</th><th>Rond het Falcom-BGM-scherm</th><th>Dit extra</th></tr>
+<tr><td>Het belangrijkste materiaal</td><td>Bestanden op de installatieplek van het spel</td><td>Zip-bundels onder <code>data</code></td></tr>
+<tr><td>Doel</td><td>De muziek van een titel horen met loop</td><td>Het geluid van een oude machine proeven zoals het is</td></tr>
+<tr><td>Scherm</td><td>Ook een eigen scherm met een lijst titels is bruikbaar</td><td>De afspeellijst van de mediaspeler staat centraal</td></tr>
+<tr><td>Instelling</td><td><a href="folder-setup.htm">Spelmappen instellen</a></td><td><code>arcdata.zip</code> en de map <code>data</code></td></tr>
+</table>
+<h2>Wanneer het niet lukt</h2>
+<dl>
+<dt>U haalt een zip op, maar hij klinkt niet of geeft een fout</dt>
+<dd>Controleer of <code>arcdata.zip</code> naast het programmabestand staat, en of de naam van de bundel met de lijst overeenkomt. Een zip met een andere naam, of een zip waarvan alleen de inhoud is vervangen, is soms niet thuis te brengen.</dd>
+<dt>Het klinkt even en stopt, of het blijft stil</dt>
+<dd>Probeer de manier van laten klinken te wisselen (ingebouwd / MIDI). Bij MIDI kijkt u ook naar de voorkeur van de geluidsbron in <a href="render.htm">Weergave-instellingen</a>, en naar de voorbereiding van VST en KPI.</dd>
+<dt>Een arcadenummer komt er helemaal niet uit</dt>
+<dd>Mogelijk ondersteunt dit extra dat substraat nog niet. Begint u bij de computers (PC-98, X68000 en meer), dan wordt het duidelijker.</dd>
+<dt>Afsluiten of van nummer wisselen wordt onstabiel</dt>
+<dd>Stop het afspelen voordat u het venster sluit. Dat is veiliger. In een nieuwere versie is een fout rond het vrijgeven soms al hersteld. Zie ook <a href="update.htm">Controleren op updates</a>.</dd>
+</dl>
+<div class="note"><span class="label">Let op</span>
+<p>Dit extra belooft niet dat „alle oude software klinkt”. Ook wat op de lijst staat, geeft soms geen geluid, of komt maar tot halverwege. Het bereik dat speelt, groeit per versie.</p>
+</div>
+<div class="tip"><span class="label">Tip</span>
+<p>Net als een gewoon muziekbestand zet u ze op de afspeellijst en probeert u de sfeer van naadloos afspelen of een crossfade. Hoe een nummer eindigt, verschilt per titel, dus het loopgevoel hangt af van <a href="details.htm">Afspeeldetails</a> en van hoe het nummer zelf is gemaakt.</p>
+</div>
+<h2>Vermelding</h2>
+<p>Rond het geluid van dit extra gebruiken we de volgende resultaten. Er is meer dan hier past. Dank aan alle makers.</p>
+<ul>
+<li>Neko Project II / np2kai (NP2 developer team) — rond de processor van de PC-98-lijn</li>
+<li>Musashi (Karl Stenerud) — rond de processor van de 68000-lijn</li>
+<li>fmgen (cisc) — rond de FM-geluidsbron</li>
+<li>ymfm (Aaron Giles) — rond de geluidschips van de YM-lijn</li>
+<li>MAME en het werk van de afzonderlijke makers (geluidschips, processors en meer. Veel daarvan is van het BSD-type)</li>
+<li>De lijstgegevens van nummers verwijzen naar de catalogusvorm van de hoot-lijn</li>
+</ul>
+<div class="related"><span class="label">Zie ook</span><ul><li><a href="games.htm">Extra’s om mee te spelen</a></li><li><a href="formats.htm">Ondersteunde formaten en titels</a></li><li><a href="cemu-pc98.htm">CEmu：PC-98</a></li><li><a href="cemu-pc88.htm">CEmu：PC-88</a></li><li><a href="cemu-arcade.htm">CEmu: Arcade</a></li><li><a href="playlist.htm">De afspeellijst gebruiken</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Vorige: <a href="race.htm">Extra: luchtrace</a></span>
+<span class="next">Volgende: <a href="tactics.htm">Volwaardige tactiek „Raira X”</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhoud</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Mediaspeler „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .mpw2 — 相对 .mpy 的差异</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/sasami-mpw2.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpw2.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpw2.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpw2.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpw2.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mpw2.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/sasami-mpw2.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mpw2.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mpw2.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpw2.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mpw2.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mpw2.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mpw2.htm">Türkçe</a></div>
+
+<h1>SASAMI .mpw2 — 相对 .mpy 的差异</h1>
+
+<p class="lead">.mpw2 的流命令与 <a href="sasami-mpy.htm">.mpy 命令</a> 编号相同。不同的是文件开头和轨道表，以及可以原样保有嵌套循环。VST 和宏见 <a href="sasami-mpsmv.htm">.mpsmv</a>。</p>
+<h2>文件头的不同</h2>
+<ul>
+<li>开头是 <code>EE EE EE CR LF</code>，以及 ASCII 的 <code>SASAMI MPY Ver2.2</code>。</li>
+<li>轨道表从 0x200 起，是 24 位地址＋1 字节 part。最多 64 条。</li>
+<li>0x82＝dualPort（为 1 时，使用端口 2 的 cmd38 才会生效）。0x83＝1（wide）。</li>
+<li>曲名位置与 .mpy 相同，是 0x160。</li>
+</ul>
+<h2>在流里不会改变的事</h2>
+<p>cmd10 / cmd24 的跳转目标与 .mpy 相同，是 16 位绝对地址（0x1xxx）。24 位的只有轨道表。若在这里按 24 位来读，循环会坏掉。</p>
+<h2>嵌套循环</h2>
+<p>cmd23/24 的栈最多 16 层。Composer 在 <code>|:n</code> 的嵌套达到 2 层以上时会做成 <b>.mpw2</b>。只有 1 层时，保持 .mpy 也是同样的声音。</p>
+<h2>双端口</h2>
+<p>cmd38 把该轨道之后的部分送到端口 2。文件头 0x82 为 0 时不会打开端口 2。文本的 <code>[port:ch]</code> 与此对应。</p>
+<h2>Composer 选择 .mpw2 的时候</h2>
+<ul>
+<li>用 MIDI 时，循环嵌套 ≥ 2。</li>
+<li>没有 VST / <code>@CC</code> / 原生的 <code>｛:</code> / <code>@MACRO</code>。</li>
+<li>在乐谱里使用超过 32ch 或 dual port 来保存。</li>
+</ul>
+<p><code>@SVIB</code> / <code>@STREM</code> / <code>@SPAN</code> / <code>@SPORTA</code> 即使在 .mpw2 里也会展开成经典命令。播放器能读 cmd46/47，但 Composer 不会写出。</p>
+<div class="tip"><span class="label">提示</span>
+<p>SMF 转换音源（55map / 88map / XG 等），.mpy 和 .mpw2 都是同一个 <code>kbsasami.midimode</code>。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="sasami-composer.htm">作曲「Sasami☆Mi」</a></li><li><a href="sasami-fpy.htm">SASAMI .fpy 命令（全部）</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — 相对 .fpy 的差异</a></li><li><a href="sasami-mpy.htm">SASAMI .mpy 命令（全部）</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — 相对 .mpw2 的差异</a></li><li><a href="kpi.htm">用 KPI 插件增加支持格式</a></li><li><a href="formats.htm">支持格式与支持标题</a></li><li><a href="midi-monitor.htm">FM/MIDI 监视器</a></li><li><a href="vst-midi.htm">用 VST 音源播放 .mid</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="sasami-mpy.htm">SASAMI .mpy 命令（全部）</a></span>
+<span class="next">下一页: <a href="sasami-mpsmv.htm">SASAMI .mpsmv — 相对 .mpw2 的差异</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

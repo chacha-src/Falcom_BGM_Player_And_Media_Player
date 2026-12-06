@@ -1,0 +1,86 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Réglages de rendu</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommaire</a></div>
+<div class="langbar"><a href="../ja/render.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/render.htm">English</a> &nbsp;|&nbsp; <b>Français</b> &nbsp;|&nbsp; <a href="../it/render.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/render.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/render.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/render.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/render.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/render.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/render.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/render.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/render.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/render.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/render.htm">Türkçe</a></div>
+
+<h1>Réglages de rendu</h1>
+
+<p class="lead">Les réglages de rendu sont l'écran qui fixe les fondations de ce logiciel. « Pas de son », « le son se coupe », « je veux des caractères plus grands » : c'est en général ici que cela se règle.</p>
+<h2>La sortie du son</h2>
+<dl>
+<dt>Périphérique de lecture</dt>
+<dd>On choisit de quelles enceintes ou de quel casque le son sort. S'il n'y a pas de son, vérifiez ici d'abord.</dd>
+<dt>Tampon</dt>
+<dd>La quantité de son mise en réserve. Plus grand, moins de coupures. Plus petit, une réaction plus vive. Si le son crépite, essayez plus grand.</dd>
+<dt>Profondeur de bits</dt>
+<dd>La finesse de la sortie. Le rehaussement de la fréquence d'échantillonnage et de la profondeur, et la sortie multicanal, sont aussi pris en charge.</dd>
+</dl>
+<h2>Périphérique du micro</h2>
+<p>Le périphérique d'enregistrement du mélange micro de <a href="wav-save.htm">Enregistrer en WAV</a> se choisit ici.</p>
+<h2>L'affichage</h2>
+<dl>
+<dt>Langue</dt>
+<dd>Quatorze langues : japonais, anglais, français, italien, espagnol, coréen, chinois, arabe, russe, allemand, portugais, néerlandais, polonais, turc.</dd>
+<dt>Police</dt>
+<dd>On change les caractères de l'écran. Choisissez une taille lisible.</dd>
+<dt>Mode d'échelle de l'analyse spectrale</dt>
+<dd>La façon de graduer l'affichage des fréquences. Cela change l'apparence de <a href="analyzer.htm">l'analyseur de forme d'onde et de spectre</a>.</dd>
+</dl>
+<h2>Associations de fichiers</h2>
+<p>On lie des extensions pour que ce logiciel s'ouvre au double-clic dans l'Explorateur.</p>
+<ul>
+<li><b>Audio</b> — mp3, flac, ogg, wav, etc.</li>
+<li><b>Vidéo</b> — avi, mp4, mkv, wmv, mov, webm, etc.</li>
+<li><b>Listes</b> — m3u, etc.</li>
+</ul>
+<h2>Confirmation du mode de lancement</h2>
+<p>Faire apparaître ou non, au lancement, « Avec quel écran voulez-vous démarrer ? » se rétablit aussi d'ici. Voir <a href="modes.htm">Les deux modes d'écran</a>.</p>
+<h2>Lecture MIDI et instruments VST</h2>
+<dl>
+<dt>Lecture MIDI (KPI d'abord / VST d'abord)</dt>
+<dd>On choisit si un .mid de la liste est lu par un kpi ou joué par un VST. Le détail pour le VST est dans <a href="vst-midi.htm">Jouer un .mid avec un instrument VST</a>.</dd>
+<dt>GS VST</dt>
+<dd>Le VST pour le GS (SC-VA, etc.). Utilisé pour un SMF sans réinitialisation XG. Vide, on passe côté XG. Les deux vides, c'est le mappeur MIDI.</dd>
+<dt>XG VST</dt>
+<dd>Le VST pour le XG (S-YXG50, etc.). Utilisé pour un SMF qui contient XG System On. Vide, on passe côté GS.</dd>
+<dt>Sortie MIDI</dt>
+<dd>La destination vers le matériel, ou le mappeur MIDI, quand les VST GS et XG sont tous les deux vides.</dd>
+<dt>Re</dt>
+<dd>Recherche à nouveau les VST dans le dossier ou la DLL indiqués.</dd>
+</dl>
+<h2>Mise à jour automatique</h2>
+<p>Tout en bas de l'écran, on change la façon de proposer la vérification du ZIP officiel. Le fil détaillé est dans <a href="update.htm">Recherche de mises à jour</a>.</p>
+<dl>
+<dt>Ne plus demander la prochaine fois</dt>
+<dd>Si l'on répond oui ou non pendant que c'est activé, le prochain lancement ne demande plus. Décochez : le prochain lancement redemandera.</dd>
+<dt>Oui / non</dt>
+<dd>« Oui » installe tout seul la nouvelle version au prochain lancement, s'il y en a une. « Non » n'installe pas, même au prochain lancement. Pendant une vérification périodique en cours de jeu, ni l'un ni l'autre n'installe de lui-même.</dd>
+<dt>Vérifier les mises à jour</dt>
+<dd>Va voir tout de suite le ZIP officiel. S'il y a du nouveau, un dialogue de confirmation apparaît. L'état de « Ne plus demander la prochaine fois » n'entre pas en compte. Quand une nouvelle version existe, « (mise à jour disponible) » apparaît à côté du bouton.</dd>
+</dl>
+<div class="tip"><span class="label">Conseil</span>
+<p>Le bouton « ? » ouvre le schéma propre à cet écran (Render Guide). On y vérifie quel réglage agit sur quoi.</p>
+</div>
+<div class="note"><span class="label">À noter</span>
+<p>Si le mixeur Windows a mis cette application seule en sourdine, un avertissement s'affiche au démarrage. Si le son ne sort toujours pas après avoir revu les réglages, vérifiez aussi le mixeur de volume de Windows.</p>
+</div>
+<div class="related"><span class="label">Voir aussi</span><ul><li><a href="first-start.htm">Au premier lancement</a></li><li><a href="vst-midi.htm">Jouer un .mid avec un instrument VST</a></li><li><a href="midi-monitor.htm">Moniteur FM/MIDI</a></li><li><a href="mirror.htm">Envoyer en même temps vers d'autres enceintes</a></li><li><a href="help-buttons.htm">Guide du « ? » sur chaque écran</a></li><li><a href="update.htm">Recherche de mises à jour</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Précédent: <a href="kpi.htm">Étendre les formats avec les plug-ins KPI</a></span>
+<span class="next">Suivant: <a href="tools.htm">Les outils fournis</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommaire</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lecteur « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

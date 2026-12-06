@@ -1,0 +1,77 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="de">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Extra: das Labyrinth</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhalt</a></div>
+<div class="langbar"><a href="../ja/maze.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/maze.htm">English</a> &nbsp;|&nbsp; <a href="../fr/maze.htm">Français</a> &nbsp;|&nbsp; <a href="../it/maze.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/maze.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/maze.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/maze.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/maze.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/maze.htm">Русский</a> &nbsp;|&nbsp; <b>Deutsch</b> &nbsp;|&nbsp; <a href="../pt/maze.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/maze.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/maze.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/maze.htm">Türkçe</a></div>
+
+<h1>Extra: das Labyrinth</h1>
+
+<p class="lead">Ein Labyrinth in der Egoperspektive mit DirectX 11, zu öffnen über „Extras“ in der unteren Leiste des Media-Players. Eine Pause beim Hören der BGM, ein Extra neben der eigentlichen Wiedergabe. Der Fortschritt wird von selbst gespeichert, beim erneuten Öffnen geht es weiter.</p>
+<div class="shot">
+<img src="../img/maze.png" alt="Labyrinth">
+<p class="cap">Labyrinth</p>
+</div>
+<h2>Bedienung</h2>
+<table class="grid">
+<tr><th>Bedienung</th><th>Wirkung</th></tr>
+<tr><td><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd></td><td>Vor und zurück</td></tr>
+<tr><td><kbd>A</kbd><kbd>D</kbd> / <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd></td><td>Seitwärts (Strafe)</td></tr>
+<tr><td><kbd>Q</kbd><kbd>E</kbd> / <kbd>←</kbd><kbd>→</kbd></td><td>Drehen</td></tr>
+<tr><td>Klick in die Ansicht (oben und unten, links und rechts)</td><td>Vor, zurück und seitwärts. Ziehen nach links oder rechts dreht</td></tr>
+<tr><td>Linker Stick und Steuerkreuz des Pads</td><td>Vor, zurück und seitwärts</td></tr>
+<tr><td>Rechter Stick des Pads / LB und RB</td><td>Drehen</td></tr>
+<tr><td><kbd>SPACE</kbd> / Klick mit dem Rad</td><td>Die Gesamtkarte umschalten</td></tr>
+<tr><td>Rechtsklick</td><td>Größe neu erzeugen, Minikarte, Art der Gegenstände und Weiteres</td></tr>
+<tr><td><kbd>?</kbd> Hilfe</td><td>Legende zu Aussehen und Erklärung</td></tr>
+</table>
+<h2>Die Karte lesen</h2>
+<ul>
+<li>Oben rechts erscheint die <b>Minikarte</b>.</li>
+<li><kbd>SPACE</kbd> oder ein Klick mit dem Rad schaltet auf die <b>Gesamtkarte</b>. <kbd>Esc</kbd> schließt sie ebenfalls.</li>
+<li>Auf der Gesamtkarte zoomt das Rad, Ziehen scrollt.</li>
+<li><kbd>Shift</kbd> und das Rad, oder <kbd>←</kbd> und <kbd>→</kbd>, wechseln die Etage.</li>
+<li>Noch nicht begangene Orte sind schwarz, begangene ein helles Blau.</li>
+</ul>
+<h2>Nach unten</h2>
+<p>Im Kombinationsfeld „Unten“ lassen sich die Stockwerke 0 bis 3 unter der Erde erzeugen.</p>
+<ul>
+<li>Das Motiv von Wand und Boden wechselt je Etage. Oben Ziegel und Pflanzen, B1 feuchter Stein, B2 rostiges Metall, B3 Vulkangestein. Jeweils 50 lizenzfreie Fototexturen (Thema und Detail, Gegenstände, Mechanik und Glas, 512) stecken in der exe, eine eigene Datei ist nicht nötig. Unten machen Innenraum und Licht die Wände sichtbar, es gibt Spiegelung und Streuung.</li>
+<li><b>Orange Treppen</b> führen hinab, <b>hellblaue Treppen</b> hinauf. Der Schritt geht über zwei Felder schräg.</li>
+<li>Auch halb durchsichtige Fallen (Schleim, Dornen, Eis, Dunkelheit) sowie Fenster und Spiegel tragen oben ein kleines Etikett. Es gibt keinen Warp.</li>
+<li>Liegen in einem alten Spielstand Treppen auf demselben Feld, werden sie automatisch neu erzeugt.</li>
+<li>Das Ziel liegt je nach Schwierigkeit auf irgendeiner Etage.</li>
+</ul>
+<h2>Schwierigkeit</h2>
+<p>Von sehr leicht bis sehr schwer. Je schwerer, desto enger die Gänge, desto mehr Treppen und desto mehr Hin und Her zwischen den Etagen, und Fallen werden wahrscheinlicher.</p>
+<h2>Dichte des Netzes</h2>
+<p>Im Kombinationsfeld „Dichte“ wählen Sie die Feinheit der Netze von Wand, Boden, Kugeln und Weiterem. Leicht ist die gröbste Einstellung, 1 bis 9 und 11 bis 19 sind Stufen, die sich jeweils verachtfachen, fein ist etwa das 80-Fache, schön das Maximum, etwa das 160-Fache. Was über die Obergrenze eines Vertex-Puffers hinausgeht, wird geteilt gezeichnet. Vorgegeben ist 5, etwa das 40-Fache. Dieselbe Einstellung teilt sich mit dem Rennen und wird gespeichert.</p>
+<h2>Gegenstände, die auf den Titel wirken</h2>
+<p>Berühren Sie eine schwebende Kugel, wirkt sie auf den laufenden Titel: Tempo hinauf und hinab, Tonhöhe hinauf und hinab, voriger und nächster Titel, Lautstärke, EQ und flach, Hall, Crossfade, Zufall und Weiteres. Sie liegen auf allen Etagen. Einzelheiten unter <a href="games.htm">Die Extra-Spiele</a>.</p>
+<p>Fenster in der Wand sind Schmuck, man geht nicht hindurch.</p>
+<h2>Klangeffekte</h2>
+<p>Gegenstände, Schlüssel, Türen, Treppen und Portale, dazu der Anprall an die Wand, eine Tür ohne Schlüssel, die Fallen Dornen, Schleim, Eis und Dunkelheit sowie das Erreichen des Ziels erzeugen den Effekt an Ort und Stelle. Der Weg ist ein anderer als der des laufenden Titels, die BGM bleibt. Abschalten lässt sich das unter „Anzeige und Sicht“ im Rechtsklick.</p>
+<div class="tip"><span class="label">Tipp</span>
+<p>Haben Sie Tempo oder Tonhöhe zu weit gedreht und möchten zurück, verwenden Sie im Rechtsklick „Tempo und Tonhöhe auf den Stand beim Öffnen“. Es gilt der Wert vom Öffnen des Labyrinths.</p>
+</div>
+<div class="note"><span class="label">Hinweis</span>
+<p><a href="race.htm">Extra: das Luftrennen</a> und <a href="tactics.htm">Taktik „Raira X“</a> lassen sich nicht zugleich öffnen. Erscheint „Die Initialisierung von DirectX 11 ist fehlgeschlagen“, aktualisieren Sie den Grafiktreiber.</p>
+</div>
+<div class="related"><span class="label">Siehe auch</span><ul><li><a href="race.htm">Extra: das Luftrennen</a></li><li><a href="tactics.htm">Taktik „Raira X“</a></li><li><a href="games.htm">Die Extra-Spiele</a></li><li><a href="tempo-pitch.htm">Tempo und Tonhöhe ändern</a></li><li><a href="eq.htm">Equalizer und Umgebungsmodelle</a></li><li><a href="help-buttons.htm">Die „?“-Anleitung auf jedem Fenster</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Zurück: <a href="games.htm">Die Extra-Spiele</a></span>
+<span class="next">Weiter: <a href="race.htm">Extra: das Luftrennen</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhalt</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Medienplayer „Raira“ (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

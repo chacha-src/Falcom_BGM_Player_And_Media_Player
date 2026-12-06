@@ -1,0 +1,88 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>使用播放列表</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/playlist.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/playlist.htm">English</a> &nbsp;|&nbsp; <a href="../fr/playlist.htm">Français</a> &nbsp;|&nbsp; <a href="../it/playlist.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/playlist.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/playlist.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/playlist.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/playlist.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/playlist.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/playlist.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/playlist.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/playlist.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/playlist.htm">Türkçe</a></div>
+
+<h1>使用播放列表</h1>
+
+<p class="lead">播放列表是排列曲子的地方，更是「对这首曲子做点什么」的入口。右键单击某一行，从编辑标签到导出，能做的事都会列出来。</p>
+<div class="shot">
+<img src="../img/mp-overview.png" alt="播放列表排列在主界面下部">
+<p class="cap">播放列表排列在主界面下部</p>
+</div>
+<h2>放入曲子</h2>
+<ul>
+<li>从资源管理器拖放文件或文件夹。可以整夹放进去。</li>
+<li>放入 .mid 时，若文件开头有曲名元数据，会显示为「曲名(xxxx.mid)」。没有则仍用文件名。序列名只有「???」，或像 E4A00GM / ED5GM002 那样只是文件编号时，不算曲名，会丢弃。英雄传说 III、IV、V 中编号相符的曲子（如 ED3506GM、E4A00、ED5GM002）会从内置曲名表取得。</li>
+<li>若要导入其他软件的播放列表，请到 <a href="playlist-import.htm">导入其他软件的播放列表</a>。</li>
+<li>若想写好条件、让列表自动累积，请到 <a href="smart-lib.htm">智能播放列表与资料库树</a>。</li>
+</ul>
+<h2>排序与移动</h2>
+<ul>
+<li>单击列标题，就按该项排序。</li>
+<li>播放列表旁边的 4 个按钮可以改变所选曲子的位置。一个人字形（∧／∨）表示上移或下移一行。箭头尽头带横线的，是移到最上或最下。Falcom BGM 一侧的播放列表窗口也一样。</li>
+<li>可以把所选曲子移动或复制到另一个播放列表。</li>
+<li>建立临时播放列表，就能很快只收集现在想听的曲子。原来的列表保持不变。</li>
+<li>放进 <b>Up Next 队列</b> 的曲子会忽略当前播放顺序，下一首就播放它。也可以调换先后。</li>
+</ul>
+<h2>行上出现的标记</h2>
+<dl>
+<dt>♪</dt>
+<dd>正在播放的曲子。会闪烁。</dd>
+<dt>♡</dt>
+<dd>当前选中的曲子。</dd>
+<dt>★</dt>
+<dd>记住了按曲设置（音量、均衡器等）的曲子。</dd>
+<dt>缺失标记</dt>
+<dd>找不到文件的曲子。</dd>
+<dt>标记列的提示（橙 SAV / 蓝 LRC / 绿 MONO·LR·2.1…）</dt>
+<dd>出现在名称附近或「标记」列。橙色表示按曲保存，蓝色表示有歌词（.lrc），绿色表示通道数。WAV 和 FLAC 在列表时从头信息读取；VST MIDI、m4a 等则在播放（或 <a href="crossfade.htm">连续播放交叉淡化</a> 的预读）确定之后才附上。</dd>
+</dl>
+<h2>右键单击可以做的事</h2>
+<table class="grid">
+<tr><th>项目</th><th>内容</th></tr>
+<tr><td>文件信息</td><td><a href="fileinfo.htm">查看并修改文件信息</a></td></tr>
+<tr><td>编辑标签</td><td><a href="tags.htm">编辑标签</a></td></tr>
+<tr><td>音频导出</td><td><a href="export.htm">音频导出（WAV / mp3 / FLAC）</a></td></tr>
+<tr><td>播放详情</td><td><a href="details.htm">播放详情</a></td></tr>
+<tr><td>分析器 / 钢琴卷帘</td><td><a href="analyzer.htm">波形与频率分析器</a> / <a href="pianoroll.htm">用钢琴卷帘看声音</a></td></tr>
+<tr><td>套曲分段</td><td>加上 Warmup / Peak / Cooldown 标签，当作播放顺序的参考</td></tr>
+<tr><td>撤销删除</td><td>误删的行只能恢复一步</td></tr>
+</table>
+<h2>整理</h2>
+<dl>
+<dt>确认缺失文件</dt>
+<dd>把找不到的曲子列成表，可以修改路径，也可以一次性应用。还可以在行内直接编辑。改好后重新扫描，标记就会消失。</dd>
+<dt>重复项对话框</dt>
+<dd>可以检查同一首是否放了两次，并加以整理。</dd>
+<dt>文件夹同步列表</dt>
+<dd>可以使指定文件夹的内容与播放列表保持一致。往文件夹里加了曲子，也可以让它进入列表。</dd>
+<dt>★评分</dt>
+<dd>给曲子加星，以后可用作 <a href="smart-lib.htm">智能播放列表与资料库树</a> 的条件。</dd>
+</dl>
+<div class="tip"><span class="label">提示</span>
+<p>若想按曲子改变音量或均衡器，请使用「按曲保存设置」。带 ★ 的曲子下次播放时会用保存的设置出声。</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>视频文件和无法播放的行，在连续播放时会自动跳过，进入下一首音频。若想好好观看视频，见 <a href="video.htm">播放视频</a>。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="playlist-import.htm">导入其他软件的播放列表</a></li><li><a href="smart-lib.htm">智能播放列表与资料库树</a></li><li><a href="history.htm">查看播放记录</a></li><li><a href="fileinfo.htm">查看并修改文件信息</a></li><li><a href="export.htm">音频导出（WAV / mp3 / FLAC）</a></li><li><a href="crossfade.htm">连续播放交叉淡化</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="mp-lyrics-panel.htm">播放器内的歌词面板</a></span>
+<span class="next">下一页: <a href="playlist-import.htm">导入其他软件的播放列表</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

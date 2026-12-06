@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="nl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Bedienen vanaf een telefoon of pc</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhoud</a></div>
+<div class="langbar"><a href="../ja/remote.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/remote.htm">English</a> &nbsp;|&nbsp; <a href="../fr/remote.htm">Français</a> &nbsp;|&nbsp; <a href="../it/remote.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/remote.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/remote.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/remote.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/remote.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/remote.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/remote.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/remote.htm">Português</a> &nbsp;|&nbsp; <b>Nederlands</b> &nbsp;|&nbsp; <a href="../pl/remote.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/remote.htm">Türkçe</a></div>
+
+<h1>Bedienen vanaf een telefoon of pc</h1>
+
+<p class="lead">Zet u lokale afstandsbediening aan, dan bedient u dit programma vanuit de browser van een telefoon of pc op hetzelfde wifi of LAN. Tot 6 apparaten kunnen tegelijk verbonden zijn. Het wordt niet op internet opengezet.</p>
+<div class="shot">
+<img src="../img/remote.png" alt="Instellingen voor lokale afstandsbediening">
+<p class="cap">Instellingen voor lokale afstandsbediening</p>
+</div>
+<h2>Zo verbindt u</h2>
+<ol>
+<li>Druk op de knop „Remote” onderaan de mediaspeler.</li>
+<li>Zet het vinkje bij „HTTP op wifi/LAN”.</li>
+<li>Op het scherm verschijnt een adres <code>http://(IP-van-het-LAN):poort/</code>.</li>
+<li>Open dat adres in de browser van de telefoon. Vanaf dezelfde computer opent u ook <code>127.0.0.1</code>.</li>
+</ol>
+<div class="note"><span class="label">Let op</span>
+<p>De eerste keer dat u het aanzet, kan Windows Firewall om toestemming vragen. Zonder toestemming verbinden andere apparaten niet.</p>
+</div>
+<h2>De tabbladen in de browser</h2>
+<dl>
+<dt>Handeling</dt>
+<dd>De meest basale bediening: afspelen, stoppen, vorige en volgende nummer, volume en meer.</dd>
+<dt>EQ</dt>
+<dd>U raakt <a href="eq.htm">Equalizer en omgevingsmodel</a> van een afstand aan.</dd>
+<dt>Afspeellijsten</dt>
+<dd>U bekijkt de lijst nummers, kiest er een en speelt af.</dd>
+<dt>Songtekst</dt>
+<dd><a href="lyrics.htm">Songtekst tonen</a> leest u op het scherm van de telefoon.</dd>
+<dt>DJ-scratch</dt>
+<dd>U wrijft met de vinger over de plaat op het scherm. Een deel van <a href="djpad.htm">Spelen met het DJ-pad</a>, meegenomen naar buiten.</dd>
+<dt>Piano</dt>
+<dd>U laat geluid klinken met de toetsen op het scherm. U combineert dit met <a href="vst.htm">Een geluidsbron laten klinken via de VST-host</a>.</dd>
+<dt>Ana</dt>
+<dd>De weergave van de <a href="analyzer.htm">golfvorm- en frequentie-analyzer</a> bekijkt u in de browser.</dd>
+</dl>
+<h2>Uitgangen die bij een uitzending passen</h2>
+<dl>
+<dt>Overlay voor OBS</dt>
+<dd>Opent u <code>http://…/overlay</code>, dan verschijnt eenvoudige HTML met een doorzichtige titel en toestand. Zet die in een browserbron van OBS en toon de titel op het uitzendbeeld. Zie <a href="live.htm">Live uitzenden</a>.</dd>
+<dt>Gedeelde wachtrij</dt>
+<dd>Opent u <code>…/api/queue-add?i=rijnummer</code>, dan zet u die rij in de reservering voor wat hierna komt. Zo laat u de mensen ter plaatse het volgende nummer kiezen. Bedoeld voor lokaal gebruik, zonder aanmelding.</dd>
+<dt>AAC-geluid uitdelen</dt>
+<dd>Zet u „AAC listen stream” aan, dan hoort u het geluid dat klinkt in de browser. De kwaliteit kiest u uit 128, 192 of lage vertraging 96 kbps.</dd>
+</dl>
+<h2>De poort wijzigen</h2>
+<p>Botst de poort met een ander programma, verander dan het nummer. Daarna gebruikt u op de telefoon ook het nieuwe nummer in het adres.</p>
+<div class="tip"><span class="label">Tip</span>
+<p>Het handigst tijdens een uitzending, of wanneer u muziek laat lopen terwijl u niet bij de computer bent. Houdt u dit samen met <a href="live.htm">Live uitzenden</a> open, dan wisselt u van nummer ook wanneer u uw handen niet vrij hebt.</p>
+</div>
+<div class="note"><span class="label">Let op</span>
+<p>Deze functie zet niets open op internet. Hij is bedoeld voor gebruik alleen binnen hetzelfde netwerk en heeft geen aanmelding. Gebruik hem niet op een plek waar onbekenden kunnen verbinden (zoals openbaar wifi).</p>
+</div>
+<div class="related"><span class="label">Zie ook</span><ul><li><a href="live.htm">Live uitzenden</a></li><li><a href="djpad.htm">Spelen met het DJ-pad</a></li><li><a href="eq.htm">Equalizer en omgevingsmodel</a></li><li><a href="mirror.htm">Tegelijk naar een tweede luidspreker sturen</a></li><li><a href="tools.htm">Meegeleverde gereedschappen</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Vorige: <a href="vst-midi.htm">Een .mid laten klinken met een VST-geluidsbron</a></span>
+<span class="next">Volgende: <a href="mirror.htm">Tegelijk naar een tweede luidspreker sturen</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhoud</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Mediaspeler „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Emitir en directo</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Contenido</a></div>
+<div class="langbar"><a href="../ja/live.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/live.htm">English</a> &nbsp;|&nbsp; <a href="../fr/live.htm">Français</a> &nbsp;|&nbsp; <a href="../it/live.htm">Italiano</a> &nbsp;|&nbsp; <b>Español</b> &nbsp;|&nbsp; <a href="../ko/live.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/live.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/live.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/live.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/live.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/live.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/live.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/live.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/live.htm">Türkçe</a></div>
+
+<h1>Emitir en directo</h1>
+
+<p class="lead">Si marca «Live» en <a href="capture.htm">Grabar la pantalla</a>, no crea un MP4 y envía imagen y sonido al destino. Es compatible con YouTube Live, niconico y un RTMP personalizado cuya URL indique usted.</p>
+<h2>Lo que hay que tener antes</h2>
+<div class="note"><span class="label">Nota</span>
+<p>Para emitir en directo hace falta <b>ffmpeg.exe</b> en el mismo sitio que el ejecutable. Si no está, desde la pantalla de emisión se puede obtener la compilación oficial y dejarla ahí. Sin eso, la emisión no empieza.</p>
+</div>
+<h2>Enviar a YouTube Live</h2>
+<ol>
+<li>Escriba el Client ID y el Secret de OAuth de Google.</li>
+<li>Ejecute la autenticación y enlace la cuenta.</li>
+<li>Cree el espacio de emisión. Decida el título y el alcance (público, no listado o privado).</li>
+<li>Pulse empezar a emitir.</li>
+</ol>
+<p>La primera vez, si deja el alcance en <b>privado</b>, puede estar más tranquilo. Después de comprobar cómo se ve y el volumen, puede pasarlo a público.</p>
+<h2>Enviar a niconico o a un RTMP personalizado</h2>
+<ol>
+<li>Abra la página de emisión del sitio y compruebe la URL de RTMP y la clave de transmisión.</li>
+<li>Escriba esas dos cosas en esta pantalla.</li>
+<li>Pulse empezar a emitir.</li>
+</ol>
+<h2>Calidad del sonido</h2>
+<p>Se puede elegir el perfil de AAC.</p>
+<ul>
+<li><b>128 kbps</b>: para una emisión normal.</li>
+<li><b>192 kbps</b>: cuando quiere que la música se oiga con más limpieza.</li>
+<li><b>96 kbps de baja latencia</b>: cuando quiere que el retraso sea menor.</li>
+</ul>
+<h2>Dejar bonita la pantalla de la emisión</h2>
+<ul>
+<li>Con la composición de ventanas de <a href="capture.htm">Grabar la pantalla</a> se pueden poner juntos la pantalla del juego y el reproductor.</li>
+<li>El <code>/overlay</code> de <a href="remote.htm">Controlar desde el teléfono o el PC</a> es un HTML sencillo para hacer un título de tema con fondo transparente. Se puede meter en una fuente de navegador de OBS.</li>
+<li>El título que está sonando también se puede escribir como <code>nowplaying.txt</code>. Véase <a href="tools.htm">Herramientas incluidas</a>.</li>
+<li>Si quiere que el cambio de tema sea natural, sirve <a href="crossfade.htm">Fundido cruzado de la reproducción continua</a>.</li>
+</ul>
+<div class="tip"><span class="label">Consejo</span>
+<p>Durante la emisión no puede soltar las manos. Viene bien tener abierto <a href="remote.htm">Controlar desde el teléfono o el PC</a>, para mandar temas o cambiar el volumen desde el teléfono. Si quiere que quien escucha elija el tema siguiente, también está la cola compartida.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Mientras Live está activado no se crea un archivo MP4. Si quiere volver a verlo después, grabe aparte o use el archivo que guarda el propio sitio de emisión.</p>
+</div>
+<div class="related"><span class="label">Véase también</span><ul><li><a href="capture.htm">Grabar la pantalla</a></li><li><a href="remote.htm">Controlar desde el teléfono o el PC</a></li><li><a href="device-rec.htm">Grabar el sonido que se está oyendo</a></li><li><a href="crossfade.htm">Fundido cruzado de la reproducción continua</a></li><li><a href="tools.htm">Herramientas incluidas</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="capture.htm">Grabar la pantalla</a></span>
+<span class="next">Siguiente: <a href="prompt.htm">Mover el tema con el prompt de interpretación</a> &#187;</span>
+<span class="up"><a href="index.htm">Contenido</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reproductor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

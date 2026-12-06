@@ -721,7 +721,7 @@ void CMp3Image::Load(CString s)
 
 	cdc0 = GetDC();
 	if (!preloadedImage && img.Load(stream) == E_FAIL) {
-		MessageBox(LL14(L"画像データが開けません。", L"Could not open image data.", L"Impossible d'ouvrir les donnees image.", L"Impossibile aprire i dati immagine.", L"No se puede abrir la imagen.", L"이미지 데이터를 열 수 없습니다.", L"无法打开图像数据。", L"تعذر فتح بيانات الصورة.", L"Не удалось открыть данные изображения.", L"Bilddaten konnten nicht geoffnet werden.", L"Nao foi possivel abrir os dados da imagem.", L"Kan afbeeldingsgegevens niet openen.", L"Nie można otworzyć danych obrazu.", L"Görüntü verileri açılamadı."));
+		MessageBox(LL14(L"画像データが開けません。", L"Could not open image data.", L"Impossible d'ouvrir les données image.", L"Impossibile aprire i dati immagine.", L"No se puede abrir la imagen.", L"이미지 데이터를 열 수 없습니다.", L"无法打开图像数据。", L"تعذر فتح بيانات الصورة.", L"Не удалось открыть данные изображения.", L"Bilddaten konnten nicht geoffnet werden.", L"Não foi possivel abrir os dados da imagem.", L"Kan afbeeldingsgegevens niet openen.", L"Nie można otworzyć danych obrazu.", L"Görüntü verileri açılamadı."));
 		GlobalFree(hG);
 		DestroyWindow();
 		return;

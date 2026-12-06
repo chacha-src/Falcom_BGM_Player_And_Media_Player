@@ -235,17 +235,17 @@ BOOL CTagEditDlg::OnInitDialog()
 		L"Имя файла", L"Dateiname", L"Nome", L"Bestandsnaam", L"Nazwa", L"Dosya adi"));
 	m_toName.SetWindowText(LL14(L"名前へ", L"To name", L"Vers le nom", L"Nel nome", L"Al nombre", L"이름에", L"写入文件名", L"إلى الاسم",
 		L"В имя", L"In Name", L"Para o nome", L"Naar naam", L"Do nazwy", L"Ada"));
-	m_number.SetWindowText(LL14(L"連番", L"Number", L"Numeroter", L"Numera", L"Numerar", L"번호", L"编号", L"ترقيم",
+	m_number.SetWindowText(LL14(L"連番", L"Number", L"Numéroter", L"Numera", L"Numerar", L"번호", L"编号", L"ترقيم",
 		L"Номера", L"Nummer", L"Numerar", L"Nummer", L"Numeruj", L"Numara"));
 	m_pat.SetWindowText(L"%artist% - %title%");
 	m_save.SetWindowText(LL14(L"保存", L"Save", L"Enregistrer", L"Salva", L"Guardar", L"저장", L"保存", L"Save",
 		L"Сохранить", L"Speichern", L"Salvar", L"Opslaan", L"Zapisz", L"Kaydet"));
 	m_close.SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"Close",
-		L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
-	m_batch.SetWindowText(LL14(L"まとめて編集", L"Batch edit", L"Edition groupée", L"Modifica in blocco",
+		L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+	m_batch.SetWindowText(LL14(L"まとめて編集", L"Batch edit", L"Édition groupée", L"Modifica in blocco",
 		L"Edición por lote", L"일괄 편집", L"批量编辑", L"تحرير دفعي",
-		L"Пакетное правки", L"Sammelbearbeitung", L"Edicao em lote", L"Batch bewerken",
-		L"Edycja zbiorcza", L"Toplu duzenleme"));
+		L"Пакетное правки", L"Sammelbearbeitung", L"Edição em lote", L"Batch bewerken",
+		L"Edycja zbiorcza", L"Toplu düzenleme"));
 	if (multiFile && m_selIdx && m_selN >= 2)
 		m_batch.ShowWindow(SW_SHOW);
 	else
@@ -273,14 +273,14 @@ BOOL CTagEditDlg::OnInitDialog()
 		m_hint.SetWindowText(LL14(
 			L"複数選択: 空欄は変更しません。入力した項目だけ全選択へ適用します。",
 			L"Multi-select: blank = no change. Filled fields apply to all.",
-			L"Selection multiple: vide = inchangé. Remplis = appliqués à tous.",
+			L"Sélection multiple: vide = inchangé. Remplis = appliqués à tous.",
 			L"Selezione multipla: vuoto = nessuna modifica. Compilati = a tutti.",
-			L"Multiseleccion: vacio = sin cambio. Rellenos = a todos.",
+			L"Multiselección: vacio = sin cambio. Rellenos = a todos.",
 			L"다중 선택: 빈칸은 변경 없음. 입력한 항목만 전체에 적용.",
 			L"多选: 空栏不改。有内容的项应用到全部。",
 			L"Multi: blank = no change. Filled apply to all.",
 			L"Несколько: пусто = без изменений. Заполненные — ко всем.",
-			L"Mehrfach: leer = unveraendert. Ausgefuellt = fuer alle.",
+			L"Mehrfach: leer = unveraendert. Ausgefuellt = für alle.",
 			L"Multi: vazio = sem mudanca. Preenchidos = para todos.",
 			L"Multi: leeg = ongewijzigd. Ingevuld = voor allen.",
 			L"Wiele: puste = bez zmian. Wypelnione = do wszystkich.",
@@ -370,8 +370,8 @@ BOOL CTagEditDlg::OnInitDialog()
 			L"Cover entfernen",
 			L"Limpar capa",
 			L"Omslag wissen",
-			L"Wyczysc okladke",
-			L"Kapak secimini kaldirir"));
+			L"Wyczyść okladke",
+			L"Kapak seçimini kaldirir"));
 		addTip(m_save, LL14(
 			L"編集内容をファイルタグへ書き込みます",
 			L"Write the edited fields to file tags",
@@ -385,20 +385,20 @@ BOOL CTagEditDlg::OnInitDialog()
 			L"Aenderungen in Datei-Tags schreiben",
 			L"Gravar edicoes nas tags do arquivo",
 			L"Bewerkingen naar bestandstags schrijven",
-			L"Zapisz edycje do tagow pliku",
-			L"Duzenlemeleri dosya etiketlerine yazar"));
+			L"Zapisz edycje do tagów pliku",
+			L"Düzenlemeleri dosya etiketlerine yazar"));
 		if (m_batch.GetSafeHwnd() && m_batch.IsWindowVisible()) {
 			addTip(m_batch, LL14(
 				L"選択曲のファイル名・アーティスト・アルバムを6つの連動欄でまとめて書き換えます",
 				L"Rewrite filename, artist, and album for the selection in six linked boxes",
-				L"Reecrire nom, artiste et album de la selection dans 6 zones liees",
+				L"Reecrire nom, artiste et album de la sélection dans 6 zones liees",
 				L"Riscrivi nome, artista e album della selezione in 6 caselle collegate",
-				L"Reescribir nombre, artista y album de la seleccion en 6 cajas enlazadas",
+				L"Reescribir nombre, artista y album de la selección en 6 cajas enlazadas",
 				L"선택 곡의 파일명·아티스트·앨범을 연동 6칸에서 한꺼번에 고칩니다",
 				L"用六个联动栏一次改写所选的文件名、艺术家、专辑",
 				L"إعادة كتابة الاسم والفنان والألبوم في 6 حقول مرتبطة",
 				L"Правка имени, исполнителя и альбома выбора в 6 связанных полях",
-				L"Dateiname, Artist und Album der Auswahl in 6 gekoppelten Feldern aendern",
+				L"Dateiname, Artist und Album der Auswahl in 6 gekoppelten Feldern ändern",
 				L"Reescrever nome, artista e album da selecao em 6 caixas ligadas",
 				L"Bestandsnaam, artiest en album van de selectie in 6 gekoppelde vakken",
 				L"Zmien nazwe, artyste i album zaznaczenia w 6 polach",
@@ -412,9 +412,9 @@ BOOL CTagEditDlg::OnInitDialog()
 			L"Cerrar sin guardar",
 			L"저장하지 않고 닫습니다",
 			L"不保存并关闭",
-			L"Close without saving",
+			L"إغلاق دون حفظ",
 			L"Закрыть без сохранения",
-			L"Schliessen ohne Speichern",
+			L"Schließen ohne Speichern",
 			L"Fechar sem salvar",
 			L"Sluiten zonder opslaan",
 			L"Zamknij bez zapisu",
@@ -562,7 +562,7 @@ void CTagEditDlg::OnBnClickedNumber()
 		if (targets.size() == 1) m_track.SetWindowText(t);
 	}
 	CString msg;
-	msg.Format(LL14(L"トラック番号を %d 件振りました", L"Numbered %d track(s)", L"Numerote %d", L"Numerati %d", L"Numerados %d", L"%d곡 번호를 매김", L"已编号 %d 首", L"Numbered %d", L"Пронумеровано %d", L"%d nummeriert", L"Numerados %d", L"%d genummerd", L"Ponumerowano %d", L"%d numaralandi"), okN);
+	msg.Format(LL14(L"トラック番号を %d 件振りました", L"Numbered %d track(s)", L"Numérote %d", L"Numerati %d", L"Numerados %d", L"%d곡 번호를 매김", L"已编号 %d 首", L"Numbered %d", L"Пронумеровано %d", L"%d nummeriert", L"Numerados %d", L"%d genummerd", L"Ponumerowano %d", L"%d numaralandi"), okN);
 	m_status.SetWindowText(msg);
 }
 
@@ -735,9 +735,9 @@ void CTagEditDlg::OnBnClickedSave()
 			L"Tag writing unsupported (.dff/.wsd)",
 			L"Запись тегов не поддерживается (.dff/.wsd)",
 			L"Tag-Schreiben nicht unterstuetzt (.dff/.wsd)",
-			L"Gravacao de tags nao suportada (.dff/.wsd)",
+			L"Gravacao de tags não suportada (.dff/.wsd)",
 			L"Tag schrijven niet ondersteund (.dff/.wsd)",
-			L"Zapis tagow nieobsługiwany (.dff/.wsd)",
+			L"Zapis tagów nieobsługiwany (.dff/.wsd)",
 			L"Bu bicimde etiket yazimi desteklenmiyor (.dff/.wsd)");
 		m_status.SetWindowText(msg);
 		MessageBox(msg, LL14(L"タグ編集", L"Edit tags", L"Tags", L"Tag", L"Etiquetas", L"태그", L"标签", L"Tags",
@@ -750,10 +750,10 @@ void CTagEditDlg::OnBnClickedSave()
 			L"Сохранено", L"Gespeichert", L"Salvo", L"Opgeslagen", L"Zapisano", L"Kaydedildi");
 		if (skipN > 0) {
 			CString extra;
-			extra.Format(LL14(L" (スキップ: %d)", L" (skipped: %d)", L" (ignores: %d)", L" (saltati: %d)",
-				L" (omitidos: %d)", L" (건너뜀: %d)", L" (跳过: %d)", L" (skipped: %d)",
-				L" (пропущено: %d)", L" (uebersprungen: %d)", L" (ignorados: %d)", L" (overgeslagen: %d)",
-				L" (pominieto: %d)", L" (atlandi: %d)"), skipN);
+			extra.Format(LL14(L" (スキップ: %d)", L" (skipped: %d)", L" (ignorés: %d)", L" (saltati: %d)",
+				L" (omitidos: %d)", L" (건너뜀: %d)", L" (跳过: %d)", L" (تخطّي: %d)",
+				L" (пропущено: %d)", L" (übersprungen: %d)", L" (ignorados: %d)", L" (overgeslagen: %d)",
+				L" (pominięto: %d)", L" (atlandı: %d)"), skipN);
 			msg += extra;
 		}
 		m_status.SetWindowText(msg);
@@ -766,10 +766,10 @@ void CTagEditDlg::OnBnClickedSave()
 	}
 	else {
 		msg = LL14(L"保存に失敗したファイルがあります", L"Some files failed to save",
-			L"Echec pour certains fichiers", L"Alcuni file non salvati", L"Algunos archivos fallaron",
+			L"Échec pour certains fichiers", L"Alcuni file non salvati", L"Algunos archivos fallaron",
 			L"일부 파일 저장 실패", L"部分文件保存失败", L"Some files failed",
 			L"Часть файлов не сохранена", L"Einige Dateien fehlgeschlagen", L"Alguns arquivos falharam",
-			L"Sommige bestanden mislukt", L"Niektore pliki nieudane", L"Bazi dosyalar basarisiz");
+			L"Sommige bestanden mislukt", L"Niektore pliki nieudane", L"Bazi dosyalar başarısız");
 		m_status.SetWindowText(msg);
 		MessageBox(msg, LL14(L"タグ編集", L"Edit tags", L"Tags", L"Tag", L"Etiquetas", L"태그", L"标签", L"Tags",
 			L"Теги", L"Tags", L"Tags", L"Tags", L"Tagi", L"Etiket"), MB_OK | MB_ICONERROR);
@@ -814,7 +814,7 @@ BOOL CTeHelpDlg::OnInitDialog()
 		L"Przewodnik edycji tagów", L"Etiket düzenleme kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 
@@ -963,18 +963,18 @@ void CTeHelpDlg::OnPaint()
 	body(L, y, LL14(
 		L"・まとめて編集 …… 複数選択時、左右6つの連動欄で TITLE / アーティスト / アルバムを一括書き換え",
 		L"· Batch edit …… with a multi-select, rewrite TITLE / artist / album in six linked boxes",
-		L"· Edition groupée …… en multi-sélection, réécrire TITLE / artiste / album dans 6 zones liées",
+		L"· Édition groupée …… en multi-sélection, réécrire TITLE / artiste / album dans 6 zones liées",
 		L"· Modifica in blocco …… in selezione multipla, riscrivi TITLE / artista / album in 6 caselle",
 		L"· Edición por lote …… en multiselección, reescribe TITLE / artista / álbum en 6 cajas",
 		L"· 일괄 편집 …… 다중 선택 시 연동 6칸에서 TITLE/아티스트/앨범을 한꺼번에 고칩니다",
 		L"· 批量编辑 …… 多选时用六个联动栏一次改写 TITLE/艺术家/专辑",
 		L"· تحرير دفعي …… عند التحديد المتعدد، أعد كتابة TITLE/الفنان/الألبوم في 6 حقول",
 		L"· Пакетное правки …… при множественном выборе правьте TITLE / исполнителя / альбом в 6 полях",
-		L"· Sammelbearbeitung …… bei Mehrfachauswahl TITLE / Artist / Album in 6 Feldern aendern",
-		L"· Edicao em lote …… na selecao multipla, reescreva TITLE / artista / album em 6 caixas",
+		L"· Sammelbearbeitung …… bei Mehrfachauswahl TITLE / Artist / Album in 6 Feldern ändern",
+		L"· Edição em lote …… na selecao multipla, reescreva TITLE / artista / album em 6 caixas",
 		L"· Batch bewerken …… bij multi-selectie TITLE / artiest / album in 6 vakken herschrijven",
 		L"· Edycja zbiorcza …… przy wielokrotnym zaznaczeniu zmien TITLE / artyste / album w 6 polach",
-		L"· Toplu duzenleme …… coklu secimde TITLE / sanatci / albumu 6 kutuda birden yaz"));
+		L"· Toplu düzenleme …… çoklu seçimde TITLE / sanatci / albumu 6 kutuda birden yaz"));
 
 	dc.SelectObject(oldFont);
 	CCC_GdiHelpEndPaint(hp);

@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="it">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .fpy2 — differenze rispetto a .fpy</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommario</a></div>
+<div class="langbar"><a href="../ja/sasami-fpy2.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-fpy2.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-fpy2.htm">Français</a> &nbsp;|&nbsp; <b>Italiano</b> &nbsp;|&nbsp; <a href="../es/sasami-fpy2.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-fpy2.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-fpy2.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-fpy2.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-fpy2.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-fpy2.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-fpy2.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-fpy2.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-fpy2.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-fpy2.htm">Türkçe</a></div>
+
+<h1>SASAMI .fpy2 — differenze rispetto a .fpy</h1>
+
+<p class="lead">.fpy2 ha la stessa disposizione dei canali e le stesse istruzioni da 3 byte del .fpy classico. Cambiano la versione dell'intestazione, i loop annidati, gli opcode aggiunti, la traccia Misao PCM e il footer delle macro. Le istruzioni di base sono in <a href="sasami-fpy.htm">Comandi .fpy</a>.</p>
+<h2>Differenze dell'intestazione</h2>
+<ul>
+<li>Estensione <code>.fpy2</code>, oppure versionWord (0x1C) uguale a 2.</li>
+<li>I loop annidati arrivano a 16 livelli (il classico ne prevede 1).</li>
+<li>Se in fondo al file c'è <code>FPY2MACR</code>, ci sono le definizioni di <code>@MACRO</code>.</li>
+</ul>
+<h2>Istruzioni aggiunte, o il cui significato cambia</h2>
+<table class="grid">
+<tr><th>cmd</th><th>Nome</th><th>Operando</th><th>Effetto / Composer</th></tr>
+<tr><td>13 / 14</td><td>Loop</td><td>Ripetizioni / posizione di ritorno</td><td>Anche da 2 livelli di annidamento in su gira sullo stack. Annidamento di <code>|:n</code>, oppure il nativo <code>｛:n ｝:</code>.</td></tr>
+<tr><td>23</td><td>EX1–4</td><td>b1=1..4, b2=dato</td><td><code>@EX1</code>..<code>@EX4</code>. Sull'SSG, EX1 è il periodo del rumore $06, EX2 è il mixer $07. Nel classico è un no-op.</td></tr>
+<tr><td>24</td><td>fhokry</td><td>Come FNOTE</td><td>Nota che non fa il key-off della precedente. <code>@LEGATO</code> / <code>@FHOKRY</code>.</td></tr>
+<tr><td>25</td><td>VIB/TREM software</td><td>b1=mode*128+depth、b2=delay</td><td>mode0=altezza, 1=volume. Durante l'attesa dei tick, un'onda triangolare. Per i file scritti a mano. <code>@SVIB</code> / <code>@STREM</code> di Composer non escono qui: vengono suddivisi.</td></tr>
+<tr><td>29</td><td>Portamento software</td><td>b1=semitono+64, b2=glide tick</td><td>Per i file scritti a mano. In Composer <code>@SPORTA</code> viene suddiviso.</td></tr>
+</table>
+<h2>Misao PCM</h2>
+<p>I puntatori sono 16 word a partire da 0xD0 (0x1xxx). 0xF0=1, 0xF1=numero di canali usati. Le istruzioni sono della stessa famiglia a 3 byte dell'FM.</p>
+<table class="grid">
+<tr><th>cmd</th><th>Effetto</th></tr>
+<tr><td>0</td><td>Note on (il suono precedente si spegne). b1→tasto MIDI, b2=attesa</td></tr>
+<tr><td>1</td><td>Note off e poi attesa</td></tr>
+<tr><td>2</td><td>Programma (numero del timbro PCM)</td></tr>
+<tr><td>3</td><td>Salto (con 0xF0 finisce)</td></tr>
+<tr><td>9</td><td>Tempo T (condiviso con l'FM)</td></tr>
+<tr><td>10</td><td>Attesa (senza key-off)</td></tr>
+<tr><td>11</td><td>Volume CC7</td></tr>
+<tr><td>12</td><td>Pitch bend</td></tr>
+<tr><td>13 / 14</td><td>Inizio / fine del loop (l'annidamento è ammesso)</td></tr>
+<tr><td>18</td><td>Detune (si somma al bend)</td></tr>
+<tr><td>24</td><td>Legato (nota senza off)</td></tr>
+<tr><td>25</td><td>Pan</td></tr>
+<tr><td>26</td><td>Salta la lettura di b2 byte</td></tr>
+</table>
+<p>In Composer è <code>@PCM"percorso"</code>. L'anteprima non ancora salvata usa il percorso completo; con Save As copia accanto al .fpy2 e riscrive il percorso relativo. I campioni supportati sono wav / mp3 / flac (si possono combinare con programs.txt del plug-in).</p>
+<h2>Quando Composer sceglie .fpy2</h2>
+<ul>
+<li>I loop annidati sono di 2 livelli o più.</li>
+<li><code>@PCM</code>、<code>@EX1</code>..<code>@EX4</code>、<code>@LEGATO</code> / <code>@FHOKRY</code>。</li>
+<li>Nel testo c'è il nativo <code>｛:</code> (soft loop che non si espande).</li>
+<li><code>@MACRO</code> / <code>@CALL</code>。</li>
+<li><code>@LFO</code> <code>@DETUNE</code> <code>@FLR</code> <code>@FSLR</code> (l'opcode classico c'è, ma Composer passa a .fpy2).</li>
+<li>Se sullo spartito hai salvato il Soft loop così com'è, in nativo.</li>
+</ul>
+<h2>Quando si riduce al classico</h2>
+<p>La famiglia di <code>@SVIB</code>, sia in .fpy sia in .fpy2, non usa cmd25/29: si espande in brevi cmd12/11/16 e in attese. Suona anche sul vecchio SASAMI. Loop annidati, PCM, EX e legato non si possono espandere, quindi .fpy2 è obbligatorio.</p>
+<div class="tip"><span class="label">Suggerimento</span>
+<p>Solo ciò che non sta in <a href="sasami-fpy.htm">Tutto il .fpy</a> è la differenza di questa pagina.</p>
+</div>
+<div class="related"><span class="label">Vedi anche</span><ul><li><a href="sasami-composer.htm">Compositore «Sasami☆Mi»</a></li><li><a href="sasami-fpy.htm">Comandi SASAMI .fpy (tutti)</a></li><li><a href="sasami-mpy.htm">Comandi SASAMI .mpy (tutti)</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — differenze rispetto a .mpy</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — differenze rispetto a .mpw2</a></li><li><a href="kpi.htm">Aggiungere formati con i plug-in KPI</a></li><li><a href="formats.htm">Formati e titoli supportati</a></li><li><a href="midi-monitor.htm">Monitor FM/MIDI</a></li><li><a href="vst-midi.htm">Suonare un .mid con un modulo VST</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Indietro: <a href="sasami-fpy.htm">Comandi SASAMI .fpy (tutti)</a></span>
+<span class="next">Avanti: <a href="sasami-mpy.htm">Comandi SASAMI .mpy (tutti)</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommario</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lettore « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

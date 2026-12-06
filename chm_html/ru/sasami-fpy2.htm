@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .fpy2 — отличия от .fpy</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Содержание</a></div>
+<div class="langbar"><a href="../ja/sasami-fpy2.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-fpy2.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-fpy2.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-fpy2.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-fpy2.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-fpy2.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-fpy2.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-fpy2.htm">العربية</a> &nbsp;|&nbsp; <b>Русский</b> &nbsp;|&nbsp; <a href="../de/sasami-fpy2.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-fpy2.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-fpy2.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-fpy2.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-fpy2.htm">Türkçe</a></div>
+
+<h1>SASAMI .fpy2 — отличия от .fpy</h1>
+
+<p class="lead">.fpy2 — те же каналы и те же команды по 3 байта, что у классического .fpy. Отличаются версия заголовка, вложенные циклы, добавленные opcode, дорожка Misao PCM и подвал макросов. Основные команды — в <a href="sasami-fpy.htm">командах .fpy</a>.</p>
+<h2>Чем отличается заголовок</h2>
+<ul>
+<li>Расширение <code>.fpy2</code> или versionWord (0x1C) равен 2.</li>
+<li>Вложенность цикла — до 16 уровней (у классики задуман 1).</li>
+<li>Если в конце файла есть <code>FPY2MACR</code>, там определения <code>@MACRO</code>.</li>
+</ul>
+<h2>Команды, которые добавлены или меняют смысл</h2>
+<table class="grid">
+<tr><th>cmd</th><th>Имя</th><th>Операнд</th><th>Действие / Composer</th></tr>
+<tr><td>13 / 14</td><td>Цикл</td><td>Число раз / куда вернуться</td><td>Вложенность от 2 уровней тоже крутится стеком. Вложение <code>|:n</code> или родная запись <code>｛:n ｝:</code>.</td></tr>
+<tr><td>23</td><td>EX1–4</td><td>b1 = 1..4, b2 = данные</td><td><code>@EX1</code>..<code>@EX4</code>. У SSG EX1 — период шума $06, EX2 — микшер $07. В классике это пустая команда.</td></tr>
+<tr><td>24</td><td>fhokry</td><td>Как у FNOTE</td><td>Нота, которая не делает key-off предыдущей. <code>@LEGATO</code> / <code>@FHOKRY</code>.</td></tr>
+<tr><td>25</td><td>Мягкие VIB/TREM</td><td>b1=mode*128+depth、b2=delay</td><td>mode 0 — высота, 1 — громкость. Треугольник, пока идёт ожидание тика. Для файла, написанного руками. <code>@SVIB</code> / <code>@STREM</code> в Composer сюда не выводятся, а дробятся.</td></tr>
+<tr><td>29</td><td>Мягкое портаменто</td><td>b1 = полутон+64, b2 = тики glide</td><td>Для записи руками. <code>@SPORTA</code> в Composer дробится.</td></tr>
+</table>
+<h2>Misao PCM</h2>
+<p>Указателей 16, со слова 0xD0 (word, 0x1xxx). 0xF0 = 1, 0xF1 = число используемых каналов. Команды — та же трёхбайтовая семья, что у FM.</p>
+<table class="grid">
+<tr><th>cmd</th><th>Действие</th></tr>
+<tr><td>0</td><td>Note on (предыдущая нота off). b1 → клавиша MIDI, b2 = ожидание</td></tr>
+<tr><td>1</td><td>Note off и ожидание</td></tr>
+<tr><td>2</td><td>Программа (номер тембра PCM)</td></tr>
+<tr><td>3</td><td>Переход (0xF0 — конец)</td></tr>
+<tr><td>9</td><td>Темп T (общий с FM)</td></tr>
+<tr><td>10</td><td>Ожидание (без key-off)</td></tr>
+<tr><td>11</td><td>Громкость CC7</td></tr>
+<tr><td>12</td><td>Pitch bend</td></tr>
+<tr><td>13 / 14</td><td>Начало / конец цикла (вложенность можно)</td></tr>
+<tr><td>18</td><td>Детюн (прибавляется к bend)</td></tr>
+<tr><td>24</td><td>Легато (нота без off)</td></tr>
+<tr><td>25</td><td>Панорама</td></tr>
+<tr><td>26</td><td>Пропуск b2 байт</td></tr>
+</table>
+<p>В Composer это <code>@PCM"путь"</code>. Несохранённый просмотр — полный путь; Save As копирует файл рядом с .fpy2 и переписывает путь на относительный. Подходят wav / mp3 / flac (можно вместе с programs.txt плагина).</p>
+<h2>Когда Composer выбирает .fpy2</h2>
+<ul>
+<li>Вложенность цикла от 2 уровней.</li>
+<li><code>@PCM</code>、<code>@EX1</code>..<code>@EX4</code>、<code>@LEGATO</code> / <code>@FHOKRY</code>。</li>
+<li>В тексте есть родная запись <code>｛:</code> (мягкий цикл без разворота).</li>
+<li><code>@MACRO</code> / <code>@CALL</code>。</li>
+<li><code>@LFO</code> <code>@DETUNE</code> <code>@FLR</code> <code>@FSLR</code> (сам классический opcode есть, но Composer пишет .fpy2).</li>
+<li>Если на стане Soft loop сохранён как есть, без разворота.</li>
+</ul>
+<h2>Когда опускают в классику</h2>
+<p>Семейство <code>@SVIB</code> и в .fpy, и в .fpy2 не пользуется cmd25/29, а разворачивается в короткие cmd12/11/16 и ожидание. Звучит и на старом SASAMI. Вложенный цикл, PCM, EX и легато развернуть нельзя, поэтому нужен .fpy2.</p>
+<div class="tip"><span class="label">Совет</span>
+<p>На этой странице только то, чего нет в <a href="sasami-fpy.htm">полном .fpy</a>.</p>
+</div>
+<div class="related"><span class="label">См. также</span><ul><li><a href="sasami-composer.htm">Композитор Sasami☆Mi</a></li><li><a href="sasami-fpy.htm">Команды SASAMI .fpy (все)</a></li><li><a href="sasami-mpy.htm">Команды SASAMI .mpy (все)</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — отличия от .mpy</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — отличия от .mpw2</a></li><li><a href="kpi.htm">Больше форматов через плагины KPI</a></li><li><a href="formats.htm">Форматы и игры</a></li><li><a href="midi-monitor.htm">Монитор FM/MIDI</a></li><li><a href="vst-midi.htm">Воспроизведение .mid через VST</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Назад: <a href="sasami-fpy.htm">Команды SASAMI .fpy (все)</a></span>
+<span class="next">Далее: <a href="sasami-mpy.htm">Команды SASAMI .mpy (все)</a> &#187;</span>
+<span class="up"><a href="index.htm">Содержание</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Медиаплеер «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

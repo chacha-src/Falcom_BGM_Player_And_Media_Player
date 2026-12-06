@@ -1,0 +1,111 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="nl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI-commando’s van .fpy (allemaal)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhoud</a></div>
+<div class="langbar"><a href="../ja/sasami-fpy.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-fpy.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-fpy.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-fpy.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-fpy.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-fpy.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-fpy.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-fpy.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-fpy.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-fpy.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-fpy.htm">Português</a> &nbsp;|&nbsp; <b>Nederlands</b> &nbsp;|&nbsp; <a href="../pl/sasami-fpy.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-fpy.htm">Türkçe</a></div>
+
+<h1>SASAMI-commando’s van .fpy (allemaal)</h1>
+
+<p class="lead">Hier staan alle bruikbare commando’s van klassiek .fpy die kbsasami leest (YM2608 OPNA / YM2203 OPN / BEEP). Het gewone maken staat in <a href="sasami-composer.htm">Componeren met Sasami☆Mi</a>, welk bestand het wordt in <a href="sasami-files.htm">Welk bestand het wordt</a>. Geneste loops, Misao-PCM en dergelijke zijn <a href="sasami-fpy2.htm">De verschillen van .fpy2</a>.</p>
+<h2>De vorm van het bestand</h2>
+<p>De eerste 10 words zijn kanaalpointers (absoluut adres 0x1xxx. Ongebruikt is 0x10F0). Het versionWord op 0x1C is 0 bij klassiek. Is 0x1E gelijk aan 0xFFFF, dan is het OPNA met 10 kanalen. Titel, maker en commentaar staan in Shift-JIS vanaf 0x50, elk 64 bytes. De stroom zelf begint rond bestandspositie 0x100. Een commando is in de basis 3 bytes.</p>
+<ul>
+<li>Pointer 0 of 0x10F0, en sprongdoel 0xF0, betekent het einde van het kanaal.</li>
+<li>Is de operand van FNEIRO (cmd2) 0xFE00|nummer, dan wordt er gepatcht naar het klankkleurblok van 25 bytes aan het eind van het bestand.</li>
+<li>De afspeelgeluidsbron is „Sasami☆Mi FM-modus” van de afspeellijst, of <code>kbsasami.fmmode</code>. 0 = BEEP, 1 = OPN (FM3+SSG3), 2 = OPNA (standaard).</li>
+</ul>
+<h2>Kanalen</h2>
+<p>Intern begint de telling bij 0. <code>#n</code> in de tekst begint bij 1 (<code>#1</code> = ch0).</p>
+<table class="grid">
+<tr><th>Intern</th><th>Tekst</th><th>Rol</th></tr>
+<tr><td>0..2</td><td>#1..#3</td><td>FM 1–3 (YM2608, bank 0)</td></tr>
+<tr><td>3..5</td><td>#4..#6</td><td>SSG A/B/C. Het volume is PSG 0..15</td></tr>
+<tr><td>6</td><td>#7</td><td>Ritme ($10 van de OPNA. Bij BEEP/OPN is het rust)</td></tr>
+<tr><td>7..9</td><td>#8..#10</td><td>FM 4–6 (OPNA, bank 1. Bij OPN ongebruikt)</td></tr>
+</table>
+<h2>De eenheid van het tempo</h2>
+<p>De T van cmd9 is „de lengte van 1 tick = uitvoer-Hz × T / 1248000 samples”. T = 0 is de standaard. <code>t120</code> / <code>T120</code> van Composer wordt naar deze T omgezet.</p>
+<h2>Binaire commando’s (allemaal)</h2>
+<p>Zonder bijzondere vermelding 3 bytes <code>[cmd][b1][b2]</code>. Het word w1 is little-endian.</p>
+<table class="grid">
+<tr><th>cmd</th><th>Naam</th><th>Operand</th><th>Werking</th></tr>
+<tr><td>0</td><td>FNOTE</td><td>b1 = toonhoogtebyte, b2 = wachttijd</td><td>Key-on van FM/SSG. De toonhoogte is de hoge nibble = octaaf, de lage = nootnaam. Het ritmekanaal is alleen de wachttijd.</td></tr>
+<tr><td>1</td><td>FKYU</td><td>b2 = wachttijd</td><td>Key-off, en dan een rust.</td></tr>
+<tr><td>2</td><td>FNEIRO</td><td>w1 = klankkleur</td><td>Ingebouwd 0..31, of het absolute adres van een ingebedde klankkleur van 25 bytes. <code>@n</code> van Composer.</td></tr>
+<tr><td>3</td><td>FJUMP</td><td>w1 = sprongdoel</td><td>Onvoorwaardelijke sprong. Einde bij 0xF0. <code>J</code> van Composer.</td></tr>
+<tr><td>4</td><td>PSGVOL</td><td>b1=0..15</td><td>SSG-volume. <code>v</code> van <code>#4..#6</code>. Bij FM schrijft u het met een verschoven registernummer.</td></tr>
+<tr><td>5</td><td>NEXTF</td><td>—</td><td>3 bytes overslaan (compatibiliteitsstub).</td></tr>
+<tr><td>6</td><td>PSGAND</td><td>b1 = register, b2 = masker</td><td>AND op een SSG-register.</td></tr>
+<tr><td>7</td><td>PSGOR</td><td>b1 = register, b2 = bit</td><td>OR op een SSG-register.</td></tr>
+<tr><td>8</td><td>FMOUT / PSGOUT</td><td>b1 = register, b2 = gegevens</td><td>Rechtstreeks naar de YM schrijven (na XCHG komt dit overeen met AL = data, AH = reg).</td></tr>
+<tr><td>9</td><td>FTMPO</td><td>w1=T</td><td>Tempo. <code>t</code> / <code>T</code>.</td></tr>
+<tr><td>10</td><td>FSLR</td><td>b2 = wachttijd</td><td>Wachttijd zonder key-off. <code>@FSLR</code> van Composer (het wegschrijven neigt naar .fpy2).</td></tr>
+<tr><td>11</td><td>FVOL</td><td>b1=YM TL</td><td>0 = luid, 127 = stil. <code>v</code> van FM.</td></tr>
+<tr><td>12</td><td>FPICH</td><td>b1=A4、b2=A0</td><td>F-number rechtstreeks schrijven (niet little-endian).</td></tr>
+<tr><td>13</td><td>Begin van een loop</td><td>b1 = aantal</td><td>Het aantal op de stapel. <code>|:n</code>. De klassieke speler gaat uit van 1 niveau.</td></tr>
+<tr><td>14</td><td>Einde van een loop</td><td>w1 = positie om naar terug te keren</td><td>Verlaagt het aantal, en keert terug zolang er nog over is. Key-off vóór de terugkeer. <code>:|</code>.</td></tr>
+<tr><td>15</td><td>PPICH</td><td>b1/b2 = periode</td><td>SSG-periode rechtstreeks schrijven (na de DETUNE-optelling).</td></tr>
+<tr><td>16</td><td>FLR</td><td>b1 = LR-masker</td><td>De hoge bits van stereo $B4. <code>@FLR</code>.</td></tr>
+<tr><td>17</td><td>F2JP</td><td>w1 = sprongdoel</td><td>Alleen bij OPNA met 10 kanalen is het FJUMP. Anders wordt het overgeslagen.</td></tr>
+<tr><td>18</td><td>FDETUN</td><td>w1</td><td>0x8000 is het midden. <code>@DETUNE</code>.</td></tr>
+<tr><td>19</td><td>frzmvl</td><td>b1 = 0..5, b2 = volume</td><td>Volume van de ritmeklank (lage deel van $18+idx).</td></tr>
+<tr><td>20</td><td>Ritmepanning</td><td>b1=0..5、b2</td><td>De hoge 2 bits van $18+idx.</td></tr>
+<tr><td>21</td><td>FLFO_DP</td><td>b1=AMS/PMS</td><td>Lage deel van $B4. Het eerste deel van <code>@LFO</code>.</td></tr>
+<tr><td>22</td><td>LFO toestaan</td><td>b1</td><td>Register $22. Het tweede deel van <code>@LFO</code>.</td></tr>
+<tr><td>23</td><td>(gereserveerd)</td><td>—</td><td>Bij klassiek gaat het 3 bytes vooruit zonder iets te doen. In <a href="sasami-fpy2.htm">.fpy2</a> gebruikt voor EX.</td></tr>
+<tr><td>Al het andere</td><td>Overslaan</td><td>3 bytes</td><td>Een onbekend commando gooit 3 bytes weg en gaat door. Een einde waarbij cmd onderweg als 0 wordt behandeld, hoort bij FNOTE.</td></tr>
+</table>
+<h2>Overeenkomst met Composer (klassiek .fpy)</h2>
+<p>Tekst en de FM-partituur worden bij het compileren tot de commando’s hierboven herleid. Is de loopnesting hoogstens 1 niveau, en ontbreekt een @ dat alleen voor FPY2 is, dan wordt het <b>.fpy</b>.</p>
+<table class="grid">
+<tr><th>Composer / MML</th><th>Het commando dat eruit komt</th><th>Notitie</th></tr>
+<tr><td>Vooraan <code>OPNA</code> / <code>OPN</code> / <code>;FM</code></td><td>Kop 0x1E</td><td>Ontbreekt die, dan wordt het al snel als MIDI behandeld</td></tr>
+<tr><td><code>#1</code>..<code>#10</code></td><td>Kanaal omschakelen</td><td>Begint bij 1</td></tr>
+<tr><td><code>cdefgab</code>、<code>+</code>/<code>-</code>、<code>#</code></td><td>cmd0 FNOTE</td><td>De lengte is <code>l</code> plus een getal, de punt is <code>.</code></td></tr>
+<tr><td><code>r</code>, en een Tick-spatie op de partituur</td><td>cmd1 FKYU</td><td></td></tr>
+<tr><td><code>^</code></td><td>De lengte van de vorige toon erbij tellen</td><td>Een binding. Een verbinding zonder key-off is het legato van .fpy2</td></tr>
+<tr><td><code>t120</code> / <code>T120</code></td><td>cmd9</td><td>Synchroon met Tempo van de partituur</td></tr>
+<tr><td><code>o4</code>、＜ ＞</td><td>Octaaf</td><td>De hoge nibble van de toonhoogtebyte</td></tr>
+<tr><td><code>v</code>（FM）</td><td>cmd11 FVOL</td><td>YM TL</td></tr>
+<tr><td><code>v</code>（SSG #4-6）</td><td>cmd4 PSGVOL</td><td>0..15</td></tr>
+<tr><td><code>q90</code></td><td>Gate-%</td><td>De werkelijke wachttijd van de noot verkorten (opvullen met een rust)</td></tr>
+<tr><td><code>@0</code>..<code>@31</code></td><td>cmd2 FNEIRO</td><td>Voice van de partituur is hetzelfde</td></tr>
+<tr><td><code>|:n</code> … <code>:|</code></td><td>cmd13 / cmd14</td><td>Niet uitvouwen, native. Nesting van 2 niveaus of meer is .fpy2</td></tr>
+<tr><td><code>｛:n … ｝:</code>（MICP）</td><td>Uitvouwen in de tekst</td><td>Klassiek .fpy zet het resultaat van de herhaling achter elkaar</td></tr>
+<tr><td><code>Q</code></td><td>Punt van de softwareloop</td><td>De volgende <code>J</code> doet hier een FJUMP</td></tr>
+<tr><td><code>J</code></td><td>cmd3 FJUMP</td><td>Ontbreekt Q, dan het begin van het kanaal</td></tr>
+<tr><td><code>@SVIB</code> / <code>@STREM</code> / <code>@SPAN</code> / <code>@SPORTA</code></td><td>Fijnere verdeling van toonhoogte, volume en panning (de reeks van cmd12/11/16)</td><td>Er komt geen nieuwe opcode uit. Ook het formaat verandert niet. Het klinkt ook op een oude speler</td></tr>
+<tr><td><code>;</code> / <code>//</code></td><td>Weghalen</td><td></td></tr>
+<tr><td><code>|</code> <code>~</code> <code>$</code> en dergelijke</td><td>Negeren</td><td>Voor de opmaak</td></tr>
+</table>
+<h2>Let op bij het afspelen</h2>
+<ul>
+<li>De FM-monitor (<a href="midi-monitor.htm">FM/MIDI-monitor</a>) dumpt naar %TEMP%\ogg_kbsasami\ wanneer <code>kbsasami.raira=1</code>. BEEP valt erbuiten.</li>
+<li>De ritmegolfvorm is <code>ym2608_adpcm_rom.bin</code> in de plug-inmap, of <code>2608_*.WAV</code>.</li>
+<li>Omdat een onbekende cmd wordt genegeerd, loopt ook een kapotte stroom door. Wijst het sprongdoel naar zichzelf, dan stopt het.</li>
+</ul>
+<div class="tip"><span class="label">Tip</span>
+<p>Save As van de partituur kiest .fpy / .fpy2 automatisch uit de nestdiepte van de loop. Verandert u alleen met de hand de extensie, en blijft versionWord 0, dan blijft het klassiek.</p>
+</div>
+<div class="note"><span class="label">Let op</span>
+<p>cmd10 / 16 / 18 / 21 / 22 bestaan ook in klassiek FPY. Vindt Composer echter <code>@FSLR</code> <code>@FLR</code> <code>@DETUNE</code> <code>@LFO</code>, dan kiest het aan de veilige kant <a href="sasami-fpy2.htm">.fpy2</a>.</p>
+</div>
+<div class="related"><span class="label">Zie ook</span><ul><li><a href="sasami-composer.htm">Componeren met Sasami☆Mi</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — de verschillen ten opzichte van .fpy</a></li><li><a href="sasami-mpy.htm">SASAMI-commando’s van .mpy (allemaal)</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — de verschillen ten opzichte van .mpy</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — de verschillen ten opzichte van .mpw2</a></li><li><a href="kpi.htm">Meer formaten via KPI-plug-ins</a></li><li><a href="formats.htm">Ondersteunde formaten en titels</a></li><li><a href="midi-monitor.htm">FM/MIDI-monitor</a></li><li><a href="vst-midi.htm">Een .mid laten klinken met een VST-geluidsbron</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Vorige: <a href="sasami-mml-ext.htm">Uitgebreide SASAMI-MML-commando’s</a></span>
+<span class="next">Volgende: <a href="sasami-fpy2.htm">SASAMI .fpy2 — de verschillen ten opzichte van .fpy</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhoud</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Mediaspeler „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

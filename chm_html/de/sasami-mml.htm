@@ -1,0 +1,127 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="de">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI-MML (MICP, Standard)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhalt</a></div>
+<div class="langbar"><a href="../ja/sasami-mml.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mml.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mml.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mml.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mml.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mml.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mml.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mml.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mml.htm">Русский</a> &nbsp;|&nbsp; <b>Deutsch</b> &nbsp;|&nbsp; <a href="../pt/sasami-mml.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mml.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mml.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mml.htm">Türkçe</a></div>
+
+<h1>SASAMI-MML (MICP, Standard)</h1>
+
+<p class="lead">So schreibt man MICP, wie es in der Hilfe SASAMIM.HLP (2000) der Windows-Fassung von „Sasami☆Mi“ steht. Tonleiter, Parts, Standardbefehle, Schlagzeug und kurze Beispiele sind hier zusammengefasst. @ und $, sowie die Zahlentabelle der Tonhöhe, stehen unter <a href="sasami-mml-ext.htm">Erweiterte Befehle</a>. Welche Datei aus dem Text entsteht, steht unter <a href="sasami-composer.htm">SASAMI Composer</a>.</p>
+<h2>Tonleiter und Tondauer</h2>
+<p>Die Oktave 1 ist die tiefste, 8 die höchste. Die Vorgabe ist 4. Steht nach dem Notennamen eine Länge, überschreibt sie <code>L</code> nur für diesen Ton. <code>C4</code> ist dasselbe wie <code>L4C</code>.</p>
+<table class="grid">
+<tr><th>Schreibweise</th><th>Ton</th></tr>
+<tr><td><code>C</code></td><td>C</td></tr>
+<tr><td><code>C+</code> oder <code>D-</code></td><td>Cis / Des</td></tr>
+<tr><td><code>D</code></td><td>D</td></tr>
+<tr><td><code>D+</code> oder <code>E-</code></td><td>Dis / Es</td></tr>
+<tr><td><code>E</code></td><td>E</td></tr>
+<tr><td><code>F</code></td><td>F</td></tr>
+<tr><td><code>F+</code> oder <code>G-</code></td><td>Fis / Ges</td></tr>
+<tr><td><code>G</code></td><td>G</td></tr>
+<tr><td><code>G+</code> oder <code>A-</code></td><td>Gis / As</td></tr>
+<tr><td><code>A</code></td><td>A</td></tr>
+<tr><td><code>A+</code> oder <code>B-</code></td><td>Ais / B</td></tr>
+<tr><td><code>B</code></td><td>H</td></tr>
+</table>
+<p>Die alte Hilfe vermerkte, <code>E+</code> (<code>F-</code>) sei F. Der jetzige Composer nimmt <code>+</code> und <code>#</code> als einen Halbton hinauf und <code>-</code> als einen Halbton hinab. In MIDI ist <code>C</code> von o4 die Note 60.</p>
+<p>Ein <code>&amp;</code> unmittelbar nach der Note setzt in der alten Hilfe das Gate auf das Maximum. Ist der nächste Ton dieselbe Höhe, ist es ein Bindebogen. Beispiel: bei <code>q32</code> ist <code>C4&amp;</code> gleich <code>q64C4q32</code>, und <code>C4&amp;C4</code> ist gleich <code>q64C4^8R8q32</code>. Im jetzigen Composer addieren sowohl <code>&amp;</code> als auch <code>^</code> die Länge zur vorigen Note.</p>
+<h2>Parts</h2>
+<p>Mit <code>[Part:Werk]</code> beginnt ein Kanal. Das Werk lässt sich weglassen, dann wird eine freie Nummer verwendet. Das Werk geht von 1 bis 63, dieselbe Nummer wird nicht übereinandergelegt.</p>
+<ul>
+<li>1 bis 16 ist Port A von MIDI.</li>
+<li>17 bis 32 ist Port B von MIDI. In der alten Hilfe gilt das außerhalb des 32-Kanal-Modus nicht.</li>
+<li>Sollen auf demselben Part Töne übereinanderliegen, ändern Sie das Werk und setzen dieselbe Partnummer mehrmals.</li>
+</ul>
+<pre class="fig">[2:1] C4
+[2:2] E4
+[2:3] G4
+
+[2] C4
+[2] E4
+[2] G4</pre>
+<p>Beides oben ist der Dreiklang C-E-G. Der jetzige Composer liest auch <code>#n</code>, beginnend bei 1. Ein Kommentar geht von <code>;</code> bis zum Zeilenende, oder er ist <code>//</code>.</p>
+<h2>Standardbefehle</h2>
+<p>Die alte Hilfe schreibt halbbreite Großbuchstaben vor. Bereich und Vorgabe sind dort so angegeben. Ganz rechts steht, ob der jetzige Text-Composer daraus ein Ereignis macht.</p>
+<table class="grid">
+<tr><th>Befehl</th><th>Bereich</th><th>Vorgabe</th><th>Bedeutung</th><th>jetzt</th></tr>
+<tr><td><code>T n</code></td><td>40～3000</td><td>—</td><td>Tempo. Je größer, desto schneller. Eine relative Änderung gibt es nicht, zum Ändern wird neu geschrieben.</td><td>wird ausgegeben, auch <code>t</code> ist möglich</td></tr>
+<tr><td><code>O n</code></td><td>1～8</td><td>4</td><td>Oktave. Der Ton am Rand kann stumm bleiben.</td><td>wird ausgegeben, auch <code>o</code> ist möglich, 0 geht ebenfalls durch</td></tr>
+<tr><td><code>L n</code></td><td>1～192</td><td>4</td><td>Tondauer. Ein Wert, der 192 teilt. Eine Vierteltriole ist 4 mal 3, also <code>L12</code>.</td><td>wird ausgegeben</td></tr>
+<tr><td><code>! n</code></td><td>1～255</td><td>—</td><td>Die Tondauer als Zahl. Eine Viertelnote ist 48.</td><td>nur die Zeichen werden verworfen</td></tr>
+<tr><td><code>R n</code></td><td>1～192</td><td>L</td><td>Pause. Fehlt die Angabe, gilt L. Die Triole ist wie bei L.</td><td>Großes R ist eine Pause. Kleines r ist eine Wartezeit</td></tr>
+<tr><td><code>^ n</code></td><td>1～192</td><td>L</td><td>Bindebogen. Während n bleibt der vorige Zustand.</td><td>verlängert die vorige Note</td></tr>
+<tr><td><code>Q</code> / <code>J</code></td><td>—</td><td>—</td><td>Von Q bis J ein Endlosloop.</td><td>wird ausgegeben</td></tr>
+<tr><td><code>＞</code></td><td>—</td><td>—</td><td>Die Oktave um 1 nach oben.</td><td>wird ausgegeben</td></tr>
+<tr><td><code>＜</code></td><td>—</td><td>—</td><td>Die Oktave um 1 nach unten.</td><td>wird ausgegeben</td></tr>
+<tr><td><code>P</code></td><td>0～127</td><td>64</td><td>Pan. 0 links, 64 Mitte, 127 rechts. Je Part.</td><td>wird ausgegeben. Der Nebenwert von <code>P64:85</code> wird verworfen</td></tr>
+<tr><td><code>|: n</code> … <code>:|</code></td><td>2～250</td><td>2</td><td>Ein Loop, der Speicher spart. Wiederholt so oft wie angegeben. Für relative Tonhöhenänderung ungeeignet.</td><td>wird ausgegeben</td></tr>
+<tr><td><code>｛: n</code> … <code>｝:</code></td><td>2～250</td><td>2</td><td>Ein entfalteter Loop. Die Daten wachsen mit der Anzahl. Relative Tonhöhe nimmt diesen.</td><td>Klassisch wird entfaltet. Die neue Form lässt den Befehl stehen</td></tr>
+<tr><td><code>(</code> / <code>)</code></td><td>—</td><td>—</td><td>Pedal an und aus. Beispiel <code>(L16CDE8^2.)</code>.</td><td>wird ausgegeben, CC64, dasselbe wie <code>@PEDON</code> und <code>@PEDOFF</code></td></tr>
+<tr><td><code>q n</code></td><td>1～64</td><td>64</td><td>Gate. Der Ton klingt n/64 der Note, der Rest ist Pause.</td><td>wird ausgegeben, liest bis 100</td></tr>
+<tr><td><code>I n</code></td><td>0～127</td><td>—</td><td>GS-Reverb-Send.</td><td>bleibt als Befehl</td></tr>
+<tr><td><code>K n</code></td><td>0～127</td><td>—</td><td>GS-Chorus-Send.</td><td>wird übersprungen</td></tr>
+<tr><td><code>W</code> / <code>M</code></td><td>—</td><td>—</td><td>Expression um 1 nach oben oder nach unten.</td><td>wird übersprungen</td></tr>
+<tr><td><code>_0</code></td><td>—</td><td>—</td><td>Die 64 halbbreiten Zeichen der nächsten Zeile werden zum Titel.</td><td>Der Titel ist <code>TIT"…"</code></td></tr>
+<tr><td><code>_1</code></td><td>—</td><td>—</td><td>Der Inhalt der Anführungszeichen in der nächsten Zeile, am Zeilenanfang und 30 halbbreite Zeichen, wird zum Anzeigetext. Über 16 Zeichen wird gescrollt.</td><td>wird übersprungen</td></tr>
+</table>
+<div class="note"><span class="label">Hinweis</span>
+<p>Die alte Hilfe verbietet die Verschachtelung von <code>|:</code> und <code>｛:</code>. Der jetzige Composer kann verschachteln. Eine Ebene bleibt .mpy oder .fpy, ab zwei Ebenen wird es .mpw2 oder .fpy2. Dass <code>＞</code> hinauf- und <code>＜</code> hinabgeht, ist wie in der alten Hilfe. Die Richtung ist umgekehrt zu PMD.</p>
+</div>
+<h2>Schlagzeug, Kleinbuchstaben</h2>
+<p>Die Schlagzeugbuchstaben der alten Hilfe. Die Länge ist wie bei <code>L</code>, fehlt sie, gilt L. Ist die Notennummer bekannt, geht auch ein gewöhnlicher Notenname. Die alte Hilfe setzt <code>s</code> und <code>O3C</code> gleich.</p>
+<table class="grid">
+<tr><th>Buchstabe</th><th>Instrument</th><th>jetzt</th></tr>
+<tr><td><code>h</code></td><td>Hi-Hat, geschlossen</td><td>wird ausgegeben, Note 42</td></tr>
+<tr><td><code>s</code></td><td>Snare</td><td>wird ausgegeben, 38</td></tr>
+<tr><td><code>b</code></td><td>Bassdrum</td><td>wird ausgegeben, 36</td></tr>
+<tr><td><code>o</code></td><td>offene Hi-Hat</td><td>kein eigener Buchstabe, <code>o</code> ist die Oktave</td></tr>
+<tr><td><code>c</code></td><td>Becken</td><td>kein eigener Buchstabe, <code>c</code> ist C</td></tr>
+<tr><td><code>l</code></td><td>tiefes Tom</td><td>kein eigener Buchstabe, <code>l</code> ist die Tondauer</td></tr>
+<tr><td><code>m</code></td><td>mittleres Tom</td><td>wird übersprungen</td></tr>
+<tr><td><code>f</code></td><td>hohes Tom</td><td>kein eigener Buchstabe, <code>f</code> ist F</td></tr>
+<tr><td><code>r</code></td><td>(in der alten Tabelle nicht enthalten)</td><td>auf der Schlagzeugspur die Ride 51</td></tr>
+</table>
+<p>Die Angabe, dass es Schlagzeug ist, war in der alten Hilfe das erweiterte <code>@D</code>. Jetzt ist es <code>@DRUM 1</code>, oder MIDI 10 und 26 sind das vorgegebene Schlagzeug. Einzelheiten stehen auf der Seite der erweiterten Befehle.</p>
+<h2>Beispiele</h2>
+<p>Die drei „nur die Grundlage“ aus der alten Hilfe.</p>
+<h3>Ein Part, Tempo 120, in Viertelnoten die Tonleiter von C aufwärts</h3>
+<pre class="fig">[1] T120 L4
+CDEFGAB>C</pre>
+<h3>Dieselbe Melodie als Endlosloop</h3>
+<pre class="fig">[1] T120 L4
+Q
+CDEFGAB>C
+J</pre>
+<h3>Den Dreiklang C-E-G ohne Ende</h3>
+<pre class="fig">[1] T120 L4
+Q
+C
+J
+[1]
+Q
+E
+J
+[1]
+Q
+G
+J</pre>
+<div class="related"><span class="label">Siehe auch</span><ul><li><a href="sasami-mml-ext.htm">Erweiterte Befehle des SASAMI-MML</a></li><li><a href="sasami-composer.htm">Komponist „Sasami☆Mi“</a></li><li><a href="sasami-mpy.htm">SASAMI-.mpy-Befehle (sämtliche)</a></li><li><a href="sasami-fpy.htm">SASAMI-.fpy-Befehle (sämtliche)</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Zurück: <a href="sasami-files.htm">Welche Datei entsteht</a></span>
+<span class="next">Weiter: <a href="sasami-mml-ext.htm">Erweiterte Befehle des SASAMI-MML</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhalt</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Medienplayer „Raira“ (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

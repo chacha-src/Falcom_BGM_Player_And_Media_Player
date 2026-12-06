@@ -70,7 +70,7 @@ BOOL CPVI::OnInitDialog()
 		L"关闭",
 		L"إغلاق",
 		L"Закрыть",
-		L"Schliessen",
+		L"Schließen",
 		L"Fechar",
 		L"Sluiten",
 		L"Zamknij",

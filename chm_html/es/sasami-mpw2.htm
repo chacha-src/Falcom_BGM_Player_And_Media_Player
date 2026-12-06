@@ -1,0 +1,51 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .mpw2: las diferencias respecto de .mpy</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Contenido</a></div>
+<div class="langbar"><a href="../ja/sasami-mpw2.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpw2.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpw2.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpw2.htm">Italiano</a> &nbsp;|&nbsp; <b>Español</b> &nbsp;|&nbsp; <a href="../ko/sasami-mpw2.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mpw2.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mpw2.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mpw2.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mpw2.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpw2.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mpw2.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mpw2.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mpw2.htm">Türkçe</a></div>
+
+<h1>SASAMI .mpw2: las diferencias respecto de .mpy</h1>
+
+<p class="lead">Las órdenes del flujo de .mpw2 tienen el mismo número que <a href="sasami-mpy.htm">órdenes .mpy</a>. Lo que cambia es el principio del archivo y la tabla de pistas, y que puede guardar el bucle anidado tal cual. El VST y las macros están en <a href="sasami-mpsmv.htm">.mpsmv</a>.</p>
+<h2>Diferencias de la cabecera</h2>
+<ul>
+<li>Al principio, <code>EE EE EE CR LF</code> y el ASCII <code>SASAMI MPY Ver2.2</code>.</li>
+<li>La tabla de pistas va desde 0x200: dirección de 24 bits más 1 byte de part. Como máximo, 64.</li>
+<li>0x82 = dualPort (con 1, el cmd38 que usa el puerto 2 está vivo). 0x83 = 1 (wide).</li>
+<li>La posición del título es la misma que en .mpy: 0x160.</li>
+</ul>
+<h2>Lo que no cambia en el flujo</h2>
+<p>El destino de cmd10 / cmd24 es absoluto de 16 bits, igual que en .mpy (0x1xxx). Lo que es de 24 bits es solo la tabla de pistas. Si eso se lee como 24 bits, el bucle se rompe.</p>
+<h2>Bucle anidado</h2>
+<p>La pila de cmd23/24 es de 16 niveles como máximo. Si la anidación de <code>|:n</code> es de 2 niveles o más, Composer lo deja en <b>.mpw2</b>. Con solo 1 nivel, aunque se quede en .mpy, el sonido es el mismo.</p>
+<h2>Puerto doble</h2>
+<p>Con cmd38, de esa pista en adelante se envía al puerto 2. Si la cabecera 0x82 es 0, el puerto 2 no se abre. El <code>[port:ch]</code> del texto corresponde a esto.</p>
+<h2>Cuándo Composer elige .mpw2</h2>
+<ul>
+<li>Cuando en MIDI la anidación del bucle es ≥ 2.</li>
+<li>Cuando no hay VST, ni <code>@CC</code>, ni un <code>｛:</code> nativo, ni <code>@MACRO</code>.</li>
+<li>Un guardado que en la partitura usa más de 32 canales o dual port.</li>
+</ul>
+<p><code>@SVIB</code> / <code>@STREM</code> / <code>@SPAN</code> / <code>@SPORTA</code>, también en .mpw2, se expanden a órdenes clásicas. El reproductor puede leer cmd46/47, pero Composer no los saca.</p>
+<div class="tip"><span class="label">Consejo</span>
+<p>El instrumento de la conversión a SMF (55map / 88map / XG, etc.) es el mismo <code>kbsasami.midimode</code> tanto en .mpy como en .mpw2.</p>
+</div>
+<div class="related"><span class="label">Véase también</span><ul><li><a href="sasami-composer.htm">Compositor Sasami☆Mi</a></li><li><a href="sasami-fpy.htm">Órdenes SASAMI .fpy (todas)</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2: las diferencias respecto de .fpy</a></li><li><a href="sasami-mpy.htm">Órdenes SASAMI .mpy (todas)</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv: las diferencias respecto de .mpw2</a></li><li><a href="kpi.htm">Ampliar formatos con complementos KPI</a></li><li><a href="formats.htm">Formatos y títulos compatibles</a></li><li><a href="midi-monitor.htm">Monitor de FM/MIDI</a></li><li><a href="vst-midi.htm">Hacer sonar un .mid con un instrumento VST</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="sasami-mpy.htm">Órdenes SASAMI .mpy (todas)</a></span>
+<span class="next">Siguiente: <a href="sasami-mpsmv.htm">SASAMI .mpsmv: las diferencias respecto de .mpw2</a> &#187;</span>
+<span class="up"><a href="index.htm">Contenido</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reproductor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

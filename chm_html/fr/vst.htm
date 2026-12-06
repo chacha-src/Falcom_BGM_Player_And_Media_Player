@@ -1,0 +1,83 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Jouer des instruments avec l'hôte VST</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommaire</a></div>
+<div class="langbar"><a href="../ja/vst.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/vst.htm">English</a> &nbsp;|&nbsp; <b>Français</b> &nbsp;|&nbsp; <a href="../it/vst.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/vst.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/vst.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/vst.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/vst.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/vst.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/vst.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/vst.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/vst.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/vst.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/vst.htm">Türkçe</a></div>
+
+<h1>Jouer des instruments avec l'hôte VST</h1>
+
+<p class="lead">L'hôte VST charge vos plug-ins VST (instruments) et les fait jouer en temps réel depuis un clavier MIDI. On l'ouvre par le bouton « VST », sur la rangée du bas du lecteur. Pour jouer un .mid de la liste avec un VST, voir <a href="vst-midi.htm">Jouer un .mid avec un instrument VST</a>.</p>
+<div class="shot">
+<img src="../img/vst-host.png" alt="Hôte VST (plug-ins et affectation des parties)">
+<p class="cap">Hôte VST (plug-ins et affectation des parties)</p>
+</div>
+<h2>Jusqu'à ce que le son sorte</h2>
+<ol>
+<li>Appuyez sur « VST », en bas, pour ouvrir l'hôte. À gauche, la liste des plug-ins. À droite, le câblage des Part 1 à 32.</li>
+<li>S'il n'apparaît pas, lancez « Nouveau balayage », ou « Rebalayer les plug-ins » par le clic droit. La liste ne montre que ce que l'on peut vraiment affecter à une partie et faire jouer, ou ce qui exige un choix de timbre. Au premier passage comme au rebalayage, ce qui a passé le glisser-déposer et la vérification du son apparaît à gauche, dans l'ordre. Si le même instrument est dans plusieurs dossiers, seul celui trouvé en premier et vraiment affectable est gardé. Les DLL de réglages partagés (GS/XG) sont cherchées aussi. Après le nom, <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b> est le nombre de bits, <b>&amp;lt;timbre&amp;gt;</b> un instrument dont le timbre se choisit dans l'écran du plug-in, <b>[M16ch]</b> un multi 16 canaux. Ce qui ne s'affecte pas, comme un effet, n'apparaît pas (un FX tel que LoopMash FX n'est pas un instrument, donc il n'est pas dans la liste). Tant que la vérification n'est pas finie, rien n'est montré à gauche pour disparaître ensuite. HALion, HALion Sonic, Kontakt, Groove Agent et d'autres sont confirmés tout de suite comme <b>&amp;lt;timbre&amp;gt;</b>, sans être ouverts. L'attente du balayage s'affiche dans la colonne des parties, à droite.</li>
+<li>Glissez le plug-in voulu vers l'une des <b>Part 1 à 32</b>, à droite. Pendant le chargement, « Initialisation VST. Veuillez patienter » s'affiche. Les instruments à choix de timbre ne chargent pas le timbre de tête de la bibliothèque : le dépôt est plus rapide.</li>
+<li>En haut, « Entrée MIDI 1 à 3 » choisit le clavier. Pour un même appareil, <b>1-16ch</b> (parties 1–16) et <b>17-32ch</b> (parties 17–32) sont alignés. Le premier en 1-16ch, le second en 17-32ch : les canaux sont séparés. Un troisième se choisit dans la même bande. Affecter le même appareil à plusieurs entrées atteint 32 parties, comme un Super-MPU. À droite, dans « Lecture principale », « Renvoi de la lecture principale » envoie vers cet hôte le son qui joue dans le lecteur (mp3 ou autre, le format importe peu). Cela s'utilise en même temps que les entrées MIDI 1–3. Pendant le renvoi, les enceintes du lecteur lui-même sont muettes : le son ne sort que de la « sortie audio » de l'hôte. En MIDI, le SMF joue aussi avec le jeu au clavier.</li>
+<li>Une touche fait jouer le son de cette partie. Ceux marqués <b>&amp;lt;timbre&amp;gt;</b> : on ouvre l'écran du plug-in par le bouton de l'emplacement, on choisit le timbre, puis on joue.</li>
+</ol>
+<h2>Les commandes principales</h2>
+<dl>
+<dt>Préréglages</dt>
+<dd>On enregistre, on bascule, on renomme et on supprime une combinaison de câblage et d'appareils.</dd>
+<dt>Nouveau balayage</dt>
+<dd>La liste des plug-ins est recherchée à nouveau. Seuls les instruments vraiment affectables à une partie restent. Ce qui a passé le glisser-déposer et la vérification du son apparaît à gauche, dans l'ordre. Après le nom : <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b>, <b>&amp;lt;timbre&amp;gt;</b>, <b>[M16ch]</b>. HALion, HALion Sonic, Kontakt, Groove Agent et d'autres deviennent tout de suite &amp;lt;timbre&amp;gt;, sans être ouverts. Un instrument qui sonne est confirmé dès que le son est sorti. L'attente s'affiche dans la colonne des parties, à droite.</dd>
+<dt>Enregistrer / renommer / supprimer</dt>
+<dd>La gestion des préréglages.</dd>
+<dt>Canal clavier</dt>
+<dd>D'ordinaire, ch 1. De ch 2 à 32, les notes du clavier de l'ordinateur et du clavier MIDI sont basculées en interne vers cette partie. Sur un instrument multi, c'est le timbre de ce canal qui joue. Page Up et Page Down changent aussi. En ch 1, le clavier MIDI reste sur le 1-16ch / 17-32ch de l'appareil.</dd>
+<dt>Entrée MIDI 1 à 3</dt>
+<dd>Le matériel, clavier et le reste. Chaque appareil se choisit en 1-16ch (parties 1–16) et en 17-32ch (parties 17–32). Jusqu'à 3 en même temps.</dd>
+<dt>Lecture principale</dt>
+<dd>« Renvoi de la lecture principale » envoie vers cet hôte le son qui joue dans le lecteur. Cela s'utilise en même temps que les entrées MIDI 1–3.</dd>
+<dt>Filtrer la liste</dt>
+<dd>On filtre la liste par le nom du plug-in. Les marques comme &amp;lt;x64&amp;gt; filtrent aussi.</dd>
+<dt>Volume</dt>
+<dd>C'est le volume de sortie de cet hôte. Il porte sur tout le mélange : clavier, VST et renvoi de la lecture principale. La même échelle s'applique à la sortie WAV.</dd>
+<dt>Sortie WAV</dt>
+<dd>Écrit le mélange de cet hôte en WAV. Pendant un renvoi de la lecture principale, le son qui joue dans le lecteur s'y mêle aussi. Un second appui fige le fichier. Un enregistrement très long passe aussi.</dd>
+</dl>
+<p>La liste des plug-ins trouvés est posée dans <code>%LOCALAPPDATA%\oggYSED\vstscan.cache</code> (le même endroit que les données de reprise d'une lecture interrompue). Ce n'est pas un dossier temporaire : un nettoyage de disque ou un redémarrage ne l'efface pas. Il n'est plus jeté au bout de 24 heures, comme avant. Quand vous ajoutez ou retirez un plug-in, lancez « Nouveau balayage ».</p>
+<h2>1-16ch / 17-32ch des entrées MIDI</h2>
+<p>Dans les listes des entrées MIDI 1, 2 et 3, chaque appareil branché a <b>nom 1-16ch</b> et <b>nom 17-32ch</b>. 1-16ch entre dans les Part 1–16, 17-32ch dans les Part 17–32. Séparer plusieurs claviers par les canaux, ou superposer le même clavier sur 32 parties : cette liste suffit aux deux. Les Super-MPU, dont le nom contient MPU, envoient aussi les messages vers 17–32 dès que l'on choisit 1-16ch (ils suivent aussi le câble indiqué par F5). Le clic droit du canevas de câblage a les mêmes choix, dans les sous-menus Entrée MIDI 1 / 2 / 3.</p>
+<p>« Lecture principale » n'est pas du matériel : c'est l'interrupteur qui envoie vers l'hôte le son qui joue dans le lecteur. Le son d'une lecture ordinaire, sur l'écran du lecteur, entre et se mélange aux VST de l'hôte. mp3, KPI, audio d'une vidéo : le format importe peu. Quand un MIDI joue, son SMF joue aussi avec le jeu au clavier. La sortie WAV enregistre ce mélange. Pendant le renvoi, les enceintes du lecteur sont muettes : le son ne sort que de la « sortie audio » de l'hôte. Cela s'utilise en même temps que les entrées MIDI 1–3.</p>
+<h2>Actions sur un emplacement (partie)</h2>
+<ul>
+<li>Le bouton sur l'emplacement — ouvre l'écran de réglage de ce plug-in.</li>
+<li>▼ — choisit le canal, ou le programme / kit.</li>
+<li>Clic droit — « Ouvrir l'écran de réglage », « Canal transmis au plug-in » (le canal reçu tel quel / ch 1–16), « Programme / kit », entrée MIDI 1 / 2 / 3, renvoi de la lecture principale, « Ouvrir le moniteur MIDI », « Libérer cet emplacement », « Rebalayer les plug-ins », « Enregistrer le préréglage ».</li>
+</ul>
+<h2>Même avec le clavier de l'ordinateur</h2>
+<p>Sans appareil MIDI, on joue simplement au clavier de l'ordinateur. La rangée du bas est autour de C4, celle du haut autour de C5. <kbd>Space</kbd> coupe tous les sons. Inactif quand le focus est dans un champ de saisie. « Canal clavier », ou <kbd>Page Up</kbd> / <kbd>Page Down</kbd>, bascule le canal joué de ch 1 à 32.</p>
+<h2>Les instruments multi</h2>
+<p>Un instrument qui porte plusieurs instruments à lui seul, comme SOUND Canvas VA ou SGP2, occupe 16 canaux dans un seul emplacement. Chaque canal peut jouer un instrument différent.</p>
+<h2>Les plug-ins 64 bits</h2>
+<p>Le programme ogg est en x64. Les plug-ins 64 bits sont lus directement par le programme. Les plug-ins 32 bits passent par un IPC x86 (projet KpiHost32, fichier <code>ogghost32.exe</code>). C'est le même mécanisme que <a href="kpi.htm">Étendre les formats avec les plug-ins KPI</a>.</p>
+<div class="tip"><span class="label">Conseil</span>
+<p>Sans appareil MIDI, l'onglet piano de <a href="remote.htm">Piloter depuis un téléphone ou un PC</a> permet aussi d'essayer. Pour voir le SMF en cours, ou l'entrée clavier de l'hôte, ouvrez <a href="midi-monitor.htm">Moniteur MIDI</a>.</p>
+</div>
+<div class="note"><span class="label">À noter</span>
+<p>Ceux qui affichent « Ce plug-in n'a pas d'écran de réglage » sont du type qui n'ouvre pas de fenêtre. Le son, lui, joue.</p>
+</div>
+<div class="related"><span class="label">Voir aussi</span><ul><li><a href="vst-midi.htm">Jouer un .mid avec un instrument VST</a></li><li><a href="midi.htm">Piloter avec un clavier MIDI</a></li><li><a href="midi-monitor.htm">Moniteur FM/MIDI</a></li><li><a href="kpi.htm">Étendre les formats avec les plug-ins KPI</a></li><li><a href="remote.htm">Piloter depuis un téléphone ou un PC</a></li><li><a href="wav-save.htm">Enregistrer en WAV</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Précédent: <a href="midi.htm">Piloter avec un clavier MIDI</a></span>
+<span class="next">Suivant: <a href="vst-midi.htm">Jouer un .mid avec un instrument VST</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommaire</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lecteur « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

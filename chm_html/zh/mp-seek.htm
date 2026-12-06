@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>怎样看进度条</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/mp-seek.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/mp-seek.htm">English</a> &nbsp;|&nbsp; <a href="../fr/mp-seek.htm">Français</a> &nbsp;|&nbsp; <a href="../it/mp-seek.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/mp-seek.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/mp-seek.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/mp-seek.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/mp-seek.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/mp-seek.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/mp-seek.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/mp-seek.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/mp-seek.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/mp-seek.htm">Türkçe</a></div>
+
+<h1>怎样看进度条</h1>
+
+<p class="lead">进度条不只是一根用来移动播放位置的条。上面叠着好几层信息，看懂之后，「曲子的哪里有什么」可以一眼看清。</p>
+<h2>重叠的层</h2>
+<pre class="fig">┌────────────────────────────────────┐
+│  波形总览（最底层）              │
+│  ┃ ┃ ┃ ┃  节拍网格（Alt+拖动来对齐）│
+│  ┊ ┊ ┊     LRC 浅蓝标记（单击即跳转） │
+│  ████粉色=循环██  蓝A──蓝B   ♥播放位置    │
+└────────────────────────────────────┘</pre>
+<dl>
+<dt>波形总览</dt>
+<dd>这是曲子响度的形状。播放时会实时填满。若是 WAV 文件，会换成整份文件的概览。右键单击可以开关。</dd>
+<dt>节拍网格</dt>
+<dd>用细竖线表示拍点位置。依据是用 <a href="bpm.htm">测量 BPM</a> 测得的速度。若线的位置与实际拍点不符，在进度条上按住 <kbd>Alt</kbd> 拖动即可修正。这项调整会与 BPM 和调性一起按曲记住。</dd>
+<dt>LRC 标记</dt>
+<dd>用浅蓝色细线显示歌词文件里的时间。单击可跳到该行开头。也适合当作 A-B 的候选位置。鼠标悬停在线上时，会出现放大该处附近的放大镜。</dd>
+<dt>循环范围（粉色）</dt>
+<dd>这是游戏 BGM 的循环范围，用粉色条带和控点表示。勾选锁定后控点固定，不必担心误移（默认锁定）。</dd>
+<dt>A-B 范围（蓝色）</dt>
+<dd>这是自己指定的重复范围。颜色和控点都与循环不同，不会混在一起。</dd>
+<dt>频谱条</dt>
+<dd>进度条上方会叠一条细的频率显示。可以用眼睛跟着曲子的起伏走。</dd>
+</dl>
+<h2>用鼠标可以做的事</h2>
+<ul>
+<li><b>单击</b> …… 跳到该位置。</li>
+<li><b>悬停</b> …… 用提示显示该位置的时间。</li>
+<li><b>拖动</b> …… 移动循环或 A-B 的控点。</li>
+<li><kbd>Alt</kbd>+<b>拖动</b> …… 挪动节拍网格的位置。</li>
+<li><b>右键单击</b> …… 可细调跳转、循环和 A-B，设置 A 点与 B 点，添加提示点，以及开关波形显示等。</li>
+</ul>
+<h2>A-B 的重复次数</h2>
+<p>正在重复 A-B 范围时，<code>L</code> 后面的数字表示已经绕了几圈。想反复到记住乐句时，可以当作参考。</p>
+<div class="tip"><span class="label">提示</span>
+<p>波形看起来太细、不容易看清时，请打开 <a href="analyzer.htm">波形与频率分析器</a>。那里可以同时看到横向滚动的大波形和频率特性。</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>节拍网格和调性按曲保存在 <code>SongParams.dat</code> 中，下次播放时会恢复。若觉得「以前应该调整过」，请在 <a href="fileinfo.htm">查看并修改文件信息</a> 中确认按曲设置（★）的状态。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="mp-cues.htm">提示点、A-B、练习速度</a></li><li><a href="bpm.htm">测量 BPM</a></li><li><a href="lyrics.htm">显示歌词</a></li><li><a href="analyzer.htm">波形与频率分析器</a></li><li><a href="details.htm">播放详情</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="mp-transport.htm">播放与停止、音量</a></span>
+<span class="next">下一页: <a href="mp-cues.htm">提示点、A-B、练习速度</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

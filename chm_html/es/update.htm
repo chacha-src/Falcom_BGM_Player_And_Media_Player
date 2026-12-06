@@ -1,0 +1,68 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Buscar actualizaciones</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Contenido</a></div>
+<div class="langbar"><a href="../ja/update.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/update.htm">English</a> &nbsp;|&nbsp; <a href="../fr/update.htm">Français</a> &nbsp;|&nbsp; <a href="../it/update.htm">Italiano</a> &nbsp;|&nbsp; <b>Español</b> &nbsp;|&nbsp; <a href="../ko/update.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/update.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/update.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/update.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/update.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/update.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/update.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/update.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/update.htm">Türkçe</a></div>
+
+<h1>Buscar actualizaciones</h1>
+
+<p class="lead">Este programa, al arrancar, mira si ha salido una versión nueva. Si hay algo nuevo, sale el cuadro de confirmación. Si deja activado «No volver a preguntar», a partir del siguiente arranque no sale, y se usa lo que haya elegido (instalar / no instalar).</p>
+<h2>Cuándo mira</h2>
+<ul>
+<li>Al arrancar. Si hay una versión nueva, sale el cuadro de confirmación.</li>
+<li>En un momento periódico, mientras se sigue usando sin cerrar. Esto es solo un aviso. Durante la interpretación no sustituye nada por su cuenta.</li>
+<li>Al pulsar «Comprobar la actualización» de <a href="render.htm">Ajustes de renderizado</a>. No importa si «No volver a preguntar» está activado o no: si hay algo nuevo, sale el mismo cuadro.</li>
+</ul>
+<h2>El cuadro de confirmación</h2>
+<p>Hay Sí / No y la casilla «No volver a preguntar». La casilla empieza activada.</p>
+<ul>
+<li><b>Sí</b>: instala ahora mismo la versión nueva. Si la casilla está activada, en el siguiente arranque, si hay una versión nueva, se instala sola.</li>
+<li><b>No</b>: esta vez no se instala. Si la casilla está activada, tampoco se instala en el siguiente arranque.</li>
+<li>Si quita la casilla y responde sí o no, en el siguiente arranque vuelve a preguntar.</li>
+</ul>
+<h2>Cambiarlo desde los ajustes de renderizado</h2>
+<p>Abajo del todo de <a href="render.htm">Ajustes de renderizado</a> se puede cambiar lo mismo en cualquier momento.</p>
+<ul>
+<li><b>No volver a preguntar</b>: si se quita, en el siguiente arranque vuelve a salir la confirmación.</li>
+<li><b>Sí / No</b>: si se instala solo o si no se instala.</li>
+<li><b>Comprobar la actualización</b>: va a ver ahora mismo el ZIP oficial. Cuando hay una versión nueva, junto al botón sale «(hay una actualización)».</li>
+</ul>
+<p>En la comprobación periódica durante la interpretación, aunque «No volver a preguntar» esté activado, no se instala solo. Es porque, si se sustituye por su cuenta, la interpretación se para.</p>
+<p>El ZIP que toma la actualización automática es el mismo <code>oggYSEDbgm09a_uni_avx2_VC2026.zip</code> de la página de distribución. Si la obtención tiene éxito, el contador de descargas del sitio también sube 1. Sin embargo, no sube si en el día anterior esta instalación ya sumó una vez por una actualización automática.</p>
+<h2>Lo que hay que cuidar al actualizar</h2>
+<ul>
+<li>Deje como está el contenido de la carpeta <code>Plugins</code> que usa <a href="kpi.htm">Ampliar formatos con complementos KPI</a>.</li>
+<li>Deje también <code>ffmpeg.exe</code>, el que usa <a href="live.htm">Emitir en directo</a>, en el mismo sitio que el ejecutable.</li>
+<li>No borre <code>SongParams.dat</code>, donde están los ajustes de cada tema. Ahí van el BPM, la tonalidad y la posición del pulso.</li>
+</ul>
+<h2>Sistema operativo compatible</h2>
+<p>Es compatible con Windows 11 y posteriores.</p>
+<h2>Autor y origen de la distribución</h2>
+<p>Copyright (C) PrePrayerPower Soft</p>
+<p>El origen de la distribución es <code>https://ppp.oohara.jp/</code>.</p>
+<h2>Lo que se usa, con agradecimiento</h2>
+<ul>
+<li>FFT para el analizador de espectro: Copyright Takuya OOURA, 1996-2001</li>
+<li>Tabla de bucles del BGM de Gurumin: tomada de pokan's Home Page (herramienta de conversión del archivo de datos de Falcom, Ver.0.16b).</li>
+</ul>
+<div class="tip"><span class="label">Consejo</span>
+<p>Cuando no se vea dónde encaja una función añadida en una versión nueva, lo más rápido es abrir la guía de uso desde el botón «?» de cada pantalla. Véase <a href="help-buttons.htm">Guía del botón «?» en cada ventana</a>.</p>
+</div>
+<div class="related"><span class="label">Véase también</span><ul><li><a href="help-buttons.htm">Guía del botón «?» en cada ventana</a></li><li><a href="tips.htm">Unos pequeños trucos</a></li><li><a href="index.htm">Ayuda de Raira</a></li><li><a href="render.htm">Ajustes de renderizado</a></li><li><a href="kpi.htm">Ampliar formatos con complementos KPI</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="tips.htm">Unos pequeños trucos</a></span>
+<span class="up"><a href="index.htm">Contenido</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reproductor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

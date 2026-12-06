@@ -37,8 +37,8 @@ const wchar_t* ScArrangePresetName(int preset)
 	switch (preset) {
 	case SC_ARR_HUMANIZE: return LL14(L"ヒューマナイズ", L"Humanize", L"Humaniser", L"Humanizza", L"Humanizar",
 		L"휴머나이즈", L"人性化", L"أنسنة", L"Очеловечить", L"Humanisieren", L"Humanizar", L"Humaniseren", L"Humanizuj", L"İnsansılaştır");
-	case SC_ARR_PUSH_PULL: return LL14(L"プッシュ/プル", L"Push/Pull", L"Push/Pull", L"Push/Pull", L"Push/Pull",
-		L"푸시/풀", L"推拉", L"دفع/سحب", L"Push/Pull", L"Push/Pull", L"Push/Pull", L"Push/Pull", L"Push/Pull", L"Push/Pull");
+	case SC_ARR_PUSH_PULL: return LL14(L"プッシュ/プル", L"Push/Pull", L"Avancer/Retarder", L"Anticipa/Ritarda", L"Empuje/Tirón",
+		L"푸시/풀", L"推拉", L"دفع/سحب", L"Толчок/Тяга", L"Vor/Zurück", L"Empurrar/Puxar", L"Duwen/Trekken", L"Pchaj/Ciągnij", L"İt/Çek");
 	case SC_ARR_EXP_WAVE: return LL14(L"Exp起伏", L"Exp wave", L"Vague Exp", L"Onda Exp", L"Onda Exp",
 		L"Exp 파형", L"Exp起伏", L"موجة Exp", L"Волна Exp", L"Exp-Welle", L"Onda Exp", L"Exp-golf", L"Fala Exp", L"Exp dalga");
 	case SC_ARR_DRUM_HUMAN: return LL14(L"ドラム実演", L"Drum feel", L"Batterie vivante", L"Batteria viva", L"Bateria viva",
@@ -51,7 +51,7 @@ const wchar_t* ScChordTypeName(int type)
 {
 	switch (type) {
 	case SC_CHORD_OCTAVE: return LL14(L"オクターブ", L"Octave", L"Octave", L"Ottava", L"Octava", L"옥타브", L"八度", L"أوكتاف", L"Октава", L"Oktave", L"Oitava", L"Octaaf", L"Oktawa", L"Oktav");
-	case SC_CHORD_POWER: return LL14(L"パワー (1+5)", L"Power (1+5)", L"Power (1+5)", L"Power (1+5)", L"Power (1+5)", L"파워", L"强力和弦", L"باور", L"Power", L"Power", L"Power", L"Power", L"Power", L"Power");
+	case SC_CHORD_POWER: return LL14(L"パワー (1+5)", L"Power (1+5)", L"Power (1+5)", L"Power (1+5)", L"Power (1+5)", L"파워 (1+5)", L"强力和弦 (1+5)", L"باور (1+5)", L"Пауэр (1+5)", L"Power (1+5)", L"Power (1+5)", L"Power (1+5)", L"Power (1+5)", L"Power (1+5)");
 	case SC_CHORD_FIFTHS: return LL14(L"5度系", L"Fifths", L"Quintes", L"Quinte", L"Quintas", L"5도", L"五度", L"خوامس", L"Квинты", L"Quinten", L"Quintas", L"Kwinten", L"Kwinty", L"Beşliler");
 	case SC_CHORD_MAJOR: return LL14(L"メジャー", L"Major", L"Majeur", L"Maggiore", L"Mayor", L"메이저", L"大调", L"ماجور", L"Мажор", L"Dur", L"Maior", L"Majeur", L"Dur", L"Majör");
 	case SC_CHORD_MINOR: return LL14(L"マイナー", L"Minor", L"Mineur", L"Minore", L"Menor", L"마이너", L"小调", L"مينور", L"Минор", L"Moll", L"Menor", L"Mineur", L"Mol", L"Minör");

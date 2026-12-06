@@ -1401,26 +1401,26 @@ CString MpPromptAnalyzeModeName(int mode)
 {
 	mode = MpPromptAnalyzeModeClamp(mode);
 	switch (mode) {
-	case MP_ANA_COMEDY: return LL14(L"お笑い系", L"Comedy", L"Comedie", L"Commedia", L"Comedia", L"코미디", L"喜剧风", L"Comedy", L"Комедия", L"Komodie", L"Comedia", L"Komedie", L"Komedia", L"Komedi");
-	case MP_ANA_SERIOUS: return LL14(L"シリアス系", L"Serious", L"Serieux", L"Serio", L"Serio", L"시리어스", L"严肃风", L"Serious", L"Серьёзный", L"Ernst", L"Serio", L"Serieus", L"Powazny", L"Ciddi");
-	case MP_ANA_ROMANTIC: return LL14(L"ロマンチック", L"Romantic", L"Romantique", L"Romantico", L"Romantico", L"로맨틱", L"浪漫", L"Romantic", L"Романтика", L"Romantisch", L"Romantico", L"Romantisch", L"Romantyczny", L"Romantik");
-	case MP_ANA_INTENSE: return LL14(L"激しめ", L"Intense", L"Intense", L"Intenso", L"Intenso", L"강렬", L"激烈", L"Intense", L"Интенсив", L"Intensiv", L"Intenso", L"Intens", L"Intensywny", L"Yogun");
-	case MP_ANA_CHILL: return LL14(L"チル", L"Chill", L"Chill", L"Chill", L"Chill", L"칠", L"放松", L"Chill", L"Чилл", L"Chill", L"Chill", L"Chill", L"Chill", L"Chill");
-	case MP_ANA_ELECTRO: return LL14(L"エレクトロ", L"Electro", L"Electro", L"Electro", L"Electro", L"일렉트로", L"电子", L"Electro", L"Электро", L"Electro", L"Electro", L"Electro", L"Electro", L"Elektro");
-	case MP_ANA_ORCHESTRAL: return LL14(L"オーケストラ風", L"Orchestral", L"Orchestral", L"Orchestrale", L"Orquestal", L"오케스트라", L"管弦乐风", L"Orchestral", L"Оркестр", L"Orchester", L"Orquestral", L"Orkestraal", L"Orkiestrowy", L"Orkestral");
-	case MP_ANA_RETRO: return LL14(L"レトロ", L"Retro", L"Retro", L"Retro", L"Retro", L"레트로", L"复古", L"Retro", L"Ретро", L"Retro", L"Retro", L"Retro", L"Retro", L"Retro");
-	case MP_ANA_CINEMATIC: return LL14(L"シネマティック", L"Cinematic", L"Cinematique", L"Cinematografico", L"Cinematografico", L"시네마틱", L"电影感", L"Cinematic", L"Кино", L"Filmisch", L"Cinematico", L"Cinematisch", L"Filmowy", L"Sinematik");
-	case MP_ANA_ACOUSTIC: return LL14(L"アコースティック", L"Acoustic", L"Acoustique", L"Acustico", L"Acustico", L"어쿠스틱", L"原声", L"Acoustic", L"Акустика", L"Akustisch", L"Acustico", L"Akoestisch", L"Akustyczny", L"Akustik");
-	case MP_ANA_VOCAL: return LL14(L"ボーカルフォーカス", L"Vocal Focus", L"Focus vocal", L"Focus vocale", L"Enfoque vocal", L"보컬 포커스", L"人声焦点", L"Vocal Focus", L"Вокал", L"Gesangsfokus", L"Foco vocal", L"Vocale focus", L"Focus wokalny", L"Vokal odak");
-	case MP_ANA_CLUB: return LL14(L"クラブ/ダンス", L"Club/Dance", L"Club/Dance", L"Club/Dance", L"Club/Dance", L"클럽/댄스", L"俱乐部/舞曲", L"Club/Dance", L"Клуб/Дэнс", L"Club/Dance", L"Club/Dance", L"Club/Dance", L"Club/Dance", L"Kulup/Dans");
-	case MP_ANA_AMBIENT: return LL14(L"アンビエント", L"Ambient", L"Ambiant", L"Ambient", L"Ambient", L"앰비언트", L"氛围", L"Ambient", L"Эмбиент", L"Ambient", L"Ambient", L"Ambient", L"Ambient", L"Ambient");
-	case MP_ANA_LIVE: return LL14(L"ライブステージ", L"Live Stage", L"Scene live", L"Palco live", L"Escenario en vivo", L"라이브 스테이지", L"现场舞台", L"Live Stage", L"Живая сцена", L"Live-Buehne", L"Palco ao vivo", L"Live-podium", L"Scena na zywo", L"Canli sahne");
-	case MP_ANA_SOFTPOP: return LL14(L"ソフトポップ", L"Soft Pop", L"Soft Pop", L"Soft Pop", L"Soft Pop", L"소프트 팝", L"柔和流行", L"Soft Pop", L"Софт-поп", L"Soft Pop", L"Soft Pop", L"Soft Pop", L"Soft Pop", L"Soft Pop");
-	case MP_ANA_HEALING: return LL14(L"ヒーリング", L"Healing", L"Guerison", L"Guarigione", L"Sanacion", L"힐링", L"疗愈", L"Healing", L"Исцеление", L"Heilung", L"Cura", L"Heling", L"Uzdrawianie", L"Iyilestirme");
-	case MP_ANA_RELAX: return LL14(L"リラックス", L"Relax", L"Detente", L"Relax", L"Relax", L"릴랙스", L"放松", L"Relax", L"Релакс", L"Entspannen", L"Relaxar", L"Ontspannen", L"Relaks", L"Rahatla");
-	case MP_ANA_SLEEP: return LL14(L"スリープ", L"Sleep", L"Sommeil", L"Sonno", L"Sueno", L"슬립", L"助眠", L"Sleep", L"Сон", L"Schlaf", L"Sono", L"Slaap", L"Sen", L"Uyku");
-	case MP_ANA_YASURAGI: return LL14(L"やすらぎ", L"Serenity", L"Serenite", L"Serenita", L"Serenidad", L"평온", L"安详", L"Serenity", L"Спокойствие", L"Gelassenheit", L"Serenidade", L"Sereniteit", L"Spokoj", L"Huzur");
-	default: return LL14(L"バランス", L"Balanced", L"Equilibre", L"Bilanciato", L"Equilibrado", L"밸런스", L"均衡", L"Balanced", L"Баланс", L"Ausgewogen", L"Equilibrado", L"Gebalanceerd", L"Zrownowazony", L"Dengeli");
+	case MP_ANA_COMEDY: return LL14(L"お笑い系", L"Comedy", L"Comédie", L"Commedia", L"Comedia", L"코미디", L"喜剧风", L"كوميديا", L"Комедия", L"Komödie", L"Comédia", L"Komedie", L"Komedia", L"Komedi");
+	case MP_ANA_SERIOUS: return LL14(L"シリアス系", L"Serious", L"Sérieux", L"Serio", L"Serio", L"시리어스", L"严肃风", L"جادّ", L"Серьёзный", L"Ernst", L"Sério", L"Serieus", L"Poważny", L"Ciddi");
+	case MP_ANA_ROMANTIC: return LL14(L"ロマンチック", L"Romantic", L"Romantique", L"Romantico", L"Romántico", L"로맨틱", L"浪漫", L"رومانسي", L"Романтика", L"Romantisch", L"Romântico", L"Romantisch", L"Romantyczny", L"Romantik");
+	case MP_ANA_INTENSE: return LL14(L"激しめ", L"Intense", L"Intense", L"Intenso", L"Intenso", L"강렬", L"激烈", L"كثيف", L"Интенсив", L"Intensiv", L"Intenso", L"Intens", L"Intensywny", L"Yoğun");
+	case MP_ANA_CHILL: return LL14(L"チル", L"Chill", L"Chill", L"Chill", L"Chill", L"칠", L"放松", L"تشيل", L"Чилл", L"Chill", L"Chill", L"Chill", L"Chill", L"Chill");
+	case MP_ANA_ELECTRO: return LL14(L"エレクトロ", L"Electro", L"Électro", L"Electro", L"Electro", L"일렉트로", L"电子", L"إلكترو", L"Электро", L"Electro", L"Electro", L"Electro", L"Electro", L"Elektro");
+	case MP_ANA_ORCHESTRAL: return LL14(L"オーケストラ風", L"Orchestral", L"Orchestral", L"Orchestrale", L"Orquestal", L"오케스트라", L"管弦乐风", L"أوركسترالي", L"Оркестр", L"Orchester", L"Orquestral", L"Orkestraal", L"Orkiestrowy", L"Orkestral");
+	case MP_ANA_RETRO: return LL14(L"レトロ", L"Retro", L"Rétro", L"Retro", L"Retro", L"레트로", L"复古", L"ريترو", L"Ретро", L"Retro", L"Retrô", L"Retro", L"Retro", L"Retro");
+	case MP_ANA_CINEMATIC: return LL14(L"シネマティック", L"Cinematic", L"Cinématique", L"Cinematografico", L"Cinematográfico", L"시네마틱", L"电影感", L"سينمائي", L"Кино", L"Filmisch", L"Cinematográfico", L"Cinematisch", L"Filmowy", L"Sinematik");
+	case MP_ANA_ACOUSTIC: return LL14(L"アコースティック", L"Acoustic", L"Acoustique", L"Acustico", L"Acústico", L"어쿠스틱", L"原声", L"أكوستيك", L"Акустика", L"Akustisch", L"Acústico", L"Akoestisch", L"Akustyczny", L"Akustik");
+	case MP_ANA_VOCAL: return LL14(L"ボーカルフォーカス", L"Vocal Focus", L"Focus vocal", L"Focus vocale", L"Enfoque vocal", L"보컬 포커스", L"人声焦点", L"تركيز صوتي", L"Вокальный фокус", L"Gesangsfokus", L"Foco vocal", L"Vocale focus", L"Focus wokalny", L"Vokal odak");
+	case MP_ANA_CLUB: return LL14(L"クラブ/ダンス", L"Club/Dance", L"Club/Danse", L"Club/Dance", L"Club/Baile", L"클럽/댄스", L"俱乐部/舞曲", L"نادي/رقص", L"Клуб/Дэнс", L"Club/Dance", L"Club/Dance", L"Club/Dance", L"Klub/Dance", L"Kulüp/Dans");
+	case MP_ANA_AMBIENT: return LL14(L"アンビエント", L"Ambient", L"Ambiant", L"Ambient", L"Ambient", L"앰비언트", L"氛围", L"أمبينت", L"Эмбиент", L"Ambient", L"Ambiente", L"Ambient", L"Ambient", L"Ambient");
+	case MP_ANA_LIVE: return LL14(L"ライブステージ", L"Live Stage", L"Scène live", L"Palco live", L"Escenario en vivo", L"라이브 스테이지", L"现场舞台", L"منصة حية", L"Живая сцена", L"Live-Bühne", L"Palco ao vivo", L"Live-podium", L"Scena na żywo", L"Canlı sahne");
+	case MP_ANA_SOFTPOP: return LL14(L"ソフトポップ", L"Soft Pop", L"Pop doux", L"Pop morbido", L"Pop suave", L"소프트 팝", L"柔和流行", L"بوب ناعم", L"Софт-поп", L"Soft-Pop", L"Pop suave", L"Zachte pop", L"Łagodny pop", L"Yumuşak pop");
+	case MP_ANA_HEALING: return LL14(L"ヒーリング", L"Healing", L"Guérison", L"Guarigione", L"Sanación", L"힐링", L"疗愈", L"شفاء", L"Исцеление", L"Heilung", L"Cura", L"Heling", L"Uzdrawianie", L"İyileştirme");
+	case MP_ANA_RELAX: return LL14(L"リラックス", L"Relax", L"Détente", L"Relax", L"Relax", L"릴랙스", L"放松", L"استرخاء", L"Релакс", L"Entspannen", L"Relaxar", L"Ontspannen", L"Relaks", L"Rahatla");
+	case MP_ANA_SLEEP: return LL14(L"スリープ", L"Sleep", L"Sommeil", L"Sonno", L"Sueño", L"슬립", L"助眠", L"نوم", L"Сон", L"Schlaf", L"Sono", L"Slaap", L"Sen", L"Uyku");
+	case MP_ANA_YASURAGI: return LL14(L"やすらぎ", L"Serenity", L"Sérénité", L"Serenità", L"Serenidad", L"평온", L"安详", L"سكينة", L"Спокойствие", L"Gelassenheit", L"Serenidade", L"Sereniteit", L"Spokój", L"Huzur");
+	default: return LL14(L"バランス", L"Balanced", L"Équilibré", L"Bilanciato", L"Equilibrado", L"밸런스", L"均衡", L"متوازن", L"Баланс", L"Ausgewogen", L"Equilibrado", L"Gebalanceerd", L"Zrównoważony", L"Dengeli");
 	}
 }
 
@@ -1454,7 +1454,7 @@ void MpPromptAnalyzeBegin()
 	g_anaLastPct = -1;
 	g_ana.active = TRUE;
 	InterlockedExchange(&g_mpPromptAnalyzeOnly, 1);
-	ReportProgress(1, LL14(L"読込開始…", L"Loading...", L"Chargement...", L"Caricamento...", L"Cargando...", L"로딩…", L"加载中…", L"Loading...", L"Загрузка...", L"Laden...", L"Carregando...", L"Laden...", L"Wczytywanie...", L"Yukleniyor..."));
+	ReportProgress(1, LL14(L"読込開始…", L"Loading...", L"Chargement...", L"Caricamento...", L"Cargando...", L"로딩…", L"加载中…", L"جارٍ التحميل...", L"Загрузка...", L"Laden...", L"Carregando...", L"Laden...", L"Wczytywanie...", L"Yukleniyor..."));
 }
 
 void MpPromptAnalyzeAbort()
@@ -1499,7 +1499,7 @@ BOOL MpPromptAnalyzeSelected(CString& outText, int mode, CString* errMsg)
 	}
 	playlistdata0* pc = &pl->pc[idx];
 	if (!pc || pc->fol[0] == 0) {
-		if (errMsg) *errMsg = LL14(L"解析する曲が選べません。", L"No track selected for analysis.", L"Aucun titre.", L"Nessuna traccia.", L"Sin pista.", L"분석할 곡이 없습니다.", L"没有可分析的曲目。", L"لا يوجد مقطع.", L"Нет трека.", L"Kein Titel.", L"Sem faixa.", L"Geen track.", L"Brak utworu.", L"Parca yok.");
+		if (errMsg) *errMsg = LL14(L"解析する曲が選べません。", L"No track selected for analysis.", L"Aucun titre.", L"Nessuna traccia.", L"Sin pista.", L"분석할 곡이 없습니다.", L"没有可分析的曲目。", L"لا يوجد مقطع.", L"Нет трека.", L"Kein Titel.", L"Sem faixa.", L"Geen track.", L"Brak utworu.", L"Parça yok.");
 		return FALSE;
 	}
 
@@ -1514,7 +1514,7 @@ BOOL MpPromptAnalyzeSelected(CString& outText, int mode, CString* errMsg)
 
 	if (!ok || g_ana.nFrames < 8) {
 		MpPromptAnalyzeAbort();
-		if (errMsg) *errMsg = LL14(L"音声の読込/解析に失敗しました。", L"Failed to load/analyze audio.", L"Echec analyse audio.", L"Analisi audio fallita.", L"Error al analizar audio.", L"오디오 분석 실패.", L"音频分析失败。", L"فشل تحليل الصوت.", L"Ошибка анализа.", L"Analyse fehlgeschlagen.", L"Falha na analise.", L"Analyse mislukt.", L"Blad analizy.", L"Analiz basarisiz.");
+		if (errMsg) *errMsg = LL14(L"音声の読込/解析に失敗しました。", L"Failed to load/analyze audio.", L"Échec analyse audio.", L"Analisi audio fallita.", L"Error al analizar audio.", L"오디오 분석 실패.", L"音频分析失败。", L"فشل تحليل الصوت.", L"Ошибка анализа.", L"Analyse fehlgeschlagen.", L"Falha na analise.", L"Analyse mislukt.", L"Błąd analizy.", L"Analiz başarısız.");
 		return FALSE;
 	}
 

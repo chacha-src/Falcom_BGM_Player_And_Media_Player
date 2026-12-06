@@ -1,0 +1,77 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>附加：迷宫</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/maze.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/maze.htm">English</a> &nbsp;|&nbsp; <a href="../fr/maze.htm">Français</a> &nbsp;|&nbsp; <a href="../it/maze.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/maze.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/maze.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/maze.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/maze.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/maze.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/maze.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/maze.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/maze.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/maze.htm">Türkçe</a></div>
+
+<h1>附加：迷宫</h1>
+
+<p class="lead">这是从媒体播放器底栏的「附加」打开的 DirectX 11 第一人称迷宫。用来边听 BGM 边休息，是与正篇播放功能分开的附加内容。走过的地方会自动保存，再次打开时可以从上次停下的地方继续玩。</p>
+<div class="shot">
+<img src="../img/maze.png" alt="迷宫">
+<p class="cap">迷宫</p>
+</div>
+<h2>操作</h2>
+<table class="grid">
+<tr><th>操作</th><th>作用</th></tr>
+<tr><td><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd></td><td>前后移动</td></tr>
+<tr><td><kbd>A</kbd><kbd>D</kbd> / <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd></td><td>横向移动（平移）</td></tr>
+<tr><td><kbd>Q</kbd><kbd>E</kbd> / <kbd>←</kbd><kbd>→</kbd></td><td>转向</td></tr>
+<tr><td>单击画面（上下／左右）</td><td>前后／横向移动。左右拖动则转向</td></tr>
+<tr><td>手柄左摇杆、十字键</td><td>前后与横向移动</td></tr>
+<tr><td>手柄右摇杆 / LB·RB</td><td>转向</td></tr>
+<tr><td><kbd>SPACE</kbd> / 滚轮单击</td><td>切换整体地图</td></tr>
+<tr><td>右键单击</td><td>重新生成尺寸、小地图、道具的种类等</td></tr>
+<tr><td><kbd>?</kbd> 帮助</td><td>外观与说明的图例表</td></tr>
+</table>
+<h2>地图怎么看</h2>
+<ul>
+<li>右上角会出现<b>小地图</b>。</li>
+<li>按 <kbd>SPACE</kbd> 或单击滚轮，会切换到<b>整体地图</b>。按 <kbd>Esc</kbd> 也可以关闭。</li>
+<li>在整体地图中，滚轮可以缩放，拖动可以滚动。</li>
+<li>用 <kbd>Shift</kbd>+滚轮，或 <kbd>←</kbd><kbd>→</kbd> 切换楼层。</li>
+<li>还没去过的地方是黑色，去过的地方用浅蓝色表示。</li>
+</ul>
+<h2>潜到地下</h2>
+<p>用「地下」下拉框，可以做到地下 0 层至 3 层。</p>
+<ul>
+<li>墙壁和地板的图案每一层都不同。地面是砖墙和草木，B1 是潮湿的石头，B2 是生锈的金属，B3 是火山岩。这些都是可自由使用的照片纹理，共 50 张（主题加细节、道具／机关／玻璃，512），嵌在 exe 里（不需要另外的文件）。地下用室内立方体和照明，把亮度调到能看见墙壁，并带有反射和漫反射。</li>
+<li><b>橙色的楼梯</b>向下，<b>水色的楼梯</b>向上。沿斜向移动 2 格。</li>
+<li>半透明的陷阱（黏液、尖刺、冰、黑暗）以及窗和镜，上方也会出现小标签。不会传送。</li>
+<li>旧的存档里若楼梯叠在同一格上，会自动重新生成。</li>
+<li>终点会按难度，放在某一层上。</li>
+</ul>
+<h2>难度</h2>
+<p>可以从超简单选到超难。越难，通路越细，楼梯越多，上下往返增加，陷阱也更容易变多。</p>
+<h2>网格密度</h2>
+<p>用「密度」下拉框，可以选择墙壁、地板、球等网格的精细程度。轻量是最粗的设置；1 到 9 以及 11 到 19 是每次增加 8 倍的档；致密约为 80 倍；美丽是最大（约 160 倍）。超过一张顶点缓冲上限的部分会拆开绘制。默认是 5（约 40 倍），与竞速共用同一设置，并且会保存。</p>
+<h2>会作用到曲子上的道具</h2>
+<p>碰到浮着的球，就会对正在播放的曲子产生效果。包括速度的升降、音高的升降、上一首与下一首、音量、EQ 与恢复平坦、混响、交叉淡化、随机播放的切换等。每一层都有。详情见 <a href="games.htm">附加小游戏</a>。</p>
+<p>墙上的窗是穿不过去的装饰。</p>
+<h2>音效</h2>
+<p>除了道具、钥匙、门、楼梯和传送门，撞上墙壁、没有钥匙的门、尖刺·黏液·冰·黑暗这些陷阱，以及到达终点，也会当场播放音效。它走的是与正在播放的曲子不同的通路，因此 BGM 保持原样。也可以从右键菜单的「显示·视角」关掉。</p>
+<div class="tip"><span class="label">提示</span>
+<p>若把速度或音高改得太过、想恢复原状，请使用右键菜单的「把速度／音高恢复到打开时」。会回到打开迷宫那一刻的数值。</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>不能与 <a href="race.htm">附加：空中竞速</a> 或 <a href="tactics.htm">正统战术「Raira X」</a> 同时打开。若出现「DirectX 11 初始化失败」，请试着更新显卡驱动。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="race.htm">附加：空中竞速</a></li><li><a href="tactics.htm">正统战术「Raira X」</a></li><li><a href="games.htm">附加小游戏</a></li><li><a href="tempo-pitch.htm">改变速度与音高</a></li><li><a href="eq.htm">均衡器与环境模型</a></li><li><a href="help-buttons.htm">各界面的「？」操作指南</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="games.htm">附加小游戏</a></span>
+<span class="next">下一页: <a href="race.htm">附加：空中竞速</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

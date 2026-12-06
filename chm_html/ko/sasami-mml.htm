@@ -1,0 +1,127 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI MML(MICP 표준)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">목차</a></div>
+<div class="langbar"><a href="../ja/sasami-mml.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mml.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mml.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mml.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mml.htm">Español</a> &nbsp;|&nbsp; <b>한국어</b> &nbsp;|&nbsp; <a href="../zh/sasami-mml.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mml.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mml.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mml.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mml.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mml.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mml.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mml.htm">Türkçe</a></div>
+
+<h1>SASAMI MML(MICP 표준)</h1>
+
+<p class="lead">Win판 「Sasami☆Mi」의 도움말 SASAMIM.HLP(2000년)에 있는 MICP 쓰는 법입니다. 음계·파트·표준 명령·드럼·짧은 샘플을 여기에 모았습니다. @와 $, 피치 수치 표는 <a href="sasami-mml-ext.htm">확장 명령</a>입니다. 텍스트에서 어느 파일이 되는지는 <a href="sasami-composer.htm">SASAMI Composer</a>를 보십시오.</p>
+<h2>음계와 음 길이</h2>
+<p>옥타브는 1이 가장 낮고 8이 가장 높습니다. 초기값은 4. 음 이름 뒤에 길이를 쓰면 그 음만 <code>L</code>을 덮어씁니다. <code>C4</code>는 <code>L4C</code>와 같습니다.</p>
+<table class="grid">
+<tr><th>쓰는 법</th><th>음</th></tr>
+<tr><td><code>C</code></td><td>도</td></tr>
+<tr><td><code>C+</code> 또는 <code>D-</code></td><td>도♯ / 레♭</td></tr>
+<tr><td><code>D</code></td><td>레</td></tr>
+<tr><td><code>D+</code> 또는 <code>E-</code></td><td>레♯ / 미♭</td></tr>
+<tr><td><code>E</code></td><td>미</td></tr>
+<tr><td><code>F</code></td><td>파</td></tr>
+<tr><td><code>F+</code> 또는 <code>G-</code></td><td>파♯ / 솔♭</td></tr>
+<tr><td><code>G</code></td><td>솔</td></tr>
+<tr><td><code>G+</code> 또는 <code>A-</code></td><td>솔♯ / 라♭</td></tr>
+<tr><td><code>A</code></td><td>라</td></tr>
+<tr><td><code>A+</code> 또는 <code>B-</code></td><td>라♯ / 시♭</td></tr>
+<tr><td><code>B</code></td><td>시</td></tr>
+</table>
+<p>옛 도움말의 <code>E+</code>(<code>F-</code>)는 파, 라는 주석이었습니다. 지금의 Composer는 <code>+</code> / <code>#</code>을 반음 위, <code>-</code>를 반음 아래로 하고, MIDI에서는 o4의 <code>C</code>가 노트 60입니다.</p>
+<p>음표 직후의 <code>&amp;</code>는 옛 도움말에서는 게이트를 최대로 합니다. 다음 음이 같은 높이면 타이입니다. 예: <code>q32</code>일 때 <code>C4&amp;</code>는 <code>q64C4q32</code>, <code>C4&amp;C4</code>는 <code>q64C4^8R8q32</code>. 지금의 Composer에서는 <code>&amp;</code>도 <code>^</code>도 직전 음표의 길이를 더합니다.</p>
+<h2>파트</h2>
+<p><code>[파트:워크]</code>로 채널을 시작합니다. 워크는 생략할 수 있고, 비어 있는 번호를 씁니다. 워크는 1~63이며 같은 번호는 겹치지 않습니다.</p>
+<ul>
+<li>1~16 …… MIDI의 A 포트.</li>
+<li>17~32 …… MIDI의 B 포트. 옛 도움말에서는 32ch 모드 외에는 무효.</li>
+<li>같은 파트에 음을 겹칠 때는 워크를 바꿔 같은 파트 번호를 늘어놓습니다.</li>
+</ul>
+<pre class="fig">[2:1] C4
+[2:2] E4
+[2:3] G4
+
+[2] C4
+[2] E4
+[2] G4</pre>
+<p>위는 둘 다 도미솔 화음입니다. 지금의 Composer는 <code>#n</code>(1부터)도 읽습니다. 코멘트는 <code>;</code>부터 행 끝, 또는 <code>//</code>입니다.</p>
+<h2>표준 명령</h2>
+<p>옛 도움말은 반각 대문자 지정입니다. 범위와 초기값은 그 기재입니다. 오른쪽 끝은 지금의 텍스트 Composer가 이벤트로 만드는지입니다.</p>
+<table class="grid">
+<tr><th>명령</th><th>범위</th><th>초기</th><th>의미</th><th>지금</th></tr>
+<tr><td><code>T n</code></td><td>40～3000</td><td>—</td><td>템포. 클수록 빠릅니다. 상대 변화는 없으므로 바꿀 때는 다시 적습니다.</td><td>냅니다(<code>t</code>도 가능)</td></tr>
+<tr><td><code>O n</code></td><td>1～8</td><td>4</td><td>옥타브. 끝의 음은 울리지 않는 경우가 있습니다.</td><td>냅니다(<code>o</code>도 가능. 0도 통과)</td></tr>
+<tr><td><code>L n</code></td><td>1～192</td><td>4</td><td>음 길이. 192로 나누어떨어지는 값. 4분의 셋잇단음표는 4×3으로 <code>L12</code>.</td><td>냅니다</td></tr>
+<tr><td><code>! n</code></td><td>1～255</td><td>—</td><td>음 길이의 수치판. 4분음표가 48.</td><td>문자만 버립니다</td></tr>
+<tr><td><code>R n</code></td><td>1～192</td><td>L</td><td>쉼표. 생략 시는 L. 셋잇단음표도 L과 같습니다.</td><td>대문자 R은 쉼표. 소문자 r은 대기</td></tr>
+<tr><td><code>^ n</code></td><td>1～192</td><td>L</td><td>타이. n 동안 앞의 상태를 유지합니다.</td><td>직전의 음표를 늘립니다</td></tr>
+<tr><td><code>Q</code> / <code>J</code></td><td>—</td><td>—</td><td>Q부터 J까지를 영구 루프.</td><td>냅니다</td></tr>
+<tr><td><code>＞</code></td><td>—</td><td>—</td><td>옥타브를 1 올립니다.</td><td>냅니다</td></tr>
+<tr><td><code>＜</code></td><td>—</td><td>—</td><td>옥타브를 1 내립니다.</td><td>냅니다</td></tr>
+<tr><td><code>P</code></td><td>0～127</td><td>64</td><td>팬. 0 왼쪽, 64 중앙, 127 오른쪽. 파트마다.</td><td>냅니다. <code>P64:85</code>의 부값은 버립니다</td></tr>
+<tr><td><code>|: n</code> … <code>:|</code></td><td>2～250</td><td>2</td><td>메모리 절약 루프. 횟수만큼 반복합니다. 피치의 상대 변화에는 맞지 않습니다.</td><td>냅니다</td></tr>
+<tr><td><code>｛: n</code> … <code>｝:</code></td><td>2～250</td><td>2</td><td>전개 루프. 횟수만큼 데이터가 늘어납니다. 상대 피치는 이쪽.</td><td>클래식은 전개. 새 형식은 명령 그대로</td></tr>
+<tr><td><code>(</code> / <code>)</code></td><td>—</td><td>—</td><td>페달 on / off. 예 <code>(L16CDE8^2.)</code>.</td><td>냅니다(CC64. <code>@PEDON</code> / <code>@PEDOFF</code>와 같음)</td></tr>
+<tr><td><code>q n</code></td><td>1～64</td><td>64</td><td>게이트. 음표의 n/64만 울리고 나머지는 쉽니다.</td><td>냅니다(100까지 읽음)</td></tr>
+<tr><td><code>I n</code></td><td>0～127</td><td>—</td><td>GS 리버브 센드.</td><td>명령으로 남깁니다</td></tr>
+<tr><td><code>K n</code></td><td>0～127</td><td>—</td><td>GS 코러스 센드.</td><td>건너뜁니다</td></tr>
+<tr><td><code>W</code> / <code>M</code></td><td>—</td><td>—</td><td>익스프레션을 1 올립니다 / 내립니다.</td><td>건너뜁니다</td></tr>
+<tr><td><code>_0</code></td><td>—</td><td>—</td><td>다음 행의 반각 64문자를 타이틀.</td><td>타이틀은 <code>TIT"…"</code></td></tr>
+<tr><td><code>_1</code></td><td>—</td><td>—</td><td>다음 행의 따옴표 안(행 머리, 반각 30문자)을 표시 문자. 16문자를 넘으면 스크롤.</td><td>건너뜁니다</td></tr>
+</table>
+<div class="note"><span class="label">참고</span>
+<p>옛 도움말은 <code>|:</code>와 <code>｛:</code>의 중첩을 금지합니다. 지금의 Composer는 중첩할 수 있습니다. 1단이면 .mpy / .fpy, 2단 이상은 .mpw2 / .fpy2입니다. <code>＞</code>가 올라가고 <code>＜</code>가 내려가는 것은 옛 도움말과 같습니다. PMD의 방향과는 반대입니다.</p>
+</div>
+<h2>드럼(소문자)</h2>
+<p>옛 도움말의 드럼 문자입니다. 길이는 <code>L</code>과 같고, 생략하면 L입니다. 노트 번호를 알면 보통 음 이름으로도 쓸 수 있습니다. 옛 도움말에서는 <code>s</code>와 <code>O3C</code>가 같다고 합니다.</p>
+<table class="grid">
+<tr><th>문자</th><th>악기</th><th>지금</th></tr>
+<tr><td><code>h</code></td><td>하이햇(클로즈)</td><td>냅니다(노트 42)</td></tr>
+<tr><td><code>s</code></td><td>스네어</td><td>냅니다(38)</td></tr>
+<tr><td><code>b</code></td><td>베이스 드럼</td><td>냅니다(36)</td></tr>
+<tr><td><code>o</code></td><td>오픈 하이햇</td><td>전용 문자는 없습니다(<code>o</code>는 옥타브)</td></tr>
+<tr><td><code>c</code></td><td>심벌</td><td>전용 문자는 없습니다(<code>c</code>는 도)</td></tr>
+<tr><td><code>l</code></td><td>로우 탐</td><td>전용 문자는 없습니다(<code>l</code>은 음 길이)</td></tr>
+<tr><td><code>m</code></td><td>미들 탐</td><td>건너뜁니다</td></tr>
+<tr><td><code>f</code></td><td>하이 탐</td><td>전용 문자는 없습니다(<code>f</code>는 파)</td></tr>
+<tr><td><code>r</code></td><td>(옛 표에는 없음)</td><td>드럼 파트에서는 라이드 51</td></tr>
+</table>
+<p>드럼으로 하는 지정은 옛 도움말에서는 확장의 <code>@D</code>입니다. 지금은 <code>@DRUM 1</code>, 또는 MIDI 10 / 26이 기본 드럼입니다. 자세한 내용은 확장 명령 페이지.</p>
+<h2>샘플</h2>
+<p>옛 도움말의 「기초만」 3개입니다.</p>
+<h3>1파트, 템포 120, 4분음표로 도레미파솔라시도</h3>
+<pre class="fig">[1] T120 L4
+CDEFGAB>C</pre>
+<h3>같은 선율을 영구 루프</h3>
+<pre class="fig">[1] T120 L4
+Q
+CDEFGAB>C
+J</pre>
+<h3>도미솔을 영원히</h3>
+<pre class="fig">[1] T120 L4
+Q
+C
+J
+[1]
+Q
+E
+J
+[1]
+Q
+G
+J</pre>
+<div class="related"><span class="label">함께 보기</span><ul><li><a href="sasami-mml-ext.htm">SASAMI MML 확장 명령</a></li><li><a href="sasami-composer.htm">작곡 「Sasami☆Mi」</a></li><li><a href="sasami-mpy.htm">SASAMI .mpy 명령(전부)</a></li><li><a href="sasami-fpy.htm">SASAMI .fpy 명령(전부)</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 이전: <a href="sasami-files.htm">어느 파일이 되는지</a></span>
+<span class="next">다음: <a href="sasami-mml-ext.htm">SASAMI MML 확장 명령</a> &#187;</span>
+<span class="up"><a href="index.htm">목차</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">미디어 플레이어 「Raira」 (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

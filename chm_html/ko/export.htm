@@ -1,0 +1,67 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>오디오 내보내기(WAV / mp3 / FLAC)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">목차</a></div>
+<div class="langbar"><a href="../ja/export.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/export.htm">English</a> &nbsp;|&nbsp; <a href="../fr/export.htm">Français</a> &nbsp;|&nbsp; <a href="../it/export.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/export.htm">Español</a> &nbsp;|&nbsp; <b>한국어</b> &nbsp;|&nbsp; <a href="../zh/export.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/export.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/export.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/export.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/export.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/export.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/export.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/export.htm">Türkçe</a></div>
+
+<h1>오디오 내보내기(WAV / mp3 / FLAC)</h1>
+
+<p class="lead">재생 목록의 오른쪽 클릭 「오디오 내보내기」에서 엽니다. 탭으로 WAV / mp3 / FLAC를 전환할 수 있습니다. 일단 무압축 소리로 만든 뒤 필요하면 압축하므로, 어느 형식이든 같은 옵션을 쓸 수 있습니다.</p>
+<h2>먼저 한 곡을 내보냅니다</h2>
+<ol>
+<li>재생 목록에서 곡을 고르고, 오른쪽 클릭에서 「오디오 내보내기」를 엽니다.</li>
+<li>위의 탭에서 형식(WAV / mp3 / FLAC)을 고릅니다.</li>
+<li>루프 횟수와 페이드아웃을 정합니다.</li>
+<li>저장 위치를 지정하고 실행합니다.</li>
+</ol>
+<h2>길이를 다듬는 옵션</h2>
+<dl>
+<dt>루프 횟수</dt>
+<dd>게임 BGM처럼 루프가 있는 곡에서, 몇 번 반복한 뒤 끝낼지를 정합니다.</dd>
+<dt>페이드아웃</dt>
+<dd>끝을 조금씩 작게 하여 지웁니다. 루프를 중간에 끊어도 부자연스럽지 않습니다.</dd>
+<dt>앞부분 무음을 맞춥니다</dt>
+<dd>곡 머리에 있는 무음의 길이를 맞춥니다. 너무 긴 무음은 자르고, 짧을 때는 무음을 더해 지정한 초로 만듭니다. 늘어놓고 들을 때의 간격이 쾌적해집니다.</dd>
+<dt>샘플링</dt>
+<dd>소스 그대로인지, 44.1 / 48 / 88.2 / 96 / 192 kHz 등을 고를 수 있습니다.</dd>
+<dt>길이(초)</dt>
+<dd><a href="kpi.htm">KPI 플러그인으로 지원 형식 늘리기</a>로 울리는 곡 등, 길이를 알 수 없는 음원에서 사용합니다.</dd>
+</dl>
+<h2>태그와 재킷</h2>
+<ul>
+<li>「태그와 재킷 복사」로 원래 곡의 정보를 이어받을 수 있습니다.</li>
+<li>제목·아티스트·앨범·재킷을 여기서 따로 지정할 수도 있습니다.</li>
+<li>내보내기 전에 태그를 정리하고 싶을 때는 <a href="tags.htm">태그 편집</a>을 보십시오.</li>
+</ul>
+<h2>연주의 움직임을 파일에 반영합니다</h2>
+<p>「프롬프트 실행 적용」을 선택하면 <a href="prompt.htm">연주 프롬프트로 곡 움직이기</a>에서 쓴 움직임이 내보내는 소리에 그대로 반영됩니다. 템포나 이펙트가 시간에 따라 움직이는 소리를 그대로 파일로 만들 수 있습니다.</p>
+<h2>크로스페이드로 하나로 모읍니다</h2>
+<p>여러 곡을 고르고 있을 때 쓸 수 있습니다. 곡을 순서대로 이어 하나의 파일로 만들고, 곡 사이를 지정한 초로 매끄럽게 교차시킵니다. 오른쪽 클릭의 「크로스페이드 내보내기」에서도 시작할 수 있습니다.</p>
+<p>듣고 있을 때만 잇고 싶을 때는, 파일을 만들지 않는 <a href="crossfade.htm">연속 재생 크로스페이드</a> 쪽이 간편합니다.</p>
+<h2>믹스로 겹칩니다</h2>
+<p>이것도 여러 곡을 선택했을 때의 옵션입니다. 동시에 겹치는 곡의 수와 곡마다의 음량 비율(%)을 지정하여 하나의 파일로 모읍니다. 크로스페이드와 함께 쓰면, 끝난 칸으로 다음 곡이 지정한 초에 들어오므로 끊기지 않고 이어집니다.</p>
+<div class="tip"><span class="label">힌트</span>
+<p>내보내는 소리의 상한을 정해 두면 찌그러짐을 막을 수 있습니다. <a href="protools.htm">소리를 다듬는 도구</a>의 내보내기 리미터를 보십시오. 많은 곡의 음량을 맞추고 싶을 때는 <a href="tools.htm">부속 도구 모음</a>의 「음량 정규화 배치」가 편리합니다.</p>
+</div>
+<div class="note"><span class="label">참고</span>
+<p>매우 긴 WAV라도 도중에 깨지지 않고 내보낼 수 있습니다.</p>
+</div>
+<div class="related"><span class="label">함께 보기</span><ul><li><a href="wav-save.htm">WAV로 저장</a></li><li><a href="crossfade.htm">연속 재생 크로스페이드</a></li><li><a href="protools.htm">소리를 다듬는 도구</a></li><li><a href="tags.htm">태그 편집</a></li><li><a href="prompt.htm">연주 프롬프트로 곡 움직이기</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 이전: <a href="tags.htm">태그 편집</a></span>
+<span class="next">다음: <a href="wav-save.htm">WAV로 저장</a> &#187;</span>
+<span class="up"><a href="index.htm">목차</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">미디어 플레이어 「Raira」 (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

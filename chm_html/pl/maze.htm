@@ -1,0 +1,77 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Dodatek: labirynt</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Spis treści</a></div>
+<div class="langbar"><a href="../ja/maze.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/maze.htm">English</a> &nbsp;|&nbsp; <a href="../fr/maze.htm">Français</a> &nbsp;|&nbsp; <a href="../it/maze.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/maze.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/maze.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/maze.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/maze.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/maze.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/maze.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/maze.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/maze.htm">Nederlands</a> &nbsp;|&nbsp; <b>Polski</b> &nbsp;|&nbsp; <a href="../tr/maze.htm">Türkçe</a></div>
+
+<h1>Dodatek: labirynt</h1>
+
+<p class="lead">To labirynt z perspektywy pierwszej osoby na DirectX 11, otwierany z „Dodatków” w dolnym rzędzie odtwarzacza. Dodatek do przerwy przy słuchaniu BGM, osobny od funkcji odtwarzania właściwego programu. Przebyta droga zapisuje się sama, więc po ponownym otwarciu grasz od miejsca, w którym przerwałeś.</p>
+<div class="shot">
+<img src="../img/maze.png" alt="Labirynt">
+<p class="cap">Labirynt</p>
+</div>
+<h2>Czynność</h2>
+<table class="grid">
+<tr><th>Czynność</th><th>Działanie</th></tr>
+<tr><td><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd></td><td>Ruch w przód i w tył</td></tr>
+<tr><td><kbd>A</kbd><kbd>D</kbd> / <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd></td><td>Ruch w bok (strafe)</td></tr>
+<tr><td><kbd>Q</kbd><kbd>E</kbd> / <kbd>←</kbd><kbd>→</kbd></td><td>Obrót</td></tr>
+<tr><td>Kliknięcie ekranu (góra–dół / lewo–prawo)</td><td>Ruch w przód, w tył i w bok. Przeciągnięcie w lewo i w prawo obraca</td></tr>
+<tr><td>Lewy drążek i krzyżak pada</td><td>Ruch w przód, w tył i w bok</td></tr>
+<tr><td>Prawy drążek pada / LB·RB</td><td>Obrót</td></tr>
+<tr><td><kbd>SPACE</kbd> / kliknięcie kółkiem</td><td>Przełączenie mapy całości</td></tr>
+<tr><td>Prawy przycisk</td><td>Ponowne tworzenie rozmiaru, minimapa, rodzaje przedmiotów i inne</td></tr>
+<tr><td>Pomoc <kbd>?</kbd></td><td>Tabela legendy wyglądu i opisu</td></tr>
+</table>
+<h2>Jak czytać mapę</h2>
+<ul>
+<li>W prawym górnym rogu wychodzi <b>minimapa</b>.</li>
+<li><kbd>SPACE</kbd> albo kliknięcie kółkiem przełącza na <b>mapę całości</b>. Zamyka też <kbd>Esc</kbd>.</li>
+<li>Na mapie całości kółko przybliża, a przeciągnięcie przewija.</li>
+<li><kbd>Shift</kbd> z kółkiem albo <kbd>←</kbd><kbd>→</kbd> przełącza piętro.</li>
+<li>Miejsca, w których jeszcze nie byłeś, są czarne, a odwiedzone jasnoniebieskie.</li>
+</ul>
+<h2>Schodzenie pod ziemię</h2>
+<p>Listą „Pod ziemią” da się zrobić piętra od podziemia 0 do 3.</p>
+<ul>
+<li>Motyw ścian i podłogi zmienia się z piętrem. Na ziemi cegła i zieleń, B1 wilgotny kamień, B2 zardzewiały metal, B3 skała wulkaniczna. W exe wbudowanych jest 50 tekstur zdjęciowych na wolnej licencji: temat i detal, przedmioty, mechanizmy i szkło, 512. Osobny plik nie jest potrzebny. Pod ziemią kostka wnętrza i oświetlenie dają jasność, w której widać ściany, i jest odbicie oraz rozproszenie.</li>
+<li><b>Pomarańczowe schody</b> schodzą, <b>jasnoniebieskie schody</b> wchodzą. Ruch jest po skosie o 2 pola.</li>
+<li>Na półprzezroczystych pułapkach, czyli śluzie, kolcach, lodzie i ciemności, oraz na oknach i lustrach u góry wychodzi mała etykieta. Teleportu nie ma.</li>
+<li>Gdy w starym zapisie schody nachodzą na to samo pole, są tworzone od nowa automatycznie.</li>
+<li>Meta, zależnie od trudności, leży na którymś piętrze.</li>
+</ul>
+<h2>Trudność</h2>
+<p>Da się wybrać od bardzo łatwej do bardzo trudnej. Im trudniej, tym węższe korytarze, tym więcej schodów i chodzenia w górę i w dół, i tym łatwiej przybywa pułapek.</p>
+<h2>Gęstość siatki</h2>
+<p>Listą „Gęstość” wybierasz drobiazg siatki ścian, podłogi, kul i innych. Lekka jest najgrubszym ustawieniem, stopnie 1–9 i 11–19 rosną po 8 razy, gęsta jest około 80 razy, a piękna jest największa, około 160 razy. To, co przekracza górną granicę jednego bufora wierzchołków, jest rysowane po podziale. Domyślnie jest 5, około 40 razy. To samo ustawienie jest wspólne z wyścigiem i jest zapisywane.</p>
+<h2>Przedmioty działające na utwór</h2>
+<p>Dotknięcie unoszącej się kuli nakłada efekt na odtwarzany utwór. To między innymi tempo w górę i w dół, wysokość w górę i w dół, poprzedni i następny utwór, głośność, EQ i płasko, pogłos, przenikanie oraz przełączenie losowości. Leżą na wszystkich piętrach. Szczegóły: <a href="games.htm">Zabawy w dodatkach</a>.</p>
+<p>Okna w ścianach to ozdoba, przez którą nie da się przejść.</p>
+<h2>Efekty dźwiękowe</h2>
+<p>Oprócz przedmiotów, kluczy, drzwi, schodów i portali efekt na miejscu gra też zderzenie ze ścianą, drzwi bez klucza, pułapki kolców, śluzu, lodu i ciemności oraz dojście do mety. To osobna ścieżka od odtwarzanego utworu, więc BGM zostaje. Da się wyłączyć z prawego przycisku, z „Widoku i kamery”.</p>
+<div class="tip"><span class="label">Wskazówka</span>
+<p>Gdy tempo albo wysokość poszły za daleko i chcesz wrócić, użyj z prawego przycisku „Przywróć tempo i wysokość z chwili otwarcia”. Wracają wartości z momentu otwarcia labiryntu.</p>
+</div>
+<div class="note"><span class="label">Uwaga</span>
+<p>Nie da się otworzyć naraz z <a href="race.htm">Dodatkiem: wyścig w powietrzu</a> ani z <a href="tactics.htm">Poważną taktyką „Raira X”</a>. Gdy wychodzi „Nie udało się zainicjować DirectX 11”, spróbuj zaktualizować sterownik grafiki.</p>
+</div>
+<div class="related"><span class="label">Zobacz też</span><ul><li><a href="race.htm">Dodatek: wyścig w powietrzu</a></li><li><a href="tactics.htm">Poważna taktyka „Raira X”</a></li><li><a href="games.htm">Zabawy w dodatkach</a></li><li><a href="tempo-pitch.htm">Zmiana tempa i wysokości</a></li><li><a href="eq.htm">Korektor i model otoczenia</a></li><li><a href="help-buttons.htm">Przewodnik „?” na każdym ekranie</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Wstecz: <a href="games.htm">Zabawy w dodatkach</a></span>
+<span class="next">Dalej: <a href="race.htm">Dodatek: wyścig w powietrzu</a> &#187;</span>
+<span class="up"><a href="index.htm">Spis treści</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Odtwarzacz „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

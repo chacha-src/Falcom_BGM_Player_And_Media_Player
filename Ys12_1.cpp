@@ -157,7 +157,7 @@ void CYs12_1::OnDblclkList1()
 BOOL CYs12_1::OnInitDialog() 
 {
 	CCustomBlurDialogBase::OnInitDialog();
-	SetWindowText(LL14(L"Ys 12 完全版 Ys1", L"Ys 12 Complete Ys1", L"Ys 12 Complete Ys1", L"Ys 12 Complete Ys1", L"Ys 12 Complete Ys1", L"Ys 12 Complete Ys1", L"Ys 12 完全版 Ys1", L"Ys 12 Complete Ys1", L"Ys 12 Complete Ys1", L"Ys 12 Complete Ys1", L"Ys 12 Complete Ys1", L"Ys 12 Complete Ys1", L"Ys 12 Complete Ys1", L"Ys 12 Complete Ys1"));
+	SetWindowText(LL14(L"Ys 12 完全版 Ys1", L"Ys I&II Complete Ys1", L"Ys I&II Intégral Ys1", L"Ys I&II Completo Ys1", L"Ys I&II Completo Ys1", L"이스 12 완전판 Ys1", L"伊苏12 完全版 Ys1", L"إيس 12 النسخة الكاملة Ys1", L"Ys 12 Полная версия Ys1", L"Ys 12 Complete Ys1", L"Ys 12 Completo Ys1", L"Ys 12 Compleet Ys1", L"Ys 12 Kompletny Ys1", L"Ys 12 Tam Sürüm Ys1"));
 	SetDlgItemText(IDOK, LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	
 	// TODO: この位置に初期化の補足処理を追加してください

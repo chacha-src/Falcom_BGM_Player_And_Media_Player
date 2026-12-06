@@ -2373,7 +2373,7 @@ const wchar_t* ScStaffToolName(int tool)
 		return LL14(L"消しゴム", L"Eraser", L"Gomme", L"Gomma", L"Borrar",
 			L"지우개", L"橡皮", L"ممحاة", L"Ластик", L"Radierer", L"Borracha", L"Gum", L"Gumka", L"Silgi");
 	case SC_TOOL_SELECT:
-		return LL14(L"選択", L"Select", L"Selection", L"Selezione", L"Seleccionar",
+		return LL14(L"選択", L"Select", L"Sélection", L"Selezione", L"Seleccionar",
 			L"선택", L"选择", L"تحديد", L"Выбор", L"Auswahl", L"Selecionar", L"Selecteren", L"Zaznacz", L"Seç");
 	case SC_TOOL_TEMPO:
 		return LL14(L"テンポ", L"Tempo", L"Tempo", L"Tempo", L"Tempo",
@@ -2786,7 +2786,7 @@ void ScStaffFormatHelpBar(wchar_t* out, int cch, const ScStaffUi* u, int isFm, i
 			L"【Tempo-Werkzeug】Klick auf Notensystem setzt Tempo-Events. Toolbar-Tempo wechselt BPM-Presets.",
 			L"【Ferramenta Tempo】Clique na pauta = evento de tempo. Botão Tempo = presets de BPM.",
 			L"【Tempo-gereedschap】Klik notenbalk = tempo-event. Knop Tempo = BPM-presets.",
-			L"【Narzędzie Tempo】Klik pięciolinii = zdarzenie tempa. Przycisk Tempo = presety BPM.",
+			L"【Narzędzie Tempo】Klik pięciolinii = zdarzeńie tempa. Przycisk Tempo = presety BPM.",
 			L"【Tempo aracı】Portede tıkla = tempo olayı. Tempo düğmesi BPM önayarları."));
 		break;
 	case SC_HELP_METER:

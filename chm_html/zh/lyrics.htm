@@ -1,0 +1,63 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>显示歌词</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/lyrics.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/lyrics.htm">English</a> &nbsp;|&nbsp; <a href="../fr/lyrics.htm">Français</a> &nbsp;|&nbsp; <a href="../it/lyrics.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/lyrics.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/lyrics.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/lyrics.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/lyrics.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/lyrics.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/lyrics.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/lyrics.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/lyrics.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/lyrics.htm">Türkçe</a></div>
+
+<h1>显示歌词</h1>
+
+<p class="lead">载入带时间的歌词文件（.lrc）后，歌词会配合曲子流动。手头没有文件时，也可以从网络找来。</p>
+<h2>放置歌词文件</h2>
+<p>最简单的做法，是在与曲子相同的文件夹里，放一个同名的 <code>.lrc</code>。</p>
+<pre class="fig">Music\
+  ├ 01 - 银之意志.ogg
+  └ 01 - 银之意志.lrc   ← 使用相同的文件名</pre>
+<h2>从网络获取</h2>
+<ol>
+<li>在曲子正在播放的状态下，执行获取歌词。</li>
+<li>从 LRCLib、NetEase 等查找候选项。</li>
+<li>找到后就会载入，并可以直接用于显示。</li>
+</ol>
+<p>曲名或艺人名没有填好时不容易找到。先用 <a href="tags.htm">编辑标签</a> 整理，更容易成功。</p>
+<h2>两种显示方法</h2>
+<dl>
+<dt>播放器内的歌词面板</dt>
+<dd>在媒体播放器里以卡拉 OK 的方式滚动。见 <a href="mp-lyrics-panel.htm">播放器内的歌词面板</a>。</dd>
+<dt>歌词窗口</dt>
+<dd>这是可以始终置顶的独立窗口。它会记住透明度、显示行数、字体和位置，适合做其他事情时只看歌词。右键单击歌词按钮旁边的「▾」即可打开。</dd>
+</dl>
+<h2>校正偏差</h2>
+<p>歌词比声音早或者晚时，可以把时间整体向前或向后移动。</p>
+<ul>
+<li>±10ms …… 用于细微调准。</li>
+<li>±50ms …… 用于普通的偏差。</li>
+<li>±100ms …… 用于明显对不上的时候。</li>
+<li>对准之后可以保存到文件。下次就会直接对准。</li>
+</ul>
+<h2>与进度条的关系</h2>
+<p>已载入歌词每一行的时间，会在进度条上显示为浅蓝色细线。单击即可跳到该行开头，因此「想从第二段副歌听起」这种跳转只要一瞬间。做 A-B 范围时也可以当作参考。见 <a href="mp-seek.htm">怎样看进度条</a>。</p>
+<div class="tip"><span class="label">提示</span>
+<p>想把歌词显示得更好读时，在 <a href="acrylic.htm">亚克力显示与右键菜单</a> 里把字体换成较大、较易认的，会有效果。</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>没有时间的普通文本歌词，无法对齐滚动位置。准备好带时间的 <code>.lrc</code> 后，这项功能才最能发挥作用。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="mp-lyrics-panel.htm">播放器内的歌词面板</a></li><li><a href="mp-seek.htm">怎样看进度条</a></li><li><a href="tags.htm">编辑标签</a></li><li><a href="tools.htm">各种附属工具</a></li><li><a href="acrylic.htm">亚克力显示与右键菜单</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="protools.htm">整理声音的工具</a></span>
+<span class="next">下一页: <a href="analyzer.htm">波形与频率分析器</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

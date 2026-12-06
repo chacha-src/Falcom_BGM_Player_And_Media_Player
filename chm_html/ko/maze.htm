@@ -1,0 +1,77 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>보너스: 미로</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">목차</a></div>
+<div class="langbar"><a href="../ja/maze.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/maze.htm">English</a> &nbsp;|&nbsp; <a href="../fr/maze.htm">Français</a> &nbsp;|&nbsp; <a href="../it/maze.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/maze.htm">Español</a> &nbsp;|&nbsp; <b>한국어</b> &nbsp;|&nbsp; <a href="../zh/maze.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/maze.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/maze.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/maze.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/maze.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/maze.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/maze.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/maze.htm">Türkçe</a></div>
+
+<h1>보너스: 미로</h1>
+
+<p class="lead">미디어 플레이어 하단의 「보너스」에서 여는 DirectX 11의 1인칭 미로입니다. BGM을 들으며 숨 돌리기용이며, 본편의 재생 기능과는 별도 틀의 보너스입니다. 나아간 곳은 자동으로 저장되므로 다시 열면 이어서 플레이할 수 있습니다.</p>
+<div class="shot">
+<img src="../img/maze.png" alt="미로">
+<p class="cap">미로</p>
+</div>
+<h2>조작</h2>
+<table class="grid">
+<tr><th>조작</th><th>작용</th></tr>
+<tr><td><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd></td><td>앞뒤로 이동합니다</td></tr>
+<tr><td><kbd>A</kbd><kbd>D</kbd> / <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd></td><td>옆 이동(스트레이프)</td></tr>
+<tr><td><kbd>Q</kbd><kbd>E</kbd> / <kbd>←</kbd><kbd>→</kbd></td><td>선회</td></tr>
+<tr><td>화면 클릭(위아래／좌우)</td><td>앞뒤／옆 이동. 좌우 끌기로 선회</td></tr>
+<tr><td>패드 왼쪽 스틱·십자</td><td>앞뒤와 옆 이동</td></tr>
+<tr><td>패드 오른쪽 스틱 / LB·RB</td><td>선회</td></tr>
+<tr><td><kbd>SPACE</kbd> / 휠 클릭</td><td>전체 맵 전환</td></tr>
+<tr><td>오른쪽 클릭</td><td>크기의 재생성, 미니맵, 아이템 종류 등</td></tr>
+<tr><td><kbd>?</kbd> 도움말</td><td>모습과 설명의 범례 표</td></tr>
+</table>
+<h2>맵을 보는 법</h2>
+<ul>
+<li>오른쪽 위에 <b>미니맵</b>이 나옵니다.</li>
+<li><kbd>SPACE</kbd>나 휠 클릭으로 <b>전체 맵</b>으로 바뀝니다. <kbd>Esc</kbd>로도 닫습니다.</li>
+<li>전체 맵 중에는 휠로 확대·축소, 끌기로 스크롤할 수 있습니다.</li>
+<li><kbd>Shift</kbd>+휠, 또는 <kbd>←</kbd><kbd>→</kbd>로 계층을 전환합니다.</li>
+<li>아직 가지 않은 곳은 검정, 간 곳은 옅은 파랑으로 나타납니다.</li>
+</ul>
+<h2>지하로 들어갑니다</h2>
+<p>「지하」 콤보로 지하 0~3층까지 만들 수 있습니다.</p>
+<ul>
+<li>벽과 바닥의 모티프는 층마다 바뀝니다. 지상은 벽돌에 풀과 나무, B1은 젖은 돌, B2는 녹슨 금속, B3은 화산암입니다. 모두 라이선스 프리 사진 텍스처 50장(테마+세부, 아이템／기믹／유리, 512)을 exe에 넣어 두었습니다(별도 파일은 필요 없습니다). 지하는 실내 큐브와 조명으로 벽이 보이는 밝기로 하고, 반사와 난반사가 있습니다.</li>
+<li><b>주황 계단</b>이 내려가고, <b>하늘색 계단</b>이 올라갑니다. 대각 2칸으로 이동합니다.</li>
+<li>반투명의 함정(점액·가시·얼음·어둠)이나 창·거울에도 위에 작은 레이블이 나옵니다. 워프는 하지 않습니다.</li>
+<li>오래된 세이브에서 계단이 같은 칸에 겹쳐 있으면 자동으로 다시 만들어집니다.</li>
+<li>골은 난이도에 따라 어느 층에 놓입니다.</li>
+</ul>
+<h2>난이도</h2>
+<p>매우 쉬움부터 매우 어려움까지 고를 수 있습니다. 어려울수록 통로가 가늘어지고, 계단이 많아져 위아래 왕복이 늘며, 함정도 늘기 쉽습니다.</p>
+<h2>메시 밀도</h2>
+<p>「밀도」 콤보로 벽·바닥·구 등의 메시 세밀함을 고를 수 있습니다. 경량이 가장 거친 설정이고, 1~9와 11~19는 8배씩 늘어나는 단계, 치밀이 약 80배, 아름다움이 최대(약 160배)입니다. 한 장의 정점 버퍼 상한을 넘는 분은 나누어 그립니다. 기본값은 5(약 40배)이며, 레이스와 같은 설정을 공유하고 저장됩니다.</p>
+<h2>곡에 작용하는 아이템</h2>
+<p>떠 있는 구에 닿으면 재생 중인 곡에 효과가 걸립니다. 템포의 상하, 피치의 상하, 앞뒤 곡, 음량, EQ와 평탄, 리버브, 크로스페이드, 무작위 전환 등입니다. 모든 층에 놓여 있습니다. 자세한 내용은 <a href="games.htm">보너스 놀이</a>를 보십시오.</p>
+<p>벽에 있는 창은 지나갈 수 없는 장식입니다.</p>
+<h2>효과음</h2>
+<p>아이템, 열쇠, 문, 계단, 포털에 더해 벽과의 충돌, 열쇠 없는 문, 가시·점액·얼음·어둠의 함정, 골 도달도 그 자리에서 효과음을 울립니다. 재생 중인 곡과는 다른 경로이므로 BGM은 그대로입니다. 오른쪽 클릭의 「표시·시점」에서 끌 수도 있습니다.</p>
+<div class="tip"><span class="label">힌트</span>
+<p>템포나 피치를 너무 건드려 원래로 되돌리고 싶어지면 오른쪽 클릭의 「템포／피치를 열었을 때로 되돌리기」를 사용하십시오. 미로를 연 시점의 값으로 돌아갑니다.</p>
+</div>
+<div class="note"><span class="label">참고</span>
+<p><a href="race.htm">보너스: 공중 레이스</a>나 <a href="tactics.htm">본격 택틱스 「Raira X」</a>와는 동시에 열 수 없습니다. 「DirectX 11 초기화에 실패했습니다」가 나오면 그래픽 드라이버를 업데이트해 보십시오.</p>
+</div>
+<div class="related"><span class="label">함께 보기</span><ul><li><a href="race.htm">보너스: 공중 레이스</a></li><li><a href="tactics.htm">본격 택틱스 「Raira X」</a></li><li><a href="games.htm">보너스 놀이</a></li><li><a href="tempo-pitch.htm">템포와 피치 바꾸기</a></li><li><a href="eq.htm">이퀄라이저와 환경 모델</a></li><li><a href="help-buttons.htm">각 화면의 「?」 조작 가이드</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 이전: <a href="games.htm">보너스 놀이</a></span>
+<span class="next">다음: <a href="race.htm">보너스: 공중 레이스</a> &#187;</span>
+<span class="up"><a href="index.htm">목차</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">미디어 플레이어 「Raira」 (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

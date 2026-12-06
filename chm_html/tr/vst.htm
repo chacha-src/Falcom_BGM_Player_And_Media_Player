@@ -1,0 +1,83 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>VST ana bilgisayarıyla çalgı çalma</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/vst.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/vst.htm">English</a> &nbsp;|&nbsp; <a href="../fr/vst.htm">Français</a> &nbsp;|&nbsp; <a href="../it/vst.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/vst.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/vst.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/vst.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/vst.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/vst.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/vst.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/vst.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/vst.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/vst.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>VST ana bilgisayarıyla çalgı çalma</h1>
+
+<p class="lead">VST ana bilgisayarı, elinizdeki VST eklentisini (ses kaynağı) yükleyip MIDI klavyeden gerçek zamanlı çalmak içindir. Medya oynatıcının alt sırasındaki "VST" düğmesinden açılır. Çalma listesindeki .mid dosyasını VST ile çalma <a href="vst-midi.htm">.mid dosyasını VST ile çalma</a> içindedir.</p>
+<div class="shot">
+<img src="../img/vst-host.png" alt="VST ana bilgisayarı (eklenti ve part ataması)">
+<p class="cap">VST ana bilgisayarı (eklenti ve part ataması)</p>
+</div>
+<h2>Ses çıkana kadar</h2>
+<ol>
+<li>Alt sıradaki "VST"ye basıp ana bilgisayarı açın. Solda eklenti listesi, sağda Part 1–32 bağlantısı vardır.</li>
+<li>Listede yoksa "Yeniden tara" veya sağ tık "Eklentiyi yeniden tara" çalıştırılır. Listede yalnızca gerçekten parta atanıp çalınabilenler veya ses seçimi gerekenler çıkar. İlk tarama ve yeniden taramada sürükleyip bırakma ile ses doğrulaması geçenler soldan sırayla çıkar. Aynı ses kaynağı birden çok klasördeyse önce bulunup gerçekten atanabilen kalır. Ayarın ortak DLL'i (GS/XG) de aranır. Addan sonraki <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b> bit sayısı, <b>&amp;lt;ses seçimi&amp;gt;</b> eklenti ekranında ses seçilen kaynak, <b>[M16ch]</b> 16 kanallı multidir. Efekt gibi atanamayanlar çıkmaz (LoopMash FX gibi FX ses kaynağı olmadığı için listede yoktur). Doğrulama bitene kadar listede olmayanlar sola konmaz. HALion / HALion Sonic / Kontakt / Groove Agent açılmadan <b>&amp;lt;ses seçimi&amp;gt;</b> olarak hemen doğrulanır. Tarama beklemesi sağdaki part alanında çıkar.</li>
+<li>Kullanılacak eklenti sağdaki <b>Part 1–32</b>den birine sürüklenir. Yüklenirken "VST başlatılıyor. Lütfen bekleyin" çıkar. Ses seçimi türü baştaki kitaplık sesini yüklemediği için bırakma da hızlı olur.</li>
+<li>Üstteki "MIDI girişi 1–3" ile klavye seçilir. Aynı aygıtta da <b>1-16ch</b> (part 1–16) ile <b>17-32ch</b> (part 17–32) yan yana durur. Birinci aygıt 1-16ch, ikinci 17-32ch olursa kanallar ayrılır, üçüncü de aynı banttan seçilir. Aynı aygıt birden çok girişe atanırsa Super-MPU gibi 32 parta ulaşır. Sağındaki "Ana çalma"da "Ana çalma geçişi" seçilince oynatıcıda çalan ses (mp3 vb., biçim fark etmez) bu ana bilgisayara gönderilir. MIDI girişi 1–3 ile aynı anda kullanılır. Geçiş sırasında oynatıcı gövdesinin hoparlörü sessiz olur, ses yalnızca ana bilgisayarın "Ses çıkışı"ndan çıkar. MIDI ise SMF de tuş çalmasıyla birlikte çalar.</li>
+<li>Tuşa basınca o partın sesi çalar. <b>&amp;lt;ses seçimi&amp;gt;</b> yazılı olanlarda yuvanın düğmesiyle eklenti ekranı açılıp ses seçildikten sonra çalınır.</li>
+</ol>
+<h2>Ekranın başlıca işlemleri</h2>
+<dl>
+<dt>Hazır ayar</dt>
+<dd>Bağlantı ile aygıt birleşimi kaydedilir, değiştirilir, adı değişir, silinir.</dd>
+<dt>Yeniden tara</dt>
+<dd>Eklenti listesi yeniden aranır. Yalnızca gerçekten parta atanabilen ses kaynakları kalır. Sürükleyip bırakma ile ses doğrulaması geçenler soldan sırayla çıkar. Addan sonra <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b>, <b>&amp;lt;ses seçimi&amp;gt;</b>, <b>[M16ch]</b> eklenir. HALion / HALion Sonic / Kontakt / Groove Agent açılmadan hemen &amp;lt;ses seçimi&amp;gt; yapılır. Çalan kaynak ses çıktığı anda doğrulama biter. Bekleme sağdaki part alanında çıkar.</dd>
+<dt>Kaydet / ad değiştir / sil</dt>
+<dd>Hazır ayarın yönetimidir.</dd>
+<dt>Tuş kanalı</dt>
+<dd>Olağan ch 1'dir. ch 2–32 olunca bilgisayar klavyesi ile MIDI klavyenin notası o parta içeride çevrilir. Multi kaynaksa o kanalın sesi çalar. Page Up / Page Down ile de değişir. ch 1 iken MIDI klavye aygıtın 1-16ch / 17-32ch durumunda kalır.</dd>
+<dt>MIDI girişi 1–3</dt>
+<dd>Klavye gibi donanım. Her aygıt 1-16ch (part 1–16) ve 17-32ch (part 17–32) olarak seçilir. 3 aygıta kadar aynı anda açılır.</dd>
+<dt>Ana çalma</dt>
+<dd>"Ana çalma geçişi" ile oynatıcıda çalan ses bu ana bilgisayara gönderilir. MIDI girişi 1–3 ile aynı anda kullanılır.</dd>
+<dt>Listeyi daraltma</dt>
+<dd>Eklenti adıyla liste daraltılır. &amp;lt;x64&amp;gt; gibi etiketle de daraltılır.</dd>
+<dt>Ses düzeyi</dt>
+<dd>Bu ana bilgisayarın çıkış ses düzeyidir. Tuş, VST ve ana çalma geçişinin miksinin tümüne uygulanır, WAV çıktısına da aynı çarpan uygulanır.</dd>
+<dt>WAV çıktısı</dt>
+<dd>Bu ana bilgisayarın miksi WAV'a yazılır. Ana çalma geçişi sırasında oynatıcıda çalan ses de karışır. Bir kez daha basınca dosya kesinleşir. Çok uzun kayıt da olur.</dd>
+</dl>
+<p>Bulunan eklentilerin listesi <code>%LOCALAPPDATA%\oggYSED\vstscan.cache</code> içine konur (yarıdan sürdürme verisiyle aynı yer). Geçici klasör olmadığı için disk temizliği veya yeniden başlatma silmez. Eskisi gibi 24 saatte atılmaz. Eklenti eklenince veya silinince "Yeniden tara" deyin.</p>
+<h2>MIDI girişinin 1-16ch / 17-32ch durumu</h2>
+<p>MIDI girişi 1, 2 ve 3 listesinde bağlı aygıt başına <b>aygıt adı 1-16ch</b> ile <b>aygıt adı 17-32ch</b> yan yana durur. 1-16ch Part 1–16'ya, 17-32ch Part 17–32'ye girer. İki veya daha çok klavyeyi kanalla ayırmak da aynı klavyeyi 32 parta bindirmek de yalnızca bu listeyle olur. Adında MPU olan Super-MPU türü, 1-16ch seçilince 17–32'ye de ileti uçurur (F5 kablo belirtimine de uyar). Bağlantı tuvalinin sağ tık menüsünden da MIDI girişi 1 / 2 / 3 alt menüsüyle aynı belirtme yapılır.</p>
+<p>"Ana çalma" donanım değil, oynatıcıda çalan sesi ana bilgisayara gönderen anahtardır. MP ekranında olağan çalan ses girer, ana bilgisayarın VST'siyle birleşir. mp3, KPI, videonun sesi, biçim fark etmez. MIDI çalınıyorsa o SMF de tuş çalmasıyla birlikte çalar. WAV çıktısı o miksi kaydeder. Geçiş sırasında oynatıcı gövdesinin hoparlörü sessiz olur, ses yalnızca ana bilgisayarın "Ses çıkışı"ndan çıkar. MIDI girişi 1–3 ile aynı anda kullanılır.</p>
+<h2>Yuva (part) işlemleri</h2>
+<ul>
+<li>Yuvanın üstündeki düğme …… o eklentinin ayar ekranını açar.</li>
+<li>▼ …… kanal ve program / kit seçilir.</li>
+<li>Sağ tık …… "Ayar ekranını aç", "Eklentiye verilecek kanal" (alınan kanal olduğu gibi / ch1–16), "Program / kit", MIDI girişi 1 / 2 / 3, ana çalma geçişi, "MIDI izleyiciyi aç", "Bu yuvayı kaldır", "Eklentiyi yeniden tara", "Hazır ayarı kaydet".</li>
+</ul>
+<h2>Bilgisayar klavyesiyle de</h2>
+<p>MIDI aygıtı olmasa da bilgisayar klavyesiyle basit çalma olur. Alt sıranın tuşları kabaca C4 civarı, üst sıra C5 civarıdır. <kbd>Space</kbd> tüm sesi durdurur. Metin girilen alan odaktayken geçersizdir. "Tuş kanalı" veya <kbd>Page Up</kbd> / <kbd>Page Down</kbd> ile çalınacak kanal ch 1–32 arasında değişir.</p>
+<h2>Multi ses kaynağının ele alınışı</h2>
+<p>SOUND Canvas VA ve SGP2 gibi tek başına birden çok çalgı tutan kaynaklar, bir yuvada 16 kanalı üstlenir. Kanal başına ayrı çalgı çalınır.</p>
+<h2>64 bit eklentiler</h2>
+<p>Gövde ogg x64'tür. 64 bit eklentiyi gövde doğrudan okur. 32 bit eklenti, x86 IPC (proje KpiHost32, dosya <code>ogghost32.exe</code>) üzerindendir. <a href="kpi.htm">KPI eklentileriyle biçim ekleme</a> ile aynı düzendir.</p>
+<div class="tip"><span class="label">İpucu</span>
+<p>MIDI aygıtı yoksa <a href="remote.htm">Telefondan veya bilgisayardan kumanda</a>nun piyano sekmesinden de denenebilir. Çalan SMF veya ana bilgisayarın tuş girişini görmek için <a href="midi-monitor.htm">MIDI izleyici</a>ye bakın.</p>
+</div>
+<div class="note"><span class="label">Not</span>
+<p>"Bu eklentinin ayar ekranı yok" diyenler pencere açılamayan türdür. Ses çalar.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="vst-midi.htm">.mid dosyasını VST ile çalma</a></li><li><a href="midi.htm">MIDI klavyeyle kumanda</a></li><li><a href="midi-monitor.htm">FM/MIDI izleyici</a></li><li><a href="kpi.htm">KPI eklentileriyle biçim ekleme</a></li><li><a href="remote.htm">Telefondan veya bilgisayardan kumanda</a></li><li><a href="wav-save.htm">WAV olarak kaydetme</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="midi.htm">MIDI klavyeyle kumanda</a></span>
+<span class="next">Sonraki: <a href="vst-midi.htm">.mid dosyasını VST ile çalma</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

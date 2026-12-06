@@ -1,0 +1,139 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pt">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Monitor FM/MIDI</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Conteúdo</a></div>
+<div class="langbar"><a href="../ja/midi-monitor.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/midi-monitor.htm">English</a> &nbsp;|&nbsp; <a href="../fr/midi-monitor.htm">Français</a> &nbsp;|&nbsp; <a href="../it/midi-monitor.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/midi-monitor.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/midi-monitor.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/midi-monitor.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/midi-monitor.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/midi-monitor.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/midi-monitor.htm">Deutsch</a> &nbsp;|&nbsp; <b>Português</b> &nbsp;|&nbsp; <a href="../nl/midi-monitor.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/midi-monitor.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/midi-monitor.htm">Türkçe</a></div>
+
+<h1>Monitor FM/MIDI</h1>
+
+<p class="lead">O monitor FM/MIDI junta numa janela o que antes eram a tabela de partes MIDI e o teclado FM, separados. As duas músicas não soam ao mesmo tempo, então o conteúdo troca conforme o que está em reprodução. No MIDI, um SMF (.mid / .midi / .kar / .rmi) é acompanhado em 32 partes (A01–A16 / B01–B16). Se o piano roll é «qual nota soou», o lado MIDI é a lista de «timbre, volume e efeito de cada parte».</p>
+<div class="shot">
+<img src="../img/midi-monitor.png" alt="Monitor MIDI">
+<p class="cap">Monitor MIDI</p>
+</div>
+<h2>Abrir</h2>
+<ul>
+<li>Na fileira de baixo do reprodutor de mídia, entre VST e CD, o «FM/MIDI» sempre visível (enquanto está aberto, aparece pressionado. Numa largura estreita, «F/M»)</li>
+<li>Botão direito no banner do reprodutor de mídia → «Janela» → «Monitor MIDI…»</li>
+<li>Botão direito na lista → «Janela» → «Abrir o monitor MIDI»</li>
+<li>Botão direito no <a href="pianoroll.htm">Ver o som no piano roll</a>, no analisador ou no equalizador → «Abrir» → «Abrir o monitor MIDI»</li>
+<li>Botão direito na tela de ligação de <a href="vst.htm">Host VST</a> → «Abrir o monitor MIDI»</li>
+<li>Pela paleta de comandos, «Monitor MIDI» ou «Monitor FM»</li>
+</ul>
+<div class="tip"><span class="label">Dica</span>
+<p>Posição e tamanho da janela ficam memorizados. Na próxima abertura, volta ao lugar anterior. FM e MIDI não viram janelas separadas.</p>
+</div>
+<h2>Troca entre FM e MIDI</h2>
+<p>O título da janela é «Monitor FM/MIDI». O conteúdo fica só de um lado, conforme a reprodução.</p>
+<ul>
+<li><b>MIDI</b> …… SMF, <a href="vst-midi.htm">Tocar .mid com instrumento VST</a>, teclado do host VST, saída MIDI do CEmu e .mpy / .mpw2 / .mpsmv do kbsasami. É a tabela de 32 partes.</li>
+<li><b>FM</b> …… .fpy / .fpy2 do kbsasami, PMD, FMP e OPN / OPNA / OPM / OPL e outros de <a href="cemu.htm">som de máquinas antigas</a>. São o teclado e os registradores.</li>
+<li>Quando ainda nada está tocando, começa pela tabela MIDI. Depois de parar numa faixa FM, a próxima abertura continua em FM.</li>
+</ul>
+<h2>O que aparece no lado FM</h2>
+<p>O lado FM muda de casca conforme o chip que está soando. No OPNA (YM2608), FM de 6 vozes, SSG, ritmo e ADPCM. No OPN (YM2203), o corpo é FM de 3 vozes, e a fileira de baixo fica vazia. OPM, OPL e o PCM de arcade também viram o teclado e o painel daquele chip.</p>
+<ul>
+<li>No cabeçalho de cima aparecem o nome do chip e a faixa que se está vendo (teclado / registradores).</li>
+<li>No centro, o hexadecimal dos registradores e o algoritmo e o nível de cada canal.</li>
+<li>Embaixo, o teclado dos canais. A nota pressionada acende.</li>
+<li>PMD e FMP são registradores e teclado. Só um FMP de quem os registradores não saem pode ficar apenas com o teclado.</li>
+<li>Só o fmpmd.kpi antigo não faz PMD / FMP funcionarem. Se Plugins estiver mais novo na inicialização, a troca é silenciosa. A obtenção de KPI em <a href="render.htm">Configurações de renderização</a> também pode colocar a mesma versão.</li>
+</ul>
+<p>O despejo do CEmu e o despejo do SASAMI não se misturam. O primeiro é ogg_cemu na pasta temporária; o segundo é ogg_kbsasami.</p>
+<h2>O que aparece no cabeçalho</h2>
+<ul>
+<li>BPM, andamento em %, tom, base de tempo, compasso, Transpose, nome do arquivo (se houver nome de sequência, sai ao lado. Um nome que seja só «???» não aparece)</li>
+<li>Volume geral em % (DS), número de notas, DRUM</li>
+<li>À direita de DRUM: compasso atual / total de compassos (001/051), tempo atual / tempos de 1 compasso (1/4→2/4→3/4→4/4), tick dentro do compasso / ticks de 1 compasso (0000/1920). Move-se com a posição de reprodução. Se o compasso mudar no meio, o denominador também muda.</li>
+<li>Reverb / chorus / variation (no XG, MSB/LSB de TYPE. A coluna Variation do GS é o macro de Delay 40 01 50. Rev/Cho são 40 01 30/38. Se ainda não chegou, é o valor inicial de reset do modelo)</li>
+<li>SYS (GM / GS / XG), INSERTION (não é ON/OFF, e sim Thru, Distortion, Stereo-EQ e outros. No XG, Insertion 1–4, quando Variation está ligado como inserção, e o EFX do GS e do 88Pro. O nome sai do SysEx da faixa)</li>
+<li>Abaixo de B16: detalhe de INSERTION (em geral 2 linhas; numa faixa com INS3/4, 4 linhas). Parte ligada, parâmetros em efeito como Drive e ganho de EQ, envio do EFX para Rev/Cho/Delay. Não é HEX: são os nomes do manual (res/insertion.dat)</li>
+</ul>
+<h2>Como o SysEx é lido</h2>
+<p>Os valores exibidos interpretam como está o SysEx escrito na faixa. GS trata do mesmo modo o Roland DT1 (F0 41 dv 42 12) e o DT1 compatível do Korg NS5R/NX5R (F0 42 3n 42 12). A parte 1x, além de banco, programa, canal de recepção e troca de ritmo, inclui key shift, nível, pan e envio de chorus, reverb e delay. 2x é vibrato, TVF (corte / ressonância) e TVA (ataque / decaimento / release). O 22 de 4x é EFX ON. O sistema 40 01 é Reverb e Chorus, mais Delay (endereço 50). XG, no Multi Part 08 (A01–A16) e 09 (B01–B16), trata banco, PC, Part Mode, volume, pan, envio, vibrato, filtro e EG; a frequência de EQ só vira Hz quando está na tabela 0–15. Insertion é 03 00–03 (no MU100, 03 10 é INS2). O despejo GS do SD-90 também é o mesmo DT1, e o nome do timbre também sai do MSB do banco nativo.</p>
+<h2>Tabela de 32 linhas de canal</h2>
+<p>Cada linha é uma parte. As 16 de cima são a primeira metade; as 16 de baixo, a segunda. A bateria segue a indicação da faixa (não é verdade que só a número 10 seja bateria). Na reprodução VST, depois do reset GS, A10/B10 passam a ritmo. No XG, um banco de bateria é enviado ao ch 10. Veja também <a href="vst-midi.htm">Tocar .mid com instrumento VST</a>.</p>
+<p>Ao alcançar a posição de reprodução, SysEx e control change do mesmo tipo usam só o último valor. Mesmo quando a inicialização de 32 canais continua, os valores do meio não são usados: o estado acompanha o mais recente na posição de reprodução.</p>
+<p>O desenho, em princípio a cada 16 ms, repinta só a linha cuja figura mudou. Quando a fila de mensagens está livre, notas e ticks são seguidos a mais, então uma bateria curta também acende e compasso, tempo e tick ficam suaves (a entrada de teclado do host VST é igual). Quando outro aplicativo está ocupado, essa parte é cedida. A barra só se move quando anda 1 pixel; o miniteclado, só quando a nota pressionada muda. Mesmo com 32 partes soando ao mesmo tempo, a tela inteira não é redesenhada.</p>
+<dl>
+<dt>PC# / BNK / Map / Instrument</dt>
+<dd>São número de programa, banco, mapa GS/XG e nome do timbre. O nome do timbre sai da tabela interna SASAMI GS / XG.</dd>
+<dt>Lev / Vol / Pan / Exp</dt>
+<dd>São nível de saída, volume, pan e expression. Como a barra é estreita, fica em 2 linhas, como Rat/Dpt do Vibrato, e se escreve alternando para cima e para baixo.</dd>
+<dt>Rev / Crs / Var</dt>
+<dd>É a quantidade de envio de reverb, chorus e variation.</dd>
+<dt>Vibrato / Filter / Envelope / EQ / NRPN</dt>
+<dd>É o estado de vibrato, filtro, envelope, EQ e NRPN. O título fica na mesma posição horizontal do número de baixo.</dd>
+<dt>Keyboard (miniteclado da borda direita)</dt>
+<dd>A tecla pressionada agora acende. Um som curto permanece aceso um pouco. Um clique faz o som daquela parte sair pelo caminho de reprodução.</dd>
+</dl>
+<h2>Como ler as cores</h2>
+<ul>
+<li>Nome do instrumento, parâmetros e miniteclado das partes em uso alternam branco e um branco um pouco mais escuro, linha a linha.</li>
+<li>Um canal que ainda não recebeu nota, CC ou SysEx fica cinza. Um clique no miniteclado, fazendo soar, devolve o branco / off-white alternado (na bateria, um tom quente).</li>
+<li>A parte de bateria põe a linha inteira (CH#, nome do timbre, parâmetros e teclado) num tom quente.</li>
+<li>A01–B16 acendem em verde só enquanto soam e apagam ao soltar.</li>
+<li>PC# / BNK / Map permanecem na cor alternada da linha mesmo enquanto soam.</li>
+<li>Quando o timbre muda, a coluna do instrumento acende em âmbar. Barras como Lev/Vol não fazem fade.</li>
+<li>Uma parte com EFX (inserção) mostra um ◆ laranja à esquerda do nome do instrumento.</li>
+</ul>
+<h2>Soar com o miniteclado e o controle</h2>
+<p>O clique no miniteclado e o arrastar do volume passam ao som de verdade, não só à exibição. Em <a href="vst-midi.htm">Tocar .mid com instrumento VST</a>, entram no mesmo instrumento da faixa. Clicar no teclado não rebobina a faixa. Quando se toca pelo MIDI do Windows, também chega à mesma saída. Quando o MIDI soa por <a href="kpi.htm">Ampliar formatos com plug-ins KPI</a>, o som do teclado sai da «Saída MIDI» das configurações de renderização.</p>
+<h2>Modo de exibição (2D / 3D simples)</h2>
+<ul>
+<li><b>Comum (2D)</b> …… formato de tabela. Uma linha horizontal fina entre as partes. É o padrão mais legível.</li>
+<li><b>3D simples</b> …… desenha o nível das 32 partes como caixas. Não usa OpenGL nem Direct3D: desenha só com a CPU. Arrastar gira, a roda dá zoom e <kbd>0</kbd> redefine a vista. Se pesar, volte ao 2D pelo botão direito.</li>
+</ul>
+<h2>Menu do botão direito</h2>
+<dl>
+<dt>Modo de exibição</dt>
+<dd>Alterna entre comum (2D) e 3D simples.</dd>
+<dt>Congelar</dt>
+<dd>Para a atualização da exibição. Para deter o instante que você quer conferir.</dd>
+<dt>Sempre à frente</dt>
+<dd>Pode ficar sobre as outras janelas.</dd>
+<dt>Copiar o estado</dt>
+<dd>Copia o conteúdo atual da tabela como texto.</dd>
+<dt>Recarregar o MIDI</dt>
+<dd>Lê de novo o MIDI da faixa atual.</dd>
+<dt>Modo de bateria</dt>
+<dd>Envia a esta parte, ou a A10 e B10, a troca de ritmo do GS (USE FOR RHYTHM). No XG, é o banco de bateria.</dd>
+<dt>Mapa de timbres</dt>
+<dd>Dá para escolher automático, GS, XG e outros. Também dá para escolher a tabela que combina a partir do título.</dd>
+<dt>Abrir</dt>
+<dd>Salta para o equalizador, o piano roll, o analisador, o host VST e o guia de operação.</dd>
+</dl>
+<h2>O tempo em relação ao som ouvido</h2>
+<p>Quando a reprodução é <a href="vst-midi.htm">Tocar .mid com instrumento VST</a>, a exibição das notas pode atrasar um pouco, acompanhando o atraso do plug-in e o adiantamento da saída. No início da faixa, porém, a exibição de SysEx e de control change não espera a nota sair (para a informação de configuração do início não atrasar). Depois que uma nota sai, SysEx e control change também se alinham à posição ouvida.</p>
+<h2>Relação com as outras funções</h2>
+<ul>
+<li><a href="pianoroll.htm">Ver o som no piano roll</a> …… a linha do tempo das notas. O monitor é o estado dos canais.</li>
+<li><a href="vst-midi.htm">Tocar .mid com instrumento VST</a> …… dá para acompanhar a faixa que está soando num VST GS/XG.</li>
+<li><a href="vst.htm">Tocar instrumentos no host VST</a> …… a tela para tocar em tempo real a partir do teclado. Ao abrir o host, a entrada MIDI e o miniteclado se ligam a este monitor.</li>
+<li><a href="midi.htm">Controlar com teclado MIDI</a> …… a função que atribui a operação de reprodução e o EQ ao teclado.</li>
+</ul>
+<div class="tip"><span class="label">Dica</span>
+<p>O botão «?» mostra o diagrama próprio desta tela (guia de operação). Veja também <a href="help-buttons.htm">Guia de operação «?» de cada tela</a>.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Só com um arquivo de áudio como mp3, nem a tabela MIDI nem o teclado FM se movem. Use com SMF, faixas do Sasami (.fpy / .fpy2 / .mpy / .mpw2 / .mpsmv), PMD / FMP, <a href="cemu.htm">som de máquinas antigas</a> ou o teclado de <a href="vst.htm">Host VST</a>.</p>
+</div>
+<div class="related"><span class="label">Ver também</span><ul><li><a href="vst-midi.htm">Tocar .mid com instrumento VST</a></li><li><a href="pianoroll.htm">Ver o som no piano roll</a></li><li><a href="vst.htm">Tocar instrumentos no host VST</a></li><li><a href="midi.htm">Controlar com teclado MIDI</a></li><li><a href="render.htm">Configurações de renderização</a></li><li><a href="sasami-composer.htm">Composição «Sasami☆Mi»</a></li><li><a href="sasami-files.htm">Qual arquivo é gerado</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="pianoroll-tune.htm">Como o piano roll capta as notas</a></span>
+<span class="next">Seguinte: <a href="wrd.htm">Ver WRD</a> &#187;</span>
+<span class="up"><a href="index.htm">Conteúdo</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reprodutor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

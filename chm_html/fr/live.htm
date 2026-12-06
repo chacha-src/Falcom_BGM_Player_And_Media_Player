@@ -1,0 +1,66 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Diffuser en direct</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommaire</a></div>
+<div class="langbar"><a href="../ja/live.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/live.htm">English</a> &nbsp;|&nbsp; <b>Français</b> &nbsp;|&nbsp; <a href="../it/live.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/live.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/live.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/live.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/live.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/live.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/live.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/live.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/live.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/live.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/live.htm">Türkçe</a></div>
+
+<h1>Diffuser en direct</h1>
+
+<p class="lead">Cochez « Live » dans <a href="capture.htm">Filmer l'écran</a> : pas de MP4, l'image et le son partent vers la destination. YouTube Live, Niconico, et un RTMP personnalisé dont on indique l'URL soi-même, sont pris en charge.</p>
+<h2>À préparer d'abord</h2>
+<div class="note"><span class="label">À noter</span>
+<p>La diffusion a besoin de <b>ffmpeg.exe</b> au même endroit que l'exécutable. S'il n'y est pas, l'écran de diffusion peut récupérer la version officielle et la poser là. Sans lui, la diffusion ne démarre pas.</p>
+</div>
+<h2>Envoyer vers YouTube Live</h2>
+<ol>
+<li>Saisissez l'identifiant client OAuth de Google, et le secret.</li>
+<li>Lancez l'authentification, et reliez le compte.</li>
+<li>Créez le cadre de diffusion. Décidez du titre et de la portée : public, non répertorié, privé.</li>
+<li>Appuyez sur démarrer la diffusion.</li>
+</ol>
+<p>Pour un premier essai, laissez la portée en <b>privé</b> : c'est plus sûr. On vérifie l'image et le volume, puis on passe en public.</p>
+<h2>Envoyer vers Niconico ou un RTMP personnalisé</h2>
+<ol>
+<li>Ouvrez la page de diffusion du site, et relevez l'URL RTMP et la clé de flux.</li>
+<li>Saisissez les deux dans cet écran.</li>
+<li>Appuyez sur démarrer la diffusion.</li>
+</ol>
+<h2>Qualité du son</h2>
+<p>On choisit un profil AAC.</p>
+<ul>
+<li><b>128 kbps</b> — pour une diffusion ordinaire.</li>
+<li><b>192 kbps</b> — quand on veut que la musique s'entende bien.</li>
+<li><b>Faible latence, 96 kbps</b> — quand on veut réduire le retard.</li>
+</ul>
+<h2>Soigner l'image de la diffusion</h2>
+<ul>
+<li>La composition de fenêtres de <a href="capture.htm">Filmer l'écran</a> aligne l'écran du jeu et le lecteur multimédia.</li>
+<li>Le <code>/overlay</code> de <a href="remote.htm">Piloter depuis un téléphone ou un PC</a> est un HTML simple pour un affichage de titre en transparence. On le place dans une source navigateur d'OBS.</li>
+<li>Le titre en cours s'écrit aussi dans <code>nowplaying.txt</code>. Voir <a href="tools.htm">Les outils fournis</a>.</li>
+<li>Pour que le changement de morceau soit naturel, <a href="crossfade.htm">le fondu enchaîné de la lecture continue</a> sert.</li>
+</ul>
+<div class="tip"><span class="label">Conseil</span>
+<p>Pendant une diffusion, les mains ne sont pas libres. Garder ouvert <a href="remote.htm">Piloter depuis un téléphone ou un PC</a> permet d'envoyer un morceau ou de changer le volume depuis le téléphone. Pour laisser les auditeurs choisir le morceau suivant, la file partagée est là aussi.</p>
+</div>
+<div class="note"><span class="label">À noter</span>
+<p>Tant que Live est activé, aucun fichier MP4 n'est créé. Pour revoir ensuite, enregistrez à part, ou utilisez l'archive du côté du site de diffusion.</p>
+</div>
+<div class="related"><span class="label">Voir aussi</span><ul><li><a href="capture.htm">Filmer l'écran</a></li><li><a href="remote.htm">Piloter depuis un téléphone ou un PC</a></li><li><a href="device-rec.htm">Enregistrer le son que l'on entend</a></li><li><a href="crossfade.htm">Fondu enchaîné de la lecture continue</a></li><li><a href="tools.htm">Les outils fournis</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Précédent: <a href="capture.htm">Filmer l'écran</a></span>
+<span class="next">Suivant: <a href="prompt.htm">Animer le morceau avec les consignes</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommaire</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lecteur « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

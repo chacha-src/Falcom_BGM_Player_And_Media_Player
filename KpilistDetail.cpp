@@ -680,14 +680,14 @@ void CKpilist::ShowPluginDetail(int idx)
 		m_cfgLock[row] = 0;
 		m_cfgSec[row][0] = 0;
 		m_cfgKey[row][0] = 0;
-		wcsncpy_s(m_cfgDesc[row], LL14(L"プラグインの設定画面", L"Plugin setup", L"Reglages du plugin", L"Impostazioni plugin",
+		wcsncpy_s(m_cfgDesc[row], LL14(L"プラグインの設定画面", L"Plugin setup", L"Réglages du plugin", L"Impostazioni plugin",
 			L"Ajustes del plugin", L"플러그인 설정 화면", L"插件设置窗口", L"نافذة إعداد الإضافة",
-			L"Окно настроек плагина", L"Plugin-Einstellungen", L"Configuracao do plugin", L"Plugin-instellingen",
-			L"Ustawienia wtyczki", L"Eklenti ayarlari"), _TRUNCATE);
+			L"Окно настроек плагина", L"Plugin-Einstellungen", L"Configuração do plugin", L"Plugin-instellingen",
+			L"Ustawienia wtyczki", L"Eklenti ayarları"), _TRUNCATE);
 		m_cfgDef[row][0] = 0;
 		wcsncpy_s(m_cfgHelpTxt[row], LL14(L"ダブルクリックでプラグイン自身の設定画面を開きます",
 			L"Double-click to open the plugin's own setup",
-			L"Double-clic pour ouvrir le reglage du plugin",
+			L"Double-clic pour ouvrir le réglage du plugin",
 			L"Doppio clic per aprire le impostazioni del plugin",
 			L"Doble clic para abrir los ajustes del plugin",
 			L"더블클릭하면 플러그인 설정 화면을 엽니다",
@@ -695,12 +695,12 @@ void CKpilist::ShowPluginDetail(int idx)
 			L"انقر نقراً مزدوجاً لفتح إعداد الإضافة",
 			L"Двойной щелчок откроет окно настроек плагина",
 			L"Doppelklick oeffnet die eigenen Einstellungen",
-			L"Duplo clique abre a configuracao do plugin",
+			L"Duplo clique abre a configuração do plugin",
 			L"Dubbelklik opent de eigen instellingen",
 			L"Podwojny klik otwiera ustawienia wtyczki",
-			L"Cift tik eklentinin kendi ayarini acar"), _TRUNCATE);
+			L"Çift tık eklentinin kendi ayarini acar"), _TRUNCATE);
 		m_cfgList[row][0] = 0;
-		wcsncpy_s(m_cfgVal[row], LL14(L"開く", L"Open", L"Ouvrir", L"Apri", L"Abrir", L"열기", L"打开", L"فتح", L"Открыть", L"Oeffnen", L"Abrir", L"Openen", L"Otworz", L"Ac"), _TRUNCATE);
+		wcsncpy_s(m_cfgVal[row], LL14(L"開く", L"Open", L"Ouvrir", L"Apri", L"Abrir", L"열기", L"打开", L"فتح", L"Открыть", L"Öffnen", L"Abrir", L"Openen", L"Otworz", L"Ac"), _TRUNCATE);
 	}
 
 	BOOL hasPath = FALSE, hasType = FALSE, hasVer = FALSE, hasExt = FALSE, hasPlat = FALSE;
@@ -962,9 +962,9 @@ void CKpilist::OnCfgRClick(NMHDR*, LRESULT* pResult)
 	CCustomPopupMenu menu;
 	menu.SetSkipChrome(TRUE);
 	if (!m_cfgLock[row] && m_cfgType[row] != KPI_ROW_WINUI)
-		menu.AddCommand(1, LL14(L"既定値に戻す", L"Reset to default", L"Valeur par defaut", L"Ripristina predefinito",
-			L"Restablecer", L"기본값으로", L"恢复默认", L"استعادة الافتراضي", L"Сбросить", L"Zuruecksetzen",
-			L"Restaurar padrao", L"Standaard", L"Przywroc domyslne", L"Varsayilana don"), NULL, TRUE);
+		menu.AddCommand(1, LL14(L"既定値に戻す", L"Reset to default", L"Valeur par défaut", L"Ripristina predefinito",
+			L"Restablecer", L"기본값으로", L"恢复默认", L"استعادة الافتراضي", L"Сбросить", L"Zurücksetzen",
+			L"Restaurar padrao", L"Standaard", L"Przywróć domyslne", L"Varsayilana don"), NULL, TRUE);
 	menu.AddCommand(2, LL14(L"値をコピー", L"Copy value", L"Copier la valeur", L"Copia valore",
 		L"Copiar valor", L"값 복사", L"复制值", L"نسخ القيمة", L"Копировать", L"Wert kopieren",
 		L"Copiar valor", L"Waarde kopieren", L"Kopiuj wartosc", L"Degeri kopyala"), NULL, TRUE);
@@ -973,7 +973,7 @@ void CKpilist::OnCfgRClick(NMHDR*, LRESULT* pResult)
 			L"استعراض", L"Обзор", L"Durchsuchen", L"Procurar", L"Bladeren", L"Przegladaj", L"Gozat"), NULL, TRUE);
 	if (m_cfgType[row] == KPI_ROW_WINUI)
 		menu.AddCommand(4, LL14(L"設定画面を開く", L"Open setup", L"Ouvrir", L"Apri", L"Abrir", L"설정 열기", L"打开设置",
-			L"فتح", L"Открыть", L"Oeffnen", L"Abrir", L"Openen", L"Otworz", L"Ac"), NULL, TRUE);
+			L"فتح", L"Открыть", L"Öffnen", L"Abrir", L"Openen", L"Otworz", L"Ac"), NULL, TRUE);
 	UINT cmd = menu.Track(pt, this);
 	if (cmd == 1) {
 		wcsncpy_s(m_cfgVal[row], m_cfgDef[row], _TRUNCATE);

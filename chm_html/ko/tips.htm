@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>작은 요령</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">목차</a></div>
+<div class="langbar"><a href="../ja/tips.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/tips.htm">English</a> &nbsp;|&nbsp; <a href="../fr/tips.htm">Français</a> &nbsp;|&nbsp; <a href="../it/tips.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/tips.htm">Español</a> &nbsp;|&nbsp; <b>한국어</b> &nbsp;|&nbsp; <a href="../zh/tips.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/tips.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/tips.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/tips.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/tips.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/tips.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/tips.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/tips.htm">Türkçe</a></div>
+
+<h1>작은 요령</h1>
+
+<p class="lead">여기에는 「알아 두면 이득인」 작은 일을 모았습니다. 곤란할 때의 확인처로도 쓸 수 있습니다.</p>
+<h2>소리가 나지 않음·이상함</h2>
+<dl>
+<dt>아예 소리가 나지 않습니다</dt>
+<dd><a href="render.htm">렌더링 설정</a>의 재생 장치를 확인합니다. Windows 믹서에서 이 앱이 음소거되어 있으면 시작할 때 경고가 나옵니다.</dd>
+<dt>소리가 툭툭 끊깁니다</dt>
+<dd><a href="render.htm">렌더링 설정</a>에서 버퍼를 크게 합니다. <a href="crossfade.htm">연속 재생 크로스페이드</a>나 녹화를 쓰고 있을 때는 부하가 높아져 있습니다.</dd>
+<dt>음량을 올려도 부족합니다</dt>
+<dd>본체의 음량, <a href="eq.htm">이퀄라이저와 환경 모델</a>의 마스터, 확장 음량은 다른 계통입니다. 세 가지 모두 확인하십시오.</dd>
+<dt>소리가 먹먹함·이상한 효과가 걸린 채입니다</dt>
+<dd><a href="djpad.htm">DJ 패드로 놀기</a>의 필터나 Kill이 남아 있지 않은지, <a href="eq.htm">이퀄라이저와 환경 모델</a>의 환경 모델이 걸려 있지 않은지 보십시오.</dd>
+<dt>모노로 들으면 소리가 얇습니다</dt>
+<dd><a href="protools.htm">소리를 다듬는 도구</a>의 좌우 밸런스를 보고 퍼짐을 조정하십시오.</dd>
+</dl>
+<h2>곡을 찾을 수 없습니다</h2>
+<ul>
+<li>게임 BGM이면 <a href="folder-setup.htm">게임 폴더 설정</a>을 확인합니다.</li>
+<li>재생 목록의 누락 표시는 <a href="playlist.htm">재생 목록 사용</a>의 누락 파일 확인으로 한꺼번에 고칠 수 있습니다.</li>
+<li>외장 드라이브의 드라이브 문자가 바뀌지 않았는지 보십시오.</li>
+</ul>
+<h2>기억해 두면 편리한 연결</h2>
+<ul>
+<li><a href="bpm.htm">BPM 재기</a> → 박자 그리드, <a href="crossfade.htm">연속 재생 크로스페이드</a>의 초 수, <a href="djpad.htm">DJ 패드로 놀기</a>의 ±박</li>
+<li>키 확정 → Camelot 궁합으로 다음 곡 후보, 키→EQ 제안</li>
+<li><a href="tags.htm">태그 편집</a> → <a href="lyrics.htm">가사 표시</a>의 인터넷 취득, <a href="smart-lib.htm">스마트 재생 목록과 라이브러리 트리</a>의 조건</li>
+<li><a href="mp-cues.htm">큐, A-B, 연습 템포</a> → A-B／큐 소재 팩으로 잘라 내기</li>
+<li><a href="prompt.htm">연주 프롬프트로 곡 움직이기</a> → <a href="export.htm">오디오 내보내기(WAV / mp3 / FLAC)</a>의 「프롬프트 실행을 적용」으로 파일에 반영</li>
+<li><a href="sasami-composer.htm">작곡 「Sasami☆Mi」</a> → <a href="sasami-arrange.htm">자동 반주</a> → 재생 목록 → <a href="kpi.htm">kbsasami</a> → <a href="midi-monitor.htm">FM/MIDI 모니터</a>(FM은 건반, MIDI는 32파트)</li>
+<li><a href="games.htm">보너스</a>를 처음 열면 그림과 곡이 들어갑니다 → <a href="tactics.htm">본격 택틱스 「Raira X」</a>는 거점에서 정비하고 출격합니다</li>
+</ul>
+<h2>곡마다 기억할 수 있는 것</h2>
+<p>BPM, 박자의 어긋남, 키는 <code>SongParams.dat</code>에 곡마다 저장되고, 다음에 재생할 때 돌아옵니다.</p>
+<p>음량이나 EQ 등의 설정은 「곡마다 설정 저장」을 켜면 ★가 붙은 곡에 저장됩니다. 확인란을 끌 때는 그 시점의 설정을 그 곡에 저장한 뒤 무효가 됩니다.</p>
+<h2>실수로 지워 버렸을 때</h2>
+<p>재생 목록의 행을 지워 버렸다면 오른쪽 클릭의 「삭제를 되돌리기」로 한 단계만 되돌릴 수 있습니다. 여러 단계는 되돌릴 수 없으므로 알아차리면 바로 실행하십시오.</p>
+<div class="tip"><span class="label">힌트</span>
+<p>화면 안에서 헤매면 먼저 그 자리에서 오른쪽 클릭해 보십시오. 할 수 있는 일이 목록으로 나옵니다. 「조작 가이드」도 대부분의 오른쪽 클릭 메뉴에 들어 있습니다. <a href="help-buttons.htm">각 화면의 「?」 조작 가이드</a>를 보십시오.</p>
+</div>
+<div class="related"><span class="label">함께 보기</span><ul><li><a href="help-buttons.htm">각 화면의 「?」 조작 가이드</a></li><li><a href="render.htm">렌더링 설정</a></li><li><a href="playlist.htm">재생 목록 사용</a></li><li><a href="bpm.htm">BPM 재기</a></li><li><a href="update.htm">업데이트 확인</a></li><li><a href="sasami-composer.htm">작곡 「Sasami☆Mi」</a></li><li><a href="tactics.htm">본격 택틱스 「Raira X」</a></li><li><a href="games.htm">보너스 놀이</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 이전: <a href="help-buttons.htm">각 화면의 「?」 조작 가이드</a></span>
+<span class="next">다음: <a href="update.htm">업데이트 확인</a> &#187;</span>
+<span class="up"><a href="index.htm">목차</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">미디어 플레이어 「Raira」 (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

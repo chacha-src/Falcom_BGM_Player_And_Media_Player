@@ -1,0 +1,51 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .mpw2 — .mpy에서의 차이</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">목차</a></div>
+<div class="langbar"><a href="../ja/sasami-mpw2.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpw2.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpw2.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpw2.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpw2.htm">Español</a> &nbsp;|&nbsp; <b>한국어</b> &nbsp;|&nbsp; <a href="../zh/sasami-mpw2.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mpw2.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mpw2.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mpw2.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpw2.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mpw2.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mpw2.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mpw2.htm">Türkçe</a></div>
+
+<h1>SASAMI .mpw2 — .mpy에서의 차이</h1>
+
+<p class="lead">.mpw2의 스트림 명령은 <a href="sasami-mpy.htm">.mpy 명령</a>과 같은 번호입니다. 다른 점은 파일 앞과 트랙 표, 중첩 루프를 그대로 가질 수 있는 것입니다. VST나 매크로는 <a href="sasami-mpsmv.htm">.mpsmv</a>입니다.</p>
+<h2>헤더의 차이</h2>
+<ul>
+<li>앞의 <code>EE EE EE CR LF</code>와 ASCII <code>SASAMI MPY Ver2.2</code>.</li>
+<li>트랙 표는 0x200부터 24bit 주소+1바이트 part. 최대 64개.</li>
+<li>0x82=dualPort(1이면 포트2를 쓰는 cmd38이 살아납니다). 0x83=1(wide).</li>
+<li>곡 이름 위치는 .mpy와 같은 0x160.</li>
+</ul>
+<h2>스트림에서 바뀌지 않는 것</h2>
+<p>cmd10 / cmd24의 점프 대상은 .mpy와 같은 16bit 절대(0x1xxx)입니다. 24bit인 것은 트랙 표뿐입니다. 여기를 24bit로 읽으면 루프가 깨집니다.</p>
+<h2>중첩 루프</h2>
+<p>cmd23/24의 스택은 최대 16단. Composer는 <code>|:n</code>의 중첩이 2단 이상이면 <b>.mpw2</b>로 합니다. 1단뿐이면 .mpy 그대로여도 같은 소리입니다.</p>
+<h2>이중 포트</h2>
+<p>cmd38로 그 트랙 이후를 포트2로 보냅니다. 헤더 0x82가 0이면 포트2는 열리지 않습니다. 텍스트의 <code>[port:ch]</code>가 이에 대응합니다.</p>
+<h2>Composer가 .mpw2를 고를 때</h2>
+<ul>
+<li>MIDI에서 루프 중첩 ≥ 2.</li>
+<li>VST / <code>@CC</code> / 네이티브 <code>｛:</code> / <code>@MACRO</code>가 없습니다.</li>
+<li>악보에서 32ch 초과나 dual port를 쓰는 저장.</li>
+</ul>
+<p><code>@SVIB</code> / <code>@STREM</code> / <code>@SPAN</code> / <code>@SPORTA</code>는 .mpw2에서도 클래식 명령으로 전개합니다. 플레이어는 cmd46/47을 읽을 수 있지만 Composer는 내지 않습니다.</p>
+<div class="tip"><span class="label">힌트</span>
+<p>SMF 변환 음원(55map / 88map / XG 등)은 .mpy도 .mpw2도 같은 <code>kbsasami.midimode</code>입니다.</p>
+</div>
+<div class="related"><span class="label">함께 보기</span><ul><li><a href="sasami-composer.htm">작곡 「Sasami☆Mi」</a></li><li><a href="sasami-fpy.htm">SASAMI .fpy 명령(전부)</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — .fpy에서의 차이</a></li><li><a href="sasami-mpy.htm">SASAMI .mpy 명령(전부)</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — .mpw2에서의 차이</a></li><li><a href="kpi.htm">KPI 플러그인으로 지원 형식 늘리기</a></li><li><a href="formats.htm">지원 형식과 지원 타이틀</a></li><li><a href="midi-monitor.htm">FM/MIDI 모니터</a></li><li><a href="vst-midi.htm">.mid를 VST 음원으로 울리기</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 이전: <a href="sasami-mpy.htm">SASAMI .mpy 명령(전부)</a></span>
+<span class="next">다음: <a href="sasami-mpsmv.htm">SASAMI .mpsmv — .mpw2에서의 차이</a> &#187;</span>
+<span class="up"><a href="index.htm">목차</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">미디어 플레이어 「Raira」 (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

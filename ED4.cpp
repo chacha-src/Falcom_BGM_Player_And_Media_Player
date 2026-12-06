@@ -1056,7 +1056,7 @@ void CED4::OnDblclkList1()
 BOOL CED4::OnInitDialog()
 {
 	CCustomBlurDialogBase::OnInitDialog();
-	SetWindowText(LL14(L"英雄伝説IV 朱紅い雫", L"Legend of Heroes IV Tear of Vermillion", L"Légende des Héros IV Larme de Vermillon", L"Legend of Heroes IV Lacrima di Vermiglio", L"Legend of Heroes IV Lágrima de Bermellón", L"영웅전설IV 주홍의 물방울", L"英雄传说IV 朱红之泪", L"Legend of Heroes IV Tear of Vermillion", L"Legend of Heroes IV Tear of Vermillion", L"Legend of Heroes IV Träne der Purpur", L"Legend of Heroes IV Tear of Vermillion", L"Legend of Heroes IV Tear of Vermillion", L"Legend of Heroes IV Tear of Vermillion", L"Legend of Heroes IV Tear of Vermillion"));
+	SetWindowText(LL14(L"英雄伝説IV 朱紅い雫", L"The Legend of Heroes IV: A Tear of Vermillion", L"Légende des Héros IV : Larme de Vermillon", L"La Leggenda degli Eroi IV: Lacrima di Vermiglio", L"La Leyenda de los Héroes IV: Lágrima de Bermellón", L"영웅전설 IV 주홍의 눈물", L"英雄传说IV 朱红之泪", L"أسطورة الأبطال 4: دمعة القرمز", L"Легенда героев IV: Алая слеза", L"Die Legende der Helden IV: Träne des Purpurs", L"A Lenda dos Heróis IV: Lágrima Vermelha", L"De Legende van de Helden IV: Traan van Vermiljoen", L"Legenda Bohaterów IV: Łza Vermillion", L"Kahramanlar Efsanesi IV: Vermilyon Gözyaşı"));
 	SetDlgItemText(IDOK, LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 
 	// TODO: この位置に初期化の補足処理を追加してください

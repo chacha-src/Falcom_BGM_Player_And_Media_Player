@@ -160,19 +160,19 @@ const wchar_t* PalCatName(int cat)
 {
 	switch (cat) {
 	case 0:
-		return LL14(L"再生", L"Playback", L"Lecture", L"Riproduzione", L"Reproduccion",
+		return LL14(L"再生", L"Playback", L"Lecture", L"Riproduzione", L"Reproducción",
 			L"재생", L"播放", L"التشغيل", L"Воспроизведение", L"Wiedergabe",
-			L"Reproducao", L"Weergave", L"Odtwarzanie", L"Calma");
+			L"Reprodução", L"Weergave", L"Odtwarzanie", L"Calma");
 	case 1:
 		return LL14(L"表示", L"View", L"Affichage", L"Vista", L"Vista",
 			L"표시", L"显示", L"العرض", L"Вид", L"Ansicht",
-			L"Exibicao", L"Weergave", L"Widok", L"Gorunum");
+			L"Exibição", L"Weergave", L"Widok", L"Görünüm");
 	case 2:
 		return LL14(L"ツール", L"Tools", L"Outils", L"Strumenti", L"Herramientas",
 			L"도구", L"工具", L"الأدوات", L"Инструменты", L"Werkzeuge",
 			L"Ferramentas", L"Extra", L"Narzedzia", L"Araclar");
 	default:
-		return LL14(L"ウィンドウ", L"Windows", L"Fenetres", L"Finestre", L"Ventanas",
+		return LL14(L"ウィンドウ", L"Windows", L"Fenêtres", L"Finestre", L"Ventanas",
 			L"창", L"窗口", L"النوافذ", L"Окна", L"Fenster",
 			L"Janelas", L"Vensters", L"Okna", L"Pencereler");
 	}
@@ -184,27 +184,27 @@ const wchar_t* PalCmdName(int id)
 	case PAL_PLAY:
 		return LL14(L"再生", L"Play", L"Lecture", L"Riproduci", L"Reproducir",
 			L"재생", L"播放", L"تشغيل", L"Воспроизвести", L"Abspielen",
-			L"Reproduzir", L"Afspelen", L"Odtwarzaj", L"Cal");
+			L"Reproduzir", L"Afspelen", L"Odtwarzaj", L"Çal");
 	case PAL_PAUSE:
 		return LL14(L"一時停止 / 再開 [Space]", L"Pause / Resume [Space]", L"Pause / Reprendre [Space]", L"Pausa / Riprendi [Space]", L"Pausa / Reanudar [Space]",
 			L"일시정지 / 재개 [Space]", L"暂停 / 继续 [Space]", L"إيقاف مؤقت / متابعة [Space]", L"Пауза / Продолжить [Space]", L"Pause / Fortsetzen [Space]",
 			L"Pausar / Retomar [Space]", L"Pauze / Hervatten [Space]", L"Pauza / Wznow [Space]", L"Duraklat / Surdur [Space]");
 	case PAL_STOP:
-		return LL14(L"停止", L"Stop", L"Arret", L"Stop", L"Detener",
+		return LL14(L"停止", L"Stop", L"Arrêt", L"Stop", L"Detener",
 			L"정지", L"停止", L"إيقاف", L"Стоп", L"Stopp",
 			L"Parar", L"Stoppen", L"Stop", L"Durdur");
 	case PAL_PREV:
-		return LL14(L"前の曲", L"Previous track", L"Piste precedente", L"Traccia precedente", L"Pista anterior",
+		return LL14(L"前の曲", L"Previous track", L"Piste précédente", L"Traccia precedente", L"Pista anterior",
 			L"이전 곡", L"上一曲", L"المقطع السابق", L"Предыдущий трек", L"Vorheriger Titel",
 			L"Faixa anterior", L"Vorig nummer", L"Poprzedni utwor", L"Onceki parca");
 	case PAL_NEXT:
 		return LL14(L"次の曲", L"Next track", L"Piste suivante", L"Traccia successiva", L"Pista siguiente",
 			L"다음 곡", L"下一曲", L"المقطع التالي", L"Следующий трек", L"Naechster Titel",
-			L"Proxima faixa", L"Volgend nummer", L"Nastepny utwor", L"Sonraki parca");
+			L"Proxima faixa", L"Volgend nummer", L"Następny utwor", L"Sonraki parca");
 	case PAL_PHRASE_AB:
 		return LL14(L"フレーズ A-B [R]", L"Phrase A-B [R]", L"Phrase A-B [R]", L"Frase A-B [R]", L"Frase A-B [R]",
-			L"프레이즈 A-B [R]", L"乐句 A-B [R]", L"عبارة A-B [R]", L"Фраза A-B [R]", L"Phrase A-B [R]",
-			L"Frase A-B [R]", L"Frase A-B [R]", L"Fraza A-B [R]", L"Cumle A-B [R]");
+			L"프레이즈 A-B [R]", L"乐句 A-B [R]", L"جملة A-B [R]", L"Фраза A-B [R]", L"Phrase A-B [R]",
+			L"Frase A-B [R]", L"Frase A-B [R]", L"Fraza A-B [R]", L"Cümle A-B [R]");
 	case PAL_SLEEP15:
 		return LL14(L"スリープタイマー 15分", L"Sleep timer 15 min", L"Minuterie 15 min", L"Timer 15 min", L"Temporizador 15 min",
 			L"슬립 타이머 15분", L"睡眠定时 15 分钟", L"مؤقت النوم 15 دقيقة", L"Таймер сна 15 мин", L"Sleeptimer 15 Min",
@@ -220,73 +220,73 @@ const wchar_t* PalCmdName(int id)
 	case PAL_SLEEP_OFF:
 		return LL14(L"スリープタイマー解除", L"Sleep timer off", L"Minuterie desactivee", L"Timer disattivato", L"Temporizador apagado",
 			L"슬립 타이머 해제", L"关闭睡眠定时", L"إلغاء مؤقت النوم", L"Отключить таймер сна", L"Sleeptimer aus",
-			L"Desligar timer de sono", L"Slaaptimer uit", L"Wylacz wylacznik", L"Uyku zamanlayici kapali");
+			L"Desligar timer de sono", L"Slaaptimer uit", L"Wylacz wylacznik", L"Uyku zamanlayici kapalı");
 
 	case PAL_BANNER3D_TOGGLE:
-		return LL14(L"バナー簡易3D 切替", L"Toggle banner Soft 3D", L"Banniere 3D simplifie", L"3D semplificato banner", L"3D simple del banner",
+		return LL14(L"バナー簡易3D 切替", L"Toggle banner Soft 3D", L"Banniere 3D simplifié", L"3D semplificato banner", L"3D simple del banner",
 			L"배너 간이 3D 전환", L"横幅简易3D 切换", L"تبديل 3D المبسط للشريط", L"Простой 3D баннера", L"Banner Soft-3D umschalten",
 			L"Alternar Soft 3D do banner", L"Banner Soft 3D wisselen", L"Przelacz Soft 3D banera", L"Banner Soft 3B degistir");
 	case PAL_BANNER3D_RESET:
-		return LL14(L"バナー簡易3D 視点リセット [0]", L"Reset banner Soft 3D view [0]", L"Reinitialiser vue banniere [0]", L"Reimposta vista banner [0]", L"Restablecer vista del banner [0]",
-			L"배너 간이 3D 시점 초기화 [0]", L"重置横幅简易3D视角 [0]", L"إعادة ضبط عرض الشريط [0]", L"Сбросить вид баннера [0]", L"Banner-Ansicht zuruecksetzen [0]",
+		return LL14(L"バナー簡易3D 視点リセット [0]", L"Reset banner Soft 3D view [0]", L"Réinitialiser vue banniere [0]", L"Reimposta vista banner [0]", L"Restablecer vista del banner [0]",
+			L"배너 간이 3D 시점 초기화 [0]", L"重置横幅简易3D视角 [0]", L"إعادة ضبط عرض الشريط [0]", L"Сбросить вид баннера [0]", L"Banner-Ansicht zurücksetzen [0]",
 			L"Redefinir vista do banner [0]", L"Bannerweergave resetten [0]", L"Resetuj widok banera [0]", L"Banner gorunumunu sifirla [0]");
 	case PAL_ANA3D_TOGGLE:
-		return LL14(L"アナライザー簡易3D 切替", L"Toggle analyzer Soft 3D", L"Analyseur 3D simplifie", L"3D semplificato analizzatore", L"3D simple del analizador",
+		return LL14(L"アナライザー簡易3D 切替", L"Toggle analyzer Soft 3D", L"Analyseur 3D simplifié", L"3D semplificato analizzatore", L"3D simple del analizador",
 			L"애널라이저 간이 3D 전환", L"分析器简易3D 切换", L"تبديل 3D المبسط للمحلل", L"Простой 3D анализатора", L"Analyzer Soft-3D umschalten",
 			L"Alternar Soft 3D do analisador", L"Analyser Soft 3D wisselen", L"Przelacz Soft 3D analizatora", L"Analizor Soft 3B degistir");
 	case PAL_ANA3D_RESET:
-		return LL14(L"アナライザー簡易3D 視点リセット", L"Reset analyzer Soft 3D view", L"Reinitialiser vue analyseur", L"Reimposta vista analizzatore", L"Restablecer vista del analizador",
-			L"애널라이저 간이 3D 시점 초기화", L"重置分析器简易3D视角", L"إعادة ضبط عرض المحلل", L"Сбросить вид анализатора", L"Analyzer-Ansicht zuruecksetzen",
+		return LL14(L"アナライザー簡易3D 視点リセット", L"Reset analyzer Soft 3D view", L"Réinitialiser vue analyseur", L"Reimposta vista analizzatore", L"Restablecer vista del analizador",
+			L"애널라이저 간이 3D 시점 초기화", L"重置分析器简易3D视角", L"إعادة ضبط عرض المحلل", L"Сбросить вид анализатора", L"Analyzer-Ansicht zurücksetzen",
 			L"Redefinir vista do analisador", L"Analyserweergave resetten", L"Resetuj widok analizatora", L"Analizor gorunumunu sifirla");
 	case PAL_ROLL3D_TOGGLE:
-		return LL14(L"コマンドロール簡易3D 切替", L"Toggle command roll Soft 3D", L"Rouleau 3D simplifie", L"3D semplificato command roll", L"3D simple del command roll",
+		return LL14(L"コマンドロール簡易3D 切替", L"Toggle command roll Soft 3D", L"Rouleau 3D simplifié", L"3D semplificato command roll", L"3D simple del command roll",
 			L"커맨드 롤 간이 3D 전환", L"命令卷轴简易3D 切换", L"تبديل 3D المبسط للفة الأوامر", L"Простой 3D командного ролла", L"Command Roll Soft-3D umschalten",
 			L"Alternar Soft 3D do command roll", L"Command roll Soft 3D wisselen", L"Przelacz Soft 3D rolki", L"Komut rulosu Soft 3B degistir");
 	case PAL_ROLL3D_RESET:
-		return LL14(L"コマンドロール簡易3D 視点リセット", L"Reset command roll Soft 3D view", L"Reinitialiser vue rouleau", L"Reimposta vista command roll", L"Restablecer vista del command roll",
-			L"커맨드 롤 간이 3D 시점 초기화", L"重置命令卷轴简易3D视角", L"إعادة ضبط عرض لفة الأوامر", L"Сбросить вид командного ролла", L"Command-Roll-Ansicht zuruecksetzen",
+		return LL14(L"コマンドロール簡易3D 視点リセット", L"Reset command roll Soft 3D view", L"Réinitialiser vue rouleau", L"Reimposta vista command roll", L"Restablecer vista del command roll",
+			L"커맨드 롤 간이 3D 시점 초기화", L"重置命令卷轴简易3D视角", L"إعادة ضبط عرض لفة الأوامر", L"Сбросить вид командного ролла", L"Command-Roll-Ansicht zurücksetzen",
 			L"Redefinir vista do command roll", L"Command roll-weergave resetten", L"Resetuj widok rolki", L"Komut rulosu gorunumunu sifirla");
 	case PAL_PIANO3D_TOGGLE:
-		return LL14(L"ピアノロール簡易3D 切替", L"Toggle piano roll Soft 3D", L"Piano roll 3D simplifie", L"3D semplificato piano roll", L"3D simple del piano roll",
+		return LL14(L"ピアノロール簡易3D 切替", L"Toggle piano roll Soft 3D", L"Piano roll 3D simplifié", L"3D semplificato piano roll", L"3D simple del piano roll",
 			L"피아노 롤 간이 3D 전환", L"钢琴卷帘简易3D 切换", L"تبديل 3D المبسط للفة البيانو", L"Простой 3D пианоролла", L"Piano-Roll Soft-3D umschalten",
 			L"Alternar Soft 3D do piano roll", L"Piano roll Soft 3D wisselen", L"Przelacz Soft 3D piano roll", L"Piano roll Soft 3B degistir");
 	case PAL_PIANO3D_RESET:
-		return LL14(L"ピアノロール簡易3D 視点リセット", L"Reset piano roll Soft 3D view", L"Reinitialiser vue piano roll", L"Reimposta vista piano roll", L"Restablecer vista del piano roll",
-			L"피아노 롤 간이 3D 시점 초기화", L"重置钢琴卷帘简易3D视角", L"إعادة ضبط عرض لفة البيانو", L"Сбросить вид пианоролла", L"Piano-Roll-Ansicht zuruecksetzen",
+		return LL14(L"ピアノロール簡易3D 視点リセット", L"Reset piano roll Soft 3D view", L"Réinitialiser vue piano roll", L"Reimposta vista piano roll", L"Restablecer vista del piano roll",
+			L"피아노 롤 간이 3D 시점 초기화", L"重置钢琴卷帘简易3D视角", L"إعادة ضبط عرض لفة البيانو", L"Сбросить вид пианоролла", L"Piano-Roll-Ansicht zurücksetzen",
 			L"Redefinir vista do piano roll", L"Piano roll-weergave resetten", L"Resetuj widok piano roll", L"Piano roll gorunumunu sifirla");
 	case PAL_MIDIMON3D_TOGGLE:
-		return LL14(L"MIDIモニタ簡易3D 切替", L"Toggle MIDI monitor Soft 3D", L"Moniteur MIDI 3D simplifie", L"3D semplificato monitor MIDI", L"3D simple del monitor MIDI",
+		return LL14(L"MIDIモニタ簡易3D 切替", L"Toggle MIDI monitor Soft 3D", L"Moniteur MIDI 3D simplifié", L"3D semplificato monitor MIDI", L"3D simple del monitor MIDI",
 			L"MIDI 모니터 간이 3D 전환", L"MIDI监视器简易3D 切换", L"تبديل 3D المبسط لمراقب MIDI", L"Простой 3D MIDI-монитора", L"MIDI-Monitor Soft-3D umschalten",
 			L"Alternar Soft 3D do monitor MIDI", L"MIDI-monitor Soft 3D wisselen", L"Przelacz Soft 3D monitora MIDI", L"MIDI izleyici Soft 3B degistir");
 	case PAL_MIDIMON3D_RESET:
-		return LL14(L"MIDIモニタ簡易3D 視点リセット", L"Reset MIDI monitor Soft 3D view", L"Reinitialiser vue moniteur MIDI", L"Reimposta vista monitor MIDI", L"Restablecer vista del monitor MIDI",
-			L"MIDI 모니터 간이 3D 시점 초기화", L"重置MIDI监视器简易3D视角", L"إعادة ضبط عرض مراقب MIDI", L"Сбросить вид MIDI-монитора", L"MIDI-Monitor-Ansicht zuruecksetzen",
+		return LL14(L"MIDIモニタ簡易3D 視点リセット", L"Reset MIDI monitor Soft 3D view", L"Réinitialiser vue moniteur MIDI", L"Reimposta vista monitor MIDI", L"Restablecer vista del monitor MIDI",
+			L"MIDI 모니터 간이 3D 시점 초기화", L"重置MIDI监视器简易3D视角", L"إعادة ضبط عرض مراقب MIDI", L"Сбросить вид MIDI-монитора", L"MIDI-Monitor-Ansicht zurücksetzen",
 			L"Redefinir vista do monitor MIDI", L"MIDI-monitorweergave resetten", L"Resetuj widok monitora MIDI", L"MIDI izleyici gorunumunu sifirla");
 	case PAL_LRC_EXPAND:
 		return LL14(L"歌詞パネル拡大", L"Expand lyrics panel", L"Agrandir les paroles", L"Espandi testi", L"Expandir letra",
-			L"가사 패널 확대", L"扩大歌词面板", L"توسيع لوحة الكلمات", L"Развернуть панель текста", L"Textpanel vergroessern",
+			L"가사 패널 확대", L"扩大歌词面板", L"توسيع لوحة الكلمات", L"Развернуть панель текста", L"Textpanel vergrößern",
 			L"Expandir painel de letra", L"Songtekstpaneel vergroten", L"Rozszerz panel tekstu", L"Soz panelini genislet");
 	case PAL_DESK_LRC:
-		return LL14(L"歌詞ウィンドウ表示", L"Show lyrics window", L"Afficher fenetre paroles", L"Mostra finestra testi", L"Mostrar ventana de letra",
+		return LL14(L"歌詞ウィンドウ表示", L"Show lyrics window", L"Afficher fenêtre paroles", L"Mostra finestra testi", L"Mostrar ventana de letra",
 			L"가사 창 표시", L"显示歌词窗口", L"عرض نافذة الكلمات", L"Показать окно текста", L"Textfenster anzeigen",
-			L"Mostrar janela de letra", L"Songtekstvenster tonen", L"Pokaz okno tekstu", L"Soz penceresini goster");
+			L"Mostrar janela de letra", L"Songtekstvenster tonen", L"Pokaż okno tekstu", L"Soz penceresini göster");
 
 	case PAL_GUIDE:
 		return LL14(L"操作ガイド [?]", L"Operation guide [?]", L"Guide d'utilisation [?]", L"Guida operativa [?]", L"Guia de operacion [?]",
 			L"조작 가이드 [?]", L"操作指南 [?]", L"دليل التشغيل [?]", L"Руководство [?]", L"Bedienungsanleitung [?]",
-			L"Guia de operacao [?]", L"Handleiding [?]", L"Przewodnik [?]", L"Islem kilavuzu [?]");
+			L"Guia de operacao [?]", L"Handleiding [?]", L"Przewodnik [?]", L"İşlem kılavuzu [?]");
 	case PAL_COPY_SHORTCUTS:
 		return LL14(L"ショートカット一覧をコピー", L"Copy shortcuts to clipboard", L"Copier les raccourcis", L"Copia le scorciatoie", L"Copiar los atajos",
 			L"단축키 목록 복사", L"复制快捷键列表", L"نسخ قائمة الاختصارات", L"Скопировать список горячих клавиш", L"Tastenkuerzel kopieren",
 			L"Copiar os atalhos", L"Sneltoetsen kopieren", L"Kopiuj liste skrotow", L"Kisayollari kopyala");
 	case PAL_TAGEDIT:
-		return LL14(L"タグ編集", L"Edit tags", L"Editer les tags", L"Modifica tag", L"Editar etiquetas",
+		return LL14(L"タグ編集", L"Edit tags", L"Éditer les tags", L"Modifica tag", L"Editar etiquetas",
 			L"태그 편집", L"编辑标签", L"تحرير الوسوم", L"Правка тегов", L"Tags bearbeiten",
 			L"Editar tags", L"Tags bewerken", L"Edytuj tagi", L"Etiket duzenle");
 	case PAL_TAGBATCH:
-		return LL14(L"まとめて編集", L"Batch edit", L"Edition groupée", L"Modifica in blocco", L"Edición por lote",
+		return LL14(L"まとめて編集", L"Batch edit", L"Édition groupée", L"Modifica in blocco", L"Edición por lote",
 			L"일괄 편집", L"批量编辑", L"تحرير دفعي", L"Пакетное правки", L"Sammelbearbeitung",
-			L"Edicao em lote", L"Batch bewerken", L"Edycja zbiorcza", L"Toplu duzenleme");
+			L"Edição em lote", L"Batch bewerken", L"Edycja zbiorcza", L"Toplu düzenleme");
 	case PAL_BPM:
 		return LL14(L"BPM 多段検出（拍子・音符価）", L"Multipass BPM (meter / note value)", L"BPM multipasse (mesure / valeur)", L"BPM multipass (metro / valore)", L"BPM multipase (compas / valor)",
 			L"BPM 다단 검출(박자·음표)", L"多段检测 BPM（拍号/音符）", L"كشف BPM متعدد (ميزان/نغمة)", L"Многопроходный BPM (размер/длительность)", L"BPM mehrfach (Taktart/Notenwert)",
@@ -294,7 +294,7 @@ const wchar_t* PalCmdName(int id)
 	case PAL_EXPORT_AB:
 		return LL14(L"A-B 区間を WAV 書き出し", L"Export A-B range to WAV", L"Exporter A-B en WAV", L"Esporta A-B in WAV", L"Exportar A-B a WAV",
 			L"A-B 구간 WAV 내보내기", L"将 A-B 区间导出为 WAV", L"تصدير مقطع A-B إلى WAV", L"Экспорт участка A-B в WAV", L"A-B-Bereich als WAV",
-			L"Exportar trecho A-B para WAV", L"A-B-bereik naar WAV", L"Eksportuj zakres A-B do WAV", L"A-B araligini WAV olarak ver");
+			L"Exportar trecho A-B para WAV", L"A-B-bereik naar WAV", L"Eksportuj zakres A-B do WAV", L"A-B aralığıni WAV olarak ver");
 	case PAL_DUPES:
 		return LL14(L"重複曲をスキャン", L"Scan duplicates", L"Rechercher les doublons", L"Cerca duplicati", L"Buscar duplicados",
 			L"중복 곡 검사", L"扫描重复曲目", L"فحص التكرارات", L"Найти дубликаты", L"Duplikate suchen",
@@ -302,7 +302,7 @@ const wchar_t* PalCmdName(int id)
 	case PAL_FOLDER_SYNC:
 		return LL14(L"フォルダとの差分", L"Folder sync diff", L"Comparer au dossier", L"Differenze con la cartella", L"Diferencias con la carpeta",
 			L"폴더와의 차이", L"与文件夹的差异", L"الفروق مع المجلد", L"Различия с папкой", L"Ordnerabgleich",
-			L"Diferencas com a pasta", L"Verschillen met map", L"Roznice z folderem", L"Klasor farklari");
+			L"Diferencas com a pasta", L"Verschillen met map", L"Roznice z folderem", L"Klasör farklari");
 	case PAL_SMART:
 		return LL14(L"スマートプレイリスト", L"Smart playlists", L"Playlists intelligentes", L"Playlist smart", L"Listas inteligentes",
 			L"스마트 재생목록", L"智能播放列表", L"قوائم ذكية", L"Умные списки", L"Smart-Playlists",
@@ -310,18 +310,18 @@ const wchar_t* PalCmdName(int id)
 	case PAL_MISSING:
 		return LL14(L"欠損を整理", L"Manage missing files", L"Gerer les manquants", L"Gestisci i mancanti", L"Gestionar faltantes",
 			L"결손 정리", L"整理缺失文件", L"إدارة الملفات المفقودة", L"Управление отсутствующими", L"Fehlende verwalten",
-			L"Gerir ausentes", L"Ontbrekende beheren", L"Zarzadzaj brakujacymi", L"Eksikleri yonet");
+			L"Gerir ausentes", L"Ontbrekende beheren", L"Zarzadzaj brakujacymi", L"Eksikleri yönet");
 	case PAL_RENDER:
-		return LL14(L"レンダリング設定", L"Rendering settings", L"Parametres de rendu", L"Impostazioni di rendering", L"Ajustes de renderizado",
+		return LL14(L"レンダリング設定", L"Rendering settings", L"Paramètres de rendu", L"Impostazioni di rendering", L"Ajustes de renderizado",
 			L"렌더링 설정", L"渲染设置", L"إعدادات العرض", L"Настройки рендеринга", L"Rendering-Einstellungen",
-			L"Configuracoes de renderizacao", L"Rendering-instellingen", L"Ustawienia renderowania", L"Isleme ayarlari");
+			L"Configurações de renderizacao", L"Rendering-instellingen", L"Ustawienia renderowania", L"Isleme ayarları");
 	case PAL_FOLDER_SET:
-		return LL14(L"フォルダ設定", L"Folder settings", L"Parametres de dossier", L"Impostazioni cartella", L"Ajustes de carpeta",
+		return LL14(L"フォルダ設定", L"Folder settings", L"Paramètres de dossier", L"Impostazioni cartella", L"Ajustes de carpeta",
 			L"폴더 설정", L"文件夹设置", L"إعدادات المجلد", L"Настройки папки", L"Ordnereinstellungen",
-			L"Configuracoes de pasta", L"Mapinstellingen", L"Ustawienia folderu", L"Klasor ayarlari");
+			L"Configurações de pasta", L"Mapinstellingen", L"Ustawienia folderu", L"Klasör ayarları");
 
 	case PAL_WIN_EQ:
-		return LL14(L"イコライザー", L"Equalizer", L"Egaliseur", L"Equalizzatore", L"Ecualizador",
+		return LL14(L"イコライザー", L"Equalizer", L"Égaliseur", L"Equalizzatore", L"Ecualizador",
 			L"이퀄라이저", L"均衡器", L"المعادل", L"Эквалайзер", L"Equalizer",
 			L"Equalizador", L"Equalizer", L"Equalizer", L"Equalizer");
 	case PAL_WIN_PIANO:
@@ -333,7 +333,7 @@ const wchar_t* PalCmdName(int id)
 			L"FM/MIDI 모니터", L"FM/MIDI监视器", L"مراقب FM/MIDI", L"FM/MIDI-монитор", L"FM/MIDI-Monitor",
 			L"Monitor FM/MIDI", L"FM/MIDI-monitor", L"Monitor FM/MIDI", L"FM/MIDI izleyici");
 	case PAL_WIN_WRD:
-		return LL14(L"WRD画面", L"WRD screen", L"Ecran WRD", L"Schermo WRD", L"Pantalla WRD",
+		return LL14(L"WRD画面", L"WRD screen", L"Écran WRD", L"Schermo WRD", L"Pantalla WRD",
 			L"WRD 화면", L"WRD画面", L"شاشة WRD", L"Экран WRD", L"WRD-Bildschirm",
 			L"Tela WRD", L"WRD-scherm", L"Ekran WRD", L"WRD ekrani");
 	case PAL_WIN_ANALYZER:
@@ -341,13 +341,13 @@ const wchar_t* PalCmdName(int id)
 			L"애널라이저", L"分析器", L"المحلل", L"Анализатор", L"Analyzer",
 			L"Analisador", L"Analyser", L"Analizator", L"Analizor");
 	case PAL_WIN_PROTOOLS:
-		return LL14(L"再生詳細", L"Playback details", L"Details de lecture", L"Dettagli riproduzione", L"Detalles de reproduccion",
+		return LL14(L"再生詳細", L"Playback details", L"Details de lecture", L"Dettagli riproduzione", L"Detalles de reproducción",
 			L"재생 상세", L"播放详情", L"تفاصيل التشغيل", L"Подробности воспроизведения", L"Wiedergabedetails",
-			L"Detalhes de reproducao", L"Afspeeldetails", L"Szczegoly odtwarzania", L"Calma ayrintilari");
+			L"Detalhes de reprodução", L"Afspeeldetails", L"Szczegoly odtwarzania", L"Çalma ayrintilari");
 	case PAL_WIN_PROMPT:
 		return LL14(L"プロンプト", L"Prompt", L"Prompt", L"Prompt", L"Prompt",
 			L"프롬프트", L"提示", L"موجه", L"Промпт", L"Prompt",
-			L"Prompt", L"Prompt", L"Prompt", L"Istem");
+			L"Prompt", L"Prompt", L"Prompt", L"İstem");
 	case PAL_WIN_CMDROLL:
 		return LL14(L"コマンドロール", L"Command roll", L"Rouleau de commandes", L"Command roll", L"Command roll",
 			L"커맨드 롤", L"命令卷轴", L"لفة الأوامر", L"Командный ролл", L"Command Roll",
@@ -357,11 +357,11 @@ const wchar_t* PalCmdName(int id)
 			L"Up Next 큐", L"Up Next 队列", L"طابور Up Next", L"Очередь Up Next", L"Up-Next-Warteschlange",
 			L"Fila Up Next", L"Up Next-wachtrij", L"Kolejka Up Next", L"Up Next kuyrugu");
 	case PAL_WIN_RECORD:
-		return LL14(L"デバイス録音", L"Device recording", L"Enregistrement peripherique", L"Registrazione dispositivo", L"Grabacion de dispositivo",
+		return LL14(L"デバイス録音", L"Device recording", L"Enregistrement périphérique", L"Registrazione dispositivo", L"Grabacion de dispositivo",
 			L"디바이스 녹음", L"设备录音", L"تسجيل الجهاز", L"Запись с устройства", L"Geraeteaufnahme",
 			L"Gravacao de dispositivo", L"Apparaatopname", L"Nagrywanie urzadzenia", L"Aygit kaydi");
 	case PAL_WIN_CAPTURE:
-		return LL14(L"画面キャプチャ", L"Screen capture", L"Capture d'ecran", L"Cattura schermo", L"Captura de pantalla",
+		return LL14(L"画面キャプチャ", L"Screen capture", L"Capture d'écran", L"Cattura schermo", L"Captura de pantalla",
 			L"화면 캡처", L"屏幕捕获", L"التقاط الشاشة", L"Захват экрана", L"Bildschirmaufnahme",
 			L"Captura de tela", L"Schermopname", L"Przechwytywanie ekranu", L"Ekran yakalama");
 	case PAL_WIN_DJPAD:
@@ -373,7 +373,7 @@ const wchar_t* PalCmdName(int id)
 			L"알람", L"闹钟", L"منبه", L"Будильник", L"Wecker",
 			L"Alarme", L"Wekker", L"Budzik", L"Alarm");
 	case PAL_WIN_MIRROR:
-		return LL14(L"ミラー", L"Mirror", L"Miroir", L"Mirror", L"Espejo",
+		return LL14(L"ミラー", L"Mirror", L"Miroir", L"Specchio", L"Espejo",
 			L"미러", L"镜像", L"مرآة", L"Зеркало", L"Spiegel",
 			L"Espelho", L"Spiegel", L"Lustro", L"Ayna");
 	case PAL_WIN_REMOTE:
@@ -387,15 +387,15 @@ const wchar_t* PalCmdName(int id)
 	case PAL_WIN_CD:
 		return LL14(L"CDプレイヤー", L"CD player", L"Lecteur CD", L"Lettore CD", L"Reproductor CD",
 			L"CD 플레이어", L"CD播放器", L"مشغل CD", L"CD-плеер", L"CD-Player",
-			L"Leitor de CD", L"CD-speler", L"Odtwarzacz CD", L"CD oynatici");
+			L"Leitor de CD", L"CD-speler", L"Odtwarzacz CD", L"CD oynatıcı");
 	case PAL_WIN_PLAYLIST:
-		return LL14(L"プレイリスト画面", L"Playlist window", L"Fenetre playlist", L"Finestra playlist", L"Ventana de lista",
+		return LL14(L"プレイリスト画面", L"Playlist window", L"Fenêtre playlist", L"Finestra playlist", L"Ventana de lista",
 			L"재생목록 창", L"播放列表窗口", L"نافذة قائمة التشغيل", L"Окно плейлиста", L"Playlist-Fenster",
 			L"Janela de playlist", L"Afspeellijstvenster", L"Okno listy", L"Liste penceresi");
 	case PAL_WIN_OGGHELP:
 		return LL14(L"ファルコム画面の操作ガイド", L"Falcom view operation guide", L"Guide de la vue Falcom", L"Guida della vista Falcom", L"Guia de la vista Falcom",
 			L"팔콤 화면 조작 가이드", L"Falcom 界面操作指南", L"دليل تشغيل شاشة Falcom", L"Руководство по экрану Falcom", L"Falcom-Ansicht Anleitung",
-			L"Guia da tela Falcom", L"Handleiding Falcom-scherm", L"Przewodnik ekranu Falcom", L"Falcom ekrani kilavuzu");
+			L"Guia da tela Falcom", L"Handleiding Falcom-scherm", L"Przewodnik ekranu Falcom", L"Falcom ekrani kılavuzu");
 	case PAL_WIN_SASAMI_TEXT:
 		return LL14(L"SASAMI テキスト", L"SASAMI Text", L"Texte SASAMI", L"Testo SASAMI", L"Texto SASAMI",
 			L"SASAMI 텍스트", L"SASAMI 文本", L"نص SASAMI", L"Текст SASAMI", L"SASAMI Text",
@@ -431,7 +431,7 @@ CString PalBuildShortcutText()
 	CString s;
 	s += LL14(L"メディアプレイヤー ショートカット一覧", L"Media Player shortcuts", L"Raccourcis du lecteur", L"Scorciatoie del player", L"Atajos del reproductor",
 		L"미디어 플레이어 단축키", L"媒体播放器快捷键", L"اختصارات مشغل الوسائط", L"Горячие клавиши плеера", L"Media-Player-Tastenkuerzel",
-		L"Atalhos do player", L"Sneltoetsen mediaspeler", L"Skroty odtwarzacza", L"Medya oynatici kisayollari");
+		L"Atalhos do player", L"Sneltoetsen mediaspeler", L"Skroty odtwarzacza", L"Medya oynatıcı kisayollari");
 	s += L"\r\n";
 	s += L"Ctrl+K\t";
 	s += LL14(L"コマンドパレット", L"Command palette", L"Palette de commandes", L"Palette comandi", L"Paleta de comandos",
@@ -440,7 +440,7 @@ CString PalBuildShortcutText()
 	s += L"\r\n?\t";
 	s += LL14(L"操作ガイド", L"Operation guide", L"Guide d'utilisation", L"Guida operativa", L"Guia de operacion",
 		L"조작 가이드", L"操作指南", L"دليل التشغيل", L"Руководство", L"Bedienungsanleitung",
-		L"Guia de operacao", L"Handleiding", L"Przewodnik", L"Islem kilavuzu");
+		L"Guia de operacao", L"Handleiding", L"Przewodnik", L"İşlem kılavuzu");
 	s += L"\r\nSpace\t";
 	s += LL14(L"再生 / 一時停止", L"Play / Pause", L"Lecture / Pause", L"Riproduci / Pausa", L"Reproducir / Pausa",
 		L"재생 / 일시정지", L"播放 / 暂停", L"تشغيل / إيقاف مؤقت", L"Воспроизведение / Пауза", L"Wiedergabe / Pause",
@@ -454,8 +454,8 @@ CString PalBuildShortcutText()
 		L"큐로 점프", L"跳转到标记", L"الانتقال إلى الإشارة", L"Перейти к метке", L"Zu Cue springen",
 		L"Ir para o cue", L"Naar cue", L"Skocz do cue", L"Cue'ya atla");
 	s += L"\r\n0\t";
-	s += LL14(L"簡易3D の視点リセット", L"Reset Soft 3D view", L"Reinitialiser la vue 3D", L"Reimposta vista Soft 3D", L"Restablecer vista Soft 3D",
-		L"간이 3D 시점 초기화", L"重置简易3D视角", L"إعادة ضبط عرض 3D المبسط", L"Сбросить вид Soft 3D", L"Soft-3D-Ansicht zuruecksetzen",
+	s += LL14(L"簡易3D の視点リセット", L"Reset Soft 3D view", L"Réinitialiser la vue 3D", L"Reimposta vista Soft 3D", L"Restablecer vista Soft 3D",
+		L"간이 3D 시점 초기화", L"重置简易3D视角", L"إعادة ضبط عرض 3D المبسط", L"Сбросить вид Soft 3D", L"Soft-3D-Ansicht zurücksetzen",
 		L"Redefinir vista Soft 3D", L"Soft 3D-weergave resetten", L"Resetuj widok Soft 3D", L"Soft 3B gorunumunu sifirla");
 	s += L"\r\nEnter\t";
 	s += LL14(L"検索欄では次の候補へ", L"Next match in the search box", L"Occurrence suivante", L"Prossima corrispondenza", L"Siguiente coincidencia",
@@ -464,17 +464,17 @@ CString PalBuildShortcutText()
 	s += L"\r\nDelete\t";
 	s += LL14(L"リストから外す", L"Remove from the list", L"Retirer de la liste", L"Rimuovi dall'elenco", L"Quitar de la lista",
 		L"목록에서 제거", L"从列表移除", L"إزالة من القائمة", L"Убрать из списка", L"Aus der Liste entfernen",
-		L"Remover da lista", L"Uit de lijst", L"Usun z listy", L"Listeden cikar");
+		L"Remover da lista", L"Uit de lijst", L"Usuń z listy", L"Listeden cikar");
 	s += L"\r\nCtrl+A\t";
-	s += LL14(L"全選択", L"Select all", L"Tout selectionner", L"Seleziona tutto", L"Seleccionar todo",
-		L"모두 선택", L"全选", L"تحديد الكل", L"Выбрать все", L"Alles auswaehlen",
-		L"Selecionar tudo", L"Alles selecteren", L"Zaznacz wszystko", L"Tumunu sec");
+	s += LL14(L"全選択", L"Select all", L"Tout sélectionner", L"Seleziona tutto", L"Seleccionar todo",
+		L"모두 선택", L"全选", L"تحديد الكل", L"Выбрать все", L"Alles auswählen",
+		L"Selecionar tudo", L"Alles selecteren", L"Zaznacz wszystko", L"Tümünü seç");
 	s += L"\r\nCtrl+C / X / V\t";
 	s += LL14(L"行のコピー / 切り取り / 貼り付け", L"Copy / cut / paste rows", L"Copier / couper / coller", L"Copia / taglia / incolla", L"Copiar / cortar / pegar",
-		L"행 복사 / 잘라내기 / 붙여넣기", L"复制 / 剪切 / 粘贴行", L"نسخ / قص / لصق الصفوف", L"Копия / вырезать / вставка", L"Zeilen kopieren / ausschneiden / einfuegen",
-		L"Copiar / recortar / colar linhas", L"Rijen kopieren / knippen / plakken", L"Kopiuj / wytnij / wklej wiersze", L"Satir kopyala / kes / yapistir");
+		L"행 복사 / 잘라내기 / 붙여넣기", L"复制 / 剪切 / 粘贴行", L"نسخ / قص / لصق الصفوف", L"Копия / вырезать / вставка", L"Zeilen kopieren / ausschneiden / einfügen",
+		L"Copiar / recortar / colar linhas", L"Rijen kopieren / knippen / plakken", L"Kopiuj / wytnij / wklej wiersze", L"Satir kopyala / kes / yapıştır");
 	s += L"\r\nCtrl+Z / Y\t";
-	s += LL14(L"元に戻す / やり直し", L"Undo / redo", L"Annuler / retablir", L"Annulla / ripeti", L"Deshacer / rehacer",
+	s += LL14(L"元に戻す / やり直し", L"Undo / redo", L"Annuler / rétablir", L"Annulla / ripeti", L"Deshacer / rehacer",
 		L"실행 취소 / 다시 실행", L"撤销 / 重做", L"تراجع / إعادة", L"Отмена / повтор", L"Rueckgaengig / Wiederholen",
 		L"Desfazer / refazer", L"Ongedaan / opnieuw", L"Cofnij / ponow", L"Geri al / yinele");
 	s += L"\r\n";
@@ -587,12 +587,12 @@ BOOL CMpCommandPaletteDlg::OnInitDialog()
 		L"명령 팔레트", L"命令面板", L"لوحة الأوامر", L"Палитра команд", L"Befehlspalette",
 		L"Paleta de comandos", L"Opdrachtpalet", L"Paleta polecen", L"Komut paleti"));
 	SetDlgItemText(IDC_CMDPAL_RUN, LL14(
-		L"実行", L"Run", L"Executer", L"Esegui", L"Ejecutar",
+		L"実行", L"Run", L"Exécuter", L"Esegui", L"Ejecutar",
 		L"실행", L"执行", L"تشغيل", L"Запуск", L"Ausfuehren",
-		L"Executar", L"Uitvoeren", L"Uruchom", L"Calistir"));
+		L"Executar", L"Uitvoeren", L"Uruchom", L"Çalıştır"));
 	SetDlgItemText(IDC_CMDPAL_CLOSE, LL14(
 		L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar",
-		L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schliessen",
+		L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen",
 		L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 
 	m_run.SetAeroMode(FALSE);
@@ -620,22 +620,22 @@ BOOL CMpCommandPaletteDlg::OnInitDialog()
 		L"Digite para filtrar. Enter executa, Esc fecha.",
 		L"Typ om te filteren. Enter voert uit, Esc sluit.",
 		L"Wpisz, aby filtrowac. Enter uruchamia, Esc zamyka.",
-		L"Filtrelemek icin yazin. Enter calistirir, Esc kapatir."));
+		L"Filtrelemek için yazin. Enter çalıştırir, Esc kapatir."));
 	m_tooltip.AddTool(&m_run, LL14(
 		L"選択したコマンドを実行します。",
 		L"Run the selected command.",
-		L"Executer la commande selectionnee.",
+		L"Exécuter la commande sélectionnée.",
 		L"Esegui il comando selezionato.",
 		L"Ejecutar el comando seleccionado.",
 		L"선택한 명령을 실행합니다.",
 		L"执行所选命令。",
 		L"تشغيل الأمر المحدد.",
 		L"Выполнить выбранную команду.",
-		L"Ausgewaehlten Befehl ausfuehren.",
+		L"Ausgewählten Befehl ausfuehren.",
 		L"Executar o comando selecionado.",
 		L"Geselecteerde opdracht uitvoeren.",
 		L"Uruchom wybrane polecenie.",
-		L"Secili komutu calistir."));
+		L"Seçili komutu çalıştır."));
 	m_tooltip.AddTool(&m_close, LL14(
 		L"パレットを閉じます。",
 		L"Close the palette.",
@@ -646,7 +646,7 @@ BOOL CMpCommandPaletteDlg::OnInitDialog()
 		L"关闭命令面板。",
 		L"إغلاق اللوحة.",
 		L"Закрыть палитру.",
-		L"Palette schliessen.",
+		L"Palette schließen.",
 		L"Fechar a paleta.",
 		L"Palet sluiten.",
 		L"Zamknij palete.",

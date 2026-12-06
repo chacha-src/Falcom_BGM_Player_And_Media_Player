@@ -1,0 +1,74 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>用 VST 音源播放 .mid</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/vst-midi.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/vst-midi.htm">English</a> &nbsp;|&nbsp; <a href="../fr/vst-midi.htm">Français</a> &nbsp;|&nbsp; <a href="../it/vst-midi.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/vst-midi.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/vst-midi.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/vst-midi.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/vst-midi.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/vst-midi.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/vst-midi.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/vst-midi.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/vst-midi.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/vst-midi.htm">Türkçe</a></div>
+
+<h1>用 VST 音源播放 .mid</h1>
+
+<p class="lead">放进播放列表的 .mid（以及 .midi / .kar / .rmi），可以用 SOUND Canvas VA、S-YXG50 这类 VST 音源来演奏。这与从键盘实时弹奏的 <a href="vst.htm">用 VST 宿主播放音源</a> 不同，是「用 VST 来演奏曲子文件」的设置。</p>
+<div class="shot">
+<img src="../img/vst-host.png" alt="VST 宿主中的 MIDI 输入与声部">
+<p class="cap">VST 宿主中的 MIDI 输入与声部</p>
+</div>
+<h2>准备（渲染设置）</h2>
+<ol>
+<li>打开 <a href="render.htm">渲染设置</a>。</li>
+<li>在「MIDI 播放」中选择 <b>VST 优先</b>（若仍保持 KPI 优先，就不会走到 VST 一侧）。</li>
+<li>在「GS VST」中指定 GS 用音源（如 SC-VA）的文件或文件夹。</li>
+<li>在「XG VST」中指定 XG 用音源（如 S-YXG50）。</li>
+<li>必要时用「重新」再查找一次插件。有时会出现「正在搜索 VST 插件…」的等待画面。</li>
+</ol>
+<h2>用 GS 还是用 XG</h2>
+<ul>
+<li>曲子里若有 <b>XG System On</b>（XG 复位）→ <b>XG VST</b></li>
+<li>若没有 → <b>GS VST</b></li>
+<li>只指定了其中一边时，GS 和 XG 都用指定的那一边来播放。</li>
+<li>两边都空着时，使用 Windows 的 MIDI 输出。因为没有音源，本播放器这一侧是无声的，但曲子仍会走到结尾。</li>
+</ul>
+<h2>32 个声部（Port A / Port B）</h2>
+<p>32 声部的曲子，前 16 个声部和后 16 个声部用不同的音源来演奏。哪个声部是鼓，遵从曲子的指定。<a href="midi-monitor.htm">MIDI 监视器</a> 的 A01–A16 / B01–B16 也是同样的分法。</p>
+<h2>试着播放</h2>
+<ol>
+<li>把 .mid 文件放进播放列表。</li>
+<li>双击（或按播放）。</li>
+<li>若条幅上出现 <code>file:mid VST (32)</code> 或 <code>file:mid VST (64)</code> 这样的字样，就是经由 VST 在响。没有 VST 时会变成 <code>file:mid MIDI Mapper</code>。</li>
+<li>播放开始之后（或 <a href="crossfade.htm">连续播放交叉淡化</a> 开始预读之后），播放列表的标记上会附上绿色的 <b>LR</b>（等）。MIDI 只看文件头无法知道通道，因此要在打开之后才确定。</li>
+</ol>
+<p>演奏时间会把速度的变化也算进去。曲子后面有时会留下一点余韵。</p>
+<h2>看演奏的样子</h2>
+<p>正在演奏时打开 <a href="midi-monitor.htm">MIDI 监视器</a>，可以实时看到 32 个声部的音色、音量和效果。与 <a href="pianoroll.htm">用钢琴卷帘看声音</a> 并排打开会很方便。</p>
+<h2>本体是 x64，插件一侧的差别在 ogghost32</h2>
+<p>播放器本体是 x64。64 位 VST（如 SC-VA x64）由本体直接读取，只有 32 位 VST 会启动 x86 的 IPC。项目名是 KpiHost32，文件名是 <code>ogghost32.exe</code>。请放在与可执行文件相同的位置。若出现「无法打开宿主」，请先看它在不在。机制与 <a href="kpi.htm">用 KPI 插件增加支持格式</a> 相同。</p>
+<h2>与 VST 宿主的不同</h2>
+<table class="grid">
+<tr><th></th><th>本页（播放 .mid）</th><th>VST 宿主</th></tr>
+<tr><td>目的</td><td>播放列表中的 SMF</td><td>从键盘实时演奏</td></tr>
+<tr><td>打开方法</td><td>渲染设置里的 GS/XG VST</td><td>底栏的「VST」按钮</td></tr>
+<tr><td>设置所在的位置</td><td>GS VST / XG VST / VST 优先</td><td>接线画布与预设</td></tr>
+</table>
+<div class="tip"><span class="label">提示</span>
+<p>项目文件夹里没有 .mid 时，有时会提示「找不到 MIDI。请把 .mid 导出到同一文件夹。」</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>若出现「无法打开 VST MIDI。」，请依次确认指定 DLL 的路径、32 位与 64 位是否不一致，以及 <code>ogghost32.exe</code> 是否存在。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="render.htm">渲染设置</a></li><li><a href="midi-monitor.htm">FM/MIDI 监视器</a></li><li><a href="vst.htm">用 VST 宿主播放音源</a></li><li><a href="kpi.htm">用 KPI 插件增加支持格式</a></li><li><a href="playlist.htm">使用播放列表</a></li><li><a href="crossfade.htm">连续播放交叉淡化</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="vst.htm">用 VST 宿主播放音源</a></span>
+<span class="next">下一页: <a href="remote.htm">用手机或电脑来操作</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

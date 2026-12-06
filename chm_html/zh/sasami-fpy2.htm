@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .fpy2 — 相对 .fpy 的差异</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/sasami-fpy2.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-fpy2.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-fpy2.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-fpy2.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-fpy2.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-fpy2.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/sasami-fpy2.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-fpy2.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-fpy2.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-fpy2.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-fpy2.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-fpy2.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-fpy2.htm">Türkçe</a></div>
+
+<h1>SASAMI .fpy2 — 相对 .fpy 的差异</h1>
+
+<p class="lead">.fpy2 与经典 .fpy 的通道布置和 3 字节命令相同。不同的是文件头的版本、嵌套循环、追加的 opcode、Misao PCM 轨道、宏的尾部。基础命令请看 <a href="sasami-fpy.htm">.fpy 命令</a>。</p>
+<h2>文件头的不同</h2>
+<ul>
+<li>扩展名是 <code>.fpy2</code>，或者 versionWord（0x1C）为 2。</li>
+<li>循环嵌套最多 16 层（经典假定为 1 层）。</li>
+<li>文件末尾若有 <code>FPY2MACR</code>，就是 <code>@MACRO</code> 定义。</li>
+</ul>
+<h2>追加的、以及含义会变的命令</h2>
+<table class="grid">
+<tr><th>cmd</th><th>名称</th><th>操作数</th><th>作用 / Composer</th></tr>
+<tr><td>13 / 14</td><td>循环</td><td>次数 / 返回位置</td><td>嵌套 2 层以上也用栈来转。<code>|:n</code> 的嵌套，或原生的 <code>｛:n ｝:</code>。</td></tr>
+<tr><td>23</td><td>EX1–4</td><td>b1=1..4，b2=数据</td><td><code>@EX1</code>..<code>@EX4</code>。若是 SSG，EX1＝噪声周期 $06，EX2＝混音器 $07。在经典里是 no-op。</td></tr>
+<tr><td>24</td><td>fhokry</td><td>与 FNOTE 相同</td><td>不对前一个音做 key-off 的音符。<code>@LEGATO</code> / <code>@FHOKRY</code>。</td></tr>
+<tr><td>25</td><td>软 VIB/TREM</td><td>b1=mode*128+depth、b2=delay</td><td>mode0=音高，1=音量。在 tick 等待期间是三角波。供手写文件使用。Composer 的 <code>@SVIB</code> / <code>@STREM</code> 不写到这里，而是细分。</td></tr>
+<tr><td>29</td><td>软滑音</td><td>b1=半音+64，b2=glide tick</td><td>供手写使用。<code>@SPORTA</code> 在 Composer 里会细分。</td></tr>
+</table>
+<h2>Misao PCM</h2>
+<p>指针从 0xD0 起共 16 个（字，0x1xxx）。0xF0=1，0xF1=使用的通道数。命令与 FM 相同，是 3 字节一类。</p>
+<table class="grid">
+<tr><th>cmd</th><th>作用</th></tr>
+<tr><td>0</td><td>音符开（关掉前一个音）。b1→MIDI 键，b2=等待</td></tr>
+<tr><td>1</td><td>音符关，然后等待</td></tr>
+<tr><td>2</td><td>程序（PCM 音色号）</td></tr>
+<tr><td>3</td><td>跳转（0xF0 结束）</td></tr>
+<tr><td>9</td><td>速度 T（与 FM 共用）</td></tr>
+<tr><td>10</td><td>等待（不做 key-off）</td></tr>
+<tr><td>11</td><td>音量 CC7</td></tr>
+<tr><td>12</td><td>弯音</td></tr>
+<tr><td>13 / 14</td><td>循环开始 / 结束（可以嵌套）</td></tr>
+<tr><td>18</td><td>微调音高（加到弯音上）</td></tr>
+<tr><td>24</td><td>连奏（不关掉的音符）</td></tr>
+<tr><td>25</td><td>声像</td></tr>
+<tr><td>26</td><td>跳过 b2 个字节</td></tr>
+</table>
+<p>Composer 是 <code>@PCM"路径"</code>。未保存的预览用完整路径；Save As 时复制到 .fpy2 旁边，并改写成相对路径。支持的采样是 wav / mp3 / flac（可以和插件的 programs.txt 一起用）。</p>
+<h2>Composer 选择 .fpy2 的时候</h2>
+<ul>
+<li>循环嵌套为 2 层以上。</li>
+<li><code>@PCM</code>、<code>@EX1</code>..<code>@EX4</code>、<code>@LEGATO</code> / <code>@FHOKRY</code>。</li>
+<li>文本里有原生的 <code>｛:</code>（不展开的软循环）。</li>
+<li><code>@MACRO</code> / <code>@CALL</code>。</li>
+<li><code>@LFO</code> <code>@DETUNE</code> <code>@FLR</code> <code>@FSLR</code>（经典 opcode 本身是有的，但 Composer 会做成 .fpy2）。</li>
+<li>在乐谱里把 Soft loop 保持原生保存的时候。</li>
+</ul>
+<h2>落到经典格式的时候</h2>
+<p><code>@SVIB</code> 一类无论 .fpy 还是 .fpy2，都不用 cmd25/29，而展开成短的 cmd12/11/16 和等待。旧的 SASAMI 也能响。嵌套循环、PCM、EX 和连奏无法展开，因此必须是 .fpy2。</p>
+<div class="tip"><span class="label">提示</span>
+<p>只有 <a href="sasami-fpy.htm">.fpy 的全部</a> 里没有的，才是这一页的差异。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="sasami-composer.htm">作曲「Sasami☆Mi」</a></li><li><a href="sasami-fpy.htm">SASAMI .fpy 命令（全部）</a></li><li><a href="sasami-mpy.htm">SASAMI .mpy 命令（全部）</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — 相对 .mpy 的差异</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — 相对 .mpw2 的差异</a></li><li><a href="kpi.htm">用 KPI 插件增加支持格式</a></li><li><a href="formats.htm">支持格式与支持标题</a></li><li><a href="midi-monitor.htm">FM/MIDI 监视器</a></li><li><a href="vst-midi.htm">用 VST 音源播放 .mid</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="sasami-fpy.htm">SASAMI .fpy 命令（全部）</a></span>
+<span class="next">下一页: <a href="sasami-mpy.htm">SASAMI .mpy 命令（全部）</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

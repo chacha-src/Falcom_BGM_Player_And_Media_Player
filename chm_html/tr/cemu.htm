@@ -1,0 +1,116 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Ekstra: eski makine sesi</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/cemu.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/cemu.htm">English</a> &nbsp;|&nbsp; <a href="../fr/cemu.htm">Français</a> &nbsp;|&nbsp; <a href="../it/cemu.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/cemu.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/cemu.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/cemu.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/cemu.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/cemu.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/cemu.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/cemu.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/cemu.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/cemu.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>Ekstra: eski makine sesi</h1>
+
+<p class="lead">Medya oynatıcı ekranından eski bilgisayar ve arcade kartlarına yönelik müzik verisi (çoğu zip derlemesi) çalınabilen ekstradır. Oyun ekranını çalıştırmak için değil, <b>yalnızca ses</b> bu oynatıcının içinde çalınır. Sıradan parça gibi çalma listesi, konum çubuğu ve ekolayzır kullanılır.</p>
+<h2>Nedir</h2>
+<p>Eski makinelerin bilgisayar gövdesi veya oyun kartının içinde "ses çıkaran parçası" vardı. Bu ekstra o parçanın hareketini taklit ederek o günün parçasını hoparlörden çıkarır. Ekrandaki labirent, yarış ve taktikten ayrı çerçevededir, daha çok "bir çalma yolu daha"na yakın ekstradır.</p>
+<ul>
+<li>Oyunun kendisi çalışmaz. Yalnızca sestir.</li>
+<li>Falcom yapıtlarının kurulum klasöründen okunan BGM'den (<a href="folder-setup.htm">Oyun klasörü ayarı</a>) ayrı yoldur.</li>
+<li>Desteklenen derleme çalma listesine konunca işaret ve parça adı eklenip çalınır.</li>
+<li>CPU ve ses kaynağı tablosu, şu anda çaldığı doğrulanan zip'ler yalnızca. <a href="cemu-pc98.htm">PC-98</a>, <a href="cemu-pc88.htm">PC-88</a>, <a href="cemu-x68k.htm">X68000</a>, <a href="cemu-x1.htm">X1</a>, <a href="cemu-msx.htm">MSX</a>, <a href="cemu-fm7.htm">FM-7</a>, <a href="cemu-pcat.htm">PC/AT</a>, <a href="cemu-arcade.htm">Arcade</a>.</li>
+</ul>
+<h2>Hazırlanacaklar</h2>
+<ol>
+<li>Yürütülebilir dosyayla (oggYSEDbgm vb.) aynı yerde <code>arcdata.zip</code> olması. Bu, "hangi derlemenin hangi makineye yönelik olduğunu" araştıran listedir. Yoksa zip indirilse de parça belirlenemez.</li>
+<li>Yine yürütülebilir dosyanın yakınında <code>data</code> klasörü ve içinde makine başına yer olması (örnek: <code>data\pc98</code>, <code>data\x68k</code>, <code>data\roms</code>).</li>
+<li>Dinlenecek parçanın bulunduğu zip'in o yere konması. Zaten içinde olan olduğu gibi sürüklenir.</li>
+</ol>
+<p>Klasör adları kabaca şu anlama gelir. Hepsi tamam olmasa da elde olan kadarıyla dinlenir.</p>
+<table class="grid">
+<tr><th>Klasör örneği</th><th>Hangi makinenin sesi</th></tr>
+<tr><td><a href="cemu-pc98.htm">pc98 / pc9821</a></td><td>PC-9800. FM TOWNS'ta kataloğu pc98vx olan parça da burada</td></tr>
+<tr><td><a href="cemu-pc88.htm">pc88 / pc88va</a></td><td>PC-8800. VA, V30'dur</td></tr>
+<tr><td><a href="cemu-x68k.htm">x68k</a></td><td>X68000. 68000 ve OPM</td></tr>
+<tr><td><a href="cemu-fm7.htm">fm7</a></td><td>FM-7 (PSG) ve FM77AV (OPN)</td></tr>
+<tr><td><a href="cemu-msx.htm">msx</a> / <a href="cemu-x1.htm">x1</a> / <a href="cemu-pcat.htm">pc</a></td><td>MSX, X1, DOS bilgisayarı (PC/AT)</td></tr>
+<tr><td><a href="cemu-arcade.htm">roms</a></td><td>Arcade kartının sesi</td></tr>
+</table>
+<div class="note"><span class="label">Not</span>
+<p>Arcade <code>roms</code> biçimleri karışıktır. Listede olsa da henüz ses çıkaramayanlar vardır. Çalmazsa o başlığın henüz bu ekstranın konusu dışında olduğunu kabul edin.</p>
+</div>
+<h2>Nasıl dinlenir</h2>
+<ol>
+<li>Medya oynatıcı ekranını açın.</li>
+<li>Dosya Gezgini'nden zip çalma listesine sürüklenip bırakılır veya listede zaten olan satıra çift tıklanır.</li>
+<li>Parça başlarsa başarılıdır. Bir zip'te birden çok parça varsa parça numarası veya adı eklenerek dizilir.</li>
+</ol>
+<p>Çalma sırasında başka müzikle aynı araçlar kullanılır.</p>
+<ul>
+<li><a href="mp-seek.htm">Konum çubuğunu okuma</a> ile yer oynatma</li>
+<li><a href="eq.htm">Ekolayzır ve ortam modelleri</a> ile tını tercihini değiştirme</li>
+<li><a href="tempo-pitch.htm">Tempo ve perdeyi değiştirme</a></li>
+<li><a href="export.htm">Ses dışa aktarma (WAV / mp3 / FLAC)</a> ile dosyada bırakma</li>
+<li><a href="analyzer.htm">Dalga biçimi ve frekans analizörü</a> ve <a href="midi-monitor.htm">MIDI izleyici</a> ile bakma (çalma biçimine göre MIDI izleyici hareket eder)</li>
+</ul>
+<h2>Çalma biçimini seçme (yerleşik ses / MIDI)</h2>
+<p>Başlığa göre şöyle çalma biçimleri seçilebilir. Çalma listesinin satırına sağ tıklanınca ses türü maddesi çıkar.</p>
+<dl>
+<dt>Yerleşik ses çipiyle çalma</dt>
+<dd>O günün bilgisayar ve kartına yakın, elektronik sesin kendisinin çalma biçimidir. İşarete <code>[OPNA]</code>, <code>[OPN]</code>, <code>[OPM]</code> gibi ekler eklenebilir. Adlar parçanın takma adı gibidir, ezberlemek gerekmez. "Oyun havasında elektronik ses" istenince bu taraftır.</dd>
+<dt>MIDI ile çalma</dt>
+<dd>Parçanın yönergesi MIDI olarak çıkar, <a href="vst-midi.htm">.mid dosyasını VST ile çalma</a> veya KPI ses kaynağıyla dinleme yoludur. İşaret <code>[MIDI]</code> olur. Yazılım ses kaynağının tınısıyla dinlemek veya partisyon ve izleyiciyle birleştirmek için uygundur.</dd>
+</dl>
+<p>Hangisinin kullanılabileceği başlığa göre değişir. Seçilemiyorsa o başlığın tuttuğu çalma biçimi yalnızca bir tanedir. Değiştirilince dinlenen parça aynı derlemeyse kendiliğinden yeniden dinlenir.</p>
+<div class="tip"><span class="label">İpucu</span>
+<p>Kararsız kalınırsa önce öntanımlı dinleyin. Elektronik ses tercihse yerleşik, yumuşatmak veya ses kaynağını değiştirmek istenirse MIDI çoğu zaman yeter.</p>
+</div>
+<h2>Falcom BGM'den farkı</h2>
+<table class="grid">
+<tr><th>Madde</th><th>Falcom BGM ekranı çevresi</th><th>Bu ekstra</th></tr>
+<tr><td>Başlıca malzeme</td><td>Oyunun kurulum yerindeki dosya</td><td><code>data</code> altındaki zip derlemesi</td></tr>
+<tr><td>Amaç</td><td>Yapıtın parçasını döngülü dinlemek</td><td>Eski makinenin sesini olduğu gibi tatmak</td></tr>
+<tr><td>Ekran</td><td>Başlık listesinin özel ekranı da kullanılır</td><td>Medya oynatıcının çalma listesi merkezdir</td></tr>
+<tr><td>Ayar</td><td><a href="folder-setup.htm">Oyun klasörü ayarı</a></td><td><code>arcdata.zip</code> ve <code>data</code> klasörü</td></tr>
+</table>
+<h2>İyi gitmeyince</h2>
+<dl>
+<dt>Zip indirilse de çalmıyor veya hata oluyor</dt>
+<dd>Yürütülebilir dosyanın yanında <code>arcdata.zip</code> olup olmadığına ve derlemenin adının listeyle uyup uymadığına bakın. Başka adlı zip veya yalnızca içi değiştirilmiş olan bazen belirlenemez.</dd>
+<dt>Bir an çalıp duruyor / sessiz</dt>
+<dd>Çalma biçimini (yerleşik / MIDI) değiştirin. MIDI ise <a href="render.htm">İşleme ayarları</a>ndaki ses kaynağı tercihine ve VST / KPI hazırlığına da bakın.</dd>
+<dt>Arcade parçası hiç çıkmıyor</dt>
+<dd>Bu ekstranın henüz desteklemediği kart olabilir. Bilgisayar türünden (PC-98 veya X68000 gibi) denemek anlaşılırdır.</dd>
+<dt>Kapanış veya parça değişiminde kararsızlaşıyor</dt>
+<dd>Çalmayı durdurup pencereyi kapatmak güvenlidir. En yeni sürüme güncellenince serbest bırakma çevresindeki aksaklık düzelmiş olabilir. <a href="update.htm">Güncelleme denetimi</a>ne de bakın.</dd>
+</dl>
+<div class="note"><span class="label">Not</span>
+<p>Bu ekstra "eski yazılımların tümü çalar" diye söz vermez. Listede olup ses çıkmayan, yarıya kadar ilerleyenler vardır. Oynanabilen aralık sürüme göre genişler.</p>
+</div>
+<div class="tip"><span class="label">İpucu</span>
+<p>Sıradan müzik dosyası gibi çalma listesine dizilip boşluksuz çalma ve çapraz geçiş havası denenebilir. Parçanın bitiş biçimi başlığa göre değiştiği için döngü duygusu <a href="details.htm">Çalma ayrıntıları</a>na ve parçanın kendi kuruluşuna bağlıdır.</p>
+</div>
+<h2>Katkı</h2>
+<p>Bu ekstranın ses çevresinde şu çalışmalardan yararlanılmıştır. Buraya sığmayanlar da vardır. Yazarlara teşekkürler.</p>
+<ul>
+<li>Neko Project II / np2kai (NP2 developer team) — PC-98 türünün CPU çevresi</li>
+<li>Musashi (Karl Stenerud) — 68000 türünün CPU çevresi</li>
+<li>fmgen (cisc) — FM ses kaynağı çevresi</li>
+<li>ymfm (Aaron Giles) — YM türü ses çipleri çevresi</li>
+<li>MAME ve yazarların çalışmaları (ses çipi, CPU vb. çoğu BSD türü)</li>
+<li>Parça listesi verisi hoot türü katalog biçimine başvurur</li>
+</ul>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="games.htm">Ekstra oyunlar</a></li><li><a href="formats.htm">Desteklenen biçimler ve yapıtlar</a></li><li><a href="cemu-pc98.htm">CEmu：PC-98</a></li><li><a href="cemu-pc88.htm">CEmu：PC-88</a></li><li><a href="cemu-arcade.htm">CEmu: Arcade</a></li><li><a href="playlist.htm">Çalma listesini kullanma</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="race.htm">Ekstra: hava yarışı</a></span>
+<span class="next">Sonraki: <a href="tactics.htm">Tam taktik oyunu "Raira X"</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

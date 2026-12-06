@@ -1,0 +1,63 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>연속 재생 크로스페이드</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">목차</a></div>
+<div class="langbar"><a href="../ja/crossfade.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/crossfade.htm">English</a> &nbsp;|&nbsp; <a href="../fr/crossfade.htm">Français</a> &nbsp;|&nbsp; <a href="../it/crossfade.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/crossfade.htm">Español</a> &nbsp;|&nbsp; <b>한국어</b> &nbsp;|&nbsp; <a href="../zh/crossfade.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/crossfade.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/crossfade.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/crossfade.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/crossfade.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/crossfade.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/crossfade.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/crossfade.htm">Türkçe</a></div>
+
+<h1>연속 재생 크로스페이드</h1>
+
+<p class="lead">연속 재생이 켜져 있을 때, 곡의 끝에서 다음 곡을 지정한 초만큼 겹쳐 자연스럽게 전환할 수 있습니다. 파티에서 계속 틀어 두고 싶을 때나 곡 사이의 무음이 거슬릴 때 효과가 있습니다.</p>
+<h2>사용 방법</h2>
+<ol>
+<li><a href="mp-transport.htm">재생과 정지, 음량</a>의 「연속 재생」을 켭니다. 이것이 전제입니다.</li>
+<li>크로스페이드 확인란을 선택합니다. 메인 화면과 미디어 플레이어 화면 어디에서나 설정할 수 있습니다.</li>
+<li>겹치는 초를 넣습니다. 소수점도 사용할 수 있습니다. 기본값은 5.00초입니다.</li>
+<li>그대로 듣고 있으면 곡의 끝에서 다음 곡이 겹쳐 옵니다.</li>
+</ol>
+<h2>곡을 잇는 방법</h2>
+<ul>
+<li>곡의 끝이 가까워지면 다음 곡을 뒤에서 살짝 엽니다.</li>
+<li>지정한 초 동안 현재 곡과 다음 곡을 매끄럽게 섞습니다. 어느 쪽도 너무 작아지지 않으므로 음량이 꺼지지 않습니다.</li>
+<li>섞기가 끝나면 다음 곡이 본편 재생이 됩니다. 이때 재생 목록의 ♪, 재킷, 시간이나 태그 칸도 갱신됩니다.</li>
+<li>채널 표시(초록 <b>MONO</b> / <b>LR</b> / <b>2.1</b>…)도 다음 곡을 뒤에서 연 시점에 확정되어 목록에 붙습니다. VST MIDI나 m4a처럼 헤더만으로는 알 수 없는 형식도 일반 재생과 같이 표시가 나옵니다.</li>
+<li>동영상 행이나 재생할 수 없는 행은 건너뛰고 다음 오디오 곡으로 진행합니다.</li>
+</ul>
+<h2>내보내기 크로스페이드와의 차이</h2>
+<table class="grid">
+<tr><th></th><th>연속 재생 크로스페이드</th><th>내보내기 크로스페이드</th></tr>
+<tr><td>목적</td><td>듣고 있을 때 끊김을 없앱니다</td><td>하나의 파일로 이어 저장합니다</td></tr>
+<tr><td>설정 위치</td><td>메인／미디어 플레이어의 확인란과 초</td><td><a href="export.htm">오디오 내보내기(WAV / mp3 / FLAC)</a> 안</td></tr>
+<tr><td>결과</td><td>그 자리의 소리만 바뀝니다</td><td>파일이 만들어집니다</td></tr>
+</table>
+<h2>이은 소리를 그대로 녹음하고 싶을 때</h2>
+<p><a href="wav-save.htm">WAV로 저장</a>과 함께 사용하면 「확인용」 모드가 됩니다.</p>
+<ul>
+<li>처음에 재생한 곡 이름의 WAV 파일에 그대로 이어서 기록합니다.</li>
+<li>출력은 고음질 WAV로 고정됩니다. 들리는 소리를 그대로 남긴 것입니다.</li>
+<li>정지하면 그 파일이 확정됩니다.</li>
+</ul>
+<div class="tip"><span class="label">힌트</span>
+<p>곡끼리의 연결을 좋게 하고 싶을 때는 <a href="bpm.htm">BPM 재기</a>로 템포를 잰 뒤 크로스페이드 초에 반영하면 박이 맞은 채로 넘어가기 쉽습니다. <a href="tools.htm">부속 도구 모음</a>의 「키 확정／Camelot 상성」으로 조의 상성이 좋은 곡을 다음에 두는 것도 효과적입니다.</p>
+</div>
+<div class="note"><span class="label">참고</span>
+<p>크로스페이드 중에는 2곡 분량의 소리를 만들므로 오래된 컴퓨터에서는 조금 무거워질 수 있습니다. 소리가 끊기면 <a href="render.htm">렌더링 설정</a>에서 버퍼를 크게 해 보십시오.</p>
+</div>
+<div class="related"><span class="label">함께 보기</span><ul><li><a href="mp-transport.htm">재생과 정지, 음량</a></li><li><a href="export.htm">오디오 내보내기(WAV / mp3 / FLAC)</a></li><li><a href="wav-save.htm">WAV로 저장</a></li><li><a href="bpm.htm">BPM 재기</a></li><li><a href="render.htm">렌더링 설정</a></li><li><a href="playlist.htm">재생 목록 사용</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 이전: <a href="tempo-pitch.htm">템포와 피치 바꾸기</a></span>
+<span class="next">다음: <a href="details.htm">재생 상세</a> &#187;</span>
+<span class="up"><a href="index.htm">목차</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">미디어 플레이어 「Raira」 (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

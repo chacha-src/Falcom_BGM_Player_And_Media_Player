@@ -13,7 +13,7 @@ BOOL KpiInstall_DownloadAndExtract(LPCTSTR exeDir, KpiInstallProgressFn progress
 // KPI があるのに gs.wopn / xg.wopn / programs.txt / host32/64 が無いときも補完する。
 // wav / YM2608 リズム ROM / c86ctl は出さない。専用 kbsasami.zip は使わない。
 // DL は kbsasami.kpi 無し、サイドカー欠落、host 欠落、または ZIP が exe より新しいとき（Fmpmd と共有・1回）。
-// 失敗は無言。plug() 前に呼べば DLL ロック無し。
+// 失敗は無言。plug() 完了後（FreeLibrary 後）に呼ぶ。キャッシュと競合しない。
 BOOL KpiInstall_SilentUpdateKbsasami(LPCTSTR exeDir);
 
 // 起動時サイレント: 既存 fmpmd があるときだけ DLL 補正。ZIP 全展開はしない。

@@ -337,7 +337,7 @@ CString MpSmart_UiLabel(const MpSmartRule& r)
 	if (onlyUnplayed
 		|| _tcsicmp(r.name, _T("Unplayed")) == 0
 		|| _tcscmp(r.name, L"未再生") == 0)
-		return LL14(L"未再生", L"Unplayed", L"Non joues", L"Non riprodotti", L"No reproducidos", L"미재생", L"未播放", L"غير مشغّل", L"Неигранные", L"Ungespielt", L"Nao tocados", L"Ongespeeld", L"Nieodtworzone", L"Oynatilmamis");
+		return LL14(L"未再生", L"Unplayed", L"Non joues", L"Non riprodotti", L"No reproducidos", L"미재생", L"未播放", L"غير مشغّل", L"Неигранные", L"Ungespielt", L"Não tocados", L"Ongespeeld", L"Nieodtwórzone", L"Oynatilmamis");
 	if (onlyMissing
 		|| _tcsicmp(r.name, _T("Missing")) == 0
 		|| _tcscmp(r.name, L"欠損") == 0)

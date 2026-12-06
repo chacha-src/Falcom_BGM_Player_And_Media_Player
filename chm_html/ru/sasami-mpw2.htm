@@ -1,0 +1,51 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .mpw2 — отличия от .mpy</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Содержание</a></div>
+<div class="langbar"><a href="../ja/sasami-mpw2.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpw2.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpw2.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpw2.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpw2.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mpw2.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mpw2.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mpw2.htm">العربية</a> &nbsp;|&nbsp; <b>Русский</b> &nbsp;|&nbsp; <a href="../de/sasami-mpw2.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpw2.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mpw2.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mpw2.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mpw2.htm">Türkçe</a></div>
+
+<h1>SASAMI .mpw2 — отличия от .mpy</h1>
+
+<p class="lead">Номера команд потока у .mpw2 те же, что в <a href="sasami-mpy.htm">командах .mpy</a>. Отличаются начало файла, таблица дорожек и то, что вложенный цикл можно хранить как есть. VST и макросы — в <a href="sasami-mpsmv.htm">.mpsmv</a>.</p>
+<h2>Чем отличается заголовок</h2>
+<ul>
+<li>В начале <code>EE EE EE CR LF</code> и ASCII <code>SASAMI MPY Ver2.2</code>.</li>
+<li>Таблица дорожек — с 0x200: адрес 24 бит и 1 байт part. Не больше 64.</li>
+<li>0x82 — dualPort (1 включает cmd38, который пользуется портом 2). 0x83 = 1 (wide).</li>
+<li>Название лежит там же, где у .mpy, с 0x160.</li>
+</ul>
+<h2>Что в потоке не меняется</h2>
+<p>Адрес перехода cmd10 / cmd24 — те же абсолютные 16 бит (0x1xxx), что у .mpy. 24 бита только у таблицы дорожек. Если читать переход как 24 бит, цикл ломается.</p>
+<h2>Вложенный цикл</h2>
+<p>Стек cmd23/24 — до 16 уровней. Composer пишет <b>.mpw2</b>, если вложение <code>|:n</code> глубже одного уровня. Один уровень и в .mpy звучит так же.</p>
+<h2>Двойной порт</h2>
+<p>cmd38 отправляет эту дорожку и дальше на порт 2. Если в заголовке 0x82 стоит 0, порт 2 не открывается. В тексте этому отвечает <code>[port:ch]</code>.</p>
+<h2>Когда Composer выбирает .mpw2</h2>
+<ul>
+<li>В MIDI вложенность цикла ≥ 2.</li>
+<li>Нет VST, <code>@CC</code>, родной записи <code>｛:</code> и <code>@MACRO</code>.</li>
+<li>Сохранение со стана, где больше 32 каналов или включён dual port.</li>
+</ul>
+<p><code>@SVIB</code> / <code>@STREM</code> / <code>@SPAN</code> / <code>@SPORTA</code> и в .mpw2 разворачиваются в классические команды. Плеер умеет читать cmd46/47, Composer их не выдаёт.</p>
+<div class="tip"><span class="label">Совет</span>
+<p>Инструмент преобразования SMF (55map / 88map / XG и другие) и у .mpy, и у .mpw2 — один и тот же <code>kbsasami.midimode</code>.</p>
+</div>
+<div class="related"><span class="label">См. также</span><ul><li><a href="sasami-composer.htm">Композитор Sasami☆Mi</a></li><li><a href="sasami-fpy.htm">Команды SASAMI .fpy (все)</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — отличия от .fpy</a></li><li><a href="sasami-mpy.htm">Команды SASAMI .mpy (все)</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — отличия от .mpw2</a></li><li><a href="kpi.htm">Больше форматов через плагины KPI</a></li><li><a href="formats.htm">Форматы и игры</a></li><li><a href="midi-monitor.htm">Монитор FM/MIDI</a></li><li><a href="vst-midi.htm">Воспроизведение .mid через VST</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Назад: <a href="sasami-mpy.htm">Команды SASAMI .mpy (все)</a></span>
+<span class="next">Далее: <a href="sasami-mpsmv.htm">SASAMI .mpsmv — отличия от .mpw2</a> &#187;</span>
+<span class="up"><a href="index.htm">Содержание</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Медиаплеер «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

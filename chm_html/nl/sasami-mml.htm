@@ -1,0 +1,127 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="nl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI-MML (MICP-standaard)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhoud</a></div>
+<div class="langbar"><a href="../ja/sasami-mml.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mml.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mml.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mml.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mml.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mml.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mml.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mml.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mml.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mml.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mml.htm">Português</a> &nbsp;|&nbsp; <b>Nederlands</b> &nbsp;|&nbsp; <a href="../pl/sasami-mml.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mml.htm">Türkçe</a></div>
+
+<h1>SASAMI-MML (MICP-standaard)</h1>
+
+<p class="lead">Dit is de schrijfwijze van MICP in de Help SASAMIM.HLP (2000) van de Windows-versie van Sasami☆Mi. Toonladder, partijen, standaardcommando’s, drums en korte voorbeelden staan hier bij elkaar. @ en $, en de getaltabel van de toonhoogte, staan in <a href="sasami-mml-ext.htm">Uitgebreide commando’s</a>. Welk bestand het vanuit tekst wordt, staat in <a href="sasami-composer.htm">SASAMI Composer</a>.</p>
+<h2>Toonladder en nootlengte</h2>
+<p>Octaaf 1 is het laagst, 8 het hoogst. De beginwaarde is 4. Schrijft u een lengte achter de nootnaam, dan overschrijft die alleen voor die toon <code>L</code>. <code>C4</code> is hetzelfde als <code>L4C</code>.</p>
+<table class="grid">
+<tr><th>Schrijfwijze</th><th>Toon</th></tr>
+<tr><td><code>C</code></td><td>do</td></tr>
+<tr><td><code>C+</code> of <code>D-</code></td><td>do-kruis / re-mol</td></tr>
+<tr><td><code>D</code></td><td>re</td></tr>
+<tr><td><code>D+</code> of <code>E-</code></td><td>re-kruis / mi-mol</td></tr>
+<tr><td><code>E</code></td><td>mi</td></tr>
+<tr><td><code>F</code></td><td>fa</td></tr>
+<tr><td><code>F+</code> of <code>G-</code></td><td>fa-kruis / sol-mol</td></tr>
+<tr><td><code>G</code></td><td>sol</td></tr>
+<tr><td><code>G+</code> of <code>A-</code></td><td>sol-kruis / la-mol</td></tr>
+<tr><td><code>A</code></td><td>la</td></tr>
+<tr><td><code>A+</code> of <code>B-</code></td><td>la-kruis / si-mol</td></tr>
+<tr><td><code>B</code></td><td>si</td></tr>
+</table>
+<p>De oude Help noteerde dat <code>E+</code> (<code>F-</code>) fa is. De Composer van nu neemt <code>+</code> / <code>#</code> als een halve toon omhoog en <code>-</code> als een halve toon omlaag, en in MIDI is <code>C</code> van o4 noot 60.</p>
+<p>De <code>&amp;</code> meteen na een noot zet in de oude Help de gate op het maximum. Is de volgende toon dezelfde hoogte, dan is het een binding. Voorbeeld: bij <code>q32</code> is <code>C4&amp;</code> gelijk aan <code>q64C4q32</code>, en <code>C4&amp;C4</code> aan <code>q64C4^8R8q32</code>. In de Composer van nu tellen zowel <code>&amp;</code> als <code>^</code> de lengte van de vorige noot erbij.</p>
+<h2>Partijen</h2>
+<p>Met <code>[partij:werk]</code> begint u een kanaal. Werk mag u weglaten; dan wordt een vrij nummer gebruikt. Werk loopt van 1 tot en met 63, en hetzelfde nummer stapelt u niet.</p>
+<ul>
+<li>1 tot en met 16 …… poort A van MIDI.</li>
+<li>17 tot en met 32 …… poort B van MIDI. In de oude Help ongeldig buiten de 32-kanaalsmodus.</li>
+<li>Wilt u tonen op dezelfde partij stapelen, dan verandert u het werk en zet u hetzelfde partijnummer naast elkaar.</li>
+</ul>
+<pre class="fig">[2:1] C4
+[2:2] E4
+[2:3] G4
+
+[2] C4
+[2] E4
+[2] G4</pre>
+<p>Hierboven is beide keren het akkoord do-mi-sol. De Composer van nu leest ook <code>#n</code> (begint bij 1). Commentaar loopt vanaf <code>;</code> tot het einde van de regel, of is <code>//</code>.</p>
+<h2>Standaardcommando’s</h2>
+<p>De oude Help schrijft hoofdletters in halve breedte voor. Bereik en beginwaarde zijn zoals daar vermeld. Helemaal rechts staat of de tekst-Composer van nu er een gebeurtenis van maakt.</p>
+<table class="grid">
+<tr><th>Commando</th><th>Bereik</th><th>Begin</th><th>Betekenis</th><th>Nu</th></tr>
+<tr><td><code>T n</code></td><td>40～3000</td><td>—</td><td>Tempo. Hoe groter, hoe sneller. Er is geen relatieve verandering, dus herschrijf het wanneer u het verandert.</td><td>Uitsturen (<code>t</code> mag ook)</td></tr>
+<tr><td><code>O n</code></td><td>1～8</td><td>4</td><td>Octaaf. De toon aan de rand klinkt soms niet.</td><td>Uitsturen (<code>o</code> mag ook. 0 gaat ook door)</td></tr>
+<tr><td><code>L n</code></td><td>1～192</td><td>4</td><td>Nootlengte. Een waarde die deelbaar is door 192. Een triool van een kwart is 4×3, dus <code>L12</code>.</td><td>Uitsturen</td></tr>
+<tr><td><code>! n</code></td><td>1～255</td><td>—</td><td>De numerieke vorm van de nootlengte. Een kwartnoot is 48.</td><td>Alleen de tekens weggooien</td></tr>
+<tr><td><code>R n</code></td><td>1～192</td><td>L</td><td>Rust. Bij weglaten is het L. Een triool is hetzelfde als L.</td><td>Hoofdletter R is een rust. Kleine letter r is wachten</td></tr>
+<tr><td><code>^ n</code></td><td>1～192</td><td>L</td><td>Binding. Houdt de vorige toestand aan gedurende n.</td><td>De vorige noot aanhouden</td></tr>
+<tr><td><code>Q</code> / <code>J</code></td><td>—</td><td>—</td><td>Van Q tot J een eindeloze loop.</td><td>Uitsturen</td></tr>
+<tr><td><code>＞</code></td><td>—</td><td>—</td><td>Het octaaf 1 omhoog.</td><td>Uitsturen</td></tr>
+<tr><td><code>＜</code></td><td>—</td><td>—</td><td>Het octaaf 1 omlaag.</td><td>Uitsturen</td></tr>
+<tr><td><code>P</code></td><td>0～127</td><td>64</td><td>Panning. 0 links, 64 midden, 127 rechts. Per partij.</td><td>Uitsturen. De bijwaarde van <code>P64:85</code> wordt weggegooid</td></tr>
+<tr><td><code>|: n</code> … <code>:|</code></td><td>2～250</td><td>2</td><td>Een loop die geheugen spaart. Herhaalt het aantal keren. Ongeschikt voor een relatieve verandering van de toonhoogte.</td><td>Uitsturen</td></tr>
+<tr><td><code>｛: n</code> … <code>｝:</code></td><td>2～250</td><td>2</td><td>Een uitgevouwen loop. De gegevens groeien met het aantal. Relatieve toonhoogte hoort hier.</td><td>Klassiek vouwt uit. De nieuwe vorm laat het commando staan</td></tr>
+<tr><td><code>(</code> / <code>)</code></td><td>—</td><td>—</td><td>Pedaal aan / uit. Voorbeeld <code>(L16CDE8^2.)</code>.</td><td>Uitsturen (CC64. Hetzelfde als <code>@PEDON</code> / <code>@PEDOFF</code>)</td></tr>
+<tr><td><code>q n</code></td><td>1～64</td><td>64</td><td>Gate. Laat n/64 van de noot klinken, de rest is rust.</td><td>Uitsturen (leest tot 100)</td></tr>
+<tr><td><code>I n</code></td><td>0～127</td><td>—</td><td>GS-reverbsend.</td><td>Als commando laten staan</td></tr>
+<tr><td><code>K n</code></td><td>0～127</td><td>—</td><td>GS-chorussend.</td><td>Overslaan</td></tr>
+<tr><td><code>W</code> / <code>M</code></td><td>—</td><td>—</td><td>Expressie 1 omhoog / omlaag.</td><td>Overslaan</td></tr>
+<tr><td><code>_0</code></td><td>—</td><td>—</td><td>De 64 tekens in halve breedte op de volgende regel worden de titel.</td><td>De titel is <code>TIT"…"</code></td></tr>
+<tr><td><code>_1</code></td><td>—</td><td>—</td><td>De tekst tussen aanhalingstekens op de volgende regel (aan het begin van de regel, 30 tekens in halve breedte) is de weergavetekst. Boven 16 tekens scrolt die.</td><td>Overslaan</td></tr>
+</table>
+<div class="note"><span class="label">Let op</span>
+<p>De oude Help verbiedt het nesten van <code>|:</code> en <code>｛:</code>. De Composer van nu kan nesten. Bij 1 niveau is het .mpy / .fpy, bij 2 niveaus of meer .mpw2 / .fpy2. <code>＞</code> gaat omhoog en <code>＜</code> omlaag, net als in de oude Help. Dat is omgekeerd aan de richting van PMD.</p>
+</div>
+<h2>Drums (kleine letters)</h2>
+<p>De drumletters uit de oude Help. De lengte is dezelfde als <code>L</code>, en bij weglaten is het L. Kent u het nootnummer, dan kunt u ook een gewone nootnaam schrijven. De oude Help stelt dat <code>s</code> en <code>O3C</code> hetzelfde zijn.</p>
+<table class="grid">
+<tr><th>Letter</th><th>Instrument</th><th>Nu</th></tr>
+<tr><td><code>h</code></td><td>Hi-hat (gesloten)</td><td>Uitsturen (noot 42)</td></tr>
+<tr><td><code>s</code></td><td>Snare</td><td>Uitsturen (38)</td></tr>
+<tr><td><code>b</code></td><td>Bassdrum</td><td>Uitsturen (36)</td></tr>
+<tr><td><code>o</code></td><td>Open hi-hat</td><td>Geen eigen letter (<code>o</code> is het octaaf)</td></tr>
+<tr><td><code>c</code></td><td>Cymbal</td><td>Geen eigen letter (<code>c</code> is do)</td></tr>
+<tr><td><code>l</code></td><td>Lage tom</td><td>Geen eigen letter (<code>l</code> is de nootlengte)</td></tr>
+<tr><td><code>m</code></td><td>Middentom</td><td>Overslaan</td></tr>
+<tr><td><code>f</code></td><td>Hoge tom</td><td>Geen eigen letter (<code>f</code> is fa)</td></tr>
+<tr><td><code>r</code></td><td>(staat niet in de oude tabel)</td><td>Op de drumpartij is het ride 51</td></tr>
+</table>
+<p>De aanduiding om drums te maken is in de oude Help de uitbreiding <code>@D</code>. Nu is het <code>@DRUM 1</code>, of MIDI 10 / 26 is standaard drums. Meer op de pagina met uitgebreide commando’s.</p>
+<h2>Voorbeelden</h2>
+<p>De drie van „alleen de basis” uit de oude Help.</p>
+<h3>1 partij, tempo 120, in kwarten do-re-mi-fa-sol-la-si-do</h3>
+<pre class="fig">[1] T120 L4
+CDEFGAB>C</pre>
+<h3>Dezelfde melodie in een eindeloze loop</h3>
+<pre class="fig">[1] T120 L4
+Q
+CDEFGAB>C
+J</pre>
+<h3>Do-mi-sol, eindeloos</h3>
+<pre class="fig">[1] T120 L4
+Q
+C
+J
+[1]
+Q
+E
+J
+[1]
+Q
+G
+J</pre>
+<div class="related"><span class="label">Zie ook</span><ul><li><a href="sasami-mml-ext.htm">Uitgebreide SASAMI-MML-commando’s</a></li><li><a href="sasami-composer.htm">Componeren met Sasami☆Mi</a></li><li><a href="sasami-mpy.htm">SASAMI-commando’s van .mpy (allemaal)</a></li><li><a href="sasami-fpy.htm">SASAMI-commando’s van .fpy (allemaal)</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Vorige: <a href="sasami-files.htm">Welk bestand het wordt</a></span>
+<span class="next">Volgende: <a href="sasami-mml-ext.htm">Uitgebreide SASAMI-MML-commando’s</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhoud</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Mediaspeler „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

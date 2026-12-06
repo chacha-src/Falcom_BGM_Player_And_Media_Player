@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="nl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .fpy2 — de verschillen ten opzichte van .fpy</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhoud</a></div>
+<div class="langbar"><a href="../ja/sasami-fpy2.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-fpy2.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-fpy2.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-fpy2.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-fpy2.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-fpy2.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-fpy2.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-fpy2.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-fpy2.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-fpy2.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-fpy2.htm">Português</a> &nbsp;|&nbsp; <b>Nederlands</b> &nbsp;|&nbsp; <a href="../pl/sasami-fpy2.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-fpy2.htm">Türkçe</a></div>
+
+<h1>SASAMI .fpy2 — de verschillen ten opzichte van .fpy</h1>
+
+<p class="lead">.fpy2 heeft dezelfde kanaalindeling en 3-byte-commando’s als klassiek .fpy. Wat verschilt, is de versie van de kop, de geneste loops, extra opcodes, het Misao-PCM-spoor en de macrovoet. De basiscommando’s staan in <a href="sasami-fpy.htm">Commando’s van .fpy</a>.</p>
+<h2>Verschil in de kop</h2>
+<ul>
+<li>Extensie <code>.fpy2</code>, of versionWord (0x1C) is 2.</li>
+<li>Loopnesting is hoogstens 16 niveaus (klassiek gaat uit van 1 niveau).</li>
+<li>Staat <code>FPY2MACR</code> aan het eind van het bestand, dan is er een definitie <code>@MACRO</code>.</li>
+</ul>
+<h2>Commando’s die erbij komen of van betekenis veranderen</h2>
+<table class="grid">
+<tr><th>cmd</th><th>Naam</th><th>Operand</th><th>Werking / Composer</th></tr>
+<tr><td>13 / 14</td><td>Loop</td><td>Aantal / positie om naar terug te keren</td><td>Ook 2 of meer geneste niveaus draaien via de stapel. Nesting van <code>|:n</code>, of native <code>｛:n ｝:</code>.</td></tr>
+<tr><td>23</td><td>EX1–4</td><td>b1 = 1..4, b2 = gegevens</td><td><code>@EX1</code>..<code>@EX4</code>. Bij SSG is EX1 de ruisperiode $06, EX2 de mixer $07. Bij klassiek een no-op.</td></tr>
+<tr><td>24</td><td>fhokry</td><td>Hetzelfde als FNOTE</td><td>Een noot die de vorige niet met key-off afsluit. <code>@LEGATO</code> / <code>@FHOKRY</code>.</td></tr>
+<tr><td>25</td><td>Zachte VIB/TREM</td><td>b1=mode*128+depth、b2=delay</td><td>mode0 = toonhoogte, 1 = volume. Een driehoeksgolf tijdens het wachten op ticks. Voor met de hand geschreven bestanden. <code>@SVIB</code> / <code>@STREM</code> van Composer komen hier niet terecht, maar worden fijner verdeeld.</td></tr>
+<tr><td>29</td><td>Zachte porta</td><td>b1 = halve toon + 64, b2 = glide-tick</td><td>Voor met de hand geschreven bestanden. <code>@SPORTA</code> wordt in Composer fijner verdeeld.</td></tr>
+</table>
+<h2>Misao PCM</h2>
+<p>De pointers zijn 16 stuks vanaf 0xD0 (words, 0x1xxx). 0xF0 = 1, 0xF1 = het aantal gebruikte kanalen. De commando’s zijn hetzelfde 3-byte-stelsel als FM.</p>
+<table class="grid">
+<tr><th>cmd</th><th>Werking</th></tr>
+<tr><td>0</td><td>Note-on (vorige toon uit). b1 → MIDI-toets, b2 = wachttijd</td></tr>
+<tr><td>1</td><td>Note-off en dan wachten</td></tr>
+<tr><td>2</td><td>Programma (PCM-klankkleurnummer)</td></tr>
+<tr><td>3</td><td>Sprong (einde bij 0xF0)</td></tr>
+<tr><td>9</td><td>Tempo T (gedeeld met FM)</td></tr>
+<tr><td>10</td><td>Wachten (zonder key-off)</td></tr>
+<tr><td>11</td><td>Volume CC7</td></tr>
+<tr><td>12</td><td>Pitchbend</td></tr>
+<tr><td>13 / 14</td><td>Begin / einde van een loop (nesting mag)</td></tr>
+<tr><td>18</td><td>Detune (opgeteld bij de bend)</td></tr>
+<tr><td>24</td><td>Legato (noot zonder uit)</td></tr>
+<tr><td>25</td><td>Panning</td></tr>
+<tr><td>26</td><td>b2 bytes overslaan</td></tr>
+</table>
+<p>Composer is <code>@PCM"pad"</code>. Een nog niet opgeslagen voorbeeld is een volledig pad. Bij Save As wordt het naast de .fpy2 gekopieerd en als relatief pad herschreven. Ondersteunde samples zijn wav / mp3 / flac (te combineren met programs.txt van de plug-in).</p>
+<h2>Wanneer Composer .fpy2 kiest</h2>
+<ul>
+<li>De loopnesting is 2 niveaus of meer.</li>
+<li><code>@PCM</code>、<code>@EX1</code>..<code>@EX4</code>、<code>@LEGATO</code> / <code>@FHOKRY</code>。</li>
+<li>De tekst bevat native <code>｛:</code> (een softwareloop die niet wordt uitgevouwen).</li>
+<li><code>@MACRO</code> / <code>@CALL</code>。</li>
+<li><code>@LFO</code> <code>@DETUNE</code> <code>@FLR</code> <code>@FSLR</code> (de klassieke opcode zelf bestaat, maar Composer maakt er .fpy2 van).</li>
+<li>Wanneer Soft loop op de partituur native wordt opgeslagen.</li>
+</ul>
+<h2>Wanneer het naar klassiek wordt herleid</h2>
+<p><code>@SVIB</code> en verwanten worden, bij .fpy én bij .fpy2, uitgevouwen naar korte cmd12/11/16 plus wachttijd, zonder cmd25/29. Het klinkt ook op oude SASAMI. Geneste loops, PCM, EX en legato kunnen niet worden uitgevouwen, dus .fpy2 is verplicht.</p>
+<div class="tip"><span class="label">Tip</span>
+<p>Alleen wat niet in <a href="sasami-fpy.htm">Alles van .fpy</a> staat, is het verschil op deze pagina.</p>
+</div>
+<div class="related"><span class="label">Zie ook</span><ul><li><a href="sasami-composer.htm">Componeren met Sasami☆Mi</a></li><li><a href="sasami-fpy.htm">SASAMI-commando’s van .fpy (allemaal)</a></li><li><a href="sasami-mpy.htm">SASAMI-commando’s van .mpy (allemaal)</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — de verschillen ten opzichte van .mpy</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — de verschillen ten opzichte van .mpw2</a></li><li><a href="kpi.htm">Meer formaten via KPI-plug-ins</a></li><li><a href="formats.htm">Ondersteunde formaten en titels</a></li><li><a href="midi-monitor.htm">FM/MIDI-monitor</a></li><li><a href="vst-midi.htm">Een .mid laten klinken met een VST-geluidsbron</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Vorige: <a href="sasami-fpy.htm">SASAMI-commando’s van .fpy (allemaal)</a></span>
+<span class="next">Volgende: <a href="sasami-mpy.htm">SASAMI-commando’s van .mpy (allemaal)</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhoud</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Mediaspeler „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

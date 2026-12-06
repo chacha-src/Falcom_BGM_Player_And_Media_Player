@@ -1218,36 +1218,36 @@ inline const wchar_t* Soft3DRaceGameTitle()
 	return LL14(
 		L"スカイレーシング「シュリザングヴェルグ」",
 		L"Sky Racing \"Shurizangvelg\"",
-		L"Sky Racing « Shurizangvelg »",
-		L"Sky Racing \"Shurizangvelg\"",
-		L"Sky Racing \"Shurizangvelg\"",
-		L"스카이 레이싱 「슈리장그벨그」",
-		L"天空竞速「修利赞格维尔格」",
+		L"Course céleste « Shurizangvelg »",
+		L"Corsa celeste \"Shurizangvelg\"",
+		L"Carrera celeste \"Shurizangvelg\"",
+		L"스카이 레이싱 「슈리장그베르그」",
+		L"天空竞速「舒里藏格维尔格」",
 		L"سباق السماء \"شوريزانغفيرغ\"",
-		L"Небесные гонки «Шуризангверг»",
-		L"Sky-Racing „Shurizangvelg“",
-		L"Sky Racing \"Shurizangvelg\"",
-		L"Sky Racing \"Shurizangvelg\"",
-		L"Sky Racing „Shurizangvelg”",
-		L"Gökyüzü Yarışı \"Shurizangvelg\"");
+		L"Небесная гонка «Шуризангверг»",
+		L"Himmelsrennen „Shurizangvelg“",
+		L"Corrida celeste \"Shurizangvelg\"",
+		L"Hemelrace \"Shurizangvelg\"",
+		L"Wyścig nieba „Shurizangvelg”",
+		L"Gökyüzü yarışı \"Shurizangvelg\"");
 }
 inline const wchar_t* OmakeTacticsGameTitle()
 {
 	return LL14(
 		L"タクティクス「らいらX-シクロネーションムートス-」",
-		L"Tactics \"Raira X - Cyclonation Mootos -\"",
-		L"Tactique « Raira X - Cyclonation Mootos - »",
-		L"Tattica \"Raira X - Cyclonation Mootos -\"",
-		L"Tácticas \"Raira X - Cyclonation Mootos -\"",
-		L"택틱스 「라이라 X-사이클로네이션 무토스-」",
-		L"战棋「莱拉X-环旋穆托斯-」",
-		L"تكتيك \"رايرا X - سيكلونيشن موتوس -\"",
-		L"Тактика «Райра X - Циклонейшн Мутос -»",
-		L"Taktik „Raira X - Cyclonation Mootos -“",
-		L"Táticas \"Raira X - Cyclonation Mootos -\"",
-		L"Tactiek \"Raira X - Cyclonation Mootos -\"",
-		L"Taktyka „Raira X - Cyclonation Mootos -”",
-		L"Taktik \"Raira X - Cyclonation Mootos -\"");
+		L"Tactics simulation RPG \"Raira X - Cyclonation Mootos -\"",
+		L"RPG tactique de simulation « Raira X - Cyclonation Mootos - »",
+		L"RPG tattico di simulazione \"Raira X - Cyclonation Mootos -\"",
+		L"SRPG táctico \"Raira X - Cyclonation Mootos -\"",
+		L"택틱스 시뮬레이션 RPG 「라이라 X-사이클로네이션 무토스-」",
+		L"战术模拟RPG「莱拉X-环旋穆托斯-」",
+		L"لعبة تقمص أدوار تكتيكية محاكاة \"رايرا X - سيكلونيشن موتوس -\"",
+		L"Тактическая симуляционная RPG «Райра X - Циклонейшн Мутос -»",
+		L"Taktik-Simulations-RPG „Raira X - Cyclonation Mootos -“",
+		L"RPG tático de simulação \"Raira X - Cyclonation Mootos -\"",
+		L"Tactische simulatie-RPG \"Raira X - Cyclonation Mootos -\"",
+		L"Taktyczne RPG symulacyjne „Raira X - Cyclonation Mootos -”",
+		L"Taktik simülasyon RPG \"Raira X - Cyclonation Mootos -\"");
 }
 
 enum { S3_MESH_DENSITY_MAX = 20 };

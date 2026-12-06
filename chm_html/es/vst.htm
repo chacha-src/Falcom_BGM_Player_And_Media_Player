@@ -1,0 +1,83 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Hacer sonar instrumentos con el host VST</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Contenido</a></div>
+<div class="langbar"><a href="../ja/vst.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/vst.htm">English</a> &nbsp;|&nbsp; <a href="../fr/vst.htm">Français</a> &nbsp;|&nbsp; <a href="../it/vst.htm">Italiano</a> &nbsp;|&nbsp; <b>Español</b> &nbsp;|&nbsp; <a href="../ko/vst.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/vst.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/vst.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/vst.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/vst.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/vst.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/vst.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/vst.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/vst.htm">Türkçe</a></div>
+
+<h1>Hacer sonar instrumentos con el host VST</h1>
+
+<p class="lead">El host VST es la pantalla para cargar los complementos VST (instrumentos) que tenga y hacerlos sonar en tiempo real desde un teclado MIDI. Se abre con el botón «VST» de la fila inferior del reproductor. Para hacer sonar un .mid de la lista con un VST, véase <a href="vst-midi.htm">Hacer sonar un .mid con un instrumento VST</a>.</p>
+<div class="shot">
+<img src="../img/vst-host.png" alt="Host VST (complementos y asignación de partes)">
+<p class="cap">Host VST (complementos y asignación de partes)</p>
+</div>
+<h2>Hasta que suena</h2>
+<ol>
+<li>Pulse «VST» en la fila inferior para abrir el host. A la izquierda está la lista de complementos y a la derecha el cableado de las Part 1 a 32.</li>
+<li>Si no sale en la lista, ejecute «Volver a explorar» o, con el clic derecho, «Volver a explorar complementos». En la lista solo aparecen los que de verdad se pueden asignar a una parte y hacer sonar, o los que necesitan elegir un timbre. En la primera vez y al volver a explorar, los que superan arrastrar y soltar y la comprobación de que suenan van saliendo por la izquierda, en orden. Si el mismo instrumento está en varias carpetas, se queda solo el que se encontró antes y que de verdad se puede asignar. También busca la DLL compartida de la configuración (GS/XG). Después del nombre, <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b> es el número de bits, <b>&amp;lt;elegir timbre&amp;gt;</b> es un instrumento cuyo timbre se elige en la pantalla del complemento, y <b>[M16ch]</b> es un multi de 16 canales. Lo que no se puede asignar, como los efectos, no sale (un FX como LoopMash FX no es un instrumento, así que no sale en la lista). Lo que no se confirma hasta que acaba la comprobación no se saca a la izquierda. HALion / HALion Sonic / Kontakt / Groove Agent y similares se confirman enseguida, sin abrirlos, como <b>&amp;lt;elegir timbre&amp;gt;</b>. El aviso de espera de la exploración sale en la columna de partes de la derecha.</li>
+<li>Arrastre el complemento que quiera usar hasta una de las <b>Part 1 a 32</b> de la derecha. Mientras carga, sale «Inicializando el VST. Espere, por favor». Los de tipo elección de timbre no cargan el timbre de cabecera de la biblioteca, así que soltarlos también es más rápido.</li>
+<li>Arriba, en «Entrada MIDI 1 a 3», elija el teclado. Aunque sea el mismo equipo, se alinean <b>1-16ch</b> (partes 1–16) y <b>17-32ch</b> (partes 17–32). Si pone el primero en 1-16ch y el segundo en 17-32ch, se pueden separar los canales, y el tercero también se puede elegir desde la misma franja. Si asigna el mismo equipo a varias entradas, llega a 32 partes, como un Super-MPU. A la derecha, en «Reproducción principal», si elige «Paso de la reproducción principal», el sonido que está sonando en el reproductor (mp3 u otro, da igual el formato) se envía a este host. Se puede usar a la vez que las entradas MIDI 1–3. Mientras dura el paso, el altavoz del propio reproductor queda en silencio y el sonido solo sale por la «salida de audio» del host. Si es MIDI, el SMF también suena junto con lo que se toca en el teclado.</li>
+<li>Al pulsar el teclado suena esa parte. Los que llevan <b>&amp;lt;elegir timbre&amp;gt;</b> se tocan después de abrir la pantalla del complemento con el botón de la ranura y elegir el timbre.</li>
+</ol>
+<h2>Las operaciones principales de la pantalla</h2>
+<dl>
+<dt>Preajuste</dt>
+<dd>Se puede guardar, cambiar, cambiar el nombre y borrar la combinación de cableado y de dispositivos.</dd>
+<dt>Volver a explorar</dt>
+<dd>Vuelve a buscar la lista de complementos. Solo quedan los instrumentos que de verdad se pueden asignar a una parte. Los que superan arrastrar y soltar y la comprobación de que suenan van saliendo por la izquierda, en orden. Después del nombre se añaden <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b>, <b>&amp;lt;elegir timbre&amp;gt;</b> y <b>[M16ch]</b>. HALion / HALion Sonic / Kontakt / Groove Agent y similares se marcan enseguida como &amp;lt;elegir timbre&amp;gt;, sin abrirlos. Un instrumento que suena queda confirmado en el momento en que sale el sonido. El aviso de espera sale en la columna de partes de la derecha.</dd>
+<dt>Guardar / cambiar el nombre / borrar</dt>
+<dd>Es la gestión de los preajustes.</dd>
+<dt>Canal del teclado</dt>
+<dd>Lo normal es el ch 1. Si lo pone en ch 2 a 32, las notas del teclado del equipo y las del teclado MIDI se conmutan por dentro hacia esa parte. En un instrumento multi, suena el timbre de ese canal. También cambia con Page Up / Page Down. En el ch 1, el teclado MIDI se queda en el 1-16ch / 17-32ch del equipo.</dd>
+<dt>Entrada MIDI 1 a 3</dt>
+<dd>El hardware, como un teclado. Cada equipo se puede elegir como 1-16ch (partes 1–16) y como 17-32ch (partes 17–32). Se pueden abrir hasta 3 a la vez.</dd>
+<dt>Reproducción principal</dt>
+<dd>Con «Paso de la reproducción principal», el sonido que está sonando en el reproductor se envía a este host. Se puede usar a la vez que las entradas MIDI 1–3.</dd>
+<dt>Acotar la lista</dt>
+<dd>Acota la lista por el nombre del complemento. También se puede acotar por etiquetas como &amp;lt;x64&amp;gt;.</dd>
+<dt>Volumen</dt>
+<dd>Es el volumen de salida de este host. Afecta a toda la mezcla del teclado, del VST y del paso de la reproducción principal, y el mismo factor se aplica también a la salida WAV.</dd>
+<dt>Salida WAV</dt>
+<dd>Escribe en un WAV la mezcla de este host. Durante el paso de la reproducción principal, también se mezcla el sonido que está sonando en el reproductor. Si lo pulsa otra vez, el archivo queda cerrado. También vale una grabación muy larga.</dd>
+</dl>
+<p>La lista de complementos encontrados se guarda en <code>%LOCALAPPDATA%\oggYSED\vstscan.cache</code> (el mismo sitio que los datos para reanudar a mitad). No es una carpeta temporal, así que no desaparece con una limpieza del disco ni al reiniciar. Ya no se tira a las 24 horas, como antes. Cuando añada o quite un complemento, use «Volver a explorar».</p>
+<h2>El 1-16ch / 17-32ch de la entrada MIDI</h2>
+<p>En la lista de las entradas MIDI 1, 2 y 3, por cada equipo conectado se alinean <b>nombre del equipo 1-16ch</b> y <b>nombre del equipo 17-32ch</b>. El 1-16ch entra en las Part 1–16 y el 17-32ch en las Part 17–32. Tanto si quiere separar por canales dos o más teclados como si quiere superponer el mismo teclado sobre 32 partes, basta esta lista. Los de tipo Super-MPU, cuyo nombre lleva MPU, al elegir solo el 1-16ch también envían los mensajes al 17–32 (y siguen la indicación de cable de F5). Desde el clic derecho del lienzo de cableado, el mismo ajuste está en el submenú de entrada MIDI 1 / 2 / 3.</p>
+<p>«Reproducción principal» no es hardware: es el interruptor que envía al host el sonido que está sonando en el reproductor. Entra el sonido que se reproduce con normalidad en la pantalla del reproductor, y se puede mezclar con el VST del host. Da igual el formato: mp3, KPI, el audio de un vídeo, etc. Cuando se está reproduciendo MIDI, ese SMF también suena junto con lo que se toca en el teclado. La salida WAV graba esa mezcla. Mientras dura el paso, el altavoz del propio reproductor queda en silencio y el sonido solo sale por la «salida de audio» del host. Se puede usar a la vez que las entradas MIDI 1–3.</p>
+<h2>Operaciones de la ranura (la parte)</h2>
+<ul>
+<li>El botón de la ranura: abre la pantalla de ajustes de ese complemento.</li>
+<li>▼: elige el canal, y el programa o el kit.</li>
+<li>Clic derecho: «Abrir la pantalla de ajustes», «Canal que se pasa al complemento» (tal como se recibió / ch1–16), «Programa / kit», entrada MIDI 1 / 2 / 3, paso de la reproducción principal, «Abrir el monitor MIDI», «Soltar esta ranura», «Volver a explorar complementos», «Guardar preajuste».</li>
+</ul>
+<h2>También con el teclado del equipo</h2>
+<p>Aunque no haya un equipo MIDI, se puede tocar de forma sencilla con el teclado del equipo. Las teclas de la fila de abajo están más o menos alrededor de C4, y las de arriba alrededor de C5. Con <kbd>Space</kbd> se paran todos los sonidos. No hace efecto cuando el foco está en un campo donde se está escribiendo. Con «Canal del teclado», o con <kbd>Page Up</kbd> / <kbd>Page Down</kbd>, se puede cambiar el canal que suena a ch 1 a 32.</p>
+<h2>Cómo se tratan los instrumentos multi</h2>
+<p>Un instrumento que, como SOUND Canvas VA o SGP2, lleva varios instrumentos en uno, se encarga de 16 canales en una sola ranura. En cada canal puede sonar un instrumento distinto.</p>
+<h2>Los complementos de 64 bits</h2>
+<p>El programa ogg es x64. Los complementos de 64 bits los lee el propio programa. Los de 32 bits van por el IPC x86 (el proyecto KpiHost32, el archivo es <code>ogghost32.exe</code>). Es el mismo mecanismo que <a href="kpi.htm">Ampliar formatos con complementos KPI</a>.</p>
+<div class="tip"><span class="label">Consejo</span>
+<p>Si no hay un equipo MIDI, también se puede probar desde la pestaña de piano de <a href="remote.htm">Controlar desde el teléfono o el PC</a>. Para ver el SMF que se está interpretando, o la entrada de teclado del host, use <a href="midi-monitor.htm">Monitor MIDI</a>.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Los que dicen «Este complemento no tiene pantalla de ajustes» son de un tipo que no puede abrir ventana. El sonido sí sale.</p>
+</div>
+<div class="related"><span class="label">Véase también</span><ul><li><a href="vst-midi.htm">Hacer sonar un .mid con un instrumento VST</a></li><li><a href="midi.htm">Controlar con un teclado MIDI</a></li><li><a href="midi-monitor.htm">Monitor de FM/MIDI</a></li><li><a href="kpi.htm">Ampliar formatos con complementos KPI</a></li><li><a href="remote.htm">Controlar desde el teléfono o el PC</a></li><li><a href="wav-save.htm">Guardar en WAV</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="midi.htm">Controlar con un teclado MIDI</a></span>
+<span class="next">Siguiente: <a href="vst-midi.htm">Hacer sonar un .mid con un instrumento VST</a> &#187;</span>
+<span class="up"><a href="index.htm">Contenido</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reproductor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

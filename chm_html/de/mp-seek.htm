@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="de">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Die Suchleiste lesen</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhalt</a></div>
+<div class="langbar"><a href="../ja/mp-seek.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/mp-seek.htm">English</a> &nbsp;|&nbsp; <a href="../fr/mp-seek.htm">Français</a> &nbsp;|&nbsp; <a href="../it/mp-seek.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/mp-seek.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/mp-seek.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/mp-seek.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/mp-seek.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/mp-seek.htm">Русский</a> &nbsp;|&nbsp; <b>Deutsch</b> &nbsp;|&nbsp; <a href="../pt/mp-seek.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/mp-seek.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/mp-seek.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/mp-seek.htm">Türkçe</a></div>
+
+<h1>Die Suchleiste lesen</h1>
+
+<p class="lead">Die Suchleiste ist nicht nur ein Balken zum Verschieben der Position. Mehrere Informationen sind übereinander gezeichnet. Kennt man die Schichten, ist auf einen Blick zu sehen, wo im Titel was liegt.</p>
+<h2>Die übereinanderliegenden Schichten</h2>
+<pre class="fig">┌───────────────────────────────────────────────────┐
+│  Wellenform-Übersicht (ganz hinten)               │
+│  ┃ ┃ ┃ ┃   Taktgitter (Alt+Ziehen richtet aus)    │
+│  ┊ ┊ ┊      LRC, hellblaue Marken (Klick springt) │
+│  ████ Rosa = Loop ██   Blau A──Blau B   ♥ Position│
+└───────────────────────────────────────────────────┘</pre>
+<dl>
+<dt>Wellenform-Übersicht</dt>
+<dd>Die Form der Lautstärke des Titels. Sie füllt sich während der Wiedergabe in Echtzeit. Bei einer WAV-Datei wird sie durch eine Übersicht der ganzen Datei ersetzt. Per Rechtsklick lässt sie sich ein- und ausschalten.</dd>
+<dt>Taktgitter</dt>
+<dd>Dünne senkrechte Linien zeigen die Schlagposition. Grundlage ist das Tempo aus <a href="bpm.htm">BPM messen</a>. Liegen die Linien neben dem tatsächlichen Schlag, ziehen Sie bei gedrückter Taste <kbd>Alt</kbd> auf der Suchleiste, um den Versatz zu korrigieren. Diese Korrektur wird zusammen mit BPM und Tonart je Titel gemerkt.</dd>
+<dt>LRC-Marken</dt>
+<dd>Die Zeiten der Liedtextdatei erscheinen als dünne hellblaue Linien. Ein Klick springt an den Anfang dieser Zeile. Die Linien eignen sich auch als Kandidaten für A-B. Zeigt die Maus auf eine Linie, erscheint eine Lupe für die Umgebung.</dd>
+<dt>Loop-Bereich (rosa)</dt>
+<dd>Der Loop-Bereich der Spielmusik, dargestellt als rosa Band mit Griffen. Mit dem Häkchen der Sperre sitzen die Griffe fest, ein versehentliches Verschieben entfällt (voreingestellt gesperrt).</dd>
+<dt>A-B-Bereich (blau)</dt>
+<dd>Der Wiederholungsbereich, den Sie selbst setzen. Andere Farbe und andere Griffe als beim Loop, deshalb vermischen sie sich nicht.</dd>
+<dt>Spektrum-Band</dt>
+<dd>Über der Suchleiste liegt eine schmale Frequenzanzeige. So lässt sich der Verlauf des Titels mit den Augen verfolgen.</dd>
+</dl>
+<h2>Was die Maus kann</h2>
+<ul>
+<li><b>Klick</b> …… springt an diese Position.</li>
+<li><b>Zeigen</b> …… die Zeit an dieser Position erscheint als QuickInfo.</li>
+<li><b>Ziehen</b> …… bewegt die Griffe von Loop oder A-B.</li>
+<li><kbd>Alt</kbd>+<b>Ziehen</b> …… verschiebt die Lage des Taktgitters.</li>
+<li><b>Rechtsklick</b> …… Feineinstellung von Sprung, Loop und A-B, Setzen von Punkt A und B, Cue hinzufügen, Wellenform ein oder aus und mehr.</li>
+</ul>
+<h2>Wiederholungen von A-B</h2>
+<p>Während A-B wiederholt wird, steht die Zahl der Durchgänge hinter <code>L</code>. Ein Anhaltspunkt, bis eine Phrase sitzt.</p>
+<div class="tip"><span class="label">Tipp</span>
+<p>Wirkt die Wellenform zu fein, öffnen Sie <a href="analyzer.htm">Wellenform- und Spektrumanalysator</a>. Dort sehen Sie eine große, seitlich laufende Wellenform und das Spektrum zugleich.</p>
+</div>
+<div class="note"><span class="label">Hinweis</span>
+<p>Taktgitter und Tonart liegen titelweise in <code>SongParams.dat</code> und werden bei der nächsten Wiedergabe wiederhergestellt. Fehlt eine frühere Korrektur, prüfen Sie den titelweisen Stand (★) unter <a href="fileinfo.htm">Dateiinfo ansehen und korrigieren</a>.</p>
+</div>
+<div class="related"><span class="label">Siehe auch</span><ul><li><a href="mp-cues.htm">Cues, A-B und Übungstempo</a></li><li><a href="bpm.htm">BPM messen</a></li><li><a href="lyrics.htm">Liedtext anzeigen</a></li><li><a href="analyzer.htm">Wellenform- und Spektrumanalysator</a></li><li><a href="details.htm">Wiedergabedetails</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Zurück: <a href="mp-transport.htm">Wiedergabe, Stopp und Lautstärke</a></span>
+<span class="next">Weiter: <a href="mp-cues.htm">Cues, A-B und Übungstempo</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhalt</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Medienplayer „Raira“ (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

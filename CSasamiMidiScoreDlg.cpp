@@ -3093,12 +3093,12 @@ BOOL CSasamiMidiScoreDlg::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
 		CString s;
 		s.Format(LL14(
 			L"ズーム %d px/拍  譜表 %d%%  Fit%s", L"Zoom %d px/beat  staff %d%%  Fit%s",
-			L"Zoom %d px/temps  portée %d%%  Fit%s", L"Zoom %d px/batt  pentagramma %d%%  Fit%s",
+			L"Zoom %d px/temps  portée %d%%  Fit%s", L"Zoom %d px/battuta  pentagramma %d%%  Fit%s",
 			L"Zoom %d px/pulso  pentagrama %d%%  Fit%s", L"줌 %d px/박  보표 %d%%  Fit%s",
-			L"缩放 %d px/拍  谱表 %d%%  Fit%s", L"تكبير %d px/نبضة  staff %d%%  Fit%s",
-			L"Масштаб %d px/доля  staff %d%%  Fit%s", L"Zoom %d px/Schlag  staff %d%%  Fit%s",
-			L"Zoom %d px/tempo  staff %d%%  Fit%s", L"Zoom %d px/maat  staff %d%%  Fit%s",
-			L"Zoom %d px/beat  staff %d%%  Fit%s", L"Yakınlaştır %d px/vuruş  staff %d%%  Fit%s"),
+			L"缩放 %d px/拍  谱表 %d%%  Fit%s", L"تكبير %d بكسل/نبضة  مدرج %d%%  Fit%s",
+			L"Масштаб %d px/доля  стан %d%%  Fit%s", L"Zoom %d px/Schlag  System %d%%  Fit%s",
+			L"Zoom %d px/pulso  pauta %d%%  Fit%s", L"Zoom %d px/tel  notenbalk %d%%  Fit%s",
+			L"Zoom %d px/takt  pięciolinia %d%%  Fit%s", L"Yakınlaştır %d px/vuruş  dizek %d%%  Fit%s"),
 			m_ui.pxBeat, m_ui.staffScale, m_ui.snapFit ? L"ON" : L"OFF");
 		PersistUiGeom();
 		m_status.SetWindowText(s);
@@ -4074,7 +4074,7 @@ LRESULT CSasamiMidiScoreDlg::OnPalDur(WPARAM w, LPARAM l)
 				PushDocToText();
 				InvalidateRect(m_bodyRc, FALSE);
 				m_status.SetWindowText(LL14(L"ソフトFXを赤バーに配置/更新しました", L"Soft FX placed/updated at red bar",
-					L"FX place a la barre rouge", L"FX sulla barra rossa", L"FX en barra roja",
+					L"FX place à la barre rouge", L"FX sulla barra rossa", L"FX en barra roja",
 					L"빨간 바에 소프트 FX", L"已在红条放置软效果", L"FX عند الشريط الأحمر",
 					L"FX на красной метке", L"FX an roter Markierung", L"FX na barra vermelha",
 					L"FX op rode balk", L"FX na czerwonym pasku", L"FX kırmızı çubukta"));
@@ -5034,7 +5034,7 @@ LRESULT CSasamiMidiScoreDlg::OnExcRpnChanged(WPARAM, LPARAM)
 	InvalidateRect(m_bodyRc, FALSE);
 	PushDocToText();
 	PersistSession();
-	m_status.SetWindowText(LL14(L"Exc/RPNイベントを挿入しました", L"Inserted Exc/RPN event", L"Événement Exc/RPN inséré", L"Evento Exc/RPN inserito", L"Evento Exc/RPN insertado", L"Exc/RPN 이벤트 삽입", L"已插入 Exc/RPN 事件", L"تم إدراج حدث Exc/RPN", L"Вставлено событие Exc/RPN", L"Exc/RPN-Ereignis eingefügt", L"Evento Exc/RPN inserido", L"Exc/RPN-event ingevoegd", L"Wstawiono zdarzenie Exc/RPN", L"Exc/RPN olayı eklendi"));
+	m_status.SetWindowText(LL14(L"Exc/RPNイベントを挿入しました", L"Inserted Exc/RPN event", L"Événement Exc/RPN inséré", L"Evento Exc/RPN inserito", L"Evento Exc/RPN insertado", L"Exc/RPN 이벤트 삽입", L"已插入 Exc/RPN 事件", L"تم إدراج حدث Exc/RPN", L"Вставлено событие Exc/RPN", L"Exc/RPN-Ereignis eingefügt", L"Evento Exc/RPN inserido", L"Exc/RPN-event ingevoegd", L"Wstawiono zdarzeńie Exc/RPN", L"Exc/RPN olayı eklendi"));
 	return 0;
 }
 
@@ -5394,9 +5394,9 @@ void CSasamiMidiScoreDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 			LL14(L"楽譜内の繰り返し終了記号 :| を置きます（|: と対になります）", L"Place repeat loop end :| (pairs with |:)",
 				L"Placer fin de répétition :|", L"Inserisci fine ripetizione :|", L"Colocar fin de repetición :|", L"악보 반복 끝 기호 :| 배치", L"放置反复结束记号 :|", L"نهاية التكرار :|", L"Поставить конец повтора :|", L"Wiederholungsende :| setzen", L"Fim de repetição :|", L"Herhalingseinde :|", L"Koniec powtórzenia :|", L"Tekrar sonu :|"));
 		mark->AddCommand(9027, LL14(
-			L"ペダルON (Ped.)", L"Pedal ON (Ped.)", L"Pédale ON", L"Pedale ON", L"Pedal ON",
-			L"페달 ON", L"踏板ON", L"دواسة ON", L"Педаль ON", L"Pedal ON",
-			L"Pedal ON", L"Pedaal ON", L"Pedał ON", L"Pedal ON"),
+			L"ペダルON (Ped.)", L"Pedal ON (Ped.)", L"Pédale ON (Ped.)", L"Pedale ON (Ped.)", L"Pedal ON (Ped.)",
+			L"페달 ON (Ped.)", L"踏板开 (Ped.)", L"بدّال تشغيل (Ped.)", L"Педаль ВКЛ (Ped.)", L"Pedal EIN (Ped.)",
+			L"Pedal ON (Ped.)", L"Pedaal AAN (Ped.)", L"Pedał WŁ. (Ped.)", L"Pedal AÇIK (Ped.)"),
 			LL14(L"ピアノのサスティンペダルを踏み込み、音を響かせ続けます（CC64=127）", L"Press sustain pedal to hold notes (CC64=127)",
 				L"Enfoncer la pédale de sustain (CC64=127)", L"Premi pedale sustain (CC64=127)", L"Pisar pedal sustain (CC64=127)", L"서스테인 페달 밟기 (CC64=127)", L"踩下延音踏板（CC64=127）", L"ضغط دواسة الاستدامة", L"Нажать педаль сустейна (CC64=127)", L"Haltepedal drücken (CC64=127)", L"Pressionar pedal sustain", L"Sustainpedaal indrukken", L"Naciśnij pedał sustain", L"Sustain pedalına bas"));
 		mark->AddCommand(9028, LL14(
@@ -5593,7 +5593,7 @@ void CSasamiMidiScoreDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 		LL14(L"単音・和音・選択範囲に、じゃらん・前打音・複前打音・グリッサンド・モルデント・トリル・ターンを適用します", L"Apply strum, grace notes, glissando, mordent, trill, turn, or chord roll to selected notes",
 			L"Appliquer strum, appoggiature, glissando, trille…", L"Applica strum, acciaccatura, glissando, trillo…", L"Aplicar strum, apoyatura, glissando, trino…", L"단음/화음/선택 범위에 스트럼·전타음·글리산도·트릴 적용", L"对单音、和弦或选区应用扫弦、前打音、滑音、波音或颤音", L"تطبيق السترام والزخرفة والجليساندو", L"Применить струм, форшлаги, глиссандо или трель", L"Strum, Vorschlag, Glissando, Triller anwenden", L"Aplicar strum, apojatura, glissando ou trinado", L"Strum, voorslag, glissando of triller toepassen", L"Zastosuj strum, przednutkę, glissando lub tryl", L"Strum, çarpma, glissando veya tril uygula"));
 	menu.AddCommand(9006, LL14(
-		L"選択モード（鉛筆解除）", L"Select mode (exit pencil)", L"Mode selection", L"Modalita selezione", L"Modo seleccion",
+		L"選択モード（鉛筆解除）", L"Select mode (exit pencil)", L"Mode sélection", L"Modalità selezione", L"Modo selección",
 		L"Select mode", L"选择模式", L"Select mode", L"Select mode", L"Auswahlmodus", L"Modo selecao", L"Selectiemodus", L"Tryb zaznaczania", L"Secim modu"),
 		LL14(L"音符入力（鉛筆）を終了して選択ツールへ切り替えます", L"Leave pencil mode and switch to the Select tool",
 			L"Revenir à l'outil sélection", L"Torna allo strumento selezione", L"Volver a la herramienta selección", L"연필 모드를 끝내고 선택 도구로 전환", L"退出音符输入切回选择工具", L"العودة لأداة التحديد", L"Перейти в режим выбора", L"Zum Auswahlwerkzeug wechseln", L"Voltar ao modo seleção", L"Naar selectiegereedschap", L"Przejdź do zaznaczania", L"Seçim moduna geç"));
@@ -5614,13 +5614,13 @@ void CSasamiMidiScoreDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 			L"Afficher 32ch, export audio, import/export MIDI", L"Mostra 32ch, esporta audio, MIDI", L"Ver 32ch, exportar audio, MIDI", L"32ch 표시·오디오 내보내기·표준 MIDI 입출력", L"全32通道显示、音频导出与标准 MIDI 导入导出", L"عرض 32 قناة وتصدير الصوت و MIDI", L"Все 32ch, экспорт аудио и MIDI", L"Alle 32ch, Audio- & MIDI-Export", L"32ch, exportar áudio e MIDI", L"32ch, audio- en MIDI-export", L"32ch, eksport audio i MIDI", L"32ch, ses ve MIDI dışa aktarma"));
 	ioMenu->AddCommand(IDC_SASAMI_MIDI_SHOWALL, LL14(
 		L"MIDI1-32をすべて表示", L"Show all MIDI 1-32", L"Afficher MIDI 1-32", L"Mostra MIDI 1-32", L"Mostrar MIDI 1-32",
-		L"Show MIDI 1-32", L"显示全部MIDI1-32", L"Show MIDI 1-32", L"Show MIDI 1-32", L"Alle MIDI 1-32", L"Mostrar MIDI 1-32", L"Toon MIDI 1-32", L"Pokaz MIDI 1-32", L"MIDI 1-32 tumu"),
+		L"Show MIDI 1-32", L"显示全部MIDI1-32", L"Show MIDI 1-32", L"Show MIDI 1-32", L"Alle MIDI 1-32", L"Mostrar MIDI 1-32", L"Toon MIDI 1-32", L"Pokaż MIDI 1-32", L"MIDI 1-32 tumu"),
 		LL14(L"隠れているチャンネルも含めて MIDI 1〜32 をすべて譜面に表示します", L"Display all 32 MIDI channels on the staff",
 			L"Afficher tous les 32 canaux MIDI", L"Mostra tutti i 32 canali", L"Mostrar los 32 canales", L"숨겨진 채널까지 모두 표시", L"显示全部 32 个 MIDI 通道", L"إظهار كل القنوات", L"Показать все 32 канала", L"Alle 32 MIDI-Kanäle anzeigen", L"Mostrar todos os 32 canais", L"Alle 32 kanalen tonen", L"Pokaż wszystkie 32 kanały", L"32 kanalın tümünü göster"));
 	ioMenu->AddSeparator();
 	ioMenu->AddCommand(IDC_SASAMI_MIDI_EXPORT, LL14(
 		L"音声書き出し…", L"Audio export...", L"Export audio...", L"Esporta audio...", L"Exportar audio...",
-		L"Audio export...", L"导出音频...", L"Audio export...", L"Audio export...", L"Audio export...", L"Exportar audio...", L"Audio exporteren...", L"Eksport audio...", L"Ses disa aktar..."),
+		L"오디오 내보내기...", L"导出音频...", L"تصدير صوت...", L"Экспорт аудио...", L"Audio exportieren...", L"Exportar audio...", L"Audio exporteren...", L"Eksport audio...", L"Ses dışa aktar..."),
 		LL14(L"この曲を WAV / MP3 / FLAC 等の音声ファイルとして保存します", L"Render and export the song as an audio file",
 			L"Exporter en WAV/MP3/FLAC", L"Esporta come file audio", L"Exportar como audio", L"WAV/MP3 등 오디오 파일로 저장", L"渲染并导出为音频文件", L"تصدير كملف صوتي", L"Сохранить как аудиофайл", L"Als Audiodatei speichern", L"Exportar como áudio", L"Opslaan als audio", L"Zapisz jako audio", L"Ses dosyası olarak kaydet"));
 	ioMenu->AddCommand(9087, LL14(
@@ -6157,7 +6157,7 @@ void CSasamiMidiScoreDlg::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 			InvalidateRect(m_bodyRc, FALSE);
 			m_status.SetWindowText(LL14(L"選択を削除しました。", L"Deleted selection.", L"Sélection supprimée.", L"Selezione eliminata.", L"Selección eliminada.", L"선택 삭제됨.", L"已删除选区。", L"تم حذف التحديد.", L"Выделение удалено.", L"Auswahl gelöscht.", L"Seleção apagada.", L"Selectie verwijderd.", L"Usunięto zaznaczenie.", L"Seçim silindi."));
 		} else {
-			m_status.SetWindowText(LL14(L"先に音符/マークを選択（選択ツールまたはチップをクリック→Delete）。または消しゴム。", L"Select a note/mark first (Select or click chip → Delete). Or use Eraser.", L"Sélectionnez d’abord une note/marque (outil Sélection ou puce → Suppr). Ou utilisez la gomme.", L"Seleziona prima una nota/segno (Selezione o chip → Canc). Oppure usa la gomma.", L"Seleccione primero una nota/marca (Seleccionar o chip → Supr). O use el borrador.", L"먼저 음표/마크 선택(선택 도구 또는 칩→Delete). 또는 지우개.", L"请先选择音符/标记（选择工具或点击芯片→Delete）。或使用橡皮。", L"حدد نغمة/علامة أولاً (أداة التحديد أو الرقاقة → Delete). أو استخدم الممحاة.", L"Сначала выберите ноту/знак (Выбор или чип → Delete). Или ластик.", L"Zuerst Note/Zeichen wählen (Auswahl oder Chip → Entf). Oder Radierer.", L"Selecione primeiro uma nota/marca (Selecionar ou chip → Del). Ou use a borracha.", L"Selecteer eerst een noot/markering (Selecteren of chip → Del). Of gebruik de gum.", L"Najpierw zaznacz nutę/znak (Zaznacz lub chip → Del). Albo użyj gumki.", L"Önce nota/işaret seçin (Seç veya çip → Del). Ya da silgi kullanın."));
+			m_status.SetWindowText(LL14(L"先に音符/マークを選択（選択ツールまたはチップをクリック→Delete）。または消しゴム。", L"Select a note/mark first (Select or click chip → Delete). Or use Eraser.", L"Sélectionnez d’abord une note/marque (outil Sélection ou puce → Suppr). Ou utilisez la gomme.", L"Seleziona prima una nota/segno (Selezione o chip → Canc). Oppure usa la gomma.", L"Seleccióne primero una nota/marca (Seleccionar o chip → Supr). O use el borrador.", L"먼저 음표/마크 선택(선택 도구 또는 칩→Delete). 또는 지우개.", L"请先选择音符/标记（选择工具或点击芯片→Delete）。或使用橡皮。", L"حدد نغمة/علامة أولاً (أداة التحديد أو الرقاقة → Delete). أو استخدم الممحاة.", L"Сначала выберите ноту/знак (Выбор или чип → Delete). Или ластик.", L"Zuerst Note/Zeichen wählen (Auswahl oder Chip → Entf). Oder Radierer.", L"Selecione primeiro uma nota/marca (Selecionar ou chip → Del). Ou use a borracha.", L"Selecteer eerst een noot/markering (Selecteren of chip → Del). Of gebruik de gum.", L"Najpierw zaznacz nutę/znak (Zaznacz lub chip → Del). Albo użyj gumki.", L"Önce nota/işaret seçin (Seç veya çip → Del). Ya da silgi kullanın."));
 		}
 		return;
 	}

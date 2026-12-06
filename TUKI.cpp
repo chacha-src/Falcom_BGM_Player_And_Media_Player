@@ -678,7 +678,7 @@ void CTUKI::OnDblclkList1()
 BOOL CTUKI::OnInitDialog()
 {
 	CCustomBlurDialogBase::OnInitDialog();
-	SetWindowText(LL14(L"月影のデスティニー", L"TSUKI no Destiny", L"TSUKI no Destiny", L"TSUKI no Destiny", L"TSUKI no Destiny", L"TSUKI no Destiny", L"月影 Destiny", L"TSUKI no Destiny", L"TSUKI no Destiny", L"TSUKI no Destiny", L"TSUKI no Destiny", L"TSUKI no Destiny", L"TSUKI no Destiny", L"TSUKI no Destiny"));
+	SetWindowText(LL14(L"月影のデスティニー", L"Destiny of the Moon Shadow", L"Destin de l'ombre lunaire", L"Destino dell'ombra lunare", L"Destino de la sombra lunar", L"월영의 데스티니", L"月影的命运", L"قدر ظل القمر", L"Судьба лунной тени", L"Schicksal des Mondschattens", L"Destino da sombra lunar", L"Lot van de maanschaduw", L"Przeznaczenie księżycowego cienia", L"Ay gölgesinin kaderi"));
 	SetDlgItemText(IDOK, LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 
 	// TODO: この位置に初期化の補足処理を追加してください

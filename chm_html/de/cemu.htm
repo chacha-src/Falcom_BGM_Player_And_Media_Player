@@ -1,0 +1,116 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="de">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Extra: Klang alter Rechner</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhalt</a></div>
+<div class="langbar"><a href="../ja/cemu.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/cemu.htm">English</a> &nbsp;|&nbsp; <a href="../fr/cemu.htm">Français</a> &nbsp;|&nbsp; <a href="../it/cemu.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/cemu.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/cemu.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/cemu.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/cemu.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/cemu.htm">Русский</a> &nbsp;|&nbsp; <b>Deutsch</b> &nbsp;|&nbsp; <a href="../pt/cemu.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/cemu.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/cemu.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/cemu.htm">Türkçe</a></div>
+
+<h1>Extra: Klang alter Rechner</h1>
+
+<p class="lead">Ein Extra, das aus der Media-Player-Ansicht Musikdaten für alte PCs und Arcade-Platinen abspielt, meist als Zip-Sammlung. Es lässt nicht das Spielbild laufen, sondern nur den <b>Ton</b> in diesem Player. Wie bei einem gewöhnlichen Titel stehen Wiedergabeliste, Suchleiste und Equalizer zur Verfügung.</p>
+<h2>Worum es geht</h2>
+<p>Alte Maschinen hatten im Computer oder auf der Spielplatine ein Bauteil, das Ton erzeugte. Dieses Extra ahmt die Bewegung dieses Bauteils nach und gibt die Titel von damals über den Lautsprecher aus. Es ist ein anderer Rahmen als Labyrinth, Rennen und Taktik, eher eine weitere Art der Wiedergabe.</p>
+<ul>
+<li>Das Spiel selbst läuft nicht. Nur der Ton.</li>
+<li>Ein anderer Weg als die BGM aus dem Installationsordner eines Falcom-Spiels (<a href="folder-setup.htm">Spielordner einrichten</a>).</li>
+<li>Legen Sie eine unterstützte Sammlung in die Wiedergabeliste, erscheinen Zeichen und Titelname, und sie lässt sich abspielen.</li>
+<li>Die Tabellen von CPU und Klangquelle führen nur Zips, deren Klang geprüft ist. <a href="cemu-pc98.htm">PC-98</a>, <a href="cemu-pc88.htm">PC-88</a>, <a href="cemu-x68k.htm">X68000</a>, <a href="cemu-x1.htm">X1</a>, <a href="cemu-msx.htm">MSX</a>, <a href="cemu-fm7.htm">FM-7</a>, <a href="cemu-pcat.htm">PC/AT</a>, <a href="cemu-arcade.htm">Arcade</a>.</li>
+</ul>
+<h2>Was Sie bereitlegen</h2>
+<ol>
+<li>Neben der Programmdatei (oggYSEDbgm und Ähnliches) muss <code>arcdata.zip</code> liegen. Das ist die Liste, die sagt, welche Sammlung zu welcher Maschine gehört. Fehlt sie, lässt sich ein heruntergeladenes Zip keinem Titel zuordnen.</li>
+<li>Ebenfalls nahe der Programmdatei ein Ordner <code>data</code> mit einem Platz je Maschine, zum Beispiel <code>data\pc98</code>, <code>data\x68k</code> und <code>data\roms</code>.</li>
+<li>Das Zip mit dem gewünschten Titel legen Sie an diesen Platz. Was schon dort liegt, dürfen Sie auch direkt ziehen.</li>
+</ol>
+<p>Die Ordnernamen bedeuten ungefähr das Folgende. Es muss nicht alles vorhanden sein, der vorhandene Teil genügt zum Hören.</p>
+<table class="grid">
+<tr><th>Beispiel eines Ordners</th><th>Welchen Maschinenklang</th></tr>
+<tr><td><a href="cemu-pc98.htm">pc98 / pc9821</a></td><td>PC-9800. Auch Titel, deren Katalog auf dem FM TOWNS pc98vx ist, liegen hier.</td></tr>
+<tr><td><a href="cemu-pc88.htm">pc88 / pc88va</a></td><td>PC-8800. VA ist der V30.</td></tr>
+<tr><td><a href="cemu-x68k.htm">x68k</a></td><td>X68000. Der 68000 und OPM.</td></tr>
+<tr><td><a href="cemu-fm7.htm">fm7</a></td><td>FM-7 (PSG) und FM77AV (OPN).</td></tr>
+<tr><td><a href="cemu-msx.htm">msx</a> / <a href="cemu-x1.htm">x1</a> / <a href="cemu-pcat.htm">pc</a></td><td>MSX, X1 und DOS-PCs (PC/AT).</td></tr>
+<tr><td><a href="cemu-arcade.htm">roms</a></td><td>Der Klang von Arcade-Platinen.</td></tr>
+</table>
+<div class="note"><span class="label">Hinweis</span>
+<p>Die <code>roms</code> der Arcade mischen Formate. Auch was in der Liste steht, kann noch keinen Ton erzeugen. Bleibt es stumm, ist dieser Titel für dieses Extra noch nicht vorgesehen.</p>
+</div>
+<h2>So hören Sie</h2>
+<ol>
+<li>Öffnen Sie die Media-Player-Ansicht.</li>
+<li>Ziehen Sie das Zip aus dem Explorer auf die Wiedergabeliste, oder doppelklicken Sie eine Zeile, die schon in der Liste steht.</li>
+<li>Beginnt der Titel, ist es gelungen. Enthält ein Zip mehrere Titel, stehen sie mit Nummer oder Namen.</li>
+</ol>
+<p>Während der Wiedergabe gelten dieselben Werkzeuge wie bei anderer Musik.</p>
+<ul>
+<li>Die Position bewegen unter <a href="mp-seek.htm">Die Suchleiste lesen</a></li>
+<li>Den Klang unter <a href="eq.htm">Equalizer und Umgebungsmodelle</a> nach Geschmack ändern</li>
+<li><a href="tempo-pitch.htm">Tempo und Tonhöhe ändern</a></li>
+<li>In eine Datei schreiben unter <a href="export.htm">Audioexport (WAV / mp3 / FLAC)</a></li>
+<li>Den Ablauf ansehen unter <a href="analyzer.htm">Wellenform- und Spektrumanalysator</a> und <a href="midi-monitor.htm">MIDI-Monitor</a>. Je nach Art der Wiedergabe bewegt sich der MIDI-Monitor.</li>
+</ul>
+<h2>Die Art des Klingens wählen (eingebauter Ton oder MIDI)</h2>
+<p>Bei manchen Titeln sind die folgenden Arten wählbar. Ein Rechtsklick auf die Zeile der Wiedergabeliste zeigt den Eintrag für die Art des Tons.</p>
+<dl>
+<dt>Mit dem eingebauten Tonchip spielen</dt>
+<dd>Nahe am damaligen PC oder an der Platine, der elektronische Ton selbst. Am Zeichen können <code>[OPNA]</code>, <code>[OPN]</code>, <code>[OPM]</code> und weitere stehen. Die Namen sind wie Beinamen der Bauteile, merken müssen Sie sie nicht. Wollen Sie den elektronischen Ton eines Spiels, nehmen Sie diese Art.</dd>
+<dt>Über MIDI spielen</dt>
+<dd>Die Anweisungen des Titels gehen als MIDI hinaus, der Weg führt über <a href="vst-midi.htm">.mid über einen VST abspielen</a> oder eine KPI-Quelle. Das Zeichen ist <code>[MIDI]</code>. Geeignet, wenn Sie den Klang einer Software-Quelle hören oder Notenschrift und Monitor kombinieren möchten.</dd>
+</dl>
+<p>Was verfügbar ist, hängt vom Titel ab. Lässt sich nichts wählen, hat der Titel nur eine Art. Wechseln Sie, und der gerade gehörte Titel gehört zur selben Sammlung, wird er von selbst neu geladen.</p>
+<div class="tip"><span class="label">Tipp</span>
+<p>Im Zweifel hören Sie zuerst die Vorgabe. Den elektronischen Ton nehmen Sie eingebaut, weicher oder mit einer anderen Quelle über MIDI. Oft genügt diese Wahl.</p>
+</div>
+<h2>Unterschied zur Falcom-BGM</h2>
+<table class="grid">
+<tr><th>Eintrag</th><th>Rund um die Falcom-BGM-Ansicht</th><th>Dieses Extra</th></tr>
+<tr><td>Das hauptsächliche Material</td><td>Dateien am Installationsort des Spiels</td><td>Zip-Sammlungen unter <code>data</code></td></tr>
+<tr><td>Zweck</td><td>Die Titel eines Werks mit Loop hören</td><td>Den Klang der alten Maschine so schmecken, wie er ist</td></tr>
+<tr><td>Ansicht</td><td>Auch die eigene Ansicht mit der Titelliste ist nutzbar</td><td>Im Mittelpunkt die Wiedergabeliste des Media-Players</td></tr>
+<tr><td>Einstellung</td><td><a href="folder-setup.htm">Spielordner einrichten</a></td><td><code>arcdata.zip</code> und der Ordner <code>data</code></td></tr>
+</table>
+<h2>Wenn es nicht gelingt</h2>
+<dl>
+<dt>Das Zip ist da, es klingt nicht oder es gibt einen Fehler</dt>
+<dd>Prüfen Sie, ob <code>arcdata.zip</code> neben der Programmdatei liegt und ob der Name der Sammlung zur Liste passt. Ein umbenanntes Zip oder eines, dessen Inhalt nur ausgetauscht wurde, lässt sich manchmal nicht zuordnen.</dd>
+<dt>Es klingt nur einen Augenblick und stoppt, oder es bleibt stumm</dt>
+<dd>Wechseln Sie die Art, eingebaut oder MIDI. Bei MIDI sehen Sie auch die Klangquelle unter <a href="render.htm">Render-Einstellungen</a> und die Vorbereitung von VST und KPI.</dd>
+<dt>Ein Arcade-Titel kommt gar nicht</dt>
+<dd>Die Platine ist für dieses Extra möglicherweise noch nicht vorgesehen. Mit den PC-Seiten, etwa PC-98 oder X68000, wird es übersichtlicher.</dd>
+<dt>Beenden oder Titelwechsel wird unruhig</dt>
+<dd>Stoppen Sie die Wiedergabe, bevor Sie das Fenster schließen, das ist sicherer. Ein Update auf die neueste Fassung behebt manchmal Fehler beim Freigeben. Siehe auch <a href="update.htm">Nach Updates suchen</a>.</dd>
+</dl>
+<div class="note"><span class="label">Hinweis</span>
+<p>Dieses Extra verspricht nicht, dass jede alte Software klingt. Auch was in der Liste steht, kann stumm bleiben oder nur ein Stück weit laufen. Der spielbare Umfang wächst mit der Fassung.</p>
+</div>
+<div class="tip"><span class="label">Tipp</span>
+<p>Wie gewöhnliche Musikdateien lassen sich die Titel in der Liste aufreihen und lückenlos oder mit Crossfade ausprobieren. Das Ende eines Titels ist je Werk anders, das Loop-Gefühl hängt von <a href="details.htm">Wiedergabedetails</a> und vom Aufbau des Titels ab.</p>
+</div>
+<h2>Danksagung</h2>
+<p>Rund um den Ton dieses Extras werden die folgenden Arbeiten verwendet. Nicht alles findet hier Platz. Den Autorinnen und Autoren sei gedankt.</p>
+<ul>
+<li>Neko Project II / np2kai (NP2 developer team) — rund um die CPU der PC-98-Linie</li>
+<li>Musashi (Karl Stenerud) — rund um die CPU der 68000-Linie</li>
+<li>fmgen (cisc) — rund um die FM-Klangquelle</li>
+<li>ymfm (Aaron Giles) — rund um die YM-Tonchips</li>
+<li>MAME und die Arbeiten der jeweiligen Autoren (Tonchips, CPUs und Weiteres, vieles unter BSD-artigen Lizenzen)</li>
+<li>Die Titellisten beziehen sich auf das Katalogformat der hoot-Linie</li>
+</ul>
+<div class="related"><span class="label">Siehe auch</span><ul><li><a href="games.htm">Die Extra-Spiele</a></li><li><a href="formats.htm">Unterstützte Formate und Titel</a></li><li><a href="cemu-pc98.htm">CEmu：PC-98</a></li><li><a href="cemu-pc88.htm">CEmu：PC-88</a></li><li><a href="cemu-arcade.htm">CEmu: Arcade</a></li><li><a href="playlist.htm">Wiedergabelisten verwenden</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Zurück: <a href="race.htm">Extra: das Luftrennen</a></span>
+<span class="next">Weiter: <a href="tactics.htm">Taktik „Raira X“</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhalt</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Medienplayer „Raira“ (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

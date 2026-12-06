@@ -1,0 +1,121 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Команды SASAMI .mpy (все)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Содержание</a></div>
+<div class="langbar"><a href="../ja/sasami-mpy.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpy.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpy.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpy.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpy.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mpy.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mpy.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mpy.htm">العربية</a> &nbsp;|&nbsp; <b>Русский</b> &nbsp;|&nbsp; <a href="../de/sasami-mpy.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpy.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mpy.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mpy.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mpy.htm">Türkçe</a></div>
+
+<h1>Команды SASAMI .mpy (все)</h1>
+
+<p class="lead">Здесь все команды, которыми kbsasami разворачивает .mpy в SMF и играет. 64 дорожки и двойной порт — в <a href="sasami-mpw2.htm">отличиях .mpw2</a>, привязка VST — в <a href="sasami-mpsmv.htm">отличиях .mpsmv</a>.</p>
+<h2>Вид файла</h2>
+<ul>
+<li>Магии нет (в начале указатели дорожек). Байт версии 0x80/0x81 (пример 0x33 0x75).</li>
+<li>0x82 — двойной MIDI-порт, 0x83 — wide (1 значит 64 дорожки). Классический .mpy — 32 дорожки и указатели по 16 бит (ch0 по смещению 0, с ch32 — 0x100).</li>
+<li>Название — Shift-JIS 64×3 с 0x160 (название / автор / комментарий).</li>
+<li>Поток — около 0x200. Адрес — смещение в файле плюс 0x1000.</li>
+<li>Команда в основном из 3 байт. cmd13/14/15, а также 37, 46 и 47 — из 4 байт. cmd36/40 — переменной длины.</li>
+<li>Операнд перехода (cmd10/24) — абсолютные 16 бит (0x1xxx). 0xF0 — конец дорожки.</li>
+</ul>
+<h2>Карта</h2>
+<p>GS/XG/55/88 и прочее при воспроизведении задаются <code>kbsasami.midimode</code> и пунктом плейлиста «режим тембра Sasami☆Mi». У команды с тем же номером 88map берёт b1, а 55map — b2 (cmd2/5/7/12).</p>
+<h2>Двоичные команды (все)</h2>
+<table class="grid">
+<tr><th>cmd</th><th>Длина</th><th>Имя</th><th>Действие</th></tr>
+<tr><td>0</td><td>—</td><td>Конец</td><td>Останов дорожки. В середину не ставят.</td></tr>
+<tr><td>1</td><td>3</td><td>NOTE</td><td>Off предыдущей ноты, затем note on. b1 = нота, b2 = ожидание. Скорость нажатия — cmd19. Нота в Composer.</td></tr>
+<tr><td>2</td><td>3</td><td>PROG</td><td>Программа. У 88 это b1, у 55/GM — b2. <code>@n</code> / <code>@n:m</code> / <code>@PROG</code>.</td></tr>
+<tr><td>3</td><td>3</td><td>TIE</td><td>Только тянет звук (ожидание b2). <code>^</code>.</td></tr>
+<tr><td>4</td><td>3</td><td>MASTERVOL</td><td>GS LCD, затем GS 40 00 04 и GM Master. Общая громкость.</td></tr>
+<tr><td>5</td><td>3</td><td>TRACKVOL</td><td>CC7. 88 = b1, 55 = b2. <code>v</code> / <code>@V</code> / Vol на стане.</td></tr>
+<tr><td>6</td><td>3</td><td>MOD</td><td>CC1 (путь MICP). <code>@MOD</code> в Composer — это cmd41.</td></tr>
+<tr><td>7</td><td>3</td><td>BANK</td><td>CC0/32. Карта выбирает, что из b1 и b2. <code>@BANK</code> / банк у <code>@n:m</code>.</td></tr>
+<tr><td>8</td><td>3</td><td>REST</td><td>Off предыдущей ноты и ожидание. <code>r</code>. У ch10 <code>r</code> в одном диалекте становится райдом.</td></tr>
+<tr><td>9</td><td>3</td><td>TEMPO</td><td>w1 = T. Мета SMF 0x51. <code>t</code> / <code>T</code>.</td></tr>
+<tr><td>10</td><td>3</td><td>JUMP</td><td>w1 = абсолютный адрес. 0xF0 — конец. Прыжок назад записывается как начало цикла. <code>J</code>.</td></tr>
+<tr><td>11</td><td>3</td><td>PITCH</td><td>Pitch bend, 14 бит (b1, b2). <code>@P</code> / Pitch на стане.</td></tr>
+<tr><td>12</td><td>3</td><td>PAN</td><td>CC10. У 88 это b2, у остальных — b1. <code>P64</code>.</td></tr>
+<tr><td>13</td><td>4</td><td>LAREV</td><td>GS SysEx 10 00 01 и ещё 3 байта. Семейство <code>@L</code>.</td></tr>
+<tr><td>14</td><td>4</td><td>REVERB</td><td>Тип и уровень реверберации GS/XG. b1/b2/b3.</td></tr>
+<tr><td>15</td><td>4</td><td>CHORUS</td><td>Хорус GS/XG.</td></tr>
+<tr><td>16</td><td>3</td><td>WHAT1 / H</td><td>В оригинале внутренняя заглушка (MIDI не выходит). <code>H</code> в MICP.</td></tr>
+<tr><td>17</td><td>3</td><td>REV SEND</td><td>CC91。<code>I</code> / <code>@REV</code>。</td></tr>
+<tr><td>18</td><td>3</td><td>CHO SEND</td><td>CC93。<code>@CHO</code>。</td></tr>
+<tr><td>19</td><td>3</td><td>VEL</td><td>Скорость нажатия последующих нот. Часть <code>v</code>.</td></tr>
+<tr><td>20</td><td>3</td><td>PEDON</td><td>CC64=127。<code>@PEDON</code>。</td></tr>
+<tr><td>21</td><td>3</td><td>PEDOFF</td><td>CC64=0。<code>@PEDOFF</code>。</td></tr>
+<tr><td>22</td><td>3</td><td>WHAT2</td><td>Только внутренняя рабочая область оригинала.</td></tr>
+<tr><td>23</td><td>3</td><td>LOOP START</td><td>Кладёт число раз b1 в стек. <code>|:n</code>.</td></tr>
+<tr><td>24</td><td>3</td><td>LOOP END</td><td>Уменьшает счётчик: если осталось, идёт в dest, если кончилось — дальше. <code>:|</code>.</td></tr>
+<tr><td>25</td><td>3</td><td>NOP</td><td>Пропуск 3 байт.</td></tr>
+<tr><td>26</td><td>3</td><td>PICH2</td><td>Ширина pitch bend через RPN (CC101/100/6).</td></tr>
+<tr><td>27</td><td>3</td><td>WHAT4</td><td>Продолжение CC6 и RPN null.</td></tr>
+<tr><td>28</td><td>3</td><td>TITL</td><td>11 знаков с 0xC0 заголовка — на GS LCD.</td></tr>
+<tr><td>29</td><td>3</td><td>KAKU1</td><td>Партия барабанов. У XG это CC0, у GS — 40 1x 15.</td></tr>
+<tr><td>30</td><td>3</td><td>KAKU2</td><td>GS 40 1x 30。</td></tr>
+<tr><td>31</td><td>3</td><td>KAKU3</td><td>GS 40 1x 36。</td></tr>
+<tr><td>32</td><td>3</td><td>KAKU4</td><td>GS 40 1x 32。</td></tr>
+<tr><td>33</td><td>3</td><td>KAKU5</td><td>GS 40 1x 33。</td></tr>
+<tr><td>34</td><td>3</td><td>EXPR</td><td>CC11. <code>@EXP</code> / Exp на стане.</td></tr>
+<tr><td>35</td><td>3</td><td>MD5588</td><td>Только XG: CC32 = b1+1, CC0 = 0.</td></tr>
+<tr><td>36</td><td>Переменная</td><td>SYSEX</td><td>0xF0..0xF7 как есть или с контрольной суммой GS. <code>@EX</code>. Конец — 0xFF.</td></tr>
+<tr><td>37</td><td>4</td><td>NRPN</td><td>CC99/98/6。<code>@NRPN msb,lsb,data</code>。</td></tr>
+<tr><td>38</td><td>3</td><td>PORT1</td><td>Дальше эта дорожка идёт на MIDI-порт 2.</td></tr>
+<tr><td>39</td><td>3</td><td>MAPKILL</td><td>Если b1 совпал с текущей картой, дорожка кончается (партия только для этой машины).</td></tr>
+<tr><td>40</td><td>Переменная</td><td>MAP SYSEX</td><td>SysEx только когда ряд меток подходит текущей карте.</td></tr>
+<tr><td>41</td><td>3</td><td>CC</td><td>Любой CC: b1 = номер, b2 = значение. <code>@CC</code> (Composer пишет .mpsmv).</td></tr>
+<tr><td>42</td><td>3</td><td>PROG2</td><td>Программа для XG / нового GM.</td></tr>
+<tr><td>43</td><td>3</td><td>BANK2</td><td>CC32 у XG / CC0 у нового GM.</td></tr>
+<tr><td>44</td><td>3</td><td>VOL2</td><td>CC7 у XG / нового GM.</td></tr>
+<tr><td>45</td><td>3</td><td>PAN2</td><td>CC10 у XG / нового GM.</td></tr>
+<tr><td>46</td><td>4</td><td>SOFTVIB</td><td>mode, delay, depth. Для записи руками. <code>@SVIB</code> в Composer дробится.</td></tr>
+<tr><td>47</td><td>4</td><td>PORTA</td><td>semi+64, delay, glide. Для записи руками. <code>@SPORTA</code> дробится.</td></tr>
+</table>
+<h2>Composer / MML (классический .mpy)</h2>
+<table class="grid">
+<tr><th>Composer / MML</th><th>Какая команда</th><th>Заметка</th></tr>
+<tr><td><code>#n</code> / <code>[midiCh:dataArea]</code></td><td>Дорожка и канал MIDI</td><td>1..32. Годится и формат DO--.MPY</td></tr>
+<tr><td><code>TIT"…"</code></td><td>Заголовок и cmd28</td><td>Shift-JIS</td></tr>
+<tr><td><code>cdefgab</code>, точка, триоль <code>(3</code></td><td>cmd1</td><td>У барабанов ch10 — диалект s/b/h</td></tr>
+<tr><td><code>r</code></td><td>cmd8</td><td>На ch10 иногда становится райдом</td></tr>
+<tr><td><code>^</code></td><td>cmd3</td><td></td></tr>
+<tr><td><code>t</code> / <code>T</code></td><td>cmd9</td><td>Tempo стана</td></tr>
+<tr><td><code>v</code> / <code>@V</code></td><td>cmd5 / cmd19</td><td>Полоса Vol</td></tr>
+<tr><td><code>P</code></td><td>cmd12</td><td>0 — лево, 64 — центр, 127 — право. Второе значение <code>P64:85</code> отбрасывается</td></tr>
+<tr><td><code>@P</code></td><td>cmd11</td><td>14 бит, 8192 — центр. Полоса Pitch</td></tr>
+<tr><td><code>@n</code> / <code>@n:m</code></td><td>cmd2（±cmd7）</td><td>Программа:банк</td></tr>
+<tr><td><code>@PROG</code> / <code>@BANK</code></td><td>cmd2 / cmd7</td><td>Если записать для VST, получится .mpsmv</td></tr>
+<tr><td><code>@METER</code> / <code>@TS</code></td><td>(в тексте не выходит)</td><td>Размер — в .mpsmv. В классике чаще игнорируется</td></tr>
+<tr><td><code>@RPN</code></td><td>Ряд RPN</td><td>Exc/RPN на стане</td></tr>
+<tr><td><code>@NRPN</code></td><td>cmd37</td><td></td></tr>
+<tr><td><code>@EX</code></td><td>cmd36</td><td>Имя или F0…F7</td></tr>
+<tr><td><code>@PEDON</code> / <code>@PEDOFF</code></td><td>cmd20 / 21</td><td></td></tr>
+<tr><td><code>|:n</code> … <code>:|</code></td><td>cmd23 / 24</td><td>Один уровень — .mpy. От двух — .mpw2</td></tr>
+<tr><td><code>｛:n … ｝:</code></td><td>Разворот в тексте</td><td>Классика выкладывает подряд. Сохранение как есть — .mpsmv</td></tr>
+<tr><td><code>Q</code> / <code>J</code></td><td>cmd10</td><td>Мягкий цикл. 0xE000 подставляется в |: в начале композиции</td></tr>
+<tr><td>Семейство <code>@SVIB</code></td><td>Дробление (cmd11/5/12)</td><td>cmd46 не используется. Одного этого вида файла не меняет</td></tr>
+<tr><td><code>;MIDI</code></td><td>Режим MIDI</td><td>Если строки OPNA нет, это MIDI</td></tr>
+</table>
+<h2>Когда Composer выбирает .mpy</h2>
+<p>Нет привязки VST, нет родной записи <code>｛:</code>, нет семейства <code>@CC</code>, вложенность цикла не глубже одного уровня. Save As на стане следует тому же правилу.</p>
+<div class="tip"><span class="label">Совет</span>
+<p>kbsasami умеет читать cmd41/46/47 и в .mpy. Семейство <code>@CC</code> в Composer ради совместимости уходит в .mpsmv и cmd41. <code>@SVIB</code> в любом виде дробится, cmd46/47 не выдаются.</p>
+</div>
+<div class="related"><span class="label">См. также</span><ul><li><a href="sasami-composer.htm">Композитор Sasami☆Mi</a></li><li><a href="sasami-fpy.htm">Команды SASAMI .fpy (все)</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — отличия от .fpy</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — отличия от .mpy</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — отличия от .mpw2</a></li><li><a href="kpi.htm">Больше форматов через плагины KPI</a></li><li><a href="formats.htm">Форматы и игры</a></li><li><a href="midi-monitor.htm">Монитор FM/MIDI</a></li><li><a href="vst-midi.htm">Воспроизведение .mid через VST</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Назад: <a href="sasami-fpy2.htm">SASAMI .fpy2 — отличия от .fpy</a></span>
+<span class="next">Далее: <a href="sasami-mpw2.htm">SASAMI .mpw2 — отличия от .mpy</a> &#187;</span>
+<span class="up"><a href="index.htm">Содержание</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Медиаплеер «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

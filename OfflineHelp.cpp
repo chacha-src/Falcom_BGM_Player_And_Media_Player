@@ -509,14 +509,22 @@ void OfflineHelpEnsureAvailable()
 		InterlockedExchange(&g_chmEnsureRunning, 0);
 }
 
-static bool OfflineHelpPreferEnglish(int preferredEn)
+// savedata.lang: 0 ja, 1 en, 2 fr, 3 it, 4 es, 5 ko, 6 zh, 7 ar, 8 ru, 9 de, 10 pt, 11 nl, 12 pl, 13 tr
+static const TCHAR* OfflineHelpLangFolder(int preferredEn)
 {
+	static const TCHAR* kFolders[] = {
+		_T("ja"), _T("en"), _T("fr"), _T("it"), _T("es"), _T("ko"),
+		_T("zh"), _T("ar"), _T("ru"), _T("de"), _T("pt"), _T("nl"),
+		_T("pl"), _T("tr")
+	};
+	int lang = savedata.lang;
 	if (preferredEn == 0)
-		return false;
-	if (preferredEn == 1)
-		return true;
-	const LANGID lang = GetUserDefaultUILanguage();
-	return PRIMARYLANGID(lang) == LANG_ENGLISH;
+		lang = 0;
+	else if (preferredEn == 1)
+		lang = 1;
+	if (lang < 0 || lang > 13)
+		lang = 0;
+	return kFolders[lang];
 }
 
 void OfflineHelpOpen(HWND hwndOwner, int preferredEn)
@@ -537,7 +545,7 @@ void OfflineHelpOpen(HWND hwndOwner, int preferredEn)
 				L"Offline help (oggYSEDbgm_uni_avx2.chm) was not found.\n"
 				L"A background download has started. Please try again shortly.\n"
 				L"(If the update ZIP includes the help file, it can also be copied from a temp extract folder.)",
-				L"Aide hors ligne introuvable. Telechargement en arriere-plan demarre.",
+				L"Aide hors ligne introuvable. Telechargement en arrière-plan demarre.",
 				L"Guida offline non trovata. Download in background avviato.",
 				L"No se encontro la ayuda sin conexion. Se inicio la descarga en segundo plano.",
 				L"오프라인 도움말을 찾을 수 없습니다. 백그라운드 다운로드를 시작했습니다.",
@@ -545,10 +553,10 @@ void OfflineHelpOpen(HWND hwndOwner, int preferredEn)
 				L"تعذر العثور على التعليمات دون اتصال. بدأ التنزيل في الخلفية.",
 				L"Офлайн-справка не найдена. Фоновая загрузка запущена.",
 				L"Offline-Hilfe nicht gefunden. Hintergrunddownload gestartet.",
-				L"Ajuda offline nao encontrada. Download em segundo plano iniciado.",
+				L"Ajuda offline não encontrada. Download em segundo plano iniciado.",
 				L"Offline-help niet gevonden. Achtergronddownload gestart.",
 				L"Nie znaleziono pomocy offline. Rozpoczeto pobieranie w tle.",
-				L"Cevrimdisi yardim bulunamadi. Arka plan indirme baslatildi."));
+				L"Cevrimdisi yardim bulunamadı. Arka plan indirme başlatildi."));
 			return;
 		}
 	}
@@ -567,14 +575,14 @@ void OfflineHelpOpenTopic(HWND hwndOwner, const wchar_t* slug, int preferredEn)
 			return; /* 呼び出し側 OfflineHelpOpen が案内済み、または直接呼び出し時は黙って戻る */
 	}
 
-	const bool useEn = OfflineHelpPreferEnglish(preferredEn);
+	const TCHAR* folder = OfflineHelpLangFolder(preferredEn);
 	const wchar_t* page = (slug && slug[0]) ? slug : L"index";
 	CString topic;
-	topic.Format(_T("%s::/%s/%s.htm"), (LPCTSTR)path, useEn ? _T("en") : _T("ja"), page);
+	topic.Format(_T("%s::/%s/%s.htm"), (LPCTSTR)path, folder, page);
 
 	HWND hh = HtmlHelp(hwndOwner ? hwndOwner : GetDesktopWindow(), topic, HH_DISPLAY_TOPIC, 0);
 	if (!hh && _wcsicmp(page, L"index") != 0) {
-		topic.Format(_T("%s::/%s/index.htm"), (LPCTSTR)path, useEn ? _T("en") : _T("ja"));
+		topic.Format(_T("%s::/%s/index.htm"), (LPCTSTR)path, folder);
 		hh = HtmlHelp(hwndOwner ? hwndOwner : GetDesktopWindow(), topic, HH_DISPLAY_TOPIC, 0);
 	}
 	if (!hh)

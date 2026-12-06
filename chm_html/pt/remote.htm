@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pt">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Controlar pelo celular ou pelo PC</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Conteúdo</a></div>
+<div class="langbar"><a href="../ja/remote.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/remote.htm">English</a> &nbsp;|&nbsp; <a href="../fr/remote.htm">Français</a> &nbsp;|&nbsp; <a href="../it/remote.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/remote.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/remote.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/remote.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/remote.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/remote.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/remote.htm">Deutsch</a> &nbsp;|&nbsp; <b>Português</b> &nbsp;|&nbsp; <a href="../nl/remote.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/remote.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/remote.htm">Türkçe</a></div>
+
+<h1>Controlar pelo celular ou pelo PC</h1>
+
+<p class="lead">Com o remoto local ligado, o navegador de um celular ou PC na mesma Wi-Fi ou LAN passa a operar este programa. Até 6 aparelhos ao mesmo tempo. Não se publica na internet.</p>
+<div class="shot">
+<img src="../img/remote.png" alt="Configuração do remoto local">
+<p class="cap">Configuração do remoto local</p>
+</div>
+<h2>Como ligar</h2>
+<ol>
+<li>Pressione o botão «Remoto» na fileira de baixo do reprodutor de mídia.</li>
+<li>Marque «HTTP on Wi-Fi/LAN».</li>
+<li>Na tela aparece o endereço <code>http://(IP da LAN):porta/</code>.</li>
+<li>Abra esse endereço no navegador do celular. Do mesmo computador, <code>127.0.0.1</code> também abre.</li>
+</ol>
+<div class="note"><span class="label">Nota</span>
+<p>Na primeira vez que se liga, o Windows pode pedir permissão no firewall. Sem a permissão, os outros aparelhos não conectam.</p>
+</div>
+<h2>Abas que aparecem no navegador</h2>
+<dl>
+<dt>Operação</dt>
+<dd>As operações mais básicas: reproduzir, parar, faixa anterior e próxima, volume e outras.</dd>
+<dt>EQ</dt>
+<dd>Dá para tocar <a href="eq.htm">Equalizador e modelos de ambiente</a> de longe.</dd>
+<dt>Listas de reprodução</dt>
+<dd>Dá para ver a lista de faixas, escolher e reproduzir.</dd>
+<dt>Letra</dt>
+<dd><a href="lyrics.htm">Exibir a letra</a> pode ser lida na tela do celular.</dd>
+<dt>Scratch de DJ</dt>
+<dd>Dá para esfregar com o dedo o disco da tela. É uma parte de <a href="djpad.htm">Brincar com o DJ pad</a> levada para fora.</dd>
+<dt>Piano</dt>
+<dd>O teclado da tela produz som. Combina com <a href="vst.htm">Tocar instrumentos no host VST</a>.</dd>
+<dt>Ana</dt>
+<dd>A exibição de <a href="analyzer.htm">Analisador de forma de onda e frequência</a> pode ser vista no navegador.</dd>
+</dl>
+<h2>Saídas úteis na transmissão</h2>
+<dl>
+<dt>Sobreposição para o OBS</dt>
+<dd>Abrir <code>http://…/overlay</code> mostra um HTML simples de título e estado, transparente. Coloque como fonte de navegador do OBS para o título aparecer na tela da transmissão. Veja <a href="live.htm">Transmitir ao vivo</a>.</dd>
+<dt>Fila compartilhada</dt>
+<dd>Abrir <code>…/api/queue-add?i=número da linha</code> reserva aquela linha para tocar em seguida. Serve para deixar quem está ali escolher a próxima faixa. É para uso local e não tem autenticação.</dd>
+<dt>Distribuir o som em AAC</dt>
+<dd>Com «AAC listen stream» ligado, o som que está tocando pode ser ouvido no navegador. A qualidade se escolhe entre 128 / 192 / baixa latência 96 kbps.</dd>
+</dl>
+<h2>Mudar a porta</h2>
+<p>Se a porta concorrer com outro programa, mude o número. Depois da mudança, o endereço no celular também passa ao número novo.</p>
+<div class="tip"><span class="label">Dica</span>
+<p>É mais útil durante a transmissão, ou quando a música toca com você longe do computador. Deixe aberto junto com <a href="live.htm">Transmitir ao vivo</a> e dá para trocar a faixa mesmo com as mãos ocupadas.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Esta função não se publica na internet. A ideia é usar só dentro da mesma rede, então não há mecanismo de autenticação. Não use num lugar em que desconhecidos se conectem (Wi-Fi pública e outros).</p>
+</div>
+<div class="related"><span class="label">Ver também</span><ul><li><a href="live.htm">Transmitir ao vivo</a></li><li><a href="djpad.htm">Brincar com o DJ pad</a></li><li><a href="eq.htm">Equalizador e modelos de ambiente</a></li><li><a href="mirror.htm">Enviar ao mesmo tempo para outro alto-falante</a></li><li><a href="tools.htm">Ferramentas extras</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="vst-midi.htm">Tocar .mid com instrumento VST</a></span>
+<span class="next">Seguinte: <a href="mirror.htm">Enviar ao mesmo tempo para outro alto-falante</a> &#187;</span>
+<span class="up"><a href="index.htm">Conteúdo</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reprodutor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

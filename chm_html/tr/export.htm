@@ -1,0 +1,67 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Ses dışa aktarma (WAV / mp3 / FLAC)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/export.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/export.htm">English</a> &nbsp;|&nbsp; <a href="../fr/export.htm">Français</a> &nbsp;|&nbsp; <a href="../it/export.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/export.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/export.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/export.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/export.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/export.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/export.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/export.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/export.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/export.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>Ses dışa aktarma (WAV / mp3 / FLAC)</h1>
+
+<p class="lead">Çalma listesinin sağ tık "Ses dışa aktar"ından açılır. Sekmeyle WAV / mp3 / FLAC değişir. Önce sıkıştırmasız sese çevrilip gerekirse sıkıştırıldığı için her biçimde aynı seçenekler kullanılır.</p>
+<h2>Önce tek parça yazma</h2>
+<ol>
+<li>Çalma listesinde parçayı seçin, sağ tıkla "Ses dışa aktar"ı açın.</li>
+<li>Üstteki sekmeyle biçimi (WAV / mp3 / FLAC) seçin.</li>
+<li>Döngü sayısı ve fade-out'u belirleyin.</li>
+<li>Kayıt yerini belirtip çalıştırın.</li>
+</ol>
+<h2>Süreyi düzenleyen seçenekler</h2>
+<dl>
+<dt>Döngü sayısı</dt>
+<dd>Oyun BGM'si gibi döngüsü olan parçada kaç kez yinelenip biteceği belirlenir.</dd>
+<dt>Fade-out</dt>
+<dd>Sonu azar azar küçülterek söndürür. Döngü yarıda kesilse de doğal olmayan bir kesilme olmaz.</dd>
+<dt>Baştaki sessizliği hizalama</dt>
+<dd>Parçanın başındaki sessizliğin süresi hizalanır. Fazla uzun sessizlik kesilir, kısa olan belirtilen saniyeye sessizlik eklenerek tamamlanır. Yan yana dinlenince ara rahat olur.</dd>
+<dt>Örnekleme</dt>
+<dd>Kaynak olduğu gibi veya 44.1 / 48 / 88.2 / 96 / 192 kHz seçilir.</dd>
+<dt>Süre (saniye)</dt>
+<dd><a href="kpi.htm">KPI eklentileriyle biçim ekleme</a> ile çalan parça gibi süresi bilinmeyen kaynakta kullanılır.</dd>
+</dl>
+<h2>Etiket ve kapak</h2>
+<ul>
+<li>"Etiket ve kapağı kopyala" ile kaynak parçanın bilgisi devralınır.</li>
+<li>Başlık, sanatçı, albüm ve kapak burada ayrıca da belirtilebilir.</li>
+<li>Yazmadan önce etiketi düzenlemek için <a href="tags.htm">Etiketleri düzenleme</a>ye bakın.</li>
+</ul>
+<h2>Çalmanın hareketini dosyaya yansıtma</h2>
+<p>"İstem yürütmesini uygula" işaretlenince <a href="prompt.htm">Çalma istemleriyle parçayı yönetme</a>de yazılan hareket yazılan sese olduğu gibi yansır. Tempo ve efektin zamanla hareket ettiği ses olduğu gibi dosya olur.</p>
+<h2>Çapraz geçişle tek dosyada toplama</h2>
+<p>Birden çok parça seçiliyken kullanılır. Parçalar sırayla tek dosyada bağlanır, araları belirtilen saniyeyle yumuşakça kesişir. Sağ tık "Çapraz geçişle yaz"dan da başlatılır.</p>
+<p>Yalnızca dinlerken bağlamak istiyorsanız dosya oluşturmayan <a href="crossfade.htm">Sürekli çalma çapraz geçişi</a> daha pratiktir.</p>
+<h2>Mikste üst üste bindirme</h2>
+<p>Bu da çoklu seçim seçeneğidir. Aynı anda bindirilecek parça sayısı ve parça başına ses düzeyi oranı (%) belirtilip tek dosyada toplanır. Çapraz geçişle birlikte kullanılınca biten yuvaya sonraki parça belirtilen saniyede girer, kesilmeden sürer.</p>
+<div class="tip"><span class="label">İpucu</span>
+<p>Yazılacak sesin tavanı önceden belirlenirse çatlama önlenir. <a href="protools.htm">Sesi düzenleme araçları</a>ndaki dışa aktarma sınırlayıcısına bakın. Birçok parçanın ses düzeyini eşitlemek için <a href="tools.htm">Yan araçlar</a> içindeki "ses düzeyi normalleştirme toplu işi" elverişlidir.</p>
+</div>
+<div class="note"><span class="label">Not</span>
+<p>Çok uzun WAV de yarıda bozulmadan yazılır.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="wav-save.htm">WAV olarak kaydetme</a></li><li><a href="crossfade.htm">Sürekli çalma çapraz geçişi</a></li><li><a href="protools.htm">Sesi düzenleme araçları</a></li><li><a href="tags.htm">Etiketleri düzenleme</a></li><li><a href="prompt.htm">Çalma istemleriyle parçayı yönetme</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="tags.htm">Etiketleri düzenleme</a></span>
+<span class="next">Sonraki: <a href="wav-save.htm">WAV olarak kaydetme</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

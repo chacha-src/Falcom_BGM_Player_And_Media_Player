@@ -1,0 +1,67 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>播放详情</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/details.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/details.htm">English</a> &nbsp;|&nbsp; <a href="../fr/details.htm">Français</a> &nbsp;|&nbsp; <a href="../it/details.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/details.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/details.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/details.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/details.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/details.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/details.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/details.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/details.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/details.htm">Türkçe</a></div>
+
+<h1>播放详情</h1>
+
+<p class="lead">从媒体播放器的「详情」按钮，或播放列表的右键菜单打开。播放的细项，以及该曲的循环、提示点和标签，都集中在一处。许多项目会立刻反映到声音上。</p>
+<div class="shot">
+<img src="../img/details.png" alt="播放详情">
+<p class="cap">播放详情</p>
+</div>
+<h2>播放与电平</h2>
+<dl>
+<dt>无缝播放</dt>
+<dd>连续播放时，把曲与曲之间的无声收掉，接得没有间断。对现场专辑和本来就连在一起的专辑很有用。</dd>
+<dt>ReplayGain</dt>
+<dd>从 Off / Track / Album 中选择。自动拉齐每首或每张专辑之间的音量差。也可以指定目标大小。</dd>
+<dt>左右宽度</dt>
+<dd>100 为通常。降低则变窄，升高则变宽。设为 0 时收到中央。</dd>
+<dt>单声道确认</dt>
+<dd>压低左右的差异，用来确认只用一侧扬声器听时，声音会不会消失。</dd>
+<dt>左右平衡</dt>
+<dd>显示左右声音是否整齐。也会反映到媒体播放器条幅右侧的表上。</dd>
+<dt>人声（中央）</dt>
+<dd>0 偏向消除，100 为中性，200 为加强。右键单击也可以选预设。详情见 <a href="protools.htm">整理声音的工具</a>。</dd>
+<dt>导出限制器</dt>
+<dd>定下导出时的音量上限，防止破音。也可以选择上限的数值。还可以指定在转换之后也不容易破音。</dd>
+</dl>
+<h2>循环与提示点</h2>
+<ul>
+<li>单击界面上的波形可放置<b>入点</b>，<kbd>Shift</kbd>+单击可放置<b>出点</b>。绿色是入点，红色是出点。</li>
+<li>填入循环的入点／出点／边界淡化（毫秒）后按「应用」，从下一次循环起生效。</li>
+<li>用「把当前位置设为入点／出点」按钮，可以直接采用现在正在发声的位置。</li>
+<li>提示点可以在当前位置添加、删除和跳转。会作为每首曲子的标记留下来。也请看 <a href="mp-cues.htm">提示点、A-B、练习速度</a>。</li>
+</ul>
+<h2>标签</h2>
+<p>可以查看标题、艺人、专辑、年份、曲目号、流派和注释，并直接写入文件。注释栏也可以写入 <code>LOOPSTART</code> / <code>LOOPEND</code> / <code>LOOPLENGTH</code>，因此可以把循环位置留在文件本身里。</p>
+<p>支持写入的格式是 <b>MP3 / FLAC / WAV / M4A / Ogg Vorbis</b>。想一次性修改很多曲子时，适合用 <a href="tags.htm">编辑标签</a>。</p>
+<h2>关闭时</h2>
+<p>用「应用」确定循环等项目。「确定」或「关闭」会关掉窗口，但已经反映到声音上的值会保留下来。</p>
+<div class="tip"><span class="label">提示</span>
+<p>按本界面的「？」按钮，可以用图查看各项怎样排列。见 <a href="help-buttons.htm">各界面的「？」操作指南</a>。</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>不支持向加密的 FLAC 以及 Opus 写入标签。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="protools.htm">整理声音的工具</a></li><li><a href="mp-cues.htm">提示点、A-B、练习速度</a></li><li><a href="tags.htm">编辑标签</a></li><li><a href="fileinfo.htm">查看并修改文件信息</a></li><li><a href="export.htm">音频导出（WAV / mp3 / FLAC）</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="crossfade.htm">连续播放交叉淡化</a></span>
+<span class="next">下一页: <a href="protools.htm">整理声音的工具</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

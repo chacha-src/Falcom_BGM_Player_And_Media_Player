@@ -1,0 +1,116 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ar" dir="rtl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>إضافة: صوت الأجهزة القديمة</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">المحتويات</a></div>
+<div class="langbar"><a href="../ja/cemu.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/cemu.htm">English</a> &nbsp;|&nbsp; <a href="../fr/cemu.htm">Français</a> &nbsp;|&nbsp; <a href="../it/cemu.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/cemu.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/cemu.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/cemu.htm">中文</a> &nbsp;|&nbsp; <b>العربية</b> &nbsp;|&nbsp; <a href="../ru/cemu.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/cemu.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/cemu.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/cemu.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/cemu.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/cemu.htm">Türkçe</a></div>
+
+<h1>إضافة: صوت الأجهزة القديمة</h1>
+
+<p class="lead">إضافة تشغّل من شاشة مشغّل الوسائط بيانات موسيقى مخصّصة للحواسيب القديمة ولوحات الأركيد (وغالبًا حزم zip). ليست لتشغيل شاشة اللعبة، بل تنطق <b>الصوت وحده</b> داخل هذا المشغّل. مثل المقطع العادي تُتاح قائمة التشغيل وشريط التقديم والمُعادِل.</p>
+<h2>ما هي</h2>
+<p>كان للحواسيب القديمة «جزء يُخرج الصوت» داخل الحاسوب أو لوحة اللعبة. هذه الإضافة تحاكي حركة ذلك الجزء حتى يخرج لحن ذلك الزمن من السمّاعة. إطارها غير متاهة الشاشة وسباقها وتكتيكاتها، وهي أقرب إلى «طريقة تشغيل أخرى».</p>
+<ul>
+<li>اللعبة نفسها لا تعمل. الصوت فقط.</li>
+<li>مسارها غير موسيقى القراءة من مجلد تثبيت أعمال Falcom (<a href="folder-setup.htm">إعداد مجلدات الألعاب</a>).</li>
+<li>إذا أدخلت حزمة مدعومة إلى قائمة التشغيل أُلحقت علامة واسم مقطع وأمكن التشغيل.</li>
+<li>جدول المعالج ومصدر الصوت هو حزم zip التي تأكد نطقها الآن فقط. <a href="cemu-pc98.htm">PC-98</a> و<a href="cemu-pc88.htm">PC-88</a> و<a href="cemu-x68k.htm">X68000</a> و<a href="cemu-x1.htm">X1</a> و<a href="cemu-msx.htm">MSX</a> و<a href="cemu-fm7.htm">FM-7</a> و<a href="cemu-pcat.htm">PC/AT</a> و<a href="cemu-arcade.htm">أجهزة الأركيد</a>.</li>
+</ul>
+<h2>ما تجهّزه</h2>
+<ol>
+<li>أن يوجد <code>arcdata.zip</code> في مكان الملف التنفيذي نفسه (مثل oggYSEDbgm). هذه قائمة لمعرفة «أي حزمة لأي جهاز». من دونها لا يُحدَّد المقطع حتى لو نزّلت zip.</li>
+<li>وأن يوجد كذلك مجلد <code>data</code> قرب الملف التنفيذي، وفيه موضع لكل جهاز (مثل <code>data\pc98</code> و<code>data\x68k</code> و<code>data\roms</code>).</li>
+<li>وأن تضع zip الذي فيه اللحن الذي تريد سماعه في ذلك الموضع. ويجوز أيضًا سحب ما هو موجود أصلًا كما هو.</li>
+</ol>
+<p>أسماء المجلدات معناها تقريبًا كما يلي. حتى لو لم تكتمل كلها تسمع بما لديك.</p>
+<table class="grid">
+<tr><th>مثال المجلد</th><th>صوت أي جهاز</th></tr>
+<tr><td><a href="cemu-pc98.htm">pc98 / pc9821</a></td><td>PC-9800. ألحان FM TOWNS التي فهرستها pc98vx هنا أيضًا</td></tr>
+<tr><td><a href="cemu-pc88.htm">pc88 / pc88va</a></td><td>PC-8800. ‏VA هو V30</td></tr>
+<tr><td><a href="cemu-x68k.htm">x68k</a></td><td>X68000. ‏68000 وOPM</td></tr>
+<tr><td><a href="cemu-fm7.htm">fm7</a></td><td>FM-7 ‏(PSG) وFM77AV ‏(OPN)</td></tr>
+<tr><td><a href="cemu-msx.htm">msx</a> / <a href="cemu-x1.htm">x1</a> / <a href="cemu-pcat.htm">pc</a></td><td>MSX وX1 وحاسوب DOS ‏(PC/AT)</td></tr>
+<tr><td><a href="cemu-arcade.htm">roms</a></td><td>صوت لوحات الأركيد</td></tr>
+</table>
+<div class="note"><span class="label">تنبيه</span>
+<p>‏<code>roms</code> الأركيد تختلط فيها الصيغ. حتى ما هو في القائمة قد لا يُخرج صوتًا بعد. إذا لم ينطق فاعتبر ذلك العنوان خارج نطاق هذه الإضافة حتى الآن.</p>
+</div>
+<h2>طريقة السماع</h2>
+<ol>
+<li>افتح شاشة مشغّل الوسائط.</li>
+<li>اسحب zip من المستكشف وأفلته في قائمة التشغيل، أو انقر نقرًا مزدوجًا صفًا موجودًا أصلًا في القائمة.</li>
+<li>إذا بدأ المقطع فقد نجحت. إذا كان في zip واحد عدة مقاطع اصطفّت بأرقام أو أسماء.</li>
+</ol>
+<p>أثناء التشغيل تُستخدم الأدوات نفسها التي للموسيقى الأخرى.</p>
+<ul>
+<li>تحريك الموضع في <a href="mp-seek.htm">قراءة شريط التقديم</a></li>
+<li>تغيير ميل الجرس في <a href="eq.htm">المُعادِل ونماذج البيئة</a></li>
+<li><a href="tempo-pitch.htm">تغيير الإيقاع والطبقة</a></li>
+<li>الإبقاء في ملف من <a href="export.htm">تصدير الصوت (WAV / mp3 / FLAC)</a></li>
+<li>رؤية الحال في <a href="analyzer.htm">محلّل شكل الموجة والتردد</a> أو <a href="midi-monitor.htm">مراقب MIDI</a> (قد يتحرّك مراقب MIDI بحسب طريقة النطق)</li>
+</ul>
+<h2>اختيار طريقة النطق (الصوت المدمج／MIDI)</h2>
+<p>بحسب العنوان يمكن اختيار طرق نطق مثل ما يلي. النقر بالزر الأيمن على صف قائمة التشغيل يُخرج بند نوع الصوت.</p>
+<dl>
+<dt>النطق بشريحة الصوت المدمجة</dt>
+<dd>طريقة نطق قريبة من الحاسوب أو اللوحة في ذلك الزمن، صوت إلكتروني كما هو. قد تُلحق بالعلامة <code>[OPNA]</code> أو <code>[OPN]</code> أو <code>[OPM]</code>. الأسماء كألقاب القطع، ولا بأس ألا تحفظها. إذا أردت «صوتًا إلكترونيًا يشبه اللعبة» فهذا الجانب.</dd>
+<dt>النطق بـ MIDI</dt>
+<dd>يُخرج تعليمات المقطع MIDI، وهو مسار السماع عبر <a href="vst-midi.htm">تشغيل .mid بمصدر VST</a> أو مصدر KPI. العلامة تصير <code>[MIDI]</code>. يصلح حين تريد السماع بجرس مصدر برمجي، أو الجمع مع المدوّنة والمراقب.</dd>
+</dl>
+<p>أيُّهما يُتاح يختلف بحسب العنوان. إذا لم يمكن الاختيار فمعنى ذلك أن لذلك العنوان طريقة نطق واحدة فقط. عند التبديل، إذا كان المقطع الذي تسمعه الآن من الحزمة نفسها أُعيد سماعه تلقائيًا.</p>
+<div class="tip"><span class="label">تلميح</span>
+<p>إذا تردّدت فاسمع أولًا كما هو افتراضيًا. كثيرًا ما يكفي الاختيار: المدمج إذا فضّلت الصوت الإلكتروني، وMIDI إذا أردت تليينًا أو استبدال مصدر الصوت.</p>
+</div>
+<h2>الفرق عن موسيقى Falcom</h2>
+<table class="grid">
+<tr><th>البند</th><th>حول شاشة موسيقى Falcom</th><th>هذه الإضافة</th></tr>
+<tr><td>المادة الرئيسة</td><td>ملفات مكان تثبيت اللعبة</td><td>حزم zip تحت <code>data</code></td></tr>
+<tr><td>الغرض</td><td>سماع ألحان العمل مع الحلقة</td><td>تذوّق صوت الأجهزة القديمة كما هو</td></tr>
+<tr><td>الشاشة</td><td>تُتاح أيضًا شاشة مخصّصة لقائمة العناوين</td><td>قائمة تشغيل مشغّل الوسائط هي المركز</td></tr>
+<tr><td>الإعداد</td><td><a href="folder-setup.htm">إعداد مجلدات الألعاب</a></td><td><code>arcdata.zip</code> ومجلد <code>data</code></td></tr>
+</table>
+<h2>حين لا يسير الأمر</h2>
+<dl>
+<dt>نزّلت zip ولم ينطق أو ظهر خطأ</dt>
+<dd>تأكد أن <code>arcdata.zip</code> بجانب الملف التنفيذي، وأن اسم الحزمة يطابق القائمة. zip باسم آخر، أو ما استُبدل محتواه فقط، قد لا يُحدَّد.</dd>
+<dt>ينطق لحظة ثم يتوقف／صمت</dt>
+<dd>جرّب تبديل طريقة النطق (المدمج／MIDI). في MIDI انظر أيضًا ميل مصدر الصوت في <a href="render.htm">إعدادات التصيير</a>، وتحضير VST／KPI.</dd>
+<dt>ألحان الأركيد لا تخرج أبدًا</dt>
+<dd>قد تكون لوحة لا تدعمها هذه الإضافة بعد. التجربة من حواسيب مثل PC-98 أو X68000 أوضح.</dd>
+<dt>يصير غير مستقر عند الإنهاء أو تبديل المقطع</dt>
+<dd>إيقاف التشغيل ثم إغلاق النافذة آمن. التحديث إلى أحدث نسخة قد يصلح عطل التحرير. انظر أيضًا <a href="update.htm">التحقق من التحديثات</a>.</dd>
+</dl>
+<div class="note"><span class="label">تنبيه</span>
+<p>هذه الإضافة لا تعد بأن «كل البرامج القديمة تنطق». حتى ما في القائمة قد لا يخرج صوتًا، أو لا يتقدّم إلا إلى منتصف. المدى الذي يُلعب يتسع بحسب النسخة.</p>
+</div>
+<div class="tip"><span class="label">تلميح</span>
+<p>مثل ملفات الموسيقى العادية يمكن صفّها في قائمة التشغيل وتجربة جو بلا فجوة أو التلاشي المتقاطع. لكن طريقة انتهاء المقطع تختلف بحسب العنوان، فإحساس الحلقة يتبع <a href="details.htm">تفاصيل التشغيل</a> وبناء المقطع نفسه.</p>
+</div>
+<h2>الإسناد</h2>
+<p>في جانب صوت هذه الإضافة نستخدم الثمار التالية. وهناك ما لم يُذكر هنا. الشكر لكل المؤلفين.</p>
+<ul>
+<li>Neko Project II / np2kai (NP2 developer team) — حول معالج خط PC-98</li>
+<li>Musashi (Karl Stenerud) — حول معالج خط 68000</li>
+<li>fmgen (cisc) — حول مصدر FM</li>
+<li>ymfm (Aaron Giles) — حول شرائح صوت خط YM</li>
+<li>MAME وثمار كل المؤلفين (شرائح الصوت والمعالجات وغيرها. كثير منها من خط BSD)</li>
+<li>بيانات قائمة الألحان ترجع إلى صيغة فهرس خط hoot</li>
+</ul>
+<div class="related"><span class="label">انظر أيضًا</span><ul><li><a href="games.htm">ألعاب الإضافات</a></li><li><a href="formats.htm">الصيغ والعناوين المدعومة</a></li><li><a href="cemu-pc98.htm">CEmu：PC-98</a></li><li><a href="cemu-pc88.htm">CEmu：PC-88</a></li><li><a href="cemu-arcade.htm">CEmu: أجهزة الأركيد</a></li><li><a href="playlist.htm">استخدام قوائم التشغيل</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; السابق: <a href="race.htm">إضافة: السباق الجوي</a></span>
+<span class="next">التالي: <a href="tactics.htm">التكتيكات المتقنة «Raira X»</a> &#187;</span>
+<span class="up"><a href="index.htm">المحتويات</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">مشغّل الوسائط Raira (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

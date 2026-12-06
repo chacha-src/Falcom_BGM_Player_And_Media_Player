@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Cómo leer la barra de posición</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Contenido</a></div>
+<div class="langbar"><a href="../ja/mp-seek.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/mp-seek.htm">English</a> &nbsp;|&nbsp; <a href="../fr/mp-seek.htm">Français</a> &nbsp;|&nbsp; <a href="../it/mp-seek.htm">Italiano</a> &nbsp;|&nbsp; <b>Español</b> &nbsp;|&nbsp; <a href="../ko/mp-seek.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/mp-seek.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/mp-seek.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/mp-seek.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/mp-seek.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/mp-seek.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/mp-seek.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/mp-seek.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/mp-seek.htm">Türkçe</a></div>
+
+<h1>Cómo leer la barra de posición</h1>
+
+<p class="lead">La barra de posición no es solo una barra para mover el punto de reproducción. Lleva varias capas de información dibujadas unas sobre otras, y, cuando se sabe leerlas, se ve de un golpe dónde está cada cosa del tema.</p>
+<h2>Las capas superpuestas</h2>
+<pre class="fig">┌────────────────────────────────────┐
+│  vista de la onda (al fondo)                    │
+│  ┃ ┃ ┃ ┃  rejilla (Alt+arrastrar para alinear)  │
+│  ┊ ┊ ┊     marcadores LRC en cian (clic: salto) │
+│  ████rosa = bucle██  A azul──B azul  ♥posición  │
+└────────────────────────────────────┘</pre>
+<dl>
+<dt>Vista de la forma de onda</dt>
+<dd>Es la forma del volumen del tema. Se va rellenando en tiempo real mientras suena. En un archivo WAV se sustituye por una vista de todo el archivo. Se puede activar o desactivar con el clic derecho.</dd>
+<dt>Rejilla de beats</dt>
+<dd>Indica la posición de los beats con líneas verticales finas. El tempo de partida es el medido en <a href="bpm.htm">Medir el BPM</a>. Si las líneas no coinciden con el beat real, mantenga pulsado <kbd>Alt</kbd> y arrastre sobre la barra de posición para corregir el desfase. Este ajuste se recuerda por tema, junto con el BPM y la tonalidad.</dd>
+<dt>Marcadores LRC</dt>
+<dd>Muestran los tiempos del archivo de letra con líneas finas de color cian. Al pulsar una, se salta al principio de esa línea. También sirven como posiciones candidatas para A-B. Si pasa el cursor por una línea, aparece una lupa de esa zona.</dd>
+<dt>Tramo del bucle (rosa)</dt>
+<dd>Es el tramo de bucle del BGM del juego. Se muestra con una banda rosa y unos tiradores. Si marca el bloqueo, los tiradores quedan fijos y no hay riesgo de moverlos sin querer (de forma predeterminada, están bloqueados).</dd>
+<dt>Tramo A-B (azul)</dt>
+<dd>Es el tramo de repetición que decide usted. Tiene otro color y otros tiradores, distintos del bucle, así que no se mezclan.</dd>
+<dt>Cinta de espectro</dt>
+<dd>Sobre la barra de posición se superpone una visualización fina de las frecuencias. Se puede seguir a ojo cómo se anima el tema.</dd>
+</dl>
+<h2>Lo que se puede hacer con el ratón</h2>
+<ul>
+<li><b>Clic</b>: lleva la reproducción a esa posición.</li>
+<li><b>Pasar el cursor</b>: aparece un recuadro con la hora de esa posición.</li>
+<li><b>Arrastrar</b>: mueve los tiradores del bucle o de A-B.</li>
+<li><kbd>Alt</kbd>+<b>arrastrar</b>: desplaza la posición de la rejilla de beats.</li>
+<li><b>Clic derecho</b>: ajuste fino de la posición, del bucle y de A-B, fijar el punto A y el punto B, añadir un cue, activar o desactivar la forma de onda, etc.</li>
+</ul>
+<h2>Número de repeticiones A-B</h2>
+<p>Mientras se repite el tramo A-B, las vueltas dadas aparecen en la cifra que sigue a <code>L</code>. Sirve de referencia cuando quiere repetir una frase hasta aprendérsela.</p>
+<div class="tip"><span class="label">Consejo</span>
+<p>Si la forma de onda se ve demasiado menuda y cuesta entenderla, abra el <a href="analyzer.htm">Analizador de forma de onda y frecuencia</a>. Ahí se ven a la vez una onda grande que se desplaza en horizontal y la respuesta en frecuencia.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>La rejilla de beats y la tonalidad se guardan por tema en <code>SongParams.dat</code> y se restauran en la siguiente reproducción. Si piensa «yo esto ya lo había ajustado», compruebe el estado del ajuste por tema (★) en <a href="fileinfo.htm">Ver y corregir la información del archivo</a>.</p>
+</div>
+<div class="related"><span class="label">Véase también</span><ul><li><a href="mp-cues.htm">Cues, A-B y tempo de práctica</a></li><li><a href="bpm.htm">Medir el BPM</a></li><li><a href="lyrics.htm">Mostrar la letra</a></li><li><a href="analyzer.htm">Analizador de forma de onda y frecuencia</a></li><li><a href="details.htm">Detalles de reproducción</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="mp-transport.htm">Reproducción, parada y volumen</a></span>
+<span class="next">Siguiente: <a href="mp-cues.htm">Cues, A-B y tempo de práctica</a> &#187;</span>
+<span class="up"><a href="index.htm">Contenido</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reproductor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

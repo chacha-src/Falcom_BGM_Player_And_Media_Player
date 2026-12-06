@@ -1,0 +1,68 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Проверка обновлений</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Содержание</a></div>
+<div class="langbar"><a href="../ja/update.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/update.htm">English</a> &nbsp;|&nbsp; <a href="../fr/update.htm">Français</a> &nbsp;|&nbsp; <a href="../it/update.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/update.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/update.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/update.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/update.htm">العربية</a> &nbsp;|&nbsp; <b>Русский</b> &nbsp;|&nbsp; <a href="../de/update.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/update.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/update.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/update.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/update.htm">Türkçe</a></div>
+
+<h1>Проверка обновлений</h1>
+
+<p class="lead">При запуске программа проверяет, не вышла ли новая версия. Если вышла, появляется окно подтверждения. Если включено «Больше не спрашивать», со следующего запуска окна нет, и используется выбранное: ставить или не ставить.</p>
+<h2>Когда проверяет</h2>
+<ul>
+<li>При запуске. Если есть новая версия, выходит окно подтверждения.</li>
+<li>Пока программа остаётся открытой, в регулярные моменты. Это только сообщение. Во время исполнения само ничего не подменяет.</li>
+<li>Когда нажата «Проверить обновление» в <a href="render.htm">Параметрах вывода</a>. Включён или нет «Больше не спрашивать», не важно: если есть новее, выходит то же окно.</li>
+</ul>
+<h2>Окно подтверждения</h2>
+<p>Есть да / нет и флажок «Больше не спрашивать». Флажок с самого начала включён.</p>
+<ul>
+<li><b>Да</b> — ставит новую версию сейчас. Если флажок включён, при следующем запуске новая версия, если она есть, ставится сама.</li>
+<li><b>Нет</b> — в этот раз не ставит. Если флажок включён, не ставит и при следующем запуске.</li>
+<li>Если снять флажок и ответить да или нет, при следующем запуске спросит снова.</li>
+</ul>
+<h2>Менять из параметров вывода</h2>
+<p>В самом низу <a href="render.htm">Параметров вывода</a> то же самое можно менять когда угодно.</p>
+<ul>
+<li><b>Больше не спрашивать</b> — если снять, при следующем запуске подтверждение снова выйдет.</li>
+<li><b>Да / нет</b> — ставить само или не ставить.</li>
+<li><b>Проверить обновление</b> — сразу смотрит официальный ZIP. Когда новая версия есть, рядом с кнопкой пишется «(есть обновление)».</li>
+</ul>
+<p>Регулярная проверка во время исполнения не ставит сама, даже если «Больше не спрашивать» включено. Иначе подмена оборвала бы исполнение.</p>
+<p>ZIP, который берёт автообновление, тот же, что <code>oggYSEDbgm09a_uni_avx2_VC2026.zip</code> на странице раздачи. Если получение удалось, счётчик скачиваний на сайте тоже растёт на 1. Но если автообновление уже прибавило счётчик в предыдущие сутки, повторно не прибавляет.</p>
+<h2>На что смотреть при обновлении</h2>
+<ul>
+<li>Содержимое папки <code>Plugins</code>, которой пользуется <a href="kpi.htm">Больше форматов через плагины KPI</a>, оставьте как есть.</li>
+<li><code>ffmpeg.exe</code> для <a href="live.htm">Прямой трансляции</a> тоже оставьте рядом с исполняемым файлом.</li>
+<li>Не стирайте <code>SongParams.dat</code>, где лежат настройки каждой композиции. Там BPM, тональность и положение долей.</li>
+</ul>
+<h2>Поддерживаемые ОС</h2>
+<p>Поддерживается Windows 11 и новее.</p>
+<h2>Автор и источник раздачи</h2>
+<p>Copyright (C) PrePrayerPower Soft</p>
+<p>Источник раздачи — <code>https://ppp.oohara.jp/</code>.</p>
+<h2>Чем пользуемся с благодарностью</h2>
+<ul>
+<li>FFT для спектроанализатора: Copyright Takuya OOURA, 1996-2001</li>
+<li>Таблица циклов BGM Gurumin: с позволения pokan's Home Page (средство преобразования архива данных Falcom, версия 0.16b)</li>
+</ul>
+<div class="tip"><span class="label">Совет</span>
+<p>Если в новой версии неясно, куда легла добавленная функция, быстрее открыть руководство кнопкой «?» на нужном экране. См. <a href="help-buttons.htm">Кнопка «?» на каждом окне</a>.</p>
+</div>
+<div class="related"><span class="label">См. также</span><ul><li><a href="help-buttons.htm">Кнопка «?» на каждом окне</a></li><li><a href="tips.htm">Мелочи, которые стоит знать</a></li><li><a href="index.htm">Справка Raira</a></li><li><a href="render.htm">Параметры вывода</a></li><li><a href="kpi.htm">Больше форматов через плагины KPI</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Назад: <a href="tips.htm">Мелочи, которые стоит знать</a></span>
+<span class="up"><a href="index.htm">Содержание</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Медиаплеер «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

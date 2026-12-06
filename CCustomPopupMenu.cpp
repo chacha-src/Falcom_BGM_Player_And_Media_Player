@@ -1950,12 +1950,12 @@ void CCustomPopupMenu::EnsureChromePrefix()
 	}
 
 	AddCheck(CCUSTOM_POPUP_ID_ACRYLIC,
-		LL14(L"アクリルモード", L"Acrylic mode", L"Mode acrylique", L"Modalita acrilica", L"Modo acrilico",
+		LL14(L"アクリルモード", L"Acrylic mode", L"Mode acrylique", L"Modalità acrilica", L"Modo acrilico",
 			L"아크릴 모드", L"亚克力模式", L"وضع الأكريليك", L"Акриловый режим", L"Acrylmodus",
 			L"Modo acrilico", L"Acrylmodus", L"Tryb akrylowy", L"Akrilik mod"),
 		savedata.aero == 1 ? TRUE : FALSE,
 		LL14(L"Win10+ の半透明ぼかし。設定を開かず切替", L"Win10+ translucent blur. Toggle without opening settings",
-			L"Flou translucide Win10+. Basculer sans reglages", L"Sfocatura Win10+. Commuta senza impostazioni",
+			L"Flou translucide Win10+. Basculer sans réglages", L"Sfocatura Win10+. Commuta senza impostazioni",
 			L"Desenfoque Win10+. Alternar sin ajustes", L"Win10+ 반투명 흐림. 설정 없이 전환",
 			L"Win10+ 半透明模糊。无需打开设置即可切换", L"ضبابية Win10+. تبديل دون الإعدادات",
 			L"Размытие Win10+. Переключение без настроек", L"Unschärfe Win10+. Umschalten ohne Einstellungen",
@@ -1994,7 +1994,7 @@ void CCustomPopupMenu::EnsureChromePrefix()
 				L"Cores e fita do menu. Comum a todos",
 				L"Menukleuren en lint. Voor alle menu's",
 				L"Kolory i wstazka menu. Wspolne",
-				L"Menu renkleri ve kurdele. Tum menuler"));
+				L"Menu renkleri ve kurdele. Tüm menuler"));
 		if (themeSub) {
 			LPCTSTR themeTip = LL14(
 				L"この見た目に切り替えます（全カスタムメニュー共通・保存されます）",
@@ -2021,7 +2021,7 @@ void CCustomPopupMenu::EnsureChromePrefix()
 			L"플러그인", L"插件", L"الإضافات", L"Плагины", L"Plugins",
 			L"Plugins", L"Plug-ins", L"Wtyczki", L"Eklentiler"),
 		LL14(L"プラグインのダウンロード／再読込", L"Download or reload plugins",
-			L"Telecharger ou relire les plugins", L"Scarica o ricarica i plugin",
+			L"Télécharger ou relire les plugins", L"Scarica o ricarica i plugin",
 			L"Descargar o recargar plugins", L"플러그인 다운로드/다시 읽기",
 			L"下载或重新加载插件", L"تنزيل أو إعادة تحميل الإضافات",
 			L"Скачать или перечитать плагины", L"Plugins herunterladen/neu laden",
@@ -2036,7 +2036,7 @@ void CCustomPopupMenu::EnsureChromePrefix()
 				L"Lista wtyczek", L"Eklenti listesi"),
 			LL14(L"有効・順序・モジュール情報・KPI設定をこの画面で扱います。設定はKPI設定画面と同じ保存先です",
 				L"Enable, order, module info, and KPI settings. Same store as the KPI settings screen",
-				L"Activer, ordre, infos et reglages KPI. Meme stockage que l'ecran KPI",
+				L"Activer, ordre, infos et réglages KPI. Meme stockage que l'écran KPI",
 				L"Abilita, ordine, info e impostazioni KPI. Stesso archivio della schermata KPI",
 				L"Activar, orden, info y ajustes KPI. Mismo almacen que la pantalla KPI",
 				L"사용·순서·모듈 정보·KPI 설정. KPI 설정 화면과 같은 저장소",
@@ -2046,17 +2046,17 @@ void CCustomPopupMenu::EnsureChromePrefix()
 				L"Aktiv, Reihenfolge, Modulinfo und KPI-Einstellungen. Gleicher Speicher wie der KPI-Dialog",
 				L"Ativar, ordem, info e ajustes KPI. O mesmo arquivo da tela KPI",
 				L"Aan, volgorde, module-info en KPI-instellingen. Zelfde opslag als het KPI-scherm",
-				L"Wlacz, kolejnosc, info i ustawienia KPI. Ten sam magazyn co ekran KPI",
-				L"Etkin, sira, modul bilgisi ve KPI ayarlari. KPI ekraniyla ayni kayit"));
+				L"Włącz, kolejność, info i ustawienia KPI. Ten sam magazyn co ekran KPI",
+				L"Etkin, sıra, modül bilgisi ve KPI ayarları. KPI ekraniyla aynı kayıt"));
 		kpiSub->AddCommand(CCUSTOM_POPUP_ID_KPI_DL,
-			LL14(L"KPIプラグインダウンロード", L"Download KPI plugins", L"Telecharger plugins KPI",
+			LL14(L"KPIプラグインダウンロード", L"Download KPI plugins", L"Télécharger plugins KPI",
 				L"Scarica plugin KPI", L"Descargar plugins KPI", L"KPI 플러그인 다운로드",
 				L"下载 KPI 插件", L"تنزيل إضافات KPI", L"Скачать KPI-плагины", L"KPI-Plugins herunterladen",
 				L"Descarregar plugins KPI", L"KPI-plugins downloaden", L"Pobierz wtyczki KPI",
 				L"KPI eklentilerini indir"),
 			LL14(L"公式 Plugins.zip を取得し、このプログラムと同じフォルダへ展開します",
 				L"Download official Plugins.zip and extract next to this program",
-				L"Telecharger Plugins.zip officiel et extraire a cote du programme",
+				L"Télécharger Plugins.zip officiel et extraire à côté du programme",
 				L"Scarica Plugins.zip ufficiale e estrai accanto al programma",
 				L"Descargar Plugins.zip oficial y extraer junto al programa",
 				L"공식 Plugins.zip을 받아 이 프로그램과 같은 폴더에 펼칩니다",
@@ -2067,7 +2067,7 @@ void CCustomPopupMenu::EnsureChromePrefix()
 				L"Descarregar Plugins.zip oficial e extrair ao lado do programa",
 				L"Officiele Plugins.zip downloaden en naast het programma uitpakken",
 				L"Pobierz oficjalny Plugins.zip i rozpakuj obok programu",
-				L"Resmi Plugins.zip indirip programla ayni klasore ac"));
+				L"Resmi Plugins.zip indirip programla aynı klasore ac"));
 		kpiSub->AddCommand(CCUSTOM_POPUP_ID_KPI_RELOAD,
 			LL14(L"プラグイン再読み込み", L"Reload plugins", L"Relire plugins",
 				L"Ricarica plugin", L"Recargar plugins", L"플러그인 다시 읽기",
@@ -2087,7 +2087,7 @@ void CCustomPopupMenu::EnsureChromePrefix()
 				L"Relê os .kpi sob a pasta do exe",
 				L".kpi onder de exe-map opnieuw inlezen",
 				L"Wczytaj ponownie pliki .kpi w folderze exe",
-				L"exe klasorundeki .kpi dosyalarini bastan oku"));
+				L"exe klasorundeki .kpi dosyalarıni bastan oku"));
 		kpiSub->AddSeparator();
 		kpiSub->AddCheck(CCUSTOM_POPUP_ID_MID_KPI,
 			LL14(L"MIDI再生: KPI優先", L"MIDI play: Prefer KPI", L"MIDI: Preferer KPI", L"MIDI: Preferisci KPI", L"MIDI: Preferir KPI",
@@ -2096,7 +2096,7 @@ void CCustomPopupMenu::EnsureChromePrefix()
 			savedata.midPlayPrefer == 0,
 			LL14(L".mid を KPI プラグインで再生します", L"Play .mid via KPI plugins", L"Lire .mid via plugins KPI", L"Riproduci .mid via plugin KPI", L"Reproducir .mid vía plugins KPI",
 				L".mid를 KPI 플러그인으로 재생", L"通过 KPI 插件播放 .mid", L"تشغيل .mid عبر إضافات KPI", L"Воспроизводить .mid через KPI", L".mid über KPI-Plugins wiedergeben",
-				L"Tocar .mid via plugins KPI", L".mid via KPI-plugins afspelen", L"Odtwarzaj .mid przez wtyczki KPI", L".mid dosyalarini KPI eklentisiyle cal"));
+				L"Tocar .mid via plugins KPI", L".mid via KPI-plugins afspelen", L"Odtwarzaj .mid przez wtyczki KPI", L".mid dosyalarıni KPI eklentisiyle cal"));
 		kpiSub->AddCheck(CCUSTOM_POPUP_ID_MID_VST,
 			LL14(L"MIDI再生: VST優先", L"MIDI play: Prefer VST", L"MIDI: Preferer VST", L"MIDI: Preferisci VST", L"MIDI: Preferir VST",
 				L"MIDI 재생: VST 우선", L"MIDI播放: 优先VST", L"MIDI: تفضيل VST", L"MIDI: предпочитать VST", L"MIDI: VST bevorzugen",
@@ -2110,9 +2110,9 @@ void CCustomPopupMenu::EnsureChromePrefix()
 				L"MIDI 재생: VST 호스트 우선", L"MIDI播放: 优先VST主机", L"MIDI: تفضيل مضيف VST", L"MIDI: предпочитать VST-хост", L"MIDI: VST-Host bevorzugen",
 				L"MIDI: Preferir host VST", L"MIDI: VST-host verkiezen", L"MIDI: Preferuj host VST", L"MIDI: VST host tercih"),
 			savedata.midPlayPrefer == 2,
-			LL14(L".mid を VSTホストで保存したプリセット（32パート）で再生します", L"Play .mid via a VST Host preset (32 parts)", L"Lire .mid via un prereglage hote VST (32 parties)", L"Riproduci .mid via preset host VST (32 parti)", L"Reproducir .mid vía preset de host VST (32 partes)",
+			LL14(L".mid を VSTホストで保存したプリセット（32パート）で再生します", L"Play .mid via a VST Host preset (32 parts)", L"Lire .mid via un preréglage hote VST (32 parties)", L"Riproduci .mid via preset host VST (32 parti)", L"Reproducir .mid vía preset de host VST (32 partes)",
 				L".mid를 VST 호스트 프리셋(32파트)으로 재생", L"用 VST 主机保存的预设（32声部）播放 .mid", L"تشغيل .mid بإعداد مضيف VST (32 جزءًا)", L"Воспроизводить .mid пресетом VST-хоста (32 партии)", L".mid über VST-Host-Preset (32 Parts)",
-				L"Tocar .mid via preset do host VST (32 partes)", L".mid via VST-hostpreset (32 partijen)", L"Odtwarzaj .mid presetem hosta VST (32 partie)", L".mid dosyalarini VST host on ayariyla cal (32 part)"));
+				L"Tocar .mid via preset do host VST (32 partes)", L".mid via VST-hostpreset (32 partijen)", L"Odtwarzaj .mid presetem hosta VST (32 partie)", L".mid dosyalarıni VST host on ayariyla cal (32 part)"));
 		kpiSub->AddSeparator();
 		kpiSub->AddCheck(CCUSTOM_POPUP_ID_LA_SC,
 			LL14(L"LAをMIDI出力: SCのバンク127", L"LA on MIDI out: SC bank 127", L"LA vers MIDI: banque SC 127", L"LA su MIDI: banco SC 127", L"LA a MIDI: banco SC 127",
@@ -2123,16 +2123,16 @@ void CCustomPopupMenu::EnsureChromePrefix()
 				L"When GS/XG VSTs are empty and output is the MIDI mapper, send LA as MSB 127 / LSB 0 (SC-55/SC-VA). VST playback always uses bank 127.",
 				L"Si les VST GS/XG sont vides, envoyer LA en MSB 127 / LSB 0. La lecture VST utilise toujours la banque 127.",
 				L"Se i VST GS/XG sono vuoti, invia LA come MSB 127 / LSB 0. La riproduzione VST usa sempre la banca 127.",
-				L"Si los VST GS/XG estan vacios, envia LA como MSB 127 / LSB 0. La reproduccion VST siempre usa el banco 127.",
+				L"Si los VST GS/XG estan vacios, envia LA como MSB 127 / LSB 0. La reproducción VST siempre usa el banco 127.",
 				L"GS/XG VST가 비어 MIDI 매퍼로 낼 때 LA를 MSB 127 / LSB 0으로 보냅니다. VST 재생은 항상 뱅크 127입니다.",
 				L"GS/XG VST 为空、走 MIDI 映射器时，LA 用 MSB 127 / LSB 0。VST 播放始终用库 127。",
 				L"عند فراغ VST GS/XG يُرسل LA كـ MSB 127 / LSB 0. تشغيل VST يستخدم دائمًا البنك 127.",
 				L"Если VST GS/XG пусты, LA идёт как MSB 127 / LSB 0. VST всегда использует банк 127.",
 				L"Wenn GS/XG-VSTs leer sind, LA als MSB 127 / LSB 0. VST-Wiedergabe nutzt immer Bank 127.",
-				L"Se os VST GS/XG estiverem vazios, envia LA como MSB 127 / LSB 0. A reproducao VST usa sempre o banco 127.",
+				L"Se os VST GS/XG estiverem vazios, envia LA como MSB 127 / LSB 0. A reprodução VST usa sempre o banco 127.",
 				L"Als GS/XG-VST leeg is, LA als MSB 127 / LSB 0. VST-weergave gebruikt altijd bank 127.",
 				L"Gdy VST GS/XG sa puste, LA jako MSB 127 / LSB 0. Odtwarzanie VST zawsze uzywa banku 127.",
-				L"GS/XG VST bosken LA MSB 127 / LSB 0 gider. VST calma her zaman banka 127 kullanir."));
+				L"GS/XG VST bosken LA MSB 127 / LSB 0 gider. VST çalma her zaman banka 127 kullanir."));
 		kpiSub->AddCheck(CCUSTOM_POPUP_ID_LA_MT32,
 			LL14(L"LAをMIDI出力: 実機MT-32", L"LA on MIDI out: real MT-32", L"LA vers MIDI: vrai MT-32", L"LA su MIDI: MT-32 reale", L"LA a MIDI: MT-32 real",
 				L"LA MIDI 출력: 실제 MT-32", L"LA 到 MIDI 输出: 真 MT-32", L"LA إلى MIDI: MT-32 حقيقي", L"LA на MIDI: настоящий MT-32", L"LA an MIDI: echtes MT-32",
@@ -2148,10 +2148,10 @@ void CCustomPopupMenu::EnsureChromePrefix()
 				L"عندما يذهب المُعيِّن إلى MT-32 حقيقي. بدون اختيار بنك. لا يمكن تمييز وحدة SC.",
 				L"Если маппер идёт на настоящий MT-32. Без выбора банка. Модуль SC не отличить.",
 				L"Wenn der Mapper an ein echtes MT-32 geht. Kein Bank Select. SC-Modul ist nicht erkennbar.",
-				L"Se o mapper MIDI for para um MT-32 real. Sem bank select. Nao da para distinguir um modulo SC.",
+				L"Se o mapper MIDI for para um MT-32 real. Sem bank select. Não da para distinguir um modulo SC.",
 				L"Als de MIDI-mapper naar een echte MT-32 gaat. Geen bank select. Een SC-module is niet te zien.",
 				L"Gdy mapper MIDI idzie do prawdziwego MT-32. Bez bank select. Modulu SC nie da sie rozpoznac.",
-				L"MIDI esleyici gercek MT-32 ise. Banka secimi yok. SC modul ayirt edilemez."));
+				L"MIDI esleyici gercek MT-32 ise. Banka seçimi yok. SC modul ayirt edilemez."));
 	}
 
 	/* exe 隣に arcdata.zip があるときだけ Cemu対応一覧 */
@@ -2171,15 +2171,15 @@ void CCustomPopupMenu::EnsureChromePrefix()
 						L"Show titles supported by arcdata.oxz/7z/zip",
 						L"Afficher les titres supportes par arcdata.zip",
 						L"Mostra i titoli supportati da arcdata.zip",
-						L"Mostrar titulos compatibles de arcdata.zip",
+						L"Mostrar títulos compatibles de arcdata.zip",
 						L"arcdata.zip 대응 타이틀을 목록으로 표시",
 						L"显示 arcdata.zip 支持的标题列表",
 						L"عرض العناوين المدعومة في arcdata.zip",
 						L"Показать поддерживаемые названия arcdata.zip",
 						L"Von arcdata.zip unterstützte Titel anzeigen",
-						L"Mostrar titulos suportados por arcdata.zip",
+						L"Mostrar títulos suportados por arcdata.zip",
 						L"Toon door arcdata.zip ondersteunde titels",
-						L"Pokaz tytuly obslugiwane przez arcdata.zip",
+						L"Pokaż tytuly obslugiwane przez arcdata.zip",
 						L"arcdata.zip desteklenen basliklari listele")
 					: LL14(L"Cemuの曲データを読み込み中です。終わるまで一覧は開けません",
 						L"Cemu titles are still loading. The list opens when that finishes",
@@ -2203,11 +2203,11 @@ void CCustomPopupMenu::EnsureChromePrefix()
 	CCustomPopupMenu* animSub = AddSubMenu(
 		LL14(L"メニュー描画方法", L"Menu animation", L"Animation du menu", L"Animazione menu", L"Animacion del menu",
 			L"메뉴 표시 방식", L"菜单显示方式", L"طريقة عرض القائمة", L"Отображение меню", L"Menü-Darstellung",
-			L"Exibicao do menu", L"Menuweergave", L"Wyswietlanie menu", L"Menu gosterimi"),
+			L"Exibição do menu", L"Menuweergave", L"Wyswietlanie menu", L"Menu gösterimi"),
 		LL14(L"コンテキストメニューの出現／消失アニメ", L"Context menu show/hide animation",
 			L"Animation d'apparition du menu", L"Animazione comparsa menu", L"Animacion de aparicion",
 			L"컨텍스트 메뉴 등장/퇴장 애니메이션", L"右键菜单出现/消失动画", L"حركة ظهور/اختفاء القائمة",
-			L"Анимация появления меню", L"Ein-/Ausblendanimation", L"Animacao de exibicao",
+			L"Анимация появления меню", L"Ein-/Ausblendanimation", L"Animacao de exibição",
 			L"Animatie tonen/verbergen", L"Animacja pojawiania", L"Acilma/kapanma animasyonu"));
 	if (animSub) {
 		// 描画方法サブも本体と同じ出現アニメを使う（フォントサブだけ skipChrome）
@@ -2250,10 +2250,10 @@ void CCustomPopupMenu::EnsureChromePrefix()
 			animSub->AddCheck(animIds[i], names[i],
 				(savedata.popupMenuAnim == i) ? TRUE : FALSE,
 				LL14(L"選ぶと保存し、次に開くメニューから反映します", L"Saves and applies from the next menu open",
-					L"Enregistre et s'applique au prochain menu", L"Salva e applica dal prossimo menu", L"Guarda y aplica en el proximo menu",
+					L"Enregistre et s'applique au prochain menu", L"Salva e applica dal prossimo menu", L"Guarda y aplica en el próximo menu",
 					L"저장되며 다음 메뉴부터 적용", L"保存后从下次打开菜单起生效", L"يُحفظ ويُطبق من الفتح التالي",
 					L"Сохраняется и с следующего открытия", L"Speichert und gilt ab dem nächsten Öffnen",
-					L"Salva e aplica no proximo menu", L"Slaat op en geldt vanaf volgende open",
+					L"Salva e aplica no próximo menu", L"Slaat op en geldt vanaf volgende open",
 					L"Zapisuje i od kolejnego otwarcia", L"Kaydedilir, sonraki actmadan itibaren"));
 		}
 	}

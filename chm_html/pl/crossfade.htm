@@ -1,0 +1,63 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Przenikanie przy odtwarzaniu ciągłym</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Spis treści</a></div>
+<div class="langbar"><a href="../ja/crossfade.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/crossfade.htm">English</a> &nbsp;|&nbsp; <a href="../fr/crossfade.htm">Français</a> &nbsp;|&nbsp; <a href="../it/crossfade.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/crossfade.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/crossfade.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/crossfade.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/crossfade.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/crossfade.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/crossfade.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/crossfade.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/crossfade.htm">Nederlands</a> &nbsp;|&nbsp; <b>Polski</b> &nbsp;|&nbsp; <a href="../tr/crossfade.htm">Türkçe</a></div>
+
+<h1>Przenikanie przy odtwarzaniu ciągłym</h1>
+
+<p class="lead">Gdy odtwarzanie ciągłe jest włączone, na końcu utworu następny nakłada się przez zadaną liczbę sekund i przejście jest naturalne. Przydaje się, gdy na przyjęciu ma grać bez przerwy, albo gdy przeszkadza cisza między utworami.</p>
+<h2>Jak używać</h2>
+<ol>
+<li>Włącz „Odtwarzanie ciągłe” w <a href="mp-transport.htm">Odtwarzanie, zatrzymanie i głośność</a>. To warunek.</li>
+<li>Zaznacz przenikanie. Ustawisz je i z ekranu głównego, i z ekranu odtwarzacza.</li>
+<li>Wpisz liczbę sekund nakładania. Ułamki też są dopuszczalne. Domyślnie jest 5,00 s.</li>
+<li>Gdy dalej słuchasz, na końcu utworu wchodzi następny.</li>
+</ol>
+<h2>Jak utwory się łączą</h2>
+<ul>
+<li>Gdy zbliża się koniec, następny utwór otwiera się po cichu w tle.</li>
+<li>Przez zadane sekundy obecny utwór i następny mieszają się płynnie. Żaden nie schodzi zbyt nisko, więc głośność nie zapada się.</li>
+<li>Po zmieszaniu następny utwór staje się właściwym odtwarzaniem. Wtedy aktualizują się też ♪ na liście, okładka oraz pola czasu i tagów.</li>
+<li>Znak kanałów (zielone <b>MONO</b> / <b>LR</b> / <b>2.1</b>…) też ustala się w chwili cichego otwarcia następnego utworu i dopisuje do listy. Formaty, których nie widać z samego nagłówka, takie jak VST MIDI czy m4a, dostają znak tak samo jak przy zwykłym odtwarzaniu.</li>
+<li>Wiersze wideo i wiersze, których nie da się odtworzyć, są pomijane, a program idzie do następnego utworu dźwiękowego.</li>
+</ul>
+<h2>Różnica względem przenikania przy eksporcie</h2>
+<table class="grid">
+<tr><th></th><th>Przenikanie przy odtwarzaniu ciągłym</th><th>Przenikanie przy eksporcie</th></tr>
+<tr><td>Cel</td><td>Zlikwidować szew w trakcie słuchania</td><td>Połączyć i zapisać w jednym pliku</td></tr>
+<tr><td>Gdzie się ustawia</td><td>Pole i sekundy na ekranie głównym albo odtwarzacza</td><td>W <a href="export.htm">Eksporcie dźwięku (WAV / mp3 / FLAC)</a></td></tr>
+<tr><td>Wynik</td><td>Zmienia się tylko dźwięk na miejscu</td><td>Powstaje plik</td></tr>
+</table>
+<h2>Gdy chcesz nagrać połączony dźwięk tak, jak jest</h2>
+<p>Użyte razem z <a href="wav-save.htm">Zapisem do WAV</a> włącza tryb „do sprawdzenia”.</p>
+<ul>
+<li>Dalej dopisuje do pliku WAV o nazwie pierwszego puszczonego utworu.</li>
+<li>Wyjście jest na sztywno czystszym WAV. Zostaje dźwięk taki, jaki słychać.</li>
+<li>Zatrzymanie zamyka ten plik.</li>
+</ul>
+<div class="tip"><span class="label">Wskazówka</span>
+<p>Gdy chcesz lepsze łączenie utworów, zmierz tempo w <a href="bpm.htm">Pomiar BPM</a> i przenieś je na sekundy przenikania: łatwiej przejść ze zgranymi uderzeniami. Skuteczne jest też postawienie następnego utworu o zgodnej tonacji przez „Ustalenie tonacji / zgodność Camelot” w <a href="tools.htm">Dołączonych narzędziach</a>.</p>
+</div>
+<div class="note"><span class="label">Uwaga</span>
+<p>W trakcie przenikania powstaje dźwięk dwóch utworów naraz, więc na starszym komputerze może być ciężej. Gdy dźwięk się rwie, powiększ bufor w <a href="render.htm">Ustawieniach renderowania</a>.</p>
+</div>
+<div class="related"><span class="label">Zobacz też</span><ul><li><a href="mp-transport.htm">Odtwarzanie, zatrzymanie i głośność</a></li><li><a href="export.htm">Eksport dźwięku (WAV / mp3 / FLAC)</a></li><li><a href="wav-save.htm">Zapis do WAV</a></li><li><a href="bpm.htm">Pomiar BPM</a></li><li><a href="render.htm">Ustawienia renderowania</a></li><li><a href="playlist.htm">Korzystanie z listy odtwarzania</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Wstecz: <a href="tempo-pitch.htm">Zmiana tempa i wysokości</a></span>
+<span class="next">Dalej: <a href="details.htm">Szczegóły odtwarzania</a> &#187;</span>
+<span class="up"><a href="index.htm">Spis treści</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Odtwarzacz „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>렌더링 설정</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">목차</a></div>
+<div class="langbar"><a href="../ja/render.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/render.htm">English</a> &nbsp;|&nbsp; <a href="../fr/render.htm">Français</a> &nbsp;|&nbsp; <a href="../it/render.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/render.htm">Español</a> &nbsp;|&nbsp; <b>한국어</b> &nbsp;|&nbsp; <a href="../zh/render.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/render.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/render.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/render.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/render.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/render.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/render.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/render.htm">Türkçe</a></div>
+
+<h1>렌더링 설정</h1>
+
+<p class="lead">렌더링 설정은 이 프로그램의 토대를 정하는 화면입니다. 「소리가 나지 않는다」「소리가 끊긴다」「글자를 크게 하고 싶다」고 할 때는 대개 여기서 해결됩니다.</p>
+<h2>소리의 출구</h2>
+<dl>
+<dt>재생 장치</dt>
+<dd>어느 스피커나 헤드폰에서 소리를 낼지 고릅니다. 소리가 나지 않을 때는 먼저 여기를 확인하십시오.</dd>
+<dt>버퍼</dt>
+<dd>소리를 모아 두는 양입니다. 크게 하면 끊기기 어려워지고, 작게 하면 반응이 빨라집니다. 소리가 툭툭 끊기면 크게 해 보십시오.</dd>
+<dt>비트 깊이</dt>
+<dd>출력의 세밀함입니다. 샘플링 레이트나 비트 깊이의 업스케일, 멀티채널 출력도 지원합니다.</dd>
+</dl>
+<h2>마이크 장치</h2>
+<p><a href="wav-save.htm">WAV로 저장</a>의 마이크 믹스에서 쓰는 녹음 장치는 여기서 고릅니다.</p>
+<h2>표시에 관한 것</h2>
+<dl>
+<dt>언어</dt>
+<dd>14개 언어 중에서 고를 수 있습니다. 일본어, 영어, 프랑스어, 이탈리아어, 스페인어, 한국어, 중국어, 아랍어, 러시아어, 독일어, 포르투갈어, 네덜란드어, 폴란드어, 터키어입니다.</dd>
+<dt>글꼴</dt>
+<dd>화면의 글자를 바꿀 수 있습니다. 읽기 쉬운 크기에 맞추십시오.</dd>
+<dt>스펙트럼 음계 모드</dt>
+<dd>주파수 표시의 눈금 잡는 법입니다. <a href="analyzer.htm">파형·주파수 애널라이저</a>의 모습이 바뀝니다.</dd>
+</dl>
+<h2>파일 연결</h2>
+<p>탐색기에서 두 번 클릭했을 때 이 프로그램으로 열리도록 확장자를 연결할 수 있습니다.</p>
+<ul>
+<li><b>음성</b> …… mp3, flac, ogg, wav 등</li>
+<li><b>동영상</b> …… avi, mp4, mkv, wmv, mov, webm 등</li>
+<li><b>재생 목록</b> …… m3u 등</li>
+</ul>
+<h2>시작 모드 확인</h2>
+<p>실행할 때 「어느 화면으로 실행하시겠습니까?」를 낼지도 여기서 되돌릴 수 있습니다. <a href="modes.htm">두 가지 화면 모드</a>를 보십시오.</p>
+<h2>MIDI 재생과 VST 음원</h2>
+<dl>
+<dt>MIDI 재생(KPI 우선 / VST 우선)</dt>
+<dd>재생 목록의 .mid를 kpi로 읽을지 VST로 울릴지 고릅니다. VST로 울리는 절차의 자세한 내용은 <a href="vst-midi.htm">.mid를 VST 음원으로 울리기</a>로 이동하십시오.</dd>
+<dt>GS VST</dt>
+<dd>GS용 VST(SC-VA 등)입니다. XG 재설정이 없는 SMF에서 사용합니다. 비어 있으면 XG 쪽이 됩니다. 둘 다 비면 MIDI 매퍼가 됩니다.</dd>
+<dt>XG VST</dt>
+<dd>XG용 VST(S-YXG50 등)입니다. XG System On이 있는 SMF에서 사용합니다. 비어 있으면 GS 쪽이 됩니다.</dd>
+<dt>MIDI 출력</dt>
+<dd>GS/XG VST가 둘 다 비어 있을 때 쓰는, 하드웨어 또는 MIDI 매퍼로의 출력처입니다.</dd>
+<dt>다시</dt>
+<dd>지정 폴더나 DLL에서 VST를 다시 찾습니다.</dd>
+</dl>
+<h2>자동 업데이트</h2>
+<p>화면 맨 아래에서 공식 ZIP 확인을 내는 방식을 바꿀 수 있습니다. 자세한 흐름은 <a href="update.htm">업데이트 확인</a>을 보십시오.</p>
+<dl>
+<dt>다음부터 묻지 않기</dt>
+<dd>켜 둔 채 예／아니오를 하면 다음 실행에서는 확인을 내지 않습니다. 확인란을 해제하면 다음 실행에서 다시 묻습니다.</dd>
+<dt>예／아니오</dt>
+<dd>「예」는 다음 실행에서 새 버전이 있으면 자동으로 넣습니다. 「아니오」는 다음 실행에서도 넣지 않습니다. 연주 중의 정기 확인에서는 어느 쪽이든 마음대로 넣지 않습니다.</dd>
+<dt>업데이트 확인</dt>
+<dd>지금 바로 공식 ZIP을 보러 갑니다. 새것이 있으면 확인 대화 상자가 나옵니다. 「다음부터 묻지 않기」의 켜기／끄기와는 관계없습니다. 새 버전이 있을 때는 버튼 옆에 「(업데이트 있음)」이 나옵니다.</dd>
+</dl>
+<div class="tip"><span class="label">힌트</span>
+<p>「?」 버튼을 누르면 이 화면 전용의 그림 설명(Render Guide)이 나옵니다. 어느 항목이 무엇에 작용하는지를 확인할 수 있습니다.</p>
+</div>
+<div class="note"><span class="label">참고</span>
+<p>Windows 믹서에서 이 앱만 음소거되어 있으면 실행할 때 경고가 나옵니다. 설정을 다시 보아도 소리가 나지 않으면 Windows 쪽의 음량 믹서도 확인하십시오.</p>
+</div>
+<div class="related"><span class="label">함께 보기</span><ul><li><a href="first-start.htm">처음 실행했을 때</a></li><li><a href="vst-midi.htm">.mid를 VST 음원으로 울리기</a></li><li><a href="midi-monitor.htm">FM/MIDI 모니터</a></li><li><a href="mirror.htm">다른 스피커로 동시에 내보내기</a></li><li><a href="help-buttons.htm">각 화면의 「?」 조작 가이드</a></li><li><a href="update.htm">업데이트 확인</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 이전: <a href="kpi.htm">KPI 플러그인으로 지원 형식 늘리기</a></span>
+<span class="next">다음: <a href="tools.htm">부속 도구 모음</a> &#187;</span>
+<span class="up"><a href="index.htm">목차</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">미디어 플레이어 「Raira」 (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

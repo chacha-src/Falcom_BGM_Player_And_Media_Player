@@ -1,0 +1,72 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="it">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Lettore CD</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommario</a></div>
+<div class="langbar"><a href="../ja/cd.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/cd.htm">English</a> &nbsp;|&nbsp; <a href="../fr/cd.htm">Français</a> &nbsp;|&nbsp; <b>Italiano</b> &nbsp;|&nbsp; <a href="../es/cd.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/cd.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/cd.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/cd.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/cd.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/cd.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/cd.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/cd.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/cd.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/cd.htm">Türkçe</a></div>
+
+<h1>Lettore CD</h1>
+
+<p class="lead">Si apre da «CD», nella fila in basso del lettore. Legge l'indice del disco, fa ascoltare i brani, recupera i titoli da MusicBrainz, GnuDB e simili, importa in WAV / MP3 / FLAC e scrive CD audio o CD dati: in questa finestra c'è tutto.</p>
+<h2>Come si apre</h2>
+<p>Premi <b>CD</b>, sempre visibile nella fila in basso del lettore, fra MIDI e Labirinto. Si apre anche dalla palette dei comandi, con «Lettore CD». Posizione e dimensioni si ricordano alla riapertura.</p>
+<h2>Riproduzione</h2>
+<ol>
+<li>Nell'elenco delle unità in alto scegli l'unità ottica e con «Carica» leggi l'indice. Se il disco ha il CD-TEXT, compare qui.</li>
+<li>Doppio clic su un brano dell'elenco, oppure «Play», e quel brano suona. È separato dalla riproduzione principale, quindi non devi fermare la playlist. L'equalizzatore del programma, surround compreso, è sempre applicato. Se la riproduzione più pulita è attiva, il suono si adatta a quella. Se stai muovendo tempo o altezza, anche quelli restano applicati. Se il crossfade di riproduzione del programma è attivo, sul confine si passa al brano successivo. Anche l'analizzatore e il piano roll ricevono il suono durante la riproduzione.</li>
+<li>La ricerca è un cursore di intervallo. Con <b>A</b> / <b>B</b> / <b>A-B×</b> accanto fai il loop di un tratto. [ pone A, ] pone B, un'altra pressione toglie. Si spostano anche le maniglie. Volume, ripetizione e ordine casuale stanno in basso. Il volume di qui vale solo per la riproduzione del CD: non muove il volume dell'app in Windows né il volume principale o il volume DS del programma.</li>
+<li>Espelli apre il cassetto. Anche il cambio del disco viene rilevato da solo.</li>
+</ol>
+<h2>Titoli e copertina</h2>
+<p>«Cerca» interroga MusicBrainz e GnuDB a partire dalle informazioni del disco, e aggiunge anche iTunes, Deezer e simili. I candidati trovati si scelgono dall'elenco. Se hai già in mente un nome, scrivilo nel campo di ricerca e premi «Go». La copertina si scarica da rete solo per i candidati che hanno i dati dei titoli completi. Senza rete, il lato in linea non si ottiene.</p>
+<p>Appena applichi un candidato, lo ricorda nella cartella TEMP per quel disco. Se reinserisci lo stesso disco e il file è ancora lì, non va in rete e usa titoli e copertina memorizzati. Solo se il file non c'è torna a cercarli e mostra l'elenco dei candidati. «Go» sul nome non usa la cache e va a prenderli ogni volta. Se scegli un altro candidato, la cache viene sovrascritta. Svuotando TEMP, la volta successiva scegli di nuovo dall'elenco.</p>
+<h2>Modificare i nomi</h2>
+<p>Il nome dell'album e l'artista accanto alla copertina si digitano direttamente. Titolo e artista nell'elenco dei brani si modificano sul posto con un secondo clic sulla cella selezionata, oppure con F2. Una stringa copiata si incolla in una volta su più righe selezionate. Se è separata da tabulazioni, titolo e artista passano insieme. Nell'elenco c'è anche la colonna del codice brano, quando il disco lo possiede. Anche i nomi dei file importati usano i nomi corretti qui.</p>
+<h2>Importazione</h2>
+<dl>
+<dt>Formato</dt>
+<dd>WAV (senza compressione), MP3, FLAC. La qualità è il kbps per l'MP3 e il livello di compressione per il FLAC.</dd>
+<dt>Importa la selezione</dt>
+<dd>Salva solo i brani selezionati nell'elenco, un file per brano.</dd>
+<dt>Importa tutti i brani</dt>
+<dd>Salva tutti i brani, un file per brano.</dd>
+<dt>Unisci in un solo file</dt>
+<dd>Dal principio alla fine del disco, in un unico file. Se il crossfade dell'esportazione WAV è attivo, sui confini fra i brani usa lo stesso raccordo dell'esportazione a selezione multipla del programma.</dd>
+<dt>Aggiungi alla playlist</dt>
+<dd>Accoda i file ottenuti in fondo alla playlist attuale.</dd>
+</dl>
+<p>La lettura, per sicurezza, si fa due volte e si ripete se non coincide. La cartella di destinazione si sceglie con «...». Nell'importazione si scrivono anche le impostazioni attuali del programma: equalizzatore, surround, sovracampionamento, tempo e altezza. Se il crossfade dell'esportazione WAV è attivo e i brani sono due o più, si uniscono in un solo file con il crossfade. Anche l'analizzatore e il piano roll ricevono il suono durante l'importazione. L'MP3 arriva al massimo a 2 canali e 16 bit, quindi l'espansione di canali come il 5.1 è per WAV e FLAC.</p>
+<h2>Masterizzazione e cancellazione</h2>
+<ul>
+<li>CD audio …… i WAV / MP3 / FLAC selezionati si masterizzano come CD musicale, un brano per volta.</li>
+<li>CD dati …… i file si masterizzano come traccia dati.</li>
+<li>Cancella RW …… cancella un disco riscrivibile. Il contenuto non torna.</li>
+</ul>
+<h2>Clic destro</h2>
+<p>Unità, riproduzione, importazione (per formato), masterizzazione, ricerca e guida sono in sottomenu. Le operazioni che si possono raggruppare stanno in un sottomenu un livello più in fondo. Con «Segui la finestra principale» anche questa finestra segue gli spostamenti della finestra del programma.</p>
+<h2>Schema della guida operativa</h2>
+<p>Il «?» della finestra mostra, con una demo di forma d'onda Soft3D e un disegno del disco Soft2D, il percorso di riproduzione e importazione. L'altezza della didascalia acrilica è già considerata nel layout del testo, quindi non si sovrappone e non nasconde nulla.</p>
+<div class="tip"><span class="label">Suggerimento</span>
+<p>Durante l'importazione la riproduzione dal lato CD si ferma. La riproduzione del lettore principale resta com'è.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Se non c'è un'unità, se il disco non è un CD musicale o se la lettura fallisce, la riga di stato dice il motivo.</p>
+</div>
+<div class="related"><span class="label">Vedi anche</span><ul><li><a href="tools.htm">Gli strumenti inclusi</a></li><li><a href="device-rec.htm">Registrare ciò che si sente</a></li><li><a href="digitize.htm">Banco di riversamento analogico</a></li><li><a href="export.htm">Esportazione audio (WAV / mp3 / FLAC)</a></li><li><a href="playlist.htm">Usare le playlist</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Indietro: <a href="photoframe.htm">Cornice foto</a></span>
+<span class="next">Avanti: <a href="sasami-composer.htm">Compositore «Sasami☆Mi»</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommario</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lettore « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

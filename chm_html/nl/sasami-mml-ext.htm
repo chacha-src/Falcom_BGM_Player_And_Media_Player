@@ -1,0 +1,154 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="nl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Uitgebreide SASAMI-MML-commando’s</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhoud</a></div>
+<div class="langbar"><a href="../ja/sasami-mml-ext.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mml-ext.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mml-ext.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mml-ext.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mml-ext.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mml-ext.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mml-ext.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mml-ext.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mml-ext.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mml-ext.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mml-ext.htm">Português</a> &nbsp;|&nbsp; <b>Nederlands</b> &nbsp;|&nbsp; <a href="../pl/sasami-mml-ext.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mml-ext.htm">Türkçe</a></div>
+
+<h1>Uitgebreide SASAMI-MML-commando’s</h1>
+
+<p class="lead">Dit zijn de uitgebreide commando’s van SASAMIM.HLP. Ze beginnen met <code>@</code> of <code>$</code>, en hoofdletters in halve breedte zijn de regel. Toonladder en standaardcommando’s staan in <a href="sasami-mml.htm">MML (MICP)</a>. Bij commando’s met ※ staat in de oude Help dat u na het uitsturen een rust neemt van een zestiende tot een vierenzestigste of langer.</p>
+<div class="note"><span class="label">Let op</span>
+<p>Helemaal rechts staat de tekst-Composer van nu. „Weggooien” slaat de argumenten mee over. Een getal bij <code>@</code> is het programmanummer, <code>@V</code> is het volume, <code>@P</code> is de toonhoogte, en <code>@R</code> en <code>@r</code> blijven als hetzelfde commando van 3 gehele getallen. Commando’s met <code>$</code> gaan naar MIDI. Alleen een <code>$</code> die geen commando is, wordt als scheiding overgeslagen. De benoemde <code>@PROG</code> <code>@BANK</code> <code>@CC</code> <code>@DRUM</code> horen bij de schrijfwijze van <a href="sasami-composer.htm">Composer</a>, en staan los van de commando’s van één letter in deze tabel.</p>
+</div>
+<h2>@ volume, klankkleur en bank</h2>
+<table class="grid">
+<tr><th>Commando</th><th>Bereik</th><th>Begin</th><th>Betekenis</th><th>Nu</th></tr>
+<tr><td><code>@M n</code> ※</td><td>0～127</td><td>127</td><td>Mastervolume. De hele geluidsbron.</td><td>Weggooien</td></tr>
+<tr><td><code>@N n</code></td><td>0～127</td><td>100</td><td>Nootvolume.</td><td>Uitsturen (velocity. Hetzelfde als <code>v</code>)</td></tr>
+<tr><td><code>@E n</code></td><td>0～127</td><td>127</td><td>Expressie. Fijnafstelling waarbij het partijvolume 127 is.</td><td>Weggooien</td></tr>
+<tr><td><code>@N[:m][:k][:l]</code></td><td>1～128</td><td>1</td><td>Klankkleur. Zonder weglating is n = 88, m = 55, k = XG, l = GM. Laat u alles weg, dan hebben 55/88/XG/GM hetzelfde nummer. Laat u alleen k weg, dan is n = 88, m = 55, en zijn XG en GM gelijk aan m. Lv2 is @88Pro:88:XG:GM. Voorbeelden <code>@10</code>, <code>@5:8</code>, <code>@1:2:3</code>.</td><td><code>@getal</code> en <code>@getal:getal</code> zijn het programma</td></tr>
+<tr><td><code>@V n[:m][:k][:l]</code></td><td>0～127</td><td>117</td><td>Spoorvolume. Het weglaten van m en k is hetzelfde als bij de klankkleur.</td><td>Uitsturen (het eerste getal)</td></tr>
+<tr><td><code>@B n[:m][:k][:l]</code></td><td>0～127</td><td>0</td><td>Bank (CC0). Werkt niet ná de klankkleur. Eerst de bank, dan de klankkleur.</td><td>Weggooien. <code>@BANK</code></td></tr>
+<tr><td><code>@~ n</code></td><td>0～127</td><td>0</td><td>Modulatie. Hoe groter, hoe groter de uitslag.</td><td>Weggooien</td></tr>
+</table>
+<h2>@ toonhoogte</h2>
+<p>De absolute waarde is 0 tot en met 16383, het midden 8192. De oude Help rekent met 4 octaven. De getallen per halve toon staan in de tabel hieronder. Een relatieve verandering mag 16383 niet overschrijden en niet onder 0 komen, staat er.</p>
+<table class="grid">
+<tr><th>Commando</th><th>Bereik</th><th>Begin</th><th>Betekenis</th><th>Nu</th></tr>
+<tr><td><code>@P n</code></td><td>0～16383</td><td>8192</td><td>Absolute waarde van de pitchbend.</td><td>Uitsturen</td></tr>
+<tr><td><code>@^ n</code></td><td>0～</td><td>—</td><td>Vanaf de huidige positie n omhoog. Combineer met een uitgevouwen loop. Voorbeeld <code>C4 ｛:48 @^4 ^64 :}</code> stijgt na een kwart, gedurende een gepunteerde halve, in stappen van een vierenzestigste, telkens met 4.</td><td>Weggooien</td></tr>
+<tr><td><code>@v n</code></td><td>0～</td><td>—</td><td>n omlaag. Voorbeeld <code>C4 ｛:48 @v4 ^64 :}</code>.</td><td><code>@v</code> wordt het volume</td></tr>
+</table>
+<h2>@ drums, kaart en transpositie</h2>
+<table class="grid">
+<tr><th>Commando</th><th>Bereik</th><th>Begin</th><th>Betekenis</th><th>Nu</th></tr>
+<tr><td><code>@D n</code> ※</td><td>0, 1, 2</td><td>0 (partij 10 is 1)</td><td>Drums toestaan. 0 is gewoon, 1 en 2 zijn de drumkaart. Bij XG zijn 1 en 2 hetzelfde. XG van Lv2 is 0 klankkleur, 1 = 127, 48 = Ex, 64 = SFX, 126 = SFX-K, 127 = Drum.</td><td>Weggooien. <code>@DRUM 1</code> / <code>0</code></td></tr>
+<tr><td><code>@W n</code></td><td>0～3</td><td>0</td><td>Kaart van de SC-55 (88/88Pro). Lv1 is 0 = 55, 1 = 88. Lv2 is 0 standaard, 1 = 55, 2 = 88, 3 = 88Pro. Lv1 en Lv2 betekenen iets anders.</td><td>Weggooien</td></tr>
+<tr><td><code>@K n</code></td><td>52～76</td><td>64</td><td>Toonsoort. 64 is geen transpositie, 65 is +1, 63 is −1. Ook midden in het nummer mag.</td><td>Weggooien</td></tr>
+</table>
+<h2>@ effecten van GS / XG</h2>
+<table class="grid">
+<tr><th>Commando</th><th>Argumenten</th><th>Betekenis</th><th>Nu</th></tr>
+<tr><td><code>@R n:m:k</code> ※</td><td>n 0～7、m/k 0～127</td><td>GS-reverb. n is de macro, m is LEVEL, k is TIME. Bij XG wordt het nummer omgezet.</td><td>Als 3 gehele getallen laten staan</td></tr>
+<tr><td><code>@C n:m:k</code> ※</td><td>Hetzelfde</td><td>GS-chorus. m is LEVEL, k is RATE. Bij XG wordt het nummer omgezet.</td><td>Weggooien</td></tr>
+<tr><td><code>@＜ n</code> ※</td><td>0～127</td><td>Attack rate. De oude Help laat de uitleg weg.</td><td>Kan niet worden gecompileerd</td></tr>
+<tr><td><code>@＞ n</code> ※</td><td>0～127</td><td>Release rate. Hetzelfde.</td><td>Kan niet worden gecompileerd</td></tr>
+<tr><td><code>@S n</code> ※</td><td>0～127</td><td>Zacht. Hetzelfde.</td><td>Weggooien</td></tr>
+<tr><td><code>@H n</code> ※</td><td>0～127</td><td>Hard. Hetzelfde.</td><td>Weggooien. <code>H n</code> aan het begin is een ander commando</td></tr>
+</table>
+<h3>Fijnafstelling van de klankkleur</h3>
+<p>De kop in de oude Help is een item en een waarde na <code>@</code>. Item n is 0 tot en met 7, waarde m is 14 tot en met 114 (64 is 0, −50 tot en met +50). <code>@getal</code> van nu is het programmanummer, dus dit blijft niet als deze fijnafstelling bestaan.</p>
+<table class="grid">
+<tr><th>n</th><th>Onderdeel</th></tr>
+<tr><td>0</td><td>Vibratosnelheid</td></tr>
+<tr><td>1</td><td>Vibratodiepte</td></tr>
+<tr><td>2</td><td>Vibratovertraging</td></tr>
+<tr><td>3</td><td>TVF-cutoff</td></tr>
+<tr><td>4</td><td>TVF-resonantie</td></tr>
+<tr><td>5</td><td>TVF/TVA-attack</td></tr>
+<tr><td>6</td><td>TVF/TVA-decay</td></tr>
+<tr><td>7</td><td>TVF/TVA-release</td></tr>
+</table>
+<h3>Fijnafstelling van de drumtoon @r</h3>
+<p>In de oude Help is het <code>@r n:m:k</code>. m is het toetsnummer, en <code>O3C</code> is 36. De Composer van nu maakt van <code>@r</code> hetzelfde commando van 3 gehele getallen als <code>@R</code>.</p>
+<table class="grid">
+<tr><th>n</th><th>De betekenis van k</th></tr>
+<tr><td>0</td><td>Toonhoogte. 0 tot en met 127, 64 is 0. −64 tot en met +64 halve tonen</td></tr>
+<tr><td>1</td><td>Niveau. 0 tot en met 127</td></tr>
+<tr><td>2</td><td>Panning. 0 is willekeurig, 1 tot en met 64 tot en met 127 is links, midden, rechts</td></tr>
+<tr><td>3</td><td>Reverbsend. 0 tot en met 127</td></tr>
+<tr><td>4</td><td>Chorussend. 0 tot en met 127</td></tr>
+</table>
+<h2>@ exclusive en CC</h2>
+<p>U schrijft het op één regel. Hexadecimaal, 2 cijfers. Het scheidingsteken is een komma of een spatie, en mag ook ontbreken. 0 tot en met 9 en A tot en met F. De controlesom aan het eind en F7 zet de compiler erbij. FF gebruikt u niet in de gegevens (de compiler gebruikt die als EOE).</p>
+<ul>
+<li><code>@(10,20,30,40,50,60,7F,1F)</code> …… vast op GS. F0 41 10 42 12 vooraan gaat automatisch. U schrijft alleen adres en gegevens. ※</li>
+<li><code>@(M01:F0,41,10,45,12:10,00,00,35,35)</code> …… met modus. 0 = 55 (88Pro), 1 = 88, 2 = XG. Meer dan één mag. <code>@(M0:</code> is alleen 55, <code>@(M02:</code> is 55 en XG. De grens tussen kop en adres is <code>:</code>. Controlesom en F7 gaan automatisch. ※</li>
+<li><code>@(B01,30)</code> of <code>@(B 01,30)</code> …… CC. Bn gaat automatisch, u schrijft nummer en waarde. Het voorbeeld is modulatie 0x30. ※</li>
+</ul>
+<p>Deze <code>@(</code> gaan in de Composer van nu niet door als een <code>@</code>-commando. SysEx is <code>@EX</code>, een willekeurige CC is <code>@CC</code>.</p>
+<h2>$-commando’s</h2>
+<p>Ze beginnen met <code>$</code>. Hoofdletters. Composer stuurt ze uit als velocity, CC of SysEx van GS/XG. <code>$M</code> stopt het vervolg van die partij wanneer de geluidsbronmodus bij het afspelen overeenkomt. De kolom TIME van <code>$CG</code> heeft in GS geen adres, dus die wordt ontvangen maar niet uitgestuurd. Alleen een <code>$</code> die niet de vorm van een commando heeft, wordt als scheiding overgeslagen.</p>
+<table class="grid">
+<tr><th>Commando</th><th>Bereik</th><th>Betekenis</th></tr>
+<tr><td><code>$( n</code></td><td>1～99</td><td>Verlaagt de velocity vanaf @N met n. Er is geen controle op 0 tot en met 127. Voorbeeld <code>@N100 C $(20 C</code></td></tr>
+<tr><td><code>$) n</code></td><td>1～99</td><td>n omhoog. Voorbeeld <code>@N100 C $)20 C</code></td></tr>
+<tr><td><code>$M n</code></td><td>0～3</td><td>In die modus niet uitsturen. 0 = 55 (88Pro), 1 = 88, 2 = XG, 3 = GM (GM2, vanaf de Windows-versie). <code>$M0$M1</code> stopt 55 en 88.</td></tr>
+<tr><td><code>$L</code> / <code>$l</code></td><td>—</td><td>Legato van de 88Pro aan / uit. Een toon met : achter de klankkleurnaam. Voorbeeld <code>C $L DEFGAB $l</code></td></tr>
+<tr><td><code>$I n</code></td><td>0, 1</td><td>EFX van de 88Pro. 0 uit, 1 aan.</td></tr>
+<tr><td><code>$(I n:m,…)</code></td><td>n 0～64</td><td>EFX van de 88Pro. 0 is Thru, 1 tot en met 64 is het nummer. De parameters lopen van het lage nummer af. Weglaten is een leeg veld (<code>,,</code>). Klopt het aantal niet, dan is het een fout. Na het uitvoeren kunt u $+ en $# gebruiken (CC16 en CC17).</td></tr>
+<tr><td><code>$+ n</code> / <code>$# n</code></td><td>0～127</td><td>De parameter + van EFX / de parameter #. Beginwaarde 0.</td></tr>
+</table>
+<h3>De schrijfwijze van $(I</h3>
+<ul>
+<li><code>$(I37)</code> …… EFX 37 (OD→Delay). De parameters staan op de beginwaarde.</li>
+<li><code>$(I37:50,,02,01,30,)</code> …… Drive op 50, panning weggelaten, Amp is 2, de delaytijd is 30. De rest is weggelaten.</li>
+<li><code>$(I37:50,40,02,01,30,40,7f,40,40,40,7f)</code> …… alle parameters uitschrijven.</li>
+</ul>
+<h3>GS / XG in één keer schrijven</h3>
+<p>Weglaten is <code>,,</code>. De GS-reeks is decimaal, de XG-reeks is hexadecimaal in 2 cijfers (hetzelfde als <code>$(I</code>). Nummer 0 kunt u niet gebruiken.</p>
+<table class="grid">
+<tr><th>Commando</th><th>Inhoud</th></tr>
+<tr><td><code>$RG(...)</code></td><td>GS-reverb. Macro, PRE-LPF, LEVEL, TIME, DELAY FEEDBACK, PREDELAY[88]</td></tr>
+<tr><td><code>$CG(...)</code></td><td>GS-chorus. Macro, PRE-LPF, LEVEL, TIME, FEEDBACK, DELAY, RATE, DEPTH, SEND Rev, SEND Del[88]</td></tr>
+<tr><td><code>$VG(...)</code></td><td>GS-delay (88 en hoger). Macro, PRE-LPF, T.Center, T.R.Left, T.R.Right, L.Center, L.Left, L.Right, LEVEL, FEEDBACK, SEND Rev</td></tr>
+<tr><td><code>$RX(...)</code></td><td>XG-reverb. Een nummer en 13 parameters. Conform is 1 tot en met 8. Ook 9 tot en met 12 van de MU80 staan vermeld.</td></tr>
+<tr><td><code>$CX(...)</code></td><td>XG-chorus. Een nummer en 10 parameters. Conform is 1 tot en met 8.</td></tr>
+<tr><td><code>$VX(...)</code></td><td>XG-variatie. Het aantal parameters hangt van het soort af. Conform is 1 tot en met 38. Ook 39 tot en met 44 van de MU80 staan vermeld.</td></tr>
+</table>
+<h2>De getallen van de toonhoogte</h2>
+<p>De oude Help schrijft „1 halve toon is 341,333 Hz, de basis is 8192 Hz”. De eenheid heet Hz, maar de waarde die u invult, is 0 tot en met 16383 van <code>@P</code>. 8192 is de middelste do. Tussen haakjes staat de nootnaam met C als basis, het getal is het verschil in halve tonen.</p>
+<pre class="fig">½toon +24   +12    +0    -12    -24
+toon  C     C      C     C      C
+@P   16383 12287  8192  4095    0
+
+Een naburige halve toon is ongeveer 341,33. Voorbeeld: +1 (C#) = 8533, −1 (B) = 7850.</pre>
+<table class="grid">
+<tr><th>Halve toon</th><th>@P</th><th>Halve toon</th><th>@P</th><th>Halve toon</th><th>@P</th></tr>
+<tr><td>+24</td><td>16383</td><td>+8</td><td>10922</td><td>−8</td><td>5461</td></tr>
+<tr><td>+23</td><td>16042</td><td>+7</td><td>10571</td><td>−9</td><td>5119</td></tr>
+<tr><td>+22</td><td>15701</td><td>+6</td><td>10239</td><td>−10</td><td>4778</td></tr>
+<tr><td>+21</td><td>15359</td><td>+5</td><td>9898</td><td>−11</td><td>4437</td></tr>
+<tr><td>+20</td><td>15018</td><td>+4</td><td>9557</td><td>−12</td><td>4095</td></tr>
+<tr><td>+19</td><td>14677</td><td>+3</td><td>9215</td><td>−13</td><td>3754</td></tr>
+<tr><td>+18</td><td>14335</td><td>+2</td><td>8874</td><td>−14</td><td>3413</td></tr>
+<tr><td>+17</td><td>13994</td><td>+1</td><td>8533</td><td>−15</td><td>3071</td></tr>
+<tr><td>+16</td><td>13653</td><td>0</td><td>8192</td><td>−16</td><td>2730</td></tr>
+<tr><td>+15</td><td>13311</td><td>−1</td><td>7850</td><td>−17</td><td>2389</td></tr>
+<tr><td>+14</td><td>12970</td><td>−2</td><td>7509</td><td>−18</td><td>2047</td></tr>
+<tr><td>+13</td><td>12629</td><td>−3</td><td>7167</td><td>−19</td><td>1706</td></tr>
+<tr><td>+12</td><td>12287</td><td>−4</td><td>6826</td><td>−20</td><td>1365</td></tr>
+<tr><td>+11</td><td>11946</td><td>−5</td><td>6485</td><td>−21</td><td>1023</td></tr>
+<tr><td>+10</td><td>11605</td><td>−6</td><td>6143</td><td>−22</td><td>682</td></tr>
+<tr><td>+9</td><td>11263</td><td>−7</td><td>5802</td><td>−23</td><td>341</td></tr>
+<tr><td></td><td></td><td></td><td></td><td>−24</td><td>0</td></tr>
+</table>
+<div class="related"><span class="label">Zie ook</span><ul><li><a href="sasami-mml.htm">SASAMI-MML (MICP-standaard)</a></li><li><a href="sasami-composer.htm">Componeren met Sasami☆Mi</a></li><li><a href="sasami-mpy.htm">SASAMI-commando’s van .mpy (allemaal)</a></li><li><a href="midi-monitor.htm">FM/MIDI-monitor</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Vorige: <a href="sasami-mml.htm">SASAMI-MML (MICP-standaard)</a></span>
+<span class="next">Volgende: <a href="sasami-fpy.htm">SASAMI-commando’s van .fpy (allemaal)</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhoud</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Mediaspeler „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

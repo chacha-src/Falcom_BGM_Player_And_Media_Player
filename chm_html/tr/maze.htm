@@ -1,0 +1,77 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Ekstra: labirent</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/maze.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/maze.htm">English</a> &nbsp;|&nbsp; <a href="../fr/maze.htm">Français</a> &nbsp;|&nbsp; <a href="../it/maze.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/maze.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/maze.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/maze.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/maze.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/maze.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/maze.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/maze.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/maze.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/maze.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>Ekstra: labirent</h1>
+
+<p class="lead">Medya oynatıcının alt sırasındaki "Ekstra"dan açılan DirectX 11 birinci kişi labirentidir. BGM dinlerken soluklanma içindir, asıl çalma işlevinden ayrı bir ekstradır. İlerlenen yer kendiliğinden kaydedildiği için yeniden açılınca kaldığı yerden oynanır.</p>
+<div class="shot">
+<img src="../img/maze.png" alt="Labirent">
+<p class="cap">Labirent</p>
+</div>
+<h2>İşlem</h2>
+<table class="grid">
+<tr><th>İşlem</th><th>İşlev</th></tr>
+<tr><td><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd></td><td>İleri geri hareket</td></tr>
+<tr><td><kbd>A</kbd><kbd>D</kbd> / <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd></td><td>Yana kayma (strafe)</td></tr>
+<tr><td><kbd>Q</kbd><kbd>E</kbd> / <kbd>←</kbd><kbd>→</kbd></td><td>Dönüş</td></tr>
+<tr><td>Ekrana tıklama (yukarı aşağı / sağa sola)</td><td>İleri geri / yana hareket. Sağa sola sürükleyerek dönüş</td></tr>
+<tr><td>Oyun kolu sol çubuğu ve artı</td><td>İleri geri ve yana hareket</td></tr>
+<tr><td>Oyun kolu sağ çubuğu / LB·RB</td><td>Dönüş</td></tr>
+<tr><td><kbd>SPACE</kbd> / tekerlek tıklaması</td><td>Tüm haritayı değiştirme</td></tr>
+<tr><td>Sağ tık</td><td>Boyutu yeniden üretme, mini harita, nesne türü gibi</td></tr>
+<tr><td><kbd>?</kbd> yardım</td><td>Görünüm ve açıklama tablosu</td></tr>
+</table>
+<h2>Haritanın okunuşu</h2>
+<ul>
+<li>Sağ üstte <b>mini harita</b> çıkar.</li>
+<li><kbd>SPACE</kbd> veya tekerlek tıklamasıyla <b>tüm harita</b>ya geçilir. <kbd>Esc</kbd> ile de kapanır.</li>
+<li>Tüm haritadayken tekerlekle yakınlaşma, sürükleyerek kaydırma olur.</li>
+<li><kbd>Shift</kbd>+tekerlek veya <kbd>←</kbd><kbd>→</kbd> ile kat değişir.</li>
+<li>Henüz gidilmeyen yer siyah, gidilen yer açık mavidir.</li>
+</ul>
+<h2>Yeraltına inme</h2>
+<p>"Yeraltı" birleşik kutusuyla yeraltı 0–3. kat kurulur.</p>
+<ul>
+<li>Duvar ve yer motifi kata göre değişir. Yer tuğla ve ot, B1 ıslak taş, B2 paslı metal, B3 volkan kayasıdır. Hepsi serbest lisanslı 50 fotoğraf dokusudur (tema ve ayrıntı, nesne / düzenek / cam, 512) ve exe'ye gömülüdür (ayrı dosya gerekmez). Yeraltı, iç küp ve aydınlatmayla duvarın göründüğü aydınlıktadır, yansıma ve dağınık yansıma vardır.</li>
+<li><b>Turuncu merdiven</b> iniş, <b>açık mavi merdiven</b> çıkıştır. Çapraz 2 kareyle hareket edilir.</li>
+<li>Yarı saydam tuzak (sümük, diken, buz, karanlık), pencere ve aynanın da üstünde küçük etiket çıkar. Işınlama yoktur.</li>
+<li>Eski kayıtta merdivenler aynı kareye binmişse kendiliğinden yeniden kurulur.</li>
+<li>Hedef, zorluğa göre bir kata konur.</li>
+</ul>
+<h2>Zorluk</h2>
+<p>Çok kolaydan çok zora kadar seçilir. Zorlaştıkça geçit incelir, merdiven artar, yukarı aşağı gidiş çoğalır, tuzak da artmaya yatkın olur.</p>
+<h2>Örgü yoğunluğu</h2>
+<p>"Yoğunluk" birleşik kutusuyla duvar, yer ve top gibi örgülerin inceliği seçilir. Hafif en kaba ayardır, 1–9 ve 11–19 sekizer kat artan basamaklardır, sıkı yaklaşık 80 kat, güzel en yüksektir (yaklaşık 160 kat). Bir tepe arabelleği tavanını aşan bölüm bölünerek çizilir. Öntanımlı 5'tir (yaklaşık 40 kat), yarışla aynı ayarı paylaşır ve kaydedilir.</p>
+<h2>Parçaya etki eden nesneler</h2>
+<p>Yüzen topa dokununca çalan parçaya etki uygulanır. Temponun yükselip alçalması, perdenin yükselip alçalması, önceki ve sonraki parça, ses düzeyi, EQ ve düzleştirme, reverb, çapraz geçiş, karışık çalmanın değişmesi gibi. Tüm katlara konur. Ayrıntı için <a href="games.htm">Ekstra oyunlar</a>a bakın.</p>
+<p>Duvardaki pencere geçilemeyen süstür.</p>
+<h2>Efekt sesi</h2>
+<p>Nesne, anahtar, kapı, merdiven ve portala ek olarak duvara çarpma, anahtarsız kapı, diken, sümük, buz ve karanlık tuzağı ile hedefe varış da orada efekt sesi çalar. Çalan parçadan ayrı yol olduğu için BGM olduğu gibi kalır. Sağ tık "Görünüm ve bakış"tan kapatılabilir.</p>
+<div class="tip"><span class="label">İpucu</span>
+<p>Tempo veya perde fazla kurcalanıp geri dönmek istenirse sağ tık "Tempo / perdeyi açıldığı andaki değere döndür" kullanılır. Labirent açıldığı andaki değere döner.</p>
+</div>
+<div class="note"><span class="label">Not</span>
+<p><a href="race.htm">Ekstra: hava yarışı</a> ve <a href="tactics.htm">Tam taktik oyunu "Raira X"</a> ile aynı anda açılamaz. "DirectX 11 ilklemesi başarısız oldu" çıkarsa grafik sürücüsünü güncellemeyi deneyin.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="race.htm">Ekstra: hava yarışı</a></li><li><a href="tactics.htm">Tam taktik oyunu "Raira X"</a></li><li><a href="games.htm">Ekstra oyunlar</a></li><li><a href="tempo-pitch.htm">Tempo ve perdeyi değiştirme</a></li><li><a href="eq.htm">Ekolayzır ve ortam modelleri</a></li><li><a href="help-buttons.htm">Her ekranın "?" kullanım kılavuzu</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="games.htm">Ekstra oyunlar</a></span>
+<span class="next">Sonraki: <a href="race.htm">Ekstra: hava yarışı</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

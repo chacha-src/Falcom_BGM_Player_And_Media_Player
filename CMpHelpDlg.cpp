@@ -631,10 +631,10 @@ void CMpHelpDlg::OnPaint()
 	}
 	else if (m_chapter == 1) {
 		title(L, y, LL14(
-			L"再生 / シーク / A-B", L"Play / Seek / A-B", L"Lecture / Seek / A-B", L"Play / Seek / A-B",
-			L"Play / Seek / A-B", L"재생 / 시크 / A-B", L"播放 / 定位 / A-B", L"تشغيل / Seek / A-B",
-			L"Play / Seek / A-B", L"Play / Seek / A-B", L"Play / Seek / A-B", L"Play / Seek / A-B",
-			L"Play / Seek / A-B", L"Play / Seek / A-B"));
+			L"再生 / シーク / A-B", L"Play / Seek / A-B", L"Lecture / curseur / A-B", L"Play / cursore / A-B",
+			L"Reproducir / búsqueda / A-B", L"재생 / 시크 / A-B", L"播放 / 定位 / A-B", L"تشغيل / بحث / A-B",
+			L"Воспр. / поиск / A-B", L"Play / Suche / A-B", L"Reproduzir / busca / A-B", L"Afspelen / zoeken / A-B",
+			L"Odtwórz / przewijanie / A-B", L"Çal / atlama / A-B"));
 		y += titleLh;
 		y = CCC_GdiHelpDrawSoft3DDemo(dc, L, y, min(280, bw - L * 2), min(110, max(72, bh / 5)),
 			CCC_HELPDEMO_KTRANSPORT);
@@ -717,7 +717,7 @@ void CMpHelpDlg::OnPaint()
 			L"・フェードアウト …… 押すと数秒でそっと停止。スリープ予約もツール▾から",
 			L"· Fade-out …… stops gently over a few seconds. Sleep timer is under Tools ▾",
 			L"· Fondu …… arrêt doux en quelques secondes. Sleep dans Outils ▾",
-			L"· Fade-out …… stop morbido in pochi secondi. Sleep in Strumenti ▾",
+			L"· Fade-out …… stop morbido in pochi secondi. Sospensione in Strumenti ▾",
 			L"· Fundido …… paro suave en segundos. Sleep en Herramientas ▾",
 			L"· 페이드아웃 …… 몇 초에 걸쳐 정지. 슬립 예약은 도구 ▾",
 			L"· 淡出 …… 数秒内轻柔停止。睡眠定时在工具 ▾",
@@ -1187,7 +1187,7 @@ void CMpHelpDlg::OnPaint()
 		body(L, y, LL14(
 			L"F2 …… タグ編集（複数選択はまとめて編集）　　Ctrl+K …… コマンドパレット　　? …… このガイド",
 			L"F2 …… edit tags (multi-select: batch edit)　　Ctrl+K …… command palette　　? …… this guide",
-			L"F2 …… tags (multi: edition groupée)　　Ctrl+K …… palette　　? …… ce guide",
+			L"F2 …… tags (multi: édition groupée)　　Ctrl+K …… palette　　? …… ce guide",
 			L"F2 …… tag (multi: modifica in blocco)　　Ctrl+K …… palette　　? …… questa guida",
 			L"F2 …… etiquetas (multi: edición por lote)　　Ctrl+K …… paleta　　? …… esta guía",
 			L"F2 …… 태그 (다중: 일괄 편집)　　Ctrl+K …… 명령 팔레트　　? …… 이 가이드",
@@ -1195,10 +1195,10 @@ void CMpHelpDlg::OnPaint()
 			L"F2 …… وسوم (متعدد: تحرير دفعي)　　Ctrl+K …… لوحة الأوامر　　? …… هذا الدليل",
 			L"F2 …… теги (несколько: пакетное правки)　　Ctrl+K …… палитра команд　　? …… это руководство",
 			L"F2 …… Tags (Mehrfach: Sammelbearbeitung)　　Ctrl+K …… Befehlspalette　　? …… diese Anleitung",
-			L"F2 …… tags (multi: edicao em lote)　　Ctrl+K …… paleta de comandos　　? …… este guia",
+			L"F2 …… tags (multi: edição em lote)　　Ctrl+K …… paleta de comandos　　? …… este guia",
 			L"F2 …… tags (multi: batch bewerken)　　Ctrl+K …… commandopalet　　? …… deze gids",
 			L"F2 …… tagi (wiele: edycja zbiorcza)　　Ctrl+K …… paleta poleceń　　? …… ten przewodnik",
-			L"F2 …… etiketler (coklu: toplu duzenleme)　　Ctrl+K …… komut paleti　　? …… bu kılavuz")); y += lh;
+			L"F2 …… etiketler (çoklu: toplu düzenleme)　　Ctrl+K …… komut paleti　　? …… bu kılavuz")); y += lh;
 		body(L, y, LL14(
 			L"0 …… 簡易3Dの視点を既定へ　　Delete …… リストから外す",
 			L"0 …… reset the Soft 3D camera　　Delete …… remove from the list",
@@ -1217,18 +1217,18 @@ void CMpHelpDlg::OnPaint()
 		body(L, y, LL14(
 			L"Ctrl+A 全選択　Ctrl+C 行コピー　Ctrl+X 切り取り　Ctrl+V 貼付　Ctrl+Z/Y 元に戻す/やり直し",
 			L"Ctrl+A select all  Ctrl+C copy rows  Ctrl+X cut  Ctrl+V paste  Ctrl+Z/Y undo/redo",
-			L"Ctrl+A tout  Ctrl+C copier  Ctrl+X couper  Ctrl+V coller  Ctrl+Z/Y annuler/retablir",
+			L"Ctrl+A tout  Ctrl+C copier  Ctrl+X couper  Ctrl+V coller  Ctrl+Z/Y annuler/rétablir",
 			L"Ctrl+A tutto  Ctrl+C copia  Ctrl+X taglia  Ctrl+V incolla  Ctrl+Z/Y annulla/ripeti",
 			L"Ctrl+A todo  Ctrl+C copiar  Ctrl+X cortar  Ctrl+V pegar  Ctrl+Z/Y deshacer/rehacer",
 			L"Ctrl+A 모두  Ctrl+C 복사  Ctrl+X 잘라내기  Ctrl+V 붙여넣기  Ctrl+Z/Y 실행 취소/다시",
 			L"Ctrl+A 全选  Ctrl+C 复制行  Ctrl+X 剪切  Ctrl+V 粘贴  Ctrl+Z/Y 撤销/重做",
 			L"Ctrl+A الكل  Ctrl+C نسخ  Ctrl+X قص  Ctrl+V لصق  Ctrl+Z/Y تراجع/إعادة",
 			L"Ctrl+A все  Ctrl+C копия  Ctrl+X вырезать  Ctrl+V вставка  Ctrl+Z/Y отмена/повтор",
-			L"Ctrl+A alles  Ctrl+C kopieren  Ctrl+X ausschneiden  Ctrl+V einfuegen  Ctrl+Z/Y undo/redo",
+			L"Ctrl+A alles  Ctrl+C kopieren  Ctrl+X ausschneiden  Ctrl+V einfügen  Ctrl+Z/Y undo/redo",
 			L"Ctrl+A tudo  Ctrl+C copiar  Ctrl+X recortar  Ctrl+V colar  Ctrl+Z/Y desfazer/refazer",
 			L"Ctrl+A alles  Ctrl+C kopieren  Ctrl+X knippen  Ctrl+V plakken  Ctrl+Z/Y ongedaan/opnieuw",
 			L"Ctrl+A wszystko  Ctrl+C kopiuj  Ctrl+X wytnij  Ctrl+V wklej  Ctrl+Z/Y cofnij/ponow",
-			L"Ctrl+A tumu  Ctrl+C kopyala  Ctrl+X kes  Ctrl+V yapistir  Ctrl+Z/Y geri al/yinele")); y += lh + 4;
+			L"Ctrl+A tumu  Ctrl+C kopyala  Ctrl+X kes  Ctrl+V yapıştır  Ctrl+Z/Y geri al/yinele")); y += lh + 4;
 		muted(L, y, LL14(
 			L"左下の「コピー」でこの一覧をクリップボードへ送れます。",
 			L"The Copy button at the bottom-left sends this list to the clipboard.",
@@ -1309,10 +1309,10 @@ void CMpHelpDlg::OnCopy()
 			L"R …… bucle aquí", L"R …… 현재 위치 A-B 루프", L"R …… 就地 A-B 循环", L"R …… حلقة هنا",
 			L"R …… петля здесь", L"R …… Loop hier", L"R …… loop aqui", L"R …… lus hier",
 			L"R …… pętla tutaj", L"R …… burada döngü"),
-		LL14(L"F2 …… タグ編集（複数選択はまとめて編集）", L"F2 …… edit tags (multi-select: batch edit)", L"F2 …… tags (multi: edition groupée)", L"F2 …… tag (multi: modifica in blocco)",
+		LL14(L"F2 …… タグ編集（複数選択はまとめて編集）", L"F2 …… edit tags (multi-select: batch edit)", L"F2 …… tags (multi: édition groupée)", L"F2 …… tag (multi: modifica in blocco)",
 			L"F2 …… etiquetas (multi: edición por lote)", L"F2 …… 태그 (다중: 일괄 편집)", L"F2 …… 标签（多选：批量编辑）", L"F2 …… وسوم (متعدد: تحرير دفعي)",
-			L"F2 …… теги (несколько: пакетное правки)", L"F2 …… Tags (Mehrfach: Sammelbearbeitung)", L"F2 …… tags (multi: edicao em lote)", L"F2 …… tags (multi: batch bewerken)",
-			L"F2 …… tagi (wiele: edycja zbiorcza)", L"F2 …… etiket (coklu: toplu duzenleme)"),
+			L"F2 …… теги (несколько: пакетное правки)", L"F2 …… Tags (Mehrfach: Sammelbearbeitung)", L"F2 …… tags (multi: edição em lote)", L"F2 …… tags (multi: batch bewerken)",
+			L"F2 …… tagi (wiele: edycja zbiorcza)", L"F2 …… etiket (çoklu: toplu düzenleme)"),
 		LL14(L"Ctrl+K …… コマンドパレット", L"Ctrl+K …… command palette", L"Ctrl+K …… palette de commandes",
 			L"Ctrl+K …… palette comandi", L"Ctrl+K …… paleta de comandos", L"Ctrl+K …… 명령 팔레트",
 			L"Ctrl+K …… 命令面板", L"Ctrl+K …… لوحة الأوامر", L"Ctrl+K …… палитра команд",
@@ -1330,18 +1330,18 @@ void CMpHelpDlg::OnCopy()
 			L"Delete …… usuń z listy", L"Delete …… listeden çıkar"),
 		LL14(L"Ctrl+A 全選択　Ctrl+C 行コピー　Ctrl+X 切り取り　Ctrl+V 貼付　Ctrl+Z/Y 元に戻す/やり直し",
 			L"Ctrl+A select all  Ctrl+C copy rows  Ctrl+X cut  Ctrl+V paste  Ctrl+Z/Y undo/redo",
-			L"Ctrl+A tout  Ctrl+C copier  Ctrl+X couper  Ctrl+V coller  Ctrl+Z/Y annuler/retablir",
+			L"Ctrl+A tout  Ctrl+C copier  Ctrl+X couper  Ctrl+V coller  Ctrl+Z/Y annuler/rétablir",
 			L"Ctrl+A tutto  Ctrl+C copia  Ctrl+X taglia  Ctrl+V incolla  Ctrl+Z/Y annulla/ripeti",
 			L"Ctrl+A todo  Ctrl+C copiar  Ctrl+X cortar  Ctrl+V pegar  Ctrl+Z/Y deshacer/rehacer",
 			L"Ctrl+A 모두  Ctrl+C 복사  Ctrl+X 잘라내기  Ctrl+V 붙여넣기  Ctrl+Z/Y 실행 취소/다시",
 			L"Ctrl+A 全选  Ctrl+C 复制行  Ctrl+X 剪切  Ctrl+V 粘贴  Ctrl+Z/Y 撤销/重做",
 			L"Ctrl+A الكل  Ctrl+C نسخ  Ctrl+X قص  Ctrl+V لصق  Ctrl+Z/Y تراجع/إعادة",
 			L"Ctrl+A все  Ctrl+C копия  Ctrl+X вырезать  Ctrl+V вставка  Ctrl+Z/Y отмена/повтор",
-			L"Ctrl+A alles  Ctrl+C kopieren  Ctrl+X ausschneiden  Ctrl+V einfuegen  Ctrl+Z/Y undo/redo",
+			L"Ctrl+A alles  Ctrl+C kopieren  Ctrl+X ausschneiden  Ctrl+V einfügen  Ctrl+Z/Y undo/redo",
 			L"Ctrl+A tudo  Ctrl+C copiar  Ctrl+X recortar  Ctrl+V colar  Ctrl+Z/Y desfazer/refazer",
 			L"Ctrl+A alles  Ctrl+C kopieren  Ctrl+X knippen  Ctrl+V plakken  Ctrl+Z/Y ongedaan/opnieuw",
 			L"Ctrl+A wszystko  Ctrl+C kopiuj  Ctrl+X wytnij  Ctrl+V wklej  Ctrl+Z/Y cofnij/ponow",
-			L"Ctrl+A tumu  Ctrl+C kopyala  Ctrl+X kes  Ctrl+V yapistir  Ctrl+Z/Y geri al/yinele"),
+			L"Ctrl+A tumu  Ctrl+C kopyala  Ctrl+X kes  Ctrl+V yapıştır  Ctrl+Z/Y geri al/yinele"),
 		LL14(L"? …… この操作ガイド", L"? …… this guide", L"? …… ce guide", L"? …… questa guida",
 			L"? …… esta guía", L"? …… 이 가이드", L"? …… 本指南", L"? …… هذا الدليل",
 			L"? …… это руководство", L"? …… diese Anleitung", L"? …… este guia", L"? …… deze gids",

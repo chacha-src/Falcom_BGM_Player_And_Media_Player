@@ -1,0 +1,73 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Ses değiştirici</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/voice.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/voice.htm">English</a> &nbsp;|&nbsp; <a href="../fr/voice.htm">Français</a> &nbsp;|&nbsp; <a href="../it/voice.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/voice.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/voice.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/voice.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/voice.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/voice.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/voice.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/voice.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/voice.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/voice.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>Ses değiştirici</h1>
+
+<p class="lead">Mikrofondan gelen sesi orada başka bir sese çevirip çıkarır. Erkek sesini kadın sesine veya tersine. Robot ve radyo gibi efektler de seçilir. Değişen ses başka uygulamaların mikrofon girişi olarak da kullanılır.</p>
+<h2>Başlama</h2>
+<ol>
+<li><b>Giriş</b> ile mikrofon seçilir. Bulunamazsa "Yeniden algıla"ya basın.</li>
+<li><b>Çıkış</b> ile işlenen sesin çıkacağı yer seçilir. Yalnızca kendiniz dinleyecekseniz hoparlör veya kulaklık olur.</li>
+<li><b>Hazır</b>dan sesin türü seçilir.</li>
+<li>"Başlat"a basın. Çalışırken de tutamaçlar oynatılır.</li>
+</ol>
+<h2>Hazır türleri</h2>
+<dl>
+<dt>Temel</dt>
+<dd>Standart (kaynak ses), erkek→kadın (standart), kadın→erkek (standart), kız sesi, oğlan sesi, pes ses, robot, radyo/telefon, sincap, özel.</dd>
+<dt>Erkek→kadın çeşitleri</dt>
+<dd>Lise kızı, üniversiteli kadın, daha tiz kadın, daha pes kadın, yaşlı kadın, ilkokul kızı, ortaokul kızı.</dd>
+<dt>Kadın→erkek çeşitleri</dt>
+<dd>Daha tiz erkek, daha pes erkek, genç erkek, yaşlı erkek, ilkokul oğlanı, ortaokul oğlanı.</dd>
+</dl>
+<h2>İnce tutamaçlar</h2>
+<dl>
+<dt>Pitch</dt>
+<dd>Sesin yüksekliğidir. Kadın sesi için yükseltin.</dd>
+<dt>Form (formant)</dt>
+<dd>Ses yolunun uzunluğuna karşılık gelen öğedir. Kadın sesinde yaklaşık %110–%120 doğaldır. <b>Pitch ile aynı değere getirmemek inceliktir</b>. Aynı olursa sözde "kılık değiştirme sesi" belirgin çıkar.</dd>
+<dt>Gain</dt>
+<dd>Çıktının büyüklüğüdür.</dd>
+<dt>Bright (parlaklık)</dt>
+<dd>Sesin varlığıdır.</dd>
+<dt>Breath (nefes)</dt>
+<dd>Nefes bileşeninin miktarıdır.</dd>
+<dt>Quality</dt>
+<dd>Düşük gecikme ile yüksek ses kalitesinden hangisinin alınacağıdır. Konuşmada düşük gecikme, kayıtta yüksek ses kalitesi uygundur.</dd>
+<dt>FX</dt>
+<dd>Yok / robot / radyo-telefon efektidir.</dd>
+</dl>
+<h2>Kendi sesini de dinleme</h2>
+<p>"Bana da monitör" işaretlenince değişen ses size de döner. Ayarlarken açık tutmak anlaşılırdır.</p>
+<h2>Başka uygulamada kullanma</h2>
+<p>Discord gibi konuşma yazılımında kullanmak için <b>sanal ses kablosu</b> gibi sanal aygıt çıkışa seçilir, konuşma yazılımının mikrofon girişine aynı aygıt belirtilir.</p>
+<h2>Kayıt ve yayına bindirme</h2>
+<p><a href="capture.htm">Ekranı kaydetme</a> veya <a href="wav-save.htm">WAV olarak kaydetme</a>nin mikrofon miksinde "VC uygula" açılınca aynı hazırın sesi mikrofona biner. Ayarı iki kez yapmak gerekmez.</p>
+<div class="tip"><span class="label">İpucu</span>
+<p>Motor LPC ile ses yolu bileşenini ayırır, ses tellerine karşılık gelen kalan bölüme her zaman yükseklik dönüşümü uygular. Bu yüzden kısık ses de olduğu gibi geçmez, belirgin değişir.</p>
+</div>
+<div class="note"><span class="label">Not</span>
+<p>Çıkışa seçilen aygıt <a href="mirror.htm">İkinci bir hoparlöre aynı anda gönderme</a>de kullanılıyorsa "çıkış çakışması" bildirimi çıkar. Birini başka aygıt yapın.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="capture.htm">Ekranı kaydetme</a></li><li><a href="wav-save.htm">WAV olarak kaydetme</a></li><li><a href="mirror.htm">İkinci bir hoparlöre aynı anda gönderme</a></li><li><a href="tools.htm">Yan araçlar</a></li><li><a href="render.htm">İşleme ayarları</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="tools.htm">Yan araçlar</a></span>
+<span class="next">Sonraki: <a href="tuner.htm">Akort çalışması</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

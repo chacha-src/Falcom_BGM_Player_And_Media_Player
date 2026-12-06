@@ -285,15 +285,15 @@ BOOL CTagBatchEditDlg::OnInitDialog()
 	CCC_BringDialogToForeground(this);
 	ModifyStyle(0, WS_CLIPCHILDREN);
 
-	SetWindowText(LL14(L"まとめて編集", L"Batch edit", L"Edition groupée", L"Modifica in blocco",
+	SetWindowText(LL14(L"まとめて編集", L"Batch edit", L"Édition groupée", L"Modifica in blocco",
 		L"Edición por lote", L"일괄 편집", L"批量编辑", L"تحرير دفعي",
-		L"Пакетное правки", L"Sammelbearbeitung", L"Edicao em lote", L"Batch bewerken",
-		L"Edycja zbiorcza", L"Toplu duzenleme"));
+		L"Пакетное правки", L"Sammelbearbeitung", L"Edição em lote", L"Batch bewerken",
+		L"Edycja zbiorcza", L"Toplu düzenleme"));
 
 	m_origL.SetWindowText(LL14(L"オリジナル", L"Original", L"Original", L"Originale", L"Original",
 		L"원본", L"原始", L"الأصل", L"Оригинал", L"Original", L"Original", L"Origineel",
 		L"Oryginal", L"Orijinal"));
-	m_editL.SetWindowText(LL14(L"編集", L"Edit", L"Edition", L"Modifica", L"Editar",
+	m_editL.SetWindowText(LL14(L"編集", L"Edit", L"Édition", L"Modifica", L"Editar",
 		L"편집", L"编辑", L"تحرير", L"Правка", L"Bearbeiten", L"Editar", L"Bewerken",
 		L"Edycja", L"Duzenle"));
 	m_nameOL.SetWindowText(LL14(L"ファイル名", L"Filename", L"Nom de fichier", L"Nome file", L"Nombre de archivo",
@@ -318,7 +318,7 @@ BOOL CTagBatchEditDlg::OnInitDialog()
 		L"적용", L"应用", L"تطبيق", L"Применить", L"Anwenden", L"Aplicar", L"Toepassen",
 		L"Zastosuj", L"Uygula"));
 	m_close.SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar",
-		L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten",
+		L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten",
 		L"Zamknij", L"Kapat"));
 
 	for (int i = 0; i < 6; ++i) {
@@ -354,7 +354,7 @@ BOOL CTagBatchEditDlg::OnInitDialog()
 			L"操作ガイドを表示", L"Show operation guide", L"Afficher le guide", L"Mostra guida",
 			L"Mostrar guía", L"조작 가이드 표시", L"显示操作指南", L"إظهار الدليل",
 			L"Показать руководство", L"Bedienungsanleitung", L"Mostrar guia", L"Handleiding tonen",
-			L"Pokaz przewodnik", L"Islem kilavuzunu goster"));
+			L"Pokaż przewodnik", L"İşlem kılavuzunu göster"));
 		m_tooltip.AddTool(&m_nameO, LL14(
 			L"選択曲の元のファイル名（タイトル）。コピー可、編集不可", L"Original filenames (titles). Copyable, read-only",
 			L"Noms d'origine. Copiables, lecture seule", L"Nomi originali. Copiabili, sola lettura",
@@ -381,7 +381,7 @@ BOOL CTagBatchEditDlg::OnInitDialog()
 			L"Oryginalne albumy. Do kopiowania, tylko odczyt", L"Orijinal albumler. Kopyalanabilir, salt okunur"));
 		m_tooltip.AddTool(&m_nameE, LL14(
 			L"編集するファイル名（タイトル）。1行が1曲。適用でタグへ書く", L"Edit filenames (titles). One line per track. Apply writes tags",
-			L"Noms a editer. Une ligne par piste. Appliquer ecrit les tags", L"Nomi da modificare. Una riga per brano. Applica scrive i tag",
+			L"Noms a éditer. Une ligne par piste. Appliquer ecrit les tags", L"Nomi da modificare. Una riga per brano. Applica scrive i tag",
 			L"Nombres a editar. Una linea por pista. Aplicar escribe etiquetas", L"편집할 파일명(제목). 한 줄=한 곡. 적용 시 태그에 기록",
 			L"要编辑的文件名（标题）。一行一首。应用写入标签", L"أسماء للتحرير. سطر لكل مقطع. تطبيق يكتب الوسوم",
 			L"Имена для правки. Строка = трек. Применить пишет теги", L"Dateinamen bearbeiten. Eine Zeile pro Titel. Anwenden schreibt Tags",
@@ -389,7 +389,7 @@ BOOL CTagBatchEditDlg::OnInitDialog()
 			L"Nazwy do edycji. Wiersz = utwor. Zastosuj zapisuje tagi", L"Duzenlenecek adlar. Satir=parca. Uygula etiket yazar"));
 		m_tooltip.AddTool(&m_artE, LL14(
 			L"編集するアーティスト。1行が1曲。適用でタグへ書く", L"Edit artists. One line per track. Apply writes tags",
-			L"Artistes a editer. Une ligne par piste", L"Artisti da modificare. Una riga per brano",
+			L"Artistes a éditer. Une ligne par piste", L"Artisti da modificare. Una riga per brano",
 			L"Artistas a editar. Una linea por pista", L"편집할 아티스트. 한 줄=한 곡",
 			L"要编辑的艺术家。一行一首", L"فنانون للتحرير. سطر لكل مقطع",
 			L"Исполнители для правки. Строка = трек", L"Interpreten bearbeiten. Eine Zeile pro Titel",
@@ -397,7 +397,7 @@ BOOL CTagBatchEditDlg::OnInitDialog()
 			L"Artysci do edycji. Wiersz = utwor", L"Duzenlenecek sanatcilar. Satir=parca"));
 		m_tooltip.AddTool(&m_albE, LL14(
 			L"編集するアルバム。1行が1曲。適用でタグへ書く", L"Edit albums. One line per track. Apply writes tags",
-			L"Albums a editer. Une ligne par piste", L"Album da modificare. Una riga per brano",
+			L"Albums a éditer. Une ligne par piste", L"Album da modificare. Una riga per brano",
 			L"Álbumes a editar. Una linea por pista", L"편집할 앨범. 한 줄=한 곡",
 			L"要编辑的专辑。一行一首", L"ألبومات للتحرير. سطر لكل مقطع",
 			L"Альбомы для правки. Строка = трек", L"Alben bearbeiten. Eine Zeile pro Titel",
@@ -410,11 +410,11 @@ BOOL CTagBatchEditDlg::OnInitDialog()
 			L"将右侧内容一并写入各曲标签", L"كتابة الأسطر اليمنى إلى الوسوم",
 			L"Записать правые строки в теги", L"Rechte Zeilen in die Tags schreiben",
 			L"Gravar as linhas da direita nas tags", L"Rechterregels naar tags schrijven",
-			L"Zapisz prawe wiersze do tagow", L"Sag satirlari etiketlere yaz"));
+			L"Zapisz prawe wiersze do tagów", L"Sag satirlari etiketlere yaz"));
 		m_tooltip.AddTool(&m_close, LL14(
 			L"書き込まずに閉じます", L"Close without writing", L"Fermer sans ecrire", L"Chiudi senza scrivere",
 			L"Cerrar sin escribir", L"쓰지 않고 닫습니다", L"不写入并关闭", L"إغلاق دون كتابة",
-			L"Закрыть без записи", L"Schliessen ohne Schreiben", L"Fechar sem gravar", L"Sluiten zonder schrijven",
+			L"Закрыть без записи", L"Schließen ohne Schreiben", L"Fechar sem gravar", L"Sluiten zonder schrijven",
 			L"Zamknij bez zapisu", L"Yazmadan kapat"));
 		CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 420, 10000);
 	}
@@ -487,11 +487,11 @@ void CTagBatchEditDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 	if (!isLeft)
 		menu.AddCommand(TBCM_PASTE,
 			LL14(L"貼り付け", L"Paste", L"Coller", L"Incolla", L"Pegar", L"붙여넣기", L"粘贴", L"لصق",
-				L"Вставить", L"Einfuegen", L"Colar", L"Plakken", L"Wklej", L"Yapistir"));
+				L"Вставить", L"Einfügen", L"Colar", L"Plakken", L"Wklej", L"Yapıştır"));
 	menu.AddCommand(TBCM_SELALL,
-		LL14(L"すべて選択", L"Select all", L"Tout selectionner", L"Seleziona tutto", L"Seleccionar todo",
-			L"모두 선택", L"全选", L"تحديد الكل", L"Выделить всё", L"Alles auswaehlen",
-			L"Selecionar tudo", L"Alles selecteren", L"Zaznacz wszystko", L"Tumunu sec"));
+		LL14(L"すべて選択", L"Select all", L"Tout sélectionner", L"Seleziona tutto", L"Seleccionar todo",
+			L"모두 선택", L"全选", L"تحديد الكل", L"Выделить всё", L"Alles auswählen",
+			L"Selecionar tudo", L"Alles selecteren", L"Zaznacz wszystko", L"Tümünü seç"));
 	if (!isLeft) {
 		CCustomPopupMenu* sub = menu.AddSubMenu(
 			LL14(L"左からコピー", L"Copy from left", L"Copier depuis la gauche", L"Copia da sinistra",
@@ -499,7 +499,7 @@ void CTagBatchEditDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 				L"Копировать слева", L"Von links kopieren", L"Copiar da esquerda", L"Kopieren van links",
 				L"Kopiuj z lewej", L"Soldan kopyala"),
 			LL14(L"オリジナル欄の内容を右側へコピーします", L"Copy original column text to the right",
-				L"Copier le texte original a droite", L"Copia il testo originale a destra",
+				L"Copier le texte original à droite", L"Copia il testo originale a destra",
 				L"Copiar el texto original a la derecha", L"원본 열을 오른쪽으로 복사",
 				L"将原始栏复制到右侧", L"نسخ العمود الأصلي إلى اليمين",
 				L"Скопировать оригинал направо", L"Originale nach rechts kopieren",
@@ -722,15 +722,15 @@ void CTagBatchEditDlg::OnBnClickedApply()
 			L"Tag writing unsupported (.dff/.wsd)",
 			L"Запись тегов не поддерживается (.dff/.wsd)",
 			L"Tag-Schreiben nicht unterstuetzt (.dff/.wsd)",
-			L"Gravacao de tags nao suportada (.dff/.wsd)",
+			L"Gravacao de tags não suportada (.dff/.wsd)",
 			L"Tag schrijven niet ondersteund (.dff/.wsd)",
-			L"Zapis tagow nieobslugiwany (.dff/.wsd)",
+			L"Zapis tagów nieobslugiwany (.dff/.wsd)",
 			L"Bu bicimde etiket yazimi desteklenmiyor (.dff/.wsd)");
 		m_status.SetWindowText(msg);
-		MessageBox(msg, LL14(L"まとめて編集", L"Batch edit", L"Edition groupée", L"Modifica in blocco",
+		MessageBox(msg, LL14(L"まとめて編集", L"Batch edit", L"Édition groupée", L"Modifica in blocco",
 			L"Edición por lote", L"일괄 편집", L"批量编辑", L"تحرير دفعي",
-			L"Пакетное правки", L"Sammelbearbeitung", L"Edicao em lote", L"Batch bewerken",
-			L"Edycja zbiorcza", L"Toplu duzenleme"), MB_OK | MB_ICONWARNING);
+			L"Пакетное правки", L"Sammelbearbeitung", L"Edição em lote", L"Batch bewerken",
+			L"Edycja zbiorcza", L"Toplu düzenleme"), MB_OK | MB_ICONWARNING);
 		if (needResume && og && ::IsWindow(og->GetSafeHwnd()))
 			RequestPlaybackRestart(og->GetSafeHwnd());
 		return;
@@ -740,10 +740,10 @@ void CTagBatchEditDlg::OnBnClickedApply()
 			L"Применено", L"Angewendet", L"Aplicado", L"Toegepast", L"Zastosowano", L"Uygulandi");
 		if (skipN > 0) {
 			CString extra;
-			extra.Format(LL14(L" (スキップ: %d)", L" (skipped: %d)", L" (ignores: %d)", L" (saltati: %d)",
-				L" (omitidos: %d)", L" (건너뜀: %d)", L" (跳过: %d)", L" (skipped: %d)",
-				L" (пропущено: %d)", L" (uebersprungen: %d)", L" (ignorados: %d)", L" (overgeslagen: %d)",
-				L" (pominieto: %d)", L" (atlandi: %d)"), skipN);
+			extra.Format(LL14(L" (スキップ: %d)", L" (skipped: %d)", L" (ignorés: %d)", L" (saltati: %d)",
+				L" (omitidos: %d)", L" (건너뜀: %d)", L" (跳过: %d)", L" (تخطّي: %d)",
+				L" (пропущено: %d)", L" (übersprungen: %d)", L" (ignorados: %d)", L" (overgeslagen: %d)",
+				L" (pominięto: %d)", L" (atlandı: %d)"), skipN);
 			msg += extra;
 		}
 		m_status.SetWindowText(msg);
@@ -753,15 +753,15 @@ void CTagBatchEditDlg::OnBnClickedApply()
 	}
 	else {
 		msg = LL14(L"適用に失敗したファイルがあります", L"Some files failed to apply",
-			L"Echec pour certains fichiers", L"Alcuni file non applicati", L"Algunos archivos fallaron",
+			L"Échec pour certains fichiers", L"Alcuni file non applicati", L"Algunos archivos fallaron",
 			L"일부 파일 적용 실패", L"部分文件应用失败", L"Some files failed",
 			L"Часть файлов не применена", L"Einige Dateien fehlgeschlagen", L"Alguns arquivos falharam",
-			L"Sommige bestanden mislukt", L"Niektore pliki nieudane", L"Bazi dosyalar basarisiz");
+			L"Sommige bestanden mislukt", L"Niektore pliki nieudane", L"Bazi dosyalar başarısız");
 		m_status.SetWindowText(msg);
-		MessageBox(msg, LL14(L"まとめて編集", L"Batch edit", L"Edition groupée", L"Modifica in blocco",
+		MessageBox(msg, LL14(L"まとめて編集", L"Batch edit", L"Édition groupée", L"Modifica in blocco",
 			L"Edición por lote", L"일괄 편집", L"批量编辑", L"تحرير دفعي",
-			L"Пакетное правки", L"Sammelbearbeitung", L"Edicao em lote", L"Batch bewerken",
-			L"Edycja zbiorcza", L"Toplu duzenleme"), MB_OK | MB_ICONERROR);
+			L"Пакетное правки", L"Sammelbearbeitung", L"Edição em lote", L"Batch bewerken",
+			L"Edycja zbiorcza", L"Toplu düzenleme"), MB_OK | MB_ICONERROR);
 		if (needResume && og && ::IsWindow(og->GetSafeHwnd()))
 			RequestPlaybackRestart(og->GetSafeHwnd());
 	}
@@ -817,11 +817,11 @@ BOOL CTbHelpDlg::OnInitDialog()
 	SetWindowText(LL14(
 		L"まとめて編集操作ガイド", L"Batch Tag Edit Guide", L"Guide d'édition groupée", L"Guida modifica in blocco",
 		L"Guía de edición por lote", L"일괄 편집 가이드", L"批量编辑指南", L"دليل التحرير الدفعي",
-		L"Руководство пакетного правки", L"Sammelbearbeitungs-Anleitung", L"Guia de edicao em lote", L"Batch-bewerkingsgids",
-		L"Przewodnik edycji zbiorczej", L"Toplu duzenleme kilavuzu"));
+		L"Руководство пакетного правки", L"Sammelbearbeitungs-Anleitung", L"Guia de edição em lote", L"Batch-bewerkingsgids",
+		L"Przewodnik edycji zbiorczej", L"Toplu düzenleme kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 
@@ -873,10 +873,10 @@ void CTbHelpDlg::OnPaint()
 	};
 	int y = 6;
 	const int L = 10;
-	title(L, y, LL14(L"まとめて編集操作ガイド", L"Batch Tag Edit — Guide", L"Guide edition groupée", L"Guida modifica in blocco",
+	title(L, y, LL14(L"まとめて編集操作ガイド", L"Batch Tag Edit — Guide", L"Guide édition groupée", L"Guida modifica in blocco",
 		L"Guía edición por lote", L"일괄 편집 가이드", L"批量编辑指南", L"دليل التحرير الدفعي",
-		L"Пакетное правки — руководство", L"Sammelbearbeitung — Guide", L"Guia edicao em lote", L"Batch bewerken — gids",
-		L"Edycja zbiorcza — przewodnik", L"Toplu duzenleme kilavuzu"));
+		L"Пакетное правки — руководство", L"Sammelbearbeitung — Guide", L"Guia edição em lote", L"Batch bewerken — gids",
+		L"Edycja zbiorcza — przewodnik", L"Toplu düzenleme kılavuzu"));
 	y += titleLh;
 	muted(L, y, LL14(
 		L"複数曲のファイル名・アーティスト・アルバムを、テキストとして一度に直してタグへ書きます。",
@@ -888,10 +888,10 @@ void CTbHelpDlg::OnPaint()
 		L"把多首的文件名、艺术家、专辑当文本一次改好并写入标签。",
 		L"أعد كتابة الاسم والفنان والألبوم كنص ثم اكتب الوسوم.",
 		L"Правьте имя, исполнителя и альбом многих треков текстом и пишите теги.",
-		L"Dateiname, Artist und Album vieler Titel als Text aendern und Tags schreiben.",
+		L"Dateiname, Artist und Album vieler Titel als Text ändern und Tags schreiben.",
 		L"Reescreva nome, artista e album de varias faixas como texto e grave as tags.",
 		L"Bestandsnaam, artiest en album van veel nummers als tekst aanpassen en tags schrijven.",
-		L"Zmien nazwe, artyste i album wielu utworow jako tekst i zapisz tagi.",
+		L"Zmien nazwe, artyste i album wielu utworów jako tekst i zapisz tagi.",
 		L"Cok parcada ad, sanatci, albumu metin olarak duzenleyip etiketlere yazin."));
 	y += lh + 4;
 	y = CCC_GdiHelpDrawSoftDemoPair(dc, L, y, rc.Width() - L * 2, min(140, max(112, rc.Height() / 5)),
@@ -904,10 +904,10 @@ void CTbHelpDlg::OnPaint()
 		L"· Izquierda …… original. Copiable, solo lectura", L"· 왼쪽 …… 원본. 복사 가능, 읽기 전용", L"· 左 …… 原始。可复制、只读", L"· يسار …… أصل. نسخ فقط",
 		L"· Слева …… оригинал. Можно копировать", L"· Links …… Original. Kopierbar, nur lesen", L"· Esquerda …… original. Copiavel, somente leitura", L"· Links …… origineel. Kopieerbaar, alleen-lezen",
 		L"· Lewa …… oryginal. Do kopiowania, tylko odczyt", L"· Sol …… orijinal. Kopyalanabilir, salt okunur")); y += lh;
-	body(L, y, LL14(L"・右 …… 編集。1行が1曲。改行で曲の順が揃います", L"· Right …… edit. One line per track; line order matches selection", L"· Droite …… edition. Une ligne par piste, dans l'ordre de selection", L"· Destra …… modifica. Una riga per brano, stesso ordine",
+	body(L, y, LL14(L"・右 …… 編集。1行が1曲。改行で曲の順が揃います", L"· Right …… edit. One line per track; line order matches selection", L"· Droite …… édition. Une ligne par piste, dans l'ordre de sélection", L"· Destra …… modifica. Una riga per brano, stesso ordine",
 		L"· Derecha …… editar. Una linea por pista, mismo orden", L"· 오른쪽 …… 편집. 한 줄=한 곡, 선택 순서", L"· 右 …… 编辑。一行一首，顺序与选择相同", L"· يمين …… تحرير. سطر لكل مقطع بنفس الترتيب",
 		L"· Справа …… правка. Строка = трек, тот же порядок", L"· Rechts …… bearbeiten. Eine Zeile pro Titel, gleiche Reihenfolge", L"· Direita …… editar. Uma linha por faixa, mesma ordem", L"· Rechts …… bewerken. Een regel per nummer, zelfde volgorde",
-		L"· Prawa …… edycja. Wiersz = utwor, ta sama kolejnosc", L"· Sag …… duzenle. Satir=parca, ayni sira")); y += lh;
+		L"· Prawa …… edycja. Wiersz = utwor, ta sama kolejność", L"· Sag …… duzenle. Satir=parca, aynı sira")); y += lh;
 	body(L, y, LL14(L"・スクロール …… 6 つの欄の縦横スクロールが連動します", L"· Scroll …… all six boxes scroll together", L"· Defilement …… les 6 zones defilent ensemble", L"· Scorrimento …… le 6 caselle scorrono insieme",
 		L"· Desplazamiento …… las 6 cajas se mueven juntas", L"· 스크롤 …… 6칸이 함께 움직입니다", L"· 滚动 …… 六个框同步滚动", L"· تمرير …… الحقول الستة تتحرك معاً",
 		L"· Прокрутка …… все шесть полей синхронны", L"· Scroll …… alle sechs Felder laufen zusammen", L"· Rolagem …… as 6 caixas rolam juntas", L"· Scroll …… alle zes vakken samen",
@@ -918,11 +918,11 @@ void CTbHelpDlg::OnPaint()
 	y += titleLh;
 	body(L, y, LL14(L"・適用 …… 右欄を TITLE / アーティスト / アルバム タグへ書き込みます（ファイル名のリネームはしません）", L"· Apply …… writes TITLE / artist / album tags (does not rename files)", L"· Appliquer …… ecrit les tags TITLE / artiste / album (sans renommer)", L"· Applica …… scrive i tag TITLE / artista / album (non rinomina)",
 		L"· Aplicar …… escribe TITLE / artista / album (no renombra)", L"· 적용 …… TITLE/아티스트/앨범 태그에 기록 (파일명 변경 없음)", L"· 应用 …… 写入 TITLE/艺术家/专辑标签（不重命名文件）", L"· تطبيق …… يكتب TITLE/فنان/ألبوم (دون إعادة تسمية)",
-		L"· Применить …… пишет TITLE / исполнитель / альбом (без переименования)", L"· Anwenden …… schreibt TITLE / Artist / Album (ohne Umbenennen)", L"· Aplicar …… grava TITLE / artista / album (nao renomeia)", L"· Toepassen …… schrijft TITLE / artiest / album (geen hernoemen)",
+		L"· Применить …… пишет TITLE / исполнитель / альбом (без переименования)", L"· Anwenden …… schreibt TITLE / Artist / Album (ohne Umbenennen)", L"· Aplicar …… grava TITLE / artista / album (não renomeia)", L"· Toepassen …… schrijft TITLE / artiest / album (geen hernoemen)",
 		L"· Zastosuj …… zapisuje TITLE / artysta / album (bez zmiany nazwy pliku)", L"· Uygula …… TITLE / sanatci / album yazar (yeniden adlandirma yok)")); y += lh;
 	body(L, y, LL14(L"・行が足りない曲は変更しません。空行は空タグとして書きます", L"· Tracks past the last line are unchanged. An empty line writes an empty tag", L"· Pistes au-dela de la derniere ligne inchangees. Ligne vide = tag vide", L"· Brani oltre l'ultima riga invariati. Riga vuota = tag vuoto",
 		L"· Pistas tras la ultima linea no cambian. Linea vacia = etiqueta vacia", L"· 줄이 모자란 곡은 유지. 빈 줄은 빈 태그", L"· 行数不够的曲目不改。空行写成空标签", L"· المقاطع بعد آخر سطر لا تتغير. سطر فارغ = وسم فارغ",
-		L"· Треки после последней строки не меняются. Пустая строка = пустой тег", L"· Titel nach der letzten Zeile unveraendert. Leere Zeile = leerer Tag", L"· Faixas apos a ultima linha nao mudam. Linha vazia = tag vazia", L"· Nummers na de laatste regel ongewijzigd. Lege regel = lege tag",
+		L"· Треки после последней строки не меняются. Пустая строка = пустой тег", L"· Titel nach der letzten Zeile unveraendert. Leere Zeile = leerer Tag", L"· Faixas apos a ultima linha não mudam. Linha vazia = tag vazia", L"· Nummers na de laatste regel ongewijzigd. Lege regel = lege tag",
 		L"· Utwory po ostatnim wierszu bez zmian. Pusty wiersz = pusty tag", L"· Son satirdan sonraki parcaclar degismez. Bos satir = bos etiket")); y += lh + 4;
 	muted(L, y, LL14(
 		L"右クリック …… コピー／貼り付け。右側は「左からコピー」サブメニューあり。",
@@ -934,11 +934,11 @@ void CTbHelpDlg::OnPaint()
 		L"右键 …… 复制/粘贴。右侧有「从左侧复制」子菜单。",
 		L"زر أيمن …… نسخ/لصق. اليمين فيه قائمة فرعية للنسخ من اليسار.",
 		L"ПКМ …… копировать/вставить. Справа подменю «скопировать слева».",
-		L"Rechtsklick …… Kopieren/Einfuegen. Rechts: Untermenue Von links kopieren.",
+		L"Rechtsklick …… Kopieren/Einfügen. Rechts: Untermenue Von links kopieren.",
 		L"Clique direito …… copiar/colar. Direita: submenu Copiar da esquerda.",
 		L"Rechtsklik …… kopieren/plakken. Rechts: submenu Kopieren van links.",
 		L"PPM …… kopiuj/wklej. Po prawej podmenu Kopiuj z lewej.",
-		L"Sag tik …… kopyala/yapistir. Sagda Soldan kopyala alt menusu."));
+		L"Sag tik …… kopyala/yapıştır. Sagda Soldan kopyala alt menüsü."));
 
 	dc.SelectObject(oldFont);
 	CCC_GdiHelpEndPaint(hp);

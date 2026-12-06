@@ -137,7 +137,7 @@ BOOL CEqHelpDlg::OnInitDialog()
 		L"Przewodnik korektora", L"Ekolayzer kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 
@@ -305,10 +305,10 @@ void CEqHelpDlg::OnPaint()
 		y = gy + gh + 4;
 	}
 
-	title(L, y, LL14(L"グローバル / FX / A-B", L"Global / FX / A-B", L"Global / FX / A-B", L"Globali / FX / A-B",
-		L"Global / FX / A-B", L"전역 / FX / A-B", L"全局 / 效果 / A-B", L"عام / FX / أ-ب",
-		L"Глобальные / FX / A-B", L"Global / FX / A-B", L"Global / FX / A-B", L"Globaal / FX / A-B",
-		L"Globalne / FX / A-B", L"Global / FX / A-B"));
+	title(L, y, LL14(L"グローバル / FX / A-B", L"Global / FX / A-B", L"Global / FX / A-B", L"Globale / FX / A-B",
+		L"Global / FX / A-B", L"글로벌 / FX / A-B", L"全局 / FX / A-B", L"عام / FX / A-B",
+		L"Глобально / FX / A-B", L"Global / FX / A-B", L"Global / FX / A-B", L"Globaal / FX / A-B",
+		L"Globalnie / FX / A-B", L"Küresel / FX / A-B"));
 	y += titleLh;
 	body(L, y, LL14(
 		L"・マスター / 明瞭 / バランス / 密度 / 立体 …… 全体トーンの仕上げ用",
@@ -692,61 +692,61 @@ BOOL CEqualizer::OnInitDialog()
 	addTip(IDOK, LL14(L"閉じます", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	addTip(IDOK3, LL14(L"イコライザーの値をリセットします", L"Reset equalizer values", L"Réinitialiser les valeurs de l'égaliseur", L"Reimposta valori equalizer", L"Restablecer valores del ecualizador", L"이퀄라이저 값 초기화", L"重置均衡器数值", L"إعادة تعيين قيم المعادل", L"Сброс значений эквалайзера", L"Equalizerwerte zurücksetzen", L"Redefinir valores do equalizador", L"Equalizatorwaarden resetten", L"Resetuj wartości korektora", L"Ekolayzer değerlerini sıfırla"));
 	addTip(IDOK4, LL14(L"グローバルの値をリセットします", L"Reset global values", L"Réinitialiser les valeurs globales", L"Reimposta valori globali", L"Restablecer valores globales", L"전역 값 초기화", L"重置全局数值", L"إعادة تعيين القيم العامة", L"Сброс глобальных значений", L"Globale Werte zurücksetzen", L"Redefinir valores globais", L"Globale waarden resetten", L"Resetuj wartości globalne", L"Genel değerleri sıfırla"));
-	addTip(IDC_SLIDER22, LL14(L"サウンドエフェクトの強さを調整します（左の数値が現在値）", L"Adjust sound effect strength (number at left is current value)", L"Ajuster l'intensite de l'effet sonore (nombre a gauche = valeur actuelle)", L"Regola intensita effetto sonoro (numero a sinistra = valore attuale)", L"Ajustar intensidad del efecto de sonido (numero a la izquierda = valor actual)", L"사운드 이펙트 강도 조정(왼쪽 숫자가 현재값)", L"调整音效强度（左侧数字为当前值）", L"ضبط قوة المؤثر الصوتي (الرقم على اليسار = القيمة الحالية)", L"Настроить силу звукового эффекта (число слева — текущее значение)", L"Soundeffekt-Starke einstellen (Zahl links = aktueller Wert)", L"Ajustar intensidade do efeito sonoro (numero a esquerda = valor atual)", L"Sterkte geluidseffect instellen (getal links = huidige waarde)", L"Reguluj sile efektu dzwiekowego (liczba po lewej = biezaca wartosc)", L"Ses efekti gucunu ayarla (soldaki sayi guncel deger)"));
-	addTip(IDC_SLIDER_EQ_SURROUND, LL14(L"サラウンド効き目 0=オフ〜100。LRでもマトリクス／位相で展開しやすくし、多ch時はリアを強調します。", L"Surround amount 0=off..100. Matrix/phase for LR expanders; boosts rears on multi-ch.", L"Niveau surround 0=off..100.", L"Intensita surround 0=off..100.", L"Intensidad surround 0=off..100.", L"서라운드 세기 0=끔..100.", L"环绕量 0=关..100。", L"مقدار المحيطي 0=إيقاف..100.", L"Уровень surround 0=выкл..100.", L"Surround-Staerke 0=aus..100.", L"Intensidade surround 0=off..100.", L"Surround-sterkte 0=uit..100.", L"Sila surround 0=wyl..100.", L"Surround seviyesi 0=kapali..100."));
-	addTip(IDC_SLIDER23, LL14(L"マスター音量を調整します（左の数値が現在値）\n拡張音量・形式別倍率とは別です", L"Adjust master volume (number at left is current value)\nSeparate from extended/format volume", L"Regler le volume master (nombre a gauche = valeur actuelle)\nDistinct du volume etendu/format", L"Regola volume master (numero a sinistra = valore attuale)\nSeparato da volume esteso/formato", L"Ajustar volumen maestro (numero a la izquierda = valor actual)\nSeparado del volumen extendido/formato", L"마스터 볼륨 조정(왼쪽 숫자가 현재값)\n확장/형식별 볼륨과 별개", L"调整主音量（左侧数字为当前值）\n与扩展/格式音量分开", L"ضبط مستوى الصوت الرئيسي (الرقم على اليسار = القيمة الحالية)\nمنفصل عن الصوت الممتد/حسب التنسيق", L"Настроить общую громкость (число слева — текущее значение)\nОтдельно от доп. и форматной громкости", L"Master-Lautstarke einstellen (Zahl links = aktueller Wert)\nGetrennt von erweiterter/Format-Lautstarke", L"Ajustar volume mestre (numero a esquerda = valor atual)\nSeparado do volume estendido/formato", L"Hoofdvolume instellen (getal links = huidige waarde)\nAparte van uitgebreid/formaatvolume", L"Reguluj glosnosc glowna (liczba po lewej = biezaca wartosc)\nOsobno od rozszerzonej/formatowej", L"Ana ses seviyesini ayarla (soldaki sayi guncel deger)\nGenisletilmis/format sesinden ayri)"));
-	addTip(IDC_SLIDER24, LL14(L"明瞭度（クリアさ）を調整します（左の数値が現在値）", L"Adjust clarity (number at left is current value)", L"Ajuster la clarte (nombre a gauche = valeur actuelle)", L"Regola chiarezza (numero a sinistra = valore attuale)", L"Ajustar claridad (numero a la izquierda = valor actual)", L"선명도 조정(왼쪽 숫자가 현재값)", L"调整清晰度（左侧数字为当前值）", L"ضبط الوضوح (الرقم على اليسار = القيمة الحالية)", L"Настроить четкость (число слева — текущее значение)", L"Klarheit einstellen (Zahl links = aktueller Wert)", L"Ajustar clareza (numero a esquerda = valor atual)", L"Helderheid instellen (getal links = huidige waarde)", L"Reguluj klarownosc (liczba po lewej = biezaca wartosc)", L"Netligi ayarla (soldaki sayi guncel deger)"));
-	addTip(IDC_SLIDER25, LL14(L"バランス（左右・帯域バランス）を調整します（左の数値が現在値）", L"Adjust balance (L/R and band balance; number at left is current value)", L"Ajuster l'equilibre (gauche/droite et bandes; nombre a gauche = valeur actuelle)", L"Regola bilanciamento (L/R e bande; numero a sinistra = valore attuale)", L"Ajustar balance (I/D y bandas; numero a la izquierda = valor actual)", L"밸런스(좌우·대역) 조정(왼쪽 숫자가 현재값)", L"调整平衡（左右与频段平衡；左侧数字为当前值）", L"ضبط التوازن (يسار/يمين ونطاقات؛ الرقم على اليسار = القيمة الحالية)", L"Настроить баланс (Л/П и полосы; число слева — текущее значение)", L"Balance einstellen (L/R und Bänder; Zahl links = aktueller Wert)", L"Ajustar balanco (E/D e bandas; numero a esquerda = valor atual)", L"Balans instellen (L/R en banden; getal links = huidige waarde)", L"Reguluj balans (L/P i pasma; liczba po lewej = biezaca wartosc)", L"Dengeyi ayarla (L/R ve bant dengesi; soldaki sayi guncel deger)"));
-	addTip(IDC_SLIDER26, LL14(L"密度（音の厚み）を調整します（左の数値が現在値）", L"Adjust density (number at left is current value)", L"Ajuster la densite (nombre a gauche = valeur actuelle)", L"Regola densita (numero a sinistra = valore attuale)", L"Ajustar densidad (numero a la izquierda = valor actual)", L"밀도 조정(왼쪽 숫자가 현재값)", L"调整密度（左侧数字为当前值）", L"ضبط الكثافة (الرقم على اليسار = القيمة الحالية)", L"Настроить плотность (число слева — текущее значение)", L"Dichte einstellen (Zahl links = aktueller Wert)", L"Ajustar densidade (numero a esquerda = valor atual)", L"Dichtheid instellen (getal links = huidige waarde)", L"Reguluj gestosc (liczba po lewej = biezaca wartosc)", L"Yogunlugu ayarla (soldaki sayi guncel deger)"));
-	addTip(IDC_SLIDER27, LL14(L"立体感（空間感）を調整します（左の数値が現在値）", L"Adjust spatial width (number at left is current value)", L"Ajuster l'espace stereo (nombre a gauche = valeur actuelle)", L"Regola spazialita (numero a sinistra = valore attuale)", L"Ajustar amplitud espacial (numero a la izquierda = valor actual)", L"입체감 조정(왼쪽 숫자가 현재값)", L"调整立体感（左侧数字为当前值）", L"ضبط العرض المكاني (الرقم على اليسار = القيمة الحالية)", L"Настроить пространственность (число слева — текущее значение)", L"Raumlichkeit einstellen (Zahl links = aktueller Wert)", L"Ajustar espacialidade (numero a esquerda = valor atual)", L"Ruimtelijkheid instellen (getal links = huidige waarde)", L"Reguluj przestrzennosc (liczba po lewej = biezaca wartosc)", L"Mekansal genisligi ayarla (soldaki sayi guncel deger)"));
+	addTip(IDC_SLIDER22, LL14(L"サウンドエフェクトの強さを調整します（左の数値が現在値）", L"Adjust sound effect strength (number at left is current value)", L"Ajuster l'intensite de l'effet sonore (nombre à gauche = valeur actuelle)", L"Regola intensita effetto sonoro (numero a sinistra = valore attuale)", L"Ajustar intensidad del efecto de sonido (número a la izquierda = valor actual)", L"사운드 이펙트 강도 조정(왼쪽 숫자가 현재값)", L"调整音效强度（左侧数字为当前值）", L"ضبط قوة المؤثر الصوتي (الرقم على اليسار = القيمة الحالية)", L"Настроить силу звукового эффекта (число слева — текущее значение)", L"Soundeffekt-Starke einstellen (Zahl links = aktueller Wert)", L"Ajustar intensidade do efeito sonoro (número a esquerda = valor atual)", L"Sterkte geluidseffect instellen (getal links = huidige waarde)", L"Reguluj sile efektu dzwiekowego (liczba po lewej = biezaca wartosc)", L"Ses efekti gucunu ayarla (soldaki sayi guncel deger)"));
+	addTip(IDC_SLIDER_EQ_SURROUND, LL14(L"サラウンド効き目 0=オフ〜100。LRでもマトリクス／位相で展開しやすくし、多ch時はリアを強調します。", L"Surround amount 0=off..100. Matrix/phase for LR expanders; boosts rears on multi-ch.", L"Niveau surround 0=off..100.", L"Intensita surround 0=off..100.", L"Intensidad surround 0=off..100.", L"서라운드 세기 0=끔..100.", L"环绕量 0=关..100。", L"مقدار المحيطي 0=إيقاف..100.", L"Уровень surround 0=выкл..100.", L"Surround-Staerke 0=aus..100.", L"Intensidade surround 0=off..100.", L"Surround-sterkte 0=uit..100.", L"Sila surround 0=wyl..100.", L"Surround seviyesi 0=kapalı..100."));
+	addTip(IDC_SLIDER23, LL14(L"マスター音量を調整します（左の数値が現在値）\n拡張音量・形式別倍率とは別です", L"Adjust master volume (number at left is current value)\nSeparate from extended/format volume", L"Regler le volume master (nombre à gauche = valeur actuelle)\nDistinct du volume étendu/format", L"Regola volume master (numero a sinistra = valore attuale)\nSeparato da volume esteso/formato", L"Ajustar volumen maestro (número a la izquierda = valor actual)\nSeparado del volumen extendido/formato", L"마스터 볼륨 조정(왼쪽 숫자가 현재값)\n확장/형식별 볼륨과 별개", L"调整主音量（左侧数字为当前值）\n与扩展/格式音量分开", L"ضبط مستوى الصوت الرئيسي (الرقم على اليسار = القيمة الحالية)\nمنفصل عن الصوت الممتد/حسب التنسيق", L"Настроить общую громкость (число слева — текущее значение)\nОтдельно от доп. и форматной громкости", L"Master-Lautstärke einstellen (Zahl links = aktueller Wert)\nGetrennt von erweiterter/Format-Lautstärke", L"Ajustar volume mestre (número a esquerda = valor atual)\nSeparado do volume estendido/formato", L"Hoofdvolume instellen (getal links = huidige waarde)\nAparte van uitgebreid/formaatvolume", L"Reguluj głośność glowna (liczba po lewej = biezaca wartosc)\nOsobno od rozszerzonej/formatowej", L"Ana ses seviyesini ayarla (soldaki sayi guncel deger)\nGenisletilmis/format sesinden ayri)"));
+	addTip(IDC_SLIDER24, LL14(L"明瞭度（クリアさ）を調整します（左の数値が現在値）", L"Adjust clarity (number at left is current value)", L"Ajuster la clarte (nombre à gauche = valeur actuelle)", L"Regola chiarezza (numero a sinistra = valore attuale)", L"Ajustar claridad (número a la izquierda = valor actual)", L"선명도 조정(왼쪽 숫자가 현재값)", L"调整清晰度（左侧数字为当前值）", L"ضبط الوضوح (الرقم على اليسار = القيمة الحالية)", L"Настроить четкость (число слева — текущее значение)", L"Klarheit einstellen (Zahl links = aktueller Wert)", L"Ajustar clareza (número a esquerda = valor atual)", L"Helderheid instellen (getal links = huidige waarde)", L"Reguluj klarownosc (liczba po lewej = biezaca wartosc)", L"Netligi ayarla (soldaki sayi guncel deger)"));
+	addTip(IDC_SLIDER25, LL14(L"バランス（左右・帯域バランス）を調整します（左の数値が現在値）", L"Adjust balance (L/R and band balance; number at left is current value)", L"Ajuster l'equilibre (gauche/droite et bandes; nombre à gauche = valeur actuelle)", L"Regola bilanciamento (L/R e bande; numero a sinistra = valore attuale)", L"Ajustar balance (I/D y bandas; número a la izquierda = valor actual)", L"밸런스(좌우·대역) 조정(왼쪽 숫자가 현재값)", L"调整平衡（左右与频段平衡；左侧数字为当前值）", L"ضبط التوازن (يسار/يمين ونطاقات؛ الرقم على اليسار = القيمة الحالية)", L"Настроить баланс (Л/П и полосы; число слева — текущее значение)", L"Balance einstellen (L/R und Bänder; Zahl links = aktueller Wert)", L"Ajustar balanco (E/D e bandas; número a esquerda = valor atual)", L"Balans instellen (L/R en banden; getal links = huidige waarde)", L"Reguluj balans (L/P i pasma; liczba po lewej = biezaca wartosc)", L"Dengeyi ayarla (L/R ve bant dengesi; soldaki sayi guncel deger)"));
+	addTip(IDC_SLIDER26, LL14(L"密度（音の厚み）を調整します（左の数値が現在値）", L"Adjust density (number at left is current value)", L"Ajuster la densite (nombre à gauche = valeur actuelle)", L"Regola densita (numero a sinistra = valore attuale)", L"Ajustar densidad (número a la izquierda = valor actual)", L"밀도 조정(왼쪽 숫자가 현재값)", L"调整密度（左侧数字为当前值）", L"ضبط الكثافة (الرقم على اليسار = القيمة الحالية)", L"Настроить плотность (число слева — текущее значение)", L"Dichte einstellen (Zahl links = aktueller Wert)", L"Ajustar densidade (número a esquerda = valor atual)", L"Dichtheid instellen (getal links = huidige waarde)", L"Reguluj gestosc (liczba po lewej = biezaca wartosc)", L"Yogunlugu ayarla (soldaki sayi guncel deger)"));
+	addTip(IDC_SLIDER27, LL14(L"立体感（空間感）を調整します（左の数値が現在値）", L"Adjust spatial width (number at left is current value)", L"Ajuster l'espace stéréo (nombre à gauche = valeur actuelle)", L"Regola spazialita (numero a sinistra = valore attuale)", L"Ajustar amplitud espacial (número a la izquierda = valor actual)", L"입체감 조정(왼쪽 숫자가 현재값)", L"调整立体感（左侧数字为当前值）", L"ضبط العرض المكاني (الرقم على اليسار = القيمة الحالية)", L"Настроить пространственность (число слева — текущее значение)", L"Raumlichkeit einstellen (Zahl links = aktueller Wert)", L"Ajustar espacialidade (número a esquerda = valor atual)", L"Ruimtelijkheid instellen (getal links = huidige waarde)", L"Reguluj przestrzennosc (liczba po lewej = biezaca wartosc)", L"Mekansal genisligi ayarla (soldaki sayi guncel deger)"));
 	// oggDlg_ds: 0=オフ / 1-100=モードA / 101-200=モードB（強さは各区間内で 0..1）
 	addTip(IDC_SLIDER28, LL14(
 		L"リバーブ量（左の数値が現在値）\n0=オフ / 1-100=リバーブ / 101-200=パンリバーブ",
 		L"Reverb amount (number at left is current)\n0=off / 1-100=reverb / 101-200=panning reverb",
-		L"Quantite de reverb (nombre a gauche)\n0=off / 1-100=reverb / 101-200=reverb panoramique",
+		L"Quantite de reverb (nombre à gauche)\n0=off / 1-100=reverb / 101-200=reverb panoramique",
 		L"Quantita riverbero (numero a sinistra)\n0=off / 1-100=riverbero / 101-200=riverbero pan",
-		L"Cantidad de reverb (numero a la izquierda)\n0=off / 1-100=reverb / 101-200=reverb panoramico",
+		L"Cantidad de reverb (número a la izquierda)\n0=off / 1-100=reverb / 101-200=reverb panoramico",
 		L"리버브 양(왼쪽 숫자가 현재값)\n0=끔 / 1-100=리버브 / 101-200=팬 리버브",
 		L"混响量（左侧为当前值）\n0=关 / 1-100=混响 / 101-200=声像混响",
 		L"مقدار الصدى (الرقم على اليسار)\n0=إيقاف / 1-100=صدى / 101-200=صدى بانورامي",
 		L"Уровень реверба (число слева)\n0=выкл / 1-100=реверб / 101-200=панорамный реверб",
 		L"Hall-Anteil (Zahl links)\n0=aus / 1-100=Hall / 101-200=Pan-Hall",
-		L"Quantidade de reverb (numero a esquerda)\n0=off / 1-100=reverb / 101-200=reverb panoramico",
+		L"Quantidade de reverb (número a esquerda)\n0=off / 1-100=reverb / 101-200=reverb panoramico",
 		L"Galmhoeveelheid (getal links)\n0=uit / 1-100=galm / 101-200=pan-galm",
 		L"Ilosc poglosu (liczba po lewej)\n0=wył / 1-100=pogłos / 101-200=pogłos panoramiczny",
 		L"Yankı miktarı (soldaki sayı)\n0=kapalı / 1-100=yankı / 101-200=pan yankı"));
 	addTip(IDC_SLIDER29, LL14(
 		L"コーラス量（左の数値が現在値）\n0=オフ / 1-100=コーラス / 101-200=コーラスディストーション",
 		L"Chorus amount (number at left is current)\n0=off / 1-100=chorus / 101-200=chorus distortion",
-		L"Quantite de chorus (nombre a gauche)\n0=off / 1-100=chorus / 101-200=chorus distortion",
+		L"Quantite de chorus (nombre à gauche)\n0=off / 1-100=chorus / 101-200=chorus distortion",
 		L"Quantita chorus (numero a sinistra)\n0=off / 1-100=chorus / 101-200=chorus distortion",
-		L"Cantidad de chorus (numero a la izquierda)\n0=off / 1-100=chorus / 101-200=chorus distortion",
+		L"Cantidad de chorus (número a la izquierda)\n0=off / 1-100=chorus / 101-200=chorus distortion",
 		L"코러스 양(왼쪽 숫자가 현재값)\n0=끔 / 1-100=코러스 / 101-200=코러스 디스토션",
 		L"合唱量（左侧为当前值）\n0=关 / 1-100=合唱 / 101-200=合唱失真",
 		L"مقدار الكورس (الرقم على اليسار)\n0=إيقاف / 1-100=كورس / 101-200=تشويه كورس",
 		L"Уровень хоруса (число слева)\n0=выкл / 1-100=хорус / 101-200=хорус+дисторшн",
 		L"Chorus-Anteil (Zahl links)\n0=aus / 1-100=Chorus / 101-200=Chorus-Distortion",
-		L"Quantidade de chorus (numero a esquerda)\n0=off / 1-100=chorus / 101-200=chorus distortion",
+		L"Quantidade de chorus (número a esquerda)\n0=off / 1-100=chorus / 101-200=chorus distortion",
 		L"Chorushoeveelheid (getal links)\n0=uit / 1-100=chorus / 101-200=chorus-distortion",
 		L"Ilosc chorusa (liczba po lewej)\n0=wył / 1-100=chorus / 101-200=chorus+distortion",
 		L"Koro miktarı (soldaki sayı)\n0=kapalı / 1-100=koro / 101-200=koro distorsiyon"));
 	addTip(IDC_SLIDER30, LL14(
 		L"ディレイ量（左の数値が現在値）\n0=オフ / 1-100=ディレイ / 101-200=マルチディレイ（ピンポン）",
 		L"Delay amount (number at left is current)\n0=off / 1-100=delay / 101-200=multi-delay (ping-pong)",
-		L"Quantite de delay (nombre a gauche)\n0=off / 1-100=delay / 101-200=multi-delay (ping-pong)",
+		L"Quantite de delay (nombre à gauche)\n0=off / 1-100=delay / 101-200=multi-delay (ping-pong)",
 		L"Quantita delay (numero a sinistra)\n0=off / 1-100=delay / 101-200=multi-delay (ping-pong)",
-		L"Cantidad de delay (numero a la izquierda)\n0=off / 1-100=delay / 101-200=multi-delay (ping-pong)",
+		L"Cantidad de delay (número a la izquierda)\n0=off / 1-100=delay / 101-200=multi-delay (ping-pong)",
 		L"딜레이 양(왼쪽 숫자가 현재값)\n0=끔 / 1-100=딜레이 / 101-200=멀티 딜레이(핑퐁)",
 		L"延迟量（左侧为当前值）\n0=关 / 1-100=延迟 / 101-200=多重延迟（乒乓）",
 		L"مقدار التأخير (الرقم على اليسار)\n0=إيقاف / 1-100=تأخير / 101-200=تأخير متعدد (بينغ بونغ)",
 		L"Уровень дилея (число слева)\n0=выкл / 1-100=дилей / 101-200=мультидилей (пинг-понг)",
 		L"Delay-Anteil (Zahl links)\n0=aus / 1-100=Delay / 101-200=Multi-Delay (Ping-Pong)",
-		L"Quantidade de delay (numero a esquerda)\n0=off / 1-100=delay / 101-200=multi-delay (pingue-pongue)",
+		L"Quantidade de delay (número a esquerda)\n0=off / 1-100=delay / 101-200=multi-delay (pingue-pongue)",
 		L"Delayhoeveelheid (getal links)\n0=uit / 1-100=delay / 101-200=multi-delay (pingpong)",
 		L"Ilosc delayu (liczba po lewej)\n0=wył / 1-100=delay / 101-200=multi-delay (ping-pong)",
 		L"Gecikme miktarı (soldaki sayı)\n0=kapalı / 1-100=gecikme / 101-200=çoklu gecikme (ping-pong)"));
-	addTip(IDC_COMBO1, LL14(L"再生環境（部屋の響き）プリセットを選択します", L"Select acoustic environment preset", L"Choisir le preset d'environnement acoustique", L"Seleziona preset ambiente acustico", L"Seleccionar preset de entorno acustico", L"재생 환경(음향) 프리셋 선택", L"选择播放环境（混响）预设", L"اختر إعداد البيئة الصوتية", L"Выбрать пресет акустической среды", L"Akustische Umgebungsvoreinstellung wahlen", L"Selecionar preset de ambiente acustico", L"Akoestische omgevingspreset kiezen", L"Wybierz preset srodowiska akustycznego", L"Akustik ortam on ayarini sec"));
-	addTip(IDC_COMBO5, LL14(L"イコライザープリセットを選択します", L"Select equalizer preset", L"Choisir un preset d'egaliseur", L"Seleziona preset equalizzatore", L"Seleccionar preset del ecualizador", L"이퀄라이저 프리셋 선택", L"选择均衡器预设", L"اختر إعداد المعادل", L"Выбрать пресет эквалайзера", L"Equalizer-Voreinstellung wahlen", L"Selecionar preset do equalizador", L"Equalizerpreset kiezen", L"Wybierz preset korektora", L"Ekolayzer on ayarini sec"));
+	addTip(IDC_COMBO1, LL14(L"再生環境（部屋の響き）プリセットを選択します", L"Select acoustic environment preset", L"Choisir le preset d'environnement acoustique", L"Seleziona preset ambiente acustico", L"Seleccionar preset de entorno acustico", L"재생 환경(음향) 프리셋 선택", L"选择播放环境（混响）预设", L"اختر إعداد البيئة الصوتية", L"Выбрать пресет акустической среды", L"Akustische Umgebungsvoreinstellung wählen", L"Selecionar preset de ambiente acustico", L"Akoestische omgevingspreset kiezen", L"Wybierz preset srodowiska akustycznego", L"Akustik ortam on ayarini seç"));
+	addTip(IDC_COMBO5, LL14(L"イコライザープリセットを選択します", L"Select equalizer preset", L"Choisir un preset d'égaliseur", L"Seleziona preset equalizzatore", L"Seleccionar preset del ecualizador", L"이퀄라이저 프리셋 선택", L"选择均衡器预设", L"اختر إعداد المعادل", L"Выбрать пресет эквалайзера", L"Equalizer-Voreinstellung wählen", L"Selecionar preset do equalizador", L"Equalizerpreset kiezen", L"Wybierz preset korektora", L"Ekolayzer on ayarini seç"));
 	addTip(IDC_EQ_ABA, LL14(L"現在のEQ/グローバル値をスロットAに保存", L"Store current EQ/global values to slot A", L"Enregistrer EQ/global dans A", L"Salva EQ/global in A", L"Guardar EQ/global en A", L"현재 EQ/전역을 A에 저장", L"将当前EQ/全局存到A", L"حفظ EQ/العام في A", L"Сохранить EQ/глобальные в A", L"EQ/Global in A speichern", L"Salvar EQ/global em A", L"EQ/globaal in A opslaan", L"Zapisz EQ/globalne w A", L"EQ/global degerleri A'ya kaydet"));
 	addTip(IDC_EQ_ABB, LL14(L"現在のEQ/グローバル値をスロットBに保存", L"Store current EQ/global values to slot B", L"Enregistrer EQ/global dans B", L"Salva EQ/global in B", L"Guardar EQ/global en B", L"현재 EQ/전역을 B에 저장", L"将当前EQ/全局存到B", L"حفظ EQ/العام في B", L"Сохранить EQ/глобальные в B", L"EQ/Global in B speichern", L"Salvar EQ/global em B", L"EQ/globaal in B opslaan", L"Zapisz EQ/globalne w B", L"EQ/global degerleri B'ye kaydet"));
 
@@ -1096,7 +1096,7 @@ BOOL CEqualizer::OnInitDialog()
 	m_pre.AddString(LL14(L"クリスタル", L"Crystal", L"Cristal", L"Cristallo", L"Cristal", L"크리스탈", L"水晶", L"كريستال", L"Кристалл", L"Kristall", L"Cristal", L"Kristal", L"Kryształ", L"Kristal"));
 	m_pre.AddString(LL14(L"パーフェクト", L"Perfect", L"Parfait", L"Perfetto", L"Perfecto", L"퍼펙트", L"完美", L"مثالي", L"Идеальный", L"Perfekt", L"Perfeito", L"Perfect", L"Idealny", L"Mükemmel"));
 	m_pre.AddString(LL14(L"ダンス/クラブ", L"Dance/Club", L"Dance/Club", L"Dance/Club", L"Dance/Club", L"댄스/클럽", L"舞曲/俱乐部", L"رقص/نادي", L"Танцы/Клуб", L"Dance/Club", L"Dance/Club", L"Dance/Club", L"Dance/Club", L"Dans/Kulüp"));
-	m_pre.AddString(LL14(L"R&&B/ソウル", L"R&&B/Soul", L"R&&B/Soul", L"R&&B/Soul", L"R&&B/Soul", L"R&&B/소울", L"R&&B/灵魂乐", L"R&&B/سول", L"R&&B/Соул", L"R&&B/Soul", L"R&&B/Soul", L"R&&B/Soul", L"R&&B/Soul", L"R&&B/Soul"));
+	m_pre.AddString(LL14(L"R&&B/ソウル", L"R&&B/Soul", L"R&&B/Soul", L"R&&B/Soul", L"R&&B/Soul", L"R&&B/소울", L"R&&B/灵魂乐", L"آر أند بي/سول", L"R&&B/Соул", L"R&&B/Soul", L"R&&B/Soul", L"R&&B/Soul", L"R&&B/Soul", L"R&&B/Soul"));
 	m_pre.AddString(LL14(L"レゲエ", L"Reggae", L"Reggae", L"Reggae", L"Reggae", L"레게", L"雷鬼", L"ريغي", L"Регги", L"Reggae", L"Reggae", L"Reggae", L"Reggae", L"Reggae"));
 	m_pre.AddString(LL14(L"ブルース", L"Blues", L"Blues", L"Blues", L"Blues", L"블루스", L"蓝调", L"البلوز", L"Блюз", L"Blues", L"Blues", L"Blues", L"Blues", L"Blues"));
 	m_pre.AddString(LL14(L"カントリー", L"Country", L"Country", L"Country", L"Country", L"컨트리", L"乡村", L"كانتري", L"Кантри", L"Country", L"Country", L"Country", L"Country", L"Country"));
@@ -1150,7 +1150,7 @@ BOOL CEqualizer::OnInitDialog()
 	m_pre.AddString(LL14(L"ディープハウス", L"Deep House", L"Deep House", L"Deep House", L"Deep House", L"딥하우스", L"深浩室", L"ديب هاوس", L"Дип-хаус", L"Deep House", L"Deep House", L"Deep House", L"Deep House", L"Deep House"));
 	m_pre.AddString(LL14(L"トランスリフト", L"Trance Lift", L"Lift trance", L"Lift trance", L"Impulso trance", L"트랜스 리프트", L"Trance提升", L"ترانس رفع", L"Транс подъём", L"Trance Lift", L"Elevação trance", L"Trance lift", L"Trance lift", L"Trance Lift"));
 	m_pre.AddString(LL14(L"テクノエッジ", L"Techno Edge", L"Techno tranchant", L"Techno incisivo", L"Techno afilado", L"테크노 엣지", L"Techno锋锐", L"تكنو حاد", L"Техно-острота", L"Techno Edge", L"Techno intenso", L"Techno edge", L"Techno krawędź", L"Techno Keskin"));
-	m_pre.AddString(LL14(L"ドラムンベース", L"Drum and Bass", L"Drum and Bass", L"Drum and Bass", L"Drum and Bass", L"드럼 앤 베이스", L"鼓打贝斯", L"درَم آند بيس", L"Драм-н-бейс", L"Drum and Bass", L"Drum and Bass", L"Drum and Bass", L"Drum and Bass", L"Drum and Bass"));
+	m_pre.AddString(LL14(L"ドラムンベース", L"Drum and bass", L"Drum'n'bass", L"Drum and bass", L"Drum and bass", L"드럼앤베이스", L"鼓打贝斯", L"درام أند بيس", L"Драм-н-бейс", L"Drum and Bass", L"Drum and bass", L"Drumnbass", L"Drum and bass", L"Drum and bass"));
 	m_pre.AddString(LL14(L"ソフトクラシック", L"Soft Classical", L"Classique doux", L"Classica soft", L"Clásico suave", L"소프트 클래식", L"柔和古典", L"كلاسيكي ناعم", L"Мягкая классика", L"Sanfte Klassik", L"Clássico suave", L"Zachte klassiek", L"Klasyka łagodna", L"Yumuşak Klasik"));
 	m_pre.AddString(LL14(L"音声明瞭", L"Speech Intelligibility", L"Intelligibilité de la parole", L"Intelligibilità vocale", L"Inteligibilidad de voz", L"음성 명료", L"语音清晰", L"وضوح الكلام", L"Разборчивость речи", L"Sprachverständlichkeit", L"Inteligibilidade da fala", L"Spraakverstaanbaarheid", L"Zrozumiałość mowy", L"Konuşma Anlaşılırlığı"));
 	m_pre.AddString(LL14(L"AM(安全ナロー)", L"AM Safe Narrow", L"AM étroit sûr", L"AM stretto sicuro", L"AM estrecho seguro", L"AM(안전 협대역)", L"AM安全窄带", L"AM ضيق آمن", L"AM безопасный узкий", L"AM sicher schmal", L"AM estreito seguro", L"AM veilig smal", L"AM bezpieczny wąski", L"AM Güvenli Dar"));
@@ -1615,7 +1615,7 @@ void CEqualizer::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 			LL14(L"キー提案", L"Key suggest", L"Suggestion tonalite", L"Suggerimento tonalita", L"Sugerencia tonalidad",
 				L"키 제안", L"调性建议", L"اقتراح المفتاح", L"Предложение тональности", L"Tonart-Vorschlag",
 				L"Sugestao de tonalidade", L"Toonsoort-voorstel", L"Propozycja tonacji", L"Anahtar onerisi"),
-			LL14(L"検出キーに合わせたEQ提案と自動提案。", L"EQ suggestions from detected key and auto-suggest.", L"Suggestions EQ selon la tonalite detectee.", L"Suggerimenti EQ dalla tonalita rilevata.", L"Sugerencias EQ segun la tonalidad detectada.", L"감지 키 기반 EQ 제안과 자동 제안.", L"按检测调性建议 EQ 及自动建议。", L"اقتراحات EQ حسب المفتاح المكتشف والاقتراح التلقائي.", L"Предложения EQ по ключу и авто-предложение.", L"EQ-Vorschlage aus erkannter Tonart und Auto.", L"Sugestoes de EQ pela tonalidade e auto.", L"EQ-voorstellen uit toonsoort en auto.", L"Propozycje EQ z tonacji i auto.", L"Algilanan anahtardan EQ onerisi ve otomatik."));
+			LL14(L"検出キーに合わせたEQ提案と自動提案。", L"EQ suggestions from detected key and auto-suggest.", L"Suggestions EQ selon la tonalite detectee.", L"Suggerimenti EQ dalla tonalita rilevata.", L"Sugerencias EQ segun la tonalidad detectada.", L"감지 키 기반 EQ 제안과 자동 제안.", L"按检测调性建议 EQ 及自动建议。", L"اقتراحات EQ حسب المفتاح المكتشف والاقتراح التلقائي.", L"Предложения EQ по ключу и авто-предложение.", L"EQ-Vorschlage aus erkannter Tonart und Auto.", L"Sugestoes de EQ pela tonalidade e auto.", L"EQ-voorstellen uit toonsoort en auto.", L"Propozycję EQ z tonacji i auto.", L"Algilanan anahtardan EQ onerisi ve otomatik."));
 		if (keySub) {
 			keySub->AddCommand(IDM_EQ_SUGGEST_KEY,
 				LL14(L"キーからEQを提案", L"Suggest EQ from key", L"Suggérer EQ depuis la tonalité", L"Suggerisci EQ dalla tonalità", L"Sugerir EQ desde tonalidad", L"키에서 EQ 제안", L"根据调性建议 EQ", L"اقتراح EQ من المفتاح", L"Предложить EQ по тональности", L"EQ aus Tonart vorschlagen", L"Sugerir EQ pela tonalidade", L"EQ voorstellen uit toonsoort", L"Zaproponuj EQ z tonacji", L"Anahtardan EQ oner"),
@@ -1650,7 +1650,7 @@ void CEqualizer::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 					L"将当前 EQ 曲线保存到插槽 A。", L"حفظ منحنى EQ الحالي في الفتحة A.",
 					L"Сохранить текущую кривую EQ в слот A.", L"Aktuelle EQ-Kurve in Slot A speichern.",
 					L"Salvar a curva EQ atual no slot A.", L"Huidige EQ-curve opslaan in slot A.",
-					L"Zapisz biezaca krzywa EQ w slocie A.", L"Gecerli EQ egirisini A yuvasina kaydet"));
+					L"Zapisz biezaca krzywa EQ w slocie A.", L"Geçerli EQ egirisini A yuvasina kaydet"));
 			abSub->AddCommand(IDM_EQ_ABB,
 				LL14(L"B に保存", L"Store to B", L"Enregistrer dans B", L"Salva in B", L"Guardar en B",
 					L"B에 저장", L"保存到 B", L"حفظ في B", L"Сохранить в B", L"In B speichern",
@@ -1661,7 +1661,7 @@ void CEqualizer::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 					L"将当前 EQ 曲线保存到插槽 B。", L"حفظ منحنى EQ الحالي في الفتحة B.",
 					L"Сохранить текущую кривую EQ в слот B.", L"Aktuelle EQ-Kurve in Slot B speichern.",
 					L"Salvar a curva EQ atual no slot B.", L"Huidige EQ-curve opslaan in slot B.",
-					L"Zapisz biezaca krzywa EQ w slocie B.", L"Gecerli EQ egirisini B yuvasina kaydet"));
+					L"Zapisz biezaca krzywa EQ w slocie B.", L"Geçerli EQ egirisini B yuvasina kaydet"));
 			abSub->AddCommand(IDM_EQ_ABTOG,
 				LL14(L"A ↔ B 切替", L"Toggle A ↔ B", L"Basculer A ↔ B", L"Alterna A ↔ B", L"Alternar A ↔ B",
 					L"A ↔ B 전환", L"切换 A ↔ B", L"تبديل A ↔ B", L"Переключить A ↔ B", L"A ↔ B umschalten",
@@ -1686,11 +1686,11 @@ void CEqualizer::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 				L"Preset", L"Preset", L"Preset", L"Onayar"),
 			LL14(L"よく使うEQカーブをすぐ適用", L"Apply a common EQ curve quickly",
 				L"Appliquer rapidement une courbe EQ courante", L"Applica subito una curva EQ comune",
-				L"Aplicar rapido una curva EQ comun", L"자주 쓰는 EQ 커브를 바로 적용",
+				L"Aplicar rápido una curva EQ comun", L"자주 쓰는 EQ 커브를 바로 적용",
 				L"快速应用常用 EQ 曲线", L"تطبيق منحنى EQ شائع بسرعة",
 				L"Быстро применить частую кривую EQ", L"Häufige EQ-Kurve schnell anwenden",
 				L"Aplicar rapidamente uma curva EQ comum", L"Snel een gangbare EQ-curve toepassen",
-				L"Szybko zastosuj czesta krzywa EQ", L"Sik kullanilan EQ egirisini uygula"));
+				L"Szybko zastosuj czesta krzywa EQ", L"Sık kullanılan EQ egirisini uygula"));
 		if (preSub && m_pre.GetSafeHwnd()) {
 			const int cur = m_pre.GetCurSel();
 			const int n = m_pre.GetCount();
@@ -1722,7 +1722,7 @@ void CEqualizer::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 				0, 200, eff, EqEffSliderCb, this,
 				LL14(L"エフェクト Wet 量（ドラッグ中に反映）", L"Effect wet amount (live)", L"Quantite wet effet (direct)", L"Quantita wet effetto (live)", L"Cantidad wet efecto (en vivo)",
 					L"이펙트 Wet 양(즉시)", L"效果 Wet 量（即时）", L"مقدار Wet للتأثير (مباشر)", L"Wet эффекта (сразу)", L"Effekt-Wet (live)",
-					L"Quantidade wet do efeito (ao vivo)", L"Effect-wet (live)", L"Wet efektu (na zywo)", L"Efekt wet (anlik)"));
+					L"Quantidade wet do efeito (ao vivo)", L"Effect-wet (live)", L"Wet efektu (na żywo)", L"Efekt wet (anlik)"));
 			int masterUi = savedata.eq[15];
 			if (masterUi < 0) masterUi = 0;
 			if (masterUi > 200) masterUi = 200;
@@ -1733,7 +1733,7 @@ void CEqualizer::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 				0, 200, masterUi, EqMasterSliderCb, this,
 				LL14(L"マスター音量（ドラッグ中に反映）", L"Master volume (live)", L"Volume master (direct)", L"Volume master (live)", L"Volumen master (en vivo)",
 					L"마스터 볼륨(즉시)", L"主音量（即时）", L"مستوى الماستر (مباشر)", L"Громкость мастера (сразу)", L"Masterlautstarke (live)",
-					L"Volume master (ao vivo)", L"Mastervolume (live)", L"Glosnosc master (na zywo)", L"Master ses (anlik)"));
+					L"Volume master (ao vivo)", L"Mastervolume (live)", L"Głośność master (na żywo)", L"Master ses (anlik)"));
 			int revUi = savedata.eq_reverb;
 			if (revUi < 0) revUi = 0;
 			if (revUi > 200) revUi = 200;
@@ -1744,7 +1744,7 @@ void CEqualizer::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 				0, 200, revUi, EqReverbSliderCb, this,
 				LL14(L"リバーブ量（ドラッグ中に反映）", L"Reverb amount (live)", L"Quantite reverb (direct)", L"Quantita riverbero (live)", L"Cantidad reverb (en vivo)",
 					L"리버브 양(즉시)", L"混响量（即时）", L"مقدار الصدى (مباشر)", L"Количество реверба (сразу)", L"Hallanteil (live)",
-					L"Quantidade de reverb (ao vivo)", L"Galmhoeveelheid (live)", L"Ilosc poglosu (na zywo)", L"Reverb miktari (anlik)"));
+					L"Quantidade de reverb (ao vivo)", L"Galmhoeveelheid (live)", L"Ilosc poglosu (na żywo)", L"Reverb miktari (anlik)"));
 			int chUi = savedata.eq_chorus;
 			if (chUi < 0) chUi = 0;
 			if (chUi > 200) chUi = 200;
@@ -1755,7 +1755,7 @@ void CEqualizer::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 				0, 200, chUi, EqChorusSliderCb, this,
 				LL14(L"コーラス量（ドラッグ中に反映）", L"Chorus amount (live)", L"Quantite chorus (direct)", L"Quantita chorus (live)", L"Cantidad chorus (en vivo)",
 					L"코러스 양(즉시)", L"合唱量（即时）", L"مقدار الكورس (مباشر)", L"Количество хоруса (сразу)", L"Chorusanteil (live)",
-					L"Quantidade de chorus (ao vivo)", L"Chorushoeveelheid (live)", L"Ilosc chorus (na zywo)", L"Chorus miktari (anlik)"));
+					L"Quantidade de chorus (ao vivo)", L"Chorushoeveelheid (live)", L"Ilosc chorus (na żywo)", L"Chorus miktari (anlik)"));
 			int dlUi = savedata.eq_delay;
 			if (dlUi < 0) dlUi = 0;
 			if (dlUi > 200) dlUi = 200;
@@ -1766,27 +1766,27 @@ void CEqualizer::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 				0, 200, dlUi, EqDelaySliderCb, this,
 				LL14(L"ディレイ量（ドラッグ中に反映）", L"Delay amount (live)", L"Quantite delay (direct)", L"Quantita delay (live)", L"Cantidad delay (en vivo)",
 					L"딜레이 양(즉시)", L"延迟量（即时）", L"مقدار التأخير (مباشر)", L"Количество дилея (сразу)", L"Delayanteil (live)",
-					L"Quantidade de delay (ao vivo)", L"Delayhoeveelheid (live)", L"Ilosc delay (na zywo)", L"Delay miktari (anlik)"));
+					L"Quantidade de delay (ao vivo)", L"Delayhoeveelheid (live)", L"Ilosc delay (na żywo)", L"Delay miktari (anlik)"));
 		}
 	}
 	menu.AddSeparator();
 	{
 		CCustomPopupMenu* openSub = menu.AddSubMenu(
-			LL14(L"開く", L"Open", L"Ouvrir", L"Apri", L"Abrir", L"열기", L"打开", L"فتح", L"Открыть", L"Offnen", L"Abrir", L"Openen", L"Otworz", L"Ac"),
-			LL14(L"アナライザ／ピアノロール／操作ガイドを開きます。", L"Open analyzer, piano roll, or the operation guide.", L"Ouvrir analyseur, piano roll ou le guide.", L"Apri analizzatore, piano roll o la guida.", L"Abrir analizador, piano roll o la guia.", L"분석기/피아노 롤/조작 가이드를 엽니다.", L"打开分析器/钢琴卷帘/操作指南。", L"فتح المحلل أو لفافة البيانو أو الدليل.", L"Открыть анализатор, пианоролл или руководство.", L"Analyzer, Piano-Roll oder Bedienungsanleitung offnen.", L"Abrir analisador, piano roll ou o guia.", L"Open analyzer, piano-roll of handleiding.", L"Otworz analizator, piano roll lub przewodnik.", L"Analizor, piyano roll veya kilavuzu ac."));
+			LL14(L"開く", L"Open", L"Ouvrir", L"Apri", L"Abrir", L"열기", L"打开", L"فتح", L"Открыть", L"Öffnen", L"Abrir", L"Openen", L"Otworz", L"Ac"),
+			LL14(L"アナライザ／ピアノロール／操作ガイドを開きます。", L"Open analyzer, piano roll, or the operation guide.", L"Ouvrir analyseur, piano roll ou le guide.", L"Apri analizzatore, piano roll o la guida.", L"Abrir analizador, piano roll o la guia.", L"분석기/피아노 롤/조작 가이드를 엽니다.", L"打开分析器/钢琴卷帘/操作指南。", L"فتح المحلل أو لفافة البيانو أو الدليل.", L"Открыть анализатор, пианоролл или руководство.", L"Analyzer, Piano-Roll oder Bedienungsanleitung öffnen.", L"Abrir analisador, piano roll ou o guia.", L"Open analyzer, piano-roll of handleiding.", L"Otworz analizator, piano roll lub przewodnik.", L"Analizor, piyano roll veya kılavuzu ac."));
 		if (openSub) {
 			openSub->AddCommand(IDM_EQ_OPEN_ANALYZER,
 				LL14(L"アナライザを開く", L"Open analyzer", L"Ouvrir l'analyseur", L"Apri analizzatore", L"Abrir analizador",
 					L"분석기 열기", L"打开分析器", L"فتح المحلل", L"Открыть анализатор", L"Analyzer öffnen",
 					L"Abrir analisador", L"Analyzer openen", L"Otworz analizator", L"Analizoru ac"),
-				LL14(L"アナライザウィンドウを開きます。", L"Open the analyzer window.", L"Ouvrir la fenetre de l'analyseur.", L"Apri la finestra dell'analizzatore.", L"Abrir la ventana del analizador.",
+				LL14(L"アナライザウィンドウを開きます。", L"Open the analyzer window.", L"Ouvrir la fenêtre de l'analyseur.", L"Apri la finestra dell'analizzatore.", L"Abrir la ventana del analizador.",
 					L"분석기 창을 엽니다.", L"打开分析器窗口。", L"فتح نافذة المحلل.", L"Открыть окно анализатора.", L"Analyzer-Fenster öffnen.",
 					L"Abrir a janela do analisador.", L"Open het analyzer-venster.", L"Otworz okno analizatora.", L"Analizor penceresini ac."));
 			openSub->AddCommand(IDM_EQ_OPEN_PIANO,
 				LL14(L"ピアノロールを開く", L"Open piano roll", L"Ouvrir le piano roll", L"Apri piano roll", L"Abrir piano roll",
 					L"피아노 롤 열기", L"打开钢琴卷帘", L"فتح لفافة البيانو", L"Открыть пианоролл", L"Piano-Roll öffnen",
 					L"Abrir piano roll", L"Piano-roll openen", L"Otworz piano roll", L"Piyano rolunu ac"),
-				LL14(L"ピアノロールウィンドウを開きます。", L"Open the piano roll window.", L"Ouvrir la fenetre du piano roll.", L"Apri la finestra del piano roll.", L"Abrir la ventana del piano roll.",
+				LL14(L"ピアノロールウィンドウを開きます。", L"Open the piano roll window.", L"Ouvrir la fenêtre du piano roll.", L"Apri la finestra del piano roll.", L"Abrir la ventana del piano roll.",
 					L"피아노 롤 창을 엽니다.", L"打开钢琴卷帘窗口。", L"فتح نافذة لفافة البيانو.", L"Открыть окно пианоролла.", L"Piano-Roll-Fenster öffnen.",
 					L"Abrir a janela do piano roll.", L"Open het piano-roll-venster.", L"Otworz okno piano roll.", L"Piyano rulosu penceresini ac."));
 			openSub->AddCommand(IDM_EQ_OPEN_MIDIMON,
@@ -1801,9 +1801,9 @@ void CEqualizer::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 					L"Guía de operación", L"조작 가이드", L"操作指南", L"دليل التشغيل",
 					L"Руководство", L"Bedienungsanleitung", L"Guia de operação", L"Handleiding",
 					L"Przewodnik", L"İşlem kılavuzu"),
-				LL14(L"この画面の操作ガイドを表示します。", L"Show the operation guide for this window.", L"Afficher le guide d'utilisation de cette fenetre.", L"Mostra la guida operativa di questa finestra.", L"Mostrar la guia de operacion de esta ventana.",
+				LL14(L"この画面の操作ガイドを表示します。", L"Show the operation guide for this window.", L"Afficher le guide d'utilisation de cette fenêtre.", L"Mostra la guida operativa di questa finestra.", L"Mostrar la guia de operacion de esta ventana.",
 					L"이 화면의 조작 가이드를 표시합니다.", L"显示此窗口的操作指南。", L"عرض دليل تشغيل هذه النافذة.", L"Показать руководство по этому окну.", L"Bedienungsanleitung für dieses Fenster anzeigen.",
-					L"Mostrar o guia de operacao desta janela.", L"Toon de handleiding voor dit venster.", L"Pokaz przewodnik po tym oknie.", L"Bu pencerenin islem kilavuzunu goster."));
+					L"Mostrar o guia de operacao desta janela.", L"Toon de handleiding voor dit venster.", L"Pokaż przewodnik po tym oknie.", L"Bu pencerenin islem kılavuzunu göster."));
 		}
 	}
 	if (point.x == -1 && point.y == -1) {

@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .fpy2 — .fpy에서의 차이</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">목차</a></div>
+<div class="langbar"><a href="../ja/sasami-fpy2.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-fpy2.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-fpy2.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-fpy2.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-fpy2.htm">Español</a> &nbsp;|&nbsp; <b>한국어</b> &nbsp;|&nbsp; <a href="../zh/sasami-fpy2.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-fpy2.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-fpy2.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-fpy2.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-fpy2.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-fpy2.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-fpy2.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-fpy2.htm">Türkçe</a></div>
+
+<h1>SASAMI .fpy2 — .fpy에서의 차이</h1>
+
+<p class="lead">.fpy2는 클래식 .fpy와 같은 채널 배치·3바이트 명령입니다. 다른 점은 헤더의 판, 중첩 루프, 추가 opcode, Misao PCM 트랙, 매크로 푸터입니다. 토대의 명령은 <a href="sasami-fpy.htm">.fpy 명령</a>을 보십시오.</p>
+<h2>헤더의 차이</h2>
+<ul>
+<li>확장자 <code>.fpy2</code>, 또는 versionWord(0x1C)가 2.</li>
+<li>루프 중첩은 최대 16단(클래식 상정은 1단).</li>
+<li>파일 끝에 <code>FPY2MACR</code>이 있으면 <code>@MACRO</code> 정의.</li>
+</ul>
+<h2>추가·의미가 바뀌는 명령</h2>
+<table class="grid">
+<tr><th>cmd</th><th>이름</th><th>오퍼랜드</th><th>작용 / Composer</th></tr>
+<tr><td>13 / 14</td><td>루프</td><td>횟수 / 돌아갈 위치</td><td>중첩 2단 이상도 스택으로 돌립니다. <code>|:n</code>의 네스트, 또는 네이티브 <code>｛:n ｝:</code>.</td></tr>
+<tr><td>23</td><td>EX1–4</td><td>b1=1..4, b2=데이터</td><td><code>@EX1</code>..<code>@EX4</code>. SSG이면 EX1=노이즈 주기 $06, EX2=믹서 $07. 클래식에서는 no-op.</td></tr>
+<tr><td>24</td><td>fhokry</td><td>FNOTE와 같습니다</td><td>직전을 key-off하지 않는 음표. <code>@LEGATO</code> / <code>@FHOKRY</code>.</td></tr>
+<tr><td>25</td><td>소프트 VIB/TREM</td><td>b1=mode*128+depth、b2=delay</td><td>mode0=피치, 1=음량. tick 대기 중에 삼각파. 손으로 쓴 파일용. Composer의 <code>@SVIB</code> / <code>@STREM</code>은 여기로 내지 않고 세분화합니다.</td></tr>
+<tr><td>29</td><td>소프트 포르타</td><td>b1=반음+64, b2=glide tick</td><td>손으로 쓰기용. <code>@SPORTA</code>는 Composer에서는 세분화.</td></tr>
+</table>
+<h2>Misao PCM</h2>
+<p>포인터는 0xD0부터 16개(워드, 0x1xxx). 0xF0=1, 0xF1=사용 채널 수. 명령은 FM과 같은 3바이트 계열입니다.</p>
+<table class="grid">
+<tr><th>cmd</th><th>작용</th></tr>
+<tr><td>0</td><td>노트 온(앞 음 오프). b1→MIDI 키, b2=대기</td></tr>
+<tr><td>1</td><td>노트 오프하고 대기</td></tr>
+<tr><td>2</td><td>프로그램(PCM 음색 번호)</td></tr>
+<tr><td>3</td><td>점프(0xF0으로 종료)</td></tr>
+<tr><td>9</td><td>템포 T(FM과 공유)</td></tr>
+<tr><td>10</td><td>대기(key-off하지 않음)</td></tr>
+<tr><td>11</td><td>음량 CC7</td></tr>
+<tr><td>12</td><td>피치 벤드</td></tr>
+<tr><td>13 / 14</td><td>루프 시작 / 끝(중첩 가능)</td></tr>
+<tr><td>18</td><td>디튠(벤드에 가산)</td></tr>
+<tr><td>24</td><td>레가토(오프 없는 노트)</td></tr>
+<tr><td>25</td><td>팬</td></tr>
+<tr><td>26</td><td>b2바이트 건너뛰기</td></tr>
+</table>
+<p>Composer는 <code>@PCM"경로"</code>입니다. 저장하지 않은 미리 보기는 전체 경로, Save As에서 .fpy2 옆으로 복사하여 상대 경로로 다시 적습니다. 지원 샘플은 wav / mp3 / flac(플러그인의 programs.txt와 조합할 수 있습니다).</p>
+<h2>Composer가 .fpy2를 고를 때</h2>
+<ul>
+<li>루프 중첩이 2단 이상.</li>
+<li><code>@PCM</code>、<code>@EX1</code>..<code>@EX4</code>、<code>@LEGATO</code> / <code>@FHOKRY</code>。</li>
+<li>텍스트에 네이티브 <code>｛:</code>가 있습니다(전개하지 않는 소프트 루프).</li>
+<li><code>@MACRO</code> / <code>@CALL</code>。</li>
+<li><code>@LFO</code> <code>@DETUNE</code> <code>@FLR</code> <code>@FSLR</code>(클래식 opcode 자체는 있지만 Composer는 .fpy2로 합니다).</li>
+<li>악보에서 Soft loop를 네이티브 그대로 저장한 경우.</li>
+</ul>
+<h2>클래식으로 내릴 때</h2>
+<p><code>@SVIB</code> 류는 .fpy에서도 .fpy2에서도 cmd25/29를 쓰지 않고 짧은 cmd12/11/16과 대기로 전개합니다. 옛 SASAMI에서도 울립니다. 중첩 루프와 PCM과 EX와 레가토는 전개할 수 없으므로 .fpy2가 필수입니다.</p>
+<div class="tip"><span class="label">힌트</span>
+<p><a href="sasami-fpy.htm">.fpy의 전부</a>에 없는 것만 이 페이지의 차이입니다.</p>
+</div>
+<div class="related"><span class="label">함께 보기</span><ul><li><a href="sasami-composer.htm">작곡 「Sasami☆Mi」</a></li><li><a href="sasami-fpy.htm">SASAMI .fpy 명령(전부)</a></li><li><a href="sasami-mpy.htm">SASAMI .mpy 명령(전부)</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — .mpy에서의 차이</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — .mpw2에서의 차이</a></li><li><a href="kpi.htm">KPI 플러그인으로 지원 형식 늘리기</a></li><li><a href="formats.htm">지원 형식과 지원 타이틀</a></li><li><a href="midi-monitor.htm">FM/MIDI 모니터</a></li><li><a href="vst-midi.htm">.mid를 VST 음원으로 울리기</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 이전: <a href="sasami-fpy.htm">SASAMI .fpy 명령(전부)</a></span>
+<span class="next">다음: <a href="sasami-mpy.htm">SASAMI .mpy 명령(전부)</a> &#187;</span>
+<span class="up"><a href="index.htm">목차</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">미디어 플레이어 「Raira」 (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

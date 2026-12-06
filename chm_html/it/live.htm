@@ -1,0 +1,66 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="it">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Trasmettere in diretta</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommario</a></div>
+<div class="langbar"><a href="../ja/live.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/live.htm">English</a> &nbsp;|&nbsp; <a href="../fr/live.htm">Français</a> &nbsp;|&nbsp; <b>Italiano</b> &nbsp;|&nbsp; <a href="../es/live.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/live.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/live.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/live.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/live.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/live.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/live.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/live.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/live.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/live.htm">Türkçe</a></div>
+
+<h1>Trasmettere in diretta</h1>
+
+<p class="lead">Se spunti «Live» in <a href="capture.htm">Registrare lo schermo</a>, non crea un MP4 e invia immagine e suono alla destinazione della diretta. Sono supportati YouTube Live, Niconico e l'RTMP personalizzato, in cui indichi tu l'URL.</p>
+<h2>Che cosa preparare prima</h2>
+<div class="note"><span class="label">Nota</span>
+<p>Per la diretta serve <b>ffmpeg.exe</b> nello stesso posto dell'eseguibile. Se non c'è, dalla schermata della diretta puoi ottenere la build ufficiale e posarla lì. Senza questo file la diretta non parte.</p>
+</div>
+<h2>Inviare a YouTube Live</h2>
+<ol>
+<li>Inserisci l'OAuth Client ID e il Secret di Google.</li>
+<li>Esegui l'autenticazione e collega l'account.</li>
+<li>Crea lo spazio della diretta. Decidi il titolo e la visibilità: pubblico, non in elenco o privato.</li>
+<li>Premi avvio della diretta.</li>
+</ol>
+<p>La prima volta che provi, se lasci la visibilità su <b>privato</b> stai più tranquillo. Verifichi inquadratura e volume, e poi passi al pubblico.</p>
+<h2>Inviare a Niconico o a un RTMP personalizzato</h2>
+<ol>
+<li>Apri la pagina di diretta del sito e controlla l'URL RTMP e la chiave di flusso.</li>
+<li>Inserisci quei due in questa schermata.</li>
+<li>Premi avvio della diretta.</li>
+</ol>
+<h2>Qualità del suono</h2>
+<p>Puoi scegliere il profilo AAC.</p>
+<ul>
+<li><b>128 kbps</b> …… per una diretta ordinaria.</li>
+<li><b>192 kbps</b> …… quando vuoi far sentire la musica in modo pulito.</li>
+<li><b>Bassa latenza 96 kbps</b> …… quando vuoi ridurre il ritardo.</li>
+</ul>
+<h2>Costruire bene la schermata della diretta</h2>
+<ul>
+<li>Con la composizione di finestre di <a href="capture.htm">Registrare lo schermo</a> affianchi la schermata del gioco e il lettore.</li>
+<li>Il <code>/overlay</code> di <a href="remote.htm">Controllare Raira da telefono o PC</a> è un HTML semplice per costruire la visualizzazione trasparente del titolo. Si mette nella sorgente browser di OBS.</li>
+<li>Il titolo che sta suonando si può scrivere anche come <code>nowplaying.txt</code>. Vedi <a href="tools.htm">Gli strumenti inclusi</a>.</li>
+<li>Per rendere naturale il cambio di brano è efficace il <a href="crossfade.htm">Crossfade della riproduzione continua</a>.</li>
+</ul>
+<div class="tip"><span class="label">Suggerimento</span>
+<p>Durante la diretta non hai le mani libere. È comodo tenere aperto <a href="remote.htm">Controllare Raira da telefono o PC</a>, così dal telefono mandi il brano o cambi il volume. Se vuoi far scegliere il brano successivo a chi ascolta, si usa anche la coda condivisa.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Finché Live è attivo non viene creato un file MP4. Se dopo vuoi rivederlo, registra a parte, oppure usa l'archivio dal lato del sito di diretta.</p>
+</div>
+<div class="related"><span class="label">Vedi anche</span><ul><li><a href="capture.htm">Registrare lo schermo</a></li><li><a href="remote.htm">Controllare Raira da telefono o PC</a></li><li><a href="device-rec.htm">Registrare ciò che si sente</a></li><li><a href="crossfade.htm">Crossfade della riproduzione continua</a></li><li><a href="tools.htm">Gli strumenti inclusi</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Indietro: <a href="capture.htm">Registrare lo schermo</a></span>
+<span class="next">Avanti: <a href="prompt.htm">Muovere il brano con i prompt</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommario</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lettore « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

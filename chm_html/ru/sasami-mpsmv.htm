@@ -1,0 +1,71 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .mpsmv — отличия от .mpw2</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Содержание</a></div>
+<div class="langbar"><a href="../ja/sasami-mpsmv.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpsmv.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpsmv.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpsmv.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpsmv.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mpsmv.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mpsmv.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mpsmv.htm">العربية</a> &nbsp;|&nbsp; <b>Русский</b> &nbsp;|&nbsp; <a href="../de/sasami-mpsmv.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpsmv.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mpsmv.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mpsmv.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mpsmv.htm">Türkçe</a></div>
+
+<h1>SASAMI .mpsmv — отличия от .mpw2</h1>
+
+<p class="lead">Тело MIDI у .mpsmv — это <a href="sasami-mpw2.htm">.mpw2</a> (то есть команды <a href="sasami-mpy.htm">.mpy</a>). В конец файла ставится трейлер MPW3, и хост сажает на партию VST вроде HALion. Это не fmmidi внутри KPI, а тот же путь, что <a href="vst-midi.htm">Воспроизведение .mid через VST</a> у самой программы.</p>
+<h2>Трейлер MPW3</h2>
+<p>Сразу после тела MIDI — магия <code>MPW3</code>, затем версия u32 (1 или 2). Дальше 32 партии.</p>
+<table class="grid">
+<tr><th>Столбец</th><th>Размер</th><th>Содержание</th></tr>
+<tr><td>Путь</td><td>520 байт</td><td>Путь VST в духе UTF-16. <code>@VST"…"</code> / Tone на стане.</td></tr>
+<tr><td>prog / msb / lsb / forceCh</td><td>По 4 байта</td><td><code>@PROG</code> <code>@BANK</code>. forceCh фиксирует реальный канал MIDI.</td></tr>
+<tr><td>compLen + blob</td><td>4 + переменная длина</td><td>Полное состояние. <code>@VSTSTATEB64</code> (продолжение — <code>@VSTSTATEB64+</code>).</td></tr>
+<tr><td>ctrlLen + blob</td><td>4 + переменная длина</td><td>Только параметры. <code>@VSTCTRLB64</code>.</td></tr>
+</table>
+<p>Если версия 2 или выше и макросы есть, после трейлера идут <code>MACR</code>, число, имя в 64 wchar, длина текста и сам текст. <code>@MACRO name ｛…｝</code> / <code>@CALL name</code>.</p>
+<h2>Вставные эффекты</h2>
+<p><code>@VSTFX slot "path"</code> и <code>@VSTFXSTATEB64 slot</code>. Insert FX на стане. Сам эффект садится в цепь VST партии (расширение трейлера).</p>
+<h2>Какие команды Composer меняет на стороне текста</h2>
+<table class="grid">
+<tr><th>Composer</th><th>.mpy/.mpw2</th><th>.mpsmv</th></tr>
+<tr><td><code>@CC n,v</code></td><td>Делает вид файла .mpsmv</td><td>Остаётся cmd41</td></tr>
+<tr><td><code>@MOD @SOFT @SOST @REV @CHO</code></td><td>Делает вид файла .mpsmv</td><td>cmd41 (CC1/67/66/91/93). В классические cmd6/17/18 не опускается</td></tr>
+<tr><td><code>@SVIB @STREM @SPAN</code></td><td>Дробится в высоту и прочее</td><td>То же дробление (cmd46 не выдаётся)</td></tr>
+<tr><td><code>@SPORTA</code></td><td>Дробление</td><td>То же дробление (cmd47 не выдаётся)</td></tr>
+<tr><td><code>｛:n … ｝:</code></td><td>Разворот в тексте</td><td>Родные cmd23/24 (без разворота)</td></tr>
+<tr><td><code>@METER</code> / <code>@TS</code></td><td>Вид файла — .mpsmv</td><td>Для сетки стана (это не команда потока)</td></tr>
+<tr><td>Семейство <code>@VST</code></td><td>Вид файла меняется</td><td>В трейлер</td></tr>
+<tr><td><code>@MACRO</code> / <code>@CALL</code></td><td>Вид файла меняется</td><td>Подвал MACR. Вызов можно развернуть при компиляции</td></tr>
+</table>
+<h2>Когда Composer выбирает .mpsmv</h2>
+<ul>
+<li>Есть <code>@VST</code>, <code>@VSTSTATEB64</code>, <code>@VSTCTRLB64</code>, <code>@VSTFX</code>.</li>
+<li><code>@METER</code> / <code>@TS</code>。</li>
+<li><code>@MACRO</code> / <code>@CALL</code>。</li>
+<li><code>@CC</code> / <code>@MOD</code> / <code>@SOFT</code> / <code>@SOST</code> / <code>@REV</code> / <code>@CHO</code> (и псевдонимы CHORUS/REVERB).</li>
+<li>В тексте есть родная запись <code>｛:</code>.</li>
+<li>В Tone на стане есть путь VST.</li>
+</ul>
+<h2>Путь воспроизведения</h2>
+<p>Программа читает трейлер, открывает VST каждой партии и шлёт ей ноты, равносильные SMF. На рояль GM через MIDI-маппер это не уходит. Подмена <code>kbsasami.vst</code> и raira=1 нужна для midPlayPrefer в плейлисте: fmmidi у KPI или VST хоста.</p>
+<h2>B64 в текстовом окне</h2>
+<p>Длинный <code>@VSTSTATEB64</code> можно свернуть кнопкой «Свернуть B64». При сохранении и компиляции строка возвращается целиком.</p>
+<div class="tip"><span class="label">Совет</span>
+<p>Словарь номеров команд — в <a href="sasami-mpy.htm">полном .mpy</a>, вложенность и 64 канала — в <a href="sasami-mpw2.htm">.mpw2</a>, а эта страница только про трейлер и про то, что не разворачивается.</p>
+</div>
+<div class="note"><span class="label">Примечание</span>
+<p>Временное имя для просмотра бывает, например, <code>ogg_sasami_score.mpsmv</code>. Если оно не нужно в плейлисте, удалите его.</p>
+</div>
+<div class="related"><span class="label">См. также</span><ul><li><a href="sasami-composer.htm">Композитор Sasami☆Mi</a></li><li><a href="sasami-fpy.htm">Команды SASAMI .fpy (все)</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — отличия от .fpy</a></li><li><a href="sasami-mpy.htm">Команды SASAMI .mpy (все)</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — отличия от .mpy</a></li><li><a href="kpi.htm">Больше форматов через плагины KPI</a></li><li><a href="formats.htm">Форматы и игры</a></li><li><a href="midi-monitor.htm">Монитор FM/MIDI</a></li><li><a href="vst-midi.htm">Воспроизведение .mid через VST</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Назад: <a href="sasami-mpw2.htm">SASAMI .mpw2 — отличия от .mpy</a></span>
+<span class="next">Далее: <a href="games.htm">Бонусные игры</a> &#187;</span>
+<span class="up"><a href="index.htm">Содержание</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Медиаплеер «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

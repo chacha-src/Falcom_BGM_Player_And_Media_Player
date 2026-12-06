@@ -1,0 +1,74 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Jouer un .mid avec un instrument VST</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommaire</a></div>
+<div class="langbar"><a href="../ja/vst-midi.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/vst-midi.htm">English</a> &nbsp;|&nbsp; <b>Français</b> &nbsp;|&nbsp; <a href="../it/vst-midi.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/vst-midi.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/vst-midi.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/vst-midi.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/vst-midi.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/vst-midi.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/vst-midi.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/vst-midi.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/vst-midi.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/vst-midi.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/vst-midi.htm">Türkçe</a></div>
+
+<h1>Jouer un .mid avec un instrument VST</h1>
+
+<p class="lead">Un .mid (ou .midi / .kar / .rmi) mis dans la liste peut jouer sur un instrument VST tel que SOUND Canvas VA ou S-YXG50. C'est distinct de <a href="vst.htm">Jouer des instruments avec l'hôte VST</a>, où l'on joue au clavier en temps réel : ici, le réglage sert à « faire jouer un fichier par un VST ».</p>
+<div class="shot">
+<img src="../img/vst-host.png" alt="Entrée MIDI et parties dans l'hôte VST">
+<p class="cap">Entrée MIDI et parties dans l'hôte VST</p>
+</div>
+<h2>Préparation (réglages de rendu)</h2>
+<ol>
+<li>Ouvrez <a href="render.htm">Réglages de rendu</a>.</li>
+<li>Dans « Lecture MIDI », choisissez <b>VST d'abord</b> (tant que KPI d'abord reste choisi, on ne passe pas côté VST).</li>
+<li>Dans « VST GS », indiquez le fichier ou le dossier d'un instrument GS (SC-VA, etc.).</li>
+<li>Dans « VST XG », indiquez un instrument XG (S-YXG50, etc.).</li>
+<li>Au besoin, « Re » recherche à nouveau les plug-ins. Un écran d'attente « Recherche des plug-ins VST… » peut apparaître.</li>
+</ol>
+<h2>Lequel des deux, GS ou XG, est utilisé</h2>
+<ul>
+<li>S'il y a un <b>XG System On</b> (réinitialisation XG) dans le morceau → <b>VST XG</b>.</li>
+<li>Sinon → <b>VST GS</b>.</li>
+<li>Si un seul des deux est indiqué, GS et XG jouent tous les deux sur celui-là.</li>
+<li>Si les deux sont vides, c'est la sortie MIDI de Windows. Sans instrument, ce lecteur reste muet, mais le morceau avance jusqu'au bout.</li>
+</ul>
+<h2>32 parties (port A / port B)</h2>
+<p>Un morceau de 32 parties fait jouer les 16 premières et les 16 suivantes sur des instruments distincts. La partie de batterie suit l'indication du morceau. A01–A16 / B01–B16 de <a href="midi-monitor.htm">Moniteur MIDI</a> suivent le même partage.</p>
+<h2>Essayer de jouer</h2>
+<ol>
+<li>Mettez le fichier .mid dans la liste.</li>
+<li>Double-cliquez (ou lancez la lecture).</li>
+<li>Si le bandeau affiche <code>file:mid VST (32)</code> ou <code>file:mid VST (64)</code>, cela joue par le VST. Sans VST, c'est <code>file:mid MIDI Mapper</code>.</li>
+<li>Dès que la lecture commence (ou la lecture anticipée du <a href="crossfade.htm">fondu enchaîné de la lecture continue</a>), le signe vert <b>LR</b> (ou un autre) s'attache à la liste. Le MIDI ne révèle pas ses canaux dans l'en-tête seul : ils se figent après l'ouverture.</li>
+</ol>
+<p>La durée de jeu tient compte des changements de tempo. Un peu de queue peut rester après le morceau.</p>
+<h2>Voir le jeu</h2>
+<p>Ouvrez <a href="midi-monitor.htm">Moniteur MIDI</a> pendant que cela joue : timbre, volume et effets des 32 parties se voient en temps réel. Pratique à côté de <a href="pianoroll.htm">Voir la musique sur le rouleau de piano</a>.</p>
+<h2>Le programme est en x64. Côté plug-in, la différence est ogghost32</h2>
+<p>Le lecteur est en x64. Un VST 64 bits (SC-VA x64, etc.) est lu directement par le programme. Seul un VST 32 bits lance un IPC x86. Le projet s'appelle KpiHost32, le fichier <code>ogghost32.exe</code>. Posez-le au même endroit que l'exécutable. Si « Impossible d'ouvrir l'hôte » apparaît, vérifiez d'abord qu'il est là. C'est le même mécanisme que <a href="kpi.htm">Étendre les formats avec les plug-ins KPI</a>.</p>
+<h2>La différence avec l'hôte VST</h2>
+<table class="grid">
+<tr><th></th><th>Cette page (lecture d'un .mid)</th><th>Hôte VST</th></tr>
+<tr><td>But</td><td>Faire jouer le SMF de la liste</td><td>Jouer en temps réel au clavier</td></tr>
+<tr><td>Comment l'ouvrir</td><td>VST GS/XG des réglages de rendu</td><td>Le bouton « VST », en bas</td></tr>
+<tr><td>Où cela se règle</td><td>VST GS / VST XG / VST d'abord</td><td>Canevas de câblage et préréglages</td></tr>
+</table>
+<div class="tip"><span class="label">Conseil</span>
+<p>S'il n'y a pas de .mid dans le dossier du projet, « MIDI introuvable. Exportez un .mid dans le même dossier. » peut apparaître.</p>
+</div>
+<div class="note"><span class="label">À noter</span>
+<p>Si « Impossible d'ouvrir le MIDI VST. » apparaît, vérifiez dans l'ordre le chemin de la DLL indiquée, le désaccord 32 bits / 64 bits, et la présence de <code>ogghost32.exe</code>.</p>
+</div>
+<div class="related"><span class="label">Voir aussi</span><ul><li><a href="render.htm">Réglages de rendu</a></li><li><a href="midi-monitor.htm">Moniteur FM/MIDI</a></li><li><a href="vst.htm">Jouer des instruments avec l'hôte VST</a></li><li><a href="kpi.htm">Étendre les formats avec les plug-ins KPI</a></li><li><a href="playlist.htm">Utiliser la liste de lecture</a></li><li><a href="crossfade.htm">Fondu enchaîné de la lecture continue</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Précédent: <a href="vst.htm">Jouer des instruments avec l'hôte VST</a></span>
+<span class="next">Suivant: <a href="remote.htm">Piloter depuis un téléphone ou un PC</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommaire</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lecteur « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

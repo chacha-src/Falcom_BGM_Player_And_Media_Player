@@ -13,7 +13,7 @@ html, body {
 body {
 	background-color: #f7f4ee;
 	color: #33302b;
-	font-family: "Meiryo", "Yu Gothic UI", "Segoe UI", "Hiragino Kaku Gothic ProN", "MS PGothic", sans-serif;
+	font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", "Malgun Gothic", "Microsoft YaHei", "Hiragino Kaku Gothic ProN", "MS PGothic", "Tahoma", sans-serif;
 	font-size: 88%;
 	line-height: 1.85;
 	padding: 18px 26px 40px 26px;
@@ -216,6 +216,25 @@ div.topnav {
 
 div.topnav a:link, div.topnav a:visited {
 	border-bottom: none;
+}
+
+div.langbar {
+	background-color: #f4f1ea;
+	border: 1px solid #e0d9c8;
+	color: #6a6255;
+	font-size: 86%;
+	line-height: 1.7;
+	margin: -8px 0 14px 0;
+	padding: 4px 12px 6px 12px;
+}
+
+div.langbar a:link, div.langbar a:visited {
+	border-bottom: none;
+}
+
+code, kbd, pre {
+	direction: ltr;
+	unicode-bidi: embed;
 }
 
 div.related {

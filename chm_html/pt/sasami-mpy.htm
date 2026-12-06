@@ -1,0 +1,121 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pt">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Comandos SASAMI .mpy (todos)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Conteúdo</a></div>
+<div class="langbar"><a href="../ja/sasami-mpy.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpy.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpy.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpy.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpy.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mpy.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mpy.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mpy.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mpy.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mpy.htm">Deutsch</a> &nbsp;|&nbsp; <b>Português</b> &nbsp;|&nbsp; <a href="../nl/sasami-mpy.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mpy.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mpy.htm">Türkçe</a></div>
+
+<h1>Comandos SASAMI .mpy (todos)</h1>
+
+<p class="lead">Lista todos os comandos de quando o kbsasami expande .mpy em SMF e toca. 64 trilhas e porta dupla estão em <a href="sasami-mpw2.htm">Diferença do .mpw2</a>; o vínculo VST está em <a href="sasami-mpsmv.htm">Diferença do .mpsmv</a>.</p>
+<h2>Forma do arquivo</h2>
+<ul>
+<li>Sem mágica (o início é o ponteiro da trilha). Byte de versão 0x80/0x81 (exemplo 0x33 0x75).</li>
+<li>0x82 = porta MIDI dupla, 0x83 = wide (se 1, 64 trilhas). O .mpy clássico tem 32 trilhas e ponteiro de 16 bits (ch0 é o deslocamento 0; de ch32 em diante é 0x100).</li>
+<li>O nome da música é Shift-JIS 64×3 a partir de 0x160 (título / autor / comentário).</li>
+<li>O fluxo começa perto de 0x200. O endereço é o deslocamento do arquivo + 0x1000.</li>
+<li>A instrução tem em princípio 3 bytes. cmd13/14/15 e 37, 46, 47 têm 4 bytes. cmd36/40 têm tamanho variável.</li>
+<li>O operando do salto (cmd10/24) é absoluto de 16 bits (0x1xxx). 0xF0 encerra a trilha.</li>
+</ul>
+<h2>Mapa</h2>
+<p>GS/XG/55/88 e outros na reprodução são <code>kbsasami.midimode</code> e «modo de fonte Sasami☆Mi» da lista de reprodução. Mesmo com o mesmo número de instrução, há as que usam b1 no 88map e b2 no 55map (cmd2/5/7/12).</p>
+<h2>Instruções binárias (todas)</h2>
+<table class="grid">
+<tr><th>cmd</th><th>Tamanho</th><th>Nome</th><th>Função</th></tr>
+<tr><td>0</td><td>—</td><td>Fim</td><td>Para a trilha. Não se coloca no meio.</td></tr>
+<tr><td>1</td><td>3</td><td>NOTE</td><td>Desliga a nota anterior → note-on. b1=nota, b2=espera. A velocity é cmd19. A nota do Composer.</td></tr>
+<tr><td>2</td><td>3</td><td>PROG</td><td>Programa. 88 é b1, 55/GM é b2. <code>@n</code> / <code>@n:m</code> / <code>@PROG</code>.</td></tr>
+<tr><td>3</td><td>3</td><td>TIE</td><td>Só prolonga o som (espera b2). <code>^</code>.</td></tr>
+<tr><td>4</td><td>3</td><td>MASTERVOL</td><td>GS LCD + GS 40 00 04 + GM Master. Volume geral.</td></tr>
+<tr><td>5</td><td>3</td><td>TRACKVOL</td><td>CC7. 88=b1, 55=b2. <code>v</code> / <code>@V</code> / Vol da partitura.</td></tr>
+<tr><td>6</td><td>3</td><td>MOD</td><td>CC1 (caminho MICP). O <code>@MOD</code> do Composer é cmd41.</td></tr>
+<tr><td>7</td><td>3</td><td>BANK</td><td>CC0/32. Usa b1/b2 conforme o mapa. Banco de <code>@BANK</code> / <code>@n:m</code>.</td></tr>
+<tr><td>8</td><td>3</td><td>REST</td><td>Desliga a nota anterior e espera. <code>r</code>. Há um dialeto em que o <code>r</code> do ch10 vira ride.</td></tr>
+<tr><td>9</td><td>3</td><td>TEMPO</td><td>w1=T. Meta SMF 0x51. <code>t</code> / <code>T</code>.</td></tr>
+<tr><td>10</td><td>3</td><td>JUMP</td><td>w1=endereço absoluto. 0xF0 = fim. Um salto para trás é registrado como início de loop. <code>J</code>.</td></tr>
+<tr><td>11</td><td>3</td><td>PITCH</td><td>Pitch bend de 14 bits (b1, b2). <code>@P</code> / Pitch da partitura.</td></tr>
+<tr><td>12</td><td>3</td><td>PAN</td><td>CC10. 88 é b2, o resto é b1. <code>P64</code>.</td></tr>
+<tr><td>13</td><td>4</td><td>LAREV</td><td>GS SysEx 10 00 01 + 3 bytes. Família <code>@L</code>.</td></tr>
+<tr><td>14</td><td>4</td><td>REVERB</td><td>Tipo e nível de reverb GS/XG. b1/b2/b3.</td></tr>
+<tr><td>15</td><td>4</td><td>CHORUS</td><td>Chorus GS/XG.</td></tr>
+<tr><td>16</td><td>3</td><td>WHAT1 / H</td><td>O original é um stub interno (não emite MIDI). O <code>H</code> do MICP.</td></tr>
+<tr><td>17</td><td>3</td><td>REV SEND</td><td>CC91。<code>I</code> / <code>@REV</code>。</td></tr>
+<tr><td>18</td><td>3</td><td>CHO SEND</td><td>CC93。<code>@CHO</code>。</td></tr>
+<tr><td>19</td><td>3</td><td>VEL</td><td>Velocity das notas daí em diante. Parte do <code>v</code>.</td></tr>
+<tr><td>20</td><td>3</td><td>PEDON</td><td>CC64=127。<code>@PEDON</code>。</td></tr>
+<tr><td>21</td><td>3</td><td>PEDOFF</td><td>CC64=0。<code>@PEDOFF</code>。</td></tr>
+<tr><td>22</td><td>3</td><td>WHAT2</td><td>Só trabalho interno do original.</td></tr>
+<tr><td>23</td><td>3</td><td>LOOP START</td><td>Põe as vezes b1 na pilha. <code>|:n</code>.</td></tr>
+<tr><td>24</td><td>3</td><td>LOOP END</td><td>Diminui as vezes e, se restar, vai a dest. Se acabar, segue. <code>:|</code>.</td></tr>
+<tr><td>25</td><td>3</td><td>NOP</td><td>Pula 3 bytes.</td></tr>
+<tr><td>26</td><td>3</td><td>PICH2</td><td>Largura do pitch bend RPN (CC101/100/6).</td></tr>
+<tr><td>27</td><td>3</td><td>WHAT4</td><td>Continuação do CC6 + RPN null.</td></tr>
+<tr><td>28</td><td>3</td><td>TITL</td><td>11 caracteres a partir do cabeçalho 0xC0 vão para o GS LCD.</td></tr>
+<tr><td>29</td><td>3</td><td>KAKU1</td><td>Parte de bateria. XG é CC0, GS é 40 1x 15.</td></tr>
+<tr><td>30</td><td>3</td><td>KAKU2</td><td>GS 40 1x 30。</td></tr>
+<tr><td>31</td><td>3</td><td>KAKU3</td><td>GS 40 1x 36。</td></tr>
+<tr><td>32</td><td>3</td><td>KAKU4</td><td>GS 40 1x 32。</td></tr>
+<tr><td>33</td><td>3</td><td>KAKU5</td><td>GS 40 1x 33。</td></tr>
+<tr><td>34</td><td>3</td><td>EXPR</td><td>CC11. <code>@EXP</code> / Exp da partitura.</td></tr>
+<tr><td>35</td><td>3</td><td>MD5588</td><td>Só no XG, CC32=b1+1, CC0=0.</td></tr>
+<tr><td>36</td><td>Variável</td><td>SYSEX</td><td>0xF0..0xF7 como está, ou com checksum GS. <code>@EX</code>. Fim 0xFF.</td></tr>
+<tr><td>37</td><td>4</td><td>NRPN</td><td>CC99/98/6。<code>@NRPN msb,lsb,data</code>。</td></tr>
+<tr><td>38</td><td>3</td><td>PORT1</td><td>Desta trilha em diante, para a porta MIDI 2.</td></tr>
+<tr><td>39</td><td>3</td><td>MAPKILL</td><td>Se b1 coincidir com o mapa atual, encerra a trilha (parte exclusiva do modelo).</td></tr>
+<tr><td>40</td><td>Variável</td><td>MAP SYSEX</td><td>SysEx só quando a sequência de tags combina com o mapa atual.</td></tr>
+<tr><td>41</td><td>3</td><td>CC</td><td>CC qualquer: b1=número, b2=valor. <code>@CC</code> (o Composer faz .mpsmv).</td></tr>
+<tr><td>42</td><td>3</td><td>PROG2</td><td>Programa para XG/GM novo.</td></tr>
+<tr><td>43</td><td>3</td><td>BANK2</td><td>XG CC32 / GM novo CC0.</td></tr>
+<tr><td>44</td><td>3</td><td>VOL2</td><td>CC7 de XG/GM novo.</td></tr>
+<tr><td>45</td><td>3</td><td>PAN2</td><td>CC10 de XG/GM novo.</td></tr>
+<tr><td>46</td><td>4</td><td>SOFTVIB</td><td>mode, delay, depth. Para escrita à mão. O <code>@SVIB</code> do Composer é subdividido.</td></tr>
+<tr><td>47</td><td>4</td><td>PORTA</td><td>semi+64, delay, glide. Para escrita à mão. <code>@SPORTA</code> é subdividido.</td></tr>
+</table>
+<h2>Composer / MML (.mpy clássico)</h2>
+<table class="grid">
+<tr><th>Composer / MML</th><th>Instrução que sai</th><th>Nota</th></tr>
+<tr><td><code>#n</code> / <code>[midiCh:dataArea]</code></td><td>Trilha + canal MIDI</td><td>1..32. O formato DO--.MPY também serve</td></tr>
+<tr><td><code>TIT"…"</code></td><td>Cabeçalho + cmd28</td><td>Shift-JIS</td></tr>
+<tr><td><code>cdefgab</code>, ponto de aumento, tercina <code>(3</code></td><td>cmd1</td><td>A bateria do ch10 é o dialeto s/b/h</td></tr>
+<tr><td><code>r</code></td><td>cmd8</td><td>No ch10 às vezes vira ride</td></tr>
+<tr><td><code>^</code></td><td>cmd3</td><td></td></tr>
+<tr><td><code>t</code> / <code>T</code></td><td>cmd9</td><td>Tempo da partitura</td></tr>
+<tr><td><code>v</code> / <code>@V</code></td><td>cmd5 / cmd19</td><td>Faixa Vol</td></tr>
+<tr><td><code>P</code></td><td>cmd12</td><td>0=esquerda, 64=centro, 127=direita. O valor secundário <code>P64:85</code> é ignorado</td></tr>
+<tr><td><code>@P</code></td><td>cmd11</td><td>14 bits, 8192=centro. Faixa Pitch</td></tr>
+<tr><td><code>@n</code> / <code>@n:m</code></td><td>cmd2（±cmd7）</td><td>Programa:banco</td></tr>
+<tr><td><code>@PROG</code> / <code>@BANK</code></td><td>cmd2 / cmd7</td><td>Se escrever para VST, vira .mpsmv</td></tr>
+<tr><td><code>@METER</code> / <code>@TS</code></td><td>(não sai no corpo)</td><td>O compasso é .mpsmv. No clássico tende a ser ignorado</td></tr>
+<tr><td><code>@RPN</code></td><td>Sequência RPN</td><td>Exc/RPN da partitura</td></tr>
+<tr><td><code>@NRPN</code></td><td>cmd37</td><td></td></tr>
+<tr><td><code>@EX</code></td><td>cmd36</td><td>Nome ou F0…F7</td></tr>
+<tr><td><code>@PEDON</code> / <code>@PEDOFF</code></td><td>cmd20 / 21</td><td></td></tr>
+<tr><td><code>|:n</code> … <code>:|</code></td><td>cmd23 / 24</td><td>1 nível é .mpy. 2 níveis ou mais é .mpw2</td></tr>
+<tr><td><code>｛:n … ｝:</code></td><td>Expansão no texto</td><td>O clássico enfileira. O salvamento nativo é .mpsmv</td></tr>
+<tr><td><code>Q</code> / <code>J</code></td><td>cmd10</td><td>Soft loop. 0xE000 é aplicado ao |: do início da música</td></tr>
+<tr><td>Família <code>@SVIB</code></td><td>Subdivisão (cmd11/5/12)</td><td>Não usa cmd46. Só com isto o formato também não muda</td></tr>
+<tr><td><code>;MIDI</code></td><td>Modo MIDI</td><td>Se não houver a linha OPNA, é MIDI</td></tr>
+</table>
+<h2>Quando o Composer escolhe .mpy</h2>
+<p>Sem vínculo VST, sem o nativo <code>｛:</code>, sem a família <code>@CC</code>, loop aninhado de até 1 nível. O Save As da partitura segue a mesma regra.</p>
+<div class="tip"><span class="label">Dica</span>
+<p>O kbsasami também interpreta cmd41/46/47 em .mpy. A família <code>@CC</code> do Composer, por compatibilidade, vira .mpsmv + cmd41. <code>@SVIB</code> é subdividido em qualquer formato e não emite cmd46/47.</p>
+</div>
+<div class="related"><span class="label">Ver também</span><ul><li><a href="sasami-composer.htm">Composição «Sasami☆Mi»</a></li><li><a href="sasami-fpy.htm">Comandos SASAMI .fpy (todos)</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — diferença em relação ao .fpy</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — diferença em relação ao .mpy</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — diferença em relação ao .mpw2</a></li><li><a href="kpi.htm">Ampliar formatos com plug-ins KPI</a></li><li><a href="formats.htm">Formatos e títulos compatíveis</a></li><li><a href="midi-monitor.htm">Monitor FM/MIDI</a></li><li><a href="vst-midi.htm">Tocar .mid com instrumento VST</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="sasami-fpy2.htm">SASAMI .fpy2 — diferença em relação ao .fpy</a></span>
+<span class="next">Seguinte: <a href="sasami-mpw2.htm">SASAMI .mpw2 — diferença em relação ao .mpy</a> &#187;</span>
+<span class="up"><a href="index.htm">Conteúdo</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reprodutor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

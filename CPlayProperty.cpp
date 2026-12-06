@@ -596,7 +596,7 @@ BOOL CPlayProperty_tab1::OnInitDialog()
 			L"Nome na lista. OK grava na playlist.",
 			L"Naam in de lijst. OK slaat het op.",
 			L"Nazwa na liscie. OK zapisuje ja.",
-			L"Listedeki ad. OK calma listesine yazar.");
+			L"Listedeki ad. OK çalma listesine yazar.");
 		PpTip(m_tooltip, m_lblName, s); PpTip(m_tooltip, m_name, s);
 		s = LL14(L"プレイリスト側のアーティストです。ファイルのタグとは別に保存されます。",
 			L"Playlist artist. Stored separately from the file tag.",
@@ -611,7 +611,7 @@ BOOL CPlayProperty_tab1::OnInitDialog()
 			L"Artista da lista, separado da tag do arquivo.",
 			L"Artiest van de lijst, los van de bestandstag.",
 			L"Artysta playlisty, osobno od tagu pliku.",
-			L"Calma listesi sanatcisi. Dosya etiketinden ayri saklanir.");
+			L"Çalma listesi sanatcisi. Dosya etiketinden ayri saklanir.");
 		PpTip(m_tooltip, m_lblArt, s); PpTip(m_tooltip, m_art, s);
 		s = LL14(L"プレイリスト側のアルバムです。ファイルのタグとは別に保存されます。",
 			L"Playlist album. Stored separately from the file tag.",
@@ -626,7 +626,7 @@ BOOL CPlayProperty_tab1::OnInitDialog()
 			L"Album da lista, separado da tag do arquivo.",
 			L"Album van de lijst, los van de bestandstag.",
 			L"Album playlisty, osobno od tagu pliku.",
-			L"Calma listesi albumu. Dosya etiketinden ayri saklanir.");
+			L"Çalma listesi albumu. Dosya etiketinden ayri saklanir.");
 		PpTip(m_tooltip, m_lblAlb, s); PpTip(m_tooltip, m_alb, s);
 		s = LL14(L"再生に使うファイルの場所です。参照で別のファイルに差し替えられます。",
 			L"File used for playback. Browse replaces it with another file.",
@@ -637,8 +637,8 @@ BOOL CPlayProperty_tab1::OnInitDialog()
 			L"用于播放的文件路径。浏览可换成别的文件。",
 			L"ملف التشغيل. استعراض يستبدله.",
 			L"Файл воспроизведения. Обзор заменяет его.",
-			L"Datei fuer die Wiedergabe. Durchsuchen ersetzt sie.",
-			L"Arquivo da reproducao. Procurar troca o arquivo.",
+			L"Datei für die Wiedergabe. Durchsuchen ersetzt sie.",
+			L"Arquivo da reprodução. Procurar troca o arquivo.",
 			L"Bestand dat wordt afgespeeld. Bladeren vervangt het.",
 			L"Plik odtwarzania. Przegladaj podmienia go.",
 			L"Calinan dosyanin yeri. Gozat baska dosyayla degistirir.");
@@ -656,7 +656,7 @@ BOOL CPlayProperty_tab1::OnInitDialog()
 			L"Escolher outro arquivo.",
 			L"Ander bestand kiezen.",
 			L"Wybierz inny plik.",
-			L"Baska dosya sec."));
+			L"Baska dosya seç."));
 		s = LL14(L"ファイルから読んだ年です。タグ書込でファイルへ戻します。",
 			L"Year read from the file. Write tag stores it back.",
 			L"Annee lue du fichier. Ecrire tag la renvoie.",
@@ -666,7 +666,7 @@ BOOL CPlayProperty_tab1::OnInitDialog()
 			L"从文件读出的年份。写入标签会写回文件。",
 			L"السنة من الملف. كتابة الوسم تعيدها.",
 			L"Год из файла. Запись тега возвращает его.",
-			L"Jahr aus der Datei. Tag schreiben speichert es zurueck.",
+			L"Jahr aus der Datei. Tag schreiben speichert es zurück.",
 			L"Ano lido do arquivo. Gravar tag devolve.",
 			L"Jaar uit het bestand. Tag schrijven zet het terug.",
 			L"Rok z pliku. Zapisz tag zapisuje go z powrotem.",
@@ -674,18 +674,18 @@ BOOL CPlayProperty_tab1::OnInitDialog()
 		PpTip(m_tooltip, m_lblYear, s); PpTip(m_tooltip, m_year, s);
 		s = LL14(L"ファイルから読んだトラック番号です。",
 			L"Track number read from the file.",
-			L"Numero de piste lu du fichier.",
+			L"Numéro de piste lu du fichier.",
 			L"Numero traccia letto dal file.",
-			L"Numero de pista leido del archivo.",
+			L"Número de pista leido del archivo.",
 			L"파일에서 읽은 트랙 번호입니다.",
 			L"从文件读出的曲目号。",
 			L"رقم المسار من الملف.",
 			L"Номер трека из файла.",
 			L"Titelnummer aus der Datei.",
-			L"Numero da faixa lido do arquivo.",
+			L"Número da faixa lido do arquivo.",
 			L"Tracknummer uit het bestand.",
 			L"Numer utworu z pliku.",
-			L"Dosyadan okunan parca numarasi.");
+			L"Dosyadan okunan parça numarasi.");
 		PpTip(m_tooltip, m_lblTrack, s); PpTip(m_tooltip, m_track, s);
 		s = LL14(L"ファイルから読んだジャンルです。",
 			L"Genre read from the file.",
@@ -761,22 +761,22 @@ BOOL CPlayProperty_tab1::OnInitDialog()
 			L"Yil, parca, tur, yorum ve donguyu dosyaya yazar. MP3 / FLAC / WAV / M4A / Ogg Vorbis."));
 		s = LL14(L"再生経路の番号です（内蔵デコーダやプラグインの区別）。変更はできません。",
 			L"Playback route number (built-in decoder or plugin). Read-only.",
-			L"Numero de voie de lecture (decodeur interne ou plugin). Lecture seule.",
+			L"Numéro de voie de lecture (decodeur interne ou plugin). Lecture seule.",
 			L"Numero del percorso di lettura. Sola lettura.",
-			L"Numero de la via de reproduccion. Solo lectura.",
+			L"Número de la via de reproducción. Solo lectura.",
 			L"재생 경로 번호(내장 디코더 또는 플러그인). 변경할 수 없습니다.",
 			L"播放路径编号（内置解码或插件）。不能修改。",
 			L"رقم مسار التشغيل. للقراءة فقط.",
 			L"Номер пути воспроизведения. Только чтение.",
 			L"Nummer des Wiedergabewegs. Nur lesen.",
-			L"Numero da rota de reproducao. Somente leitura.",
+			L"Número da rota de reprodução. Somente leitura.",
 			L"Nummer van de afspeelroute. Alleen lezen.",
 			L"Numer sciezki odtwarzania. Tylko do odczytu.",
-			L"Calma yolu numarasi. Degistirilemez.");
+			L"Çalma yolu numarasi. Degistirilemez.");
 		PpTip(m_tooltip, m_lblId, s); PpTip(m_tooltip, m_id, s);
 		s = LL14(L"曲に付いたゲーム名です。変更はできません。",
 			L"Game name stored with the track. Read-only.",
-			L"Nom du jeu lie a la piste. Lecture seule.",
+			L"Nom du jeu lie à la piste. Lecture seule.",
 			L"Nome del gioco della traccia. Sola lettura.",
 			L"Nombre del juego de la pista. Solo lectura.",
 			L"곡에 붙은 게임 이름입니다. 변경할 수 없습니다.",
@@ -791,7 +791,7 @@ BOOL CPlayProperty_tab1::OnInitDialog()
 		PpTip(m_tooltip, m_lblGame, s); PpTip(m_tooltip, m_game, s);
 		s = LL14(L"一覧に出す長さです。変更はできません。",
 			L"Length shown in the list. Read-only.",
-			L"Duree affichee. Lecture seule.",
+			L"Durée affichee. Lecture seule.",
 			L"Durata in elenco. Sola lettura.",
 			L"Duracion en la lista. Solo lectura.",
 			L"목록에 보이는 길이입니다. 변경할 수 없습니다.",
@@ -799,7 +799,7 @@ BOOL CPlayProperty_tab1::OnInitDialog()
 			L"المدة في القائمة. للقراءة فقط.",
 			L"Длительность в списке. Только чтение.",
 			L"Laenge in der Liste. Nur lesen.",
-			L"Duracao na lista. Somente leitura.",
+			L"Duração na lista. Somente leitura.",
 			L"Duur in de lijst. Alleen lezen.",
 			L"Dlugosc na liscie. Tylko do odczytu.",
 			L"Listede gorunen sure. Degistirilemez.");
@@ -814,10 +814,10 @@ BOOL CPlayProperty_tab1::OnInitDialog()
 			L"بداية التكرار ونهايته (موضع العينة).",
 			L"Начало и конец петли (позиция сэмпла).",
 			L"Loop-Anfang und -Ende (Sampleposition).",
-			L"Inicio e fim do loop (posicao de amostra).",
+			L"Inicio e fim do loop (posição de amostra).",
 			L"Loopbegin en -einde (samplepositie).",
 			L"Poczatek i koniec petli (pozycja probki).",
-			L"Dongu baslangici ve bitisi (ornek konumu).");
+			L"Döngü baslangici ve bitisi (örnek konumu).");
 		PpTip(m_tooltip, m_lblLoop, s); PpTip(m_tooltip, m_loop1, s); PpTip(m_tooltip, m_loop2, s);
 		s = LL14(L"曲ごとの補助番号です。変更はできません。",
 			L"Extra index stored with the track. Read-only.",
@@ -843,7 +843,7 @@ BOOL CPlayProperty_tab1::OnInitDialog()
 			L"文件是否存在、扩展名、大小、修改时间。",
 			L"وجود الملف والامتداد والحجم والتاريخ.",
 			L"Наличие файла, расширение, размер и дата.",
-			L"Datei vorhanden, Erweiterung, Groesse und Datum.",
+			L"Datei vorhanden, Erweiterung, Größe und Datum.",
 			L"Se o arquivo existe, extensao, tamanho e data.",
 			L"Of het bestand bestaat, plus extensie, grootte en datum.",
 			L"Czy plik istnieje, rozszerzenie, rozmiar i data.",
@@ -860,11 +860,11 @@ BOOL CPlayProperty_tab1::OnInitDialog()
 			L"Zeigt Lautstaerke und EQ nur dieses Titels ([SAV]).",
 			L"Mostra volume e EQ so desta faixa ([SAV]).",
 			L"Toont volume en EQ van alleen dit nummer ([SAV]).",
-			L"Pokazuje glosnosc i EQ tylko tego utworu ([SAV]).",
-			L"Yalniz bu parcanin ses ve EQ'sunu ([SAV]) gosterir."));
+			L"Pokazuje głośność i EQ tylko tego utworu ([SAV]).",
+			L"Yalniz bu parcanin ses ve EQ'sunu ([SAV]) gösterir."));
 		PpTip(m_tooltip, m_btnExplorer, LL14(L"エクスプローラーでこのファイルを選択して開きます。ファイルが無いときは使えません。",
 			L"Select this file in Explorer. Unavailable if the file is missing.",
-			L"Selectionne ce fichier dans l'Explorateur. Indisponible s'il manque.",
+			L"Sélectionne ce fichier dans l'Explorateur. Indisponible s'il manque.",
 			L"Seleziona il file in Esplora. Non disponibile se manca.",
 			L"Selecciona el archivo en el Explorador. No disponible si falta.",
 			L"탐색기에서 이 파일을 선택해 엽니다. 파일이 없으면 쓸 수 없습니다.",
@@ -875,7 +875,7 @@ BOOL CPlayProperty_tab1::OnInitDialog()
 			L"Seleciona o arquivo no Explorer. Indisponivel se faltar.",
 			L"Selecteert het bestand in Verkenner. Niet beschikbaar als het ontbreekt.",
 			L"Zaznacza plik w Eksploratorze. Niedostepne, gdy pliku brak.",
-			L"Gezginde bu dosyayi secer. Dosya yoksa kullanilamaz."));
+			L"Gezginde bu dosyayi seçer. Dosya yoksa kullanilamaz."));
 		PpTip(m_tooltip, m_btnCopyPath, LL14(L"パスをクリップボードへコピーします。",
 			L"Copy the path to the clipboard.",
 			L"Copie le chemin.",
@@ -908,15 +908,15 @@ BOOL CPlayProperty_tab1::OnInitDialog()
 			L"Open playback details for this track (volume, EQ, and more).",
 			L"Ouvre les details de lecture (volume, EQ…).",
 			L"Apre i dettagli di riproduzione (volume, EQ…).",
-			L"Abre los detalles de reproduccion (volumen, EQ…).",
+			L"Abre los detalles de reproducción (volumen, EQ…).",
 			L"이 곡의 재생 상세(음량·EQ 등)를 엽니다.",
 			L"打开这首的播放详情（音量、EQ 等）。",
 			L"يفتح تفاصيل التشغيل (المستوى وEQ).",
 			L"Открывает детали воспроизведения (громкость, EQ).",
 			L"Oeffnet Wiedergabedetails (Lautstaerke, EQ).",
-			L"Abre detalhes de reproducao (volume, EQ).",
+			L"Abre detalhes de reprodução (volume, EQ).",
 			L"Opent afspeeldetails (volume, EQ).",
-			L"Otwiera szczegoly odtwarzania (glosnosc, EQ).",
+			L"Otwiera szczegoly odtwarzania (głośność, EQ).",
 			L"Bu parcanin oynatma ayrintilarini acar (ses, EQ)."));
 		PpTip(m_tooltip, m_btnClearParam, LL14(L"この曲だけの音量・EQ（[SAV]）を消します。無いときは押せません。",
 			L"Delete this track's own volume and EQ ([SAV]). Disabled when there is none.",
@@ -930,7 +930,7 @@ BOOL CPlayProperty_tab1::OnInitDialog()
 			L"Loescht Lautstaerke und EQ nur dieses Titels ([SAV]).",
 			L"Apaga volume e EQ so desta faixa ([SAV]).",
 			L"Wist volume en EQ van alleen dit nummer ([SAV]).",
-			L"Usuwa glosnosc i EQ tylko tego utworu ([SAV]).",
+			L"Usuwa głośność i EQ tylko tego utworu ([SAV]).",
 			L"Yalniz bu parcanin ses ve EQ'sunu ([SAV]) siler."));
 		CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 512, 10000);
 	}
@@ -993,7 +993,7 @@ void CPlayProperty_tab1::OnBnClickedWriteTag()
 		AfxMessageBox(LL14(
 			L"タグの書き込みに失敗しました。\n対応: MP3 / FLAC / WAV / M4A / Ogg Vorbis",
 			L"Failed to write tags.\nSupported: MP3 / FLAC / WAV / M4A / Ogg Vorbis",
-			L"Echec ecriture tags.\nPris en charge: MP3 / FLAC / WAV / M4A / Ogg Vorbis",
+			L"Échec ecriture tags.\nPris en charge: MP3 / FLAC / WAV / M4A / Ogg Vorbis",
 			L"Scrittura tag non riuscita.\nSupportati: MP3 / FLAC / WAV / M4A / Ogg Vorbis",
 			L"Error al escribir etiquetas.\nCompatible: MP3 / FLAC / WAV / M4A / Ogg Vorbis",
 			L"태그 쓰기 실패.\n지원: MP3 / FLAC / WAV / M4A / Ogg Vorbis",
@@ -1025,14 +1025,14 @@ void CPlayProperty_tab1::OnBnClickedClearParam()
 	if (AfxMessageBox(LL14(
 		L"この曲の記憶パラメータ(音量・EQ等)を削除します。よろしいですか？",
 		L"Clear saved parameters (volume, EQ, etc.) for this track?",
-		L"Effacer les parametres enregistres de ce morceau ?",
+		L"Effacer les paramètres enregistres de ce morceau ?",
 		L"Cancellare i parametri salvati di questo brano?",
 		L"Borrar los parametros guardados de esta pista?",
 		L"이 곡의 저장 파라미터를 삭제할까요?",
 		L"删除此曲的已存参数？",
 		L"مسح المعلمات المحفوظة لهذا المسار؟",
 		L"Удалить сохранённые параметры этого трека?",
-		L"Gespeicherte Parameter dieses Titels loeschen?",
+		L"Gespeicherte Parameter dieses Titels löschen?",
 		L"Limpar parametros salvos desta faixa?",
 		L"Opgeslagen parameters van dit nummer wissen?",
 		L"Usunąć zapisane parametry tego utworu?",
@@ -1159,13 +1159,13 @@ BOOL CPlayProperty_tab2::OnInitDialog()
 			L"Title written to the file. With several tracks, a blank field is left unchanged.",
 			L"Titre ecrit dans le fichier. A plusieurs, un champ vide ne change rien.",
 			L"Titolo scritto nel file. Con piu tracce, un campo vuoto non cambia.",
-			L"Titulo que se escribe. Con varias pistas, un campo vacio no cambia.",
+			L"Título que se escribe. Con varias pistas, un campo vacio no cambia.",
 			L"파일에 쓸 제목입니다. 여러 곡이면 빈 칸은 바꾸지 않습니다.",
 			L"写入文件的标题。多选时空白项不改。",
 			L"العنوان المكتوب في الملف. مع عدة مسارات الحقل الفارغ لا يتغير.",
 			L"Название в файл. При нескольких треках пустое поле не меняется.",
 			L"Titel in die Datei. Bei mehreren Titeln bleibt ein leeres Feld.",
-			L"Titulo gravado no arquivo. Com varias faixas, campo vazio nao muda.",
+			L"Título gravado no arquivo. Com varias faixas, campo vazio não muda.",
 			L"Titel naar het bestand. Bij meerdere nummers blijft een leeg veld.",
 			L"Tytul zapisywany do pliku. Przy wielu utworach puste pole bez zmian.",
 			L"Dosyaya yazilan baslik. Birden cok parcada bos alan degismez.");
@@ -1180,7 +1180,7 @@ BOOL CPlayProperty_tab2::OnInitDialog()
 			L"الفنان المكتوب في الملف. الحقل الفارغ لا يتغير.",
 			L"Исполнитель в файл. Пустое поле не меняется.",
 			L"Kuenstler in die Datei. Leeres Feld bleibt.",
-			L"Artista gravado no arquivo. Campo vazio nao muda.",
+			L"Artista gravado no arquivo. Campo vazio não muda.",
 			L"Artiest naar het bestand. Leeg veld blijft.",
 			L"Artysta zapisywany do pliku. Puste pole bez zmian.",
 			L"Dosyaya yazilan sanatci. Bos alan degismez.");
@@ -1195,7 +1195,7 @@ BOOL CPlayProperty_tab2::OnInitDialog()
 			L"الألبوم المكتوب في الملف. الحقل الفارغ لا يتغير.",
 			L"Альбом в файл. Пустое поле не меняется.",
 			L"Album in die Datei. Leeres Feld bleibt.",
-			L"Album gravado no arquivo. Campo vazio nao muda.",
+			L"Album gravado no arquivo. Campo vazio não muda.",
 			L"Album naar het bestand. Leeg veld blijft.",
 			L"Album zapisywany do pliku. Puste pole bez zmian.",
 			L"Dosyaya yazilan album. Bos alan degismez.");
@@ -1217,18 +1217,18 @@ BOOL CPlayProperty_tab2::OnInitDialog()
 		PpTip(m_tooltip, m_yearL, s); PpTip(m_tooltip, m_year, s);
 		s = LL14(L"ファイルに書くトラック番号です。",
 			L"Track number written to the file.",
-			L"Numero de piste ecrit dans le fichier.",
+			L"Numéro de piste ecrit dans le fichier.",
 			L"Numero traccia scritto nel file.",
-			L"Numero de pista que se escribe.",
+			L"Número de pista que se escribe.",
 			L"파일에 쓸 트랙 번호입니다.",
 			L"写入文件的曲目号。",
 			L"رقم المسار المكتوب في الملف.",
 			L"Номер трека в файл.",
 			L"Titelnummer in die Datei.",
-			L"Numero da faixa gravado no arquivo.",
+			L"Número da faixa gravado no arquivo.",
 			L"Tracknummer naar het bestand.",
 			L"Numer utworu zapisywany do pliku.",
-			L"Dosyaya yazilan parca numarasi.");
+			L"Dosyaya yazilan parça numarasi.");
 		PpTip(m_tooltip, m_trackL, s); PpTip(m_tooltip, m_track, s);
 		s = LL14(L"ファイルに書くジャンルです。",
 			L"Genre written to the file.",
@@ -1264,20 +1264,20 @@ BOOL CPlayProperty_tab2::OnInitDialog()
 			L"Cover art. You can also drop an image file here.",
 			L"Pochette. Vous pouvez aussi deposer une image ici.",
 			L"Copertina. Si puo anche rilasciare un'immagine qui.",
-			L"Portada. Tambien puedes soltar una imagen aqui.",
+			L"Portada. También puedes soltar una imagen aqui.",
 			L"재킷 그림입니다. 이미지 파일을 여기에 놓아도 됩니다.",
 			L"封面图。也可以把图片拖到这里。",
 			L"صورة الغلاف. يمكن إفلات ملف صورة هنا.",
 			L"Обложка. Сюда можно перетащить изображение.",
 			L"Cover. Ein Bild kann hier abgelegt werden.",
-			L"Capa. Tambem da para soltar uma imagem aqui.",
+			L"Capa. Também da para soltar uma imagem aqui.",
 			L"Hoes. Je kunt hier ook een afbeelding neerzetten.",
 			L"Okladka. Mozna tu upuscic obraz.",
 			L"Kapak resmi. Buraya resim dosyasi da birakilabilir.");
 		PpTip(m_tooltip, m_coverL, s); PpTip(m_tooltip, m_cover, s); PpTip(m_tooltip, m_coverPic, s);
 		PpTip(m_tooltip, m_coverClear, LL14(L"入れたジャケットを外します。保存するまでファイルは変わりません。",
 			L"Remove the cover. The file stays unchanged until you save.",
-			L"Retire la pochette. Le fichier change seulement a l'enregistrement.",
+			L"Retire la pochette. Le fichier change seulement à l'enregistrement.",
 			L"Toglie la copertina. Il file cambia solo al salvataggio.",
 			L"Quita la portada. El archivo cambia al guardar.",
 			L"넣은 재킷을 뺍니다. 저장하기 전에는 파일이 바뀌지 않습니다.",
@@ -1293,16 +1293,16 @@ BOOL CPlayProperty_tab2::OnInitDialog()
 			L"Supported: MP3 / FLAC / WAV / M4A / Ogg Vorbis. If a playing file is included, playback resumes at the same place after writing.",
 			L"Pris en charge : MP3 / FLAC / WAV / M4A / Ogg Vorbis. Si un fichier en lecture est inclus, la lecture reprend au meme endroit.",
 			L"Supportati: MP3 / FLAC / WAV / M4A / Ogg Vorbis. Se c'e il file in riproduzione, riparte dallo stesso punto.",
-			L"Admitidos: MP3 / FLAC / WAV / M4A / Ogg Vorbis. Si incluye el archivo en reproduccion, sigue en el mismo punto.",
+			L"Admitidos: MP3 / FLAC / WAV / M4A / Ogg Vorbis. Si incluye el archivo en reproducción, sigue en el mismo punto.",
 			L"지원: MP3 / FLAC / WAV / M4A / Ogg Vorbis. 재생 중인 파일이 들어 있으면 쓴 뒤 같은 위치에서 이어 재생합니다.",
 			L"支持 MP3 / FLAC / WAV / M4A / Ogg Vorbis。若包含正在播放的文件，写完后从原位置继续。",
 			L"المدعوم: MP3 / FLAC / WAV / M4A / Ogg Vorbis.",
 			L"Поддержка: MP3 / FLAC / WAV / M4A / Ogg Vorbis. Если файл играет, воспроизведение продолжится с того же места.",
 			L"Unterstuetzt: MP3 / FLAC / WAV / M4A / Ogg Vorbis. Laeuft eine Datei, geht es danach an derselben Stelle weiter.",
-			L"Suportado: MP3 / FLAC / WAV / M4A / Ogg Vorbis. Se a faixa tocando entra, a reproducao volta ao mesmo ponto.",
+			L"Suportado: MP3 / FLAC / WAV / M4A / Ogg Vorbis. Se a faixa tocando entra, a reprodução volta ao mesmo ponto.",
 			L"Ondersteund: MP3 / FLAC / WAV / M4A / Ogg Vorbis. Speelt een bestand mee, dan gaat het daarna op dezelfde plek verder.",
 			L"Obslugiwane: MP3 / FLAC / WAV / M4A / Ogg Vorbis. Jesli gra plik z zestawu, odtwarzanie wroci w to samo miejsce.",
-			L"Destek: MP3 / FLAC / WAV / M4A / Ogg Vorbis. Calan dosya varsa yazinca ayni yerden surer."));
+			L"Destek: MP3 / FLAC / WAV / M4A / Ogg Vorbis. Calan dosya varsa yazinca aynı yerden surer."));
 		PpTip(m_tooltip, m_status, LL14(L"直前の保存が成功したか、失敗したかを出します。",
 			L"Shows whether the last save succeeded or failed.",
 			L"Indique si le dernier enregistrement a reussi.",
@@ -1316,21 +1316,21 @@ BOOL CPlayProperty_tab2::OnInitDialog()
 			L"Mostra se o ultimo salvamento deu certo.",
 			L"Toont of het laatste opslaan lukte.",
 			L"Pokazuje, czy ostatni zapis sie udal.",
-			L"Son kaydin basarili olup olmadigini gosterir."));
+			L"Son kaydin basarili olup olmadigini gösterir."));
 		PpTip(m_tooltip, m_save, LL14(L"入力したタグとジャケットをファイルへ書きます。再生中の曲が含まれると一旦止めて、同じ位置から再開します。",
 			L"Write the tags and cover into the file. If a playing file is included, playback stops and resumes at the same place.",
 			L"Ecrit tags et pochette. Si un fichier en lecture est inclus, la lecture reprend au meme endroit.",
 			L"Scrive tag e copertina. Se c'e il file in riproduzione, riparte dallo stesso punto.",
-			L"Escribe etiquetas y portada. Si incluye el archivo en reproduccion, sigue en el mismo punto.",
+			L"Escribe etiquetas y portada. Si incluye el archivo en reproducción, sigue en el mismo punto.",
 			L"입력한 태그와 재킷을 파일에 씁니다. 재생 중인 곡이 있으면 멈춘 뒤 같은 위치에서 이어 재생합니다.",
 			L"把标签和封面写入文件。若包含正在播放的文件，会先停下再从原位置继续。",
 			L"يكتب الوسوم والغلاف في الملف.",
 			L"Пишет теги и обложку в файл. Если файл играет, воспроизведение продолжится с того же места.",
 			L"Schreibt Tags und Cover. Laeuft eine Datei, geht es danach an derselben Stelle weiter.",
-			L"Grava tags e capa. Se a faixa tocando entra, a reproducao volta ao mesmo ponto.",
+			L"Grava tags e capa. Se a faixa tocando entra, a reprodução volta ao mesmo ponto.",
 			L"Schrijft tags en hoes. Speelt een bestand mee, dan gaat het daarna op dezelfde plek verder.",
 			L"Zapisuje tagi i okladke. Jesli gra plik z zestawu, odtwarzanie wroci w to samo miejsce.",
-			L"Etiket ve kapagi dosyaya yazar. Calan dosya varsa durup ayni yerden surer."));
+			L"Etiket ve kapagi dosyaya yazar. Calan dosya varsa durup aynı yerden surer."));
 		CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 512, 10000);
 	}
 	return TRUE;
@@ -1436,12 +1436,12 @@ BOOL CPlayProperty_tab2::WriteTags()
 		msg = LL14(L"保存しました", L"Saved", L"Enregistre", L"Salvato", L"Guardado", L"저장됨", L"已保存", L"Saved",
 			L"Сохранено", L"Gespeichert", L"Salvo", L"Opgeslagen", L"Zapisano", L"Kaydedildi");
 	else if (okN > 0)
-		msg.Format(LL14(L"保存 %d / 失敗 %d", L"Saved %d / failed %d", L"Enregistré %d / échec %d", L"Salvati %d / errori %d",
-			L"Guardados %d / fallos %d", L"저장 %d / 실패 %d", L"已保存 %d / 失败 %d", L"Saved %d / failed %d",
-			L"Сохранено %d / ошибок %d", L"Gespeichert %d / Fehler %d", L"Salvos %d / falhas %d",
-			L"Opgeslagen %d / mislukt %d", L"Zapisano %d / błędów %d", L"Kaydedildi %d / hata %d"), okN, failN);
+		msg.Format(LL14(L"保存 %d / 失敗 %d", L"Saved %d / failed %d", L"Enregistré %d / échec %d", L"Salvati %d / falliti %d",
+			L"Guardados %d / fallidos %d", L"저장 %d / 실패 %d", L"已保存 %d / 失败 %d", L"حُفظ %d / فشل %d",
+			L"Сохранено %d / ошибок %d", L"Gespeichert %d / fehlgeschlagen %d", L"Salvos %d / falhas %d",
+			L"Opgeslagen %d / mislukt %d", L"Zapisano %d / błędów %d", L"Kaydedildi %d / başarısız %d"), okN, failN);
 	else
-		msg = LL14(L"タグの書き込みに失敗しました。", L"Failed to write tags.", L"Echec ecriture tags.", L"Scrittura tag non riuscita.",
+		msg = LL14(L"タグの書き込みに失敗しました。", L"Failed to write tags.", L"Échec ecriture tags.", L"Scrittura tag non riuscita.",
 			L"Error al escribir etiquetas.", L"태그 쓰기 실패.", L"写入标签失败。", L"فشل كتابة الوسوم.",
 			L"Не удалось записать теги.", L"Tag schreiben fehlgeschlagen.", L"Falha ao gravar tags.",
 			L"Tags schrijven mislukt.", L"Nie udało się zapisać tagów.", L"Etiket yazılamadı.");
@@ -1520,11 +1520,11 @@ BOOL CPlayProperty_tab3::OnInitDialog()
 	m_info.InsertColumn(1, LL14(L"値", L"Value", L"Valeur", L"Valore", L"Valor", L"값", L"值", L"القيمة", L"Значение", L"Wert", L"Valor", L"Waarde", L"Wartość", L"Değer"), LVCFMT_LEFT, 300, 0);
 	m_cfg.SetExtendedStyle(m_cfg.GetExtendedStyle() | LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES | LVS_EX_CHECKBOXES);
 	m_cfg.ModifyStyle(0, LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS);
-	m_cfg.InsertColumn(0, LL14(L"設定", L"Setting", L"Reglage", L"Impostazione", L"Ajuste", L"설정", L"设置", L"إعداد", L"Параметр", L"Einstellung", L"Ajuste", L"Instelling", L"Ustawienie", L"Ayar"), LVCFMT_LEFT, 160, 0);
+	m_cfg.InsertColumn(0, LL14(L"設定", L"Setting", L"Réglage", L"Impostazione", L"Ajuste", L"설정", L"设置", L"إعداد", L"Параметр", L"Einstellung", L"Ajuste", L"Instelling", L"Ustawienie", L"Ayar"), LVCFMT_LEFT, 160, 0);
 	m_cfg.InsertColumn(1, LL14(L"値", L"Value", L"Valeur", L"Valore", L"Valor", L"값", L"值", L"القيمة", L"Значение", L"Wert", L"Valor", L"Waarde", L"Wartość", L"Değer"), LVCFMT_LEFT, 260, 0);
 	m_cfg.SetLiveEditColumn(1);
 	SetDlgItemText(IDC_PP_INFO_L, LL14(L"情報", L"Info", L"Infos", L"Info", L"Info", L"정보", L"信息", L"معلومات", L"Сведения", L"Info", L"Info", L"Info", L"Info", L"Bilgi"));
-	SetDlgItemText(IDC_PP_CFG_L, LL14(L"設定", L"Settings", L"Reglages", L"Impostazioni", L"Ajustes", L"설정", L"设置", L"إعدادات", L"Настройки", L"Einstellungen", L"Ajustes", L"Instellingen", L"Ustawienia", L"Ayarlar"));
+	SetDlgItemText(IDC_PP_CFG_L, LL14(L"設定", L"Settings", L"Réglages", L"Impostazioni", L"Ajustes", L"설정", L"设置", L"إعدادات", L"Настройки", L"Einstellungen", L"Ajustes", L"Instellingen", L"Ustawienia", L"Ayarlar"));
 	if (CCustomControlUtility::BeginDialogToolTip(m_tooltip, this)) {
 		PpTip(m_tooltip, m_kpiName, LL14(L"この拡張子を受け持つプラグインのファイル名です。",
 			L"File name of the plugin that handles this extension.",
@@ -1535,7 +1535,7 @@ BOOL CPlayProperty_tab3::OnInitDialog()
 			L"负责此扩展名的插件文件名。",
 			L"اسم ملف الإضافة لهذه اللاحقة.",
 			L"Имя файла плагина для этого расширения.",
-			L"Dateiname des Plugins fuer diese Endung.",
+			L"Dateiname des Plugins für diese Endung.",
 			L"Nome do arquivo do plugin desta extensao.",
 			L"Bestandsnaam van de plug-in voor deze extensie.",
 			L"Nazwa pliku wtyczki dla tego rozszerzenia.",
@@ -1570,21 +1570,21 @@ BOOL CPlayProperty_tab3::OnInitDialog()
 			L"Eklenti adi ve desteklenen bicimler. Salt okunur."));
 		PpTip(m_tooltip, m_cfgLbl, LL14(L"このプラグインの設定です。チェック、値の編集、行のダブルクリックが使えます。",
 			L"Settings for this plugin. Use the checkbox, edit the value, or double-click a row.",
-			L"Reglages du plugin. Case, edition, ou double-clic.",
+			L"Réglages du plugin. Case, édition, ou double-clic.",
 			L"Impostazioni del plugin. Casella, modifica o doppio clic.",
-			L"Ajustes del complemento. Casilla, edicion o doble clic.",
+			L"Ajustes del complemento. Casilla, edición o doble clic.",
 			L"이 플러그인의 설정입니다. 체크, 값 편집, 행 더블 클릭을 씁니다.",
 			L"此插件的设置。可勾选、编辑数值，或双击一行。",
 			L"إعدادات الإضافة. مربع أو تحرير أو نقر مزدوج.",
 			L"Настройки плагина. Флажок, правка или двойной щелчок.",
 			L"Einstellungen des Plugins. Kontrollkaestchen, Wert oder Doppelklick.",
-			L"Ajustes do plugin. Caixa, edicao ou clique duplo.",
+			L"Ajustes do plugin. Caixa, edição ou clique duplo.",
 			L"Instellingen van de plug-in. Vakje, waarde of dubbelklik.",
 			L"Ustawienia wtyczki. Pole, edycja albo podwojne klikniecie.",
-			L"Bu eklentinin ayarlari. Kutu, deger veya cift tik."));
+			L"Bu eklentinin ayarları. Kutu, deger veya çift tık."));
 		PpTip(m_tooltip, m_cfg, LL14(L"左のチェックはオン/オフです。値の列は直接編集できます。プラグイン画面の行をダブルクリックすると、その画面を開きます。",
 			L"The left checkbox is on/off. Edit the value column directly. Double-click the plugin-window row to open that window.",
-			L"La case est on/off. La colonne valeur se modifie. Double-clic sur la ligne fenetre ouvre le plugin.",
+			L"La case est on/off. La colonne valeur se modifie. Double-clic sur la ligne fenêtre ouvre le plugin.",
 			L"La casella e on/off. La colonna valore si modifica. Doppio clic sulla riga finestra apre il plugin.",
 			L"La casilla es on/off. La columna valor se edita. Doble clic en la fila de ventana abre el complemento.",
 			L"왼쪽 체크는 켜기/끄기입니다. 값 열은 직접 고칩니다. 플러그인 창 행을 더블 클릭하면 그 창이 열립니다.",
@@ -1594,22 +1594,22 @@ BOOL CPlayProperty_tab3::OnInitDialog()
 			L"Links an/aus. Die Wertspalte ist editierbar. Doppelklick auf die Fensterzeile oeffnet es.",
 			L"A caixa e liga/desliga. A coluna valor se edita. Clique duplo na linha da janela abre o plugin.",
 			L"Het vakje is aan/uit. De waardekolom is te bewerken. Dubbelklik op de vensterrij opent het.",
-			L"Pole po lewej to wl/wyl. Kolumne wartosci mozna edytowac. Podwojne klikniecie wiersza okna otwiera je.",
-			L"Soldaki kutu ac/kapa. Deger sutunu dogrudan duzenlenir. Eklenti penceresi satirina cift tik o pencereyi acar."));
+			L"Pole po lewej to wl/wyl. Kolumne wartości mozna edytowac. Podwojne klikniecie wiersza okna otwiera je.",
+			L"Soldaki kutu ac/kapa. Değer sutunu dogrudan duzenlenir. Eklenti penceresi satirina çift tık o pencereyi acar."));
 		PpTip(m_tooltip, m_cfgHelp, LL14(L"選んだ設定行の説明です。",
 			L"Description of the selected setting.",
-			L"Description du reglage choisi.",
+			L"Description du réglage choisi.",
 			L"Descrizione dell'impostazione scelta.",
-			L"Descripcion del ajuste elegido.",
+			L"Descripción del ajuste elegido.",
 			L"고른 설정 행의 설명입니다.",
 			L"所选设置行的说明。",
 			L"وصف الإعداد المحدد.",
 			L"Описание выбранной настройки.",
-			L"Beschreibung der gewaehlten Einstellung.",
+			L"Beschreibung der gewählten Einstellung.",
 			L"Descricao do ajuste escolhido.",
 			L"Uitleg van de gekozen instelling.",
 			L"Opis wybranego ustawienia.",
-			L"Secilen ayar satirinin aciklamasi."));
+			L"Seçilen ayar satirinin aciklamasi."));
 		CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 512, 10000);
 	}
 	return TRUE;
@@ -1731,14 +1731,14 @@ void CPlayProperty_tab3::LoadPlugin(int idx)
 		m_cfgLock[row] = 0;
 		m_cfgSec[row][0] = 0;
 		m_cfgKey[row][0] = 0;
-		wcsncpy_s(m_cfgDesc[row], LL14(L"プラグインの設定画面", L"Plugin setup", L"Reglages du plugin", L"Impostazioni plugin",
+		wcsncpy_s(m_cfgDesc[row], LL14(L"プラグインの設定画面", L"Plugin setup", L"Réglages du plugin", L"Impostazioni plugin",
 			L"Ajustes del plugin", L"플러그인 설정 화면", L"插件设置窗口", L"نافذة إعداد الإضافة",
-			L"Окно настроек плагина", L"Plugin-Einstellungen", L"Configuracao do plugin", L"Plugin-instellingen",
-			L"Ustawienia wtyczki", L"Eklenti ayarlari"), _TRUNCATE);
+			L"Окно настроек плагина", L"Plugin-Einstellungen", L"Configuração do plugin", L"Plugin-instellingen",
+			L"Ustawienia wtyczki", L"Eklenti ayarları"), _TRUNCATE);
 		m_cfgDef[row][0] = 0;
 		wcsncpy_s(m_cfgHelpTxt[row], LL14(L"ダブルクリックでプラグイン自身の設定画面を開きます",
 			L"Double-click to open the plugin's own setup",
-			L"Double-clic pour ouvrir le reglage du plugin",
+			L"Double-clic pour ouvrir le réglage du plugin",
 			L"Doppio clic per aprire le impostazioni del plugin",
 			L"Doble clic para abrir los ajustes del plugin",
 			L"더블클릭하면 플러그인 설정 화면을 엽니다",
@@ -1746,12 +1746,12 @@ void CPlayProperty_tab3::LoadPlugin(int idx)
 			L"انقر نقراً مزدوجاً لفتح إعداد الإضافة",
 			L"Двойной щелчок откроет окно настроек плагина",
 			L"Doppelklick oeffnet die eigenen Einstellungen",
-			L"Duplo clique abre a configuracao do plugin",
+			L"Duplo clique abre a configuração do plugin",
 			L"Dubbelklik opent de eigen instellingen",
 			L"Podwojny klik otwiera ustawienia wtyczki",
-			L"Cift tik eklentinin kendi ayarini acar"), _TRUNCATE);
+			L"Çift tık eklentinin kendi ayarini acar"), _TRUNCATE);
 		m_cfgList[row][0] = 0;
-		wcsncpy_s(m_cfgVal[row], LL14(L"開く", L"Open", L"Ouvrir", L"Apri", L"Abrir", L"열기", L"打开", L"فتح", L"Открыть", L"Oeffnen", L"Abrir", L"Openen", L"Otworz", L"Ac"), _TRUNCATE);
+		wcsncpy_s(m_cfgVal[row], LL14(L"開く", L"Open", L"Ouvrir", L"Apri", L"Abrir", L"열기", L"打开", L"فتح", L"Открыть", L"Öffnen", L"Abrir", L"Openen", L"Otworz", L"Ac"), _TRUNCATE);
 	}
 
 	BOOL hasPath = FALSE, hasType = FALSE, hasVer = FALSE, hasExt = FALSE, hasPlat = FALSE;
@@ -1999,7 +1999,7 @@ BOOL CPlayProperty_tab4::OnInitDialog()
 		L"Actions for the selected track. They run immediately (not waiting for OK).",
 		L"Actions sur la piste. Elles s'exécutent tout de suite.",
 		L"Azioni sulla traccia. Si eseguono subito.",
-		L"Acciones de la pista. Se ejecutan al instante.",
+		L"Acciónes de la pista. Se ejecutan al instante.",
 		L"선택 곡에 대한 조작입니다. 누르는 즉시 실행됩니다.",
 		L"针对所选曲目的操作。按下即执行。",
 		L"إجراءات المسار. تُنفَّذ فوراً.",
@@ -2013,7 +2013,7 @@ BOOL CPlayProperty_tab4::OnInitDialog()
 	SetDlgItemText(IDC_PP_MORE_WAV, LL14(L"WAV書き出し", L"WAV export", L"Export WAV", L"Esporta WAV", L"Exportar WAV", L"WAV보내기", L"导出WAV", L"تصدير WAV", L"Экспорт WAV", L"WAV exportieren", L"Exportar WAV", L"WAV exporteren", L"Eksport WAV", L"WAV dışa aktar"));
 	SetDlgItemText(IDC_PP_MORE_TRANSCODE, LL14(L"変換", L"Convert", L"Convertir", L"Converti", L"Convertir", L"변환", L"转换", L"تحويل", L"Преобразовать", L"Umwandeln", L"Converter", L"Converteren", L"Konwertuj", L"Dönüştür"));
 	SetDlgItemText(IDC_PP_MORE_VIDEO, LL14(L"映像抽出", L"Extract video", L"Extraire vidéo", L"Estrai video", L"Extraer vídeo", L"영상 추출", L"提取影像", L"استخراج الفيديو", L"Извлечь видео", L"Video extrahieren", L"Extrair vídeo", L"Video extraheren", L"Wyodrębnij wideo", L"Videoyu çıkar"));
-	SetDlgItemText(IDC_PP_MORE_TAGBATCH, LL14(L"まとめて編集", L"Batch edit", L"Edition groupée", L"Modifica multipla", L"Edición por lotes", L"일괄 편집", L"批量编辑", L"تحرير جماعي", L"Пакетное прав.", L"Stapelbearbeitung", L"Edição em lote", L"Batchbewerking", L"Edycja zbiorcza", L"Toplu düzenleme"));
+	SetDlgItemText(IDC_PP_MORE_TAGBATCH, LL14(L"まとめて編集", L"Batch edit", L"Édition groupée", L"Modifica multipla", L"Edición por lotes", L"일괄 편집", L"批量编辑", L"تحرير جماعي", L"Пакетное прав.", L"Stapelbearbeitung", L"Edição em lote", L"Batchbewerking", L"Edycja zbiorcza", L"Toplu düzenleme"));
 	SetDlgItemText(IDC_PP_MORE_QUEUE, LL14(L"キューに追加", L"Add to queue", L"Ajouter à la file", L"Aggiungi in coda", L"Añadir a cola", L"큐에 추가", L"加入队列", L"إضافة للطابور", L"В очередь", L"Zur Warteschlange", L"Adicionar à fila", L"Aan wachtrij", L"Dodaj do kolejki", L"Kuyruğa ekle"));
 	SetDlgItemText(IDC_PP_MORE_PLAYNEXT, LL14(L"次に再生", L"Play next", L"Lire ensuite", L"Riproduci dopo", L"Reproducir siguiente", L"다음에 재생", L"下一首播放", L"تشغيل التالي", L"Играть следующим", L"Als Nächstes", L"Tocar em seguida", L"Speel hierna", L"Odtwórz następny", L"Sırada çal"));
 	SetDlgItemText(IDC_PP_MORE_ADDSAME, LL14(L"同じフォルダを追加", L"Add same folder", L"Ajouter le même dossier", L"Aggiungi stessa cartella", L"Añadir misma carpeta", L"같은 폴더 추가", L"添加相同文件夹", L"إضافة نفس المجلد", L"Добавить ту же папку", L"Gleichen Ordner hinzufügen", L"Adicionar mesma pasta", L"Zelfde map toevoegen", L"Dodaj ten sam folder", L"Aynı klasörü ekle"));
@@ -2021,21 +2021,21 @@ BOOL CPlayProperty_tab4::OnInitDialog()
 	if (CCustomControlUtility::BeginDialogToolTip(m_tooltip, this)) {
 		PpTip(m_tooltip, m_hint, LL14(L"押せないボタンは、今の選択では動きません。",
 			L"A dimmed button does nothing for the current selection.",
-			L"Un bouton grise ne fait rien pour la selection actuelle.",
+			L"Un bouton grise ne fait rien pour la sélection actuelle.",
 			L"Un pulsante spento non fa nulla per la selezione attuale.",
-			L"Un boton atenuado no hace nada con la seleccion actual.",
+			L"Un boton atenuado no hace nada con la selección actual.",
 			L"흐린 단추는 지금 선택에서는 동작하지 않습니다.",
 			L"变灰的按钮对当前选择不起作用。",
 			L"الزر الباهت لا يعمل للتحديد الحالي.",
 			L"Неактивная кнопка для текущего выбора ничего не делает.",
-			L"Eine abgeblendete Schaltflaeche gilt nicht fuer die Auswahl.",
-			L"Um botao esmaecido nao vale para a selecao atual.",
+			L"Eine abgeblendete Schaltflaeche gilt nicht für die Auswahl.",
+			L"Um botao esmaecido não vale para a selecao atual.",
 			L"Een gedimde knop doet niets voor de huidige selectie.",
 			L"Wygaszony przycisk nic nie robi dla biezacego wyboru.",
-			L"Soluk dugme bu secim icin calismaz."));
+			L"Soluk düğme bu seçim için calismaz."));
 		PpTip(m_tooltip, m_btnExplorer, LL14(L"エクスプローラーでこのファイルを選択します。ファイルが無いときは押せません。",
 			L"Select this file in Explorer. Disabled when the file is missing.",
-			L"Selectionne le fichier dans l'Explorateur. Desactive s'il manque.",
+			L"Sélectionne le fichier dans l'Explorateur. Desactive s'il manque.",
 			L"Seleziona il file in Esplora. Disattivo se manca.",
 			L"Selecciona el archivo en el Explorador. Desactivado si falta.",
 			L"탐색기에서 이 파일을 선택합니다. 파일이 없으면 누를 수 없습니다.",
@@ -2046,7 +2046,7 @@ BOOL CPlayProperty_tab4::OnInitDialog()
 			L"Seleciona o arquivo no Explorer. Desativado se faltar.",
 			L"Selecteert het bestand in Verkenner. Uit als het ontbreekt.",
 			L"Zaznacza plik w Eksploratorze. Wylaczone, gdy pliku brak.",
-			L"Gezginde bu dosyayi secer. Dosya yoksa basilamaz."));
+			L"Gezginde bu dosyayi seçer. Dosya yoksa basilamaz."));
 		PpTip(m_tooltip, m_btnOpenFolder, LL14(L"このファイルがあるフォルダを開きます。ファイルが無いときは押せません。",
 			L"Open the folder that contains this file. Disabled when the file is missing.",
 			L"Ouvre le dossier du fichier. Desactive s'il manque.",
@@ -2060,7 +2060,7 @@ BOOL CPlayProperty_tab4::OnInitDialog()
 			L"Abre a pasta do arquivo. Desativado se faltar.",
 			L"Opent de map van het bestand. Uit als het ontbreekt.",
 			L"Otwiera folder pliku. Wylaczone, gdy pliku brak.",
-			L"Dosyanin klasorunu acar. Dosya yoksa basilamaz."));
+			L"Dosyanin klasörünü acar. Dosya yoksa basilamaz."));
 		PpTip(m_tooltip, m_btnCopyPath, LL14(L"パスをクリップボードへコピーします。",
 			L"Copy the path to the clipboard.",
 			L"Copie le chemin.",
@@ -2093,13 +2093,13 @@ BOOL CPlayProperty_tab4::OnInitDialog()
 			L"Open playback details for this track (volume, EQ, and more).",
 			L"Ouvre les details de lecture (volume, EQ…).",
 			L"Apre i dettagli di riproduzione (volume, EQ…).",
-			L"Abre los detalles de reproduccion (volumen, EQ…).",
+			L"Abre los detalles de reproducción (volumen, EQ…).",
 			L"이 곡의 재생 상세(음량·EQ 등)를 엽니다.",
 			L"打开这首的播放详情（音量、EQ 等）。",
 			L"يفتح تفاصيل التشغيل.",
 			L"Открывает детали воспроизведения.",
 			L"Oeffnet Wiedergabedetails.",
-			L"Abre detalhes de reproducao.",
+			L"Abre detalhes de reprodução.",
 			L"Opent afspeeldetails.",
 			L"Otwiera szczegoly odtwarzania.",
 			L"Bu parcanin oynatma ayrintilarini acar."));
@@ -2115,13 +2115,13 @@ BOOL CPlayProperty_tab4::OnInitDialog()
 			L"Loescht Lautstaerke und EQ nur dieses Titels ([SAV]).",
 			L"Apaga volume e EQ so desta faixa ([SAV]).",
 			L"Wist volume en EQ van alleen dit nummer ([SAV]).",
-			L"Usuwa glosnosc i EQ tylko tego utworu ([SAV]).",
+			L"Usuwa głośność i EQ tylko tego utworu ([SAV]).",
 			L"Yalniz bu parcanin ses ve EQ'sunu ([SAV]) siler."));
 		PpTip(m_tooltip, m_btnWav, LL14(L"選択曲を WAV などに書き出す画面を開きます。",
 			L"Open the dialog that exports the selection to WAV or similar.",
-			L"Ouvre l'export de la selection en WAV, etc.",
+			L"Ouvre l'export de la sélection en WAV, etc.",
 			L"Apre l'export della selezione in WAV, ecc.",
-			L"Abre la exportacion de la seleccion a WAV, etc.",
+			L"Abre la exportacion de la selección a WAV, etc.",
 			L"선택 곡을 WAV 등으로 내보내는 화면을 엽니다.",
 			L"打开把所选导出为 WAV 等的画面。",
 			L"يفتح تصدير التحديد إلى WAV وغيره.",
@@ -2133,9 +2133,9 @@ BOOL CPlayProperty_tab4::OnInitDialog()
 			L"Secimi WAV vb. olarak aktarma penceresini acar."));
 		PpTip(m_tooltip, m_btnTranscode, LL14(L"選択曲を mp3 または FLAC に変換する画面を開きます。",
 			L"Open the dialog that converts the selection to mp3 or FLAC.",
-			L"Ouvre la conversion de la selection en mp3 ou FLAC.",
+			L"Ouvre la conversion de la sélection en mp3 ou FLAC.",
 			L"Apre la conversione della selezione in mp3 o FLAC.",
-			L"Abre la conversion de la seleccion a mp3 o FLAC.",
+			L"Abre la conversion de la selección a mp3 o FLAC.",
 			L"선택 곡을 mp3 또는 FLAC로 변환하는 화면을 엽니다.",
 			L"打开把所选转为 mp3 或 FLAC 的画面。",
 			L"يفتح تحويل التحديد إلى mp3 أو FLAC.",
@@ -2155,7 +2155,7 @@ BOOL CPlayProperty_tab4::OnInitDialog()
 			L"يستخرج الصوت فقط من فيديو. غير متاح لغير الفيديو.",
 			L"Извлекает только звук из видео. Недоступно, если это не видео.",
 			L"Holt nur die Audiospur aus einem Video. Sonst gesperrt.",
-			L"Extrai so o audio de um video. Desativado se nao for video.",
+			L"Extrai so o audio de um video. Desativado se não for video.",
 			L"Haalt alleen audio uit een video. Uit als het geen video is.",
 			L"Wyciaga samo audio z wideo. Wylaczone, gdy to nie wideo.",
 			L"Videodan yalniz sesi cikarir. Video degilse basilamaz."));
@@ -2172,7 +2172,7 @@ BOOL CPlayProperty_tab4::OnInitDialog()
 			L"Mede o tempo da faixa tocando. Desativado se o player estiver fechado.",
 			L"Meet het tempo van het spelende nummer. Uit als de speler dicht is.",
 			L"Mierzy tempo granego utworu. Wylaczone, gdy odtwarzacz jest zamkniety.",
-			L"Oynaticida calan parcanin temposunu olcer. Oynatici kapaliysa basilamaz."));
+			L"Oynaticida calan parcanin temposunu olcer. Oynatici kapalıysa basilamaz."));
 		PpTip(m_tooltip, m_btnTagBatch, LL14(L"選んだ複数曲のタグを一度に書き換えます。1曲だけなら押せません。",
 			L"Rewrite tags of several selected tracks at once. Disabled for a single track.",
 			L"Reecrit les tags de plusieurs pistes. Desactive pour une seule.",
@@ -2185,13 +2185,13 @@ BOOL CPlayProperty_tab4::OnInitDialog()
 			L"Schreibt Tags mehrerer Titel auf einmal. Bei einem Titel gesperrt.",
 			L"Regrava tags de varias faixas. Desativado para uma so.",
 			L"Herschrijft tags van meerdere nummers. Uit bij een enkel nummer.",
-			L"Zmienia tagi wielu utworow naraz. Wylaczone przy jednym.",
-			L"Secilen birden cok parcanin etiketini birden yazar. Tek parcada basilamaz."));
+			L"Zmienia tagi wielu utworów naraz. Wylaczone przy jednym.",
+			L"Seçilen birden cok parcanin etiketini birden yazar. Tek parcada basilamaz."));
 		PpTip(m_tooltip, m_btnQueue, LL14(L"選択曲を再生キューへ足します。メディアプレイヤーが開いていないときは押せません。",
 			L"Add the selection to the play queue. Disabled when the media player is closed.",
-			L"Ajoute la selection a la file. Desactive si le lecteur est ferme.",
+			L"Ajoute la sélection à la file. Desactive si le lecteur est ferme.",
 			L"Aggiunge la selezione alla coda. Disattivo se il player e chiuso.",
-			L"Anade la seleccion a la cola. Desactivado si el reproductor esta cerrado.",
+			L"Anade la selección a la cola. Desactivado si el reproductor esta cerrado.",
 			L"선택 곡을 재생 큐에 넣습니다. 미디어 플레이어가 닫혀 있으면 누를 수 없습니다.",
 			L"把所选加入播放队列。媒体播放器未开时不可按。",
 			L"يضيف التحديد إلى الطابور. غير متاح إن كان المشغّل مغلقاً.",
@@ -2200,12 +2200,12 @@ BOOL CPlayProperty_tab4::OnInitDialog()
 			L"Adiciona a selecao a fila. Desativado se o player estiver fechado.",
 			L"Zet de selectie in de wachtrij. Uit als de speler dicht is.",
 			L"Dodaje wybor do kolejki. Wylaczone, gdy odtwarzacz jest zamkniety.",
-			L"Secimi calma kuyruguna ekler. Oynatici kapaliysa basilamaz."));
+			L"Secimi çalma kuyruguna ekler. Oynatici kapalıysa basilamaz."));
 		PpTip(m_tooltip, m_btnPlayNext, LL14(L"今の曲の次に選択曲を再生します。メディアプレイヤーが開いていないときは押せません。",
 			L"Play the selection right after the current track. Disabled when the media player is closed.",
-			L"Lit la selection juste apres le morceau en cours. Desactive si le lecteur est ferme.",
+			L"Lit la sélection juste après le morceau en cours. Desactive si le lecteur est ferme.",
 			L"Riproduce la selezione subito dopo il brano attuale. Disattivo se il player e chiuso.",
-			L"Reproduce la seleccion justo despues de la pista actual. Desactivado si el reproductor esta cerrado.",
+			L"Reproduce la selección justo despues de la pista actual. Desactivado si el reproductor esta cerrado.",
 			L"지금 곡 다음에 선택 곡을 재생합니다. 미디어 플레이어가 닫혀 있으면 누를 수 없습니다.",
 			L"在当前曲之后播放所选。媒体播放器未开时不可按。",
 			L"يشغّل التحديد بعد المقطع الحالي. غير متاح إن كان المشغّل مغلقاً.",
@@ -2213,8 +2213,8 @@ BOOL CPlayProperty_tab4::OnInitDialog()
 			L"Spielt die Auswahl direkt nach dem aktuellen Titel. Gesperrt, wenn der Player zu ist.",
 			L"Toca a selecao logo apos a faixa atual. Desativado se o player estiver fechado.",
 			L"Speelt de selectie direct na het huidige nummer. Uit als de speler dicht is.",
-			L"Odtwarza wybor zaraz po biezacym. Wylaczone, gdy odtwarzacz jest zamkniety.",
-			L"Secimi simdiki parcadan hemen sonra calar. Oynatici kapaliysa basilamaz."));
+			L"Odtwarza wybor zaraz po bieżącym. Wylaczone, gdy odtwarzacz jest zamkniety.",
+			L"Secimi simdiki parcadan hemen sonra calar. Oynatici kapalıysa basilamaz."));
 		PpTip(m_tooltip, m_btnAddSame, LL14(L"このファイルと同じフォルダの曲を一覧へ追加します。ファイルが無いときは押せません。",
 			L"Add tracks from the same folder to the list. Disabled when the file is missing.",
 			L"Ajoute les pistes du meme dossier. Desactive si le fichier manque.",
@@ -2239,10 +2239,10 @@ BOOL CPlayProperty_tab4::OnInitDialog()
 			L"يحفظ MIDI أو Sasami كـ MIDI قياسي. غير متاح لغير MIDI.",
 			L"Сохраняет MIDI или Sasami как обычный MIDI. Недоступно, если это не MIDI.",
 			L"Speichert MIDI oder Sasami als Standard-MIDI. Sonst gesperrt.",
-			L"Salva MIDI ou Sasami como MIDI padrao. Desativado se nao for MIDI.",
+			L"Salva MIDI ou Sasami como MIDI padrao. Desativado se não for MIDI.",
 			L"Slaat MIDI of Sasami op als standaard-MIDI. Uit als het geen MIDI is.",
 			L"Zapisuje MIDI lub Sasami jako standardowe MIDI. Wylaczone, gdy to nie MIDI.",
-			L"MIDI veya Sasami parcayi standart MIDI olarak kaydeder. MIDI degilse basilamaz."));
+			L"MIDI veya Sasami parçayı standart MIDI olarak kaydeder. MIDI degilse basilamaz."));
 		CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 512, 10000);
 	}
 	UpdateActions();
@@ -2489,11 +2489,11 @@ BOOL CPlayProperty::OnInitDialog()
 			L"Verwirft Playlist- und Tag-Aenderungen. Bereits ausgefuehrte Mehr-Aktionen bleiben.",
 			L"Descarta lista e tags. O que ja foi feito em Mais permanece.",
 			L"Gooit playlist- en tagwijzigingen weg. Al uitgevoerde Meer-acties blijven.",
-			L"Odrzuca zmiany playlisty i tagow. Juz wykonane akcje z Wiecej zostaja.",
-			L"Liste ve etiket degisikliklerini atar. Diger'de yapilan islemler kalir."));
+			L"Odrzuca zmiany playlisty i tagów. Juz wykonane akcje z Wiecej zostaja.",
+			L"Liste ve etiket degisikliklerini atar. Diger'de yapilan islemler kalır."));
 		PpTip(m_tooltip, m_apply, LL14(L"プレイリスト欄とタグの変更を保存して、この窓は開いたままにします。",
 			L"Save playlist fields and tags, keep this window open.",
-			L"Enregistrer playlist et tags, garder la fenetre.",
+			L"Enregistrer playlist et tags, garder la fenêtre.",
 			L"Salva playlist e tag, tieni aperta.",
 			L"Guardar lista y etiquetas, dejar abierta.",
 			L"재생 목록과 태그를 저장하고 창은 엽니다.",

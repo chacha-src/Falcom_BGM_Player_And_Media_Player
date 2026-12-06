@@ -1,0 +1,53 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Falcom BGM ekranı</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/falcom-main.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/falcom-main.htm">English</a> &nbsp;|&nbsp; <a href="../fr/falcom-main.htm">Français</a> &nbsp;|&nbsp; <a href="../it/falcom-main.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/falcom-main.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/falcom-main.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/falcom-main.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/falcom-main.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/falcom-main.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/falcom-main.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/falcom-main.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/falcom-main.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/falcom-main.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>Falcom BGM ekranı</h1>
+
+<p class="lead">Falcom BGM odaklı ekran, Ys serisi ve Trails serisi gibi BGM'leri "oyunun içinde aktığı gibi" dinlemek içindir. Parçanın sonunda doğal olarak girişten sonraki yere dönen o döngüyü yeniden kurar.</p>
+<h2>Parçayı duyana kadar</h2>
+<ol>
+<li>Ekrandan oyun başlığını seçin. Desteklenen başlıklar <a href="formats.htm">Desteklenen biçimler ve yapıtlar</a> içinde toplanmıştır.</li>
+<li>O oyunun BGM listesi çıkar. Parça adına tıklayınca çalma başlar.</li>
+<li>Liste boşsa veya parça çalmıyorsa <a href="folder-setup.htm">Oyun klasörü ayarı</a>nı gözden geçirin.</li>
+</ol>
+<h2>Döngülü çalmanın işleyişi</h2>
+<p>Oyun BGM'sinde "buraya gelince şuraya dön" konumu bellidir. Bu yazılım her başlığın döngü bilgisini tutar, parçanın sonuna gelince girişi atlayıp doğal konuma döner. Kaç döngüden sonra sonrakine geçileceği de belirtilebilir.</p>
+<p>Döngü konumunu kendiniz ayarlamak isterseniz <a href="details.htm">Çalma ayrıntıları</a> içinde döngünün giriş ve çıkış noktalarını ve sınır solmasını ayarlayabilirsiniz.</p>
+<h2>WAV'a yazma</h2>
+<p>Seçilen parça WAV dosyasına çevrilip kaydedilebilir. Döngü sayısı ve fade-out belirtilebildiği için "iki döngüden sonra yavaşça söner" gibi dinlemesi kolay bir biçime toplanabilir. Adımlar <a href="wav-save.htm">WAV olarak kaydetme</a> içindedir.</p>
+<p>mp3 veya FLAC istiyorsanız medya oynatıcı ekranındaki <a href="export.htm">Ses dışa aktarma</a>yı kullanın.</p>
+<h2>Bu ekrandan açılanlar</h2>
+<ul>
+<li><a href="eq.htm">Ekolayzır ve ortam modelleri</a> — sesin havasını değiştirir</li>
+<li><a href="render.htm">İşleme ayarları</a> — çalma aygıtı ve dil</li>
+<li><a href="folder-setup.htm">Oyun klasörü ayarı</a> — okunacak yeri gösterir</li>
+<li><a href="help-buttons.htm">Her ekranın "?" kullanım kılavuzu</a> — bu ekranın çizimi</li>
+</ul>
+<div class="note"><span class="label">Not</span>
+<p>Brandish 4 ve Gagharv üçlemesi, WAV dosyaları sabit diske kopyalandıktan sonra kullanılır. Klasör adı oyuna göre <code>WAVE</code>, <code>WAVEDV</code>, <code>WAVEDVD</code> gibi değişir.</p>
+</div>
+<div class="tip"><span class="label">İpucu</span>
+<p>Oyun dışı sıradan WAV dosyaları DirectShow ile ele alınır, döngü ve fade-out kullanılamaz. O durumda <a href="mp-overview.htm">Medya oynatıcı ekranı</a>nda dinlemek daha elverişlidir.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="folder-setup.htm">Oyun klasörü ayarı</a></li><li><a href="formats.htm">Desteklenen biçimler ve yapıtlar</a></li><li><a href="wav-save.htm">WAV olarak kaydetme</a></li><li><a href="details.htm">Çalma ayrıntıları</a></li><li><a href="modes.htm">İki ekran kipi</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="modes.htm">İki ekran kipi</a></span>
+<span class="next">Sonraki: <a href="folder-setup.htm">Oyun klasörü ayarı</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

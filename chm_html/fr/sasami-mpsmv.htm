@@ -1,0 +1,71 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .mpsmv — différences par rapport au .mpw2</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommaire</a></div>
+<div class="langbar"><a href="../ja/sasami-mpsmv.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpsmv.htm">English</a> &nbsp;|&nbsp; <b>Français</b> &nbsp;|&nbsp; <a href="../it/sasami-mpsmv.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpsmv.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mpsmv.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mpsmv.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mpsmv.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mpsmv.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mpsmv.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpsmv.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mpsmv.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mpsmv.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mpsmv.htm">Türkçe</a></div>
+
+<h1>SASAMI .mpsmv — différences par rapport au .mpw2</h1>
+
+<p class="lead">Le corps MIDI du .mpsmv, ce sont les instructions de <a href="sasami-mpw2.htm">.mpw2</a> (donc celles de <a href="sasami-mpy.htm">.mpy</a>). Un trailer MPW3 est attaché en fin de fichier, et l'hôte pose un VST tel que HALion sur les parties. Ce n'est pas le fmmidi interne au KPI : le même chemin que <a href="vst-midi.htm">Jouer un .mid avec un VST</a> dans le logiciel.</p>
+<h2>Trailer MPW3</h2>
+<p>Juste après le corps MIDI, la magie <code>MPW3</code>, puis une version u32 (1 ou 2). Ensuite, 32 parties.</p>
+<table class="grid">
+<tr><th>Colonne</th><th>Taille</th><th>Ce qu'il fait</th></tr>
+<tr><td>Chemin</td><td>520 octets</td><td>Chemin VST équivalent à de l'UTF-16. <code>@VST"…"</code> / Tone de la partition.</td></tr>
+<tr><td>prog / msb / lsb / forceCh</td><td>4 octets chacun</td><td><code>@PROG</code> <code>@BANK</code>. forceCh fixe le canal MIDI réel.</td></tr>
+<tr><td>compLen + blob</td><td>4 + variable</td><td>État complet. <code>@VSTSTATEB64</code> (la suite est <code>@VSTSTATEB64+</code>).</td></tr>
+<tr><td>ctrlLen + blob</td><td>4 + variable</td><td>Paramètres seuls. <code>@VSTCTRLB64</code>.</td></tr>
+</table>
+<p>Quand la version est 2 ou plus et qu'il y a des macros, après le trailer : <code>MACR</code> plus le nombre, un nom de 64 wchar, la longueur du corps, le corps. <code>@MACRO name ｛…｝</code> / <code>@CALL name</code>.</p>
+<h2>Effets d'insertion</h2>
+<p><code>@VSTFX slot "path"</code> et <code>@VSTFXSTATEB64 slot</code>. Insert FX de la partition. Le logiciel les pose sur la chaîne VST de la partie (zone étendue de le trailer).</p>
+<h2>Instructions que Composer change du côté du corps</h2>
+<table class="grid">
+<tr><th>Composer</th><th>.mpy/.mpw2</th><th>.mpsmv</th></tr>
+<tr><td><code>@CC n,v</code></td><td>Fait passer le format en .mpsmv</td><td>Reste en cmd41</td></tr>
+<tr><td><code>@MOD @SOFT @SOST @REV @CHO</code></td><td>Fait passer le format en .mpsmv</td><td>cmd41 (CC1/67/66/91/93). N'est pas abaissé vers les cmd6/17/18 classiques</td></tr>
+<tr><td><code>@SVIB @STREM @SPAN</code></td><td>Subdivisé en hauteur, etc.</td><td>Même subdivision (cmd46 n'est pas émis)</td></tr>
+<tr><td><code>@SPORTA</code></td><td>Subdivision</td><td>Même subdivision (cmd47 n'est pas émis)</td></tr>
+<tr><td><code>｛:n … ｝:</code></td><td>Dépliage du texte</td><td>Natif de cmd23/24 (non déplié)</td></tr>
+<tr><td><code>@METER</code> / <code>@TS</code></td><td>Format en .mpsmv</td><td>Pour la grille de la partition (pas une instruction de flux)</td></tr>
+<tr><td>Famille <code>@VST</code></td><td>Le format change</td><td>Vers le trailer</td></tr>
+<tr><td><code>@MACRO</code> / <code>@CALL</code></td><td>Le format change</td><td>Pied MACR. L'appel peut se déplier à la compilation</td></tr>
+</table>
+<h2>Quand Composer choisit .mpsmv</h2>
+<ul>
+<li>Il y a <code>@VST</code>, <code>@VSTSTATEB64</code>, <code>@VSTCTRLB64</code>, <code>@VSTFX</code>.</li>
+<li><code>@METER</code> / <code>@TS</code>。</li>
+<li><code>@MACRO</code> / <code>@CALL</code>。</li>
+<li><code>@CC</code> / <code>@MOD</code> / <code>@SOFT</code> / <code>@SOST</code> / <code>@REV</code> / <code>@CHO</code> (et les alias CHORUS/REVERB).</li>
+<li>Le texte contient un <code>｛:</code> natif.</li>
+<li>Tone de la partition contient un chemin VST.</li>
+</ul>
+<h2>Chemin de lecture</h2>
+<p>Le logiciel lit le trailer, ouvre le VST de chaque partie, et envoie à cette partie les notes équivalentes au SMF. Il n'en fait pas le piano GM du mappeur MIDI. L'échange de <code>kbsasami.vst</code> et de raira=1 sert à midPlayPrefer de la liste (fmmidi du KPI, ou l'hôte VST).</p>
+<h2>B64 de l'interface texte</h2>
+<p>Un long <code>@VSTSTATEB64</code> peut s'afficher en abrégé avec « Replier B64 ». À l'enregistrement et à la compilation, on revient à la ligne complète.</p>
+<div class="tip"><span class="label">Conseil</span>
+<p>Le dictionnaire des numéros d'instruction est <a href="sasami-mpy.htm">tout le .mpy</a>, l'imbrication et les 64 canaux sont <a href="sasami-mpw2.htm">.mpw2</a>, et cette page ne couvre que le trailer et la famille « ne pas déplier ».</p>
+</div>
+<div class="note"><span class="label">À noter</span>
+<p>Le fichier temporaire d'aperçu s'appelle par exemple <code>ogg_sasami_score.mpsmv</code>. S'il ne doit pas rester dans la liste, supprimez-le.</p>
+</div>
+<div class="related"><span class="label">Voir aussi</span><ul><li><a href="sasami-composer.htm">Compositeur « Sasami☆Mi »</a></li><li><a href="sasami-fpy.htm">Commandes SASAMI .fpy (toutes)</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — différences par rapport au .fpy</a></li><li><a href="sasami-mpy.htm">Commandes SASAMI .mpy (toutes)</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — différences par rapport au .mpy</a></li><li><a href="kpi.htm">Étendre les formats avec les plug-ins KPI</a></li><li><a href="formats.htm">Formats pris en charge et titres compatibles</a></li><li><a href="midi-monitor.htm">Moniteur FM/MIDI</a></li><li><a href="vst-midi.htm">Jouer un .mid avec un instrument VST</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Précédent: <a href="sasami-mpw2.htm">SASAMI .mpw2 — différences par rapport au .mpy</a></span>
+<span class="next">Suivant: <a href="games.htm">Les jeux bonus</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommaire</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lecteur « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

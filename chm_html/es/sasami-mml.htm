@@ -1,0 +1,127 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>MML de SASAMI (MICP estándar)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Contenido</a></div>
+<div class="langbar"><a href="../ja/sasami-mml.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mml.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mml.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mml.htm">Italiano</a> &nbsp;|&nbsp; <b>Español</b> &nbsp;|&nbsp; <a href="../ko/sasami-mml.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mml.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mml.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mml.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mml.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mml.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mml.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mml.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mml.htm">Türkçe</a></div>
+
+<h1>MML de SASAMI (MICP estándar)</h1>
+
+<p class="lead">Es la forma de escribir MICP que está en la ayuda SASAMIM.HLP (año 2000) de la versión para Windows de Sasami☆Mi. Aquí se reúnen la escala, las partes, las órdenes normales, la batería y unos ejemplos cortos. @ y $, y la tabla numérica del tono, están en <a href="sasami-mml-ext.htm">Órdenes ampliadas</a>. Qué archivo sale a partir del texto está en <a href="sasami-composer.htm">SASAMI Composer</a>.</p>
+<h2>Escala y duración</h2>
+<p>La octava 1 es la más grave, y la 8 la más aguda. El valor inicial es 4. Si después del nombre de la nota se escribe la duración, solo esa nota pisa a <code>L</code>. <code>C4</code> es lo mismo que <code>L4C</code>.</p>
+<table class="grid">
+<tr><th>Cómo se escribe</th><th>Nota</th></tr>
+<tr><td><code>C</code></td><td>do</td></tr>
+<tr><td><code>C+</code> o <code>D-</code></td><td>do sostenido / re bemol</td></tr>
+<tr><td><code>D</code></td><td>re</td></tr>
+<tr><td><code>D+</code> o <code>E-</code></td><td>re sostenido / mi bemol</td></tr>
+<tr><td><code>E</code></td><td>mi</td></tr>
+<tr><td><code>F</code></td><td>fa</td></tr>
+<tr><td><code>F+</code> o <code>G-</code></td><td>fa sostenido / sol bemol</td></tr>
+<tr><td><code>G</code></td><td>sol</td></tr>
+<tr><td><code>G+</code> o <code>A-</code></td><td>sol sostenido / la bemol</td></tr>
+<tr><td><code>A</code></td><td>la</td></tr>
+<tr><td><code>A+</code> o <code>B-</code></td><td>la sostenido / si bemol</td></tr>
+<tr><td><code>B</code></td><td>si</td></tr>
+</table>
+<p>En la ayuda antigua, la nota de <code>E+</code> (<code>F-</code>) era fa. El Composer de ahora toma <code>+</code> / <code>#</code> como un semitono arriba y <code>-</code> como un semitono abajo, y en MIDI la <code>C</code> de o4 es la nota 60.</p>
+<p>El <code>&amp;</code> justo después de una nota, en la ayuda antigua, pone la puerta al máximo. Si la nota siguiente es de la misma altura, es una ligadura. Ejemplo: con <code>q32</code>, <code>C4&amp;</code> es <code>q64C4q32</code>, y <code>C4&amp;C4</code> es <code>q64C4^8R8q32</code>. En el Composer de ahora, tanto <code>&amp;</code> como <code>^</code> suman la duración a la nota anterior.</p>
+<h2>Partes</h2>
+<p>Con <code>[parte:trabajo]</code> se empieza un canal. El trabajo se puede omitir, y se usa un número libre. El trabajo va de 1 a 63, y el mismo número no se superpone.</p>
+<ul>
+<li>1–16: el puerto A del MIDI.</li>
+<li>17–32: el puerto B del MIDI. En la ayuda antigua, fuera del modo de 32 canales no vale.</li>
+<li>Cuando se superponen notas en la misma parte, se cambia el trabajo y se alinean con el mismo número de parte.</li>
+</ul>
+<pre class="fig">[2:1] C4
+[2:2] E4
+[2:3] G4
+
+[2] C4
+[2] E4
+[2] G4</pre>
+<p>Lo de arriba, en los dos casos, es el acorde do-mi-sol. El Composer de ahora también lee <code>#n</code> (empieza en 1). El comentario va desde <code>;</code> hasta el final de la línea, o es <code>//</code>.</p>
+<h2>Órdenes normales</h2>
+<p>La ayuda antigua las especifica en mayúsculas de medio ancho. El margen y el valor inicial son los de ese texto. A la derecha, si el Composer de texto de ahora lo convierte en evento.</p>
+<table class="grid">
+<tr><th>Orden</th><th>Margen</th><th>Inicial</th><th>Sentido</th><th>Ahora</th></tr>
+<tr><td><code>T n</code></td><td>40～3000</td><td>—</td><td>Tempo. Cuanto mayor, más rápido. No hay cambio relativo, así que para cambiarlo se reescribe.</td><td>Se emite (también vale <code>t</code>)</td></tr>
+<tr><td><code>O n</code></td><td>1～8</td><td>4</td><td>Octava. El sonido del extremo a veces no suena.</td><td>Se emite (también vale <code>o</code>. El 0 también pasa)</td></tr>
+<tr><td><code>L n</code></td><td>1～192</td><td>4</td><td>Duración. Un valor que divida a 192. El tresillo de negras es 4×3, o sea <code>L12</code>.</td><td>Se emite</td></tr>
+<tr><td><code>! n</code></td><td>1～255</td><td>—</td><td>La versión numérica de la duración. La negra vale 48.</td><td>Se descarta solo el texto</td></tr>
+<tr><td><code>R n</code></td><td>1～192</td><td>L</td><td>Silencio. Si se omite, es L. El tresillo también es igual que L.</td><td>La R mayúscula es un silencio. La r minúscula es una espera</td></tr>
+<tr><td><code>^ n</code></td><td>1～192</td><td>L</td><td>Ligadura. Durante n mantiene el estado anterior.</td><td>Alarga la nota anterior</td></tr>
+<tr><td><code>Q</code> / <code>J</code></td><td>—</td><td>—</td><td>Bucle infinito desde Q hasta J.</td><td>Se emite</td></tr>
+<tr><td><code>＞</code></td><td>—</td><td>—</td><td>Sube la octava en 1.</td><td>Se emite</td></tr>
+<tr><td><code>＜</code></td><td>—</td><td>—</td><td>Baja la octava en 1.</td><td>Se emite</td></tr>
+<tr><td><code>P</code></td><td>0～127</td><td>64</td><td>Panorama. 0 izquierda, 64 centro, 127 derecha. Por parte.</td><td>Se emite. El valor secundario de <code>P64:85</code> se descarta</td></tr>
+<tr><td><code>|: n</code> … <code>:|</code></td><td>2～250</td><td>2</td><td>Bucle que ahorra memoria. Se repite las veces indicadas. No sirve para un cambio relativo de tono.</td><td>Se emite</td></tr>
+<tr><td><code>｛: n</code> … <code>｝:</code></td><td>2～250</td><td>2</td><td>Bucle expandido. Los datos crecen tantas veces como la cuenta. El tono relativo va por aquí.</td><td>El clásico se expande. El formato nuevo deja la orden tal cual</td></tr>
+<tr><td><code>(</code> / <code>)</code></td><td>—</td><td>—</td><td>Pedal on / off. Ejemplo <code>(L16CDE8^2.)</code>.</td><td>Se emite (CC64. Igual que <code>@PEDON</code> / <code>@PEDOFF</code>)</td></tr>
+<tr><td><code>q n</code></td><td>1～64</td><td>64</td><td>Puerta. Suena solo n/64 de la nota, y el resto es silencio.</td><td>Se emite (se lee hasta 100)</td></tr>
+<tr><td><code>I n</code></td><td>0～127</td><td>—</td><td>Envío de reverberación GS.</td><td>Se deja como orden</td></tr>
+<tr><td><code>K n</code></td><td>0～127</td><td>—</td><td>Envío de coro GS.</td><td>Se salta la lectura</td></tr>
+<tr><td><code>W</code> / <code>M</code></td><td>—</td><td>—</td><td>Sube o baja la expresión en 1.</td><td>Se salta la lectura</td></tr>
+<tr><td><code>_0</code></td><td>—</td><td>—</td><td>Los 64 caracteres de medio ancho de la línea siguiente son el título.</td><td>El título es <code>TIT"…"</code></td></tr>
+<tr><td><code>_1</code></td><td>—</td><td>—</td><td>El interior de las comillas de la línea siguiente (al principio de la línea, 30 caracteres de medio ancho) es el texto que se muestra. Si pasa de 16 caracteres, se desplaza.</td><td>Se salta la lectura</td></tr>
+</table>
+<div class="note"><span class="label">Nota</span>
+<p>La ayuda antigua prohíbe anidar <code>|:</code> y <code>｛:</code>. El Composer de ahora sí puede anidar. Con 1 nivel es .mpy / .fpy; con 2 niveles o más, .mpw2 / .fpy2. Que <code>＞</code> suba y <code>＜</code> baje es igual que en la ayuda antigua. Es al revés que la orientación de PMD.</p>
+</div>
+<h2>Batería (minúsculas)</h2>
+<p>Son las letras de batería de la ayuda antigua. La duración es la misma que <code>L</code>, y si se omite es L. Si se conoce el número de nota, también se puede escribir con un nombre de nota normal. En la ayuda antigua, <code>s</code> y <code>O3C</code> son lo mismo.</p>
+<table class="grid">
+<tr><th>Letra</th><th>Instrumento</th><th>Ahora</th></tr>
+<tr><td><code>h</code></td><td>Charles cerrado</td><td>Se emite (nota 42)</td></tr>
+<tr><td><code>s</code></td><td>Caja</td><td>Se emite (38)</td></tr>
+<tr><td><code>b</code></td><td>Bombo</td><td>Se emite (36)</td></tr>
+<tr><td><code>o</code></td><td>Charles abierto</td><td>No hay una letra propia (<code>o</code> es la octava)</td></tr>
+<tr><td><code>c</code></td><td>Platillo</td><td>No hay una letra propia (<code>c</code> es do)</td></tr>
+<tr><td><code>l</code></td><td>Tom grave</td><td>No hay una letra propia (<code>l</code> es la duración)</td></tr>
+<tr><td><code>m</code></td><td>Tom medio</td><td>Se salta la lectura</td></tr>
+<tr><td><code>f</code></td><td>Tom agudo</td><td>No hay una letra propia (<code>f</code> es fa)</td></tr>
+<tr><td><code>r</code></td><td>(no está en la tabla antigua)</td><td>En la parte de batería es el ride 51</td></tr>
+</table>
+<p>La indicación de pasar a batería, en la ayuda antigua, es el <code>@D</code> ampliado. Ahora es <code>@DRUM 1</code>, o los MIDI 10 / 26 son la batería predeterminada. El detalle está en la página de órdenes ampliadas.</p>
+<h2>Ejemplos</h2>
+<p>Son los 3 de «solo lo básico» de la ayuda antigua.</p>
+<h3>1 parte, tempo 120, y en negras do re mi fa sol la si do</h3>
+<pre class="fig">[1] T120 L4
+CDEFGAB>C</pre>
+<h3>La misma melodía en bucle infinito</h3>
+<pre class="fig">[1] T120 L4
+Q
+CDEFGAB>C
+J</pre>
+<h3>do-mi-sol para siempre</h3>
+<pre class="fig">[1] T120 L4
+Q
+C
+J
+[1]
+Q
+E
+J
+[1]
+Q
+G
+J</pre>
+<div class="related"><span class="label">Véase también</span><ul><li><a href="sasami-mml-ext.htm">Órdenes ampliadas del MML de SASAMI</a></li><li><a href="sasami-composer.htm">Compositor Sasami☆Mi</a></li><li><a href="sasami-mpy.htm">Órdenes SASAMI .mpy (todas)</a></li><li><a href="sasami-fpy.htm">Órdenes SASAMI .fpy (todas)</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="sasami-files.htm">Qué archivo se obtiene</a></span>
+<span class="next">Siguiente: <a href="sasami-mml-ext.htm">Órdenes ampliadas del MML de SASAMI</a> &#187;</span>
+<span class="up"><a href="index.htm">Contenido</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reproductor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

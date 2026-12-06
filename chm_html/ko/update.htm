@@ -1,0 +1,68 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>업데이트 확인</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">목차</a></div>
+<div class="langbar"><a href="../ja/update.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/update.htm">English</a> &nbsp;|&nbsp; <a href="../fr/update.htm">Français</a> &nbsp;|&nbsp; <a href="../it/update.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/update.htm">Español</a> &nbsp;|&nbsp; <b>한국어</b> &nbsp;|&nbsp; <a href="../zh/update.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/update.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/update.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/update.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/update.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/update.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/update.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/update.htm">Türkçe</a></div>
+
+<h1>업데이트 확인</h1>
+
+<p class="lead">이 프로그램은 시작할 때 새 버전이 나왔는지 조사합니다. 새 것이 있으면 확인 대화 상자가 나옵니다. 「다음부터 묻지 않기」를 켜 두면 다음 시작부터는 내지 않고, 고른 쪽(넣기／넣지 않기)을 사용합니다.</p>
+<h2>언제 조사하는지</h2>
+<ul>
+<li>시작했을 때. 새 버전이 있으면 확인 대화 상자가 나옵니다.</li>
+<li>켠 채로 계속 쓸 때의 정기적인 타이밍. 이쪽은 알림만일 뿐입니다. 연주 중에 마음대로 교체하지는 않습니다.</li>
+<li><a href="render.htm">렌더링 설정</a>의 「업데이트 확인」을 눌렀을 때. 「다음부터 묻지 않기」의 켜기／끄기와 관계없이 새 것이 있으면 같은 대화 상자가 나옵니다.</li>
+</ul>
+<h2>확인 대화 상자</h2>
+<p>예／아니오와 「다음부터 묻지 않기」 확인란이 있습니다. 확인란은 처음부터 켜져 있습니다.</p>
+<ul>
+<li><b>예</b> …… 지금 새 버전을 넣습니다. 확인란이 켜져 있으면 다음 시작에서는 새 버전이 있으면 자동으로 넣습니다.</li>
+<li><b>아니오</b> …… 이번에는 넣지 않습니다. 확인란이 켜져 있으면 다음 시작에서도 넣지 않습니다.</li>
+<li>확인란을 끄고 예／아니오를 하면 다음 시작에서 다시 묻습니다.</li>
+</ul>
+<h2>렌더링 설정에서 바꿉니다</h2>
+<p><a href="render.htm">렌더링 설정</a>의 맨 아래에서 같은 내용을 언제든 바꿀 수 있습니다.</p>
+<ul>
+<li><b>다음부터 묻지 않기</b> …… 끄면 다음 시작에서 다시 확인이 나옵니다.</li>
+<li><b>예／아니오</b> …… 자동으로 넣을지, 넣지 않을지.</li>
+<li><b>업데이트 확인</b> …… 지금 공식 ZIP을 보러 갑니다. 새 버전이 있을 때는 버튼 옆에 「(업데이트 있음)」이 나옵니다.</li>
+</ul>
+<p>연주 중의 정기 확인에서는 다음부터 묻지 않기가 켜져 있어도 자동으로는 넣지 않습니다. 마음대로 교체되면 연주가 멈추기 때문입니다.</p>
+<p>자동 업데이트로 받는 ZIP은 배포 페이지의 <code>oggYSEDbgm09a_uni_avx2_VC2026.zip</code>과 같은 것입니다. 받기에 성공하면 사이트 쪽 다운로드 횟수도 1 늘어납니다. 다만 직전 1일 안에 자동 업데이트로 이미 횟수를 더한 경우에는 늘리지 않습니다.</p>
+<h2>업데이트 때 주의할 것</h2>
+<ul>
+<li><a href="kpi.htm">KPI 플러그인으로 지원 형식 늘리기</a>에서 쓰는 <code>Plugins</code> 폴더의 내용은 그대로 남겨 두십시오.</li>
+<li><a href="live.htm">라이브 방송하기</a>에서 쓰는 <code>ffmpeg.exe</code>도 실행 파일과 같은 장소에 둔 채로 둡니다.</li>
+<li>곡마다 설정이 들어 있는 <code>SongParams.dat</code>는 지우지 마십시오. BPM이나 키, 박자의 위치가 들어 있습니다.</li>
+</ul>
+<h2>지원 OS</h2>
+<p>Windows 11 이후를 지원합니다.</p>
+<h2>작가와 배포처</h2>
+<p>Copyright (C) PrePrayerPower Soft</p>
+<p>배포처는 <code>https://ppp.oohara.jp/</code>입니다.</p>
+<h2>사용하고 있는 것</h2>
+<ul>
+<li>스펙트럼 애널라이저용 FFT: Copyright Takuya OOURA, 1996-2001</li>
+<li>구루민 BGM 루프 테이블: Pokan's Home Page(Falcom 데이터 아카이브 변환 도구 Ver.0.16b)에서 빌렸습니다</li>
+</ul>
+<div class="tip"><span class="label">힌트</span>
+<p>새 버전에서 추가된 기능의 위치를 모를 때는 각 화면의 「?」 버튼에서 조작 가이드를 여는 것이 빠릅니다. <a href="help-buttons.htm">각 화면의 「?」 조작 가이드</a>를 보십시오.</p>
+</div>
+<div class="related"><span class="label">함께 보기</span><ul><li><a href="help-buttons.htm">각 화면의 「?」 조작 가이드</a></li><li><a href="tips.htm">작은 요령</a></li><li><a href="index.htm">Raira 도움말</a></li><li><a href="render.htm">렌더링 설정</a></li><li><a href="kpi.htm">KPI 플러그인으로 지원 형식 늘리기</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 이전: <a href="tips.htm">작은 요령</a></span>
+<span class="up"><a href="index.htm">목차</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">미디어 플레이어 「Raira」 (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>KPI eklentileriyle biçim ekleme</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/kpi.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/kpi.htm">English</a> &nbsp;|&nbsp; <a href="../fr/kpi.htm">Français</a> &nbsp;|&nbsp; <a href="../it/kpi.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/kpi.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/kpi.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/kpi.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/kpi.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/kpi.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/kpi.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/kpi.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/kpi.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/kpi.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>KPI eklentileriyle biçim ekleme</h1>
+
+<p class="lead">Olağan yollarla okunamayan ender ses biçimleri, Kb Media Player için kpi eklentisi konunca bazen çalınabilir. Eski tür kpi ve yeni kpi'nin bir bölümü desteklenir.</p>
+<h2>Nasıl konur</h2>
+<ol>
+<li>Edinilen kpi eklenti dosyası, yürütülebilir dosyayla aynı yerdeki <code>Plugins</code> klasörüne konur.</li>
+<li>Yazılım yeniden başlatılır.</li>
+<li>Eklenti listesi (kpi listesi) açılıp kullanılacak eklenti doğrulanır.</li>
+<li>Desteklenen biçimdeki dosya çalınmayı denensin.</li>
+</ol>
+<h2>kpi listesinin kullanımı</h2>
+<ul>
+<li>Uzantı metni yazılınca liste orada daralır. "mid" yazılınca yalnızca MIDI türü eklentiler kalır.</li>
+<li>Kutunun durumu parça biriminde saklanır. "Bu parça bu eklentiyle okunsun" diye belirtilebilir.</li>
+</ul>
+<h2>Gövde x64. 32 bit eklenti ogghost32</h2>
+<p>Oynatıcı gövdesi x64'tür. Bit sayısı farklı taraf (32 bit KPI veya VST, Winamp / XMPlay / AIMP giriş eklentisi) x86 IPC'ye emanet edilir. Proje adı KpiHost32, dosya <code>ogghost32.exe</code>dir. Yürütülebilir dosyayla aynı yere koyun. 64 bit eklentiyi gövde doğrudan okur. <a href="vst.htm">VST ana bilgisayarıyla çalgı çalma</a> da aynı ayrımdır. Bit sayısının hızlı bakışı <a href="datasheet.htm">Destek veri sayfası</a>nda da yazılıdır.</p>
+<h2>kbsasami (Sasami☆Mi)</h2>
+<p>Sasami parçalarını KPI <code>kbsasami</code> çalar. FM (.fpy / .fpy2) <a href="midi-monitor.htm">FM/MIDI izleyici</a>nin FM yanı, MIDI (.mpy / .mpw2 / .mpsmv) aynı pencerenin MIDI yanıdır. Ses verisi (<code>programs.txt</code> ile <code>xg.wopn</code> / <code>gs.wopn</code>) eklentiyle aynı yere konur. Yalnızca kpi olup wopn yoksa başlangıçtaki değiştirmede eklenir.</p>
+<p>Parçanın kuruluşu <a href="sasami-composer.htm">Beste "Sasami☆Mi"</a>, kaydedilen tür <a href="sasami-files.htm">Hangi dosya oluşur</a> içindedir.</p>
+<h2>İnce ayar isteyen eklentiler</h2>
+<ul>
+<li><b>KPI ver5 özel parametre ayarı</b> …… yeni tür eklentinin ince ayarıdır.</li>
+<li><b>fmpmd.kpi PVI yol ayarı</b> …… ek veri dosyasının yerini bildirir.</li>
+</ul>
+<h2>Yazarken dikkat</h2>
+<p>kpi ile çalan parçanın süresi bazen bilinmez. <a href="export.htm">Ses dışa aktarma (WAV / mp3 / FLAC)</a>deki "Süre (saniye)"ye yazmak istediğiniz saniyeyi girin.</p>
+<div class="tip"><span class="label">İpucu</span>
+<p>Önce gövdenin desteklediği biçim olup olmadığını <a href="formats.htm">Desteklenen biçimler ve yapıtlar</a> ile doğrulayın. Gövde okuyorsa eklenti gerekmez.</p>
+</div>
+<div class="note"><span class="label">Not</span>
+<p>kpi eklentileri üçüncü kişilerce yapılır. İyi çalışmayan eklenti de vardır. Çalışmazsa o biçimin eklentisini başkasıyla değiştirip deneyin.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="formats.htm">Desteklenen biçimler ve yapıtlar</a></li><li><a href="vst.htm">VST ana bilgisayarıyla çalgı çalma</a></li><li><a href="export.htm">Ses dışa aktarma (WAV / mp3 / FLAC)</a></li><li><a href="render.htm">İşleme ayarları</a></li><li><a href="tips.htm">Küçük incelikler</a></li><li><a href="sasami-composer.htm">Beste "Sasami☆Mi"</a></li><li><a href="midi-monitor.htm">FM/MIDI izleyici</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="mirror.htm">İkinci bir hoparlöre aynı anda gönderme</a></span>
+<span class="next">Sonraki: <a href="render.htm">İşleme ayarları</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

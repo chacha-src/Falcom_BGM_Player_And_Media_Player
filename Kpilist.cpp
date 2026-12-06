@@ -70,7 +70,7 @@ BOOL CKpiHelpDlg::OnInitDialog()
 		L"Przewodnik listy wtyczek", L"Eklenti listesi kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 
@@ -157,10 +157,10 @@ void CKpiHelpDlg::OnPaint()
 		L"أي مكان تحت مجلد exe (نفس مسح KPI؛ ليس Plugins فقط).",
 		L"Куда угодно под папкой exe (тот же обход, что KPI; не только Plugins).",
 		L"Überall unter dem exe-Ordner (gleiche Rekursion wie KPI; nicht nur Plugins).",
-		L"Em qualquer lugar sob a pasta exe (mesma varredura do KPI; nao so Plugins).",
+		L"Em qualquer lugar sob a pasta exe (mesma varredura do KPI; não so Plugins).",
 		L"Overal onder de exe-map (zelfde scan als KPI; niet alleen Plugins).",
 		L"Gdziekolwiek pod folderem exe (ten sam skan co KPI; nie tylko Plugins).",
-		L"exe klasoru altinda her yer (KPI ile ayni tarama; sadece Plugins degil)."));
+		L"exe klasoru altinda her yer (KPI ile aynı tarama; sadece Plugins degil)."));
 	y += lh + 4;
 	y = CCC_GdiHelpDrawSoftDemoPair(dc, L, y, rc.Width() - L * 2, min(140, max(112, rc.Height() / 5)),
 		CCC_HELPDEMO_KLIST);
@@ -242,7 +242,7 @@ void CKpiHelpDlg::OnPaint()
 		L"· Leading dot optional. Separate multiple with space, comma or /",
 		L"· Point initial optionnel. Séparez par espace, virgule ou /",
 		L"· Punto iniziale opzionale. Separare con spazio, virgola o /",
-		L"· Punto inicial opcional. Separe con espacio, coma o /",
+		L"· Punto inicial opciónal. Separe con espacio, coma o /",
 		L"· 앞의 . 유무는 무관. 여러 개는 공백·,·/ 로 구분",
 		L"· 前导点可选。多个用空格、逗号或 / 分隔",
 		L"· النقطة الأولى اختيارية. افصل بمسافة أو , أو /",
@@ -253,7 +253,7 @@ void CKpiHelpDlg::OnPaint()
 		L"· Kropka na początku opcjonalna. Oddziel spacją, przecinkiem lub /",
 		L"· Baştaki . isteğe bağlı. Birden fazlasını boşluk, , veya / ile ayırın")); y += lh + 4;
 
-	title(L, y, LL14(L"情報と設定", L"Info and settings", L"Infos et reglages", L"Info e impostazioni",
+	title(L, y, LL14(L"情報と設定", L"Info and settings", L"Infos et réglages", L"Info e impostazioni",
 		L"Info y ajustes", L"정보와 설정", L"信息与设置", L"المعلومات والإعدادات",
 		L"Сведения и настройки", L"Info und Einstellungen", L"Info e ajustes", L"Info en instellingen",
 		L"Informacje i ustawienia", L"Bilgi ve ayarlar"));
@@ -261,7 +261,7 @@ void CKpiHelpDlg::OnPaint()
 	body(L, y, LL14(
 		L"・一覧の下に、モジュール情報（説明・拡張子・GUID など取れるもの）と設定が出ます",
 		L"· Below the list: module info (whatever can be read) and settings",
-		L"· Sous la liste : infos du module (ce qui est lisible) et reglages",
+		L"· Sous la liste : infos du module (ce qui est lisible) et réglages",
 		L"· Sotto l'elenco: info modulo (cio che si legge) e impostazioni",
 		L"· Bajo la lista: info del modulo (lo que se pueda leer) y ajustes",
 		L"· 목록 아래에 모듈 정보(읽을 수 있는 것)와 설정",
@@ -276,7 +276,7 @@ void CKpiHelpDlg::OnPaint()
 	body(L, y, LL14(
 		L"・チェックは真偽。値の列は常に編集でき、打つたびに保存されます。ファイルと候補は右クリック。KPI設定画面と同じ保存先です",
 		L"· Checkbox is bool. The value column stays editable and saves as you type. Right-click for files and choices. Same store as the KPI settings screen",
-		L"· Case = booleen. La colonne valeur reste editable et s'enregistre a la frappe. Clic droit : fichier ou choix",
+		L"· Case = booleen. La colonne valeur reste editable et s'enregistre à la frappe. Clic droit : fichier ou choix",
 		L"· Casella = bool. La colonna valore resta modificabile e salva mentre si digita. Tasto destro: file o scelte",
 		L"· Casilla = bool. La columna valor sigue editable y guarda al escribir. Clic derecho: archivo o lista",
 		L"· 확인란은 참/거짓. 값 열은 항상 편집되고 입력 즉시 저장. 파일·후보는 우클릭",
@@ -286,8 +286,8 @@ void CKpiHelpDlg::OnPaint()
 		L"· Kontrollkaestchen = Bool. Wertspalte bleibt editierbar und speichert beim Tippen. Rechtsklick: Datei oder Auswahl",
 		L"· Caixa = bool. A coluna valor fica editavel e grava ao digitar. Direito: ficheiro ou lista",
 		L"· Vakje = bool. Waardekolom blijft bewerkbaar en slaat op tijdens typen. Rechtsklik: bestand of keuzes",
-		L"· Pole = bool. Kolumna wartosci zostaje edytowalna i zapisuje przy wpisywaniu. Prawy: plik lub lista",
-		L"· Kutu dogru/yanlis. Deger sutunu hep duzenlenir ve yazarken kaydolur. Sag tik: dosya veya liste")); y += lh;
+		L"· Pole = bool. Kolumna wartości zostaje edytowalna i zapisuje przy wpisywaniu. Prawy: plik lub lista",
+		L"· Kutu dogru/yanlis. Değer sutunu hep duzenlenir ve yazarken kaydolur. Sag tik: dosya veya liste")); y += lh;
 	body(L, y, LL14(
 		L"・kbsasami の raira はこのアプリでは常に 1 です（変更できません）",
 		L"· kbsasami raira is always 1 in this app (locked)",
@@ -494,7 +494,7 @@ BOOL CKpilist::OnInitDialog()
 	if (m_infoLbl.GetSafeHwnd())
 		m_infoLbl.SetWindowText(LL14(L"情報", L"Info", L"Infos", L"Info", L"Info", L"정보", L"信息", L"معلومات", L"Сведения", L"Info", L"Info", L"Info", L"Informacje", L"Bilgi"));
 	if (m_cfgLbl.GetSafeHwnd())
-		m_cfgLbl.SetWindowText(LL14(L"設定", L"Settings", L"Reglages", L"Impostazioni", L"Ajustes", L"설정", L"设置", L"إعدادات", L"Настройки", L"Einstellungen", L"Ajustes", L"Instellingen", L"Ustawienia", L"Ayarlar"));
+		m_cfgLbl.SetWindowText(LL14(L"設定", L"Settings", L"Réglages", L"Impostazioni", L"Ajustes", L"설정", L"设置", L"إعدادات", L"Настройки", L"Einstellungen", L"Ajustes", L"Instellingen", L"Ustawienia", L"Ayarlar"));
 	m_help.SetWindowText(L"?");
 	m_help.SetFlat(TRUE);
 	m_help.SetGradation(RGB(255, 245, 220), RGB(240, 210, 160), 0, TRUE);
@@ -1164,7 +1164,7 @@ void CKpilist::Init()
 		m_cfg.SetExtendedStyle(m_cfg.GetExtendedStyle() | LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES | LVS_EX_CHECKBOXES);
 		m_cfg.ModifyStyle(0, LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS);
 		m_cfg.SetAeroMode(FALSE);
-		m_cfg.InsertColumn(0, LL14(L"設定", L"Setting", L"Reglage", L"Impostazione", L"Ajuste", L"설정", L"设置", L"إعداد", L"Параметр", L"Einstellung", L"Ajuste", L"Instelling", L"Ustawienie", L"Ayar"), LVCFMT_LEFT, 140, 0);
+		m_cfg.InsertColumn(0, LL14(L"設定", L"Setting", L"Réglage", L"Impostazione", L"Ajuste", L"설정", L"设置", L"إعداد", L"Параметр", L"Einstellung", L"Ajuste", L"Instelling", L"Ustawienie", L"Ayar"), LVCFMT_LEFT, 140, 0);
 		m_cfg.InsertColumn(1, LL14(L"値", L"Value", L"Valeur", L"Valore", L"Valor", L"값", L"值", L"القيمة", L"Значение", L"Wert", L"Valor", L"Waarde", L"Wartość", L"Değer"), LVCFMT_LEFT, 240, 0);
 		m_cfg.SetLiveEditColumn(1);
 	}

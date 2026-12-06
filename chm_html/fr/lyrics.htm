@@ -1,0 +1,63 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Afficher les paroles</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommaire</a></div>
+<div class="langbar"><a href="../ja/lyrics.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/lyrics.htm">English</a> &nbsp;|&nbsp; <b>Français</b> &nbsp;|&nbsp; <a href="../it/lyrics.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/lyrics.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/lyrics.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/lyrics.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/lyrics.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/lyrics.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/lyrics.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/lyrics.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/lyrics.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/lyrics.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/lyrics.htm">Türkçe</a></div>
+
+<h1>Afficher les paroles</h1>
+
+<p class="lead">Chargez un fichier de paroles minuté (.lrc) : les paroles suivent le morceau. Même sans fichier sous la main, on peut en chercher un en ligne.</p>
+<h2>Placer le fichier de paroles</h2>
+<p>Le plus simple : un <code>.lrc</code> du même nom, dans le même dossier que le morceau.</p>
+<pre class="fig">Music\
+  ├ 01 - Volonté d'argent.ogg
+  └ 01 - Volonté d'argent.lrc   ← même nom</pre>
+<h2>Récupérer en ligne</h2>
+<ol>
+<li>Pendant que le morceau joue, lancez la récupération des paroles.</li>
+<li>Des candidats sont cherchés chez LRCLib, NetEase et d'autres.</li>
+<li>S'il y en a, ils sont chargés et servent tout de suite à l'affichage.</li>
+</ol>
+<p>Sans un titre et un artiste corrects, on trouve mal. Les remettre d'abord en ordre dans <a href="tags.htm">Modifier les balises</a> augmente les chances.</p>
+<h2>Deux façons d'afficher</h2>
+<dl>
+<dt>Le panneau de paroles dans le lecteur</dt>
+<dd>Dans le lecteur multimédia, les paroles défilent comme au karaoké. Voir <a href="mp-lyrics-panel.htm">Panneau de paroles dans le lecteur</a>.</dd>
+<dt>Fenêtre de paroles</dt>
+<dd>Fenêtre indépendante, que l'on peut garder toujours au premier plan. Elle retient l'opacité, le nombre de lignes, la police et la position : pratique pour ne voir que les paroles pendant un autre travail. Clic droit sur le « ▾ » à côté du bouton Paroles pour l'ouvrir.</dd>
+</dl>
+<h2>Corriger le décalage</h2>
+<p>Si les paroles sont en avance ou en retard sur le son, on décale tous les instants d'un coup.</p>
+<ul>
+<li>±10 ms — pour un rattrapage fin.</li>
+<li>±50 ms — pour un décalage ordinaire.</li>
+<li>±100 ms — quand le décalage est net.</li>
+<li>Une fois que cela tombe juste, on enregistre dans le fichier. La fois suivante, c'est déjà aligné.</li>
+</ul>
+<h2>Le lien avec la barre de position</h2>
+<p>L'instant de chaque ligne chargée apparaît sur la barre de position en fin trait cyan. Un clic saute au début de la ligne : passer « au refrain du couplet 2 » est immédiat. Ces traits servent aussi de repère pour poser un A-B. Voir <a href="mp-seek.htm">Lire la barre de position</a>.</p>
+<div class="tip"><span class="label">Conseil</span>
+<p>Pour que les paroles se lisent bien, <a href="acrylic.htm">Affichage acrylique et menus contextuels</a> permet de passer à une police plus grande et plus lisible. Cela change vraiment la lecture.</p>
+</div>
+<div class="note"><span class="label">À noter</span>
+<p>Des paroles en texte ordinaire, sans instants, ne peuvent pas s'aligner sur le défilement. Avec un <code>.lrc</code> minuté, la fonction donne tout ce qu'elle a.</p>
+</div>
+<div class="related"><span class="label">Voir aussi</span><ul><li><a href="mp-lyrics-panel.htm">Le panneau de paroles dans le lecteur</a></li><li><a href="mp-seek.htm">Lire la barre de position</a></li><li><a href="tags.htm">Modifier les balises</a></li><li><a href="tools.htm">Les outils fournis</a></li><li><a href="acrylic.htm">Affichage acrylique et menus contextuels</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Précédent: <a href="protools.htm">Outils pour mettre le son en forme</a></span>
+<span class="next">Suivant: <a href="analyzer.htm">Analyseur de forme d'onde et de spectre</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommaire</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lecteur « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

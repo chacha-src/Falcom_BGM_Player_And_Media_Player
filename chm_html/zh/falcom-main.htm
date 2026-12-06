@@ -1,0 +1,53 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Falcom BGM 界面</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/falcom-main.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/falcom-main.htm">English</a> &nbsp;|&nbsp; <a href="../fr/falcom-main.htm">Français</a> &nbsp;|&nbsp; <a href="../it/falcom-main.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/falcom-main.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/falcom-main.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/falcom-main.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/falcom-main.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/falcom-main.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/falcom-main.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/falcom-main.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/falcom-main.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/falcom-main.htm">Türkçe</a></div>
+
+<h1>Falcom BGM 界面</h1>
+
+<p class="lead">Falcom BGM 专用界面用来按「游戏里播放时的样子」收听伊苏系列、轨迹系列等的 BGM。它再现曲目结束时自然回到前奏之后的那种循环。</p>
+<h2>听到曲子之前的步骤</h2>
+<ol>
+<li>在界面中选择游戏标题。支持的标题汇总在 <a href="formats.htm">支持格式与支持标题</a>。</li>
+<li>会列出该游戏的 BGM。单击曲名即开始播放。</li>
+<li>若列表为空或曲子不响，请复查 <a href="folder-setup.htm">游戏文件夹设置</a>。</li>
+</ol>
+<h2>循环播放的原理</h2>
+<p>游戏 BGM 规定了「播放到这里就回到那里」的位置。本软件带有各标题的循环信息，因此播到曲末时会跳过前奏，回到自然的位置。也可以指定循环多少次再进入下一首。</p>
+<p>若想自己调整循环位置，可在 <a href="details.htm">播放详情</a> 中设置循环的入点、出点以及边界淡化。</p>
+<h2>导出为 WAV</h2>
+<p>可以把选中的曲子转换成 WAV 文件保存。可以指定循环次数和淡出，从而整理成「循环两次后再慢慢消失」这种好听的形式。步骤见 <a href="wav-save.htm">保存为 WAV</a>。</p>
+<p>若需要 mp3 或 FLAC，请使用媒体播放器界面的 <a href="export.htm">音频导出</a>。</p>
+<h2>从这个界面可以打开的内容</h2>
+<ul>
+<li><a href="eq.htm">均衡器与环境模型</a> — 改变声音的气氛</li>
+<li><a href="render.htm">渲染设置</a> — 播放设备与语言</li>
+<li><a href="folder-setup.htm">游戏文件夹设置</a> — 告诉它读取位置</li>
+<li><a href="help-buttons.htm">各界面的「？」操作指南</a> — 本界面的图解</li>
+</ul>
+<div class="note"><span class="label">注意</span>
+<p>Brandish 4 与卡卡布三部曲需要先把 WAV 文件复制到硬盘再使用。文件夹名因游戏而异，例如 <code>WAVE</code>、<code>WAVEDV</code>、<code>WAVEDVD</code>。</p>
+</div>
+<div class="tip"><span class="label">提示</span>
+<p>游戏以外的普通 WAV 文件按 DirectShow 处理，不能使用循环和淡出。这种情况下用 <a href="mp-overview.htm">媒体播放器界面</a> 来听更方便。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="folder-setup.htm">游戏文件夹设置</a></li><li><a href="formats.htm">支持格式与支持标题</a></li><li><a href="wav-save.htm">保存为 WAV</a></li><li><a href="details.htm">播放详情</a></li><li><a href="modes.htm">两种界面模式</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="modes.htm">两种界面模式</a></span>
+<span class="next">下一页: <a href="folder-setup.htm">游戏文件夹设置</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

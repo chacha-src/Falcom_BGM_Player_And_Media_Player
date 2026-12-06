@@ -431,7 +431,7 @@ void itiran::OnDblclkList1()
 BOOL itiran::OnInitDialog()
 {
 	CCustomBlurDialogBase::OnInitDialog();
-	SetWindowText(LL14(L"空の軌跡 Second Chapter", L"Trails in the Sky Second Chapter", L"Les Sentiers du Ciel Second Chapitre", L"Trails in the Sky Second Chapter", L"Trails in the Sky Second Chapter", L"하늘의 궤적 Second Chapter", L"空之轨迹 Second Chapter", L"Trails in the Sky Second Chapter", L"Trails in the Sky Second Chapter", L"Trails in the Sky Second Chapter", L"Trails in the Sky Second Chapter", L"Trails in the Sky Second Chapter", L"Trails in the Sky Second Chapter", L"Trails in the Sky Second Chapter"));
+	SetWindowText(LL14(L"空の軌跡 Second Chapter", L"Trails in the Sky Second Chapter", L"Les Sentiers du Ciel Second Chapter", L"I Sentieri del Cielo Second Chapter", L"Senderos del Cielo Second Chapter", L"하늘의 궤적 Second Chapter", L"空之轨迹 Second Chapter", L"مسارات السماء Second Chapter", L"Тропы в Небе Second Chapter", L"Himmelsleitern Second Chapter", L"Trilhas no Céu Second Chapter", L"Paden in de Hemel Second Chapter", L"Szlaki w Niebie Second Chapter", L"Gökyüzü Patikaları Second Chapter"));
 	SetDlgItemText(IDOK, LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 
 	// TODO: この位置に初期化の補足処理を追加してください

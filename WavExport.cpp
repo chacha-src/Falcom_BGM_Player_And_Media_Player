@@ -211,7 +211,7 @@ BOOL CWeHelpDlg::OnInitDialog()
 		L"Przewodnik eksportu WAV", L"WAV dışa aktarma kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 
@@ -359,7 +359,7 @@ void CWeHelpDlg::OnPaint()
 		L"空闲时可关闭取消（导出进行中请等待完成）。",
 		L"الإغلاق يلغي عند الخمول (انتظر إن كان التصدير جارياً).",
 		L"Закрыть отменяет в простое (дождитесь при экспорте).",
-		L"Schliessen bricht im Leerlauf ab (bei Export warten).",
+		L"Schließen bricht im Leerlauf ab (bei Export warten).",
 		L"Fechar cancela em espera (aguarde se exportar).",
 		L"Sluiten annuleert in rust (wacht bij export).",
 		L"Zamknij anuluje w bezczynności (poczekaj przy eksporcie).",
@@ -842,7 +842,7 @@ void CWavExport::OnBnClickedWavExportBrowse()
 		L"Arquivos WAV (*.wav)|*.wav|Todos os arquivos (*.*)|*.*||",
 		L"WAV-bestanden (*.wav)|*.wav|Alle bestanden (*.*)|*.*||",
 		L"Pliki WAV (*.wav)|*.wav|Wszystkie pliki (*.*)|*.*||",
-		L"WAV dosyalari (*.wav)|*.wav|Tum dosyalar (*.*)|*.*||"));
+		L"WAV dosyaları (*.wav)|*.wav|Tüm dosyalar (*.*)|*.*||"));
 	if (fd.DoModal() == IDOK) {
 		m_path.SetWindowText(fd.GetPathName());
 	}
@@ -885,7 +885,7 @@ void CWavExport::OnBnClickedWavExportExec()
 			? CString(LL14(L"フォルダを指定してください", L"Please specify folder", L"Veuillez specifier le dossier", L"Specificare la cartella",
 				L"Especifique la carpeta", L"폴더를 지정하세요", L"请指定文件夹", L"يرجى تحديد المجلد",
 				L"Укажите папку", L"Bitte Ordner angeben", L"Especifique a pasta", L"Geef map op",
-				L"Podaj folder", L"Klasor belirtin"))
+				L"Podaj folder", L"Klasör belirtin"))
 			: CString(LL14(L"ファイル名を指定してください", L"Please specify file name", L"Veuillez specifier le nom du fichier",
 				L"Specificare il nome del file", L"Especifique el nombre del archivo", L"파일 이름을 지정하세요", L"请指定文件名",
 				L"يرجى تحديد اسم الملف", L"Укажите имя файла", L"Bitte Dateinamen angeben", L"Especifique o nome do arquivo",

@@ -1,0 +1,116 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>附加：旧机器音源</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/cemu.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/cemu.htm">English</a> &nbsp;|&nbsp; <a href="../fr/cemu.htm">Français</a> &nbsp;|&nbsp; <a href="../it/cemu.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/cemu.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/cemu.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/cemu.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/cemu.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/cemu.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/cemu.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/cemu.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/cemu.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/cemu.htm">Türkçe</a></div>
+
+<h1>附加：旧机器音源</h1>
+
+<p class="lead">这是从媒体播放器界面播放面向旧电脑和街机基板的音乐数据（多半是 zip 合集）的附加内容。它不是用来运行游戏画面的，而是在这个播放器里只播放<b>声音</b>。和普通曲子一样，可以使用播放列表、进度条和均衡器。</p>
+<h2>这是什么</h2>
+<p>旧机器在电脑本体或游戏基板里带有「发出声音的零件」。这个附加内容模仿那些零件的动作，让当时的曲子能从扬声器里出来。它和画面上的迷宫、竞速、战术是另一格，更接近「另一种播放方式」。</p>
+<ul>
+<li>游戏本身不会运行。只有声音。</li>
+<li>这与从 Falcom 作品的安装文件夹读取 BGM（<a href="folder-setup.htm">游戏文件夹设置</a>）是另一条路径。</li>
+<li>把支持的合集放进播放列表后，会带上标记和曲名，并可以播放。</li>
+<li>CPU 和音源的表，只收录现在已经确认能够发声的 zip。<a href="cemu-pc98.htm">PC-98</a>、<a href="cemu-pc88.htm">PC-88</a>、<a href="cemu-x68k.htm">X68000</a>、<a href="cemu-x1.htm">X1</a>、<a href="cemu-msx.htm">MSX</a>、<a href="cemu-fm7.htm">FM-7</a>、<a href="cemu-pcat.htm">PC/AT</a>、<a href="cemu-arcade.htm">街机</a>。</li>
+</ul>
+<h2>需要准备的东西</h2>
+<ol>
+<li>与可执行文件（如 oggYSEDbgm）相同的位置要有 <code>arcdata.zip</code>。这是用来查「哪一份合集面向哪一种机器」的一览。没有它，即使下载了 zip 也无法确定是哪首曲子。</li>
+<li>同样要在可执行文件附近有 <code>data</code> 文件夹，里面有按机器分开的存放处（例如 <code>data\pc98</code>、<code>data\x68k</code>、<code>data\roms</code>）。</li>
+<li>把装有想听的曲子的 zip 放进那个存放处。已经在里面的，直接拖出来也可以。</li>
+</ol>
+<p>文件夹名大致是下面这些意思。不必全部齐备，手头有的部分就可以听。</p>
+<table class="grid">
+<tr><th>文件夹的例子</th><th>是哪种机器的声音</th></tr>
+<tr><td><a href="cemu-pc98.htm">pc98 / pc9821</a></td><td>PC-9800。FM TOWNS 里目录为 pc98vx 的曲子也在这里</td></tr>
+<tr><td><a href="cemu-pc88.htm">pc88 / pc88va</a></td><td>PC-8800。VA 是 V30</td></tr>
+<tr><td><a href="cemu-x68k.htm">x68k</a></td><td>X68000。68000 与 OPM</td></tr>
+<tr><td><a href="cemu-fm7.htm">fm7</a></td><td>FM-7（PSG）与 FM77AV（OPN）</td></tr>
+<tr><td><a href="cemu-msx.htm">msx</a> / <a href="cemu-x1.htm">x1</a> / <a href="cemu-pcat.htm">pc</a></td><td>MSX、X1、DOS 电脑（PC/AT）</td></tr>
+<tr><td><a href="cemu-arcade.htm">roms</a></td><td>街机基板的声音</td></tr>
+</table>
+<div class="note"><span class="label">注意</span>
+<p>街机的 <code>roms</code> 格式是混在一起的。即使列在一览里，也有还不能发出声音的。不响时，请把它理解为该标题还不在这个附加内容的对象之内。</p>
+</div>
+<h2>怎样听</h2>
+<ol>
+<li>打开媒体播放器界面。</li>
+<li>从资源管理器把 zip 拖放到播放列表，或双击已经在列表里的行。</li>
+<li>曲子开始就是成功。一个 zip 里有多首时，会带上曲号或名字排列出来。</li>
+</ol>
+<p>播放中可以使用和其他音乐相同的工具。</p>
+<ul>
+<li>用 <a href="mp-seek.htm">怎样看进度条</a> 移动位置</li>
+<li>用 <a href="eq.htm">均衡器与环境模型</a> 改变音色的偏好</li>
+<li><a href="tempo-pitch.htm">改变速度与音高</a></li>
+<li>用 <a href="export.htm">音频导出（WAV / mp3 / FLAC）</a> 留成文件</li>
+<li>用 <a href="analyzer.htm">波形与频率分析器</a> 或 <a href="midi-monitor.htm">MIDI 监视器</a> 看状况（按演奏方式，MIDI 监视器有时会动）</li>
+</ul>
+<h2>选择演奏方式（内置的声音／MIDI）</h2>
+<p>有的标题可以选择下面这样的演奏方式。右键单击播放列表的行，会出现声音种类的项目。</p>
+<dl>
+<dt>用内置的声音芯片来演奏</dt>
+<dd>这是接近当时电脑或基板的、电子音本身的响法。标记上有时会带 <code>[OPNA]</code>、<code>[OPN]</code>、<code>[OPM]</code> 等。名字像零件的昵称，不记住也没有关系。想要「有游戏味道的电子音」时用这个。</dd>
+<dt>用 MIDI 来演奏</dt>
+<dd>这是把曲子的指示作为 MIDI 送出，用 <a href="vst-midi.htm">.mid 用 VST 音源播放</a> 或 KPI 的音源来听的路径。标记是 <code>[MIDI]</code>。想用软件音源的音色来听，或想和乐谱、监视器一起用时，适合这个。</dd>
+</dl>
+<p>哪一种能用，每个标题都不同。不能选择时，意思是该标题只有一种演奏方式。切换之后，若正在听的曲子属于同一份合集，会自动重新听一次。</p>
+<div class="tip"><span class="label">提示</span>
+<p>拿不准时，请先按默认来听。喜欢电子音就用内置；想更柔和，或想更换音源，就用 MIDI。这样选择往往就够了。</p>
+</div>
+<h2>与 Falcom BGM 的不同</h2>
+<table class="grid">
+<tr><th>项目</th><th>Falcom BGM 界面一带</th><th>这个附加内容</th></tr>
+<tr><td>主要材料</td><td>游戏安装位置里的文件</td><td><code>data</code> 以下的 zip 合集</td></tr>
+<tr><td>目的</td><td>带循环地听作品的曲子</td><td>原样品味旧机器的声音</td></tr>
+<tr><td>界面</td><td>也可以使用标题列表的专用界面</td><td>以媒体播放器的播放列表为中心</td></tr>
+<tr><td>设置</td><td><a href="folder-setup.htm">游戏文件夹设置</a></td><td><code>arcdata.zip</code> 与 <code>data</code> 文件夹</td></tr>
+</table>
+<h2>不顺利的时候</h2>
+<dl>
+<dt>下载了 zip 也不响，或出现错误</dt>
+<dd>请确认可执行文件旁边是否有 <code>arcdata.zip</code>，以及合集的名字是否与一览相符。改了名的 zip，或只换了里面内容的，有时无法确定。</dd>
+<dt>只响一瞬间就停下／无声</dt>
+<dd>试着切换演奏方式（内置／MIDI）。是 MIDI 时，也请看 <a href="render.htm">渲染设置</a> 里对音源的偏好，以及 VST／KPI 是否准备好。</dd>
+<dt>街机的曲子完全不出来</dt>
+<dd>可能是这个附加内容还不支持的基板。从电脑一类（PC-98 或 X68000 等）开始试，会比较容易明白。</dd>
+<dt>退出或换曲时变得不稳定</dt>
+<dd>先停止播放再关闭窗口比较安全。更新到最新版后，释放方面的问题有时已经修好。也请看 <a href="update.htm">检查更新</a>。</dd>
+</dl>
+<div class="note"><span class="label">注意</span>
+<p>这个附加内容并不保证「所有旧软件都能响」。即使在一览里，也有不出声的，或只能走到中途的。能玩的范围会随版本扩大。</p>
+</div>
+<div class="tip"><span class="label">提示</span>
+<p>和普通的音乐文件一样，可以排在播放列表里，试无缝播放和交叉淡化的气氛。不过曲子怎样结束每个标题都不同，因此循环的感觉取决于 <a href="details.htm">播放详情</a> 和曲子本身的写法。</p>
+</div>
+<h2>致谢</h2>
+<p>这个附加内容在声音方面，使用了下面这些成果。还有这里列不全的。感谢各位作者。</p>
+<ul>
+<li>Neko Project II / np2kai（NP2 developer team）— PC-98 系的 CPU 方面</li>
+<li>Musashi（Karl Stenerud）— 68000 系的 CPU 方面</li>
+<li>fmgen（cisc）— FM 音源方面</li>
+<li>ymfm（Aaron Giles）— YM 系声音芯片方面</li>
+<li>MAME 以及各位作者的成果（声音芯片、CPU 等。许多是 BSD 一类）</li>
+<li>曲子的一览数据参照了 hoot 系的目录格式</li>
+</ul>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="games.htm">附加小游戏</a></li><li><a href="formats.htm">支持格式与支持标题</a></li><li><a href="cemu-pc98.htm">CEmu：PC-98</a></li><li><a href="cemu-pc88.htm">CEmu：PC-88</a></li><li><a href="cemu-arcade.htm">CEmu：街机</a></li><li><a href="playlist.htm">使用播放列表</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="race.htm">附加：空中竞速</a></span>
+<span class="next">下一页: <a href="tactics.htm">正统战术「Raira X」</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

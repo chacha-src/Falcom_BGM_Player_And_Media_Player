@@ -1,0 +1,74 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>.mid를 VST 음원으로 울리기</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">목차</a></div>
+<div class="langbar"><a href="../ja/vst-midi.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/vst-midi.htm">English</a> &nbsp;|&nbsp; <a href="../fr/vst-midi.htm">Français</a> &nbsp;|&nbsp; <a href="../it/vst-midi.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/vst-midi.htm">Español</a> &nbsp;|&nbsp; <b>한국어</b> &nbsp;|&nbsp; <a href="../zh/vst-midi.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/vst-midi.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/vst-midi.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/vst-midi.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/vst-midi.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/vst-midi.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/vst-midi.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/vst-midi.htm">Türkçe</a></div>
+
+<h1>.mid를 VST 음원으로 울리기</h1>
+
+<p class="lead">재생 목록에 넣은 .mid(나 .midi / .kar / .rmi)를 SOUND Canvas VA나 S-YXG50 같은 VST 음원으로 울릴 수 있습니다. 실시간으로 건반을 치는 <a href="vst.htm">VST 호스트로 음원 울리기</a>와는 별개로, 「곡 파일을 VST로 연주한다」를 위한 설정입니다.</p>
+<div class="shot">
+<img src="../img/vst-host.png" alt="VST 호스트에서의 MIDI 입력과 파트">
+<p class="cap">VST 호스트에서의 MIDI 입력과 파트</p>
+</div>
+<h2>준비(렌더링 설정)</h2>
+<ol>
+<li><a href="render.htm">렌더링 설정</a>을 엽니다.</li>
+<li>「MIDI 재생」에서 <b>VST 우선</b>을 고릅니다(KPI 우선인 채로는 VST 쪽이 되지 않습니다).</li>
+<li>「GS VST」에 GS용 음원(SC-VA 등)의 파일이나 폴더를 지정합니다.</li>
+<li>「XG VST」에 XG용 음원(S-YXG50 등)을 지정합니다.</li>
+<li>필요하면 「다시」로 플러그인을 다시 찾습니다. 「VST 플러그인을 검색하고 있습니다…」라는 대기 화면이 나올 수 있습니다.</li>
+</ol>
+<h2>GS와 XG 중 어느 쪽이 쓰이는가</h2>
+<ul>
+<li>곡 안에 <b>XG System On</b>(XG 재설정)이 있으면 → <b>XG VST</b></li>
+<li>그것이 없으면 → <b>GS VST</b></li>
+<li>한쪽만 지정되어 있으면 지정한 쪽으로 GS도 XG도 재생합니다.</li>
+<li>둘 다 비어 있으면 Windows의 MIDI 출력이 됩니다. 음원이 없으므로 이 플레이어 쪽에서는 무음이지만, 곡은 끝까지 진행합니다.</li>
+</ul>
+<h2>32파트(Port A / Port B)</h2>
+<p>32파트 곡은 앞 16파트와 뒤 16파트를 서로 다른 음원으로 울립니다. 드럼이 어느 파트인지는 곡의 지정에 따릅니다. <a href="midi-monitor.htm">MIDI 모니터</a>의 A01–A16 / B01–B16도 같은 나눔입니다.</p>
+<h2>재생해 봅니다</h2>
+<ol>
+<li>.mid 파일을 재생 목록에 넣습니다.</li>
+<li>두 번 클릭(또는 재생)합니다.</li>
+<li>배너에 <code>file:mid VST (32)</code>나 <code>file:mid VST (64)</code>처럼 나오면 VST를 거쳐 울리고 있습니다. VST가 없으면 <code>file:mid MIDI Mapper</code>가 됩니다.</li>
+<li>재생(또는 <a href="crossfade.htm">연속 재생 크로스페이드</a>의 미리 읽기)이 시작되면 재생 목록의 표시에 초록 <b>LR</b>(등)이 붙습니다. MIDI는 헤더만으로는 채널을 알 수 없으므로 연 뒤에 확정됩니다.</li>
+</ol>
+<p>연주 시간은 템포 변화도 포함하여 냅니다. 곡 뒤에 여운이 조금 남을 수 있습니다.</p>
+<h2>연주 모습을 봅니다</h2>
+<p>울리는 도중에 <a href="midi-monitor.htm">MIDI 모니터</a>를 열면 32파트의 음색·음량·효과를 실시간으로 볼 수 있습니다. <a href="pianoroll.htm">피아노 롤로 소리 보기</a>와 나란히 두면 편리합니다.</p>
+<h2>본체는 x64, 플러그인 쪽의 차이는 ogghost32</h2>
+<p>플레이어 본체는 x64입니다. 64bit VST(SC-VA x64 등)는 본체가 직접 읽고, 32bit VST만 x86 IPC를 일으킵니다. 프로젝트 이름은 KpiHost32, 파일 이름은 <code>ogghost32.exe</code>입니다. 실행 파일과 같은 위치에 두십시오. 「호스트를 열지 못했습니다」가 나오면 먼저 그것의 유무를 봅니다. <a href="kpi.htm">KPI 플러그인으로 지원 형식 늘리기</a>와 같은 구조입니다.</p>
+<h2>VST 호스트와의 차이</h2>
+<table class="grid">
+<tr><th></th><th>이 페이지(.mid 재생)</th><th>VST 호스트</th></tr>
+<tr><td>목적</td><td>재생 목록의 SMF를 울립니다</td><td>건반에서 실시간으로 울립니다</td></tr>
+<tr><td>여는 방법</td><td>렌더링 설정의 GS/XG VST</td><td>하단의 「VST」 버튼</td></tr>
+<tr><td>설정의 위치</td><td>GS VST / XG VST / VST 우선</td><td>배선 캔버스와 프리셋</td></tr>
+</table>
+<div class="tip"><span class="label">힌트</span>
+<p>프로젝트 폴더에 .mid가 없으면 「MIDI를 찾을 수 없습니다. 같은 폴더에 .mid를 내보내십시오.」가 나올 수 있습니다.</p>
+</div>
+<div class="note"><span class="label">참고</span>
+<p>「VST MIDI를 열지 못했습니다.」가 나오면 지정한 DLL의 경로, 32비트와 64비트의 불일치, <code>ogghost32.exe</code>의 유무를 차례로 확인하십시오.</p>
+</div>
+<div class="related"><span class="label">함께 보기</span><ul><li><a href="render.htm">렌더링 설정</a></li><li><a href="midi-monitor.htm">FM/MIDI 모니터</a></li><li><a href="vst.htm">VST 호스트로 음원 울리기</a></li><li><a href="kpi.htm">KPI 플러그인으로 지원 형식 늘리기</a></li><li><a href="playlist.htm">재생 목록 사용</a></li><li><a href="crossfade.htm">연속 재생 크로스페이드</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 이전: <a href="vst.htm">VST 호스트로 음원 울리기</a></span>
+<span class="next">다음: <a href="remote.htm">스마트폰이나 PC에서 조작</a> &#187;</span>
+<span class="up"><a href="index.htm">목차</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">미디어 플레이어 「Raira」 (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

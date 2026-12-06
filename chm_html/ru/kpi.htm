@@ -1,0 +1,58 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Больше форматов через плагины KPI</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Содержание</a></div>
+<div class="langbar"><a href="../ja/kpi.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/kpi.htm">English</a> &nbsp;|&nbsp; <a href="../fr/kpi.htm">Français</a> &nbsp;|&nbsp; <a href="../it/kpi.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/kpi.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/kpi.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/kpi.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/kpi.htm">العربية</a> &nbsp;|&nbsp; <b>Русский</b> &nbsp;|&nbsp; <a href="../de/kpi.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/kpi.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/kpi.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/kpi.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/kpi.htm">Türkçe</a></div>
+
+<h1>Больше форматов через плагины KPI</h1>
+
+<p class="lead">Редкий звуковой формат, который обычно не читается, иногда начинает играть, если поставить плагин kpi для Kb Media Player. Поддерживаются старый тип kpi и часть новых.</p>
+<h2>Как поставить</h2>
+<ol>
+<li>Положите полученный файл плагина kpi в папку <code>Plugins</code> рядом с исполняемым файлом.</li>
+<li>Запустите программу заново.</li>
+<li>Откройте список плагинов (список kpi) и проверьте нужный.</li>
+<li>Попробуйте воспроизвести файл подходящего формата.</li>
+</ol>
+<h2>Как пользоваться списком kpi</h2>
+<ul>
+<li>Если вписать текст расширения, список тут же сужается. Набрали «mid» — остались только плагины семейства MIDI.</li>
+<li>Состояние флажка хранится по каждой композиции. Можно указать: «эту композицию читать этим плагином».</li>
+</ul>
+<h2>Программа — x64. Плагин 32 бит — это ogghost32</h2>
+<p>Сам плеер — x64. Сторону другой разрядности (KPI и VST 32 бит, входные плагины Winamp / XMPlay / AIMP) берёт на себя IPC x86. Имя проекта — KpiHost32, файл — <code>ogghost32.exe</code>. Положите его рядом с исполняемым файлом. Плагины 64 бит программа читает прямо. <a href="vst.htm">Звуки через VST-хост</a> делятся так же. Краткая таблица разрядностей есть и в <a href="datasheet.htm">Сводной таблице поддержки</a>.</p>
+<h2>kbsasami (Sasami☆Mi)</h2>
+<p>Композиции Sasami играет KPI <code>kbsasami</code>. FM (.fpy / .fpy2) — сторона FM <a href="midi-monitor.htm">монитора FM/MIDI</a>, MIDI (.mpy / .mpw2 / .mpsmv) — сторона MIDI того же окна. Данные тембров (<code>programs.txt</code> и <code>xg.wopn</code> / <code>gs.wopn</code>) кладут туда же, где плагин. Если есть только kpi, а wopn нет, файл добавляется при подмене на запуске.</p>
+<p>Как сочинять — в <a href="sasami-composer.htm">Композиторе Sasami☆Mi</a>, какой вид сохранится — в <a href="sasami-files.htm">Какой файл получится</a>.</p>
+<h2>Плагины, которым нужна тонкая настройка</h2>
+<ul>
+<li><b>Параметры только для KPI ver5</b> — тонкие настройки плагина нового типа.</li>
+<li><b>Путь PVI для fmpmd.kpi</b> — указывает, где лежат дополнительные файлы данных.</li>
+</ul>
+<h2>На что смотреть при экспорте</h2>
+<p>У композиции, которая звучит через kpi, длина иногда неизвестна. Впишите нужные секунды в «Длительность (секунды)» на странице <a href="export.htm">Экспорт звука (WAV / mp3 / FLAC)</a>.</p>
+<div class="tip"><span class="label">Совет</span>
+<p>Сначала проверьте в <a href="formats.htm">Форматах и играх</a>, умеет ли программа этот формат сама. Если умеет, плагин не нужен.</p>
+</div>
+<div class="note"><span class="label">Примечание</span>
+<p>Плагины kpi пишут сторонние авторы. Некоторые работают плохо. Если не заводится, попробуйте другой плагин того же формата.</p>
+</div>
+<div class="related"><span class="label">См. также</span><ul><li><a href="formats.htm">Форматы и игры</a></li><li><a href="vst.htm">Звуки через VST-хост</a></li><li><a href="export.htm">Экспорт звука (WAV / mp3 / FLAC)</a></li><li><a href="render.htm">Параметры вывода</a></li><li><a href="tips.htm">Мелочи, которые стоит знать</a></li><li><a href="sasami-composer.htm">Композитор Sasami☆Mi</a></li><li><a href="midi-monitor.htm">Монитор FM/MIDI</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Назад: <a href="mirror.htm">Второй выход звука</a></span>
+<span class="next">Далее: <a href="render.htm">Параметры вывода</a> &#187;</span>
+<span class="up"><a href="index.htm">Содержание</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Медиаплеер «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

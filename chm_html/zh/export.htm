@@ -1,0 +1,67 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>音频导出（WAV / mp3 / FLAC）</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/export.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/export.htm">English</a> &nbsp;|&nbsp; <a href="../fr/export.htm">Français</a> &nbsp;|&nbsp; <a href="../it/export.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/export.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/export.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/export.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/export.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/export.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/export.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/export.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/export.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/export.htm">Türkçe</a></div>
+
+<h1>音频导出（WAV / mp3 / FLAC）</h1>
+
+<p class="lead">从播放列表的右键菜单「音频导出」打开。可以用选项卡切换 WAV / mp3 / FLAC。它会先做成无压缩的声音，必要时再压缩，因此无论哪种格式，选项都相同。</p>
+<h2>先导出一首</h2>
+<ol>
+<li>在播放列表中选中曲子，从右键菜单打开「音频导出」。</li>
+<li>在上方的选项卡中选择格式（WAV / mp3 / FLAC）。</li>
+<li>决定循环次数和淡出。</li>
+<li>指定保存位置后执行。</li>
+</ol>
+<h2>整理长度的选项</h2>
+<dl>
+<dt>循环次数</dt>
+<dd>对像游戏 BGM 那样带循环的曲子，决定重复多少次再结束。</dd>
+<dt>淡出</dt>
+<dd>让结尾一点点变小，直至消失。即使在循环中途切断，也不会显得不自然。</dd>
+<dt>对齐开头的无声</dt>
+<dd>把曲子开头无声的长度对齐。过长的无声会切掉；过短时则补上无声，直到指定的秒数。连着听的时候，间隔会更舒服。</dd>
+<dt>采样</dt>
+<dd>可以保持音源原样，也可以选择 44.1 / 48 / 88.2 / 96 / 192 kHz 等。</dd>
+<dt>长度（秒）</dt>
+<dd>用于长度未知的音源，例如用 <a href="kpi.htm">用 KPI 插件增加支持格式</a> 播放的曲子。</dd>
+</dl>
+<h2>标签与封面</h2>
+<ul>
+<li>用「复制标签和封面」，可以继承原曲的信息。</li>
+<li>也可以在这里另外指定标题、艺人、专辑和封面。</li>
+<li>想在导出前把标签整理好时，见 <a href="tags.htm">编辑标签</a>。</li>
+</ul>
+<h2>把演奏中的变化反映到文件</h2>
+<p>勾选「应用提示执行」后，在 <a href="prompt.htm">用演奏提示推动曲子</a> 里写好的变化，会原样反映到导出的声音上。速度和效果随时间变化的声音，可以原样做成文件。</p>
+<h2>用交叉淡化合成一个文件</h2>
+<p>选中多首时可以使用。按顺序把曲子接成一个文件，并在曲与曲之间用指定的秒数平滑交叉。也可以从右键菜单的「交叉淡化导出」启动。</p>
+<p>若只想在听的时候衔接、并不生成文件，用 <a href="crossfade.htm">连续播放交叉淡化</a> 更省事。</p>
+<h2>用混音叠在一起</h2>
+<p>这也是多选时的选项。指定同时叠放的曲子数量，以及每首的音量比例（%），合成一个文件。与交叉淡化一起使用时，下一首会在指定的秒数内进入刚空出来的位置，因此不会中断。</p>
+<div class="tip"><span class="label">提示</span>
+<p>事先定好导出声音的上限，就可以防止破音。见 <a href="protools.htm">整理声音的工具</a> 的导出限制器。想把很多曲子的音量拉齐时，<a href="tools.htm">各种附属工具</a> 的「音量标准化批处理」很方便。</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>即使是很长的 WAV，也可以一直写完，而不会在中途损坏。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="wav-save.htm">保存为 WAV</a></li><li><a href="crossfade.htm">连续播放交叉淡化</a></li><li><a href="protools.htm">整理声音的工具</a></li><li><a href="tags.htm">编辑标签</a></li><li><a href="prompt.htm">用演奏提示推动曲子</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="tags.htm">编辑标签</a></span>
+<span class="next">下一页: <a href="wav-save.htm">保存为 WAV</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="nl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .mpw2 — de verschillen ten opzichte van .mpy</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhoud</a></div>
+<div class="langbar"><a href="../ja/sasami-mpw2.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpw2.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpw2.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpw2.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpw2.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mpw2.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mpw2.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mpw2.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mpw2.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mpw2.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpw2.htm">Português</a> &nbsp;|&nbsp; <b>Nederlands</b> &nbsp;|&nbsp; <a href="../pl/sasami-mpw2.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mpw2.htm">Türkçe</a></div>
+
+<h1>SASAMI .mpw2 — de verschillen ten opzichte van .mpy</h1>
+
+<p class="lead">De stroomcommando’s van .mpw2 hebben dezelfde nummers als <a href="sasami-mpy.htm">Commando’s van .mpy</a>. Wat verschilt, is het begin van het bestand en de spoortabel, en dat geneste loops behouden kunnen blijven. VST en macro’s zijn <a href="sasami-mpsmv.htm">.mpsmv</a>.</p>
+<h2>Verschil in de kop</h2>
+<ul>
+<li>Vooraan <code>EE EE EE CR LF</code> en ASCII <code>SASAMI MPY Ver2.2</code>.</li>
+<li>De spoortabel begint op 0x200: een 24-bit-adres plus 1 byte part. Hoogstens 64 stuks.</li>
+<li>0x82 = dualPort (bij 1 leeft cmd38, dat poort 2 gebruikt). 0x83 = 1 (wide).</li>
+<li>De titel staat op dezelfde plek als bij .mpy, 0x160.</li>
+</ul>
+<h2>Wat in de stroom niet verandert</h2>
+<p>Het sprongdoel van cmd10 / cmd24 is hetzelfde 16-bit absoluut (0x1xxx) als bij .mpy. Alleen de spoortabel is 24-bit. Leest u dit als 24-bit, dan gaat de loop stuk.</p>
+<h2>Geneste loops</h2>
+<p>De stapel van cmd23/24 is hoogstens 16 niveaus. Is de nesting van <code>|:n</code> 2 niveaus of meer, dan maakt Composer er <b>.mpw2</b> van. Bij maar 1 niveau blijft het .mpy, en klinkt het hetzelfde.</p>
+<h2>Dubbele poort</h2>
+<p>cmd38 stuurt dat spoor en wat erna komt naar poort 2. Is kop 0x82 gelijk aan 0, dan gaat poort 2 niet open. <code>[port:ch]</code> in de tekst hoort hierbij.</p>
+<h2>Wanneer Composer .mpw2 kiest</h2>
+<ul>
+<li>Bij MIDI is de loopnesting ≥ 2.</li>
+<li>Er is geen VST / <code>@CC</code> / native <code>｛:</code> / <code>@MACRO</code>.</li>
+<li>Opslaan vanuit de partituur met meer dan 32 kanalen of dual port.</li>
+</ul>
+<p><code>@SVIB</code> / <code>@STREM</code> / <code>@SPAN</code> / <code>@SPORTA</code> worden ook in .mpw2 uitgevouwen naar klassieke commando’s. De speler kan cmd46/47 lezen, Composer stuurt ze niet uit.</p>
+<div class="tip"><span class="label">Tip</span>
+<p>De geluidsbron voor de omzetting naar SMF (55map / 88map / XG enzovoort) is bij .mpy en bij .mpw2 dezelfde <code>kbsasami.midimode</code>.</p>
+</div>
+<div class="related"><span class="label">Zie ook</span><ul><li><a href="sasami-composer.htm">Componeren met Sasami☆Mi</a></li><li><a href="sasami-fpy.htm">SASAMI-commando’s van .fpy (allemaal)</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — de verschillen ten opzichte van .fpy</a></li><li><a href="sasami-mpy.htm">SASAMI-commando’s van .mpy (allemaal)</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — de verschillen ten opzichte van .mpw2</a></li><li><a href="kpi.htm">Meer formaten via KPI-plug-ins</a></li><li><a href="formats.htm">Ondersteunde formaten en titels</a></li><li><a href="midi-monitor.htm">FM/MIDI-monitor</a></li><li><a href="vst-midi.htm">Een .mid laten klinken met een VST-geluidsbron</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Vorige: <a href="sasami-mpy.htm">SASAMI-commando’s van .mpy (allemaal)</a></span>
+<span class="next">Volgende: <a href="sasami-mpsmv.htm">SASAMI .mpsmv — de verschillen ten opzichte van .mpw2</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhoud</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Mediaspeler „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

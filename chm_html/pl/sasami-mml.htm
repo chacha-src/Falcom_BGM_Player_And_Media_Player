@@ -1,0 +1,127 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI MML (standard MICP)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Spis treści</a></div>
+<div class="langbar"><a href="../ja/sasami-mml.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mml.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mml.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mml.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mml.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mml.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mml.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mml.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mml.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mml.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mml.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mml.htm">Nederlands</a> &nbsp;|&nbsp; <b>Polski</b> &nbsp;|&nbsp; <a href="../tr/sasami-mml.htm">Türkçe</a></div>
+
+<h1>SASAMI MML (standard MICP)</h1>
+
+<p class="lead">To zapis MICP z pomocy SASAMIM.HLP (rok 2000) windowsowej „Sasami☆Mi”. Zebrano tu stopnie, partie, polecenia standardowe, perkusję i krótkie próbki. @ i $, oraz tabela liczb wysokości, są w <a href="sasami-mml-ext.htm">Poleceniach rozszerzonych</a>. Jaki plik powstanie z tekstu: <a href="sasami-composer.htm">SASAMI Composer</a>.</p>
+<h2>Stopień i długość</h2>
+<p>Oktawa 1 jest najniższa, 8 najwyższa. Wartość początkowa to 4. Długość napisana po nazwie dźwięku nadpisuje <code>L</code> tylko dla tego dźwięku. <code>C4</code> jest tym samym co <code>L4C</code>.</p>
+<table class="grid">
+<tr><th>Zapis</th><th>Dźwięk</th></tr>
+<tr><td><code>C</code></td><td>do</td></tr>
+<tr><td><code>C+</code> albo <code>D-</code></td><td>do♯ / re♭</td></tr>
+<tr><td><code>D</code></td><td>re</td></tr>
+<tr><td><code>D+</code> albo <code>E-</code></td><td>re♯ / mi♭</td></tr>
+<tr><td><code>E</code></td><td>mi</td></tr>
+<tr><td><code>F</code></td><td>fa</td></tr>
+<tr><td><code>F+</code> albo <code>G-</code></td><td>fa♯ / sol♭</td></tr>
+<tr><td><code>G</code></td><td>sol</td></tr>
+<tr><td><code>G+</code> albo <code>A-</code></td><td>sol♯ / la♭</td></tr>
+<tr><td><code>A</code></td><td>la</td></tr>
+<tr><td><code>A+</code> albo <code>B-</code></td><td>la♯ / si♭</td></tr>
+<tr><td><code>B</code></td><td>si</td></tr>
+</table>
+<p>Stara pomoc notowała, że <code>E+</code> (<code>F-</code>) to fa. Obecny Composer traktuje <code>+</code> / <code>#</code> jako półton w górę, a <code>-</code> jako półton w dół, i w MIDI <code>C</code> oktawy o4 to nuta 60.</p>
+<p><code>&amp;</code> zaraz po nucie w starej pomocy ustawia bramkę na maksimum. Gdy następny dźwięk ma tę samą wysokość, to łuk. Przykład: przy <code>q32</code> zapis <code>C4&amp;</code> to <code>q64C4q32</code>, a <code>C4&amp;C4</code> to <code>q64C4^8R8q32</code>. W obecnym Composerze i <code>&amp;</code>, i <code>^</code> dodają długość poprzedniej nuty.</p>
+<h2>Partia</h2>
+<p>Kanał zaczynasz przez <code>[partia:obszar]</code>. Obszar da się pominąć i wtedy używany jest wolny numer. Obszary są od 1 do 63 i ten sam numer się nie nakłada.</p>
+<ul>
+<li>1–16 to port A MIDI.</li>
+<li>17–32 to port B MIDI. W starej pomocy poza trybem 32 kanałów są nieważne.</li>
+<li>Gdy nakładasz dźwięki na tę samą partię, zmieniasz obszar i układasz ten sam numer partii.</li>
+</ul>
+<pre class="fig">[2:1] C4
+[2:2] E4
+[2:3] G4
+
+[2] C4
+[2] E4
+[2] G4</pre>
+<p>Powyższe to w obu przypadkach akord do-mi-sol. Obecny Composer czyta też <code>#n</code> (od 1). Komentarz jest od <code>;</code> do końca wiersza albo przez <code>//</code>.</p>
+<h2>Polecenia standardowe</h2>
+<p>Stara pomoc wymaga wielkich liter połówkowych. Zakres i wartość początkowa są według tego zapisu. Prawa krawędź mówi, czy obecny Composer tekstu robi z tego zdarzenie.</p>
+<table class="grid">
+<tr><th>Polecenie</th><th>Zakres</th><th>Początek</th><th>Znaczenie</th><th>Teraz</th></tr>
+<tr><td><code>T n</code></td><td>40～3000</td><td>—</td><td>Tempo. Im większe, tym szybciej. Nie ma zmiany względnej, więc przy zmianie piszesz od nowa.</td><td>Wychodzi (dozwolone też <code>t</code>)</td></tr>
+<tr><td><code>O n</code></td><td>1～8</td><td>4</td><td>Oktawa. Dźwięk na krańcu czasem nie zagra.</td><td>Wychodzi (dozwolone też <code>o</code>. Przechodzi też 0)</td></tr>
+<tr><td><code>L n</code></td><td>1～192</td><td>4</td><td>Długość. Wartość podzielna przez 192. Triola ćwierćnuty to 4×3, czyli <code>L12</code>.</td><td>Wychodzi</td></tr>
+<tr><td><code>! n</code></td><td>1～255</td><td>—</td><td>Liczbowa wersja długości. Ćwierćnuta to 48.</td><td>Odrzuca tylko litery</td></tr>
+<tr><td><code>R n</code></td><td>1～192</td><td>L</td><td>Pauza. Przy pominięciu jest L. Triola tak samo jak L.</td><td>Wielkie R to pauza. Małe r to czekanie</td></tr>
+<tr><td><code>^ n</code></td><td>1～192</td><td>L</td><td>Łuk. Przez n trzyma poprzedni stan.</td><td>Przedłuża poprzednią nutę</td></tr>
+<tr><td><code>Q</code> / <code>J</code></td><td>—</td><td>—</td><td>Pętla wieczna od Q do J.</td><td>Wychodzi</td></tr>
+<tr><td><code>＞</code></td><td>—</td><td>—</td><td>Podnosi oktawę o 1.</td><td>Wychodzi</td></tr>
+<tr><td><code>＜</code></td><td>—</td><td>—</td><td>Obniża oktawę o 1.</td><td>Wychodzi</td></tr>
+<tr><td><code>P</code></td><td>0～127</td><td>64</td><td>Panorama. 0 lewo, 64 środek, 127 prawo. Osobno dla partii.</td><td>Wychodzi. Wartość dodatkową <code>P64:85</code> odrzuca</td></tr>
+<tr><td><code>|: n</code> … <code>:|</code></td><td>2～250</td><td>2</td><td>Pętla oszczędzająca pamięć. Powtarza zadaną liczbę razy. Nie pasuje do względnej zmiany wysokości.</td><td>Wychodzi</td></tr>
+<tr><td><code>｛: n</code> … <code>｝:</code></td><td>2～250</td><td>2</td><td>Pętla rozwijana. Dane rosną o liczbę powtórzeń. Względna wysokość idzie tędy.</td><td>Klasyczne rozwija. Nowy format zostawia polecenie</td></tr>
+<tr><td><code>(</code> / <code>)</code></td><td>—</td><td>—</td><td>Pedał on / off. Przykład <code>(L16CDE8^2.)</code>.</td><td>Wychodzi (CC64. To samo co <code>@PEDON</code> / <code>@PEDOFF</code>)</td></tr>
+<tr><td><code>q n</code></td><td>1～64</td><td>64</td><td>Bramka. Gra n/64 nuty, a reszta to pauza.</td><td>Wychodzi (czyta do 100)</td></tr>
+<tr><td><code>I n</code></td><td>0～127</td><td>—</td><td>Send pogłosu GS.</td><td>Zostawia jako polecenie</td></tr>
+<tr><td><code>K n</code></td><td>0～127</td><td>—</td><td>Send chorusa GS.</td><td>Pomija</td></tr>
+<tr><td><code>W</code> / <code>M</code></td><td>—</td><td>—</td><td>Podnosi albo obniża ekspresję o 1.</td><td>Pomija</td></tr>
+<tr><td><code>_0</code></td><td>—</td><td>—</td><td>Następny wiersz, 64 znaki połówkowe, to tytuł.</td><td>Tytuł to <code>TIT"…"</code></td></tr>
+<tr><td><code>_1</code></td><td>—</td><td>—</td><td>Treść w cudzysłowie następnego wiersza (od początku wiersza, 30 znaków połówkowych) to tekst pokazywany. Powyżej 16 znaków przewija się.</td><td>Pomija</td></tr>
+</table>
+<div class="note"><span class="label">Uwaga</span>
+<p>Stara pomoc zabrania zagnieżdżać <code>|:</code> i <code>｛:</code>. Obecny Composer umie zagnieżdżać. 1 poziom to .mpy / .fpy, od 2 poziomów .mpw2 / .fpy2. <code>＞</code> podnosi, a <code>＜</code> obniża, tak jak w starej pomocy. Kierunek jest odwrotny niż w PMD.</p>
+</div>
+<h2>Perkusja (małe litery)</h2>
+<p>To litery perkusji ze starej pomocy. Długość jest taka jak <code>L</code>, a przy pominięciu jest L. Gdy znasz numer nuty, da się napisać zwykłą nazwą dźwięku. Stara pomoc traktuje <code>s</code> i <code>O3C</code> jako to samo.</p>
+<table class="grid">
+<tr><th>Litera</th><th>Instrument</th><th>Teraz</th></tr>
+<tr><td><code>h</code></td><td>Hi-hat (zamknięty)</td><td>Wychodzi (nuta 42)</td></tr>
+<tr><td><code>s</code></td><td>Werbel</td><td>Wychodzi (38)</td></tr>
+<tr><td><code>b</code></td><td>Stopa</td><td>Wychodzi (36)</td></tr>
+<tr><td><code>o</code></td><td>Otwarty hi-hat</td><td>Nie ma osobnej litery (<code>o</code> to oktawa)</td></tr>
+<tr><td><code>c</code></td><td>Talerz</td><td>Nie ma osobnej litery (<code>c</code> to do)</td></tr>
+<tr><td><code>l</code></td><td>Tom niski</td><td>Nie ma osobnej litery (<code>l</code> to długość)</td></tr>
+<tr><td><code>m</code></td><td>Tom średni</td><td>Pomija</td></tr>
+<tr><td><code>f</code></td><td>Tom wysoki</td><td>Nie ma osobnej litery (<code>f</code> to fa)</td></tr>
+<tr><td><code>r</code></td><td>(nie ma w starej tabeli)</td><td>W partii perkusji ride 51</td></tr>
+</table>
+<p>Wskazanie, że to perkusja, w starej pomocy to rozszerzone <code>@D</code>. Teraz jest <code>@DRUM 1</code>, albo MIDI 10 / 26 jest domyślną perkusją. Szczegóły na stronie poleceń rozszerzonych.</p>
+<h2>Próbki</h2>
+<p>To 3 przykłady „tylko podstawy” ze starej pomocy.</p>
+<h3>1 partia, tempo 120, ćwierćnutami do re mi fa sol la si do</h3>
+<pre class="fig">[1] T120 L4
+CDEFGAB>C</pre>
+<h3>Ta sama melodia w pętli wiecznej</h3>
+<pre class="fig">[1] T120 L4
+Q
+CDEFGAB>C
+J</pre>
+<h3>Do-mi-sol w nieskończoność</h3>
+<pre class="fig">[1] T120 L4
+Q
+C
+J
+[1]
+Q
+E
+J
+[1]
+Q
+G
+J</pre>
+<div class="related"><span class="label">Zobacz też</span><ul><li><a href="sasami-mml-ext.htm">Polecenia rozszerzone SASAMI MML</a></li><li><a href="sasami-composer.htm">Kompozytor „Sasami☆Mi”</a></li><li><a href="sasami-mpy.htm">Polecenia SASAMI .mpy (wszystkie)</a></li><li><a href="sasami-fpy.htm">Polecenia SASAMI .fpy (wszystkie)</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Wstecz: <a href="sasami-files.htm">Jaki powstanie plik</a></span>
+<span class="next">Dalej: <a href="sasami-mml-ext.htm">Polecenia rozszerzone SASAMI MML</a> &#187;</span>
+<span class="up"><a href="index.htm">Spis treści</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Odtwarzacz „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

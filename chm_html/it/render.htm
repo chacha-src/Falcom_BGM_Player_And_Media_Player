@@ -1,0 +1,86 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="it">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Impostazioni di rendering</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommario</a></div>
+<div class="langbar"><a href="../ja/render.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/render.htm">English</a> &nbsp;|&nbsp; <a href="../fr/render.htm">Français</a> &nbsp;|&nbsp; <b>Italiano</b> &nbsp;|&nbsp; <a href="../es/render.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/render.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/render.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/render.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/render.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/render.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/render.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/render.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/render.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/render.htm">Türkçe</a></div>
+
+<h1>Impostazioni di rendering</h1>
+
+<p class="lead">Le impostazioni di rendering sono la schermata che decide le fondamenta di questo programma. «Non esce il suono», «il suono si interrompe», «voglio i caratteri più grandi»: di solito si risolve qui.</p>
+<h2>L'uscita del suono</h2>
+<dl>
+<dt>Dispositivo di riproduzione</dt>
+<dd>Scegli da quali casse o cuffie far uscire il suono. Se non esce nulla, controlla prima qui.</dd>
+<dt>Buffer</dt>
+<dd>È la quantità di suono che tieni da parte. Se la aumenti, si interrompe meno; se la riduci, la reazione è più rapida. Se il suono si spezza a scatti, prova ad aumentarlo.</dd>
+<dt>Profondità di bit</dt>
+<dd>È la finezza dell'uscita. Sono supportati anche il sovracampionamento di frequenza e profondità di bit, e l'uscita multicanale.</dd>
+</dl>
+<h2>Dispositivo del microfono</h2>
+<p>Il dispositivo di registrazione usato dal mix del microfono di <a href="wav-save.htm">Salvare in WAV</a> si sceglie qui.</p>
+<h2>Questioni di visualizzazione</h2>
+<dl>
+<dt>Lingua</dt>
+<dd>Si sceglie fra 14 lingue: giapponese, inglese, francese, italiano, spagnolo, coreano, cinese, arabo, russo, tedesco, portoghese, olandese, polacco e turco.</dd>
+<dt>Carattere</dt>
+<dd>Puoi cambiare i caratteri della schermata. Adattali a una dimensione leggibile.</dd>
+<dt>Modalità della scala dell'analizzatore di spettro</dt>
+<dd>È il modo di prendere la scala della visualizzazione delle frequenze. Cambia l'aspetto di <a href="analyzer.htm">Analizzatore di forma d'onda e spettro</a>.</dd>
+</dl>
+<h2>Associazione dei file</h2>
+<p>Puoi legare le estensioni così che, con un doppio clic in Esplora file, si aprano con questo programma.</p>
+<ul>
+<li><b>Audio</b> …… mp3, flac, ogg, wav e simili</li>
+<li><b>Video</b> …… avi, mp4, mkv, wmv, mov, webm e simili</li>
+<li><b>Playlist</b> …… m3u e simili</li>
+</ul>
+<h2>Conferma della modalità di avvio</h2>
+<p>Anche se all'avvio far uscire «Quale schermata avviare?» si ripristina da qui. Vedi <a href="modes.htm">Le due modalità di schermata</a>.</p>
+<h2>Riproduzione MIDI e moduli VST</h2>
+<dl>
+<dt>Riproduzione MIDI (preferisci KPI / preferisci VST)</dt>
+<dd>Scegli se un .mid della playlist si legge con un kpi o si fa suonare con un VST. I passi dettagliati per farlo suonare con un VST sono in <a href="vst-midi.htm">Suonare un .mid con un modulo VST</a>.</dd>
+<dt>GS VST</dt>
+<dd>Il VST per GS (SC-VA e simili). Si usa con gli SMF che non hanno il reset XG. Se è vuoto, passa al lato XG. Se sono entrambi vuoti, diventa il mapper MIDI.</dd>
+<dt>XG VST</dt>
+<dd>Il VST per XG (S-YXG50 e simili). Si usa con gli SMF che hanno XG System On. Se è vuoto, passa al lato GS.</dd>
+<dt>Uscita MIDI</dt>
+<dd>È la destinazione, verso l'hardware o il mapper MIDI, usata quando i VST GS/XG sono entrambi vuoti.</dd>
+<dt>Di nuovo</dt>
+<dd>Cerca di nuovo i VST dalla cartella indicata o dalle DLL.</dd>
+</dl>
+<h2>Aggiornamento automatico</h2>
+<p>In fondo alla schermata cambi il modo in cui esce il controllo dello ZIP ufficiale. Il percorso dettagliato è in <a href="update.htm">Controllo degli aggiornamenti</a>.</p>
+<dl>
+<dt>Non chiedere dalla prossima volta</dt>
+<dd>Se resta attivo e rispondi sì o no, all'avvio successivo non esce la conferma. Se togli la spunta, all'avvio successivo chiede di nuovo.</dd>
+<dt>Sì / No</dt>
+<dd>«Sì» installa da solo la versione nuova, se c'è, all'avvio successivo. «No» non la installa nemmeno all'avvio successivo. Nel controllo periodico durante l'esecuzione, in entrambi i casi non installa di sua iniziativa.</dd>
+<dt>Controllo dell'aggiornamento</dt>
+<dd>Va subito a vedere lo ZIP ufficiale. Se ce n'è uno nuovo, esce il dialogo di conferma. L'acceso o spento di «non chiedere dalla prossima volta» non c'entra. Quando c'è una versione nuova, accanto al pulsante esce «(aggiornamento disponibile)».</dd>
+</dl>
+<div class="tip"><span class="label">Suggerimento</span>
+<p>Se premi il pulsante «?», esce lo schema dedicato a questa schermata (Render Guide). Verifichi quale voce agisce su che cosa.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Se nel mixer di Windows è muto solo questa app, all'avvio esce un avviso. Se il suono non esce nemmeno dopo aver rivisto le impostazioni, controlla anche il mixer del volume dal lato di Windows.</p>
+</div>
+<div class="related"><span class="label">Vedi anche</span><ul><li><a href="first-start.htm">Al primo avvio</a></li><li><a href="vst-midi.htm">Suonare un .mid con un modulo VST</a></li><li><a href="midi-monitor.htm">Monitor FM/MIDI</a></li><li><a href="mirror.htm">Mandare insieme il suono a un secondo paio di casse</a></li><li><a href="help-buttons.htm">La guida «?» di ogni finestra</a></li><li><a href="update.htm">Controllo degli aggiornamenti</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Indietro: <a href="kpi.htm">Aggiungere formati con i plug-in KPI</a></span>
+<span class="next">Avanti: <a href="tools.htm">Gli strumenti inclusi</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommario</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lettore « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

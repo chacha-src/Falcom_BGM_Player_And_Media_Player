@@ -1,0 +1,74 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pt">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Tocar .mid com instrumento VST</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Conteúdo</a></div>
+<div class="langbar"><a href="../ja/vst-midi.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/vst-midi.htm">English</a> &nbsp;|&nbsp; <a href="../fr/vst-midi.htm">Français</a> &nbsp;|&nbsp; <a href="../it/vst-midi.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/vst-midi.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/vst-midi.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/vst-midi.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/vst-midi.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/vst-midi.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/vst-midi.htm">Deutsch</a> &nbsp;|&nbsp; <b>Português</b> &nbsp;|&nbsp; <a href="../nl/vst-midi.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/vst-midi.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/vst-midi.htm">Türkçe</a></div>
+
+<h1>Tocar .mid com instrumento VST</h1>
+
+<p class="lead">Um .mid (ou .midi / .kar / .rmi) colocado na lista pode soar num instrumento VST como o SOUND Canvas VA ou o S-YXG50. É diferente de <a href="vst.htm">Tocar instrumentos no host VST</a>, em que se toca o teclado em tempo real: aqui o ajuste é «executar o arquivo da faixa com VST».</p>
+<div class="shot">
+<img src="../img/vst-host.png" alt="Entrada MIDI e partes no host VST">
+<p class="cap">Entrada MIDI e partes no host VST</p>
+</div>
+<h2>Preparação (configurações de renderização)</h2>
+<ol>
+<li>Abra <a href="render.htm">Configurações de renderização</a>.</li>
+<li>Em «Reprodução MIDI», escolha <b>prioridade VST</b> (se ficar em prioridade KPI, não passa para o lado VST).</li>
+<li>Em «GS VST», indique o arquivo ou a pasta do instrumento para GS (SC-VA e outros).</li>
+<li>Em «XG VST», indique o instrumento para XG (S-YXG50 e outros).</li>
+<li>Se precisar, «De novo» procura os plug-ins outra vez. Pode aparecer a espera «Procurando plug-ins VST…».</li>
+</ol>
+<h2>Qual dos dois é usado, GS ou XG</h2>
+<ul>
+<li>Se a faixa tiver <b>XG System On</b> (reset XG) → <b>XG VST</b></li>
+<li>Se não tiver → <b>GS VST</b></li>
+<li>Quando só um lado está indicado, esse lado reproduz tanto GS quanto XG.</li>
+<li>Quando os dois estão vazios, a saída é o MIDI do Windows. Sem instrumento, este player fica mudo, mas a faixa segue até o fim.</li>
+</ul>
+<h2>32 partes (Port A / Port B)</h2>
+<p>Uma faixa de 32 partes toca as primeiras 16 e as últimas 16 em instrumentos separados. Qual parte é bateria segue a indicação da faixa. A01–A16 / B01–B16 de <a href="midi-monitor.htm">Monitor MIDI</a> usam a mesma divisão.</p>
+<h2>Experimentar a reprodução</h2>
+<ol>
+<li>Coloque o arquivo .mid na lista de reprodução.</li>
+<li>Dê um clique duplo (ou reproduza).</li>
+<li>Se o banner mostrar algo como <code>file:mid VST (32)</code> ou <code>file:mid VST (64)</code>, está soando via VST. Sem VST, fica <code>file:mid MIDI Mapper</code>.</li>
+<li>Quando a reprodução (ou a leitura antecipada de <a href="crossfade.htm">Crossfade da reprodução contínua</a>) começa, a marca da lista ganha um <b>LR</b> verde (e outros). O MIDI não revela os canais só pelo cabeçalho, então o valor se confirma depois de abrir.</li>
+</ol>
+<p>A duração da execução inclui as mudanças de andamento. Depois da faixa pode restar um pouco de cauda.</p>
+<h2>Ver o andamento da execução</h2>
+<p>Abrir <a href="midi-monitor.htm">Monitor MIDI</a> enquanto soa mostra em tempo real timbre, volume e efeito das 32 partes. Fica prático ao lado de <a href="pianoroll.htm">Ver o som no piano roll</a>.</p>
+<h2>O programa é x64; a diferença do lado do plug-in é o ogghost32</h2>
+<p>O player em si é x64. Um VST de 64 bits (SC-VA x64 e outros) é lido direto pelo programa, e só o VST de 32 bits levanta o IPC x86. O nome do projeto é KpiHost32, o arquivo é <code>ogghost32.exe</code>. Coloque-o no mesmo lugar do executável. Se aparecer «Não foi possível abrir o host», olhe primeiro se ele está lá. É o mesmo mecanismo de <a href="kpi.htm">Ampliar formatos com plug-ins KPI</a>.</p>
+<h2>Diferença em relação ao host VST</h2>
+<table class="grid">
+<tr><th></th><th>Esta página (reprodução de .mid)</th><th>Host VST</th></tr>
+<tr><td>Objetivo</td><td>Toca o SMF da lista</td><td>Toca em tempo real a partir do teclado</td></tr>
+<tr><td>Como abrir</td><td>GS/XG VST das configurações de renderização</td><td>Botão «VST» da fileira de baixo</td></tr>
+<tr><td>Onde fica o ajuste</td><td>GS VST / XG VST / prioridade VST</td><td>Tela de ligação e predefinições</td></tr>
+</table>
+<div class="tip"><span class="label">Dica</span>
+<p>Se não houver .mid na pasta do projeto, pode aparecer «MIDI não encontrado. Exporte um .mid para a mesma pasta.».</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Se aparecer «Não foi possível abrir o VST MIDI.», confira nesta ordem o caminho da DLL indicada, a divergência entre 32 e 64 bits e a presença de <code>ogghost32.exe</code>.</p>
+</div>
+<div class="related"><span class="label">Ver também</span><ul><li><a href="render.htm">Configurações de renderização</a></li><li><a href="midi-monitor.htm">Monitor FM/MIDI</a></li><li><a href="vst.htm">Tocar instrumentos no host VST</a></li><li><a href="kpi.htm">Ampliar formatos com plug-ins KPI</a></li><li><a href="playlist.htm">Usar a lista de reprodução</a></li><li><a href="crossfade.htm">Crossfade da reprodução contínua</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="vst.htm">Tocar instrumentos no host VST</a></span>
+<span class="next">Seguinte: <a href="remote.htm">Controlar pelo celular ou pelo PC</a> &#187;</span>
+<span class="up"><a href="index.htm">Conteúdo</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reprodutor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

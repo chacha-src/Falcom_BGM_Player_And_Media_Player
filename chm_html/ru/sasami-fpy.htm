@@ -1,0 +1,111 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Команды SASAMI .fpy (все)</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Содержание</a></div>
+<div class="langbar"><a href="../ja/sasami-fpy.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-fpy.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-fpy.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-fpy.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-fpy.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-fpy.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-fpy.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-fpy.htm">العربية</a> &nbsp;|&nbsp; <b>Русский</b> &nbsp;|&nbsp; <a href="../de/sasami-fpy.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-fpy.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-fpy.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-fpy.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-fpy.htm">Türkçe</a></div>
+
+<h1>Команды SASAMI .fpy (все)</h1>
+
+<p class="lead">Здесь все команды классического .fpy (YM2608 OPNA / YM2203 OPN / BEEP), которые читает kbsasami. Обычный ход сочинения — в <a href="sasami-composer.htm">Композиторе Sasami☆Mi</a>, какой файл получится — в <a href="sasami-files.htm">Какой файл получится</a>. Вложенные циклы, Misao PCM и прочее — в <a href="sasami-fpy2.htm">отличиях .fpy2</a>.</p>
+<h2>Вид файла</h2>
+<p>Первые 10 word — указатели каналов (абсолютный адрес 0x1xxx; неиспользуемый — 0x10F0). versionWord по 0x1C у классики равен 0. Если 0x1E равен 0xFFFF, это OPNA на 10 каналов. Название, автор и комментарий — Shift-JIS, по 64 байта с 0x50. Тело потока начинается около смещения 0x100, команда в основном из 3 байт.</p>
+<ul>
+<li>Указатель 0 или 0x10F0 и адрес перехода 0xF0 — конец канала.</li>
+<li>Если операнд FNEIRO (cmd2) имеет вид 0xFE00|номер, он подставляется в блок тембра из 25 байт в конце файла.</li>
+<li>Инструмент воспроизведения — «режим FM Sasami☆Mi» в плейлисте или <code>kbsasami.fmmode</code>. 0 = BEEP, 1 = OPN (FM3+SSG3), 2 = OPNA (по умолчанию).</li>
+</ul>
+<h2>Канал</h2>
+<p>Внутри нумерация с 0. В тексте <code>#n</code> начинается с 1 (<code>#1</code> = ch0).</p>
+<table class="grid">
+<tr><th>Внутри</th><th>Текст</th><th>Роль</th></tr>
+<tr><td>0..2</td><td>#1..#3</td><td>FM 1–3 (банк 0 YM2608)</td></tr>
+<tr><td>3..5</td><td>#4..#6</td><td>SSG A/B/C. Громкость — PSG 0..15</td></tr>
+<tr><td>6</td><td>#7</td><td>Ритм ($10 у OPNA. На BEEP/OPN молчит)</td></tr>
+<tr><td>7..9</td><td>#8..#10</td><td>FM 4–6 (банк 1 OPNA. На OPN не используется)</td></tr>
+</table>
+<h2>Единица темпа</h2>
+<p>T у cmd9 — это «длина 1 тика = Гц выхода × T / 1248000 отсчётов». T = 0 — значение по умолчанию. <code>t120</code> / <code>T120</code> в Composer переводятся в этот T.</p>
+<h2>Двоичные команды (все)</h2>
+<p>Если не оговорено иное, 3 байта <code>[cmd][b1][b2]</code>. Слово w1 — little-endian.</p>
+<table class="grid">
+<tr><th>cmd</th><th>Имя</th><th>Операнд</th><th>Действие</th></tr>
+<tr><td>0</td><td>FNOTE</td><td>b1 = байт высоты, b2 = ожидание</td><td>Key-on для FM/SSG. У высоты старший полубайт — октава, младший — имя ноты. У ритм-канала только ожидание.</td></tr>
+<tr><td>1</td><td>FKYU</td><td>b2 = ожидание</td><td>Key-off и пауза.</td></tr>
+<tr><td>2</td><td>FNEIRO</td><td>w1 = тембр</td><td>Встроенный 0..31 или абсолютный адрес вложенного тембра из 25 байт. В Composer это <code>@n</code>.</td></tr>
+<tr><td>3</td><td>FJUMP</td><td>w1 = адрес перехода</td><td>Безусловный переход. 0xF0 — конец. В Composer это <code>J</code>.</td></tr>
+<tr><td>4</td><td>PSGVOL</td><td>b1=0..15</td><td>Громкость SSG. <code>v</code> у <code>#4..#6</code>. У FM пишется со сдвигом номера регистра.</td></tr>
+<tr><td>5</td><td>NEXTF</td><td>—</td><td>Пропуск 3 байт (заглушка совместимости).</td></tr>
+<tr><td>6</td><td>PSGAND</td><td>b1 = регистр, b2 = маска</td><td>AND над регистром SSG.</td></tr>
+<tr><td>7</td><td>PSGOR</td><td>b1 = регистр, b2 = бит</td><td>OR над регистром SSG.</td></tr>
+<tr><td>8</td><td>FMOUT / PSGOUT</td><td>b1 = регистр, b2 = данные</td><td>Прямая запись в YM (после XCHG это соответствует AL = data, AH = reg).</td></tr>
+<tr><td>9</td><td>FTMPO</td><td>w1=T</td><td>Темп. <code>t</code> / <code>T</code>.</td></tr>
+<tr><td>10</td><td>FSLR</td><td>b2 = ожидание</td><td>Ожидание без key-off. В Composer это <code>@FSLR</code> (запись ближе к .fpy2).</td></tr>
+<tr><td>11</td><td>FVOL</td><td>b1=YM TL</td><td>0 — громко, 127 — тишина. Это <code>v</code> у FM.</td></tr>
+<tr><td>12</td><td>FPICH</td><td>b1=A4、b2=A0</td><td>Прямая запись F-number (не little-endian).</td></tr>
+<tr><td>13</td><td>Начало цикла</td><td>b1 = число раз</td><td>Кладёт число раз в стек. <code>|:n</code>. Классический плеер рассчитан на один уровень.</td></tr>
+<tr><td>14</td><td>Конец цикла</td><td>w1 = куда вернуться</td><td>Уменьшает счётчик и, если он ещё не нуль, возвращается. Перед возвратом — key-off. <code>:|</code>.</td></tr>
+<tr><td>15</td><td>PPICH</td><td>b1/b2 = период</td><td>Прямая запись периода SSG (после прибавления DETUNE).</td></tr>
+<tr><td>16</td><td>FLR</td><td>b1 = маска LR</td><td>Старшие биты стерео $B4. <code>@FLR</code>.</td></tr>
+<tr><td>17</td><td>F2JP</td><td>w1 = адрес перехода</td><td>FJUMP только при OPNA на 10 каналов. Иначе пропуск.</td></tr>
+<tr><td>18</td><td>FDETUN</td><td>w1</td><td>0x8000 — центр. <code>@DETUNE</code>.</td></tr>
+<tr><td>19</td><td>frzmvl</td><td>b1 = 0..5, b2 = громкость</td><td>Громкость ритм-тембра (младшая часть $18+idx).</td></tr>
+<tr><td>20</td><td>Панорама ритма</td><td>b1=0..5、b2</td><td>Старшие 2 бита $18+idx.</td></tr>
+<tr><td>21</td><td>FLFO_DP</td><td>b1=AMS/PMS</td><td>Младшая часть $B4. Первая половина <code>@LFO</code>.</td></tr>
+<tr><td>22</td><td>Разрешение LFO</td><td>b1</td><td>Регистр $22. Вторая половина <code>@LFO</code>.</td></tr>
+<tr><td>23</td><td>(зарезервировано)</td><td>—</td><td>В классике ничего не делает и проходит 3 байта. В <a href="sasami-fpy2.htm">.fpy2</a> уходит в EX.</td></tr>
+<tr><td>Прочее</td><td>Пропуск</td><td>3 байта</td><td>Неизвестная команда отбрасывает 3 байта и идёт дальше. Конец, когда cmd посреди потока становится 0, обрабатывается на стороне FNOTE.</td></tr>
+</table>
+<h2>Соответствие Composer (классический .fpy)</h2>
+<p>Текст и FM-партитура при компиляции опускаются в команды выше. Если вложенность цикла не глубже одного уровня и нет @ только для FPY2, получается <b>.fpy</b>.</p>
+<table class="grid">
+<tr><th>Composer / MML</th><th>Какая команда</th><th>Заметка</th></tr>
+<tr><td>В начале <code>OPNA</code> / <code>OPN</code> / <code>;FM</code></td><td>Заголовок 0x1E</td><td>Без этого легко принять за MIDI</td></tr>
+<tr><td><code>#1</code>..<code>#10</code></td><td>Переключение канала</td><td>Нумерация с 1</td></tr>
+<tr><td><code>cdefgab</code>、<code>+</code>/<code>-</code>、<code>#</code></td><td>cmd0 FNOTE</td><td>Длина — <code>l</code> и число, точка — <code>.</code></td></tr>
+<tr><td><code>r</code>, пустой Tick на стане</td><td>cmd1 FKYU</td><td></td></tr>
+<tr><td><code>^</code></td><td>Прибавить длину предыдущей ноты</td><td>Лига. Связка без key-off — легато в .fpy2</td></tr>
+<tr><td><code>t120</code> / <code>T120</code></td><td>cmd9</td><td>Синхронно с Tempo стана</td></tr>
+<tr><td><code>o4</code>、＜ ＞</td><td>Октава</td><td>Старший полубайт байта высоты</td></tr>
+<tr><td><code>v</code>（FM）</td><td>cmd11 FVOL</td><td>YM TL</td></tr>
+<tr><td><code>v</code>（SSG #4-6）</td><td>cmd4 PSGVOL</td><td>0..15</td></tr>
+<tr><td><code>q90</code></td><td>Гейт, %</td><td>Укорачивает реальное ожидание ноты (остаток заполняется паузой)</td></tr>
+<tr><td><code>@0</code>..<code>@31</code></td><td>cmd2 FNEIRO</td><td>Voice на стане — то же</td></tr>
+<tr><td><code>|:n</code> … <code>:|</code></td><td>cmd13 / cmd14</td><td>Без разворота, как есть. Вложенность от 2 уровней — .fpy2</td></tr>
+<tr><td><code>｛:n … ｝:</code>（MICP）</td><td>Разворачивается в тексте</td><td>Классический .fpy выкладывает результат повтора подряд</td></tr>
+<tr><td><code>Q</code></td><td>Точка мягкого цикла</td><td>Следующий <code>J</code> делает сюда FJUMP</td></tr>
+<tr><td><code>J</code></td><td>cmd3 FJUMP</td><td>Если Q нет, это начало канала</td></tr>
+<tr><td><code>@SVIB</code> / <code>@STREM</code> / <code>@SPAN</code> / <code>@SPORTA</code></td><td>Дробление высоты, громкости и панорамы (ряд cmd12/11/16)</td><td>Новый opcode не выдаётся. Вид файла тоже не меняется. Звучит и на старом плеере</td></tr>
+<tr><td><code>;</code> / <code>//</code></td><td>Убрать</td><td></td></tr>
+<tr><td><code>|</code> <code>~</code> <code>$</code> и другое</td><td>Игнор</td><td>Для раскладки</td></tr>
+</table>
+<h2>На что смотреть при воспроизведении</h2>
+<ul>
+<li>Монитор FM (<a href="midi-monitor.htm">Монитор FM/MIDI</a>) при <code>kbsasami.raira=1</code> пишет дамп в %TEMP%\ogg_kbsasami\. BEEP не входит.</li>
+<li>Волна ритма — <code>ym2608_adpcm_rom.bin</code> или <code>2608_*.WAV</code> в папке плагина.</li>
+<li>Неизвестный cmd пропускается, поэтому даже повреждённый поток идёт дальше. Если адрес перехода указывает на себя, воспроизведение встаёт.</li>
+</ul>
+<div class="tip"><span class="label">Совет</span>
+<p>Save As на стане сам выбирает .fpy или .fpy2 по глубине вложенности цикла. Если поменять только расширение, а versionWord останется 0, файл всё равно считается классическим.</p>
+</div>
+<div class="note"><span class="label">Примечание</span>
+<p>cmd10 / 16 / 18 / 21 / 22 есть и в классическом FPY. Но Composer, встретив <code>@FSLR</code> <code>@FLR</code> <code>@DETUNE</code> <code>@LFO</code>, на всякий случай пишет <a href="sasami-fpy2.htm">.fpy2</a>.</p>
+</div>
+<div class="related"><span class="label">См. также</span><ul><li><a href="sasami-composer.htm">Композитор Sasami☆Mi</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — отличия от .fpy</a></li><li><a href="sasami-mpy.htm">Команды SASAMI .mpy (все)</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — отличия от .mpy</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — отличия от .mpw2</a></li><li><a href="kpi.htm">Больше форматов через плагины KPI</a></li><li><a href="formats.htm">Форматы и игры</a></li><li><a href="midi-monitor.htm">Монитор FM/MIDI</a></li><li><a href="vst-midi.htm">Воспроизведение .mid через VST</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Назад: <a href="sasami-mml-ext.htm">Расширенные команды SASAMI MML</a></span>
+<span class="next">Далее: <a href="sasami-fpy2.htm">SASAMI .fpy2 — отличия от .fpy</a> &#187;</span>
+<span class="up"><a href="index.htm">Содержание</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Медиаплеер «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

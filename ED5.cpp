@@ -1498,7 +1498,7 @@ void CED5::OnDblclkList1()
 BOOL CED5::OnInitDialog() 
 {
 	CCustomBlurDialogBase::OnInitDialog();
-	SetWindowText(LL14(L"英雄伝説V 海の檻歌", L"Legend of Heroes V Cagesong of the Ocean", L"Légende des Héros V Chant des Profondeurs", L"Legend of Heroes V Canto dell'Oceano", L"Legend of Heroes V Cantico del Océano", L"영웅전설V 바다의 감옥곡", L"英雄传说V 海之槛歌", L"Legend of Heroes V Cagesong of the Ocean", L"Legend of Heroes V Cagesong of the Ocean", L"Legend of Heroes V Käfiglied des Ozeans", L"Legend of Heroes V Cagesong of the Ocean", L"Legend of Heroes V Cagesong of the Ocean", L"Legend of Heroes V Cagesong of the Ocean", L"Legend of Heroes V Cagesong of the Ocean"));
+	SetWindowText(LL14(L"英雄伝説V 海の檻歌", L"The Legend of Heroes V: A Cagesong of the Ocean", L"Légende des Héros V : Chant des Profondeurs", L"La Leggenda degli Eroi V: Canto dell'Oceano", L"La Leyenda de los Héroes V: Cántico del Océano", L"영웅전설 V 바다의 감옥가", L"英雄传说V 海之槛歌", L"أسطورة الأبطال 5: أغنية قفص المحيط", L"Легенда героев V: Песнь океанской клетки", L"Die Legende der Helden V: Käfiglied des Ozeans", L"A Lenda dos Heróis V: Cântico do Oceano", L"De Legende van de Helden V: Kooilied van de Oceaan", L"Legenda Bohaterów V: Pieśń Oceanu", L"Kahramanlar Efsanesi V: Okyanus Kafes Şarkısı"));
 	SetDlgItemText(IDOK, LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق", L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	
 	// TODO: この位置に初期化の補足処理を追加してください

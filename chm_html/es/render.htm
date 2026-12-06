@@ -1,0 +1,86 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Ajustes de renderizado</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Contenido</a></div>
+<div class="langbar"><a href="../ja/render.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/render.htm">English</a> &nbsp;|&nbsp; <a href="../fr/render.htm">Français</a> &nbsp;|&nbsp; <a href="../it/render.htm">Italiano</a> &nbsp;|&nbsp; <b>Español</b> &nbsp;|&nbsp; <a href="../ko/render.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/render.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/render.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/render.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/render.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/render.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/render.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/render.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/render.htm">Türkçe</a></div>
+
+<h1>Ajustes de renderizado</h1>
+
+<p class="lead">Los ajustes de renderizado son la pantalla que decide la base de este programa. «No hay sonido», «el sonido se corta», «quiero la letra más grande»: casi todo eso se resuelve aquí.</p>
+<h2>Por dónde sale el sonido</h2>
+<dl>
+<dt>Dispositivo de reproducción</dt>
+<dd>Elija por qué altavoces o auriculares sale el sonido. Si no hay sonido, mire esto primero.</dd>
+<dt>Búfer</dt>
+<dd>Es la cantidad de sonido que se reserva. Si lo agranda, se corta menos; si lo reduce, la respuesta es más rápida. Si el sonido se entrecorta, pruebe a agrandarlo.</dd>
+<dt>Profundidad de bits</dt>
+<dd>Es el detalle de la salida. También admite el upscale de la frecuencia de muestreo y de la profundidad de bits, y la salida multicanal.</dd>
+</dl>
+<h2>El dispositivo del micrófono</h2>
+<p>El dispositivo de grabación que usa la mezcla de micrófono de <a href="wav-save.htm">Guardar en WAV</a> se elige aquí.</p>
+<h2>Lo de la visualización</h2>
+<dl>
+<dt>Idioma</dt>
+<dd>Se puede elegir entre 14 idiomas: japonés, inglés, francés, italiano, español, coreano, chino, árabe, ruso, alemán, portugués, neerlandés, polaco y turco.</dd>
+<dt>Fuente</dt>
+<dd>Se puede cambiar la letra de la pantalla. Déjela en un tamaño que se lea bien.</dd>
+<dt>Modo de escala del analizador de espectro</dt>
+<dd>Es cómo se toma la escala de la visualización de frecuencias. Cambia el aspecto de <a href="analyzer.htm">Analizador de forma de onda y frecuencia</a>.</dd>
+</dl>
+<h2>Asociación de archivos</h2>
+<p>Se puede enlazar la extensión para que, al hacer doble clic en el Explorador, se abra con este programa.</p>
+<ul>
+<li><b>Audio</b>: mp3, flac, ogg, wav, etc.</li>
+<li><b>Vídeo</b>: avi, mp4, mkv, wmv, mov, webm, etc.</li>
+<li><b>Listas</b>: m3u, etc.</li>
+</ul>
+<h2>La pregunta del modo de inicio</h2>
+<p>Desde aquí también se puede volver a mostrar, al arrancar, «¿Con qué pantalla desea empezar?». Véase <a href="modes.htm">Los dos modos de pantalla</a>.</p>
+<h2>Reproducción MIDI e instrumentos VST</h2>
+<dl>
+<dt>Reproducción MIDI (prioridad KPI / prioridad VST)</dt>
+<dd>Elija si el .mid de la lista se lee con kpi o se hace sonar con un VST. El detalle de cómo hacerlo sonar con un VST está en <a href="vst-midi.htm">Hacer sonar un .mid con un instrumento VST</a>.</dd>
+<dt>GS VST</dt>
+<dd>El VST para GS (SC-VA, etc.). Se usa en un SMF que no tiene reinicio XG. Si está vacío, pasa al lado XG. Si los dos están vacíos, queda el asignador MIDI.</dd>
+<dt>XG VST</dt>
+<dd>El VST para XG (S-YXG50, etc.). Se usa en un SMF que tiene XG System On. Si está vacío, pasa al lado GS.</dd>
+<dt>Salida MIDI</dt>
+<dd>Es el destino, hacia el hardware o el asignador MIDI, que se usa cuando los dos VST GS/XG están vacíos.</dd>
+<dt>Otra vez</dt>
+<dd>Vuelve a buscar los VST en la carpeta o la DLL indicadas.</dd>
+</dl>
+<h2>Actualización automática</h2>
+<p>Abajo del todo de la pantalla se cambia cómo se ofrece la comprobación del ZIP oficial. El recorrido detallado está en <a href="update.htm">Buscar actualizaciones</a>.</p>
+<dl>
+<dt>No volver a preguntar</dt>
+<dd>Si deja la casilla marcada y responde sí o no, en el siguiente arranque no sale la pregunta. Si quita la marca, en el siguiente arranque vuelve a preguntar.</dd>
+<dt>Sí / No</dt>
+<dd>«Sí» instala solo la versión nueva en el siguiente arranque, si la hay. «No» tampoco la instala en el siguiente arranque. En la comprobación periódica mientras se está interpretando, no instala nada por su cuenta, elija lo que elija.</dd>
+<dt>Comprobar la actualización</dt>
+<dd>Va a ver ahora mismo el ZIP oficial. Si hay algo nuevo, sale el cuadro de confirmación. No importa si «No volver a preguntar» está marcado o no. Cuando hay una versión nueva, junto al botón sale «(hay una actualización)».</dd>
+</dl>
+<div class="tip"><span class="label">Consejo</span>
+<p>Si pulsa el botón «?», sale el esquema propio de esta pantalla (Render Guide). Ahí se comprueba qué apartado actúa sobre qué.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>Si en el mezclador de Windows solo esta aplicación está silenciada, al arrancar sale un aviso. Si revisa los ajustes y sigue sin haber sonido, mire también el mezclador de volumen de Windows.</p>
+</div>
+<div class="related"><span class="label">Véase también</span><ul><li><a href="first-start.htm">La primera vez que se abre</a></li><li><a href="vst-midi.htm">Hacer sonar un .mid con un instrumento VST</a></li><li><a href="midi-monitor.htm">Monitor de FM/MIDI</a></li><li><a href="mirror.htm">Enviar a la vez a otros altavoces</a></li><li><a href="help-buttons.htm">Guía del botón «?» en cada ventana</a></li><li><a href="update.htm">Buscar actualizaciones</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="kpi.htm">Ampliar formatos con complementos KPI</a></span>
+<span class="next">Siguiente: <a href="tools.htm">Herramientas incluidas</a> &#187;</span>
+<span class="up"><a href="index.htm">Contenido</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reproductor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

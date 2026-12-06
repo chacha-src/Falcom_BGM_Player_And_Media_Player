@@ -313,6 +313,9 @@ static unsigned __stdcall OggBackgroundStartupCheckThread(void* pArg)
 		EnsureD3dCompilerAvailable();
 		EnsureOggHost32Available();
 
+		/* 台帳適用より先に KPI を上書きすると、更新直後の起動でキャッシュが外れる。
+		   plug() 完了（キャッシュ適用 or 再列挙）を待ってからサイレント更新する。 */
+		KpiEnumCache_WaitEnumFinished(120000);
 		KpiInstall_SilentUpdateKbsasami(param->exeDir);
 		KpiInstall_SilentUpdateFmpmd(param->exeDir);
 		KpiInstall_SilentUpdateFmMonKpis(param->exeDir);
@@ -926,7 +929,7 @@ BOOL COggApp::InitInstance()
 
 #if _UNICODE
 	if(GetKeyState(VK_CONTROL) < 0){
-		if(AfxMessageBox(LL14(L"ANSI版からのコンバートを行いますか？", L"Convert from ANSI version?", L"Convertir depuis la version ANSI ?", L"Convertire dalla versione ANSI?", L"Convertir desde version ANSI?", L"ANSI 버전에서 변환하시겠습니까?", L"从ANSI版本转换吗？", L"هل تريد التحويل من إصدار ANSI؟", L"Конвертировать из версии ANSI?", L"Von ANSI-Version konvertieren?", L"Converter da versao ANSI?", L"Converteren van ANSI-versie?", L"Konwertowac z wersji ANSI?", L"ANSI surumunden donusturulsun mu?"),MB_YESNO)==IDYES){
+		if(AfxMessageBox(LL14(L"ANSI版からのコンバートを行いますか？", L"Convert from ANSI version?", L"Convertir depuis la version ANSI ?", L"Convertire dalla versione ANSI?", L"Convertir desde version ANSI?", L"ANSI 버전에서 변환하시겠습니까?", L"从ANSI版本转换吗？", L"هل تريد التحويل من إصدار ANSI؟", L"Конвертировать из версии ANSI?", L"Von ANSI-Version konvertieren?", L"Converter da versao ANSI?", L"Converteren van ANSI-versie?", L"Konwertowac z wersji ANSI?", L"ANSI sürümünden dönüştürülsün mu?"),MB_YESNO)==IDYES){
 			convert();
 			AfxMessageBox(LL14(L"コンバートが完了しました。", L"Conversion completed.", L"Conversion terminee.", L"Conversione completata.", L"Conversion completada.", L"변환이 완료되었습니다.", L"转换完成。", L"اكتمل التحويل.", L"Конвертация завершена.", L"Konvertierung abgeschlossen.", L"Conversao concluida.", L"Conversie voltooid.", L"Konwersja zakonczona.", L"Donusum tamamlandi."));
 			ReleaseMutex(Mutex);
@@ -943,7 +946,7 @@ BOOL COggApp::InitInstance()
 	ZeroMemory(&savedataInitialSnapshot, sizeof(savedataInitialSnapshot));
 	if(ab.Open(L"oggYSEDbgmu.dat",CFile::modeRead | CFile::shareDenyWrite,NULL)!=TRUE && ac.Open(L"oggYSEDbgm.dat",CFile::modeRead | CFile::shareDenyWrite,NULL)==TRUE){
 		ac.Close();
-		AfxMessageBox(LL14(L"ANSI版からのコンバートを行います。", L"Converting from ANSI version.", L"Conversion depuis la version ANSI en cours.", L"Conversione dalla versione ANSI in corso.", L"Convirtiendo desde version ANSI.", L"ANSI 버전에서 변환합니다.", L"正在从ANSI版本转换。", L"جاري التحويل من إصدار ANSI.", L"Конвертация из версии ANSI.", L"Konvertierung von ANSI-Version.", L"Convertendo da versao ANSI.", L"Converteren van ANSI-versie.", L"Konwertowanie z wersji ANSI.", L"ANSI surumunden donusturuluyor."));
+		AfxMessageBox(LL14(L"ANSI版からのコンバートを行います。", L"Converting from ANSI version.", L"Conversion depuis la version ANSI en cours.", L"Conversione dalla versione ANSI in corso.", L"Convirtiendo desde version ANSI.", L"ANSI 버전에서 변환합니다.", L"正在从ANSI版本转换。", L"جاري التحويل من إصدار ANSI.", L"Конвертация из версии ANSI.", L"Konvertierung von ANSI-Version.", L"Convertendo da versao ANSI.", L"Converteren van ANSI-versie.", L"Konwertowanie z wersji ANSI.", L"ANSI sürümünden donusturuluyor."));
 		convert();
 		AfxMessageBox(LL14(L"コンバートが完了しました。", L"Conversion completed.", L"Conversion terminee.", L"Conversione completata.", L"Conversion completada.", L"변환이 완료되었습니다.", L"转换完成。", L"اكتمل التحويل.", L"Конвертация завершена.", L"Konvertierung abgeschlossen.", L"Conversao concluida.", L"Conversie voltooid.", L"Konwersja zakonczona.", L"Donusum tamamlandi."));
 		ReleaseMutex(Mutex);
@@ -2466,16 +2469,16 @@ BOOL COggApp::InitInstance()
 				L"K-Lite Codec Pack is required when you need video playback.\nIt does not appear to be installed.\nOpen the install guide page?\n(Selecting No will not show this again.)",
 				L"K-Lite Codec Pack est necessaire lorsque la lecture video est requise.\nIl ne semble pas installe.\nOuvrir la page d'installation ?\n(Non = ne plus afficher.)",
 				L"K-Lite Codec Pack e necessario quando serve la riproduzione video.\nNon sembra installato.\nAprire la guida all'installazione?\n(No = non mostrare piu.)",
-				L"K-Lite Codec Pack es necesario cuando se requiere reproduccion de video.\nNo parece instalado.\nAbrir la pagina de instalacion?\n(No = no volver a mostrar.)",
+				L"K-Lite Codec Pack es necesario cuando se requiere reproducción de video.\nNo parece instalado.\nAbrir la página de instalacion?\n(No = no volver a mostrar.)",
 				L"K-Lite Codec Pack은 동영상 재생이 필요할 때 필요합니다.\n설치되지 않은 것 같습니다.\n설치 안내 페이지를 여시겠습니까?\n(아니요를 누르면 다시 표시하지 않습니다)",
 				L"需要播放视频时，需要 K-Lite Codec Pack。\n似乎尚未安装。\n是否打开安装说明页面？\n（选择“否”后将不再显示）",
 				L"K-Lite Codec Pack مطلوب عند الحاجة لتشغيل الفيديو.\nيبدو انه غير مثبت.\nفتح صفحة دليل التثبيت؟\n(لا = عدم الاظهار مجددا)",
 				L"K-Lite Codec Pack нужен, когда требуется воспроизведение видео.\nПохоже, не установлен.\nОткрыть страницу с инструкцией?\n(Нет = больше не показывать.)",
-				L"K-Lite Codec Pack ist noetig, wenn Videowiedergabe benoetigt wird.\nScheint nicht installiert.\nInstallationsseite oeffnen?\n(Nein = nicht mehr anzeigen.)",
-				L"K-Lite Codec Pack e necessario quando a reproducao de video e necessaria.\nNao parece instalado.\nAbrir a pagina de instalacao?\n(Nao = nao mostrar de novo.)",
+				L"K-Lite Codec Pack ist noetig, wenn Videowiedergabe benoetigt wird.\nScheint nicht installiert.\nInstallationsseite öffnen?\n(Nein = nicht mehr anzeigen.)",
+				L"K-Lite Codec Pack e necessario quando a reprodução de video e necessaria.\nNão parece instalado.\nAbrir a página de instalacao?\n(Não = não mostrar de novo.)",
 				L"K-Lite Codec Pack is nodig wanneer videoweergave vereist is.\nLijkt niet geinstalleerd.\nInstallatiepagina openen?\n(Nee = niet meer tonen.)",
 				L"K-Lite Codec Pack jest potrzebny, gdy wymagane jest odtwarzanie wideo.\nWyglada na nieinstalowany.\nOtworzyc strone instalacji?\n(Nie = nie pokazuj wiecej.)",
-				L"Video oynatma gerektiginde K-Lite Codec Pack gereklidir.\nYuklu degil gibi.\nKurulum sayfasi acilsin mi?\n(Hayir = bir daha gosterme.)"
+				L"Video oynatma gerektiğinde K-Lite Codec Pack gereklidir.\nYüklü değil gibi.\nKurulum sayfasi acilsin mi?\n(Hayir = bir daha gösterme.)"
 				), MB_YESNO | MB_ICONINFORMATION);
 			if (abcKlite == IDYES) {
 				::ShellExecute(NULL, _T("open"), _T("https://ppp.oohara.jp/k-lite.html"), NULL, NULL, SW_SHOWNORMAL);
@@ -2496,11 +2499,11 @@ BOOL COggApp::InitInstance()
 			L"已实现 Windows 10/11 亚克力模糊效果。\n是否启用？\n（此消息仅显示一次。）",
 			L"تم تنفيذ ضبابية الأكريليك لنظام Windows 10/11.\nهل تريد تفعيله؟\n(ستظهر هذه الرسالة مرة واحدة فقط.)",
 			L"Реализовано акриловое размытие для Windows 10/11.\nВключить?\n(Это сообщение отобразится только один раз.)",
-			L"Acryl-Unschaerfe fuer Windows 10/11 wurde implementiert.\nMoechten Sie sie aktivieren?\n(Diese Meldung wird nur einmal angezeigt.)",
+			L"Acryl-Unschaerfe für Windows 10/11 wurde implementiert.\nMoechten Sie sie aktivieren?\n(Diese Meldung wird nur einmal angezeigt.)",
 			L"O desfoque acrilico para Windows 10/11 foi implementado.\nDeseja ativa-lo?\n(Esta mensagem sera exibida apenas uma vez.)",
 			L"Acrylvervaging voor Windows 10/11 is geimplementeerd.\nWilt u dit inschakelen?\n(Dit bericht wordt slechts eenmaal weergegeven.)",
-			L"Zaimplementowano rozmycie akrylowe dla Windows 10/11.\nCzy chcesz je wlaczyc?\n(Ten komunikat pojawi sie tylko raz.)",
-			L"Windows 10/11 icin akrilik bulaniklik uygulandi.\nEtkinlestirilsin mi?\n(Bu mesaj yalnizca bir kez goruntulenir.)"
+			L"Zaimplementowano rozmycie akrylowe dla Windows 10/11.\nCzy chcesz je włączyc?\n(Ten komunikat pojawi sie tylko raz.)",
+			L"Windows 10/11 için akrilik bulaniklik uygulandi.\nEtkinleştirilsin mi?\n(Bu mesaj yalnizca bir kez goruntulenir.)"
 			), MB_YESNO);
 		if (abc == IDYES) {
 			savedata.aero = 1;

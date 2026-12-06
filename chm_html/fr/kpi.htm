@@ -1,0 +1,58 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Étendre les formats avec les plug-ins KPI</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommaire</a></div>
+<div class="langbar"><a href="../ja/kpi.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/kpi.htm">English</a> &nbsp;|&nbsp; <b>Français</b> &nbsp;|&nbsp; <a href="../it/kpi.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/kpi.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/kpi.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/kpi.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/kpi.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/kpi.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/kpi.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/kpi.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/kpi.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/kpi.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/kpi.htm">Türkçe</a></div>
+
+<h1>Étendre les formats avec les plug-ins KPI</h1>
+
+<p class="lead">Un format audio rare, que l'on ne lit pas d'ordinaire, peut parfois jouer si l'on ajoute un plug-in kpi pour Kb Media Player. Les anciens kpi, et une partie des nouveaux, sont pris en charge.</p>
+<h2>Comment les installer</h2>
+<ol>
+<li>Posez le fichier du plug-in kpi obtenu dans le dossier <code>Plugins</code>, au même endroit que l'exécutable.</li>
+<li>Relancez le logiciel.</li>
+<li>Ouvrez la liste des plug-ins (liste kpi), et vérifiez celui que vous voulez utiliser.</li>
+<li>Essayez de lire un fichier du format correspondant.</li>
+</ol>
+<h2>Utiliser la liste kpi</h2>
+<ul>
+<li>Tapez le texte d'une extension : la liste se filtre sur place. « mid » ne laisse que les plug-ins de la famille MIDI.</li>
+<li>L'état des cases est gardé morceau par morceau. On peut dire « ce morceau se lit avec ce plug-in ».</li>
+</ul>
+<h2>Le programme est en x64. Les plug-ins 32 bits passent par ogghost32</h2>
+<p>Le lecteur est en x64. Le côté dont le nombre de bits diffère (KPI ou VST 32 bits, plug-ins d'entrée Winamp / XMPlay / AIMP) est pris en charge par un IPC x86. Le projet s'appelle KpiHost32, le fichier <code>ogghost32.exe</code>. Posez-le au même endroit que l'exécutable. Les plug-ins 64 bits sont lus directement par le programme. <a href="vst.htm">Jouer des instruments avec l'hôte VST</a> suit le même partage. Le pense-bête des bits est aussi dans <a href="datasheet.htm">Fiche des données prises en charge</a>.</p>
+<h2>kbsasami (Sasami☆Mi)</h2>
+<p>Les morceaux Sasami sont joués par le KPI <code>kbsasami</code>. Le FM (.fpy / .fpy2) passe par le côté FM du <a href="midi-monitor.htm">moniteur FM/MIDI</a>, le MIDI (.mpy / .mpw2 / .mpsmv) par le côté MIDI de la même fenêtre. Les données de timbres (<code>programs.txt</code> et <code>xg.wopn</code> / <code>gs.wopn</code>) se posent au même endroit que le plug-in. S'il n'y a que le kpi, sans wopn, le remplacement au lancement les ajoute.</p>
+<p>La façon d'écrire un morceau est dans <a href="sasami-composer.htm">Compositeur « Sasami☆Mi »</a>. Les sortes de fichiers enregistrés sont dans <a href="sasami-files.htm">Quel fichier obtient-on</a>.</p>
+<h2>Les plug-ins qui demandent un réglage fin</h2>
+<ul>
+<li><b>Réglage des paramètres propres à KPI ver5</b> — le réglage fin des plug-ins du nouveau type.</li>
+<li><b>Réglage du chemin PVI de fmpmd.kpi</b> — indique où sont les fichiers de données supplémentaires.</li>
+</ul>
+<h2>À l'export</h2>
+<p>Un morceau joué par un kpi a parfois une durée inconnue. Dans « Durée (secondes) » de <a href="export.htm">Export audio (WAV / mp3 / FLAC)</a>, indiquez le nombre de secondes à écrire.</p>
+<div class="tip"><span class="label">Conseil</span>
+<p>Vérifiez d'abord dans <a href="formats.htm">Formats pris en charge et titres compatibles</a> si le programme lit déjà le format. S'il le lit, le plug-in est inutile.</p>
+</div>
+<div class="note"><span class="label">À noter</span>
+<p>Les plug-ins kpi sont faits par des tiers. Certains ne fonctionnent pas bien. Si l'un ne bouge pas, essayez-en un autre pour ce format.</p>
+</div>
+<div class="related"><span class="label">Voir aussi</span><ul><li><a href="formats.htm">Formats pris en charge et titres compatibles</a></li><li><a href="vst.htm">Jouer des instruments avec l'hôte VST</a></li><li><a href="export.htm">Export audio (WAV / mp3 / FLAC)</a></li><li><a href="render.htm">Réglages de rendu</a></li><li><a href="tips.htm">Quelques astuces</a></li><li><a href="sasami-composer.htm">Compositeur « Sasami☆Mi »</a></li><li><a href="midi-monitor.htm">Moniteur FM/MIDI</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Précédent: <a href="mirror.htm">Envoyer en même temps vers d'autres enceintes</a></span>
+<span class="next">Suivant: <a href="render.htm">Réglages de rendu</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommaire</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lecteur « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

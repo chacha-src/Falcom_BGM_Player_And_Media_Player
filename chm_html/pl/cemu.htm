@@ -1,0 +1,116 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Dodatek: dźwięk starych maszyn</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Spis treści</a></div>
+<div class="langbar"><a href="../ja/cemu.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/cemu.htm">English</a> &nbsp;|&nbsp; <a href="../fr/cemu.htm">Français</a> &nbsp;|&nbsp; <a href="../it/cemu.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/cemu.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/cemu.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/cemu.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/cemu.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/cemu.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/cemu.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/cemu.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/cemu.htm">Nederlands</a> &nbsp;|&nbsp; <b>Polski</b> &nbsp;|&nbsp; <a href="../tr/cemu.htm">Türkçe</a></div>
+
+<h1>Dodatek: dźwięk starych maszyn</h1>
+
+<p class="lead">To dodatek, który z ekranu odtwarzacza odtwarza dane muzyczne starych komputerów i płyt automatów, najczęściej zebrane w zip. Nie służy do uruchamiania ekranu gry. W tym odtwarzaczu gra sam <b>dźwięk</b>. Tak jak przy zwykłym utworze da się użyć listy odtwarzania, paska przewijania i korektora.</p>
+<h2>Czym to jest</h2>
+<p>Stare maszyny miały w komputerze albo na płycie gry „część, która wydaje dźwięk”. Ten dodatek naśladuje ruch tej części i wypuszcza ówczesne utwory z głośników. Jest osobną ramą od labiryntu, wyścigu i taktyki na ekranie i bliżej mu do „jeszcze jednego sposobu odtwarzania”.</p>
+<ul>
+<li>Sama gra się nie uruchamia. Jest tylko dźwięk.</li>
+<li>To inna droga niż BGM czytane z folderu instalacji dzieł Falcoma (<a href="folder-setup.htm">Ustawienia folderów gier</a>).</li>
+<li>Gdy włożysz obsługiwane archiwum na listę odtwarzania, dostaje znak i tytuł utworu i da się je odtworzyć.</li>
+<li>Tabela CPU i układów dźwięku obejmuje tylko te zip, przy których potwierdzono, że teraz grają. <a href="cemu-pc98.htm">PC-98</a>, <a href="cemu-pc88.htm">PC-88</a>, <a href="cemu-x68k.htm">X68000</a>, <a href="cemu-x1.htm">X1</a>, <a href="cemu-msx.htm">MSX</a>, <a href="cemu-fm7.htm">FM-7</a>, <a href="cemu-pcat.htm">PC/AT</a>, <a href="cemu-arcade.htm">Automaty</a>.</li>
+</ul>
+<h2>Co przygotować</h2>
+<ol>
+<li>Obok pliku wykonywalnego (na przykład oggYSEDbgm) musi leżeć <code>arcdata.zip</code>. To spis, który sprawdza, które archiwum jest do której maszyny. Bez niego, nawet po pobraniu zip, utworu nie da się rozpoznać.</li>
+<li>Tak samo blisko pliku wykonywalnego musi być folder <code>data</code>, a w nim miejsce na każdą maszynę (przykłady: <code>data\pc98</code>, <code>data\x68k</code>, <code>data\roms</code>).</li>
+<li>Zip z utworami, których chcesz słuchać, włóż do tego miejsca. Możesz też przeciągnąć to, co już tam leży.</li>
+</ol>
+<p>Nazwy folderów znaczą mniej więcej tyle. Nie trzeba mieć wszystkich. Słuchasz tego, co masz pod ręką.</p>
+<table class="grid">
+<tr><th>Przykład folderu</th><th>Jaki to dźwięk maszyny</th></tr>
+<tr><td><a href="cemu-pc98.htm">pc98 / pc9821</a></td><td>PC-9800. Utwory FM TOWNS, których katalog to pc98vx, też tu</td></tr>
+<tr><td><a href="cemu-pc88.htm">pc88 / pc88va</a></td><td>PC-8800. VA to V30</td></tr>
+<tr><td><a href="cemu-x68k.htm">x68k</a></td><td>X68000. 68000 i OPM</td></tr>
+<tr><td><a href="cemu-fm7.htm">fm7</a></td><td>FM-7 (PSG) i FM77AV (OPN)</td></tr>
+<tr><td><a href="cemu-msx.htm">msx</a> / <a href="cemu-x1.htm">x1</a> / <a href="cemu-pcat.htm">pc</a></td><td>MSX, X1, komputer DOS (PC/AT)</td></tr>
+<tr><td><a href="cemu-arcade.htm">roms</a></td><td>Dźwięk płyt automatów</td></tr>
+</table>
+<div class="note"><span class="label">Uwaga</span>
+<p>W <code>roms</code> automatów formaty są pomieszane. Coś może być na liście, a dźwięku jeszcze nie dać. Gdy nie gra, przyjmij, że ten tytuł jeszcze nie jest objęty tym dodatkiem.</p>
+</div>
+<h2>Jak słuchać</h2>
+<ol>
+<li>Otwórz ekran odtwarzacza.</li>
+<li>Z Eksploratora przeciągnij zip na listę odtwarzania albo kliknij dwukrotnie wiersz, który już jest na liście.</li>
+<li>Gdy utwór ruszy, udało się. Gdy w jednym zip jest kilka utworów, układają się z numerem albo nazwą.</li>
+</ol>
+<p>W trakcie odtwarzania da się użyć tych samych narzędzi co przy innej muzyce.</p>
+<ul>
+<li>Przesuwasz pozycję w <a href="mp-seek.htm">Jak czytać pasek przewijania</a></li>
+<li>Zmieniasz upodobanie barwy w <a href="eq.htm">Korektorze i modelu otoczenia</a></li>
+<li><a href="tempo-pitch.htm">Zmiana tempa i wysokości</a></li>
+<li>Zostawiasz plik w <a href="export.htm">Eksporcie dźwięku (WAV / mp3 / FLAC)</a></li>
+<li>Patrzysz w <a href="analyzer.htm">Analizatorze fali i częstotliwości</a> albo w <a href="midi-monitor.htm">Monitorze MIDI</a> (zależnie od sposobu grania monitor MIDI się rusza)</li>
+</ul>
+<h2>Wybór sposobu grania (dźwięk wbudowany / MIDI)</h2>
+<p>Przy niektórych tytułach da się wybrać taki sposób grania. Prawy przycisk na wierszu listy pokazuje pozycję rodzaju dźwięku.</p>
+<dl>
+<dt>Granie wbudowanym układem dźwięku</dt>
+<dd>To brzmienie samego dźwięku elektronicznego, bliskie ówczesnemu komputerowi albo płycie. Przy znaku może stać <code>[OPNA]</code>, <code>[OPN]</code>, <code>[OPM]</code> i podobne. Nazwy są jak przezwiska części i nie trzeba ich pamiętać. Wybierz to, gdy chcesz „elektronicznego dźwięku jak z gry”.</dd>
+<dt>Granie przez MIDI</dt>
+<dd>Wskazówki utworu wychodzą jako MIDI i słuchasz ich drogą <a href="vst-midi.htm">Odtwarzania .mid brzmieniem VST</a> albo brzmieniem KPI. Znak to <code>[MIDI]</code>. Pasuje, gdy chcesz barwy programowego źródła albo połączenia z nutami i monitorem.</dd>
+</dl>
+<p>To, co jest dostępne, różni się tytułem. Gdy nie da się wybrać, ten tytuł ma tylko jeden sposób grania. Po przełączeniu, jeśli słuchany utwór jest z tego samego archiwum, odsłuch zaczyna się sam od nowa.</p>
+<div class="tip"><span class="label">Wskazówka</span>
+<p>Gdy się wahasz, najpierw posłuchaj przy ustawieniu domyślnym. Często wystarczy: wbudowany, gdy lubisz dźwięk elektroniczny, MIDI, gdy chcesz miękcej albo podmienić źródło.</p>
+</div>
+<h2>Różnica wobec BGM Falcoma</h2>
+<table class="grid">
+<tr><th>Pozycja</th><th>Wokół ekranu BGM Falcoma</th><th>Ten dodatek</th></tr>
+<tr><td>Główny materiał</td><td>Pliki z miejsca instalacji gry</td><td>Archiwa zip pod <code>data</code></td></tr>
+<tr><td>Cel</td><td>Słuchanie utworów dzieła z pętlą</td><td>Smakowanie dźwięku starych maszyn takim, jaki jest</td></tr>
+<tr><td>Ekran</td><td>Da się też użyć osobnego ekranu listy tytułów</td><td>Środkiem jest lista odtwarzania w odtwarzaczu</td></tr>
+<tr><td>Ustawienia</td><td><a href="folder-setup.htm">Ustawienia folderów gier</a></td><td><code>arcdata.zip</code> i folder <code>data</code></td></tr>
+</table>
+<h2>Gdy coś nie wychodzi</h2>
+<dl>
+<dt>Po pobraniu zip nie gra albo wychodzi błąd</dt>
+<dd>Sprawdź, czy obok pliku wykonywalnego jest <code>arcdata.zip</code> i czy nazwa archiwum zgadza się ze spisem. Zip pod inną nazwą albo z podmienioną zawartością czasem nie da się rozpoznać.</dd>
+<dt>Gra chwilę i staje albo jest cisza</dt>
+<dd>Spróbuj przełączyć sposób grania (wbudowany / MIDI). Przy MIDI zajrzyj też do upodobania źródła w <a href="render.htm">Ustawieniach renderowania</a> i do przygotowania VST oraz KPI.</dd>
+<dt>Utwory automatów wcale nie wychodzą</dt>
+<dd>Możliwe, że ten dodatek jeszcze nie obsługuje tej płyty. Łatwiej zacząć od komputerów, na przykład PC-98 albo X68000.</dd>
+<dt>Przy zamykaniu albo zmianie utworu robi się niestabilnie</dt>
+<dd>Bezpieczniej zatrzymać odtwarzanie, a potem zamknąć okno. Aktualizacja do najnowszej wersji czasem naprawia usterki przy zwalnianiu. Zobacz też <a href="update.htm">Sprawdzanie aktualizacji</a>.</dd>
+</dl>
+<div class="note"><span class="label">Uwaga</span>
+<p>Ten dodatek nie obiecuje, że zagra każdy stary program. Coś może być na liście, a dźwięku nie dać, albo dojść tylko do pewnego miejsca. Zakres, którym da się grać, rośnie z wersją.</p>
+</div>
+<div class="tip"><span class="label">Wskazówka</span>
+<p>Tak jak zwykłe pliki muzyczne, da się je ułożyć na liście i sprawdzić nastrój bez przerw oraz z przenikaniem. Koniec utworu różni się jednak tytułem, więc poczucie pętli zależy od <a href="details.htm">Szczegółów odtwarzania</a> i od budowy samego utworu.</p>
+</div>
+<h2>Podziękowania</h2>
+<p>Wokół dźwięku tego dodatku korzystamy z poniższych prac. Nie wszystko da się tu wymienić. Dziękujemy autorom.</p>
+<ul>
+<li>Neko Project II / np2kai (NP2 developer team) — okolice CPU rodziny PC-98</li>
+<li>Musashi (Karl Stenerud) — okolice CPU rodziny 68000</li>
+<li>fmgen (cisc) — okolice źródła FM</li>
+<li>ymfm (Aaron Giles) — okolice układów dźwięku rodziny YM</li>
+<li>MAME oraz prace poszczególnych autorów (układy dźwięku, CPU i inne; wiele na licencjach rodziny BSD)</li>
+<li>Dane spisu utworów odwołują się do formatu katalogu rodziny hoot</li>
+</ul>
+<div class="related"><span class="label">Zobacz też</span><ul><li><a href="games.htm">Zabawy w dodatkach</a></li><li><a href="formats.htm">Obsługiwane formaty i tytuły</a></li><li><a href="cemu-pc98.htm">CEmu：PC-98</a></li><li><a href="cemu-pc88.htm">CEmu：PC-88</a></li><li><a href="cemu-arcade.htm">CEmu: Automaty</a></li><li><a href="playlist.htm">Korzystanie z listy odtwarzania</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Wstecz: <a href="race.htm">Dodatek: wyścig w powietrzu</a></span>
+<span class="next">Dalej: <a href="tactics.htm">Poważna taktyka „Raira X”</a> &#187;</span>
+<span class="up"><a href="index.htm">Spis treści</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Odtwarzacz „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

@@ -336,7 +336,7 @@ BOOL CDrHelpDlg::OnInitDialog()
 		L"Przewodnik nagrywania", L"Cihaz kaydı kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 
@@ -642,13 +642,13 @@ CString CDeviceRecordDlg::FilterForFormat(int fmt) const
 			L"MP3 (*.mp3)|*.mp3|Todos los archivos (*.*)|*.*||",
 			L"MP3 (*.mp3)|*.mp3|모든 파일 (*.*)|*.*||",
 			L"MP3 (*.mp3)|*.mp3|所有文件 (*.*)|*.*||",
-			L"MP3 (*.mp3)|*.mp3|All Files (*.*)|*.*||",
+			L"MP3 (*.mp3)|*.mp3|كل الملفات (*.*)|*.*||",
 			L"MP3 (*.mp3)|*.mp3|Все файлы (*.*)|*.*||",
 			L"MP3 (*.mp3)|*.mp3|Alle Dateien (*.*)|*.*||",
 			L"MP3 (*.mp3)|*.mp3|Todos os ficheiros (*.*)|*.*||",
 			L"MP3 (*.mp3)|*.mp3|Alle bestanden (*.*)|*.*||",
 			L"MP3 (*.mp3)|*.mp3|Wszystkie pliki (*.*)|*.*||",
-			L"MP3 (*.mp3)|*.mp3|Tum dosyalar (*.*)|*.*||");
+			L"MP3 (*.mp3)|*.mp3|Tüm dosyalar (*.*)|*.*||");
 	if (fmt == 2)
 		return LL14(L"FLAC (*.flac)|*.flac|すべてのファイル (*.*)|*.*||",
 			L"FLAC (*.flac)|*.flac|All Files (*.*)|*.*||",
@@ -657,13 +657,13 @@ CString CDeviceRecordDlg::FilterForFormat(int fmt) const
 			L"FLAC (*.flac)|*.flac|Todos los archivos (*.*)|*.*||",
 			L"FLAC (*.flac)|*.flac|모든 파일 (*.*)|*.*||",
 			L"FLAC (*.flac)|*.flac|所有文件 (*.*)|*.*||",
-			L"FLAC (*.flac)|*.flac|All Files (*.*)|*.*||",
+			L"FLAC (*.flac)|*.flac|كل الملفات (*.*)|*.*||",
 			L"FLAC (*.flac)|*.flac|Все файлы (*.*)|*.*||",
 			L"FLAC (*.flac)|*.flac|Alle Dateien (*.*)|*.*||",
 			L"FLAC (*.flac)|*.flac|Todos os ficheiros (*.*)|*.*||",
 			L"FLAC (*.flac)|*.flac|Alle bestanden (*.*)|*.*||",
 			L"FLAC (*.flac)|*.flac|Wszystkie pliki (*.*)|*.*||",
-			L"FLAC (*.flac)|*.flac|Tum dosyalar (*.*)|*.*||");
+			L"FLAC (*.flac)|*.flac|Tüm dosyalar (*.*)|*.*||");
 	return LL14(L"WAV (*.wav)|*.wav|すべてのファイル (*.*)|*.*||",
 		L"WAV (*.wav)|*.wav|All Files (*.*)|*.*||",
 		L"WAV (*.wav)|*.wav|Tous les fichiers (*.*)|*.*||",
@@ -671,13 +671,13 @@ CString CDeviceRecordDlg::FilterForFormat(int fmt) const
 		L"WAV (*.wav)|*.wav|Todos los archivos (*.*)|*.*||",
 		L"WAV (*.wav)|*.wav|모든 파일 (*.*)|*.*||",
 		L"WAV (*.wav)|*.wav|所有文件 (*.*)|*.*||",
-		L"WAV (*.wav)|*.wav|All Files (*.*)|*.*||",
+		L"WAV (*.wav)|*.wav|كل الملفات (*.*)|*.*||",
 		L"WAV (*.wav)|*.wav|Все файлы (*.*)|*.*||",
 		L"WAV (*.wav)|*.wav|Alle Dateien (*.*)|*.*||",
 		L"WAV (*.wav)|*.wav|Todos os ficheiros (*.*)|*.*||",
 		L"WAV (*.wav)|*.wav|Alle bestanden (*.*)|*.*||",
 		L"WAV (*.wav)|*.wav|Wszystkie pliki (*.*)|*.*||",
-		L"WAV (*.wav)|*.wav|Tum dosyalar (*.*)|*.*||");
+		L"WAV (*.wav)|*.wav|Tüm dosyalar (*.*)|*.*||");
 }
 
 CString CDeviceRecordDlg::NormalizeOutPath(const CString& pathIn, int fmt) const

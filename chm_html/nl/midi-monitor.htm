@@ -1,0 +1,139 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="nl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>FM/MIDI-monitor</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhoud</a></div>
+<div class="langbar"><a href="../ja/midi-monitor.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/midi-monitor.htm">English</a> &nbsp;|&nbsp; <a href="../fr/midi-monitor.htm">Français</a> &nbsp;|&nbsp; <a href="../it/midi-monitor.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/midi-monitor.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/midi-monitor.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/midi-monitor.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/midi-monitor.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/midi-monitor.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/midi-monitor.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/midi-monitor.htm">Português</a> &nbsp;|&nbsp; <b>Nederlands</b> &nbsp;|&nbsp; <a href="../pl/midi-monitor.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/midi-monitor.htm">Türkçe</a></div>
+
+<h1>FM/MIDI-monitor</h1>
+
+<p class="lead">De FM/MIDI-monitor voegt in één venster samen wat eerder apart stond: de partijtabel van MIDI en de toetsen van FM. Twee nummers klinken niet tegelijk, dus de inhoud wisselt mee met wat er speelt. Bij MIDI volgt u een SMF (.mid / .midi / .kar / .rmi) in 32 partijen (A01–A16 / B01–B16). Is de pianorol „welke toon klonk”, dan is de MIDI-kant de lijst van „klankkleur, volume en effect van elke partij”.</p>
+<div class="shot">
+<img src="../img/midi-monitor.png" alt="MIDI-monitor">
+<p class="cap">MIDI-monitor</p>
+</div>
+<h2>Openen</h2>
+<ul>
+<li>Onderaan de mediaspeler, de altijd zichtbare knop „FM/MIDI” tussen VST en CD (zolang het venster open is, blijft de knop ingedrukt. Bij een smalle breedte staat er „F/M”)</li>
+<li>Rechtsklik op de banner van de mediaspeler → „Venster” → „MIDI-monitor…”</li>
+<li>Rechtsklik op de afspeellijst → „Venster” → „MIDI-monitor openen”</li>
+<li>Rechtsklik op <a href="pianoroll.htm">Geluid bekijken op de pianorol</a>, de analyzer of de equalizer → „Openen” → „MIDI-monitor openen”</li>
+<li>Rechtsklik op het bedradingsdoek van de <a href="vst.htm">VST-host</a> → „MIDI-monitor openen”</li>
+<li>Vanuit het opdrachtpalet „MIDI-monitor” of „FM-monitor”</li>
+</ul>
+<div class="tip"><span class="label">Tip</span>
+<p>Positie en grootte van het venster worden onthouden. De volgende keer opent het op de vorige plek. FM en MIDI worden geen aparte vensters.</p>
+</div>
+<h2>Wisselen tussen FM en MIDI</h2>
+<p>De titel van het venster is „FM/MIDI-monitor”. De inhoud is steeds maar één van de twee, passend bij wat speelt.</p>
+<ul>
+<li><b>MIDI</b> …… SMF, <a href="vst-midi.htm">Een .mid laten klinken met een VST-geluidsbron</a>, de toetsen van de VST-host, de MIDI-uitvoer van CEmu, en .mpy / .mpw2 / .mpsmv van kbsasami. Een tabel van 32 partijen.</li>
+<li><b>FM</b> …… .fpy / .fpy2 van kbsasami, PMD, FMP, en OPN / OPNA / OPM / OPL en meer van <a href="cemu.htm">Geluid van oude machines</a>. Toetsen en registers.</li>
+<li>Klinkt er nog niets, dan begint u bij de MIDI-tabel. Stopt u bij een FM-nummer, dan blijft FM staan wanneer u het venster de volgende keer opent.</li>
+</ul>
+<h2>Wat er aan de FM-kant verschijnt</h2>
+<p>Aan de FM-kant verandert de schil mee met de chip die klinkt. Bij OPNA (YM2608) zijn dat 6 FM-stemmen, SSG, ritme en ADPCM. OPN (YM2203) draait vooral om 3 FM-stemmen, en de onderste rij blijft leeg. Ook OPM, OPL en de PCM van een arcade worden de toetsen en het paneel van die chip.</p>
+<ul>
+<li>In de kop bovenaan staan de chipnaam en het bereik dat u bekijkt (toetsen / registers).</li>
+<li>In het midden staan de registers in hexadecimaal, en per kanaal het algoritme en het niveau.</li>
+<li>Onderaan het kanaaltoetsenbord. De toon die u indrukt, licht op.</li>
+<li>PMD en FMP tonen zowel registers als toetsen. Alleen een FMP waarvan de registers niet te lezen zijn, wordt soms alleen toetsen.</li>
+<li>Met alleen een oude fmpmd.kpi werken PMD en FMP niet. Zijn de Plugins bij het starten nieuwer, dan worden ze stil vervangen. Dezelfde versie zet u ook neer via het ophalen van KPI in <a href="render.htm">Weergave-instellingen</a>.</li>
+</ul>
+<p>Een dump van CEmu en een dump van SASAMI worden niet gemengd. De eerste staat in ogg_cemu in de tijdelijke map, de tweede in ogg_kbsasami.</p>
+<h2>Wat er in de kop staat</h2>
+<ul>
+<li>BPM, tempo%, toonsoort, tijdbasis, maatsoort, Transpose, bestandsnaam (staat er een sequentienaam, dan ernaast. Een naam die alleen „???” is, wordt niet getoond)</li>
+<li>Het volume% van het geheel (DS), het aantal noten, DRUM</li>
+<li>Rechts van DRUM: de huidige maat / het totaal aantal maten (001/051), de huidige tel / het aantal tellen in één maat (1/4 → 2/4 → 3/4 → 4/4), de tick binnen de maat / de ticks van één maat (0000/1920). Dit beweegt mee met de afspeelpositie. Verandert de maatsoort onderweg, dan verandert ook de noemer.</li>
+<li>Galm / chorus / variatie (bij XG de MSB/LSB van TYPE. De kolom Variation van GS is het Delay-macro 40 01 50. Rev/Cho is 40 01 30/38. Is het nog niet binnengekomen, dan de beginwaarde van de reset van het apparaat)</li>
+<li>SYS (GM / GS / XG), INSERTION (niet ON/OFF, maar Thru, Distortion, Stereo-EQ en meer. XG is Insertion 1–4, wanneer Variation als insertion is aangesloten, en de EFX van GS en de 88Pro. De naam wordt uit de SysEx van het nummer gehaald)</li>
+<li>Onder B16: de details van INSERTION (normaal 2 regels, 4 regels als het nummer INS3/4 heeft). De aangesloten partij, werkende parameters zoals Drive en EQ-gain, en de zending van EFX naar Rev/Cho/Delay. Geen HEX, maar de namen uit de handleiding (res/insertion.dat)</li>
+</ul>
+<h2>Hoe SysEx wordt opgepikt</h2>
+<p>De getoonde waarden interpreteren de SysEx die in het nummer staat, zoals die is geschreven. GS behandelt Roland DT1 (F0 41 dv 42 12) en de compatibele DT1 van de Korg NS5R/NX5R (F0 42 3n 42 12) als hetzelfde. Partij 1x omvat bank, programma, ontvangstkanaal en ritmewisseling, plus toonverschuiving, niveau, pan en de zending naar chorus, galm en delay. 2x is vibrato, TVF (cutoff en resonantie) en TVA (attack, decay en release). 4x adres 22 is EFX ON. Systeem 40 01 is Reverb en Chorus, plus Delay (adres 50). XG gebruikt Multi Part 08 (A01–A16) en 09 (B01–B16) voor bank, PC, Part Mode, volume, pan, zending, vibrato, filter en EG. De EQ-frequentie wordt alleen in Hz gezet wanneer ze in de tabel 0–15 valt. Insertion is 03 00–03 (bij de MU100 is 03 10 INS2). Een GS-dump van de SD-90 gebruikt dezelfde DT1, en de klanknaam wordt ook uit de MSB van de eigen bank gehaald.</p>
+<h2>De kanaaltabel van 32 rijen</h2>
+<p>Elke rij is één partij. De bovenste 16 rijen zijn de eerste helft, de onderste 16 de tweede. Drums volgen de opgave van het nummer (niet per se alleen nummer 10). Bij VST-weergave worden A10 en B10 na een GS-reset naar ritme geschakeld. Bij XG wordt een drumbank naar ch 10 gestuurd. Zie ook <a href="vst-midi.htm">Een .mid laten klinken met een VST-geluidsbron</a>.</p>
+<p>Haalt de weergave de afspeelpositie in, dan wordt van SysEx en control change van dezelfde soort alleen de laatste waarde gebruikt. Loopt de initialisatie van 32 kanalen door, dan worden de tussenwaarden niet gebruikt en sluit de weergave aan op de nieuwste toestand op de afspeelpositie.</p>
+<p>Tekenen gaat in de basis elke 16 ms, en alleen de rij waarvan het beeld is veranderd wordt opnieuw gevuld. Is de berichtenwachtrij leeg, dan volgen noot en tick extra mee, zodat ook een korte drum oplicht en maat, tel en tick vloeiend lopen (de toetsinvoer van de VST-host doet hetzelfde). Is een andere app druk, dan geeft de monitor die tijd af. Een balk beweegt alleen wanneer hij één pixel verschuift, een minitoetsenbord alleen wanneer de ingedrukte toon verandert. Ook als 32 partijen tegelijk klinken, wordt niet het hele vlak opnieuw getekend.</p>
+<dl>
+<dt>PC# / BNK / Map / Instrument</dt>
+<dd>Programmanummer, bank, GS/XG-kaart en klanknaam. De klanknaam komt uit de ingebouwde tabellen SASAMI GS / XG.</dd>
+<dt>Lev / Vol / Pan / Exp</dt>
+<dd>Uitvoerniveau, en volume, pan en expression. De balk is smal, dus net als Rat/Dpt van Vibrato staan ze op twee regels, om en om naar boven en naar beneden.</dd>
+<dt>Rev / Crs / Var</dt>
+<dd>De zendhoeveelheid van galm, chorus en variatie.</dd>
+<dt>Vibrato / Filter / Envelope / EQ / NRPN</dt>
+<dd>De toestand van vibrato, filter, omhullende, EQ en NRPN. De kop staat op dezelfde horizontale plek als het getal eronder.</dd>
+<dt>Keyboard (het minitoetsenbord helemaal rechts)</dt>
+<dd>De toets die nu is ingedrukt, licht op. Een korte toon blijft even oplichten. Een klik laat het geluid van die partij via het afspeelpad naar buiten.</dd>
+</dl>
+<h2>Hoe u de kleuren leest</h2>
+<ul>
+<li>Instrumentnaam, parameters en minitoetsenbord van een partij die in gebruik is, wisselen per rij wit en een iets donkerder wit.</li>
+<li>Een kanaal waar nog geen noot, CC of SysEx is binnengekomen, is grijs. Klikt u op het minitoetsenbord en laat u het klinken, dan keert het terug naar afwisselend wit en gebroken wit (warm van kleur bij drums).</li>
+<li>Een drumpartij kleurt de hele rij warm (CH#, klanknaam, parameters en toetsen).</li>
+<li>A01–B16 lichten alleen groen op terwijl ze klinken, en doven als u loslaat.</li>
+<li>PC# / BNK / Map houden ook tijdens het klinken de afwisselende rijkleur.</li>
+<li>Verandert de klankkleur, dan licht het instrumentveld amber op. Balken zoals Lev/Vol faden niet.</li>
+<li>Een partij waarop EFX (insertion) staat, krijgt links van de instrumentnaam een oranje ◆.</li>
+</ul>
+<h2>Laten klinken met minitoetsenbord en schuif</h2>
+<p>Een klik op het minitoetsenbord en het slepen van het volume werken niet alleen in de weergave door, maar ook in het echte geluid. Bij <a href="vst-midi.htm">Een .mid laten klinken met een VST-geluidsbron</a> gaat het naar dezelfde bron als het nummer. Een klik op een toets spoelt het nummer niet terug. Ook wanneer u via Windows MIDI laat klinken, komt het bij dezelfde uitgang aan. Laat u MIDI klinken via <a href="kpi.htm">Meer formaten via KPI-plug-ins</a>, dan komt het toetsgeluid uit „MIDI-uitvoer” in de weergave-instellingen.</p>
+<h2>Weergavemodus (2D / eenvoudig 3D)</h2>
+<ul>
+<li><b>Normaal (2D)</b> …… tabelvorm. Een dunne horizontale lijn tussen de partijen. De standaard die het prettigst leest.</li>
+<li><b>Eenvoudig 3D</b> …… tekent het niveau van 32 partijen als dozen. Er wordt geen OpenGL of Direct3D gebruikt, alleen de processor tekent. Slepen draait, het wieltje zoomt, <kbd>0</kbd> zet het gezichtspunt terug. Voelt het zwaar, ga dan via een rechtsklik terug naar 2D.</li>
+</ul>
+<h2>Het rechtsklikmenu</h2>
+<dl>
+<dt>Weergavemodus</dt>
+<dd>Wisselt tussen normaal (2D) en eenvoudig 3D.</dd>
+<dt>Stilzetten</dt>
+<dd>Stopt het bijwerken van de weergave. Wanneer u een moment wilt vasthouden om het te controleren.</dd>
+<dt>Altijd op de voorgrond</dt>
+<dd>U legt het venster boven andere vensters.</dd>
+<dt>Toestand kopiëren</dt>
+<dd>Kopieert de inhoud van de tabel van dit moment als tekst.</dd>
+<dt>MIDI opnieuw laden</dt>
+<dd>Leest de MIDI van het huidige nummer opnieuw.</dd>
+<dt>Drummodus</dt>
+<dd>Stuurt de ritmewisseling van GS (USE FOR RHYTHM) naar deze partij, of naar A10 en B10. Bij XG is het een drumbank.</dd>
+<dt>Klankkaart</dt>
+<dd>U kiest uit automatisch, GS, XG en meer. Uit de titel kan ook een passende tabel worden gekozen.</dd>
+<dt>Openen</dt>
+<dd>Springt naar de equalizer, de pianorol, de analyzer, de VST-host of de bedieningsgids.</dd>
+</dl>
+<h2>De timing ten opzichte van het geluid dat u hoort</h2>
+<p>Speelt u af met <a href="vst-midi.htm">Een .mid laten klinken met een VST-geluidsbron</a>, dan kan de nootweergave iets later komen, passend bij de vertraging van de plug-in en de voorloop van de uitvoer. Aan het begin van het nummer wordt de weergave van SysEx en control change echter niet uitgesteld tot er een noot verschijnt (zodat de instelinformatie aan het begin niet vertraagt). Is er één keer een noot verschenen, dan sluiten ook SysEx en control change aan op de positie die u hoort.</p>
+<h2>Het verband met andere functies</h2>
+<ul>
+<li><a href="pianoroll.htm">Geluid bekijken op de pianorol</a> …… de tijdas van de noten. De monitor is de kanaaltoestand.</li>
+<li><a href="vst-midi.htm">Een .mid laten klinken met een VST-geluidsbron</a> …… u volgt een nummer dat via een GS/XG-VST klinkt.</li>
+<li><a href="vst.htm">Een geluidsbron laten klinken via de VST-host</a> …… het scherm dat in realtime vanaf de toetsen laat klinken. Opent u de host, dan zijn die MIDI-ingang en het minitoetsenbord met deze monitor verbonden.</li>
+<li><a href="midi.htm">Bedienen met een MIDI-toetsenbord</a> …… wijst afspeelbediening en EQ toe aan toetsen.</li>
+</ul>
+<div class="tip"><span class="label">Tip</span>
+<p>Drukt u op de knop „?”, dan verschijnt een schema dat alleen voor dit scherm geldt (de bedieningsgids). Zie ook <a href="help-buttons.htm">Bedieningsgids bij de „?” van elk scherm</a>.</p>
+</div>
+<div class="note"><span class="label">Let op</span>
+<p>Met alleen een audiobestand zoals mp3 bewegen noch de MIDI-tabel noch de FM-toetsen. Gebruik dit bij een SMF, een Sasami-nummer (.fpy / .fpy2 / .mpy / .mpw2 / .mpsmv), PMD / FMP, <a href="cemu.htm">Geluid van oude machines</a>, of de toetsen van de <a href="vst.htm">VST-host</a>.</p>
+</div>
+<div class="related"><span class="label">Zie ook</span><ul><li><a href="vst-midi.htm">Een .mid laten klinken met een VST-geluidsbron</a></li><li><a href="pianoroll.htm">Geluid bekijken op de pianorol</a></li><li><a href="vst.htm">Een geluidsbron laten klinken via de VST-host</a></li><li><a href="midi.htm">Bedienen met een MIDI-toetsenbord</a></li><li><a href="render.htm">Weergave-instellingen</a></li><li><a href="sasami-composer.htm">Componeren met Sasami☆Mi</a></li><li><a href="sasami-files.htm">Welk bestand het wordt</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Vorige: <a href="pianoroll-tune.htm">Hoe de pianorol noten oppikt</a></span>
+<span class="next">Volgende: <a href="wrd.htm">WRD bekijken</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhoud</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Mediaspeler „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

@@ -297,7 +297,7 @@ BOOL CPlHelpDlg::OnInitDialog()
 		L"Przewodnik listy", L"Çalma listesi kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	(void)m_owner;
 	return TRUE;
 }
@@ -411,7 +411,7 @@ void CPlHelpDlg::OnPaint()
 		L"· Combo fim …… parar / repetir / proxima / ciclar todas.",
 		L"· Eind-combo …… stoppen / herhalen / volgende / alle cyclisch.",
 		L"· Combo konca …… stop / powtorz / nastepna / cykl wszystkich.",
-		L"· Bitis kombosu …… dur / tekrarla / sonraki / tumunu dongule.")); y += lh;
+		L"· Bitiş kombosu …… dur / tekrarla / sonraki / tümünü dongule.")); y += lh;
 	body(L, y, LL14(L"・ループ再生 …… 再生前にチェック。ループ点0の曲(mp3等)が対象です。",
 		L"· Loop …… check before play. For tracks with loop point 0 (e.g. mp3).",
 		L"· Boucle …… cocher avant lecture. Pistes avec point de boucle 0.",
@@ -462,7 +462,7 @@ void CPlHelpDlg::OnPaint()
 		L"· Bulanık …… anahtar kelime, sonra yukarı/aşağı ara.")); y += lh + 4;
 
 	title(L, y, LL14(L"リスト操作", L"List actions", L"Actions liste", L"Azioni lista",
-		L"Acciones de lista", L"목록 조작", L"列表操作", L"عمليات القائمة",
+		L"Acciónes de lista", L"목록 조작", L"列表操作", L"عمليات القائمة",
 		L"Действия со списком", L"Listenaktionen", L"Ações da lista", L"Lijstacties",
 		L"Akcje listy", L"Liste işlemleri"));
 	y += titleLh;
@@ -602,7 +602,7 @@ void CPlHelpDlg::OnPaint()
 			L"Right-click the list for more actions and this guide.",
 			L"Clic droit sur la liste pour plus d'actions et ce guide.",
 			L"Tasto destro sulla lista per altre azioni e questa guida.",
-			L"Clic derecho en la lista para más acciones y esta guía.",
+			L"Clic derecho en la lista para más acciónes y esta guía.",
 			L"목록 우클릭으로 상세 조작과 이 가이드를 열 수 있습니다.",
 			L"右键列表可进行更多操作并打开本指南。",
 			L"انقر يميناً على القائمة لمزيد من الإجراءات وهذا الدليل.",
@@ -895,17 +895,17 @@ BOOL CPlayList::OnInitDialog()
 	pnt=0;
 	SetIcon(m_hIcon, TRUE);			// 大きいアイコンを設定
 	SetIcon(m_hIcon, FALSE);		// 小さいアイコンを設定
-	SetWindowText(LL14(L"プレイリスト", L"Playlist", L"Liste de lecture", L"Playlist", L"Lista de reproduccion", L"재생 목록", L"播放列表", L"قائمة التشغيل", L"Плейлист", L"Wiedergabeliste", L"Lista de reproducao", L"Afspeellijst", L"Lista odtwarzania", L"Calma listesi"));
-	SetDlgItemText(IDC_CHECK1, LL14(L"連続再生", L"Continuous play", L"Lecture continue", L"Riproduzione continua", L"Reproduccion continua", L"연속 재생", L"连续播放", L"تشغيل متواصل", L"Непрерывное воспроизведение", L"Fortlaufende Wiedergabe", L"Reproducao continua", L"Doorlopend afspelen", L"Ciągłe odtwarzanie", L"Surekli calma"));
-	SetDlgItemText(IDC_CHECK4, LL14(L"ループ再生", L"Loop play", L"Lecture en boucle", L"Riproduzione in loop", L"Reproduccion en bucle", L"루프 재생", L"循环播放", L"تشغيل حلقي", L"Зацикленное воспроизведение", L"Schleifenwiedergabe", L"Reproducao em loop", L"Herhalend afspelen", L"Odtwarzanie w pętli", L"Dongude calma"));
+	SetWindowText(LL14(L"プレイリスト", L"Playlist", L"Liste de lecture", L"Playlist", L"Lista de reproducción", L"재생 목록", L"播放列表", L"قائمة التشغيل", L"Плейлист", L"Wiedergabeliste", L"Lista de reprodução", L"Afspeellijst", L"Lista odtwarzania", L"Çalma listesi"));
+	SetDlgItemText(IDC_CHECK1, LL14(L"連続再生", L"Continuous play", L"Lecture continue", L"Riproduzione continua", L"Reproducción continua", L"연속 재생", L"连续播放", L"تشغيل متواصل", L"Непрерывное воспроизведение", L"Fortlaufende Wiedergabe", L"Reprodução continua", L"Doorlopend afspelen", L"Ciągłe odtwarzanie", L"Surekli çalma"));
+	SetDlgItemText(IDC_CHECK4, LL14(L"ループ再生", L"Loop play", L"Lecture en boucle", L"Riproduzione in loop", L"Reproducción en bucle", L"루프 재생", L"循环播放", L"تشغيل حلقي", L"Зацикленное воспроизведение", L"Schleifenwiedergabe", L"Reprodução em loop", L"Herhalend afspelen", L"Odtwarzanie w pętli", L"Döngüde çalma"));
 	SetDlgItemText(IDC_CHECK28, LL14(L"ツールチップ表示", L"Show tooltips", L"Afficher les info-bulles", L"Mostra suggerimenti", L"Mostrar sugerencias", L"도구 설명 표시", L"显示工具提示", L"إظهار تلميحات الأدوات", L"Показывать подсказки", L"Tooltips anzeigen", L"Mostrar dicas", L"Tooltips tonen", L"Pokaż etykiety", L"İpuçlarını göster"));
 	SetDlgItemText(IDC_CHECK29, LL14(L"最小化、復帰", L"Minimize, restore", L"Reduire, restaurer", L"Riduci, ripristina", L"Minimizar, restaurar", L"최소화, 복원", L"最小化、还原", L"تصغير، استعادة", L"Свернуть, восстановить", L"Minimieren, wiederherstellen", L"Minimizar, restaurar", L"Minimaliseren, herstellen", L"Minimalizuj, przywróć", L"Kucult, geri yukle"));
-	SetDlgItemText(IDC_CHECK5, LL14(L"再生位置\nを保存", L"Save\nplayback position", L"Enregistrer la\nposition de lecture", L"Salva posizione\ndi riproduzione", L"Guardar posicion\nde reproduccion", L"재생 위치\n저장", L"保存\n播放位置", L"حفظ موضع\nالتشغيل", L"Сохранить позицию\nвоспроизведения", L"Wiedergabeposition\nspeichern", L"Salvar posicao\nde reproducao", L"Afspeelpositie\nopslaan", L"Zapisz pozycję\nodtwarzania", L"Oynatma konumunu\nkaydet"));
+	SetDlgItemText(IDC_CHECK5, LL14(L"再生位置\nを保存", L"Save\nplayback position", L"Enregistrer la\nposition de lecture", L"Salva posizione\ndi riproduzione", L"Guardar posicion\nde reproducción", L"재생 위치\n저장", L"保存\n播放位置", L"حفظ موضع\nالتشغيل", L"Сохранить позицию\nвоспроизведения", L"Wiedergabeposition\nspeichern", L"Salvar posição\nde reprodução", L"Afspeelpositie\nopslaan", L"Zapisz pozycję\nodtwarzania", L"Oynatma konumunu\nkaydet"));
 	SetDlgItemText(IDC_CHECK6, LL14(L"音源", L"Audio", L"Audio", L"Audio", L"Audio", L"음원", L"音源", L"صوت", L"Аудио", L"Audio", L"Audio", L"Audio", L"Audio", L"Ses"));
-	SetDlgItemText(IDC_STATICido, LL14(L"ファイル移動", L"File move", L"Deplacer fichier", L"Sposta file", L"Mover archivo", L"파일 이동", L"文件移动", L"نقل الملف", L"Переместить файл", L"Datei verschieben", L"Mover arquivo", L"Bestand verplaatsen", L"Przenieś plik", L"Dosya taşı"));
+	SetDlgItemText(IDC_STATICido, LL14(L"ファイル移動", L"File move", L"Déplacer fichier", L"Sposta file", L"Mover archivo", L"파일 이동", L"文件移动", L"نقل الملف", L"Переместить файл", L"Datei verschieben", L"Mover arquivo", L"Bestand verplaatsen", L"Przenieś plik", L"Dosya taşı"));
 	SetDlgItemText(IDC_STATICken, LL14(L"あいまい検索", L"Fuzzy search", L"Recherche floue", L"Ricerca fuzzy", L"Busqueda difusa", L"퍼지 검색", L"模糊搜索", L"بحث غامض", L"Нечеткий поиск", L"Fuzzy-Suche", L"Pesquisa fuzzy", L"Fuzzy zoeken", L"Wyszukiwanie rozmyte", L"Bulanık arama"));
 	SetDlgItemText(IDC_BUTTON3, LL14(L"名前変更", L"Rename", L"Renommer", L"Rinomina", L"Cambiar nombre", L"이름 바꾸기", L"重命名", L"إعادة التسمية", L"Переименовать", L"Umbenennen", L"Renomear", L"Hernoemen", L"Zmień nazwę", L"Yeniden adlandır"));
-	SetDlgItemText(IDC_PLAYDELETE, LL14(L"リスト削除", L"Delete list", L"Supprimer la liste", L"Elimina lista", L"Eliminar lista", L"목록 삭제", L"删除列表", L"حذف القائمة", L"Удалить список", L"Liste loschen", L"Excluir lista", L"Lijst verwijderen", L"Usuń listę", L"Listeyi sil"));
+	SetDlgItemText(IDC_PLAYDELETE, LL14(L"リスト削除", L"Delete list", L"Supprimer la liste", L"Elimina lista", L"Eliminar lista", L"목록 삭제", L"删除列表", L"حذف القائمة", L"Удалить список", L"Liste löschen", L"Excluir lista", L"Lijst verwijderen", L"Usuń listę", L"Listeyi sil"));
 	SetDlgItemText(IDC_PIANOROLL, LL14(L"ピアノロール", L"Piano Roll", L"Rouleau piano", L"Rotolo pianoforte", L"Rollo de piano", L"피아노 롤", L"钢琴卷帘", L"لوحة البيانو", L"Пианоролл", L"Klavierrolle", L"Rolo de piano", L"Pianorol", L"Rolka pianina", L"Piyano rulosu"));
 	CCustomControlUtility::BeginDialogToolTip(m_tooltip, this);
 	auto addTip = [this](UINT id, LPCTSTR text) {
@@ -915,26 +915,26 @@ BOOL CPlayList::OnInitDialog()
 		if (!hw || !::IsWindow(hw)) return;
 		m_tooltip.AddTool(w, text);
 	};
-	addTip(IDOK, LL14(L"プレイリストを閉じます。", L"Close the playlist.", L"Fermer la liste de lecture.", L"Chiudi la playlist.", L"Cerrar la lista de reproduccion.", L"재생 목록을 닫습니다.", L"关闭播放列表。", L"إغلاق قائمة التشغيل.", L"Закрыть плейлист.", L"Wiedergabeliste schliesen.", L"Fechar lista de reproducao.", L"Afspeellijst sluiten.", L"Zamknij listę odtwarzania.", L"Calma listesini kapat."));
-	addTip(IDC_BUTTON1, LL14(L"選択項目を一番上に持って行きます。", L"Move selected item to the top.", L"Deplacer l'element selectionne tout en haut.", L"Sposta l'elemento selezionato in cima.", L"Mover elemento seleccionado al inicio.", L"선택한 항목을 맨 위로 이동.", L"将所选项目移至顶部。", L"نقل العنصر المحدد إلى الأعلى.", L"Переместить выбранный элемент вверх.", L"Gewahltes Element nach oben verschieben.", L"Mover item selecionado para o topo.", L"Geselecteerd item naar boven verplaatsen.", L"Przenieś zaznaczony element na górę.", L"Seçili öğeyi en üste taşı."));
-	addTip(IDC_BUTTON5, LL14(L"選択項目を上に持って行きます。", L"Move selected item up.", L"Deplacer l'element selectionne vers le haut.", L"Sposta l'elemento selezionato in alto.", L"Mover elemento seleccionado arriba.", L"선택한 항목을 위로 이동.", L"将所选项目上移。", L"نقل العنصر المحدد لأعلى.", L"Переместить выбранный элемент вверх.", L"Gewahltes Element nach oben verschieben.", L"Mover item selecionado para cima.", L"Geselecteerd item omhoog verplaatsen.", L"Przenieś zaznaczony element w górę.", L"Seçili öğeyi yukarı taşı."));
-	addTip(IDC_BUTTON10, LL14(L"選択項目を一番下に持って行きます。", L"Move selected item to the bottom.", L"Deplacer l'element selectionne tout en bas.", L"Sposta l'elemento selezionato in fondo.", L"Mover elemento seleccionado al final.", L"선택한 항목을 맨 아래로 이동.", L"将所选项目移至底部。", L"نقل العنصر المحدد إلى الأسفل.", L"Переместить выбранный элемент вниз.", L"Gewahltes Element nach unten verschieben.", L"Mover item selecionado para o final.", L"Geselecteerd item naar beneden verplaatsen.", L"Przenieś zaznaczony element na dół.", L"Seçili öğeyi en alta taşı."));
-	addTip(IDC_BUTTON11, LL14(L"選択項目を下に持って行きます。", L"Move selected item down.", L"Deplacer l'element selectionne vers le bas.", L"Sposta l'elemento selezionato in basso.", L"Mover elemento seleccionado abajo.", L"선택한 항목을 아래로 이동.", L"将所选项目下移。", L"نقل العنصر المحدد لأسفل.", L"Переместить выбранный элемент вниз.", L"Gewahltes Element nach unten verschieben.", L"Mover item selecionado para baixo.", L"Geselecteerd item omlaag verplaatsen.", L"Przenieś zaznaczony element w dół.", L"Seçili öğeyi aşağı taşı."));
-	addTip(IDC_BUTTON16, LL14(L"現在の位置から下に検索します。", L"Search downward from current position.", L"Rechercher vers le bas a partir de la position actuelle.", L"Cerca verso il basso dalla posizione corrente.", L"Buscar hacia abajo desde la posicion actual.", L"현재 위치부터 아래로 검색.", L"从当前位置向下搜索。", L"البحث للأسفل من الموضع الحالي.", L"Искать вниз от текущей позиции.", L"Ab aktueller Position nach unten suchen.", L"Pesquisar para baixo a partir da posicao atual.", L"Zoek naar beneden vanaf de huidige positie.", L"Szukaj w dół od bieżącej pozycji.", L"Mevcut konumdan aşağı doğru ara."));
-	addTip(IDC_BUTTON20, LL14(L"現在の位置から上に検索します。", L"Search upward from current position.", L"Rechercher vers le haut a partir de la position actuelle.", L"Cerca verso l'alto dalla posizione corrente.", L"Buscar hacia arriba desde la posicion actual.", L"현재 위치부터 위로 검색.", L"从当前位置向上搜索。", L"البحث للأعلى من الموضع الحالي.", L"Искать вверх от текущей позиции.", L"Ab aktueller Position nach oben suchen.", L"Pesquisar para cima a partir da posicao atual.", L"Zoek naar boven vanaf de huidige positie.", L"Szukaj w górę od bieżącej pozycji.", L"Mevcut konumdan yukarı doğru ara."));
-	addTip(IDC_CHECK1, LL14(L"プレイリストの順番に再生を行います。\n再生中にファイルドロップして追加しても演奏中の曲はそのまま鳴り続けます。", L"Playback in playlist order.\nEven if files are added during playback, the currently playing track continues.", L"Lecture dans l'ordre de la liste.\nLa piste en cours continue meme si des fichiers sont ajoutes pendant la lecture.", L"Riproduzione nell'ordine della playlist.\nAnche se aggiungi file durante la riproduzione, la traccia corrente continua.", L"Reproduccion en orden de la lista.\nAunque se anadan archivos durante la reproduccion, la pista actual continua.", L"재생 목록 순서대로 재생.\n재생 중 파일 추가해도 현재 트랙은 계속 재생됨.", L"按播放列表顺序播放。\n播放期间添加文件时，当前曲目仍会播放。", L"تشغيل بترتيب القائمة.\nعند إضافة ملفات أثناء التشغيل، يستمر المسار الحالي.", L"Воспроизведение по порядку плейлиста.\nДаже при добавлении файлов текущий трек продолжает воспроизводиться.", L"Wiedergabe in Playlist-Reihenfolge.\nBei zusatzlichen Dateien wahrend der Wiedergabe lauft der aktuelle Titel weiter.", L"Reproducao na ordem da lista.\nMesmo ao adicionar arquivos durante a reproducao, a faixa atual continua.", L"Afspeel in playlistvolgorde.\nBij toevoegen van bestanden tijdens afspelen gaat het huidige nummer door.", L"Odtwarzaj w kolejności listy.\nPrzy dodawaniu plików podczas odtwarzania aktualny utwór kontynuuje.", L"Liste sırasına göre çalma.\nÇalma sırasında dosya eklense bile çalınan parça devam eder."));
-	addTip(IDC_CHECK4, LL14(L"選択した曲をループさせます。\n再生する前にチェックを入れる必要があります。\nそうでないとループはかかりません。\nループポイントが0のもの(mp3やループしない曲)が対象です。", L"Loop selected track.\nCheck before playback to enable looping.\nOtherwise, looping will not work.\nApplies to tracks with loop point 0 (mp3 or non-looping tracks).", L"Boucler la piste selectionnee.\nVous devez cocher cette case avant la lecture.\nSinon, la boucle ne fonctionnera pas.\nS'applique aux pistes dont le point de boucle est 0 (mp3 ou pistes sans boucle).", L"Ripeti la traccia selezionata.\nDevi spuntare questa casella prima della riproduzione.\nAltrimenti il loop non funzionera.\nSi applica alle tracce con punto di loop 0 (mp3 o tracce senza loop).", L"Repetir la pista seleccionada.\nDebe marcar esta casilla antes de reproducir.\nDe lo contrario, el bucle no funcionara.\nSe aplica a pistas con punto de bucle 0 (mp3 o pistas sin bucle).", L"선택한 곡을 반복 재생합니다.\n재생하기 전에 체크해야 합니다.\n그렇지 않으면 반복되지 않습니다.\n루프 포인트가 0인 것(mp3나 루프하지 않는 곡)이 대상입니다.", L"循环播放所选曲目。\n播放前必须勾选。\n否则不会循环。\n适用于循环点为0的曲目（mp3或不循环的曲目）。", L"تكرار المسار المحدد.\nيجب تحديد هذا الخيار قبل التشغيل.\nوإلا فلن يعمل التكرار.\nينطبق على المسارات التي نقطة التكرار فيها 0 (mp3 أو مسارات بلا تكرار).", L"Зациклить выбранный трек.\nНужно установить флажок до начала воспроизведения.\nИначе зацикливание не сработает.\nПрименяется к трекам с точкой цикла 0 (mp3 или треки без цикла).", L"Gewahlten Titel wiederholen.\nSie mussen dies vor der Wiedergabe aktivieren.\nAndernfalls funktioniert die Schleife nicht.\nGilt fur Titel mit Loop-Punkt 0 (mp3 oder Titel ohne Schleife).", L"Repetir a faixa selecionada.\nVoce deve marcar esta opcao antes de reproduzir.\nCaso contrario, o loop nao funcionara.\nAplica-se a faixas com ponto de loop 0 (mp3 ou faixas sem loop).", L"Herhaal het geselecteerde nummer.\nU moet dit voor het afspelen aanvinken.\nAnders werkt het herhalen niet.\nGeldt voor nummers met lus-punt 0 (mp3 of nummers zonder lus).", L"Zapętl zaznaczony utwór.\nMusisz zaznaczyć to przed odtwarzaniem.\nW przeciwnym razie pętla nie zadziała.\nDotyczy utworów z punktem pętli 0 (mp3 lub utwory bez pętli).", L"Seçili parçayı döngüye alır.\nÇalmadan önce bunu işaretlemelisiniz.\nAksi halde döngü çalışmaz.\nDöngü noktası 0 olan parçalar içindir (mp3 veya dönmeyen parçalar)."));
+	addTip(IDOK, LL14(L"プレイリストを閉じます。", L"Close the playlist.", L"Fermer la liste de lecture.", L"Chiudi la playlist.", L"Cerrar la lista de reproducción.", L"재생 목록을 닫습니다.", L"关闭播放列表。", L"إغلاق قائمة التشغيل.", L"Закрыть плейлист.", L"Wiedergabeliste schliesen.", L"Fechar lista de reprodução.", L"Afspeellijst sluiten.", L"Zamknij listę odtwarzania.", L"Çalma listesini kapat."));
+	addTip(IDC_BUTTON1, LL14(L"選択項目を一番上に持って行きます。", L"Move selected item to the top.", L"Déplacer l'élément sélectionné tout en haut.", L"Sposta l'elemento selezionato in cima.", L"Mover elemento seleccionado al inicio.", L"선택한 항목을 맨 위로 이동.", L"将所选项目移至顶部。", L"نقل العنصر المحدد إلى الأعلى.", L"Переместить выбранный элемент вверх.", L"Gewähltes Element nach oben verschieben.", L"Mover item selecionado para o topo.", L"Geselecteerd item naar boven verplaatsen.", L"Przenieś zaznaczony element na górę.", L"Seçili öğeyi en üste taşı."));
+	addTip(IDC_BUTTON5, LL14(L"選択項目を上に持って行きます。", L"Move selected item up.", L"Déplacer l'élément sélectionné vers le haut.", L"Sposta l'elemento selezionato in alto.", L"Mover elemento seleccionado arriba.", L"선택한 항목을 위로 이동.", L"将所选项目上移。", L"نقل العنصر المحدد لأعلى.", L"Переместить выбранный элемент вверх.", L"Gewähltes Element nach oben verschieben.", L"Mover item selecionado para cima.", L"Geselecteerd item omhoog verplaatsen.", L"Przenieś zaznaczony element w górę.", L"Seçili öğeyi yukarı taşı."));
+	addTip(IDC_BUTTON10, LL14(L"選択項目を一番下に持って行きます。", L"Move selected item to the bottom.", L"Déplacer l'élément sélectionné tout en bas.", L"Sposta l'elemento selezionato in fondo.", L"Mover elemento seleccionado al final.", L"선택한 항목을 맨 아래로 이동.", L"将所选项目移至底部。", L"نقل العنصر المحدد إلى الأسفل.", L"Переместить выбранный элемент вниз.", L"Gewähltes Element nach unten verschieben.", L"Mover item selecionado para o final.", L"Geselecteerd item naar beneden verplaatsen.", L"Przenieś zaznaczony element na dół.", L"Seçili öğeyi en alta taşı."));
+	addTip(IDC_BUTTON11, LL14(L"選択項目を下に持って行きます。", L"Move selected item down.", L"Déplacer l'élément sélectionné vers le bas.", L"Sposta l'elemento selezionato in basso.", L"Mover elemento seleccionado abajo.", L"선택한 항목을 아래로 이동.", L"将所选项目下移。", L"نقل العنصر المحدد لأسفل.", L"Переместить выбранный элемент вниз.", L"Gewähltes Element nach unten verschieben.", L"Mover item selecionado para baixo.", L"Geselecteerd item omlaag verplaatsen.", L"Przenieś zaznaczony element w dół.", L"Seçili öğeyi aşağı taşı."));
+	addTip(IDC_BUTTON16, LL14(L"現在の位置から下に検索します。", L"Search downward from current position.", L"Rechercher vers le bas a partir de la position actuelle.", L"Cerca verso il basso dalla posizione corrente.", L"Buscar hacia abajo desde la posicion actual.", L"현재 위치부터 아래로 검색.", L"从当前位置向下搜索。", L"البحث للأسفل من الموضع الحالي.", L"Искать вниз от текущей позиции.", L"Ab aktueller Position nach unten suchen.", L"Pesquisar para baixo a partir da posição atual.", L"Zoek naar beneden vanaf de huidige positie.", L"Szukaj w dół od bieżącej pozycji.", L"Mevcut konumdan aşağı doğru ara."));
+	addTip(IDC_BUTTON20, LL14(L"現在の位置から上に検索します。", L"Search upward from current position.", L"Rechercher vers le haut a partir de la position actuelle.", L"Cerca verso l'alto dalla posizione corrente.", L"Buscar hacia arriba desde la posicion actual.", L"현재 위치부터 위로 검색.", L"从当前位置向上搜索。", L"البحث للأعلى من الموضع الحالي.", L"Искать вверх от текущей позиции.", L"Ab aktueller Position nach oben suchen.", L"Pesquisar para cima a partir da posição atual.", L"Zoek naar boven vanaf de huidige positie.", L"Szukaj w górę od bieżącej pozycji.", L"Mevcut konumdan yukarı doğru ara."));
+	addTip(IDC_CHECK1, LL14(L"プレイリストの順番に再生を行います。\n再生中にファイルドロップして追加しても演奏中の曲はそのまま鳴り続けます。", L"Playback in playlist order.\nEven if files are added during playback, the currently playing track continues.", L"Lecture dans l'ordre de la liste.\nLa piste en cours continue meme si des fichiers sont ajoutes pendant la lecture.", L"Riproduzione nell'ordine della playlist.\nAnche se aggiungi file durante la riproduzione, la traccia corrente continua.", L"Reproducción en orden de la lista.\nAunque se anadan archivos durante la reproducción, la pista actual continua.", L"재생 목록 순서대로 재생.\n재생 중 파일 추가해도 현재 트랙은 계속 재생됨.", L"按播放列表顺序播放。\n播放期间添加文件时，当前曲目仍会播放。", L"تشغيل بترتيب القائمة.\nعند إضافة ملفات أثناء التشغيل، يستمر المسار الحالي.", L"Воспроизведение по порядку плейлиста.\nДаже при добавлении файлов текущий трек продолжает воспроизводиться.", L"Wiedergabe in Playlist-Reihenfolge.\nBei zusatzlichen Dateien wahrend der Wiedergabe lauft der aktuelle Titel weiter.", L"Reprodução na ordem da lista.\nMesmo ao adicionar arquivos durante a reprodução, a faixa atual continua.", L"Afspeel in playlistvolgorde.\nBij toevoegen van bestanden tijdens afspelen gaat het huidige nummer door.", L"Odtwarzaj w kolejności listy.\nPrzy dodawaniu plików podczas odtwarzania aktualny utwór kontynuuje.", L"Liste sırasına göre çalma.\nÇalma sırasında dosya eklense bile çalınan parça devam eder."));
+	addTip(IDC_CHECK4, LL14(L"選択した曲をループさせます。\n再生する前にチェックを入れる必要があります。\nそうでないとループはかかりません。\nループポイントが0のもの(mp3やループしない曲)が対象です。", L"Loop selected track.\nCheck before playback to enable looping.\nOtherwise, looping will not work.\nApplies to tracks with loop point 0 (mp3 or non-looping tracks).", L"Boucler la piste sélectionnée.\nVous devez cocher cette case avant la lecture.\nSinon, la boucle ne fonctionnera pas.\nS'applique aux pistes dont le point de boucle est 0 (mp3 ou pistes sans boucle).", L"Ripeti la traccia selezionata.\nDevi spuntare questa casella prima della riproduzione.\nAltrimenti il loop non funzionera.\nSi applica alle tracce con punto di loop 0 (mp3 o tracce senza loop).", L"Repetir la pista seleccionada.\nDebe marcar esta casilla antes de reproducir.\nDe lo contrario, el bucle no funcionara.\nSe aplica a pistas con punto de bucle 0 (mp3 o pistas sin bucle).", L"선택한 곡을 반복 재생합니다.\n재생하기 전에 체크해야 합니다.\n그렇지 않으면 반복되지 않습니다.\n루프 포인트가 0인 것(mp3나 루프하지 않는 곡)이 대상입니다.", L"循环播放所选曲目。\n播放前必须勾选。\n否则不会循环。\n适用于循环点为0的曲目（mp3或不循环的曲目）。", L"تكرار المسار المحدد.\nيجب تحديد هذا الخيار قبل التشغيل.\nوإلا فلن يعمل التكرار.\nينطبق على المسارات التي نقطة التكرار فيها 0 (mp3 أو مسارات بلا تكرار).", L"Зациклить выбранный трек.\nНужно установить флажок до начала воспроизведения.\nИначе зацикливание не сработает.\nПрименяется к трекам с точкой цикла 0 (mp3 или треки без цикла).", L"Gewahlten Titel wiederholen.\nSie müssen dies vor der Wiedergabe aktivieren.\nAndernfalls funktioniert die Schleife nicht.\nGilt für Titel mit Loop-Punkt 0 (mp3 oder Titel ohne Schleife).", L"Repetir a faixa selecionada.\nVoce deve marcar esta opção antes de reproduzir.\nCaso contrario, o loop não funcionara.\nAplica-se a faixas com ponto de loop 0 (mp3 ou faixas sem loop).", L"Herhaal het geselecteerde nummer.\nU moet dit voor het afspelen aanvinken.\nAnders werkt het herhalen niet.\nGeldt voor nummers met lus-punt 0 (mp3 of nummers zonder lus).", L"Zapętl zaznaczony utwór.\nMusisz zaznaczyć to przed odtwarzaniem.\nW przeciwnym razie pętla nie zadziała.\nDotyczy utworów z punktem pętli 0 (mp3 lub utwory bez pętli).", L"Seçili parçayı döngüye alır.\nÇalmadan önce bunu işaretlemelisiniz.\nAksi halde döngü çalışmaz.\nDöngü noktası 0 olan parçalar içindir (mp3 veya dönmeyen parçalar)."));
 	addTip(IDC_CHECK28, LL14(L"ツールチップを表示します。", L"Show tooltips.", L"Afficher les info-bulles.", L"Mostra suggerimenti.", L"Mostrar sugerencias.", L"도구 설명 표시.", L"显示工具提示。", L"إظهار تلميحات الأدوات.", L"Показывать подсказки.", L"Tooltips anzeigen.", L"Mostrar dicas.", L"Tooltips tonen.", L"Pokaż etykiety.", L"İpuçlarını göster."));
-	addTip(IDC_CHECK29, LL14(L"最小化、最小化からの復帰時、メイン画面とプレイリスト画面も同時に最小化、最小化からの復帰を行います。", L"When minimizing/restoring, main window and playlist window minimize/restore together.", L"Lors de la minimisation/restauration, les fenetres principale et playlist font de meme.", L"Alla minimizzazione/ripristino, finestra principale e playlist si minimizzano/ripristinano insieme.", L"Al minimizar/restaurar, ventana principal y lista se minimizan/restauran juntas.", L"최소화/복원 시 메인과 재생 목록 창도 함께 최소화/복원.", L"最小化/还原时，主窗口和播放列表窗口同时最小化/还原。", L"عند التصغير/الاستعادة، تُصغَّر النوافذ أو تُستعاد معاً.", L"При сворачивании/восстановлении окна сворачиваются вместе.", L"Beim Minimieren/Wiederherstellen werden beide Fenster zusammen behandelt.", L"Ao minimizar/restaurar, as janelas fazem o mesmo juntas.", L"Bij minimaliseren/herstellen gaan beide vensters mee.", L"Przy minimalizowaniu/przywracaniu okna zmieniają się razem.", L"Küçültme/geri yüklemede ana pencere ve liste birlikte değişir."));
-	addTip(IDC_CHECK5, LL14(L"途中で演奏を停止した位置を自動保存します。\n内蔵音源と動画(avi,mp4など)に対応。\n停止ボタンもしくは終了したときのみ保存します。\n再生中に違う曲を選んだ時は位置は保存しません。", L"Auto-save playback position when stopped.\nSupports built-in audio and video (avi, mp4, etc.).\nSaves only when stop button is pressed or when exiting.\nPosition is not saved when selecting a different track during playback.", L"Enregistre automatiquement la position ou la lecture a ete arretee.\nPris en charge pour l audio integre et la video (avi, mp4, etc.).\nEnregistre uniquement au bouton d arret ou a la fermeture.\nLa position n est pas enregistree si vous choisissez une autre piste pendant la lecture.", L"Salva automaticamente la posizione in cui la riproduzione e stata fermata.\nSupporta audio interno e video (avi, mp4, ecc.).\nSalva solo con il pulsante di stop o all uscita.\nLa posizione non viene salvata se scegli un altra traccia durante la riproduzione.", L"Guarda automaticamente la posicion donde se detuvo la reproduccion.\nCompatible con audio interno y video (avi, mp4, etc.).\nGuarda solo al pulsar el boton de parada o al salir.\nNo se guarda la posicion si elige otra pista durante la reproduccion.", L"재생을 중간에 멈춘 위치를 자동으로 저장합니다.\n내장 음원과 동영상(avi, mp4 등)을 지원합니다.\n정지 버튼을 누르거나 종료할 때만 저장합니다.\n재생 중에 다른 곡을 선택하면 위치는 저장되지 않습니다.", L"自动保存中途停止播放的位置。\n支持内置音源和视频(avi、mp4等)。\n仅在按下停止按钮或退出时保存。\n播放中选择其他曲目时不保存位置。", L"يحفظ تلقائياً الموضع الذي توقف عنده التشغيل.\nيدعم الصيغ الصوتية المدمجة والفيديو (avi وmp4 وغيرها).\nيحفظ فقط عند الضغط على زر الإيقاف أو عند الخروج.\nلا يُحفظ الموضع عند اختيار مقطع آخر أثناء التشغيل.", L"Автоматически сохраняет позицию, на которой было остановлено воспроизведение.\nПоддерживаются встроенные аудиоформаты и видео (avi, mp4 и др.).\nСохраняет только при нажатии кнопки Стоп или при выходе.\nПозиция не сохраняется, если во время воспроизведения выбрать другой трек.", L"Speichert automatisch die Position, an der die Wiedergabe gestoppt wurde.\nUnterstutzt eingebaute Audioformate und Video (avi, mp4 usw.).\nSpeichert nur beim Stopp-Knopf oder beim Beenden.\nDie Position wird nicht gespeichert, wenn wahrend der Wiedergabe ein anderer Titel gewahlt wird.", L"Salva automaticamente a posicao onde a reproducao foi parada.\nCompativel com audio interno e video (avi, mp4, etc.).\nSalva apenas ao pressionar o botao de parar ou ao sair.\nA posicao nao e salva ao escolher outra faixa durante a reproducao.", L"Slaat automatisch de positie op waar het afspelen werd gestopt.\nOndersteunt ingebouwde audio en video (avi, mp4, enz.).\nSlaat alleen op bij de stopknop of bij afsluiten.\nDe positie wordt niet opgeslagen als u tijdens het afspelen een ander nummer kiest.", L"Automatycznie zapisuje pozycję, w której zatrzymano odtwarzanie.\nObsługuje wbudowane formaty audio i wideo (avi, mp4 itp.).\nZapisuje tylko po naciśnięciu przycisku stop lub przy wyjściu.\nPozycja nie jest zapisywana, gdy podczas odtwarzania wybierzesz inny utwór.", L"Çalmanın durdurulduğu konumu otomatik olarak kaydeder.\nDahili ses formatları ve video (avi, mp4 vb.) desteklenir.\nYalnızca durdur düğmesine basıldığında veya çıkışta kaydeder.\nÇalma sırasında başka bir parça seçilirse konum kaydedilmez."));
-	addTip(IDC_CHECK6, LL14(L"内蔵音源の再生時に途中保存を有効にします。", L"Enable mid-playback save for built-in audio formats.", L"Activer l enregistrement de position pour l audio integre.", L"Abilita salvataggio posizione per audio interno.", L"Habilitar guardado de posicion para audio interno.", L"내장 음원 재생 시 위치 저장 활성화.", L"内置音源播放时启用位置保存。", L"تفعيل حفظ الموضع للصيغ الصوتية المدمجة.", L"Включить сохранение позиции для встроенных форматов.", L"Positionsspeicherung fur eingebaute Audioformate aktivieren.", L"Habilitar salvamento para audio interno.", L"Positieopslag voor ingebouwde audio inschakelen.", L"Włącz zapisywanie pozycji dla wbudowanych formatów.", L"Dahili ses formatları için konum kaydını etkinleştir."));
+	addTip(IDC_CHECK29, LL14(L"最小化、最小化からの復帰時、メイン画面とプレイリスト画面も同時に最小化、最小化からの復帰を行います。", L"When minimizing/restoring, main window and playlist window minimize/restore together.", L"Lors de la minimisation/restauration, les fenêtres principale et playlist font de meme.", L"Alla minimizzazione/ripristino, finestra principale e playlist si minimizzano/ripristinano insieme.", L"Al minimizar/restaurar, ventana principal y lista se minimizan/restauran juntas.", L"최소화/복원 시 메인과 재생 목록 창도 함께 최소화/복원.", L"最小化/还原时，主窗口和播放列表窗口同时最小化/还原。", L"عند التصغير/الاستعادة، تُصغَّر النوافذ أو تُستعاد معاً.", L"При сворачивании/восстановлении окна сворачиваются вместе.", L"Beim Minimieren/Wiederherstellen werden beide Fenster zusammen behandelt.", L"Ao minimizar/restaurar, as janelas fazem o mesmo juntas.", L"Bij minimaliseren/herstellen gaan beide vensters mee.", L"Przy minimalizowaniu/przywracaniu okna zmieniają się razem.", L"Küçültme/geri yüklemede ana pencere ve liste birlikte değişir."));
+	addTip(IDC_CHECK5, LL14(L"途中で演奏を停止した位置を自動保存します。\n内蔵音源と動画(avi,mp4など)に対応。\n停止ボタンもしくは終了したときのみ保存します。\n再生中に違う曲を選んだ時は位置は保存しません。", L"Auto-save playback position when stopped.\nSupports built-in audio and video (avi, mp4, etc.).\nSaves only when stop button is pressed or when exiting.\nPosition is not saved when selecting a different track during playback.", L"Enregistre automatiquement la position ou la lecture a ete arretee.\nPris en charge pour l audio integre et la video (avi, mp4, etc.).\nEnregistre uniquement au bouton d arret ou à la fermeture.\nLa position n est pas enregistree si vous choisissez une autre piste pendant la lecture.", L"Salva automaticamente la posizione in cui la riproduzione e stata fermata.\nSupporta audio interno e video (avi, mp4, ecc.).\nSalva solo con il pulsante di stop o all uscita.\nLa posizione non viene salvata se scegli un altra traccia durante la riproduzione.", L"Guarda automaticamente la posicion donde se detuvo la reproducción.\nCompatible con audio interno y video (avi, mp4, etc.).\nGuarda solo al pulsar el boton de parada o al salir.\nNo se guarda la posicion si elige otra pista durante la reproducción.", L"재생을 중간에 멈춘 위치를 자동으로 저장합니다.\n내장 음원과 동영상(avi, mp4 등)을 지원합니다.\n정지 버튼을 누르거나 종료할 때만 저장합니다.\n재생 중에 다른 곡을 선택하면 위치는 저장되지 않습니다.", L"自动保存中途停止播放的位置。\n支持内置音源和视频(avi、mp4等)。\n仅在按下停止按钮或退出时保存。\n播放中选择其他曲目时不保存位置。", L"يحفظ تلقائياً الموضع الذي توقف عنده التشغيل.\nيدعم الصيغ الصوتية المدمجة والفيديو (avi وmp4 وغيرها).\nيحفظ فقط عند الضغط على زر الإيقاف أو عند الخروج.\nلا يُحفظ الموضع عند اختيار مقطع آخر أثناء التشغيل.", L"Автоматически сохраняет позицию, на которой было остановлено воспроизведение.\nПоддерживаются встроенные аудиоформаты и видео (avi, mp4 и др.).\nСохраняет только при нажатии кнопки Стоп или при выходе.\nПозиция не сохраняется, если во время воспроизведения выбрать другой трек.", L"Speichert automatisch die Position, an der die Wiedergabe gestoppt wurde.\nUnterstutzt eingebaute Audioformate und Video (avi, mp4 usw.).\nSpeichert nur beim Stopp-Knopf oder beim Beenden.\nDie Position wird nicht gespeichert, wenn wahrend der Wiedergabe ein anderer Titel gewahlt wird.", L"Salva automaticamente a posição onde a reprodução foi parada.\nCompativel com audio interno e video (avi, mp4, etc.).\nSalva apenas ao pressionar o botao de parar ou ao sair.\nA posição não e salva ao escolher outra faixa durante a reprodução.", L"Slaat automatisch de positie op waar het afspelen werd gestopt.\nOndersteunt ingebouwde audio en video (avi, mp4, enz.).\nSlaat alleen op bij de stopknop of bij afsluiten.\nDe positie wordt niet opgeslagen als u tijdens het afspelen een ander nummer kiest.", L"Automatycznie zapisuje pozycję, w której zatrzymano odtwarzanie.\nObsługuje wbudowane formaty audio i wideo (avi, mp4 itp.).\nZapisuje tylko po naciśnięciu przycisku stop lub przy wyjściu.\nPozycja nie jest zapisywana, gdy podczas odtwarzania wybierzesz inny utwór.", L"Çalmanın durdurulduğu konumu otomatik olarak kaydeder.\nDahili ses formatları ve video (avi, mp4 vb.) desteklenir.\nYalnızca durdur düğmesine basıldığında veya çıkışta kaydeder.\nÇalma sırasında başka bir parça seçilirse konum kaydedilmez."));
+	addTip(IDC_CHECK6, LL14(L"内蔵音源の再生時に途中保存を有効にします。", L"Enable mid-playback save for built-in audio formats.", L"Activer l enregistrement de position pour l audio integre.", L"Abilita salvataggio posizione per audio interno.", L"Habilitar guardado de posicion para audio interno.", L"내장 음원 재생 시 위치 저장 활성화.", L"内置音源播放时启用位置保存。", L"تفعيل حفظ الموضع للصيغ الصوتية المدمجة.", L"Включить сохранение позиции для встроенных форматов.", L"Positionsspeicherung für eingebaute Audioformate aktivieren.", L"Habilitar salvamento para audio interno.", L"Positieopslag voor ingebouwde audio inschakelen.", L"Włącz zapisywanie pozycji dla wbudowanych formatów.", L"Dahili ses formatları için konum kaydını etkinleştir."));
 	addTip(IDC_CHECK7, LL14(L"動画などのDirectShow使用時に途中保存を有効にします。", L"Enable mid-playback save for DirectShow (videos, etc.).", L"Activer l'enregistrement pour DirectShow (videos, etc.).", L"Abilita salvataggio per DirectShow (video).", L"Habilitar guardado para DirectShow (videos).", L"DirectShow(동영상 등) 재생 시 위치 저장 활성화.", L"DirectShow（视频等）启用位置保存。", L"تفعيل حفظ الموضع لـ DirectShow (الفيديو).", L"Включить сохранение для DirectShow (видео).", L"Fur DirectShow (Videos) aktivieren.", L"Habilitar para DirectShow (videos).", L"Voor DirectShow (video's) inschakelen.", L"Włącz dla DirectShow (wideo).", L"DirectShow (videolar) için etkinleştir."));
-	addTip(IDC_COMBO1, LL14(L"プレイリストを変更または追加します。", L"Change or add playlists.", L"Modifier ou ajouter des listes.", L"Cambia o aggiungi playlist.", L"Cambiar o anadir listas.", L"재생 목록 변경 또는 추가.", L"更改或添加播放列表。", L"تغيير أو إضافة قوائم التشغيل.", L"Изменить или добавить плейлисты.", L"Playlists andern oder hinzufugen.", L"Alterar ou adicionar listas.", L"Playlists wijzigen of toevoegen.", L"Zmień lub dodaj listy.", L"Listeleri değiştir veya ekle."));
-	addTip(IDC_PL_ENDMODE, LL14(L"リストの最後まで行ったときの動作。停止／同じリストを繰返し／次のリストへ／全リスト循環。", L"When the list ends: stop, repeat this list, go to the next list, or cycle all lists.", L"En fin de liste: arret, repetter, liste suivante, ou toutes en boucle.", L"A fine lista: stop, ripeti, lista successiva, o cicla tutte.", L"Al final: parar, repetir, lista siguiente, o ciclar todas.", L"목록 끝에서: 정지 / 같은 목록 반복 / 다음 목록 / 전체 순환.", L"列表结束时：停止／重复本列表／下一列表／循环全部。", L"عند نهاية القائمة: توقف / تكرار / التالية / تدوير الكل.", L"В конце списка: стоп / повтор / следующий / цикл всех.", L"Am Listenende: Stopp / wiederholen / naechste / alle zyklisch.", L"No fim da lista: parar, repetir, proxima, ou ciclar todas.", L"Aan het einde: stoppen, herhalen, volgende, of alle cyclisch.", L"Na koncu listy: stop / powtorz / nastepna / cykl wszystkich.", L"Liste sonunda: dur / tekrarla / sonraki / tumunu dongule."));
+	addTip(IDC_COMBO1, LL14(L"プレイリストを変更または追加します。", L"Change or add playlists.", L"Modifier ou ajouter des listes.", L"Cambia o aggiungi playlist.", L"Cambiar o añadir listas.", L"재생 목록 변경 또는 추가.", L"更改或添加播放列表。", L"تغيير أو إضافة قوائم التشغيل.", L"Изменить или добавить плейлисты.", L"Playlists andern oder hinzufügen.", L"Alterar ou adicionar listas.", L"Playlists wijzigen of toevoegen.", L"Zmień lub dodaj listy.", L"Listeleri değiştir veya ekle."));
+	addTip(IDC_PL_ENDMODE, LL14(L"リストの最後まで行ったときの動作。停止／同じリストを繰返し／次のリストへ／全リスト循環。", L"When the list ends: stop, repeat this list, go to the next list, or cycle all lists.", L"En fin de liste: arret, repetter, liste suivante, ou toutes en boucle.", L"A fine lista: stop, ripeti, lista successiva, o cicla tutte.", L"Al final: parar, repetir, lista siguiente, o ciclar todas.", L"목록 끝에서: 정지 / 같은 목록 반복 / 다음 목록 / 전체 순환.", L"列表结束时：停止／重复本列表／下一列表／循环全部。", L"عند نهاية القائمة: توقف / تكرار / التالية / تدوير الكل.", L"В конце списка: стоп / повтор / следующий / цикл всех.", L"Am Listenende: Stopp / wiederholen / naechste / alle zyklisch.", L"No fim da lista: parar, repetir, proxima, ou ciclar todas.", L"Aan het einde: stoppen, herhalen, volgende, of alle cyclisch.", L"Na koncu listy: stop / powtorz / nastepna / cykl wszystkich.", L"Liste sonunda: dur / tekrarla / sonraki / tümünü dongule."));
 	addTip(IDC_BUTTON3, LL14(L"プレイリスト名を変更します。", L"Rename playlist.", L"Renommer la liste.", L"Rinomina playlist.", L"Cambiar nombre de lista.", L"재생 목록 이름 변경.", L"重命名播放列表。", L"إعادة تسمية قائمة التشغيل.", L"Переименовать плейлист.", L"Playlist umbenennen.", L"Renomear lista.", L"Playlist hernoemen.", L"Zmień nazwę listy.", L"Liste adını değiştir."));
-	addTip(IDC_PLAYDELETE, LL14(L"表示されているプレイリストを削除します。\n※削除したものは復活できないので注意ください。", L"Delete the displayed playlist.\n*Deleted playlists cannot be recovered.", L"Supprimer la liste affichee.\n*Les listes supprimees ne peuvent pas etre recuperees.", L"Elimina la playlist visualizzata.\n*Le playlist eliminate non possono essere recuperate.", L"Eliminar la lista mostrada.\n*Las listas eliminadas no se pueden recuperar.", L"표시된 재생 목록 삭제.\n*삭제 후 복구 불가.", L"删除显示的播放列表。\n*删除后无法恢复。", L"حذف قائمة التشغيل المعروضة.\n*لا يمكن استرداد المحذوفة.", L"Удалить отображаемый плейлист.\n*Удалённые плейлисты восстановить нельзя.", L"Angezeigte Playlist loschen.\n*Geloschte Playlists konnen nicht wiederhergestellt werden.", L"Excluir lista exibida.\n*Listas excluidas nao podem ser recuperadas.", L"Getoonde playlist verwijderen.\n*Verwijderde playlists kunnen niet worden hersteld.", L"Usuń wyświetlaną listę.\n*Usuniętych list nie można odzyskać.", L"Gösterilen listeyi sil.\n*Silinen listeler geri alınamaz."));
-	addTip(IDC_PIANOROLL, LL14(L"ピアノロール表示を開きます。\n再生中の音程を鍵盤状に表示します。", L"Open piano roll view.\nShows pitch of playing audio on a keyboard layout.", L"Ouvrir le rouleau piano.\nAffiche la hauteur du son en cours sur un clavier.", L"Apri rotolo pianoforte.\nMostra l'altezza dell'audio in riproduzione su tastiera.", L"Abrir rollo de piano.\nMuestra el tono del audio en reproduccion en un teclado.", L"피아노 롤 창을 엽니다.\n재생 중 음정을 건반 형태로 표시합니다.", L"打开钢琴卷帘。\n以键盘形式显示正在播放的音频音高。", L"فتح لوحة البيانو.\nيعرض طبقة الصوت على شكل لوحة مفاتيح.", L"Открыть пианоролл.\nПоказывает высоту звука на клавиатуре.", L"Klavierrolle offnen.\nZeigt Tonhohe als Tastatur.", L"Abrir rolo de piano.\nMostra altura do audio em teclado.", L"Pianorol openen.\nToont toonhoogte op een toetsenbord.", L"Otworz rolke pianina.\nPokazuje wysokosc dzwieku na klawiaturze.", L"Piyano rulosunu ac.\nCalan sesin perdesini klavye duzeninde gosterir."));
-	addTip(IDC_EDIT2, LL14(L"あいまい検索のキーワードを入力します。\n上下の検索ボタンでリスト内を検索します。", L"Enter fuzzy search keyword.\nUse search buttons above/below to find in list.", L"Saisir le mot-cle de recherche floue.\nUtilisez les boutons pour chercher dans la liste.", L"Inserisci parola chiave ricerca fuzzy.\nUsa i pulsanti per cercare nella lista.", L"Introduzca palabra clave de busqueda difusa.\nUse los botones para buscar en la lista.", L"퍼지 검색 키워드를 입력합니다.\n위/아래 검색 버튼으로 목록을 검색합니다.", L"输入模糊搜索关键字。\n用上下搜索按钮在列表中查找。", L"أدخل كلمة البحث الغامض.\nاستخدم أزرار البحث للعثور في القائمة.", L"Введите ключевое слово нечеткого поиска.\nКнопками ищите в списке.", L"Suchbegriff fur Fuzzy-Suche eingeben.\nMit Suchtasten in der Liste suchen.", L"Digite palavra-chave de pesquisa fuzzy.\nUse os botoes para buscar na lista.", L"Voer fuzzy-zoekterm in.\nGebruik zoekknoppen in de lijst.", L"Wpisz slowo kluczowe wyszukiwania rozmytego.\nPrzyciskami szukaj na liscie.", L"Bulanik arama anahtar kelimesini girin.\nListede aramak icin arama dugmelerini kullanin."));
+	addTip(IDC_PLAYDELETE, LL14(L"表示されているプレイリストを削除します。\n※削除したものは復活できないので注意ください。", L"Delete the displayed playlist.\n*Deleted playlists cannot be recovered.", L"Supprimer la liste affichee.\n*Les listes supprimees ne peuvent pas etre recuperees.", L"Elimina la playlist visualizzata.\n*Le playlist eliminate non possono essere recuperate.", L"Eliminar la lista mostrada.\n*Las listas eliminadas no se pueden recuperar.", L"표시된 재생 목록 삭제.\n*삭제 후 복구 불가.", L"删除显示的播放列表。\n*删除后无法恢复。", L"حذف قائمة التشغيل المعروضة.\n*لا يمكن استرداد المحذوفة.", L"Удалить отображаемый плейлист.\n*Удалённые плейлисты восстановить нельзя.", L"Angezeigte Playlist löschen.\n*Geloschte Playlists können nicht wiederhergestellt werden.", L"Excluir lista exibida.\n*Listas excluidas não podem ser recuperadas.", L"Getoonde playlist verwijderen.\n*Verwijderde playlists kunnen niet worden hersteld.", L"Usuń wyświetlaną listę.\n*Usuniętych list nie można odzyskać.", L"Gösterilen listeyi sil.\n*Silinen listeler geri alınamaz."));
+	addTip(IDC_PIANOROLL, LL14(L"ピアノロール表示を開きます。\n再生中の音程を鍵盤状に表示します。", L"Open piano roll view.\nShows pitch of playing audio on a keyboard layout.", L"Ouvrir le rouleau piano.\nAffiche la hauteur du son en cours sur un clavier.", L"Apri rotolo pianoforte.\nMostra l'altezza dell'audio in riproduzione su tastiera.", L"Abrir rollo de piano.\nMuestra el tono del audio en reproducción en un teclado.", L"피아노 롤 창을 엽니다.\n재생 중 음정을 건반 형태로 표시합니다.", L"打开钢琴卷帘。\n以键盘形式显示正在播放的音频音高。", L"فتح لوحة البيانو.\nيعرض طبقة الصوت على شكل لوحة مفاتيح.", L"Открыть пианоролл.\nПоказывает высоту звука на клавиатуре.", L"Klavierrolle öffnen.\nZeigt Tonhöhe als Tastatur.", L"Abrir rolo de piano.\nMostra altura do audio em teclado.", L"Pianorol openen.\nToont toonhoogte op een toetsenbord.", L"Otworz rolke pianina.\nPokazuje wysokość dzwieku na klawiaturze.", L"Piyano rulosunu ac.\nCalan sesin perdesini klavye duzeninde gösterir."));
+	addTip(IDC_EDIT2, LL14(L"あいまい検索のキーワードを入力します。\n上下の検索ボタンでリスト内を検索します。", L"Enter fuzzy search keyword.\nUse search buttons above/below to find in list.", L"Saisir le mot-cle de recherche floue.\nUtilisez les boutons pour chercher dans la liste.", L"Inserisci parola chiave ricerca fuzzy.\nUsa i pulsanti per cercare nella lista.", L"Introduzca palabra clave de busqueda difusa.\nUse los botones para buscar en la lista.", L"퍼지 검색 키워드를 입력합니다.\n위/아래 검색 버튼으로 목록을 검색합니다.", L"输入模糊搜索关键字。\n用上下搜索按钮在列表中查找。", L"أدخل كلمة البحث الغامض.\nاستخدم أزرار البحث للعثور في القائمة.", L"Введите ключевое слово нечеткого поиска.\nКнопками ищите в списке.", L"Suchbegriff für Fuzzy-Suche eingeben.\nMit Suchtasten in der Liste suchen.", L"Digite palavra-chave de pesquisa fuzzy.\nUse os botoes para buscar na lista.", L"Voer fuzzy-zoekterm in.\nGebruik zoekknoppen in de lijst.", L"Wpisz slowo kluczowe wyszukiwania rozmytego.\nPrzyciskami szukaj na liscie.", L"Bulanik arama anahtar kelimesini girin.\nListede aramak için arama düğmelerini kullanin."));
 	addTip(IDC_PL_HELP, LL14(L"操作ガイドを表示", L"Show operation guide", L"Afficher le guide", L"Mostra guida", L"Mostrar guía", L"조작 가이드 표시", L"显示操作指南", L"إظهار الدليل", L"Показать руководство", L"Bedienungsanleitung", L"Mostrar guia", L"Handleiding tonen", L"Pokaż przewodnik", L"İşlem kılavuzunu göster"));
 	CCustomControlUtility::FinalizeDialogToolTip(m_tooltip, 512, 10000);
 //	m_lc.SetMaxTipWidth(500)
@@ -961,10 +961,10 @@ BOOL CPlayList::OnInitDialog()
 	m_lc.InsertColumn ( 0, LL14(L"名前", L"Name", L"Nom", L"Nome", L"Nombre", L"이름", L"名称", L"الاسم", L"Имя", L"Name", L"Nome", L"Naam", L"Nazwa", L"Ad"), LVCFMT_LEFT, (int)(200 * hD2), 0 );
 	m_lc.InsertColumn ( 1, LL14(L"印", L"Mark", L"Marq.", L"Segno", L"Marca", L"표시", L"标记", L"علامة", L"Метка", L"Zchn", L"Marca", L"Teken", L"Znak", L"Isaret"), LVCFMT_CENTER, (int)(120 * hD2), 0 ); // [SAV]/[LRC]/[MONO]|[LR]|[2.1]…
 	m_lc.InsertColumn ( 2, LL14(L"ゲーム", L"Game", L"Jeu", L"Gioco", L"Juego", L"게임", L"游戏", L"لعبة", L"Игра", L"Spiel", L"Jogo", L"Spel", L"Gra", L"Oyun"), LVCFMT_LEFT, (int)(50 * hD2), 0 );
-	m_lc.InsertColumn ( 3, LL14(L"時間", L"Time", L"Duree", L"Durata", L"Duracion", L"시간", L"时间", L"الوقت", L"Время", L"Zeit", L"Duracao", L"Tijd", L"Czas", L"Sure"), LVCFMT_RIGHT, (int)(72 * hD2), 0 );
+	m_lc.InsertColumn ( 3, LL14(L"時間", L"Time", L"Durée", L"Durata", L"Duracion", L"시간", L"时间", L"الوقت", L"Время", L"Zeit", L"Duração", L"Tijd", L"Czas", L"Sure"), LVCFMT_RIGHT, (int)(72 * hD2), 0 );
 	m_lc.InsertColumn ( 4, LL14(L"アーティスト", L"Artist", L"Artiste", L"Artista", L"Artista", L"아티스트", L"艺术家", L"الفنان", L"Исполнитель", L"Kunstler", L"Artista", L"Artiest", L"Artysta", L"Sanatçı"), LVCFMT_LEFT, (int)(200 * hD2), 0 );
 	m_lc.InsertColumn ( 5, LL14(L"アルバム/コメント", L"Album/Comment", L"Album/Commentaire", L"Album/Commento", L"Album/Comentario", L"앨범/댓글", L"专辑/注释", L"الألبوم/التعليق", L"Альбом/Комментарий", L"Album/Kommentar", L"Album/Comentario", L"Album/Opmerking", L"Album/Komentarz", L"Album/Yorum"), LVCFMT_LEFT, (int)(200 * hD2), 0 );
-	m_lc.InsertColumn ( 6, LL14(L"フォルダ", L"Folder", L"Dossier", L"Cartella", L"Carpeta", L"폴더", L"文件夹", L"المجلد", L"Папка", L"Ordner", L"Pasta", L"Map", L"Folder", L"Klasor"), LVCFMT_LEFT, (int)(50 * hD2), 0 );
+	m_lc.InsertColumn ( 6, LL14(L"フォルダ", L"Folder", L"Dossier", L"Cartella", L"Carpeta", L"폴더", L"文件夹", L"المجلد", L"Папка", L"Ordner", L"Pasta", L"Map", L"Folder", L"Klasör"), LVCFMT_LEFT, (int)(50 * hD2), 0 );
 	m_lc.pc = pc;
 	m_lc.m_bSongParamTip = true; // 曲ごと保存パラメータをツールチップに付記
 	m_lc.m_mpJacketPx = plRowPx;
@@ -3202,7 +3202,7 @@ static int PlCtxCollectRows(CPlayList* pl, int* out, int cap, int extraHit)
 static void PlAddMapForceItems(CCustomPopupMenu* map, int baseId, int midiForce)
 {
 	if (!map) return;
-	map->AddCheck(baseId + 0, LL14(L"自動 (SysEx / 曲名)", L"Auto (SysEx / title)", L"Auto (SysEx / titre)", L"Auto (SysEx / titolo)", L"Auto (SysEx / titulo)", L"자동 (SysEx / 제목)", L"自动 (SysEx / 曲名)", L"تلقائي (SysEx / عنوان)", L"Авто (SysEx / название)", L"Auto (SysEx / Titel)", L"Auto (SysEx / titulo)", L"Auto (SysEx / titel)", L"Auto (SysEx / tytul)", L"Otomatik (SysEx / baslik)"), midiForce == 0);
+	map->AddCheck(baseId + 0, LL14(L"自動 (SysEx / 曲名)", L"Auto (SysEx / title)", L"Auto (SysEx / titre)", L"Auto (SysEx / titolo)", L"Auto (SysEx / título)", L"자동 (SysEx / 제목)", L"自动 (SysEx / 曲名)", L"تلقائي (SysEx / عنوان)", L"Авто (SysEx / название)", L"Auto (SysEx / Titel)", L"Auto (SysEx / título)", L"Auto (SysEx / titel)", L"Auto (SysEx / tytul)", L"Otomatik (SysEx / baslik)"), midiForce == 0);
 	map->AddCheck(baseId + 1, L"GS", midiForce == 1);
 	map->AddCheck(baseId + 2, L"XG", midiForce == 2);
 	map->AddSeparator();
@@ -3600,9 +3600,9 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 				L"Info. de archivo", L"파일 정보", L"文件信息", L"معلومات الملف",
 				L"Сведения о файле", L"Dateiinfo", L"Info. do arquivo", L"Bestandsinfo",
 				L"Informacje o pliku", L"Dosya bilgisi"),
-			LL14(L"選択曲のパス・時間・タグなどの詳細情報ダイアログを開きます", L"Open a details dialog for the selection (path, duration, tags, etc.)", L"Ouvre les details de la selection (chemin, duree, tags…)", L"Apre i dettagli della selezione (percorso, durata, tag…)",
-				L"Abre detalles de la seleccion (ruta, duracion, etiquetas…)", L"선택 곡의 경로·시간·태그 등 상세 정보 대화상자를 엽니다", L"打开所选曲目的详细信息（路径、时长、标签等）", L"يفتح تفاصيل التحديد (المسار والمدة والوسوم…)",
-				L"Открывает сведения о выборе (путь, длительность, теги…)", L"Oeffnet Details zur Auswahl (Pfad, Dauer, Tags usw.)", L"Abre detalhes da selecao (caminho, duracao, tags…)", L"Opent details van de selectie (pad, duur, tags…)",
+			LL14(L"選択曲のパス・時間・タグなどの詳細情報ダイアログを開きます", L"Open a details dialog for the selection (path, duration, tags, etc.)", L"Ouvre les details de la sélection (chemin, durée, tags…)", L"Apre i dettagli della selezione (percorso, durata, tag…)",
+				L"Abre detalles de la selección (ruta, duracion, etiquetas…)", L"선택 곡의 경로·시간·태그 등 상세 정보 대화상자를 엽니다", L"打开所选曲目的详细信息（路径、时长、标签等）", L"يفتح تفاصيل التحديد (المسار والمدة والوسوم…)",
+				L"Открывает сведения о выборе (путь, длительность, теги…)", L"Oeffnet Details zur Auswahl (Pfad, Dauer, Tags usw.)", L"Abre detalhes da selecao (caminho, duração, tags…)", L"Opent details van de selectie (pad, duur, tags…)",
 				L"Otwiera szczegoly zaznaczenia (sciezka, czas, tagi…)", L"Secimin ayrintilarini acar (yol, sure, etiket…)"));
 	menu.AddCommand(PL_CTX_DEL,
 			LL14(L"削除", L"Delete", L"Supprimer", L"Elimina",
@@ -3612,7 +3612,7 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 			LL14(L"一覧から選択曲を削除（ファイルは残る）", L"Remove selection from list (files kept)", L"Retirer de la liste", L"Rimuovi dall'elenco",
 				L"Quitar de la lista", L"목록에서 선택 곡 삭제(파일 유지)", L"从列表删除所选（保留文件）", L"إزالة من القائمة",
 				L"Удалить из списка", L"Aus Liste entfernen", L"Remover da lista", L"Uit lijst verwijderen",
-				L"Usun z listy", L"Listeden kaldir (dosya kalir)"));
+				L"Usuń z listy", L"Listeden kaldir (dosya kalir)"));
 	if (pc && Lindex >= 0 && Lindex < playcnt && IsCemuMode(pc[Lindex].sub)) {
 		menu.AddCommand(PL_CTX_CEMULOAD,
 			LL14(L"CEmuロード", L"CEmu Load", L"CEmu Charger", L"CEmu Carica",
@@ -3629,30 +3629,30 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 				L"يضع هذا الـ zip ويهيئ المشغّل (الشعار) دون بدء مقطع",
 				L"Размещает zip, инициализация (лого). Не запускает трек",
 				L"Legt das Zip, Treiber-Init (Logo). Startet keinen Titel",
-				L"Coloca o zip, init do driver (logo). Nao inicia faixa",
+				L"Coloca o zip, init do driver (logo). Não inicia faixa",
 				L"Plaatst de zip, driver-init (logo). Start geen nummer",
 				L"Umieszcza zip, init sterownika (logo). Nie startuje utworu",
-				L"Zip'i yerlestirir, surucu baslatir (logo). Parca baslatmaz"));
+				L"Zip'i yerlestirir, surucu başlatir (logo). Parça başlatmaz"));
 	}
 	menu.AddSeparator();
 	CCustomPopupMenu* subEdit = menu.AddSubMenu(
-		LL14(L"編集", L"Edit", L"Edition", L"Modifica",
+		LL14(L"編集", L"Edit", L"Édition", L"Modifica",
 			L"Editar", L"편집", L"编辑", L"تحرير",
 			L"Правка", L"Bearbeiten", L"Editar", L"Bewerken",
 			L"Edycja", L"Duzenle"),
-		LL14(L"選択・コピー・削除などの編集", L"Select, copy, delete, and other edits", L"Selection, copie, suppression…", L"Selezione, copia, elimina…",
+		LL14(L"選択・コピー・削除などの編集", L"Select, copy, delete, and other edits", L"Sélection, copie, suppression…", L"Selezione, copia, elimina…",
 			L"Seleccionar, copiar, eliminar…", L"선택·복사·삭제 등 편집", L"选择、复制、删除等编辑", L"تحديد ونسخ وحذف…",
-			L"Выбор, копирование, удаление…", L"Auswaehlen, kopieren, loeschen…", L"Selecionar, copiar, excluir…", L"Selecteren, kopieren, verwijderen…",
+			L"Выбор, копирование, удаление…", L"Auswählen, kopieren, löschen…", L"Selecionar, copiar, excluir…", L"Selecteren, kopieren, verwijderen…",
 			L"Zaznaczanie, kopiowanie, usuwanie…", L"Sec, kopyala, sil…"));
 	if (subEdit) {
 		subEdit->AddCommand(PL_CTX_EDIT_SELALL,
-				LL14(L"全選択", L"Select all", L"Tout selectionner", L"Seleziona tutto", L"Seleccionar todo",
-					L"모두 선택", L"全选", L"تحديد الكل", L"Выбрать все", L"Alles auswahlen",
-					L"Selecionar tudo", L"Alles selecteren", L"Zaznacz wszystko", L"Tumunu sec"),
-				LL14(L"一覧の全曲を選択します（Ctrl+A）", L"Select all tracks (Ctrl+A)", L"Tout selectionner (Ctrl+A)", L"Seleziona tutto (Ctrl+A)",
+				LL14(L"全選択", L"Select all", L"Tout sélectionner", L"Seleziona tutto", L"Seleccionar todo",
+					L"모두 선택", L"全选", L"تحديد الكل", L"Выбрать все", L"Alles auswählen",
+					L"Selecionar tudo", L"Alles selecteren", L"Zaznacz wszystko", L"Tümünü seç"),
+				LL14(L"一覧の全曲を選択します（Ctrl+A）", L"Select all tracks (Ctrl+A)", L"Tout sélectionner (Ctrl+A)", L"Seleziona tutto (Ctrl+A)",
 					L"Seleccionar todo (Ctrl+A)", L"목록 전체 선택(Ctrl+A)", L"全选曲目（Ctrl+A）", L"تحديد الكل (Ctrl+A)",
-					L"Выбрать все (Ctrl+A)", L"Alles auswahlen (Ctrl+A)", L"Selecionar tudo (Ctrl+A)", L"Alles selecteren (Ctrl+A)",
-					L"Zaznacz wszystko (Ctrl+A)", L"Tumunu sec (Ctrl+A)"));
+					L"Выбрать все (Ctrl+A)", L"Alles auswählen (Ctrl+A)", L"Selecionar tudo (Ctrl+A)", L"Alles selecteren (Ctrl+A)",
+					L"Zaznacz wszystko (Ctrl+A)", L"Tümünü seç (Ctrl+A)"));
 		subEdit->AddCommand(PL_CTX_EDIT_COPY,
 				LL14(L"コピー", L"Copy", L"Copier", L"Copia", L"Copiar",
 					L"복사", L"复制", L"نسخ", L"Копировать", L"Kopieren",
@@ -3671,12 +3671,12 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 					L"Wytnij (Ctrl+X)", L"Kes (Ctrl+X)"));
 		subEdit->AddCommand(PL_CTX_EDIT_PASTE,
 				LL14(L"貼り付け", L"Paste", L"Coller", L"Incolla", L"Pegar",
-					L"붙여넣기", L"粘贴", L"لصق", L"Вставить", L"Einfugen",
-					L"Colar", L"Plakken", L"Wklej", L"Yapistir"),
+					L"붙여넣기", L"粘贴", L"لصق", L"Вставить", L"Einfügen",
+					L"Colar", L"Plakken", L"Wklej", L"Yapıştır"),
 				LL14(L"クリップボードから貼り付け（Ctrl+V）", L"Paste from clipboard (Ctrl+V)", L"Coller (Ctrl+V)", L"Incolla (Ctrl+V)",
 					L"Pegar (Ctrl+V)", L"붙여넣기(Ctrl+V)", L"粘贴（Ctrl+V）", L"لصق (Ctrl+V)",
-					L"Вставить (Ctrl+V)", L"Einfugen (Ctrl+V)", L"Colar (Ctrl+V)", L"Plakken (Ctrl+V)",
-					L"Wklej (Ctrl+V)", L"Yapistir (Ctrl+V)"));
+					L"Вставить (Ctrl+V)", L"Einfügen (Ctrl+V)", L"Colar (Ctrl+V)", L"Plakken (Ctrl+V)",
+					L"Wklej (Ctrl+V)", L"Yapıştır (Ctrl+V)"));
 		subEdit->AddCommand(PL_CTX_UNDO_DEL,
 				LL14(L"削除を元に戻す", L"Undo delete", L"Annuler suppression", L"Annulla elimina", L"Deshacer eliminar",
 					L"삭제 실행 취소", L"撤销删除", L"تراجع عن الحذف", L"Отменить удаление", L"Löschen rückgängig",
@@ -3684,12 +3684,12 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 				LL14(L"直前に一覧から削除した曲をリストへ戻します（Ctrl+Z）", L"Restore the track(s) most recently removed from the list (Ctrl+Z)", L"Restaure la/les piste(s) retiree(s) en dernier de la liste", L"Ripristina la/e traccia/e rimossa/e per ultima dall'elenco",
 					L"Restaura la(s) pista(s) quitada(s) mas recientemente de la lista", L"방금 목록에서 삭제한 곡을 다시 넣습니다(Ctrl+Z)", L"将最近从列表删除的曲目恢复回来（Ctrl+Z）", L"يعيد المقطع(ات) التي أُزيلت أخيراً من القائمة",
 					L"Возвращает трек(и), недавно удалённые из списка", L"Stellt die zuletzt aus der Liste entfernten Titel wieder her", L"Restaura a(s) faixa(s) removida(s) por ultimo da lista", L"Zet de laatst uit de lijst verwijderde nummers terug",
-					L"Przywrca utwor(y) niedawno usuniete z listy", L"Listeden en son silinen parcayi/parcalari geri getirir"));
+					L"Przywrca utwor(y) niedawno usuniete z listy", L"Listeden en son silinen parçayı/parcalari geri getirir"));
 		subEdit->AddCommand(PL_CTX_EDIT_REDO,
-				LL14(L"やり直し", L"Redo", L"Retablir", L"Ripeti", L"Rehacer",
+				LL14(L"やり直し", L"Redo", L"Rétablir", L"Ripeti", L"Rehacer",
 					L"다시 실행", L"重做", L"إعادة", L"Повторить", L"Wiederholen",
 					L"Refazer", L"Opnieuw", L"Ponow", L"Yinele"),
-				LL14(L"元に戻した編集をやり直します（Ctrl+Y）", L"Redo the undone edit (Ctrl+Y)", L"Retablir (Ctrl+Y)", L"Ripeti (Ctrl+Y)",
+				LL14(L"元に戻した編集をやり直します（Ctrl+Y）", L"Redo the undone edit (Ctrl+Y)", L"Rétablir (Ctrl+Y)", L"Ripeti (Ctrl+Y)",
 					L"Rehacer (Ctrl+Y)", L"다시 실행(Ctrl+Y)", L"重做（Ctrl+Y）", L"إعادة (Ctrl+Y)",
 					L"Повторить (Ctrl+Y)", L"Wiederholen (Ctrl+Y)", L"Refazer (Ctrl+Y)", L"Opnieuw (Ctrl+Y)",
 					L"Ponow (Ctrl+Y)", L"Yinele (Ctrl+Y)"));
@@ -3701,27 +3701,27 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 				LL14(L"一覧から選択曲を削除（ファイルは残る）", L"Remove selection from list (files kept)", L"Retirer de la liste", L"Rimuovi dall'elenco",
 					L"Quitar de la lista", L"목록에서 선택 곡 삭제(파일 유지)", L"从列表删除所选（保留文件）", L"إزالة من القائمة",
 					L"Удалить из списка", L"Aus Liste entfernen", L"Remover da lista", L"Uit lijst verwijderen",
-					L"Usun z listy", L"Listeden kaldir (dosya kalir)"));
+					L"Usuń z listy", L"Listeden kaldir (dosya kalir)"));
 		subEdit->AddCommand(PL_CTX_CLEAR_SONGPARAM,
 				LL14(L"選択曲の記憶パラメータを削除", L"Clear saved params for selection",
-					L"Effacer les parametres enregistres de la selection", L"Cancella parametri salvati della selezione",
-					L"Borrar parametros guardados de la seleccion", L"선택 곡의 저장 파라미터 삭제",
+					L"Effacer les paramètres enregistres de la sélection", L"Cancella parametri salvati della selezione",
+					L"Borrar parametros guardados de la selección", L"선택 곡의 저장 파라미터 삭제",
 					L"删除所选曲目的已存参数", L"مسح المعلمات المحفوظة للتحديد",
-					L"Удалить сохранённые параметры выбранного", L"Gespeicherte Parameter der Auswahl loeschen",
+					L"Удалить сохранённые параметры выбранного", L"Gespeicherte Parameter der Auswahl löschen",
 					L"Limpar parametros salvos da selecao", L"Opgeslagen parameters van selectie wissen",
-					L"Usun zapisane parametry zaznaczenia", L"Secimin kayitli parametrelerini sil"),
-				LL14(L"選択曲に保存された再生位置・音量などの記憶データを消します", L"Clear remembered playback position, volume, and similar per-track data", L"Efface position, volume et autres donnees memorisees de la piste", L"Cancella posizione, volume e altri dati memorizzati della traccia",
+					L"Usuń zapisane parametry zaznaczenia", L"Secimin kayitli parametrelerini sil"),
+				LL14(L"選択曲に保存された再生位置・音量などの記憶データを消します", L"Clear remembered playback position, volume, and similar per-track data", L"Efface position, volume et autres données memorisees de la piste", L"Cancella posizione, volume e altri dati memorizzati della traccia",
 					L"Borra posicion, volumen y otros datos recordados de la pista", L"선택 곡에 저장된 재생 위치·볼륨 등 기억 데이터를 지웁니다", L"清除所选曲目已保存的播放位置、音量等记忆数据", L"يمسح موضع التشغيل والحجم وبيانات محفوظة أخرى للمقطع",
-					L"Удаляет сохранённые позицию, громкость и др. данные трека", L"Loescht gespeicherte Position, Lautstaerke u.a. Titeldaten", L"Limpa posicao, volume e outros dados lembrados da faixa", L"Wist opgeslagen positie, volume en soortgelijke trackgegevens",
-					L"Kasuje zapamietana pozycje, glosnosc i podobne dane utworu", L"Secime kaydedilmis oynatma konumu, ses vb. verileri siler"));
+					L"Удаляет сохранённые позицию, громкость и др. данные трека", L"Loescht gespeicherte Position, Lautstaerke u.a. Titeldaten", L"Limpa posição, volume e outros dados lembrados da faixa", L"Wist opgeslagen positie, volume en soortgelijke trackgegevens",
+					L"Kasuje zapamietana pozycję, głośność i podobne dane utworu", L"Secime kaydedilmis oynatma konumu, ses vb. verileri siler"));
 		subEdit->AddCommand(PL_CTX_COPY_TITLEART,
 				LL14(L"タイトル - アーティストをコピー", L"Copy Title - Artist", L"Copier Titre - Artiste", L"Copia Titolo - Artista",
-					L"Copiar Titulo - Artista", L"제목 - 아티스트 복사", L"复制 标题 - 艺术家", L"نسخ العنوان - الفنان",
-					L"Копировать Название - Исполнитель", L"Titel - Interpret kopieren", L"Copiar Titulo - Artista", L"Kopieer Titel - Artiest",
+					L"Copiar Título - Artista", L"제목 - 아티스트 복사", L"复制 标题 - 艺术家", L"نسخ العنوان - الفنان",
+					L"Копировать Название - Исполнитель", L"Titel - Interpret kopieren", L"Copiar Título - Artista", L"Kopieer Titel - Artiest",
 					L"Kopiuj Tytul - Artysta", L"Baslik - Sanatciyi kopyala"),
 				LL14(L"「タイトル - アーティスト」形式でクリップボードにコピーします", L"Copy Title - Artist text to the clipboard", L"Copie Titre - Artiste dans le presse-papiers", L"Copia Titolo - Artista negli appunti",
-					L"Copia Titulo - Artista al portapapeles", L"제목 - 아티스트 형식으로 클립보드에 복사합니다", L"以「标题 - 艺术家」格式复制到剪贴板", L"ينسخ العنوان - الفنان إلى الحافظة",
-					L"Копирует «Название - Исполнитель» в буфер обмена", L"Kopiert Titel - Interpret in die Zwischenablage", L"Copia Titulo - Artista para a area de transferencia", L"Kopieert Titel - Artiest naar het klembord",
+					L"Copia Título - Artista al portapapeles", L"제목 - 아티스트 형식으로 클립보드에 복사합니다", L"以「标题 - 艺术家」格式复制到剪贴板", L"ينسخ العنوان - الفنان إلى الحافظة",
+					L"Копирует «Название - Исполнитель» в буфер обмена", L"Kopiert Titel - Interpret in die Zwischenablage", L"Copia Título - Artista para a área de transferência", L"Kopieert Titel - Artiest naar het klembord",
 					L"Kopiuje Tytul - Artysta do schowka", L"Baslik - Sanatci metnini panoya kopyalar"));
 	}
 	int midiForce = 0;
@@ -3787,11 +3787,11 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 				L".fpy/PMD/FMP 的 FM监视器。仅旧 fmpmd.kpi 不可用（更新 Plugins 获对应版）",
 				L"مراقب FM لـ .fpy/PMD/FMP. fmpmd.kpi القديم وحده لا يكفي (حدّث Plugins)",
 				L"FM-монитор для .fpy/PMD/FMP. Один старый fmpmd.kpi не работает (обновите Plugins)",
-				L"FM-Monitor fuer .fpy/PMD/FMP. Altes fmpmd.kpi allein reicht nicht (Plugins aktualisieren)",
-				L"Monitor FM para .fpy/PMD/FMP. So fmpmd.kpi antigo nao basta (atualize Plugins)",
+				L"FM-Monitor für .fpy/PMD/FMP. Altes fmpmd.kpi allein reicht nicht (Plugins aktualisieren)",
+				L"Monitor FM para .fpy/PMD/FMP. So fmpmd.kpi antigo não basta (atualize Plugins)",
 				L"FM-monitor voor .fpy/PMD/FMP. Alleen oude fmpmd.kpi werkt niet (werk Plugins bij)",
 				L"Monitor FM dla .fpy/PMD/FMP. Sam stary fmpmd.kpi nie wystarczy (zaktualizuj Plugins)",
-				L".fpy/PMD/FMP icin FM izleyici. Yalniz eski fmpmd.kpi yetmez (Plugins guncelleyin)"));
+				L".fpy/PMD/FMP için FM izleyici. Yalniz eski fmpmd.kpi yetmez (Plugins guncelleyin)"));
 		int fmForce = -1;
 		{
 			int rows[256];
@@ -3811,7 +3811,7 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 		const int fmResolved = (fmForce >= 0) ? fmForce : PlFmGlobalDefault();
 		CCustomPopupMenu* fm = menu.AddSubMenu(
 			LL14(L"ささみ☆ﾐ FMモード", L"Sasami FM mode", L"Mode FM Sasami", L"Modo FM Sasami", L"Modo FM Sasami", L"사사미 FM 모드", L"ささみ☆ﾐ FM模式", L"وضع FM لـ Sasami", L"Режим FM Sasami", L"Sasami-FM-Modus", L"Modo FM Sasami", L"Sasami FM-modus", L"Tryb FM Sasami", L"Sasami FM modu"),
-			LL14(L".fpy 再生音源。BEEP / OPN / OPNA（/B /N 相当）", L"Playback chip for .fpy: BEEP / OPN / OPNA", L"Puce de lecture .fpy : BEEP / OPN / OPNA", L"Chip di riproduzione .fpy: BEEP / OPN / OPNA", L"Chip de reproduccion .fpy: BEEP / OPN / OPNA", L".fpy 재생 음원: BEEP / OPN / OPNA", L".fpy 播放音源：BEEP / OPN / OPNA", L"شريحة تشغيل .fpy: BEEP / OPN / OPNA", L"Чип воспроизведения .fpy: BEEP / OPN / OPNA", L"Wiedergabechip fur .fpy: BEEP / OPN / OPNA", L"Chip de reproducao .fpy: BEEP / OPN / OPNA", L"Afspeelchip voor .fpy: BEEP / OPN / OPNA", L"Chip odtwarzania .fpy: BEEP / OPN / OPNA", L".fpy calma cipi: BEEP / OPN / OPNA"));
+			LL14(L".fpy 再生音源。BEEP / OPN / OPNA（/B /N 相当）", L"Playback chip for .fpy: BEEP / OPN / OPNA", L"Puce de lecture .fpy : BEEP / OPN / OPNA", L"Chip di riproduzione .fpy: BEEP / OPN / OPNA", L"Chip de reproducción .fpy: BEEP / OPN / OPNA", L".fpy 재생 음원: BEEP / OPN / OPNA", L".fpy 播放音源：BEEP / OPN / OPNA", L"شريحة تشغيل .fpy: BEEP / OPN / OPNA", L"Чип воспроизведения .fpy: BEEP / OPN / OPNA", L"Wiedergabechip für .fpy: BEEP / OPN / OPNA", L"Chip de reprodução .fpy: BEEP / OPN / OPNA", L"Afspeelchip voor .fpy: BEEP / OPN / OPNA", L"Chip odtwarzania .fpy: BEEP / OPN / OPNA", L".fpy çalma cipi: BEEP / OPN / OPNA"));
 		if (fm) {
 			fm->AddCheck(PL_CTX_SASAMIFM_BASE + 0, L"BEEP", fmResolved == 0);
 			fm->AddCheck(PL_CTX_SASAMIFM_BASE + 1, L"OPN", fmResolved == 1);
@@ -3822,7 +3822,7 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 		menu.AddSeparator();
 		CCustomPopupMenu* sm = menu.AddSubMenu(
 			LL14(L"ささみ☆ﾐ 音源モード", L"Sasami MIDI map", L"Carte Sasami MIDI", L"Mappa Sasami MIDI", L"Mapa Sasami MIDI", L"사사미 MIDI 맵", L"ささみ☆ﾐ 音源模式", L"خريطة Sasami MIDI", L"Карта Sasami MIDI", L"Sasami-Klangkarte", L"Mapa Sasami MIDI", L"Sasami MIDI-kaart", L"Mapa Sasami MIDI", L"Sasami MIDI haritasi"),
-			LL14(L".mpy/.mpw2 の SMF 変換音源。55map / 88map / XG 等", L"Sound source for .mpy/.mpw2 SMF conversion (55map, 88map, XG…)", L"Source sonore pour conversion SMF .mpy/.mpw2", L"Sorgente per conversione SMF .mpy/.mpw2", L"Fuente sonora para conversion SMF .mpy/.mpw2", L".mpy/.mpw2 SMF 변환 음원(55map, 88map, XG 등)", L".mpy/.mpw2 的 SMF 转换音源（55map/88map/XG 等）", L"مصدر صوت لتحويل SMF لـ .mpy/.mpw2", L"Источник звука для SMF из .mpy/.mpw2", L"Klangquelle fur .mpy/.mpw2-SMF-Konvertierung", L"Fonte sonora para conversao SMF .mpy/.mpw2", L"Geluidbron voor .mpy/.mpw2 SMF-conversie", L"Zrodlo dzwieku konwersji SMF .mpy/.mpw2", L".mpy/.mpw2 SMF donusum ses kaynagi"));
+			LL14(L".mpy/.mpw2 の SMF 変換音源。55map / 88map / XG 等", L"Sound source for .mpy/.mpw2 SMF conversion (55map, 88map, XG…)", L"Source sonore pour conversion SMF .mpy/.mpw2", L"Sorgente per conversione SMF .mpy/.mpw2", L"Fuente sonora para conversion SMF .mpy/.mpw2", L".mpy/.mpw2 SMF 변환 음원(55map, 88map, XG 등)", L".mpy/.mpw2 的 SMF 转换音源（55map/88map/XG 等）", L"مصدر صوت لتحويل SMF لـ .mpy/.mpw2", L"Источник звука для SMF из .mpy/.mpw2", L"Klangquelle für .mpy/.mpw2-SMF-Konvertierung", L"Fonte sonora para conversao SMF .mpy/.mpw2", L"Geluidbron voor .mpy/.mpw2 SMF-conversie", L"Zrodlo dzwieku konwersji SMF .mpy/.mpw2", L".mpy/.mpw2 SMF donusum ses kaynagi"));
 		if (sm)
 			PlAddMapForceItems(sm, PL_CTX_SASAMIM_BASE, midiForce);
 	}
@@ -3863,7 +3863,7 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 	if (anyWrd) {
 		menu.AddSeparator();
 		CCustomPopupMenu* wrd = menu.AddSubMenu(
-			LL14(L"WRD画面", L"WRD screen", L"Ecran WRD", L"Schermo WRD",
+			LL14(L"WRD画面", L"WRD screen", L"Écran WRD", L"Schermo WRD",
 				L"Pantalla WRD", L"WRD 화면", L"WRD画面", L"شاشة WRD",
 				L"Экран WRD", L"WRD-Bildschirm", L"Tela WRD", L"WRD-scherm",
 				L"Ekran WRD", L"WRD ekrani"),
@@ -3871,36 +3871,36 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 				L"Open the sidecar .wrd (PC-98 MIMPI lyrics) and sync with playback and the MIDI monitor",
 				L"Ouvre le .wrd associe (paroles MIMPI PC-98) et synchronise lecture et moniteur MIDI",
 				L"Apre il .wrd associato (testi MIMPI PC-98) e sincronizza riproduzione e monitor MIDI",
-				L"Abre el .wrd asociado (letra MIMPI PC-98) y sincroniza reproduccion y monitor MIDI",
+				L"Abre el .wrd asociado (letra MIMPI PC-98) y sincroniza reproducción y monitor MIDI",
 				L"같은 이름의 .wrd(PC-98 MIMPI 가사)를 열고 재생·MIDI 모니터와 동기화",
 				L"打开同名 .wrd（PC-98 MIMPI 歌词），并与演奏及 MIDI 监视器同步",
 				L"يفتح ملف .wrd المرافق ويزامن التشغيل ومراقب MIDI",
 				L"Открывает одноимённый .wrd и синхронизирует воспроизведение и MIDI-монитор",
 				L"Oeffnet die gleichnamige .wrd und synchronisiert Wiedergabe und MIDI-Monitor",
-				L"Abre o .wrd de mesmo nome e sincroniza reproducao e monitor MIDI",
+				L"Abre o .wrd de mesmo nome e sincroniza reprodução e monitor MIDI",
 				L"Opent de gelijknamige .wrd en synchroniseert afspelen en MIDI-monitor",
 				L"Otwiera .wrd o tej samej nazwie i synchronizuje odtwarzanie z monitorem MIDI",
-				L"Ayni addaki .wrd dosyasini acar, calma ve MIDI izleyici ile eszamanlar"));
+				L"Ayni addaki .wrd dosyasini acar, çalma ve MIDI izleyici ile eszamanlar"));
 		if (wrd) {
 			wrd->AddCommand(PL_CTX_WRD,
 				LL14(L"WRD画面を開く", L"Open WRD screen", L"Ouvrir WRD", L"Apri WRD",
 					L"Abrir WRD", L"WRD 화면 열기", L"打开WRD画面", L"فتح WRD",
-					L"Открыть WRD", L"WRD oeffnen", L"Abrir WRD", L"WRD openen",
+					L"Открыть WRD", L"WRD öffnen", L"Abrir WRD", L"WRD openen",
 					L"Otworz WRD", L"WRD ac"),
 				LL14(L"WRD画面とMIDIモニタを同期して開きます（再生はしません）",
 					L"Open the WRD screen synced with the MIDI monitor (does not start playback)",
 					L"Ouvre WRD synchronise avec le moniteur MIDI (sans lancer la lecture)",
 					L"Apre WRD sincronizzato con il monitor MIDI (non avvia la riproduzione)",
-					L"Abre WRD sincronizado con el monitor MIDI (no inicia la reproduccion)",
+					L"Abre WRD sincronizado con el monitor MIDI (no inicia la reproducción)",
 					L"WRD 화면과 MIDI 모니터를 동기화해 엽니다 (재생하지 않음)",
 					L"同步打开 WRD 画面与 MIDI 监视器（不开始播放）",
 					L"يفتح شاشة WRD متزامنة مع مراقب MIDI (دون التشغيل)",
 					L"Открывает WRD синхронно с MIDI-монитором (без запуска воспроизведения)",
 					L"Oeffnet WRD synchron zum MIDI-Monitor (startet keine Wiedergabe)",
-					L"Abre WRD sincronizado com o monitor MIDI (nao inicia a reproducao)",
+					L"Abre WRD sincronizado com o monitor MIDI (não inicia a reprodução)",
 					L"Opent WRD gesynchroniseerd met de MIDI-monitor (start geen afspelen)",
 					L"Otwiera WRD zsynchronizowany z monitorem MIDI (nie uruchamia odtwarzania)",
-					L"WRD ekranini MIDI izleyici ile acar (calmayi baslatmaz)"));
+					L"WRD ekranini MIDI izleyici ile acar (çalmayi başlatmaz)"));
 		}
 	}
 	if (anyCemu && !cemuFol.IsEmpty()) {
@@ -3955,10 +3955,10 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 					L"يجعل هذا الصف الحالي ويضع الـ zip ويهيئ المشغّل (الشعار) دون بدء مقطع",
 					L"Делает эту строку текущей, размещает zip, инициализация (лого). Не запускает трек",
 					L"Macht diese Zeile aktuell, legt das Zip, Treiber-Init (Logo). Startet keinen Titel",
-					L"Torna esta linha atual, coloca o zip, init do driver (logo). Nao inicia faixa",
+					L"Torna esta linha atual, coloca o zip, init do driver (logo). Não inicia faixa",
 					L"Maakt deze rij actief, plaatst de zip, driver-init (logo). Start geen nummer",
-					L"Ustawia ten wiersz jako biezacy, umieszcza zip, init sterownika (logo). Nie startuje utworu",
-					L"Bu satiri etkin yapar, zip'i yerlestirir, surucu baslatir (logo). Parca baslatmaz"));
+					L"Ustawia ten wiersz jako bieżący, umieszcza zip, init sterownika (logo). Nie startuje utworu",
+					L"Bu satiri etkin yapar, zip'i yerlestirir, surucu başlatir (logo). Parça başlatmaz"));
 			if (modeN > 1) {
 				char curTag[CEMU_MODE_TAG] = {};
 				if (!CEmuModePrefGet(cemuFol, curTag, (int)sizeof(curTag)))
@@ -3970,7 +3970,7 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 						L"Tryb dźwięku", L"Ses modu"),
 					LL14(L"XML に書かれた OPN/OPNA/OPL/OPM/MIDI 等。既定は MIDI 以外の最良。MIDI は CRender の KPI/VST 優先で再生",
 						L"OPN/OPNA/OPL/OPM/MIDI from XML. Default=best non-MIDI; MIDI uses CRender KPI/VST prefer",
-						L"OPN/OPNA/OPL/OPM/MIDI depuis XML. Defaut=meilleur non-MIDI; MIDI via KPI/VST CRender",
+						L"OPN/OPNA/OPL/OPM/MIDI depuis XML. Défaut=meilleur non-MIDI; MIDI via KPI/VST CRender",
 						L"OPN/OPNA/OPL/OPM/MIDI da XML. Predef=miglior non-MIDI; MIDI via KPI/VST CRender",
 						L"OPN/OPNA/OPL/OPM/MIDI del XML. Predet=mejor no-MIDI; MIDI via KPI/VST CRender",
 						L"XML의 OPN/OPNA/OPL/OPM/MIDI. 기본=비MIDI 최선; MIDI는 CRender KPI/VST",
@@ -4003,7 +4003,7 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 						L"Przelaczniki", L"Anahtarlar"),
 					LL14(L"XML の (Toggle) / TO BOSS など。今の曲の上にフラグを載せます",
 						L"XML (Toggle) / TO BOSS flags. Applied on the current song",
-						L"Drapeaux XML (Toggle) / TO BOSS. Appliques a la piste actuelle",
+						L"Drapeaux XML (Toggle) / TO BOSS. Appliques à la piste actuelle",
 						L"Flag XML (Toggle) / TO BOSS. Applicati al brano corrente",
 						L"Flags XML (Toggle) / TO BOSS. Se aplican a la pista actual",
 						L"XML (Toggle) / TO BOSS 플래그. 현재 곡 위에 적용",
@@ -4013,8 +4013,8 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 						L"XML-(Toggle)/TO-BOSS-Flags. Liegen auf dem aktuellen Titel",
 						L"Flags XML (Toggle) / TO BOSS. Aplicados na faixa atual",
 						L"XML (Toggle) / TO BOSS-vlaggen. Op het huidige nummer",
-						L"Flagi XML (Toggle) / TO BOSS. Nakladane na biezacy utwor",
-						L"XML (Toggle) / TO BOSS bayraklari. Gecerli parcaya uygulanir"));
+						L"Flagi XML (Toggle) / TO BOSS. Nakladane na bieżący utwor",
+						L"XML (Toggle) / TO BOSS bayraklari. Geçerli parcaya uygulanir"));
 				if (tg) {
 					for (int ti = 0; ti < togN && ti < CEMU_TOGGLE_MAX; ti++) {
 						const BOOL on = CEmuTogglePrefHas(cemuFol, toggles[ti].code) ? TRUE : FALSE;
@@ -4032,7 +4032,7 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 								L"Alternar este flag sem mudar a faixa",
 								L"Deze vlag wisselen zonder van nummer te veranderen",
 								L"Przelacz te flage bez zmiany utworu",
-								L"Parcayi degistirmeden bu bayragi ac/kapa"));
+								L"Parçayı degistirmeden bu bayragi ac/kapa"));
 					}
 				}
 			}
@@ -4047,15 +4047,15 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 		LL14(L"音声書き出し・変換・ラウドネスなど", L"Audio export, convert, loudness, and more", L"Export audio, conversion, loudness…", L"Esporta audio, conversione, loudness…",
 			L"Exportar audio, convertir, loudness…", L"오디오 내보내기·변환·라우드니스 등", L"音频导出、转换、响度等", L"تصدير صوت وتحويل وجهارة…",
 			L"Экспорт аудио, конвертация, громкость…", L"Audio-Export, Konvertierung, Lautheit…", L"Exportar audio, converter, loudness…", L"Audio-export, converteren, loudness…",
-			L"Eksport audio, konwersja, glosnosc…", L"Ses aktarimi, donusum, loudness…"));
+			L"Eksport audio, konwersja, głośność…", L"Ses aktarimi, donusum, loudness…"));
 	if (subExport) {
 		subExport->AddCommand(PL_CTX_WAV,
 				LL14(L"音声書き出し…", L"Audio export...", L"Export audio...", L"Esporta audio...",
 					L"Exportar audio...", L"오디오 내보내기...", L"音频导出…", L"تصدير الصوت...",
 					L"Экспорт аудио...", L"Audio exportieren...", L"Exportar audio...", L"Audio exporteren...",
 					L"Eksport audio...", L"Ses disa aktar..."),
-				LL14(L"選択曲を WAV などに書き出します（変換ダイアログを開く）", L"Export the selection to WAV or similar (opens the export dialog)", L"Exporte la selection en WAV etc. (ouvre la boite d'export)", L"Esporta la selezione in WAV ecc. (apre la finestra di export)",
-					L"Exporta la seleccion a WAV u otro (abre el dialogo)", L"선택 곡을 WAV 등으로 내보냅니다(내보내기 대화상자)", L"将所选导出为 WAV 等（打开导出对话框）", L"يصدّر التحديد إلى WAV وغيره (يفتح مربع التصدير)",
+				LL14(L"選択曲を WAV などに書き出します（変換ダイアログを開く）", L"Export the selection to WAV or similar (opens the export dialog)", L"Exporte la sélection en WAV etc. (ouvre la boite d'export)", L"Esporta la selezione in WAV ecc. (apre la finestra di export)",
+					L"Exporta la selección a WAV u otro (abre el dialogo)", L"선택 곡을 WAV 등으로 내보냅니다(내보내기 대화상자)", L"将所选导出为 WAV 等（打开导出对话框）", L"يصدّر التحديد إلى WAV وغيره (يفتح مربع التصدير)",
 					L"Экспортирует выбор в WAV и т.п. (откроет диалог)", L"Exportiert die Auswahl als WAV usw. (Export-Dialog)", L"Exporta a selecao para WAV etc. (abre o dialogo)", L"Exporteert de selectie naar WAV e.d. (opent exportdialoog)",
 					L"Eksportuje wybor do WAV itd. (otwiera okno eksportu)", L"Secimi WAV vb. olarak aktarir (disa aktarma penceresi)"));
 		subExport->AddCommand(PL_CTX_TRANSCODE,
@@ -4063,8 +4063,8 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 					L"Convertir a mp3/FLAC…", L"mp3/FLAC 변환…", L"转换为 mp3/FLAC…", L"تحويل إلى mp3/FLAC…",
 					L"Конвертировать в mp3/FLAC…", L"Nach mp3/FLAC konvertieren…", L"Converter para mp3/FLAC…", L"Converteren naar mp3/FLAC…",
 					L"Konwertuj do mp3/FLAC…", L"mp3/FLAC donustur…"),
-				LL14(L"選択曲を mp3 または FLAC に変換して別ファイルとして書き出します", L"Convert the selection to mp3 or FLAC and write a new file", L"Convertit la selection en mp3/FLAC et ecrit un nouveau fichier", L"Converte la selezione in mp3/FLAC e scrive un nuovo file",
-					L"Convierte la seleccion a mp3/FLAC y escribe un archivo nuevo", L"선택 곡을 mp3/FLAC로 변환해 새 파일로 내보냅니다", L"将所选转为 mp3/FLAC 并写出新文件", L"يحوّل التحديد إلى mp3/FLAC ويكتب ملفاً جديداً",
+				LL14(L"選択曲を mp3 または FLAC に変換して別ファイルとして書き出します", L"Convert the selection to mp3 or FLAC and write a new file", L"Convertit la sélection en mp3/FLAC et ecrit un nouveau fichier", L"Converte la selezione in mp3/FLAC e scrive un nuovo file",
+					L"Convierte la selección a mp3/FLAC y escribe un archivo nuevo", L"선택 곡을 mp3/FLAC로 변환해 새 파일로 내보냅니다", L"将所选转为 mp3/FLAC 并写出新文件", L"يحوّل التحديد إلى mp3/FLAC ويكتب ملفاً جديداً",
 					L"Конвертирует выбор в mp3/FLAC и сохраняет новый файл", L"Konvertiert die Auswahl nach mp3/FLAC und schreibt eine neue Datei", L"Converte a selecao para mp3/FLAC e grava um arquivo novo", L"Converteert de selectie naar mp3/FLAC en schrijft een nieuw bestand",
 					L"Konwertuje wybor do mp3/FLAC i zapisuje nowy plik", L"Secimi mp3/FLAC'a donusturup yeni dosya yazar"));
 		if (Lindex >= 0 && Lindex < playcnt && (pc[Lindex].sub == -2 || IsDougaVideoFile(pc[Lindex].fol))) {
@@ -4099,7 +4099,7 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 				0, 200, lv, PlMicLevSliderCb, NULL,
 				LL14(L"マイクミックスの音量 0〜200（ドラッグ中に反映）", L"Mic mix level 0–200 (live)", L"Niveau mix micro 0–200 (direct)", L"Livello mix microfono 0–200 (live)", L"Nivel mezcla micro 0–200 (en vivo)",
 					L"마이크 믹스 볼륨 0–200(즉시)", L"麦克风混音音量 0–200（即时）", L"مستوى مزج الميكروفون 0–200 (مباشر)", L"Громкость микса микрофона 0–200 (сразу)", L"Mikrofon-Mix-Pegel 0–200 (live)",
-					L"Nivel do mix de microfone 0–200 (ao vivo)", L"Mic-mixniveau 0–200 (live)", L"Poziom mixu mikrofonu 0–200 (na zywo)", L"Mikrofon mix seviyesi 0–200 (anlik)"));
+					L"Nivel do mix de microfone 0–200 (ao vivo)", L"Mic-mixniveau 0–200 (live)", L"Poziom mixu mikrofonu 0–200 (na żywo)", L"Mikrofon mix seviyesi 0–200 (anlik)"));
 		}
 		{
 			if (ctxSelCount >= 2) {
@@ -4107,11 +4107,11 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 					LL14(L"クロスフェード書き出し…", L"Crossfade export...", L"Export fondu enchaine...", L"Esporta con crossfade...",
 						L"Exportar con fundido cruzado...", L"크로스페이드 내보내기...", L"交叉淡入淡出导出…", L"تصدير بتلاشي متقاطع...",
 						L"Экспорт с кроссфейдом...", L"Ueberblend-Export...", L"Exportar com crossfade...", L"Crossfade-export...",
-						L"Eksport z przejsciem...", L"Capraz solma disa aktar..."),
+						L"Eksport z przejsciem...", L"Çapraz solma disa aktar..."),
 					LL14(L"選択した複数曲をクロスフェードで書き出し", L"Export selection with crossfade", L"Exporter avec fondu", L"Esporta con crossfade",
 						L"Exportar con fundido", L"선택 곡을 크로스페이드로 내보내기", L"交叉淡入淡出导出所选", L"تصدير بتلاشي متقاطع",
-						L"Экспорт с кроссфейдом", L"Mit Ueberblendung exportieren", L"Exportar com crossfade", L"Exporteren met crossfade",
-						L"Eksport z przejsciem", L"Capraz solma ile aktar"));
+						L"Экспорт с кроссфейдом", L"Mit Überblendung exportieren", L"Exportar com crossfade", L"Exporteren met crossfade",
+						L"Eksport z przejsciem", L"Çapraz solma ile aktar"));
 			}
 		}
 		if (hasMp) {
@@ -4120,13 +4120,13 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 						LL14(L"設定した A-B 区間だけを WAV ファイルに書き出します", L"Export only the set A-B range to a WAV file", L"Exporte uniquement la plage A-B definie en fichier WAV", L"Esporta solo l'intervallo A-B impostato in un file WAV",
 							L"Exporta solo el rango A-B definido a un archivo WAV", L"설정한 A-B 구간만 WAV 파일로 내보냅니다", L"仅将设定的 A-B 区间导出为 WAV 文件", L"يصدّر نطاق A-B المحدد فقط إلى ملف WAV",
 							L"Экспортирует только заданный диапазон A-B в WAV", L"Exportiert nur den gesetzten A-B-Bereich als WAV-Datei", L"Exporta apenas o intervalo A-B definido para um WAV", L"Exporteert alleen het ingestelde A-B-bereik naar een WAV",
-							L"Eksportuje tylko ustawiony zakres A-B do pliku WAV", L"Ayarlanan A-B araligini yalnizca WAV dosyasina aktarir"));
+							L"Eksportuje tylko ustawiony zakres A-B do pliku WAV", L"Ayarlanan A-B aralığıni yalnizca WAV dosyasına aktarir"));
 			subExport->AddCommand(PL_CTX_NORM_SCAN,
-						LL14(L"ラウドネス計測", L"Measure loudness", L"Mesurer loudness", L"Misura loudness", L"Medir loudness", L"라우드니스 측정", L"响度测量", L"قياس الجهارة", L"Измерить громкость", L"Lautheit messen", L"Medir loudness", L"Loudness meten", L"Zmierz glosnosc", L"Loudness olc"),
-						LL14(L"選択曲のラウドネス(LUFS等)を計測して音量合わせの参考にします", L"Measure loudness (LUFS etc.) of the selection for level matching", L"Mesure la loudness (LUFS…) de la selection pour caler le niveau", L"Misura la loudness (LUFS…) della selezione per allineare il livello",
-							L"Mide la loudness (LUFS…) de la seleccion para igualar nivel", L"선택 곡의 라우드니스(LUFS 등)를 측정해 음량 맞춤에 씁니다", L"测量所选响度(LUFS等)用于音量对齐", L"يقيس جهارة التحديد (LUFS…) لمعادلة المستوى",
+						LL14(L"ラウドネス計測", L"Measure loudness", L"Mesurer loudness", L"Misura loudness", L"Medir loudness", L"라우드니스 측정", L"响度测量", L"قياس الجهارة", L"Измерить громкость", L"Lautheit messen", L"Medir loudness", L"Loudness meten", L"Zmierz głośność", L"Loudness olc"),
+						LL14(L"選択曲のラウドネス(LUFS等)を計測して音量合わせの参考にします", L"Measure loudness (LUFS etc.) of the selection for level matching", L"Mesure la loudness (LUFS…) de la sélection pour caler le niveau", L"Misura la loudness (LUFS…) della selezione per allineare il livello",
+							L"Mide la loudness (LUFS…) de la selección para igualar nivel", L"선택 곡의 라우드니스(LUFS 등)를 측정해 음량 맞춤에 씁니다", L"测量所选响度(LUFS等)用于音量对齐", L"يقيس جهارة التحديد (LUFS…) لمعادلة المستوى",
 							L"Измеряет громкость (LUFS…) выбора для выравнивания уровня", L"Misst die Lautheit (LUFS usw.) der Auswahl zum Pegelangleich", L"Mede a loudness (LUFS…) da selecao para alinhar o nivel", L"Meet de loudness (LUFS…) van de selectie voor niveau-afstemming",
-							L"Mierzy glosnosc (LUFS…) zaznaczenia do wyrownania poziomu", L"Secimin loudness'ini (LUFS…) olcup seviye esitlemeye kullanir"));
+							L"Mierzy głośność (LUFS…) zaznaczenia do wyrownania poziomu", L"Secimin loudness'ini (LUFS…) olcup seviye esitlemeye kullanir"));
 		}
 	}
 	menu.AddSeparator();
@@ -4145,22 +4145,22 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 					L"Editar etiquetas...", L"태그 편집...", L"编辑标签…", L"تحرير الوسوم...",
 					L"Редактировать теги...", L"Tags bearbeiten...", L"Editar tags...", L"Tags bewerken...",
 					L"Edytuj tagi...", L"Etiketleri duzenle..."),
-				LL14(L"選択曲のタイトル・アーティスト等のタグを編集します", L"Edit title, artist, and other tags for the selection", L"Modifie titre, artiste et autres tags de la selection", L"Modifica titolo, artista e altri tag della selezione",
-					L"Edita titulo, artista y otras etiquetas de la seleccion", L"선택 곡의 제목·아티스트 등 태그를 편집합니다", L"编辑所选曲目的标题、艺术家等标签", L"يحرّر عنوان الفنان ووسوم أخرى للتحديد",
-					L"Редактирует название, исполнителя и другие теги", L"Bearbeitet Titel, Interpret und andere Tags der Auswahl", L"Edita titulo, artista e outras tags da selecao", L"Bewerkt titel, artiest en andere tags van de selectie",
-					L"Edytuje tytul, artyste i inne tagi zaznaczenia", L"Secimin baslik, sanatci ve diger etiketlerini duzenler"));
+				LL14(L"選択曲のタイトル・アーティスト等のタグを編集します", L"Edit title, artist, and other tags for the selection", L"Modifie titre, artiste et autres tags de la sélection", L"Modifica titolo, artista e altri tag della selezione",
+					L"Edita título, artista y otras etiquetas de la selección", L"선택 곡의 제목·아티스트 등 태그를 편집합니다", L"编辑所选曲目的标题、艺术家等标签", L"يحرّر عنوان الفنان ووسوم أخرى للتحديد",
+					L"Редактирует название, исполнителя и другие теги", L"Bearbeitet Titel, Interpret und andere Tags der Auswahl", L"Edita título, artista e outras tags da selecao", L"Bewerkt titel, artiest en andere tags van de selectie",
+					L"Edytuje tytul, artyste i inne tagi zaznaczenia", L"Secimin baslik, sanatci ve diger etiketlerini düzenler"));
 		{
 			if (ctxSelCount >= 2) {
 				subTag->AddCommand(PL_CTX_TAG_BATCH,
-					LL14(L"まとめて編集…", L"Batch edit...", L"Edition groupée...", L"Modifica in blocco...",
+					LL14(L"まとめて編集…", L"Batch edit...", L"Édition groupée...", L"Modifica in blocco...",
 						L"Edición por lote...", L"일괄 편집...", L"批量编辑…", L"تحرير دفعي...",
-						L"Пакетное правки...", L"Sammelbearbeitung...", L"Edicao em lote...", L"Batch bewerken...",
-						L"Edycja zbiorcza...", L"Toplu duzenleme..."),
+						L"Пакетное правки...", L"Sammelbearbeitung...", L"Edição em lote...", L"Batch bewerken...",
+						L"Edycja zbiorcza...", L"Toplu düzenleme..."),
 					LL14(L"選択曲のファイル名・アーティスト・アルバムを連動テキストで一括書き換え", L"Rewrite filename, artist, and album for the selection as linked text",
-						L"Reecrire nom, artiste et album de la selection en texte lie", L"Riscrivi nome, artista e album della selezione come testo collegato",
-						L"Reescribir nombre, artista y album de la seleccion como texto enlazado", L"선택 곡의 파일명·아티스트·앨범을 연동 텍스트로 한꺼번에 고칩니다",
+						L"Reecrire nom, artiste et album de la sélection en texte lie", L"Riscrivi nome, artista e album della selezione come testo collegato",
+						L"Reescribir nombre, artista y album de la selección como texto enlazado", L"선택 곡의 파일명·아티스트·앨범을 연동 텍스트로 한꺼번에 고칩니다",
 						L"用联动文本一次改写所选的文件名、艺术家、专辑", L"إعادة كتابة الاسم والفنان والألبوم كنص مرتبط",
-						L"Правка имени, исполнителя и альбома выбора связанным текстом", L"Dateiname, Artist und Album der Auswahl als gekoppelten Text aendern",
+						L"Правка имени, исполнителя и альбома выбора связанным текстом", L"Dateiname, Artist und Album der Auswahl als gekoppelten Text ändern",
 						L"Reescrever nome, artista e album da selecao como texto ligado", L"Bestandsnaam, artiest en album van de selectie als gekoppelde tekst",
 						L"Zmien nazwe, artyste i album zaznaczenia jako powiazany tekst", L"Secimin ad, sanatci ve albumunu bagli metinle toplu duzenle"));
 			}
@@ -4207,7 +4207,7 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 						LL14(L"検出された候補BPMを選択", L"Pick a detected BPM candidate", L"Choisir un candidat BPM", L"Scegli un candidato BPM",
 							L"Elegir candidato BPM", L"감지된 BPM 후보 선택", L"选择检测到的 BPM 候选", L"اختر مرشح BPM",
 							L"Выбрать кандидата BPM", L"BPM-Kandidat waehlen", L"Escolher candidato BPM", L"BPM-kandidaat kiezen",
-							L"Wybierz kandydata BPM", L"BPM adayi sec"));
+							L"Wybierz kandydata BPM", L"BPM adayi seç"));
 					if (candSub) {
 						for (int ci = 0; ci < 3; ++ci) {
 							const int cb = savedata.mpBpmCand[ci];
@@ -4238,43 +4238,43 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 				L"서라운드", L"环绕声", L"محيطي", L"Объём", L"Surround",
 				L"Surround", L"Surround", L"Surround", L"Surround"),
 			0, 100, sv, MpSurroundAmountSliderCb, NULL,
-			LL14(L"サラウンド効き目 0=オフ〜100（LRでも展開向け処理）", L"Surround amount 0=off..100 (LR expander friendly)", L"Niveau surround 0=off..100", L"Intensita surround 0=off..100", L"Intensidad surround 0=off..100", L"서라운드 세기 0=끔..100", L"环绕量 0=关..100", L"مقدار المحيطي 0=إيقاف..100", L"Уровень surround 0=выкл..100", L"Surround-Staerke 0=aus..100", L"Intensidade surround 0=off..100", L"Surround-sterkte 0=uit..100", L"Sila surround 0=wyl..100", L"Surround seviyesi 0=kapali..100"),
+			LL14(L"サラウンド効き目 0=オフ〜100（LRでも展開向け処理）", L"Surround amount 0=off..100 (LR expander friendly)", L"Niveau surround 0=off..100", L"Intensita surround 0=off..100", L"Intensidad surround 0=off..100", L"서라운드 세기 0=끔..100", L"环绕量 0=关..100", L"مقدار المحيطي 0=إيقاف..100", L"Уровень surround 0=выкл..100", L"Surround-Staerke 0=aus..100", L"Intensidade surround 0=off..100", L"Surround-sterkte 0=uit..100", L"Sila surround 0=wyl..100", L"Surround seviyesi 0=kapalı..100"),
 			ID_MP_SURROUND_SLIDER);
 	}
 	menu.AddSeparator();
 	CCustomPopupMenu* subWin = menu.AddSubMenu(
-		LL14(L"ウィンドウ", L"Windows", L"Fenetres", L"Finestre",
+		LL14(L"ウィンドウ", L"Windows", L"Fenêtres", L"Finestre",
 			L"Ventanas", L"창", L"窗口", L"نوافذ",
 			L"Окна", L"Fenster", L"Janelas", L"Vensters",
 			L"Okna", L"Pencereler"),
-		LL14(L"再生詳細・EQ・アナライザーなどのウィンドウ", L"Playback details, EQ, analyzer, and other windows", L"Details lecture, egaliseur, analyseur…", L"Dettagli, equalizzatore, analizzatore…",
+		LL14(L"再生詳細・EQ・アナライザーなどのウィンドウ", L"Playback details, EQ, analyzer, and other windows", L"Details lecture, égaliseur, analyseur…", L"Dettagli, equalizzatore, analizzatore…",
 			L"Detalles, ecualizador, analizador…", L"재생 상세·EQ·애널라이저 등 창", L"播放详情、均衡器、分析器等窗口", L"تفاصيل التشغيل والمعادل والمحلل…",
 			L"Параметры, эквалайзер, анализатор…", L"Wiedergabedetails, Equalizer, Analyzer…", L"Detalhes, equalizador, analisador…", L"Afspeeldetails, equalizer, analyser…",
 			L"Szczegoly, equalizer, analizator…", L"Oynatma, equalizer, analizor…"));
 	if (subWin) {
 		subWin->AddCommand(PL_CTX_PROTOOLS,
 				LL14(L"再生詳細...", L"Playback details...", L"Details lecture...", L"Dettagli riproduzione...",
-					L"Detalles de reproduccion...", L"재생 상세...", L"播放详情...", L"تفاصيل التشغيل...",
-					L"Параметры воспроизведения...", L"Wiedergabedetails...", L"Detalhes de reproducao...", L"Afspeeldetails...",
+					L"Detalles de reproducción...", L"재생 상세...", L"播放详情...", L"تفاصيل التشغيل...",
+					L"Параметры воспроизведения...", L"Wiedergabedetails...", L"Detalhes de reprodução...", L"Afspeeldetails...",
 					L"Szczegoly odtwarzania...", L"Oynatma ayrintilari..."),
-				LL14(L"ギャップレスや相関など、再生まわりの詳細ツールを開きます", L"Open advanced playback tools (gapless, correlation, and more)", L"Ouvre les outils avances de lecture (gapless, correlation…)", L"Apre gli strumenti avanzati di riproduzione (gapless, correlazione…)",
-					L"Abre herramientas avanzadas de reproduccion (gapless, correlacion…)", L"갭리스·상관 등 재생 관련 상세 도구를 엽니다", L"打开播放相关高级工具（无缝、相关等）", L"يفتح أدوات تشغيل متقدمة (بلا فجوات، ارتباط…)",
-					L"Открывает доп. инструменты воспроизведения (gapless, корреляция…)", L"Oeffnet erweiterte Wiedergabe-Tools (Gapless, Korrelation…)", L"Abre ferramentas avancadas de reproducao (gapless, correlacao…)", L"Opent geavanceerde afspeelhulpmiddelen (gapless, correlatie…)",
+				LL14(L"ギャップレスや相関など、再生まわりの詳細ツールを開きます", L"Open advanced playback tools (gapless, correlation, and more)", L"Ouvre les outils avances de lecture (gapless, corrélation…)", L"Apre gli strumenti avanzati di riproduzione (gapless, correlazione…)",
+					L"Abre herramientas avanzadas de reproducción (gapless, correlacion…)", L"갭리스·상관 등 재생 관련 상세 도구를 엽니다", L"打开播放相关高级工具（无缝、相关等）", L"يفتح أدوات تشغيل متقدمة (بلا فجوات، ارتباط…)",
+					L"Открывает доп. инструменты воспроизведения (gapless, корреляция…)", L"Oeffnet erweiterte Wiedergabe-Tools (Gapless, Korrelation…)", L"Abre ferramentas avancadas de reprodução (gapless, correlacao…)", L"Opent geavanceerde afspeelhulpmiddelen (gapless, correlatie…)",
 					L"Otwiera zaawansowane narzedzia odtwarzania (gapless, korelacja…)", L"Gelismis oynatma araclarini acar (gapless, korelasyon…)"));
 		subWin->AddCheck(PL_CTX_EQ,
-				LL14(L"イコライザーを開く", L"Open Equalizer", L"Ouvrir l'egaliseur", L"Apri equalizzatore",
+				LL14(L"イコライザーを開く", L"Open Equalizer", L"Ouvrir l'égaliseur", L"Apri equalizzatore",
 					L"Abrir ecualizador", L"이퀄라이저 열기", L"打开均衡器", L"فتح المعادل",
-					L"Открыть эквалайзер", L"Equalizer offnen", L"Abrir equalizador", L"Equalizer openen",
+					L"Открыть эквалайзер", L"Equalizer öffnen", L"Abrir equalizador", L"Equalizer openen",
 					L"Otworz equalizer", L"Equalizeri ac"),
 				savedata.eqwindow ? TRUE : FALSE,
-				LL14(L"イコライザーウィンドウを開く／閉じる", L"Show or hide the equalizer window", L"Affiche ou masque la fenetre egaliseur", L"Mostra o nasconde la finestra equalizzatore",
+				LL14(L"イコライザーウィンドウを開く／閉じる", L"Show or hide the equalizer window", L"Affiche ou masque la fenêtre égaliseur", L"Mostra o nasconde la finestra equalizzatore",
 					L"Muestra u oculta la ventana del ecualizador", L"이퀄라이저 창을 열거나 닫습니다", L"打开或关闭均衡器窗口", L"يظهر أو يخفي نافذة المعادل",
 					L"Показывает или скрывает окно эквалайзера", L"Blendet das Equalizer-Fenster ein oder aus", L"Mostra ou oculta a janela do equalizador", L"Toont of verbergt het equalizervenster",
 					L"Pokazuje lub ukrywa okno equalizera", L"Equalizer penceresini acar veya kapatir"));
 		subWin->AddCheck(PL_CTX_ANALYZER,
 				LL14(L"アナライザーを開く", L"Open Analyzer", L"Ouvrir l'analyseur", L"Apri analizzatore",
 					L"Abrir analizador", L"애널라이저 열기", L"打开分析器", L"فتح المحلل",
-					L"Открыть анализатор", L"Analyzer offnen", L"Abrir analisador", L"Analyser openen",
+					L"Открыть анализатор", L"Analyzer öffnen", L"Abrir analisador", L"Analyser openen",
 					L"Otworz analizator", L"Analizoru ac"),
 				savedata.analyzerwindow ? TRUE : FALSE,
 				LL14(L"スペクトラム・アナライザーを開く／閉じる", L"Show or hide the spectrum analyzer", L"Affiche ou masque l'analyseur de spectre", L"Mostra o nasconde l'analizzatore di spettro",
@@ -4284,17 +4284,17 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 		subWin->AddCheck(PL_CTX_PIANOROLL,
 				LL14(L"ピアノロールを開く", L"Open Piano Roll", L"Ouvrir le piano roll", L"Apri piano roll",
 					L"Abrir piano roll", L"피아노 롤 열기", L"打开钢琴卷帘", L"فتح لفة البيانو",
-					L"Открыть пианоролл", L"Piano Roll offnen", L"Abrir piano roll", L"Piano roll openen",
+					L"Открыть пианоролл", L"Piano Roll öffnen", L"Abrir piano roll", L"Piano roll openen",
 					L"Otworz piano roll", L"Piano roll'u ac"),
 				savedata.pianorollwindow ? TRUE : FALSE,
 				LL14(L"ピアノロール（音程表示）を開く／閉じる", L"Show or hide the piano-roll pitch display", L"Affiche ou masque le piano roll (hauteur)", L"Mostra o nasconde il piano roll (altezza)",
 					L"Muestra u oculta el piano roll (altura)", L"피아노 롤(음정 표시)을 열거나 닫습니다", L"打开或关闭钢琴卷帘（音高显示）", L"يظهر أو يخفي لفة البيانو (عرض الطبقة)",
 					L"Показывает или скрывает пианоролл (высота тона)", L"Blendet die Piano-Roll (Tonhoehe) ein oder aus", L"Mostra ou oculta o piano roll (altura)", L"Toont of verbergt de piano-roll (toonhoogte)",
-					L"Pokazuje lub ukrywa piano roll (wysokosc dzwieku)", L"Piano roll (perde gosterimi) acar veya kapatir"));
+					L"Pokazuje lub ukrywa piano roll (wysokość dzwieku)", L"Piano roll (perde gösterimi) acar veya kapatir"));
 		subWin->AddCheck(PL_CTX_MIDIMON,
 				LL14(L"FM/MIDIモニタを開く", L"Open FM/MIDI monitor", L"Ouvrir le moniteur FM/MIDI", L"Apri monitor FM/MIDI",
 					L"Abrir monitor FM/MIDI", L"FM/MIDI 모니터 열기", L"打开FM/MIDI监视器", L"فتح مراقب FM/MIDI",
-					L"Открыть FM/MIDI-монитор", L"FM/MIDI-Monitor oeffnen", L"Abrir monitor FM/MIDI", L"FM/MIDI-monitor openen",
+					L"Открыть FM/MIDI-монитор", L"FM/MIDI-Monitor öffnen", L"Abrir monitor FM/MIDI", L"FM/MIDI-monitor openen",
 					L"Otworz monitor FM/MIDI", L"FM/MIDI izleyiciyi ac"),
 				(savedata.midimonwindow || savedata.fmmonwindow) ? TRUE : FALSE,
 				LL14(L"MIDI 32パート・モニタを開く／閉じる", L"Show or hide the 32-part MIDI monitor", L"Affiche ou masque le moniteur MIDI 32 parties", L"Mostra o nasconde il monitor MIDI a 32 parti",
@@ -4302,28 +4302,28 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 					L"Показывает или скрывает MIDI-монитор на 32 партии", L"Blendet den 32-Part-MIDI-Monitor ein oder aus", L"Mostra ou oculta o monitor MIDI de 32 partes", L"Toont of verbergt de MIDI-monitor met 32 partijen",
 					L"Pokazuje lub ukrywa monitor MIDI 32 partii", L"32 part MIDI izleyiciyi acar veya kapatir"));
 		subWin->AddCheck(PL_CTX_WRD_WIN,
-				LL14(L"WRD画面を開く", L"Open WRD screen", L"Ouvrir ecran WRD", L"Apri schermo WRD",
+				LL14(L"WRD画面を開く", L"Open WRD screen", L"Ouvrir écran WRD", L"Apri schermo WRD",
 					L"Abrir pantalla WRD", L"WRD 화면 열기", L"打开WRD画面", L"فتح شاشة WRD",
-					L"Открыть экран WRD", L"WRD-Bildschirm oeffnen", L"Abrir tela WRD", L"WRD-scherm openen",
+					L"Открыть экран WRD", L"WRD-Bildschirm öffnen", L"Abrir tela WRD", L"WRD-scherm openen",
 					L"Otworz ekran WRD", L"WRD ekranini ac"),
 				savedata.wrdwindow ? TRUE : FALSE,
-				LL14(L"PC-98 MIMPI 歌詞・画面（.wrd）を開く／閉じる", L"Show or hide the PC-98 MIMPI WRD lyric screen", L"Affiche ou masque l'ecran WRD MIMPI PC-98", L"Mostra o nasconde lo schermo WRD MIMPI PC-98",
+				LL14(L"PC-98 MIMPI 歌詞・画面（.wrd）を開く／閉じる", L"Show or hide the PC-98 MIMPI WRD lyric screen", L"Affiche ou masque l'écran WRD MIMPI PC-98", L"Mostra o nasconde lo schermo WRD MIMPI PC-98",
 					L"Muestra u oculta la pantalla WRD MIMPI PC-98", L"PC-98 MIMPI WRD 가사 화면을 열거나 닫습니다", L"打开或关闭 PC-98 MIMPI WRD 歌词画面", L"يظهر أو يخفي شاشة كلمات WRD MIMPI لـ PC-98",
 					L"Показывает или скрывает экран текстов WRD MIMPI PC-98", L"Blendet den PC-98-MIMPI-WRD-Textschirm ein oder aus", L"Mostra ou oculta a tela de letra WRD MIMPI PC-98", L"Toont of verbergt het PC-98 MIMPI WRD-lyricsscherm",
 					L"Pokazuje lub ukrywa ekran tekstow WRD MIMPI PC-98", L"PC-98 MIMPI WRD soz ekranini acar veya kapatir"));
 		if (hasMp) {
 			subWin->AddCheck(PL_CTX_DESK_LRC,
-						LL14(L"歌詞ウィンドウを表示", L"Show lyrics window", L"Afficher fenetre paroles", L"Mostra finestra testi", L"Mostrar ventana de letra",
+						LL14(L"歌詞ウィンドウを表示", L"Show lyrics window", L"Afficher fenêtre paroles", L"Mostra finestra testi", L"Mostrar ventana de letra",
 							L"가사 창 표시", L"显示歌词窗口", L"عرض نافذة الكلمات", L"Показать окно текста", L"Textfenster anzeigen",
-							L"Mostrar janela de letra", L"Songtekstvenster tonen", L"Pokaz okno tekstu", L"Soz penceresini goster"),
+							L"Mostrar janela de letra", L"Songtekstvenster tonen", L"Pokaż okno tekstu", L"Soz penceresini göster"),
 						IsDesktopLyricsOpen(),
-						LL14(L"デスクトップ歌詞ウィンドウの表示／非表示を切り替えます", L"Toggle the desktop lyrics window on or off", L"Affiche ou masque la fenetre de paroles bureau", L"Mostra o nasconde la finestra testi sul desktop",
+						LL14(L"デスクトップ歌詞ウィンドウの表示／非表示を切り替えます", L"Toggle the desktop lyrics window on or off", L"Affiche ou masque la fenêtre de paroles bureau", L"Mostra o nasconde la finestra testi sul desktop",
 							L"Muestra u oculta la ventana de letra en el escritorio", L"데스크톱 가사 창을 표시/숨김 전환합니다", L"切换桌面歌词窗口的显示/隐藏", L"يبدّل عرض نافذة كلمات سطح المكتب",
-							L"Включает или скрывает окно текста на рабочем столе", L"Schaltet das Desktop-Textfenster ein oder aus", L"Alterna a janela de letra na area de trabalho", L"Toont of verbergt het desktop-songtekstvenster",
-							L"Wlacza lub ukrywa okno tekstu na pulpicie", L"Masaustu soz penceresini acar/kapatir"));
+							L"Включает или скрывает окно текста на рабочем столе", L"Schaltet das Desktop-Textfenster ein oder aus", L"Alterna a janela de letra na área de trabalho", L"Toont of verbergt het desktop-songtekstvenster",
+							L"Włącza lub ukrywa okno tekstu na pulpicie", L"Masaustu soz penceresini acar/kapatir"));
 			subWin->AddCommand(PL_CTX_SSVIZ,
 						LL14(L"SS ビジュアライザ", L"SS visualizer", L"Visualiseur SS", L"Visualizzatore SS", L"Visualizador SS", L"SS 비주얼", L"SS 可视化", L"عارض SS", L"SS-визуализатор", L"SS-Visualizer", L"Visual SS", L"SS-visualizer", L"Wizual SS", L"SS gorsel"),
-						LL14(L"スクリーンセーバー風のビジュアライザを開きます", L"Open the screensaver-style visualizer", L"Ouvre le visualiseur style ecran de veille", L"Apre il visualizzatore stile screensaver",
+						LL14(L"スクリーンセーバー風のビジュアライザを開きます", L"Open the screensaver-style visualizer", L"Ouvre le visualiseur style écran de veille", L"Apre il visualizzatore stile screensaver",
 							L"Abre el visualizador estilo salvapantallas", L"화면 보호기 스타일 비주얼라이저를 엽니다", L"打开屏保风格可视化器", L"يفتح عارضاً بصرياً بأسلوب شاشة التوقف",
 							L"Открывает визуализатор в стиле скринсейвера", L"Oeffnet den Visualizer im Bildschirmschoner-Stil", L"Abre o visualizador estilo protetor de tela", L"Opent de visualizer in screensaverstijl",
 							L"Otwiera wizualizer w stylu wygaszacza", L"Ekran koruyucu tarzinda gorsellestiriciyi acar"));
@@ -4336,7 +4336,7 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 			L"Библиотека", L"Bibliothek", L"Biblioteca", L"Bibliotheek",
 			L"Biblioteka", L"Kitaplik"),
 		LL14(L"欠損処理・追加・並べ替えなど", L"Missing files, add tracks, sort, and more", L"Manquants, ajout, tri…", L"Mancanti, aggiungi, ordina…",
-			L"Faltantes, anadir, ordenar…", L"결손 처리·추가·정렬 등", L"缺失处理、添加、排序等", L"مفقود وإضافة وترتيب…",
+			L"Faltantes, añadir, ordenar…", L"결손 처리·추가·정렬 등", L"缺失处理、添加、排序等", L"مفقود وإضافة وترتيب…",
 			L"Отсутствующие, добавление, сортировка…", L"Fehlende, hinzufuegen, sortieren…", L"Ausentes, adicionar, ordenar…", L"Ontbrekend, toevoegen, sorteren…",
 			L"Brakujace, dodawanie, sortowanie…", L"Eksik, ekleme, siralama…"));
 	if (subLib) {
@@ -4345,7 +4345,7 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 					L"Supprimer les fichiers manquants", L"Rimuovi file mancanti", L"Eliminar archivos inexistentes",
 					L"없는 파일을 목록에서 삭제", L"从列表中删除不存在的文件", L"إزالة الملفات المفقودة",
 					L"Удалить отсутствующие файлы", L"Fehlende Dateien entfernen", L"Remover arquivos ausentes",
-					L"Ontbrekende bestanden verwijderen", L"Usuń brakujące pliki", L"Eksik dosyalari kaldir"),
+					L"Ontbrekende bestanden verwijderen", L"Usuń brakujące pliki", L"Eksik dosyaları kaldir"),
 				LL14(L"ディスク上に無い項目だけを一覧から外します（実ファイルは触れません）", L"Remove only items missing on disk from the list (files on disk untouched)", L"Retire de la liste seuls les elements absents du disque (fichiers intacts)", L"Rimuove dall'elenco solo voci assenti sul disco (file intatti)",
 					L"Quita de la lista solo elementos ausentes en disco (archivos intactos)", L"디스크에 없는 항목만 목록에서 제거합니다(실제 파일은 건드리지 않음)", L"仅从列表移除磁盘上不存在的项（不触碰实际文件）", L"يزيل من القائمة فقط العناصر غير الموجودة على القرص (الملفات كما هي)",
 					L"Убирает из списка только отсутствующие на диске (файлы не трогает)", L"Entfernt nur fehlende Eintraege aus der Liste (Dateien unberuehrt)", L"Remove da lista so itens ausentes no disco (arquivos intactos)", L"Verwijdert alleen ontbrekende items uit de lijst (bestanden onaangeroerd)",
@@ -4354,11 +4354,11 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 				LL14(L"欠損マークを再スキャン", L"Rescan missing marks", L"Rescanner les manquants", L"Ricontrolla mancanti",
 					L"Reexaminar faltantes", L"결손 표시 재스캔", L"重新扫描缺失标记", L"إعادة فحص المفقود",
 					L"Пересканировать отсутствующие", L"Fehlend-Markierungen erneut pruefen", L"Verificar ausentes de novo",
-					L"Ontbrekende markeringen opnieuw scannen", L"Ponownie skanuj brakujace", L"Eksik isaretlerini yeniden tara"),
+					L"Ontbrekende markeringen opnieuw scannen", L"Ponownie skanuj brakujace", L"Eksik işaretlerini yeniden tara"),
 				LL14(L"各曲の有無を再チェックし、欠損マーク表示を更新します", L"Recheck which tracks exist and refresh missing-file marks", L"Revérifie l'existence des pistes et met a jour les marques manquantes", L"Ricontrolla l'esistenza delle tracce e aggiorna i segni mancanti",
 					L"Vuelve a comprobar existencia y actualiza marcas de faltantes", L"각 곡 존재 여부를 다시 확인해 결손 표시를 갱신합니다", L"重新检查各曲是否存在并更新缺失标记", L"يعيد فحص وجود المقاطع ويحدّث علامات المفقود",
 					L"Снова проверяет наличие треков и обновляет метки отсутствия", L"Prueft erneut die Existenz und aktualisiert Fehlend-Markierungen", L"Verifica de novo a existencia e atualiza marcas de ausentes", L"Controleert opnieuw bestaan en vernieuwt ontbrekende markeringen",
-					L"Ponownie sprawdza istnienie i odswieza oznaczenia brakujacych", L"Parcalarin varligini yeniden kontrol edip eksik isaretlerini gunceller"));
+					L"Ponownie sprawdza istnienie i odswieza oznaczenia brakujacych", L"Parcalarin varligini yeniden kontrol edip eksik işaretlerini gunceller"));
 		subLib->AddCommand(PL_CTX_REFRESH_JAK,
 				LL14(L"選択曲のジャケを再取得", L"Refresh jacket for selection", L"Rafraichir la pochette", L"Aggiorna copertina",
 					L"Actualizar caratula", L"선택 곡 재킷 다시 가져오기", L"重新获取所选封面", L"تحديث الغلاف للتحديد",
@@ -4367,66 +4367,66 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 				LL14(L"選択曲のジャケット画像をファイル／埋め込みから読み直します", L"Reload the selection's cover art from file or embedded tags", L"Recharge la pochette depuis le fichier ou les tags integres", L"Ricarica la copertina da file o tag incorporati",
 					L"Recarga la caratula desde archivo o etiquetas incrustadas", L"선택 곡 재킷 이미지를 파일/임베드에서 다시 읽습니다", L"从文件或内嵌标签重新加载所选封面", L"يعيد تحميل غلاف التحديد من الملف أو الوسوم المضمّنة",
 					L"Перезагружает обложку из файла или встроенных тегов", L"Laedt das Cover der Auswahl neu aus Datei oder Tags", L"Recarrega a capa da selecao do arquivo ou tags embutidas", L"Herlaadt de hoes van de selectie uit bestand of tags",
-					L"Ponownie wczytuje okladke z pliku lub tagow", L"Secimin kapagini dosya veya gomulu etiketlerden yeniden yukler"));
+					L"Ponownie wczytuje okladke z pliku lub tagów", L"Secimin kapagini dosya veya gomulu etiketlerden yeniden yukler"));
 		if (hasMp) {
 			subLib->AddCommand(PL_CTX_DUPES,
 						LL14(L"重複スキャン", L"Scan duplicates", L"Detecter doublons", L"Scansiona duplicati", L"Buscar duplicados", L"중복 스캔", L"扫描重复", L"فحص التكرار", L"Поиск дублей", L"Duplikate scannen", L"Procurar duplicatas", L"Duplicaten scannen", L"Skanuj duplikaty", L"Kopyalari tara"),
 						LL14(L"リスト内の重複ファイルを検出して整理しやすくします", L"Find duplicate files in the list so you can clean them up", L"Detecte les fichiers en double dans la liste pour les nettoyer", L"Trova file duplicati nell'elenco per ripulirli",
 							L"Busca archivos duplicados en la lista para limpiarlos", L"목록 내 중복 파일을 찾아 정리하기 쉽게 합니다", L"扫描列表中的重复文件以便清理", L"يكتشف الملفات المكررة في القائمة لتسهيل التنظيف",
 							L"Находит дубликаты в списке для удобной очистки", L"Findet Duplikate in der Liste zur leichteren Bereinigung", L"Encontra duplicatas na lista para facilitar a limpeza", L"Vindt duplicaten in de lijst om op te schonen",
-							L"Wyszukuje duplikaty na liscie, by latwiej je usunac", L"Listedeki yinelenen dosyalari bulup temizlemeyi kolaylastirir"));
+							L"Wyszukuje duplikaty na liscie, by latwiej je usunac", L"Listedeki yinelenen dosyaları bulup temizlemeyi kolaylastirir"));
 			subLib->AddCommand(PL_CTX_FOLDER_SYNC,
-						LL14(L"フォルダ差分", L"Folder sync diff", L"Diff dossier", L"Diff cartella", L"Diff carpeta", L"폴더 차이", L"文件夹差异", L"فرق المجلد", L"Разница папки", L"Ordner-Diff", L"Diff pasta", L"Mapverschil", L"Roznica folderu", L"Klasor farki"),
+						LL14(L"フォルダ差分", L"Folder sync diff", L"Diff dossier", L"Diff cartella", L"Diff carpeta", L"폴더 차이", L"文件夹差异", L"فرق المجلد", L"Разница папки", L"Ordner-Diff", L"Diff pasta", L"Mapverschil", L"Roznica folderu", L"Klasör farki"),
 						LL14(L"フォルダとリストの差分を調べ、未追加／欠落を確認します", L"Compare folder vs list to see missing or not-yet-added files", L"Compare dossier et liste pour voir manquants / non ajoutes", L"Confronta cartella e elenco per file mancanti / non aggiunti",
 							L"Compara carpeta y lista para ver faltantes / no anadidos", L"폴더와 목록의 차이를 확인해 미추가/결손을 봅니다", L"比较文件夹与列表，查看未添加或缺失项", L"يقارن المجلد والقائمة لمعرفة الناقص/غير المضاف",
-							L"Сравнивает папку и список (отсутствующие / ещё не добавленные)", L"Vergleicht Ordner und Liste (fehlend / noch nicht hinzugefuegt)", L"Compara pasta e lista (ausentes / ainda nao adicionados)", L"Vergelijkt map en lijst (ontbrekend / nog niet toegevoegd)",
-							L"Porownuje folder i liste (brakujace / jeszcze niedodane)", L"Klasor ile listeyi karsilastirip eksik/eklenmemisleri gosterir"));
+							L"Сравнивает папку и список (отсутствующие / ещё не добавленные)", L"Vergleicht Ordner und Liste (fehlend / noch nicht hinzugefuegt)", L"Compara pasta e lista (ausentes / ainda não adicionados)", L"Vergelijkt map en lijst (ontbrekend / nog niet toegevoegd)",
+							L"Porownuje folder i liste (brakujace / jeszcze niedodane)", L"Klasör ile listeyi karsilastirip eksik/eklenmemisleri gösterir"));
 		}
 		subLib->AddCommand(PL_CTX_ADD_FOLDER,
 				LL14(L"フォルダから追加...", L"Add from folder...", L"Ajouter depuis un dossier...", L"Aggiungi da cartella...",
-					L"Anadir desde carpeta...", L"폴더에서 추가...", L"从文件夹添加...", L"إضافة من مجلد...",
-					L"Добавить из папки...", L"Aus Ordner hinzufugen...", L"Adicionar da pasta...", L"Toevoegen uit map...",
-					L"Dodaj z folderu...", L"Klasorden ekle..."),
-				LL14(L"フォルダを選んで、その中の曲をリストへ追加します", L"Pick a folder and add its tracks to the playlist", L"Choisit un dossier et ajoute ses pistes a la liste", L"Scegli una cartella e aggiungi le sue tracce all'elenco",
+					L"Añadir desde carpeta...", L"폴더에서 추가...", L"从文件夹添加...", L"إضافة من مجلد...",
+					L"Добавить из папки...", L"Aus Ordner hinzufügen...", L"Adicionar da pasta...", L"Toevoegen uit map...",
+					L"Dodaj z folderu...", L"Klasörden ekle..."),
+				LL14(L"フォルダを選んで、その中の曲をリストへ追加します", L"Pick a folder and add its tracks to the playlist", L"Choisit un dossier et ajoute ses pistes à la liste", L"Scegli una cartella e aggiungi le sue tracce all'elenco",
 					L"Elige una carpeta y anade sus pistas a la lista", L"폴더를 골라 그 안의 곡을 목록에 추가합니다", L"选择文件夹并将其曲目添加到列表", L"يختار مجلداً ويضيف مقاطعه إلى القائمة",
 					L"Выбирает папку и добавляет её треки в список", L"Waehlt einen Ordner und fuegt dessen Titel zur Liste hinzu", L"Escolhe uma pasta e adiciona suas faixas a lista", L"Kiest een map en voegt de nummers toe aan de lijst",
-					L"Wybiera folder i dodaje jego utwory do listy", L"Bir klasor secip icindeki parcalari listeye ekler"));
+					L"Wybiera folder i dodaje jego utwory do listy", L"Bir klasor seçip icindeki parcalari listeye ekler"));
 		subLib->AddCommand(PL_CTX_ADD_SAME_FOLDER,
 				LL14(L"同じフォルダの曲を追加", L"Add tracks from same folder", L"Ajouter les pistes du meme dossier",
-					L"Aggiungi brani dalla stessa cartella", L"Anadir pistas de la misma carpeta",
+					L"Aggiungi brani dalla stessa cartella", L"Añadir pistas de la misma carpeta",
 					L"같은 폴더의 곡 추가", L"添加同一文件夹的曲目", L"إضافة مقاطع من نفس المجلد",
-					L"Добавить треки из этой же папки", L"Titel aus demselben Ordner hinzufugen",
+					L"Добавить треки из этой же папки", L"Titel aus demselben Ordner hinzufügen",
 					L"Adicionar faixas da mesma pasta", L"Nummers uit dezelfde map toevoegen",
 					L"Dodaj utwory z tego samego folderu", L"Ayni klasordeki parcalari ekle"),
-				LL14(L"選択曲と同じフォルダ内の他の曲をまとめて追加します", L"Add other tracks from the same folder as the selection", L"Ajoute les autres pistes du meme dossier que la selection", L"Aggiunge le altre tracce della stessa cartella della selezione",
-					L"Anade otras pistas de la misma carpeta que la seleccion", L"선택 곡과 같은 폴더의 다른 곡을 한꺼번에 추가합니다", L"添加与所选同一文件夹中的其他曲目", L"يضيف مقاطع أخرى من نفس مجلد التحديد",
+				LL14(L"選択曲と同じフォルダ内の他の曲をまとめて追加します", L"Add other tracks from the same folder as the selection", L"Ajoute les autres pistes du meme dossier que la sélection", L"Aggiunge le altre tracce della stessa cartella della selezione",
+					L"Anade otras pistas de la misma carpeta que la selección", L"선택 곡과 같은 폴더의 다른 곡을 한꺼번에 추가합니다", L"添加与所选同一文件夹中的其他曲目", L"يضيف مقاطع أخرى من نفس مجلد التحديد",
 					L"Добавляет другие треки из той же папки, что и выбор", L"Fuegt weitere Titel aus demselben Ordner wie die Auswahl hinzu", L"Adiciona outras faixas da mesma pasta da selecao", L"Voegt andere nummers uit dezelfde map als de selectie toe",
-					L"Dodaje inne utwory z tego samego folderu co zaznaczenie", L"Secimle ayni klasordeki diger parcalari topluca ekler"));
+					L"Dodaje inne utwory z tego samego folderu co zaznaczenie", L"Secimle aynı klasordeki diger parcalari topluca ekler"));
 		subLib->AddCommand(PL_CTX_OPEN_FOLDER,
 				LL14(L"エクスプローラーで開く", L"Open containing folder", L"Ouvrir le dossier du fichier",
 					L"Apri cartella del file", L"Abrir la carpeta del archivo",
 					L"파일 위치 열기", L"打开所在文件夹", L"فتح المجلد الحاوي",
-					L"Открыть папку с файлом", L"Ordner im Explorer offnen",
+					L"Открыть папку с файлом", L"Ordner im Explorer öffnen",
 					L"Abrir a pasta do arquivo", L"Map van bestand openen",
-					L"Otworz folder pliku", L"Dosya klasorunu ac"),
+					L"Otworz folder pliku", L"Dosya klasörünü ac"),
 				LL14(L"選択曲のファイルがあるフォルダをエクスプローラーで開きます", L"Open Explorer to the folder that contains the selected file", L"Ouvre l'Explorateur sur le dossier contenant le fichier", L"Apre Esplora risorse sulla cartella del file selezionato",
 					L"Abre el Explorador en la carpeta del archivo seleccionado", L"선택 곡 파일이 있는 폴더를 탐색기로 엽니다", L"在资源管理器中打开所选文件所在文件夹", L"يفتح المستكشف على مجلد الملف المحدد",
-					L"Открывает проводник в папке выбранного файла", L"Oeffnet den Explorer im Ordner der ausgewaehlten Datei", L"Abre o Explorer na pasta do arquivo selecionado", L"Opent Verkenner in de map van het geselecteerde bestand",
-					L"Otwiera Eksplorator w folderze wybranego pliku", L"Secili dosyanin klasorunu Gezgin'de acar"));
+					L"Открывает проводник в папке выбранного файла", L"Oeffnet den Explorer im Ordner der ausgewählten Datei", L"Abre o Explorer na pasta do arquivo selecionado", L"Opent Verkenner in de map van het geselecteerde bestand",
+					L"Otwiera Eksplorator w folderze wybranego pliku", L"Seçili dosyanin klasörünü Gezgin'de acar"));
 		{
 			CCustomPopupMenu* subSort = subLib->AddSubMenu(
 				LL14(L"並べ替え", L"Sort", L"Trier", L"Ordina", L"Ordenar", L"정렬", L"排序", L"ترتيب", L"Сортировка", L"Sortieren", L"Ordenar", L"Sorteren", L"Sortuj", L"Sirala"),
-				LL14(L"プレイリスト全体を名前／アーティスト／アルバム／時間で並べ替えます", L"Sort the whole playlist by name, artist, album, or duration", L"Trie toute la liste par nom, artiste, album ou duree", L"Ordina tutta la playlist per nome, artista, album o durata",
+				LL14(L"プレイリスト全体を名前／アーティスト／アルバム／時間で並べ替えます", L"Sort the whole playlist by name, artist, album, or duration", L"Trie toute la liste par nom, artiste, album ou durée", L"Ordina tutta la playlist per nome, artista, album o durata",
 					L"Ordena toda la lista por nombre, artista, album o duracion", L"재생목록 전체를 이름/아티스트/앨범/시간으로 정렬합니다", L"按名称/艺术家/专辑/时长对整个播放列表排序", L"يرتب القائمة كلها حسب الاسم/الفنان/الألبوم/المدة",
-					L"Сортирует весь плейлист по имени, исполнителю, альбому или длительности", L"Sortiert die ganze Playlist nach Name, Interpret, Album oder Dauer", L"Ordena toda a lista por nome, artista, album ou duracao", L"Sorteert de hele lijst op naam, artiest, album of duur",
-					L"Sortuje cala liste wg nazwy, artysty, albumu lub czasu", L"Tum listeyi ad/sanatci/album/sureye gore siralar"));
+					L"Сортирует весь плейлист по имени, исполнителю, альбому или длительности", L"Sortiert die ganze Playlist nach Name, Interpret, Album oder Dauer", L"Ordena toda a lista por nome, artista, album ou duração", L"Sorteert de hele lijst op naam, artiest, album of duur",
+					L"Sortuje cala liste wg nazwy, artysty, albumu lub czasu", L"Tüm listeyi ad/sanatci/album/sureye gore siralar"));
 			if (subSort) {
 				subSort->AddCheck(PL_CTX_SORT_NAME,
 					LL14(L"名前", L"Name", L"Nom", L"Nome", L"Nombre", L"이름", L"名称", L"الاسم", L"Имя", L"Name", L"Nome", L"Naam", L"Nazwa", L"Ad"),
 					savedata.mpSortKey == 1,
 					LL14(L"ファイル名／タイトル順に並べ替えます", L"Sort by file name / title", L"Trier par nom de fichier / titre", L"Ordina per nome file / titolo",
-						L"Ordenar por nombre de archivo / titulo", L"파일명/제목 순으로 정렬합니다", L"按文件名/标题排序", L"يرتب حسب اسم الملف / العنوان",
-						L"Сортировка по имени файла / названию", L"Nach Dateiname / Titel sortieren", L"Ordenar por nome de arquivo / titulo", L"Sorteren op bestandsnaam / titel",
+						L"Ordenar por nombre de archivo / título", L"파일명/제목 순으로 정렬합니다", L"按文件名/标题排序", L"يرتب حسب اسم الملف / العنوان",
+						L"Сортировка по имени файла / названию", L"Nach Dateiname / Titel sortieren", L"Ordenar por nome de arquivo / título", L"Sorteren op bestandsnaam / titel",
 						L"Sortuj wg nazwy pliku / tytulu", L"Dosya adi / basliga gore sirala"));
 				subSort->AddCheck(PL_CTX_SORT_ART,
 					LL14(L"アーティスト", L"Artist", L"Artiste", L"Artista", L"Artista", L"아티스트", L"艺术家", L"الفنان", L"Исполнитель", L"Interpret", L"Artista", L"Artiest", L"Artysta", L"Sanatci"),
@@ -4443,20 +4443,20 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 						L"Сортировка по названию альбома", L"Nach Album sortieren", L"Ordenar por nome do album", L"Sorteren op albumnaam",
 						L"Sortuj wg albumu", L"Album adina gore sirala"));
 				subSort->AddCheck(PL_CTX_SORT_TIME,
-					LL14(L"時間", L"Time", L"Duree", L"Durata", L"Duracion", L"시간", L"时间", L"الوقت", L"Время", L"Zeit", L"Duracao", L"Tijd", L"Czas", L"Sure"),
+					LL14(L"時間", L"Time", L"Durée", L"Durata", L"Duracion", L"시간", L"时间", L"الوقت", L"Время", L"Zeit", L"Duração", L"Tijd", L"Czas", L"Sure"),
 					savedata.mpSortKey == 4,
-					LL14(L"再生時間の短い／長い順に並べ替えます", L"Sort by track duration", L"Trier par duree de piste", L"Ordina per durata traccia",
+					LL14(L"再生時間の短い／長い順に並べ替えます", L"Sort by track duration", L"Trier par durée de piste", L"Ordina per durata traccia",
 						L"Ordenar por duracion de pista", L"재생 시간 순으로 정렬합니다", L"按曲目时长排序", L"يرتب حسب مدة المقطع",
-						L"Сортировка по длительности трека", L"Nach Spieldauer sortieren", L"Ordenar por duracao da faixa", L"Sorteren op speelduur",
-						L"Sortuj wg czasu trwania", L"Parca suresine gore sirala"));
+						L"Сортировка по длительности трека", L"Nach Spieldauer sortieren", L"Ordenar por duração da faixa", L"Sorteren op speelduur",
+						L"Sortuj wg czasu trwania", L"Parça suresine gore sirala"));
 			}
 		}
 	}
 	menu.AddSeparator();
 	CCustomPopupMenu* subPlay = menu.AddSubMenu(
 		LL14(L"再生", L"Playback", L"Lecture", L"Riproduzione",
-			L"Reproduccion", L"재생", L"播放", L"تشغيل",
-			L"Воспроизведение", L"Wiedergabe", L"Reproducao", L"Afspelen",
+			L"Reproducción", L"재생", L"播放", L"تشغيل",
+			L"Воспроизведение", L"Wiedergabe", L"Reprodução", L"Afspelen",
 			L"Odtwarzanie", L"Oynatma"),
 		LL14(L"A-B・シーク・歌詞タイミングなど", L"A-B, seek, lyrics timing, and more", L"A-B, seek, timing paroles…", L"A-B, seek, timing testi…",
 			L"A-B, seek, timing letra…", L"A-B·시크·가사 타이밍 등", L"A-B、定位、歌词时序等", L"A-B وتقديم وتوقيت كلمات…",
@@ -4467,20 +4467,20 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 				LL14(L"A-B: 現在位置をAに", L"A-B: Set A at position", L"A-B: Definir A", L"A-B: Imposta A", L"A-B: Fijar A", L"A-B: 현재 위치를 A로", L"A-B: 将当前位置设为A", L"A-B: تعيين A", L"A-B: Задать A", L"A-B: A setzen", L"A-B: Definir A", L"A-B: Stel A in", L"A-B: Ustaw A", L"A-B: A ayarla"),
 				LL14(L"現在の再生位置を A-B リピートの開始点 A にします", L"Set the current playback position as A-B repeat start (A)", L"Definit la position actuelle comme debut A du repeat A-B", L"Imposta la posizione attuale come inizio A del repeat A-B",
 					L"Fija la posicion actual como inicio A del repeat A-B", L"현재 재생 위치를 A-B 반복의 시작점 A로 설정합니다", L"将当前播放位置设为 A-B 循环起点 A", L"يعين موضع التشغيل الحالي كنقطة بداية A لتكرار A-B",
-					L"Задаёт текущую позицию как начало A для A-B повтора", L"Setzt die aktuelle Position als A-B-Startpunkt A", L"Define a posicao atual como inicio A do repeat A-B", L"Stelt de huidige positie in als A-B-startpunt A",
-					L"Ustawia biezaca pozycje jako poczatek A powtarzania A-B", L"Gecerli oynatma konumunu A-B tekrarinin A baslangici yapar"));
+					L"Задаёт текущую позицию как начало A для A-B повтора", L"Setzt die aktuelle Position als A-B-Startpunkt A", L"Define a posição atual como inicio A do repeat A-B", L"Stelt de huidige positie in als A-B-startpunt A",
+					L"Ustawia biezaca pozycję jako poczatek A powtarzania A-B", L"Geçerli oynatma konumunu A-B tekrarinin A baslangici yapar"));
 		subPlay->AddCommand(PL_CTX_AB_SET_B,
 				LL14(L"A-B: 現在位置をBに", L"A-B: Set B at position", L"A-B: Definir B", L"A-B: Imposta B", L"A-B: Fijar B", L"A-B: 현재 위치를 B로", L"A-B: 将当前位置设为B", L"A-B: تعيين B", L"A-B: Задать B", L"A-B: B setzen", L"A-B: Definir B", L"A-B: Stel B in", L"A-B: Ustaw B", L"A-B: B ayarla"),
 				LL14(L"現在の再生位置を A-B リピートの終了点 B にします", L"Set the current playback position as A-B repeat end (B)", L"Definit la position actuelle comme fin B du repeat A-B", L"Imposta la posizione attuale come fine B del repeat A-B",
 					L"Fija la posicion actual como fin B del repeat A-B", L"현재 재생 위치를 A-B 반복의 끝점 B로 설정합니다", L"将当前播放位置设为 A-B 循环终点 B", L"يعين موضع التشغيل الحالي كنقطة نهاية B لتكرار A-B",
-					L"Задаёт текущую позицию как конец B для A-B повтора", L"Setzt die aktuelle Position als A-B-Endpunkt B", L"Define a posicao atual como fim B do repeat A-B", L"Stelt de huidige positie in als A-B-eindpunt B",
-					L"Ustawia biezaca pozycje jako koniec B powtarzania A-B", L"Gecerli oynatma konumunu A-B tekrarinin B bitisi yapar"));
+					L"Задаёт текущую позицию как конец B для A-B повтора", L"Setzt die aktuelle Position als A-B-Endpunkt B", L"Define a posição atual como fim B do repeat A-B", L"Stelt de huidige positie in als A-B-eindpunt B",
+					L"Ustawia biezaca pozycję jako koniec B powtarzania A-B", L"Geçerli oynatma konumunu A-B tekrarinin B bitisi yapar"));
 		subPlay->AddCommand(PL_CTX_AB_CLEAR,
-				LL14(L"A-Bリピート解除", L"Clear A-B repeat", L"Effacer A-B", L"Cancella A-B", L"Borrar A-B", L"A-B 반복 해제", L"清除A-B重复", L"مسح تكرار A-B", L"Сбросить A-B", L"A-B aufheben", L"Limpar A-B", L"A-B wissen", L"Wyczysc A-B", L"A-B temizle"),
-				LL14(L"A-B リピート区間を解除して通常再生に戻します", L"Clear the A-B loop range and return to normal playback", L"Efface la plage A-B et revient a la lecture normale", L"Cancella l'intervallo A-B e torna alla riproduzione normale",
-					L"Borra el rango A-B y vuelve a la reproduccion normal", L"A-B 반복 구간을 해제하고 일반 재생으로 돌립니다", L"清除 A-B 循环区间并恢复普通播放", L"يمسح نطاق تكرار A-B ويعود للتشغيل العادي",
-					L"Сбрасывает диапазон A-B и возвращает обычное воспроизведение", L"Hebt den A-B-Bereich auf und kehrt zur normalen Wiedergabe zurueck", L"Limpa o intervalo A-B e volta a reproducao normal", L"Wist het A-B-bereik en keert terug naar normaal afspelen",
-					L"Kasuje zakres A-B i wraca do normalnego odtwarzania", L"A-B tekrar araligini temizleyip normal oynatmaya doner"));
+				LL14(L"A-Bリピート解除", L"Clear A-B repeat", L"Effacer A-B", L"Cancella A-B", L"Borrar A-B", L"A-B 반복 해제", L"清除A-B重复", L"مسح تكرار A-B", L"Сбросить A-B", L"A-B aufheben", L"Limpar A-B", L"A-B wissen", L"Wyczyść A-B", L"A-B temizle"),
+				LL14(L"A-B リピート区間を解除して通常再生に戻します", L"Clear the A-B loop range and return to normal playback", L"Efface la plage A-B et revient à la lecture normale", L"Cancella l'intervallo A-B e torna alla riproduzione normale",
+					L"Borra el rango A-B y vuelve a la reproducción normal", L"A-B 반복 구간을 해제하고 일반 재생으로 돌립니다", L"清除 A-B 循环区间并恢复普通播放", L"يمسح نطاق تكرار A-B ويعود للتشغيل العادي",
+					L"Сбрасывает диапазон A-B и возвращает обычное воспроизведение", L"Hebt den A-B-Bereich auf und kehrt zur normalen Wiedergabe zurück", L"Limpa o intervalo A-B e volta a reprodução normal", L"Wist het A-B-bereik en keert terug naar normaal afspelen",
+					L"Kasuje zakres A-B i wraca do normalnego odtwarzania", L"A-B tekrar aralığıni temizleyip normal oynatmaya doner"));
 		if (hasMp) {
 			CCustomPopupMenu* seekSub = subPlay->AddSubMenu(
 				LL14(L"シーク / 練習 / キュー", L"Seek / practice / cues", L"Seek / pratique / cues", L"Seek / pratica / cue",
@@ -4488,27 +4488,27 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 					L"Поиск / практика / метки", L"Suche / Ubung / Cues", L"Seek / pratica / cues", L"Zoek / oefenen / cues",
 					L"Seek / cwiczenie / cue", L"Seek / alistirma / cue"),
 				LL14(L"シークバー右クリックと同系統の操作", L"Same family of actions as seek-bar RMB", L"Memes actions que le clic droit de la barre", L"Stesse azioni del tasto destro sulla barra",
-					L"Mismas acciones que el clic der. de la barra", L"시크바 우클릭과 같은 계열", L"与定位条右键同类操作", L"نفس عمليات زر يمين شريط التقديم",
+					L"Mismas acciónes que el clic der. de la barra", L"시크바 우클릭과 같은 계열", L"与定位条右键同类操作", L"نفس عمليات زر يمين شريط التقديم",
 					L"Те же действия, что ПКМ по полосе", L"Wie RMB auf der Suchleiste", L"Mesmas acoes do botao dir. da barra", L"Zelfde als RMB op zoekbalk",
-					L"Jak PPM na pasku seek", L"Seek cubugu sag tik ile ayni"));
+					L"Jak PPM na pasku seek", L"Seek cubugu sağ tık ile ayni"));
 			if (seekSub)
 				mp->AppendSeekExtrasToMenu(*seekSub, CMediaPlayerDlg::MP_SEEK_MENU_LIST);
 			subPlay->AddCommand(ID_MP_QUEUE_SHOW,
 				LL14(L"Up Next を表示", L"Show Up Next", L"Afficher Up Next", L"Mostra Up Next", L"Mostrar Up Next",
 					L"Up Next 표시", L"显示 Up Next", L"عرض Up Next", L"Показать Up Next", L"Up Next anzeigen",
-					L"Mostrar Up Next", L"Up Next tonen", L"Pokaz Up Next", L"Up Next goster"),
+					L"Mostrar Up Next", L"Up Next tonen", L"Pokaż Up Next", L"Up Next göster"),
 				LL14(L"これから再生する Up Next（キュー）一覧を表示します", L"Show the Up Next queue of upcoming tracks", L"Affiche la file Up Next des pistes a venir", L"Mostra la coda Up Next delle tracce successive",
 					L"Muestra la cola Up Next de pistas siguientes", L"다음에 재생할 Up Next(큐) 목록을 표시합니다", L"显示即将播放的 Up Next（队列）列表", L"يعرض قائمة Up Next للمقاطع القادمة",
 					L"Показывает очередь Up Next следующих треков", L"Zeigt die Up-Next-Warteschlange kommender Titel", L"Mostra a fila Up Next das proximas faixas", L"Toont de Up Next-wachtrij van komende nummers",
-					L"Pokazuje kolejke Up Next nadchodzacych utworow", L"Siradaki parcalarin Up Next kuyrugunu gosterir"));
+					L"Pokazuje kolejke Up Next nadchodzacych utworów", L"Siradaki parcalarin Up Next kuyrugunu gösterir"));
 			CCustomPopupMenu* lrcSub = subPlay->AddSubMenu(
 				LL14(L"歌詞タイミング", L"Lyrics timing", L"Timing paroles", L"Timing testi", L"Temporizacion letra",
 					L"가사 타이밍", L"歌词时序", L"توقيت الكلمات", L"Тайминг текста", L"Text-Timing",
 					L"Timing da letra", L"Songtekst-timing", L"Timing tekstu", L"Soz zamanlama"),
 				LL14(L"LRC 歌詞の表示タイミングを前後に微調整します", L"Fine-tune LRC lyrics display timing forward or back", L"Ajuste finement le timing d'affichage des paroles LRC", L"Regola finemente il timing di visualizzazione LRC",
-					L"Ajusta con precision el timing de visualizacion LRC", L"LRC 가사 표시 타이밍을 앞뒤로 미세 조정합니다", L"微调 LRC 歌词显示时序（提前或延后）", L"يضبط بدقة توقيت عرض كلمات LRC للأمام أو للخلف",
-					L"Тонко сдвигает тайминг отображения LRC вперёд или назад", L"Feinjustiert das LRC-Text-Timing vor oder zurueck", L"Ajusta finamente o timing de exibicao LRC para frente ou atras", L"Stelt LRC-songtekst-timing fijn bij vooruit of terug",
-					L"Precyzyjnie przesuwa timing wyswietlania LRC do przodu lub tylu", L"LRC soz gosterim zamanlamasini ileri/geri ince ayarlar"));
+					L"Ajusta con precision el timing de visualización LRC", L"LRC 가사 표시 타이밍을 앞뒤로 미세 조정합니다", L"微调 LRC 歌词显示时序（提前或延后）", L"يضبط بدقة توقيت عرض كلمات LRC للأمام أو للخلف",
+					L"Тонко сдвигает тайминг отображения LRC вперёд или назад", L"Feinjustiert das LRC-Text-Timing vor oder zurück", L"Ajusta finamente o timing de exibição LRC para frente ou atras", L"Stelt LRC-songtekst-timing fijn bij vooruit of terug",
+					L"Precyzyjnie przesuwa timing wyświetlania LRC do przodu lub tylu", L"LRC soz gösterim zamanlamasini ileri/geri ince ayarlar"));
 			if (lrcSub) {
 				lrcSub->AddCommand(ID_MP_LRC_MINUS100, L"-100 ms",
 					LL14(L"歌詞表示を 100 ms 早めます（タイミングを前へずらす）", L"Shift lyrics timing earlier by 100 ms", L"Avance le timing des paroles de 100 ms", L"Anticipa il timing dei testi di 100 ms",
@@ -4545,10 +4545,10 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 					LL14(L"LRC を保存", L"Save LRC", L"Enregistrer LRC", L"Salva LRC", L"Guardar LRC",
 						L"LRC 저장", L"保存 LRC", L"حفظ LRC", L"Сохранить LRC", L"LRC speichern",
 						L"Salvar LRC", L"LRC opslaan", L"Zapisz LRC", L"LRC kaydet"),
-					LL14(L"調整した LRC オフセットをファイルに保存します", L"Save the adjusted LRC offset to the lyrics file", L"Enregistre le decalage LRC ajuste dans le fichier", L"Salva l'offset LRC regolato nel file dei testi",
+					LL14(L"調整した LRC オフセットをファイルに保存します", L"Save the adjusted LRC offset to the lyrics file", L"Enregistre le décalage LRC ajuste dans le fichier", L"Salva l'offset LRC regolato nel file dei testi",
 						L"Guarda el desfase LRC ajustado en el archivo", L"조정한 LRC 오프셋을 파일에 저장합니다", L"将调整后的 LRC 偏移保存到歌词文件", L"يحفظ إزاحة LRC المضبوطة في ملف الكلمات",
 						L"Сохраняет скорректированное смещение LRC в файл", L"Speichert den angepassten LRC-Versatz in die Datei", L"Salva o offset LRC ajustado no arquivo de letra", L"Slaat de aangepaste LRC-offset op in het bestand",
-						L"Zapisuje skorygowany offset LRC do pliku", L"Ayarlanan LRC ofsetini soz dosyasina kaydeder"));
+						L"Zapisuje skorygowany offset LRC do pliku", L"Ayarlanan LRC ofsetini soz dosyasına kaydeder"));
 			}
 		}
 	}
@@ -4560,30 +4560,30 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 				L"Очередь", L"Warteschlange", L"Fila", L"Wachtrij",
 				L"Kolejka", L"Kuyruk"),
 			LL14(L"Up Next キュー操作", L"Up Next queue actions", L"Actions file Up Next", L"Azioni coda Up Next",
-				L"Acciones cola Up Next", L"Up Next 큐 조작", L"Up Next 队列操作", L"عمليات طابور Up Next",
+				L"Acciónes cola Up Next", L"Up Next 큐 조작", L"Up Next 队列操作", L"عمليات طابور Up Next",
 				L"Действия очереди Up Next", L"Up-Next-Warteschlangenaktionen", L"Acoes da fila Up Next", L"Up Next-wachtrijacties",
 				L"Operacje kolejki Up Next", L"Up Next kuyruk islemleri"));
 		if (subQueue) {
 			subQueue->AddCommand(PL_CTX_QUEUE_ADD,
-						LL14(L"Up Next に追加", L"Add to Up Next", L"Ajouter a Up Next", L"Aggiungi a Up Next", L"Anadir a Up Next", L"Up Next에 추가", L"加入 Up Next", L"إضافة إلى Up Next", L"В Up Next", L"Zu Up Next", L"Adicionar a Up Next", L"Toevoegen aan Up Next", L"Dodaj do Up Next", L"Up Next'e ekle"),
-						LL14(L"選択曲を Up Next キューの末尾に追加します", L"Append the selection to the end of the Up Next queue", L"Ajoute la selection a la fin de la file Up Next", L"Aggiunge la selezione in coda a Up Next",
-							L"Anade la seleccion al final de la cola Up Next", L"선택 곡을 Up Next 큐 끝에 추가합니다", L"将所选追加到 Up Next 队列末尾", L"يضيف التحديد إلى نهاية طابور Up Next",
+						LL14(L"Up Next に追加", L"Add to Up Next", L"Ajouter a Up Next", L"Aggiungi a Up Next", L"Añadir a Up Next", L"Up Next에 추가", L"加入 Up Next", L"إضافة إلى Up Next", L"В Up Next", L"Zu Up Next", L"Adicionar a Up Next", L"Toevoegen aan Up Next", L"Dodaj do Up Next", L"Up Next'e ekle"),
+						LL14(L"選択曲を Up Next キューの末尾に追加します", L"Append the selection to the end of the Up Next queue", L"Ajoute la sélection à la fin de la file Up Next", L"Aggiunge la selezione in coda a Up Next",
+							L"Anade la selección al final de la cola Up Next", L"선택 곡을 Up Next 큐 끝에 추가합니다", L"将所选追加到 Up Next 队列末尾", L"يضيف التحديد إلى نهاية طابور Up Next",
 							L"Добавляет выбор в конец очереди Up Next", L"Haengt die Auswahl an das Ende der Up-Next-Warteschlange an", L"Adiciona a selecao ao fim da fila Up Next", L"Voegt de selectie toe aan het einde van de Up Next-wachtrij",
 							L"Dodaje zaznaczenie na koniec kolejki Up Next", L"Secimi Up Next kuyrugunun sonuna ekler"));
 			subQueue->AddCommand(PL_CTX_QUEUE_PLAYNEXT,
-						LL14(L"次に再生", L"Play Next", L"Lire ensuite", L"Riproduci dopo", L"Reproducir despues", L"다음에 재생", L"下一首播放", L"تشغيل التالي", L"Играть следующим", L"Als Nachstes", L"Tocar a seguir", L"Speel hierna", L"Odtworz nastepnie", L"Sonraki oynat"),
-						LL14(L"選択曲を次に再生する曲としてキュー先頭へ入れます", L"Insert the selection to play next (front of the queue)", L"Insere la selection pour la lire ensuite (tete de file)", L"Inserisce la selezione da riprodurre dopo (in cima alla coda)",
-							L"Inserta la seleccion para reproducir despues (frente de cola)", L"선택 곡을 다음에 재생하도록 큐 앞에 넣습니다", L"将所选插入为下一首（队列最前）", L"يدرج التحديد ليُشغَّل التالي (مقدمة الطابور)",
+						LL14(L"次に再生", L"Play Next", L"Lire ensuite", L"Riproduci dopo", L"Reproducir despues", L"다음에 재생", L"下一首播放", L"تشغيل التالي", L"Играть следующим", L"Als Nachstes", L"Tocar a seguir", L"Speel hierna", L"Odtwórz nastepnie", L"Sonraki oynat"),
+						LL14(L"選択曲を次に再生する曲としてキュー先頭へ入れます", L"Insert the selection to play next (front of the queue)", L"Insère la sélection pour la reproduire ensuite (tête de file)", L"Inserisce la selezione da riprodurre dopo (in cima alla coda)",
+							L"Inserta la selección para reproducir despues (frente de cola)", L"선택 곡을 다음에 재생하도록 큐 앞에 넣습니다", L"将所选插入为下一首（队列最前）", L"يدرج التحديد ليُشغَّل التالي (مقدمة الطابور)",
 							L"Вставляет выбор следующим (в начало очереди)", L"Setzt die Auswahl als Naechstes (an den Anfang der Warteschlange)", L"Insere a selecao para tocar a seguir (frente da fila)", L"Zet de selectie als volgende (vooraan in de wachtrij)",
 							L"Wstawia zaznaczenie jako nastepne (na poczatek kolejki)", L"Secimi sonraki olarak kuyruk basina koyar"));
 			CString qclr;
-			qclr.Format(LL14(L"キューをクリア (%d)", L"Clear Queue (%d)", L"Vider la file (%d)", L"Svuota coda (%d)", L"Vaciar cola (%d)", L"큐 비우기 (%d)", L"清空队列 (%d)", L"مسح الطابور (%d)", L"Очистить очередь (%d)", L"Warteschlange leeren (%d)", L"Limpar fila (%d)", L"Wachtrij wissen (%d)", L"Wyczysc kolejke (%d)", L"Kuyrugu temizle (%d)"),
+			qclr.Format(LL14(L"キューをクリア (%d)", L"Clear Queue (%d)", L"Vider la file (%d)", L"Svuota coda (%d)", L"Vaciar cola (%d)", L"큐 비우기 (%d)", L"清空队列 (%d)", L"مسح الطابور (%d)", L"Очистить очередь (%d)", L"Warteschlange leeren (%d)", L"Limpar fila (%d)", L"Wachtrij wissen (%d)", L"Wyczyść kolejke (%d)", L"Kuyrugu temizle (%d)"),
 				mp->m_queueN);
 			subQueue->AddCommand(PL_CTX_QUEUE_CLEAR, qclr,
 				LL14(L"Up Next キュー内の曲をすべて取り除きます（リスト本体は残る）", L"Remove all tracks from the Up Next queue (playlist itself stays)", L"Vide toute la file Up Next (la liste principale reste)", L"Svuota tutta la coda Up Next (la playlist resta)",
 					L"Vacia toda la cola Up Next (la lista principal permanece)", L"Up Next 큐의 곡을 모두 제거합니다(목록 본체는 유지)", L"清空 Up Next 队列中的全部曲目（播放列表本身保留）", L"يزيل كل المقاطع من طابور Up Next (القائمة الأساسية تبقى)",
 					L"Очищает всю очередь Up Next (сам плейлист остаётся)", L"Leert die gesamte Up-Next-Warteschlange (Playlist bleibt)", L"Remove todas as faixas da fila Up Next (a lista permanece)", L"Wist alle nummers uit de Up Next-wachtrij (lijst blijft)",
-					L"Usuwa wszystkie utwory z kolejki Up Next (lista zostaje)", L"Up Next kuyrugundaki tum parcalari kaldirir (liste kalir)"),
+					L"Usuwa wszystkie utwory z kolejki Up Next (lista zostaje)", L"Up Next kuyrugundaki tüm parcalari kaldirir (liste kalir)"),
 				mp->m_queueN > 0 ? TRUE : FALSE);
 		}
 	}
@@ -4596,13 +4596,13 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 		}
 		if (otherN > 0) {
 			CCustomPopupMenu* subMove = menu.AddSubMenu(
-				LL14(L"他のリストへ移動", L"Move to another playlist", L"Deplacer vers une autre liste",
+				LL14(L"他のリストへ移動", L"Move to another playlist", L"Déplacer vers une autre liste",
 					L"Sposta in un'altra playlist", L"Mover a otra lista", L"다른 리스트로 이동", L"移动到其他列表",
 					L"نقل إلى قائمة أخرى", L"Переместить в другой плейлист", L"In andere Liste verschieben",
 					L"Mover para outra lista", L"Verplaatsen naar andere lijst", L"Przenieś do innej listy",
 					L"Baska listeye tasi"),
-				LL14(L"選択曲を現在のリストから外し、別のプレイリストへ移します", L"Move the selection out of this list into another playlist", L"Deplace la selection hors de cette liste vers une autre", L"Sposta la selezione da questo elenco a un'altra playlist",
-					L"Mueve la seleccion de esta lista a otra playlist", L"선택 곡을 현재 목록에서 빼서 다른 재생목록으로 옮깁니다", L"将所选从当前列表移到另一个播放列表", L"ينقل التحديد من هذه القائمة إلى قائمة أخرى",
+				LL14(L"選択曲を現在のリストから外し、別のプレイリストへ移します", L"Move the selection out of this list into another playlist", L"Deplace la sélection hors de cette liste vers une autre", L"Sposta la selezione da questo elenco a un'altra playlist",
+					L"Mueve la selección de esta lista a otra playlist", L"선택 곡을 현재 목록에서 빼서 다른 재생목록으로 옮깁니다", L"将所选从当前列表移到另一个播放列表", L"ينقل التحديد من هذه القائمة إلى قائمة أخرى",
 					L"Перемещает выбор из этого списка в другой плейлист", L"Verschiebt die Auswahl aus dieser Liste in eine andere Playlist", L"Move a selecao desta lista para outra playlist", L"Verplaatst de selectie uit deze lijst naar een andere playlist",
 					L"Przenosi zaznaczenie z tej listy do innej playlisty", L"Secimi bu listeden cikarip baska oynatma listesine tasir"));
 			CCustomPopupMenu* subCopy = menu.AddSubMenu(
@@ -4611,21 +4611,21 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 					L"نسخ إلى قائمة أخرى", L"Копировать в другой плейлист", L"In andere Liste kopieren",
 					L"Copiar para outra lista", L"Kopiëren naar andere lijst", L"Kopiuj do innej listy",
 					L"Baska listeye kopyala"),
-				LL14(L"選択曲を現在のリストに残したまま、別のプレイリストへ複製します", L"Copy the selection into another playlist (keep it here too)", L"Copie la selection vers une autre liste (reste aussi ici)", L"Copia la selezione in un'altra playlist (resta anche qui)",
-					L"Copia la seleccion a otra lista (tambien permanece aqui)", L"선택 곡을 여기에 남긴 채 다른 재생목록으로 복사합니다", L"将所选复制到另一个播放列表（当前列表仍保留）", L"ينسخ التحديد إلى قائمة أخرى (ويبقى هنا أيضاً)",
-					L"Копирует выбор в другой плейлист (и оставляет здесь)", L"Kopiert die Auswahl in eine andere Playlist (bleibt auch hier)", L"Copia a selecao para outra playlist (mantem aqui tambem)", L"Kopieert de selectie naar een andere playlist (blijft hier ook)",
+				LL14(L"選択曲を現在のリストに残したまま、別のプレイリストへ複製します", L"Copy the selection into another playlist (keep it here too)", L"Copie la sélection vers une autre liste (reste aussi ici)", L"Copia la selezione in un'altra playlist (resta anche qui)",
+					L"Copia la selección a otra lista (también permanece aqui)", L"선택 곡을 여기에 남긴 채 다른 재생목록으로 복사합니다", L"将所选复制到另一个播放列表（当前列表仍保留）", L"ينسخ التحديد إلى قائمة أخرى (ويبقى هنا أيضاً)",
+					L"Копирует выбор в другой плейлист (и оставляет здесь)", L"Kopiert die Auswahl in eine andere Playlist (bleibt auch hier)", L"Copia a selecao para outra playlist (mantem aqui também)", L"Kopieert de selectie naar een andere playlist (blijft hier ook)",
 					L"Kopiuje zaznaczenie do innej playlisty (zostaje tez tutaj)", L"Secimi burada tutarak baska oynatma listesine kopyalar"));
 			for (int i = 0; i < plCnt; ++i) {
 				if (i == savedata.playlistnum) continue;
 				CString name = GetPlaylistDisplayName(i);
 				if (subMove) subMove->AddCommand(PL_CTX_MOVE_BASE + i, name,
-					LL14(L"選択曲をこのプレイリストへ移動します", L"Move the selection to this playlist", L"Deplace la selection vers cette liste", L"Sposta la selezione in questa playlist",
-						L"Mueve la seleccion a esta lista", L"선택 곡을 이 재생목록으로 이동합니다", L"将所选移动到此播放列表", L"ينقل التحديد إلى قائمة التشغيل هذه",
+					LL14(L"選択曲をこのプレイリストへ移動します", L"Move the selection to this playlist", L"Deplace la sélection vers cette liste", L"Sposta la selezione in questa playlist",
+						L"Mueve la selección a esta lista", L"선택 곡을 이 재생목록으로 이동합니다", L"将所选移动到此播放列表", L"ينقل التحديد إلى قائمة التشغيل هذه",
 						L"Перемещает выбор в этот плейлист", L"Verschiebt die Auswahl in diese Playlist", L"Move a selecao para esta playlist", L"Verplaatst de selectie naar deze playlist",
 						L"Przenosi zaznaczenie do tej playlisty", L"Secimi bu oynatma listesine tasir"));
 				if (subCopy) subCopy->AddCommand(PL_CTX_COPY_BASE + i, name,
-					LL14(L"選択曲をこのプレイリストへコピーします", L"Copy the selection into this playlist", L"Copie la selection vers cette liste", L"Copia la selezione in questa playlist",
-						L"Copia la seleccion a esta lista", L"선택 곡을 이 재생목록으로 복사합니다", L"将所选复制到此播放列表", L"ينسخ التحديد إلى قائمة التشغيل هذه",
+					LL14(L"選択曲をこのプレイリストへコピーします", L"Copy the selection into this playlist", L"Copie la sélection vers cette liste", L"Copia la selezione in questa playlist",
+						L"Copia la selección a esta lista", L"선택 곡을 이 재생목록으로 복사합니다", L"将所选复制到此播放列表", L"ينسخ التحديد إلى قائمة التشغيل هذه",
 						L"Копирует выбор в этот плейлист", L"Kopiert die Auswahl in diese Playlist", L"Copia a selecao para esta playlist", L"Kopieert de selectie naar deze playlist",
 						L"Kopiuje zaznaczenie do tej playlisty", L"Secimi bu oynatma listesine kopyalar"));
 			}
@@ -4638,13 +4638,13 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 					LL14(L"一時リストをクリア", L"Clear temporary list", L"Vider la liste temporaire", L"Svuota lista temporanea",
 						L"Vaciar lista temporal", L"임시 목록 비우기", L"清空临时列表", L"مسح القائمة المؤقتة",
 						L"Очистить временный список", L"Templiste leeren", L"Limpar lista temporaria", L"Tijdelijke lijst wissen",
-						L"Wyczysc liste tymczasowa", L"Gecici listeyi temizle"),
+						L"Wyczyść liste tymczasowa", L"Gecici listeyi temizle"),
 					LL14(L"一時プレイリストの曲をすべて削除(保存されません)", L"Remove all tracks from the temporary playlist (not saved)", L"Supprimer toutes les pistes temporaires (non enregistrees)", L"Rimuovi tutte le tracce temporanee (non salvate)",
 						L"Quitar todas las pistas temporales (no se guardan)", L"임시 재생목록의 모든 곡 삭제(저장 안 됨)", L"删除临时列表全部曲目（不保存）", L"إزالة كل المقاطع المؤقتة (غير محفوظة)",
-						L"Удалить все временные треки (не сохраняется)", L"Alle Titel der Templiste entfernen (wird nicht gespeichert)", L"Remover todas as faixas temporarias (nao salvas)", L"Alle tijdelijke nummers verwijderen (niet opgeslagen)",
-						L"Usun wszystkie utwory tymczasowe (bez zapisu)", L"Gecici listedeki tum parcalari sil (kaydedilmez)"));
+						L"Удалить все временные треки (не сохраняется)", L"Alle Titel der Templiste entfernen (wird nicht gespeichert)", L"Remover todas as faixas temporarias (não salvas)", L"Alle tijdelijke nummers verwijderen (niet opgeslagen)",
+						L"Usuń wszystkie utwory tymczasowe (bez zapisu)", L"Gecici listedeki tüm parcalari sil (kaydedilmez)"));
 		menu.AddCommand(PL_CTX_TEMP_EXIT,
-					LL14(L"一時モード終了", L"Exit temporary mode", L"Quitter le mode temporaire", L"Esci modalita temporanea",
+					LL14(L"一時モード終了", L"Exit temporary mode", L"Quitter le mode temporaire", L"Esci modalità temporanea",
 						L"Salir del modo temporal", L"임시 모드 종료", L"退出临时模式", L"إنهاء الوضع المؤقت",
 						L"Выйти из временного режима", L"Tempmodus beenden", L"Sair do modo temporario", L"Tijdelijke modus verlaten",
 						L"Zakoncz tryb tymczasowy", L"Gecici moddan cik"),
@@ -4660,10 +4660,10 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 				L"Guía de operación", L"조작 가이드", L"操作指南", L"دليل التشغيل",
 				L"Руководство", L"Bedienungsanleitung", L"Guia de operação", L"Handleiding",
 				L"Przewodnik", L"İşlem kılavuzu"),
-			LL14(L"プレイリスト操作の説明シートを表示します", L"Show the playlist operation guide sheet", L"Affiche la feuille-guide des operations de la liste", L"Mostra il foglio guida delle operazioni della playlist",
+			LL14(L"プレイリスト操作の説明シートを表示します", L"Show the playlist operation guide sheet", L"Affiche la feuille-guide des opérations de la liste", L"Mostra il foglio guida delle operazioni della playlist",
 				L"Muestra la hoja guia de operaciones de la lista", L"재생목록 조작 설명 시트를 표시합니다", L"显示播放列表操作说明页", L"يعرض ورقة دليل تشغيل قائمة التشغيل",
-				L"Показывает лист-справку по операциям плейлиста", L"Zeigt das Bedienungsblatt fuer Playlist-Aktionen", L"Mostra a folha-guia de operacoes da playlist", L"Toont het bedieningsblad voor playlist-acties",
-				L"Pokazuje arkusz przewodnika po operacjach playlisty", L"Oynatma listesi islem kilavuzu sayfasini gosterir"));
+				L"Показывает лист-справку по операциям плейлиста", L"Zeigt das Bedienungsblatt für Playlist-Aktionen", L"Mostra a folha-guia de operacoes da playlist", L"Toont het bedieningsblad voor playlist-acties",
+				L"Pokazuje arkusz przewodnika po operacjach playlisty", L"Oynatma listesi islem kılavuzu sayfasini gösterir"));
 	menu.AddSeparator();
 	menu.AddCommand(PL_CTX_PROPERTY,
 			LL14(L"プロパティ", L"Properties", L"Propriétés", L"Proprietà", L"Propiedades",
@@ -4671,7 +4671,7 @@ int CPlayList::ShowTrackContextMenu(CPoint pt, CWnd* pOwner)
 				L"Właściwości", L"Özellikler"),
 			LL14(L"ファイル情報・タグ・プラグイン設定などをタブでまとめて開きます",
 				L"Open file info, tags, plugin settings and more in a tabbed dialog",
-				L"Ouvre infos fichier, tags, reglages plugin dans un dialogue a onglets",
+				L"Ouvre infos fichier, tags, réglages plugin dans un dialogue a onglets",
 				L"Apre info file, tag, impostazioni plugin in un dialogo a schede",
 				L"Abre info de archivo, etiquetas y ajustes de plugin en pestañas",
 				L"파일 정보·태그·플러그인 설정을 탭으로 모아서 엽니다",
@@ -4744,17 +4744,17 @@ void CPlayList::HandleTrackContextCmd(int cmd)
 		if (playcnt > 0 && selCount >= playcnt)
 			msg = LL14(L"全件削除しますか？", L"Delete all items?", L"Tout supprimer ?", L"Eliminare tutto?",
 				L"¿Eliminar todo?", L"모두 삭제할까요?", L"要全部删除吗？", L"حذف الكل؟",
-				L"Удалить все?", L"Alles loeschen?", L"Excluir tudo?", L"Alles verwijderen?",
-				L"Usunac wszystko?", L"Tumunu sil?");
+				L"Удалить все?", L"Alles löschen?", L"Excluir tudo?", L"Alles verwijderen?",
+				L"Usunac wszystko?", L"Tümünü sil?");
 		else if (selCount == 1)
 			msg = LL14(L"削除しますか？", L"Delete?", L"Supprimer ?", L"Eliminare?",
 				L"¿Eliminar?", L"삭제할까요?", L"要删除吗？", L"حذف؟",
-				L"Удалить?", L"Loeschen?", L"Excluir?", L"Verwijderen?",
+				L"Удалить?", L"Löschen?", L"Excluir?", L"Verwijderen?",
 				L"Usunac?", L"Sil?");
 		else
 			msg.Format(LL14(L"%d件削除しますか？", L"Delete %d items?", L"Supprimer %d ?", L"Eliminare %d?",
 				L"¿Eliminar %d?", L"%d개 삭제할까요?", L"要删除 %d 项吗？", L"حذف %d؟",
-				L"Удалить %d?", L"%d loeschen?", L"Excluir %d?", L"%d verwijderen?",
+				L"Удалить %d?", L"%d löschen?", L"Excluir %d?", L"%d verwijderen?",
 				L"Usunac %d?", L"%d sil?"), selCount);
 		if (PlMessageBox(this, msg, MB_YESNO | MB_ICONQUESTION) != IDYES)
 			return;
@@ -4871,14 +4871,14 @@ void CPlayList::HandleTrackContextCmd(int cmd)
 			CString msg = LL14(
 				L"選択した曲の記憶パラメータ(音量・EQ等)を削除します。よろしいですか？",
 				L"Clear saved parameters (volume, EQ, etc.) for the selected tracks?",
-				L"Effacer les parametres enregistres (volume, EQ, etc.) des morceaux selectionnes ?",
+				L"Effacer les paramètres enregistres (volume, EQ, etc.) des morceaux sélectionnés ?",
 				L"Cancellare i parametri salvati (volume, EQ, ecc.) dei brani selezionati?",
 				L"Borrar los parametros guardados (volumen, EQ, etc.) de las pistas seleccionadas?",
 				L"선택한 곡의 저장 파라미터(볼륨·EQ 등)를 삭제할까요?",
 				L"删除所选曲目的已存参数（音量、EQ等）？",
 				L"مسح المعلمات المحفوظة (الصوت، EQ، إلخ) للمسارات المحددة؟",
 				L"Удалить сохранённые параметры (громкость, EQ и т.д.) выбранных треков?",
-				L"Gespeicherte Parameter (Lautstaerke, EQ usw.) der Auswahl loeschen?",
+				L"Gespeicherte Parameter (Lautstaerke, EQ usw.) der Auswahl löschen?",
 				L"Limpar parametros salvos (volume, EQ etc.) das faixas selecionadas?",
 				L"Opgeslagen parameters (volume, EQ enz.) van selectie wissen?",
 				L"Usunąć zapisane parametry (głośność, EQ itd.) zaznaczonych utworów?",
@@ -5085,7 +5085,7 @@ void CPlayList::HandleTrackContextCmd(int cmd)
 			TCHAR path[MAX_PATH] = { 0 };
 			bi.hwndOwner = GetSafeHwnd();
 			bi.pszDisplayName = path;
-			bi.lpszTitle = LL14(L"追加するフォルダを選んでください", L"Select a folder to add", L"Choisir un dossier", L"Scegli una cartella", L"Elija una carpeta", L"추가할 폴더 선택", L"选择要添加的文件夹", L"اختر مجلدًا للإضافة", L"Выберите папку", L"Ordner zum Hinzufugen", L"Selecione uma pasta", L"Selecteer een map", L"Wybierz folder", L"Eklenecek klasoru secin");
+			bi.lpszTitle = LL14(L"追加するフォルダを選んでください", L"Select a folder to add", L"Choisir un dossier", L"Scegli una cartella", L"Elija una carpeta", L"추가할 폴더 선택", L"选择要添加的文件夹", L"اختر مجلدًا للإضافة", L"Выберите папку", L"Ordner zum Hinzufugen", L"Selecione uma pasta", L"Selecteer een map", L"Wybierz folder", L"Eklenecek klasoru seçin");
 			bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
 			LPITEMIDLIST pidl = SHBrowseForFolder(&bi);
 			if (pidl) {
@@ -5262,13 +5262,13 @@ void CPlayList::TransferSelectedToPlaylist(int targetIdx, bool moveNotCopy)
 
 	if (!PlWritePlaylistTracks(targetIdx, targetTracks)) {
 		MessageBox(LL14(L"プレイリストへの書き込みに失敗しました。", L"Failed to write playlist.",
-			L"Echec ecriture liste.", L"Scrittura playlist fallita.", L"Error al escribir lista.",
+			L"Échec ecriture liste.", L"Scrittura playlist fallita.", L"Error al escribir lista.",
 			L"플레이리스트 쓰기 실패.", L"写入播放列表失败。", L"فشل كتابة القائمة.", L"Ошибка записи плейлиста.",
 			L"Schreiben fehlgeschlagen.", L"Falha ao gravar playlist.", L"Schrijven mislukt.",
-			L"Zapis playlisty nieudany.", L"Listeye yazma basarisiz."),
+			L"Zapis playlisty nieudany.", L"Listeye yazma başarısız."),
 			LL14(L"ogg簡易プレイヤ", L"ogg Simple Player", L"ogg Lecteur simple", L"ogg Lettore semplice",
 				L"ogg Reproductor simple", L"ogg 간이 플레이어", L"ogg简易播放器", L"ogg مشغل بسيط",
-				L"ogg Простой плеер", L"ogg Einfacher Player", L"ogg Player simples", L"ogg Eenvoudige speler",
+				L"ogg Простой плеер", L"ogg Einfacher Player", L"ogg Reprodutor simples", L"ogg Eenvoudige speler",
 				L"ogg Prosty odtwarzacz", L"ogg Basit oynatıcı"), MB_ICONWARNING);
 		return;
 	}
@@ -5370,7 +5370,7 @@ void CPlayList::RemoveMissingFiles()
 			L"Brak brakujących plików.", L"Eksik dosya yok."),
 			LL14(L"ogg簡易プレイヤ", L"ogg Simple Player", L"ogg Lecteur simple", L"ogg Lettore semplice",
 				L"ogg Reproductor simple", L"ogg 간이 플레이어", L"ogg简易播放器", L"ogg مشغل بسيط",
-				L"ogg Простой плеер", L"ogg Einfacher Player", L"ogg Player simples", L"ogg Eenvoudige speler",
+				L"ogg Простой плеер", L"ogg Einfacher Player", L"ogg Reprodutor simples", L"ogg Eenvoudige speler",
 				L"ogg Prosty odtwarzacz", L"ogg Basit oynatıcı"), MB_ICONINFORMATION);
 		return;
 	}
@@ -6055,40 +6055,40 @@ void PlEnsureGameName(playlistdata0& d)
 	const int sub = d.sub;
 	const CString fol = d.fol;
 	switch(sub){
-		case 1:s=LL14(L"空の軌跡SC", L"Trails in the Sky SC", L"Les Sentiers du Ciel SC", L"Trails in the Sky SC", L"Trails in the Sky SC", L"하늘의 궤적 SC", L"空之轨迹SC", L"Trails in the Sky SC", L"Тропы в Небе SC", L"Himmelsleitern SC", L"Trails in the Sky SC", L"Trails in the Sky SC", L"Trails in the Sky SC", L"Trails in the Sky SC");break;
-		case 2:s=LL14(L"空の軌跡FC", L"Trails in the Sky FC", L"Les Sentiers du Ciel FC", L"Trails in the Sky FC", L"Trails in the Sky FC", L"하늘의 궤적 FC", L"空之轨迹FC", L"Trails in the Sky FC", L"Тропы в Небе FC", L"Himmelsleitern FC", L"Trails in the Sky FC", L"Trails in the Sky FC", L"Trails in the Sky FC", L"Trails in the Sky FC");break;
-		case 3:s=LL14(L"YS フェルガナの誓い", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys 菲尔盖纳之誓", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai", L"Ys Felghana no Chikai");break;
-		case 4:s=LL14(L"YS6 ナピシュテムの匣", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 纳比斯汀的方舟", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako", L"Ys6 Napishtim no Hako");break;
-		case 5:s=LL14(L"イース・オリジン", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"이스 오리진", L"伊苏起源", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin");break;
-		case 6:s=LL14(L"空の軌跡 The3rd", L"Trails in the Sky The 3rd", L"Les Sentiers du Ciel The 3rd", L"Trails in the Sky The 3rd", L"Trails in the Sky The 3rd", L"하늘의 궤적 The 3rd", L"空之轨迹 The3rd", L"Trails in the Sky The 3rd", L"Тропы в Небе The 3rd", L"Himmelsleitern The 3rd", L"Trails in the Sky The 3rd", L"Trails in the Sky The 3rd", L"Trails in the Sky The 3rd", L"Trails in the Sky The 3rd");break;
+		case 1:s=LL14(L"空の軌跡SC", L"Trails in the Sky SC", L"Les Sentiers du Ciel SC", L"I Sentieri del Cielo SC", L"Senderos del Cielo SC", L"하늘의 궤적 SC", L"空之轨迹SC", L"مسارات السماء SC", L"Тропы в Небе SC", L"Himmelsleitern SC", L"Trilhas no Céu SC", L"Paden in de Hemel SC", L"Szlaki w Niebie SC", L"Gökyüzü Patikaları SC");break;
+		case 2:s=LL14(L"空の軌跡FC", L"Trails in the Sky FC", L"Les Sentiers du Ciel FC", L"I Sentieri del Cielo FC", L"Senderos del Cielo FC", L"하늘의 궤적 FC", L"空之轨迹FC", L"مسارات السماء FC", L"Тропы в Небе FC", L"Himmelsleitern FC", L"Trilhas no Céu FC", L"Paden in de Hemel FC", L"Szlaki w Niebie FC", L"Gökyüzü Patikaları FC");break;
+		case 3:s=LL14(L"YS フェルガナの誓い", L"Ys: The Oath in Felghana", L"Ys : Le Serment de Felghana", L"Ys: Il Giuramento di Felghana", L"Ys: El Juramento de Felghana", L"이스 펠가나의 맹세", L"伊苏：菲尔盖纳之誓", L"إيس: قسم فيلغانا", L"Ys: Клятва Фельганы", L"Ys: Der Schwur von Felghana", L"Ys: O Juramento de Felghana", L"Ys: De Eed van Felghana", L"Ys: Przysięga Felghany", L"Ys: Felghana Yemini");break;
+		case 4:s=LL14(L"YS6 ナピシュテムの匣", L"Ys VI: The Ark of Napishtim", L"Ys VI : L'Arche de Napishtim", L"Ys VI: L'Arca di Napishtim", L"Ys VI: El Arca de Napishtim", L"이스6 나피슈템의 방주", L"伊苏6 纳比斯汀的方舟", L"إيس 6: تابوت نابيشتيم", L"Ys VI: Ковчег Напиштима", L"Ys VI: Die Arche von Napishtim", L"Ys VI: A Arca de Napishtim", L"Ys VI: De Ark van Napishtim", L"Ys VI: Arka Napishtima", L"Ys VI: Napishtim'in Gemisi");break;
+		case 5:s=LL14(L"イース・オリジン", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"이스 오리진", L"伊苏起源", L"إيس أوريجن", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin", L"Ys Origin");break;
+		case 6:s=LL14(L"空の軌跡 The3rd", L"Trails in the Sky The 3rd", L"Les Sentiers du Ciel The 3rd", L"I Sentieri del Cielo The 3rd", L"Senderos del Cielo The 3rd", L"하늘의 궤적 The 3rd", L"空之轨迹 The 3rd", L"مسارات السماء The 3rd", L"Тропы в Небе The 3rd", L"Himmelsleitern The 3rd", L"Trilhas no Céu The 3rd", L"Paden in de Hemel The 3rd", L"Szlaki w Niebie The 3rd", L"Gökyüzü Patikaları The 3rd");break;
 		case 7:s="ZWEI II";break;
 		case 8:s="Ys I&II Chronicles 1";break;
 		case 9:s="Ys I&II Chronicles 2";break;
 		case 10:s="XANADU NEXT";break;
-		case 11:s=LL14(L"Ys I&II 完全版 1", L"Ys I&II Complete 1", L"Ys I&II Complete 1", L"Ys I&II Complete 1", L"Ys I&II Complete 1", L"Ys I&II Complete 1", L"Ys I&II 完全版 1", L"Ys I&II Complete 1", L"Ys I&II Complete 1", L"Ys I&II Complete 1", L"Ys I&II Complete 1", L"Ys I&II Complete 1", L"Ys I&II Complete 1", L"Ys I&II Complete 1");break;
-		case 12:s=LL14(L"Ys I&II 完全版 2", L"Ys I&II Complete 2", L"Ys I&II Complete 2", L"Ys I&II Complete 2", L"Ys I&II Complete 2", L"Ys I&II Complete 2", L"Ys I&II 完全版 2", L"Ys I&II Complete 2", L"Ys I&II Complete 2", L"Ys I&II Complete 2", L"Ys I&II Complete 2", L"Ys I&II Complete 2", L"Ys I&II Complete 2", L"Ys I&II Complete 2");break;
+		case 11:s=LL14(L"Ys I&II 完全版 1", L"Ys I&II Complete 1", L"Ys I&II Intégral 1", L"Ys I&II Completo 1", L"Ys I&II Completo 1", L"이스 I&II 완전판 1", L"伊苏 I&II 完全版 1", L"إيس I&II النسخة الكاملة 1", L"Ys I&II Полная версия 1", L"Ys I&II Complete 1", L"Ys I&II Completo 1", L"Ys I&II Compleet 1", L"Ys I&II Kompletny 1", L"Ys I&II Tam Sürüm 1");break;
+		case 12:s=LL14(L"Ys I&II 完全版 2", L"Ys I&II Complete 2", L"Ys I&II Intégral 2", L"Ys I&II Completo 2", L"Ys I&II Completo 2", L"이스 I&II 완전판 2", L"伊苏 I&II 完全版 2", L"إيس I&II النسخة الكاملة 2", L"Ys I&II Полная версия 2", L"Ys I&II Complete 2", L"Ys I&II Completo 2", L"Ys I&II Compleet 2", L"Ys I&II Kompletny 2", L"Ys I&II Tam Sürüm 2");break;
 		case 13:s="Sorcerian Original";break;
 		case 14:s="Zwei!!";break;
-		case 15:s=LL14(L"ぐるみん -GURUMIN-", L"Gurumin -GURUMIN-", L"Gurumin -GURUMIN-", L"Gurumin -GURUMIN-", L"Gurumin -GURUMIN-", L"구루민 -GURUMIN-", L"咕噜小天使 -GURUMIN-", L"Gurumin -GURUMIN-", L"Gurumin -GURUMIN-", L"Gurumin -GURUMIN-", L"Gurumin -GURUMIN-", L"Gurumin -GURUMIN-", L"Gurumin -GURUMIN-", L"Gurumin -GURUMIN-");break;
-		case 16:s=LL14(L"ダイナソア リザレクション", L"Dinosaur Resurrection", L"Dinosaur Résurrection", L"Dinosaur Resurrection", L"Dinosaur Resurrection", L"Dinosaur Resurrection", L"恐龙复活", L"Dinosaur Resurrection", L"Dinosaur Resurrection", L"Dinosaur Auferstehung", L"Dinosaur Resurrection", L"Dinosaur Resurrection", L"Dinosaur Resurrection", L"Dinosaur Resurrection");break;
-		case 17:s=LL14(L"Brandish4 眠れる神の塔", L"Brandish4 Tower of the Sleeping God", L"Brandish4 Tour de Dieu endormi", L"Brandish4 Torre del Dio addormentato", L"Brandish4 Torre del Dios dormido", L"Brandish4 잠든 신의 탑", L"Brandish4 沉睡之神塔", L"Brandish4 برج الإله النائم", L"Brandish4 Башня спящего бога", L"Brandish4 Turm des schlafenden Gottes", L"Brandish4 Torre do Deus adormecido", L"Brandish4 Toren van de slapende god", L"Brandish4 Wieża śpiącego boga", L"Brandish4 Uyuyan Tanrı'nın Kulesi");break;
-		case 18:s=LL14(L"白き魔女", L"White Witch", L"Sorcière blanche", L"Strega bianca", L"Bruja blanca", L"하얀 마녀", L"白之魔女", L"الساحرة البيضاء", L"Белая ведьма", L"Weiße Hexe", L"Bruxa branca", L"Witte heks", L"Biała czarownica", L"Beyaz cadı");break;
-		case 19:s=LL14(L"朱紅い雫", L"Crimson Tears", L"Larmes cramoisies", L"Lacrime cremisi", L"Lágrimas carmesí", L"주홍빛 눈물", L"朱红之泪", L"دموع قرمزية", L"Багровые слёзы", L"Karmesinrote Tränen", L"Lágrimas carmesim", L"Karmozijnrode tranen", L"Karmazynowe łzy", L"Kızıl Gözyaşları");break;
-		case 20:s=LL14(L"海の檻歌", L"Cagesong of the Ocean", L"Cagesong of the Ocean", L"Cagesong of the Ocean", L"Cagesong of the Ocean", L"바다의 감옥 노래", L"海之槛歌", L"Cagesong of the Ocean", L"Cagesong of the Ocean", L"Cagesong of the Ocean", L"Cagesong of the Ocean", L"Cagesong of the Ocean", L"Cagesong of the Ocean", L"Cagesong of the Ocean");break;
-		case 21:s = LL14(L"閃の軌跡Ⅰ,Ⅱ,Ys8", L"Trails of Cold Steel I,II,Ys8", L"Trails of Cold Steel I,II,Ys8", L"Trails of Cold Steel I,II,Ys8", L"Trails of Cold Steel I,II,Ys8", L"섬의 궤적 I,II,Ys8", L"闪之轨迹I,II,Ys8", L"Trails of Cold Steel I,II,Ys8", L"Trails of Cold Steel I,II,Ys8", L"Trails of Cold Steel I,II,Ys8", L"Trails of Cold Steel I,II,Ys8", L"Trails of Cold Steel I,II,Ys8", L"Trails of Cold Steel I,II,Ys8", L"Trails of Cold Steel I,II,Ys8"); break;
-		case 30:s = LL14(L"空の軌跡 The 1st", L"Trails in the Sky The 1st", L"Les Sentiers du Ciel The 1st", L"Trails in the Sky The 1st", L"Trails in the Sky The 1st", L"하늘의 궤적 The 1st", L"空之轨迹 The 1st", L"Trails in the Sky The 1st", L"Тропы в Небе The 1st", L"Himmelsleitern The 1st", L"Trails in the Sky The 1st", L"Trails in the Sky The 1st", L"Trails in the Sky The 1st", L"Trails in the Sky The 1st"); break;
+		case 15:s=LL14(L"ぐるみん -GURUMIN-", L"Gurumin -GURUMIN-", L"Gurumin -GURUMIN-", L"Gurumin -GURUMIN-", L"Gurumin -GURUMIN-", L"그루민 -GURUMIN-", L"咕噜小天使 -GURUMIN-", L"غورومين -GURUMIN-", L"Гурумин -GURUMIN-", L"Gurumin -GURUMIN-", L"Gurumin -GURUMIN-", L"Gurumin -GURUMIN-", L"Gurumin -GURUMIN-", L"Gurumin -GURUMIN-");break;
+		case 16:s=LL14(L"ダイナソア リザレクション", L"Dinosaur Resurrection", L"Résurrection Dinosaure", L"Resurrezione Dinosauro", L"Resurrección Dinosaurio", L"공룡 부활", L"恐龙复活", L"قيامة الديناصور", L"Динозавр: Воскрешение", L"Dinosaurier Auferstehung", L"Ressurreição Dinossauro", L"Dinosaurus Herrijzenis", L"Dinozaur Zmartwychwstanie", L"Dinozor Diriliş");break;
+		case 17:s=LL14(L"Brandish4 眠れる神の塔", L"Brandish4 Tower of the Sleeping God", L"Brandish4 Tour du Dieu endormi", L"Brandish4 Torre del Dio addormentato", L"Brandish4 Torre del Dios dormido", L"Brandish4 잠든 신의 탑", L"Brandish4 沉睡之神塔", L"Brandish4 برج الإله النائم", L"Brandish4 Башня спящего бога", L"Brandish4 Turm des schlafenden Gottes", L"Brandish4 Torre do Deus adormecido", L"Brandish4 Toren van de slapende god", L"Brandish4 Wieża śpiącego boga", L"Brandish4 Uyuyan Tanrı'nın Kulesi");break;
+		case 18:s=LL14(L"白き魔女", L"White Witch", L"Sorcière Blanche", L"Strega Bianca", L"Bruja Blanca", L"하얀 마녀", L"白之魔女", L"الساحرة البيضاء", L"Белая ведьма", L"Weiße Hexe", L"Bruxa Branca", L"Witte Heks", L"Biała Czarownica", L"Beyaz Cadı");break;
+		case 19:s=LL14(L"朱紅い雫", L"A Tear of Vermillion", L"Larme de Vermillon", L"Lacrima di Vermiglio", L"Lágrima de Bermellón", L"주홍의 눈물", L"朱红之泪", L"دمعة القرمز", L"Алая слеза", L"Träne des Purpurs", L"Lágrima Vermelha", L"Traan van Vermiljoen", L"Łza Vermillion", L"Vermilyon Gözyaşı");break;
+		case 20:s=LL14(L"海の檻歌", L"Cagesong of the Ocean", L"Chant des Profondeurs", L"Canto dell'Oceano", L"Cántico del Océano", L"바다의 감옥가", L"海之槛歌", L"أغنية قفص المحيط", L"Песнь океанской клетки", L"Käfiglied des Ozeans", L"Cântico do Oceano", L"Kooilied van de Oceaan", L"Pieśń Oceanu", L"Okyanus Kafes Şarkısı");break;
+		case 21:s = LL14(L"閃の軌跡Ⅰ,Ⅱ,Ys8", L"Trails of Cold Steel I,II, Ys8", L"Les Sentiers de l'Acier I,II, Ys8", L"I Sentieri d'Acciaio I,II, Ys8", L"Senderos de Acero I,II, Ys8", L"섬의 궤적 I,II, Ys8", L"闪之轨迹I,II, Ys8", L"مسارات الفولاذ I,II, Ys8", L"Тропы холодной стали I,II, Ys8", L"Trails of Cold Steel I,II, Ys8", L"Trilhas do Aço Frio I,II, Ys8", L"Paden van Koud Staal I,II, Ys8", L"Szlaki Zimnej Stali I,II, Ys8", L"Soğuk Çelik Patikaları I,II, Ys8"); break;
+		case 30:s = LL14(L"空の軌跡 The 1st", L"Trails in the Sky The 1st", L"Les Sentiers du Ciel The 1st", L"I Sentieri del Cielo The 1st", L"Senderos del Cielo The 1st", L"하늘의 궤적 The 1st", L"空之轨迹 The 1st", L"مسارات السماء The 1st", L"Тропы в Небе The 1st", L"Himmelsleitern The 1st", L"Trilhas no Céu The 1st", L"Paden in de Hemel The 1st", L"Szlaki w Niebie The 1st", L"Gökyüzü Patikaları The 1st"); break;
 		// 31 は The 2nd。-31 は旧 MIDI パック（今は -40）。32 は The 3rd 予約。33-35: Daybreak / Daybreak II / beyond the Horizon
-		case 31:s = LL14(L"空の軌跡 The 2nd", L"Trails in the Sky The 2nd", L"Les Sentiers du Ciel The 2nd", L"Trails in the Sky The 2nd", L"Trails in the Sky The 2nd", L"하늘의 궤적 The 2nd", L"空之轨迹 The 2nd", L"Trails in the Sky The 2nd", L"Тропы в Небе The 2nd", L"Himmelsleitern The 2nd", L"Trails in the Sky The 2nd", L"Trails in the Sky The 2nd", L"Trails in the Sky The 2nd", L"Trails in the Sky The 2nd"); break;
-		case 32:s = LL14(L"空の軌跡 The 3rd", L"Trails in the Sky The 3rd", L"Les Sentiers du Ciel The 3rd", L"Trails in the Sky The 3rd", L"Trails in the Sky The 3rd", L"하늘의 궤적 The 3rd", L"空之轨迹 The 3rd", L"Trails in the Sky The 3rd", L"Тропы в Небе The 3rd", L"Himmelsleitern The 3rd", L"Trails in the Sky The 3rd", L"Trails in the Sky The 3rd", L"Trails in the Sky The 3rd", L"Trails in the Sky The 3rd"); break;
-		case 33:s = LL14(L"英雄伝説 黎の軌跡", L"The Legend of Heroes: Trails through Daybreak", L"The Legend of Heroes: Trails through Daybreak", L"The Legend of Heroes: Trails through Daybreak", L"The Legend of Heroes: Trails through Daybreak", L"영웅전설 여의 궤적", L"英雄传说 黎之轨迹", L"The Legend of Heroes: Trails through Daybreak", L"The Legend of Heroes: Trails through Daybreak", L"The Legend of Heroes: Trails through Daybreak", L"The Legend of Heroes: Trails through Daybreak", L"The Legend of Heroes: Trails through Daybreak", L"The Legend of Heroes: Trails through Daybreak", L"The Legend of Heroes: Trails through Daybreak"); break;
-		case 34:s = LL14(L"英雄伝説 黎の軌跡Ⅱ", L"The Legend of Heroes: Trails through Daybreak II", L"The Legend of Heroes: Trails through Daybreak II", L"The Legend of Heroes: Trails through Daybreak II", L"The Legend of Heroes: Trails through Daybreak II", L"영웅전설 여의 궤적 II", L"英雄传说 黎之轨迹Ⅱ", L"The Legend of Heroes: Trails through Daybreak II", L"The Legend of Heroes: Trails through Daybreak II", L"The Legend of Heroes: Trails through Daybreak II", L"The Legend of Heroes: Trails through Daybreak II", L"The Legend of Heroes: Trails through Daybreak II", L"The Legend of Heroes: Trails through Daybreak II", L"The Legend of Heroes: Trails through Daybreak II"); break;
-		case 35:s = LL14(L"英雄伝説 界の軌跡", L"The Legend of Heroes: Trails beyond the Horizon", L"The Legend of Heroes: Trails beyond the Horizon", L"The Legend of Heroes: Trails beyond the Horizon", L"The Legend of Heroes: Trails beyond the Horizon", L"영웅전설 계의 궤적", L"英雄传说 界之轨迹", L"The Legend of Heroes: Trails beyond the Horizon", L"The Legend of Heroes: Trails beyond the Horizon", L"The Legend of Heroes: Trails beyond the Horizon", L"The Legend of Heroes: Trails beyond the Horizon", L"The Legend of Heroes: Trails beyond the Horizon", L"The Legend of Heroes: Trails beyond the Horizon", L"The Legend of Heroes: Trails beyond the Horizon"); break;
-		case -6:s = LL14(L"閃Ⅲ,Ⅳ,創,零改,Ys9,YsX", L"CS III,IV,Reverie,Zero Kai,Ys9,YsX", L"CS III,IV,Reverie,Zero Kai,Ys9,YsX", L"CS III,IV,Reverie,Zero Kai,Ys9,YsX", L"CS III,IV,Reverie,Zero Kai,Ys9,YsX", L"섬 III,IV,창,영改,Ys9,YsX", L"闪III,IV,创,零改,Ys9,YsX", L"CS III,IV,Reverie,Zero Kai,Ys9,YsX", L"CS III,IV,Reverie,Zero Kai,Ys9,YsX", L"CS III,IV,Reverie,Zero Kai,Ys9,YsX", L"CS III,IV,Reverie,Zero Kai,Ys9,YsX", L"CS III,IV,Reverie,Zero Kai,Ys9,YsX", L"CS III,IV,Reverie,Zero Kai,Ys9,YsX", L"CS III,IV,Reverie,Zero Kai,Ys9,YsX"); break;
+		case 31:s = LL14(L"空の軌跡 The 2nd", L"Trails in the Sky The 2nd", L"Les Sentiers du Ciel The 2nd", L"I Sentieri del Cielo The 2nd", L"Senderos del Cielo The 2nd", L"하늘의 궤적 The 2nd", L"空之轨迹 The 2nd", L"مسارات السماء The 2nd", L"Тропы в Небе The 2nd", L"Himmelsleitern The 2nd", L"Trilhas no Céu The 2nd", L"Paden in de Hemel The 2nd", L"Szlaki w Niebie The 2nd", L"Gökyüzü Patikaları The 2nd"); break;
+		case 32:s = LL14(L"空の軌跡 The 3rd", L"Trails in the Sky The 3rd", L"Les Sentiers du Ciel The 3rd", L"I Sentieri del Cielo The 3rd", L"Senderos del Cielo The 3rd", L"하늘의 궤적 The 3rd", L"空之轨迹 The 3rd", L"مسارات السماء The 3rd", L"Тропы в Небе The 3rd", L"Himmelsleitern The 3rd", L"Trilhas no Céu The 3rd", L"Paden in de Hemel The 3rd", L"Szlaki w Niebie The 3rd", L"Gökyüzü Patikaları The 3rd"); break;
+		case 33:s = LL14(L"英雄伝説 黎の軌跡", L"The Legend of Heroes: Trails through Daybreak", L"Légende des Héros : Les Sentiers de l'Aube", L"La Leggenda degli Eroi: I Sentieri dell'Alba", L"La Leyenda de los Héroes: Senderos del Amanecer", L"영웅전설 여의 궤적", L"英雄传说 黎之轨迹", L"أسطورة الأبطال: مسارات الفجر", L"Легенда героев: Тропы рассвета", L"Die Legende der Helden: Pfade des Tagesanbruchs", L"A Lenda dos Heróis: Trilhas do Amanhecer", L"De Legende van de Helden: Paden van het Ochtendgloren", L"Legenda Bohaterów: Szlaki Świtu", L"Kahramanlar Efsanesi: Şafak Patikaları"); break;
+		case 34:s = LL14(L"英雄伝説 黎の軌跡Ⅱ", L"The Legend of Heroes: Trails through Daybreak II", L"Légende des Héros : Les Sentiers de l'Aube II", L"La Leggenda degli Eroi: I Sentieri dell'Alba II", L"La Leyenda de los Héroes: Senderos del Amanecer II", L"영웅전설 여의 궤적 II", L"英雄传说 黎之轨迹Ⅱ", L"أسطورة الأبطال: مسارات الفجر II", L"Легенда героев: Тропы рассвета II", L"Die Legende der Helden: Pfade des Tagesanbruchs II", L"A Lenda dos Heróis: Trilhas do Amanhecer II", L"De Legende van de Helden: Paden van het Ochtendgloren II", L"Legenda Bohaterów: Szlaki Świtu II", L"Kahramanlar Efsanesi: Şafak Patikaları II"); break;
+		case 35:s = LL14(L"英雄伝説 界の軌跡", L"The Legend of Heroes: Trails beyond the Horizon", L"Légende des Héros : Au-delà de l'Horizon", L"La Leggenda degli Eroi: Oltre l'Orizzonte", L"La Leyenda de los Héroes: Más Allá del Horizonte", L"영웅전설 계의 궤적", L"英雄传说 界之轨迹", L"أسطورة الأبطال: ما وراء الأفق", L"Легенда героев: Тропы за горизонтом", L"Die Legende der Helden: Jenseits des Horizonts", L"A Lenda dos Heróis: Além do Horizonte", L"De Legende van de Helden: Voorbij de Horizon", L"Legenda Bohaterów: Szlaki za Horyzontem", L"Kahramanlar Efsanesi: Ufuk Ötesi Patikalar"); break;
+		case -6:s = LL14(L"閃Ⅲ,Ⅳ,創,零改,Ys9,YsX", L"Cold Steel III,IV, Reverie, Zero Kai, Ys9, YsX", L"Acier III,IV, Rêverie, Zero Kai, Ys9, YsX", L"Acciaio III,IV, Reverie, Zero Kai, Ys9, YsX", L"Acero III,IV, Reverie, Zero Kai, Ys9, YsX", L"섬 III,IV, 창, 영改, Ys9, YsX", L"闪III,IV,创,零改, Ys9, YsX", L"الفولاذ III,IV, ريفيـري، زيرو كاي، Ys9, YsX", L"Холодная сталь III,IV, Грёзы, Zero Kai, Ys9, YsX", L"Cold Steel III,IV, Reverie, Zero Kai, Ys9, YsX", L"Aço III,IV, Reverie, Zero Kai, Ys9, YsX", L"Koud Staal III,IV, Reverie, Zero Kai, Ys9, YsX", L"Zimna Stal III,IV, Reverie, Zero Kai, Ys9, YsX", L"Soğuk Çelik III,IV, Reverie, Zero Kai, Ys9, YsX"); break;
 		case -11:s=LL14(L"月影のラプソディー", L"Lunacy of the Moon", L"Rhapsodie de l'ombre lunaire", L"Rapsodia dell'ombra lunare", L"Rapsodia de la sombra lunar", L"월영의 랩소디", L"月影狂想曲", L"رابسودي ظل القمر", L"Рапсодия лунной тени", L"Rhapsodie des Mondschatten", L"Rapsódia da sombra lunar", L"Rapsodie van de maanschaduw", L"Rapsodia księżycowego cienia", L"Ay gölgesinin rapsodisi");break;
 		case -12:s=LL14(L"西風の狂詩曲", L"Rhapsody of the West Wind", L"Rhapsodie du vent d'ouest", L"Rapsodia del vento d'ovest", L"Rapsodia del viento del oeste", L"서풍의 랩소디", L"西风狂想曲", L"نشيد الرياح الغربية", L"Рапсодия западного ветра", L"Rhapsodie des Westwinds", L"Rapsódia do vento oeste", L"Rapsodie van de westenwind", L"Rapsodia zachodniego wiatru", L"Batı rüzgarının rapsodisi");break;
 		case -13:s=LL14(L"アークトゥルス", L"Arcturus", L"Arcturus", L"Arcturus", L"Arcturus", L"아크투루스", L"阿尔克图斯", L"Arcturus", L"Arcturus", L"Arcturus", L"Arcturus", L"Arcturus", L"Arcturus", L"Arcturus");break;
-		case -14:s=LL14(L"幻想三国志1", L"Fantasia Sango 1", L"Fantasia Sango 1", L"Fantasia Sango 1", L"Fantasia Sango 1", L"환상삼국지 1", L"幻想三国志1", L"Fantasia Sango 1", L"Fantasia Sango 1", L"Fantasia Sango 1", L"Fantasia Sango 1", L"Fantasia Sango 1", L"Fantasia Sango 1", L"Fantasia Sango 1");break;
-		case -15:s=LL14(L"幻想三国志2", L"Fantasia Sango 2", L"Fantasia Sango 2", L"Fantasia Sango 2", L"Fantasia Sango 2", L"환상삼국지 2", L"幻想三国志2", L"Fantasia Sango 2", L"Fantasia Sango 2", L"Fantasia Sango 2", L"Fantasia Sango 2", L"Fantasia Sango 2", L"Fantasia Sango 2", L"Fantasia Sango 2");break;
+		case -14:s=LL14(L"幻想三国志1", L"Fantasia Sango 1", L"Fantasia des Trois Royaumes 1", L"Fantasia dei Tre Regni 1", L"Fantasía de los Tres Reinos 1", L"환상삼국지 1", L"幻想三国志1", L"فانتازيا الممالك الثلاث 1", L"Фантазия Троецарствия 1", L"Fantasia der Drei Reiche 1", L"Fantasia dos Três Reinos 1", L"Fantasia van de Drie Koninkrijken 1", L"Fantazja Trzech Królestw 1", L"Üç Krallık Fantezisi 1");break;
+		case -15:s=LL14(L"幻想三国志2", L"Fantasia Sango 2", L"Fantasia des Trois Royaumes 2", L"Fantasia dei Tre Regni 2", L"Fantasía de los Tres Reinos 2", L"환상삼국지 2", L"幻想三国志2", L"فانتازيا الممالك الثلاث 2", L"Фантазия Троецарствия 2", L"Fantasia der Drei Reiche 2", L"Fantasia dos Três Reinos 2", L"Fantasia van de Drie Koninkrijken 2", L"Fantazja Trzech Królestw 2", L"Üç Krallık Fantezisi 2");break;
 		case -3:
 			// KPI 再生。MIDI/プロジェクトは MID(KPI)。他拡張子は従来の「〜ファイル」。
 			ss = fol.Right(fol.GetLength() - fol.ReverseFind('.') - 1);
@@ -7613,7 +7613,7 @@ void CPlayList::Fol(CString fname)
 					if (ss.Mid(0, 3) == L"ed7" && fg == 1) {
 						switch (_ttoi(ss.Mid(2, 4))) {
 						case 7001:
-							a = LL14(L"零の軌跡", L"Trails from Zero", L"Trails from Zero", L"Trails from Zero", L"Trails from Zero", L"영의 궤적", L"零之轨迹", L"مسارات من الصفر", L"Тропы от Нуля", L"Trails from Zero", L"Trilhas do Zero", L"Trails from Zero", L"Trails from Zero", L"Sıfırdan İzler");
+							a = LL14(L"零の軌跡", L"Trails from Zero", L"Les Sentiers de Zéro", L"I Sentieri dello Zero", L"Senderos desde Zero", L"영의 궤적", L"零之轨迹", L"مسارات من الصفر", L"Тропы из Нуля", L"Pfade aus Zero", L"Trilhas de Zero", L"Paden van Zero", L"Szlaki Zera", L"Sıfır Patikaları");
 							break;
 						case 7002:
 							a = L"way of live -Opening Version-";
@@ -7661,7 +7661,7 @@ void CPlayList::Fol(CString fname)
 							a = L"Arc-en-ciel";
 							break;
 						case 7114:
-							a = LL14(L"黒月貿易公司", L"Heiyue Trading Company", L"Compagnie Heiyue", L"Heiyue Trading Company", L"Heiyue Trading Company", L"헤이위에 무역공사", L"黑月贸易公司", L"شركة هييو التجارية", L"Торговая Компания Хэйюэ", L"Heiyue Handelsgesellschaft", L"Heiyue Trading Company", L"Heiyue Trading Company", L"Heiyue Trading Company", L"Heiyue Trading Company");
+							a = LL14(L"黒月貿易公司", L"Heiyue Trading Company", L"Compagnie Heiyue", L"Compagnia Heiyue", L"Compañía Heiyue", L"흑월무역공사", L"黑月贸易公司", L"شركة هيه يوه التجارية", L"Торговая компания Хэйюэ", L"Handelsgesellschaft Heiyue", L"Companhia Heiyue", L"Handelscompagnie Heiyue", L"Kompania handlowa Heiyue", L"Heiyue Ticaret Şirketi");
 							break;
 						case 7116:
 							a = L"IGNIS";
@@ -7736,7 +7736,7 @@ void CPlayList::Fol(CString fname)
 							a = LL14(L"七耀の煌き", L"Septium Radiance", L"Éclat du Septium", L"Splendore del Septium", L"Resplandor del Septium", L"칠요의 광채", L"七曜之光辉", L"تألق السفيتيوم", L"Сияние Септиума", L"Septium-Glanz", L"Resplendor do Septium", L"Septium Glinstering", L"Blask Septium", L"Septium Işıltısı");
 							break;
 						case 7302:
-							a = LL14(L"ルバーチェ商会", L"Revache Trading Company", L"Compagnie Revache", L"Revache Trading Company", L"Revache Trading Company", L"르바체 상회", L"鲁巴切商会", L"شركة ريفاش التجارية", L"Торговая Компания Реваш", L"Revache Handelsgesellschaft", L"Revache Trading Company", L"Revache Trading Company", L"Revache Trading Company", L"Revache Ticaret Şirketi");
+							a = LL14(L"ルバーチェ商会", L"Revache Trading Company", L"Maison de commerce Revache", L"Società Revache", L"Compañía Revache", L"르바체 상회", L"卢巴切商会", L"شركة ريفاش التجارية", L"Торговый дом Реваш", L"Handelsgesellschaft Revache", L"Companhia Revache", L"Handelscompagnie Revache", L"Dom handlowy Revache", L"Revache Ticaret Şirketi");
 							break;
 						case 7303:
 							a = LL14(L"鳴るはずのない鐘", L"The Bell That Shouldn't Ring", L"La Cloche Qui Ne Devrait Pas Sonner", L"La Campana Che Non Dovrebbe Suonare", L"La Campana Que No Debería Sonar", L"울릴 리 없는 종", L"不该鸣起的钟声", L"الجرس الذي لا يجب أن يرن", L"Колокол, Который Не Должен Звонить", L"Die Glocke, die nicht läuten sollte", L"O Sino Que Não Deveria Tocar", L"De Klok Die Niet Zou Moeten Luiden", L"Dzwon, Który Nie Powinien Bić", L"Çalmaması Gereken Çan");
@@ -8095,7 +8095,7 @@ void CPlayList::Fol(CString fname)
 						a = LL14(L"癒しの我が家", L"Healing Home", L"Foyer Apaisant", L"Casa Guaritrice", L"Hogar Sanador", L"치유의 우리 집", L"治愈的家", L"المنزل الشافي", L"Исцеляющий Дом", L"Heilendes Zuhause", L"Lar Curador", L"Helend Thuis", L"Uzdrawiający Dom", L"İyileştirici Ev");
 						break;
 					case 8109:
-						a = LL14(L"ダイニングバー《F》", L"Dining Bar F", L"Bar-Restaurant F", L"Dining Bar F", L"Bar Comedor F", L"다이닝 바 《F》", L"餐厅酒吧《F》", L"بار الطعام F", L"Обеденный Бар F", L"Dining Bar F", L"Bar Restaurante F", L"Dining Bar F", L"Bar Restauracyjny F", L"Yemek Barı F");
+						a = LL14(L"ダイニングバー《F》", L"Dining Bar F", L"Bar-restaurant F", L"Dining Bar F", L"Bar restaurante F", L"다이닝바 《F》", L"餐酒吧《F》", L"بار الطعام F", L"Бар-ресторан F", L"Dining Bar F", L"Bar-restaurante F", L"Diningbar F", L"Bar restauracyjny F", L"Yemek barı F");
 						break;
 					case 8110:
 						a = LL14(L"常在戦場の気概", L"Ever-Present War Spirit", L"Esprit de Guerre Omniprésent", L"Spirito di Guerra Onnipresente", L"Espíritu de Guerra Omnipresente", L"상재전장의 기개", L"常在战场的气概", L"روح الحرب الدائمة", L"Вечный Боевой Дух", L"Allgegenwärtiger Kriegsgeist", L"Espírito de Guerra Onipresente", L"Altijd Aanwezige Oorlogsgeest", L"Wszechobecny Duch Wojenny", L"Her Zaman Savaş Ruhu");
@@ -8962,17 +8962,17 @@ void CPlayList::Fol(CString fname)
 									L"steam版 空の軌跡 %s bgm2.pac",
 									L"Steam Trails in the Sky %s bgm2.pac",
 									L"Steam Les Sentiers du Ciel %s bgm2.pac",
-									L"Steam Trails in the Sky %s bgm2.pac",
-									L"Steam Trails in the Sky %s bgm2.pac",
+									L"Steam I Sentieri del Cielo %s bgm2.pac",
+									L"Steam Senderos del Cielo %s bgm2.pac",
 									L"Steam 하늘의 궤적 %s bgm2.pac",
 									L"Steam 空之轨迹 %s bgm2.pac",
-									L"Steam Trails in the Sky %s bgm2.pac",
+									L"Steam مسارات السماء %s bgm2.pac",
 									L"Steam Тропы в Небе %s bgm2.pac",
 									L"Steam Himmelsleitern %s bgm2.pac",
-									L"Steam Trails in the Sky %s bgm2.pac",
-									L"Steam Trails in the Sky %s bgm2.pac",
-									L"Steam Trails in the Sky %s bgm2.pac",
-									L"Steam Trails in the Sky %s bgm2.pac"
+									L"Steam Trilhas no Céu %s bgm2.pac",
+									L"Steam Paden in de Hemel %s bgm2.pac",
+									L"Steam Szlaki w Niebie %s bgm2.pac",
+									L"Steam Gökyüzü Patikaları %s bgm2.pac"
 								), sky2 ? L"2nd" : L"1st");
 								wcscpy(p.art, artSky);
 								wcscpy(p.alb, LL14(
@@ -8998,17 +8998,17 @@ void CPlayList::Fol(CString fname)
 									L"steam版 空の軌跡 %s bgm3.pac",
 									L"Steam Trails in the Sky %s bgm3.pac",
 									L"Steam Les Sentiers du Ciel %s bgm3.pac",
-									L"Steam Trails in the Sky %s bgm3.pac",
-									L"Steam Trails in the Sky %s bgm3.pac",
+									L"Steam I Sentieri del Cielo %s bgm3.pac",
+									L"Steam Senderos del Cielo %s bgm3.pac",
 									L"Steam 하늘의 궤적 %s bgm3.pac",
 									L"Steam 空之轨迹 %s bgm3.pac",
-									L"Steam Trails in the Sky %s bgm3.pac",
+									L"Steam مسارات السماء %s bgm3.pac",
 									L"Steam Тропы в Небе %s bgm3.pac",
 									L"Steam Himmelsleitern %s bgm3.pac",
-									L"Steam Trails in the Sky %s bgm3.pac",
-									L"Steam Trails in the Sky %s bgm3.pac",
-									L"Steam Trails in the Sky %s bgm3.pac",
-									L"Steam Trails in the Sky %s bgm3.pac"
+									L"Steam Trilhas no Céu %s bgm3.pac",
+									L"Steam Paden in de Hemel %s bgm3.pac",
+									L"Steam Szlaki w Niebie %s bgm3.pac",
+									L"Steam Gökyüzü Patikaları %s bgm3.pac"
 								), sky2 ? L"2nd" : L"1st");
 								wcscpy(p.art, artSky);
 								wcscpy(p.alb, LL14(
@@ -9176,8 +9176,8 @@ void CPlayList::Fol(CString fname)
 						p.sub = sky2 ? 31 : 30;
 						p.loop1 = p.loop2 = 0;
 						_tcsncpy_s(p.art, sky2
-							? CString(LL14(L"空の軌跡 The 2nd", L"Trails in the Sky The 2nd", L"Les Sentiers du Ciel The 2nd", L"Trails in the Sky The 2nd", L"Trails in the Sky The 2nd", L"하늘의 궤적 The 2nd", L"空之轨迹 The 2nd", L"Trails in the Sky The 2nd", L"Тропы в Небе The 2nd", L"Himmelsleitern The 2nd", L"Trails in the Sky The 2nd", L"Trails in the Sky The 2nd", L"Trails in the Sky The 2nd", L"Trails in the Sky The 2nd"))
-							: CString(LL14(L"空の軌跡 The 1st", L"Trails in the Sky The 1st", L"Les Sentiers du Ciel The 1st", L"Trails in the Sky The 1st", L"Trails in the Sky The 1st", L"하늘의 궤적 The 1st", L"空之轨迹 The 1st", L"Trails in the Sky The 1st", L"Тропы в Небе The 1st", L"Himmelsleitern The 1st", L"Trails in the Sky The 1st", L"Trails in the Sky The 1st", L"Trails in the Sky The 1st", L"Trails in the Sky The 1st")),
+							? CString(LL14(L"空の軌跡 The 2nd", L"Trails in the Sky The 2nd", L"Les Sentiers du Ciel The 2nd", L"I Sentieri del Cielo The 2nd", L"Senderos del Cielo The 2nd", L"하늘의 궤적 The 2nd", L"空之轨迹 The 2nd", L"مسارات السماء The 2nd", L"Тропы в Небе The 2nd", L"Himmelsleitern The 2nd", L"Trilhas no Céu The 2nd", L"Paden in de Hemel The 2nd", L"Szlaki w Niebie The 2nd", L"Gökyüzü Patikaları The 2nd"))
+							: CString(LL14(L"空の軌跡 The 1st", L"Trails in the Sky The 1st", L"Les Sentiers du Ciel The 1st", L"I Sentieri del Cielo The 1st", L"Senderos del Cielo The 1st", L"하늘의 궤적 The 1st", L"空之轨迹 The 1st", L"مسارات السماء The 1st", L"Тропы в Небе The 1st", L"Himmelsleitern The 1st", L"Trilhas no Céu The 1st", L"Paden in de Hemel The 1st", L"Szlaki w Niebie The 1st", L"Gökyüzü Patikaları The 1st")),
 							_TRUNCATE);
 						CString alb;
 						alb.Format(LL14(L"動画 %s", L"Movie %s", L"Vidéo %s", L"Video %s", L"Vídeo %s", L"동영상 %s", L"视频 %s", L"فيديو %s", L"Видео %s", L"Video %s", L"Vídeo %s", L"Video %s", L"Wideo %s", L"Video %s"), (LPCTSTR)pacFt);
@@ -9234,7 +9234,7 @@ void CPlayList::Fol(CString fname)
 						a = L"Operation SANDRAS"; fff = 1;
 					}
 					else if (ft == L"y_act_e002_s1.opus") {
-						a = LL14(L"Operation SANDRAS(重低音)", L"Operation SANDRAS (Bass Boost)", L"Operation SANDRAS (Renfort graves)", L"Operation SANDRAS (Rinforzo bassi)", L"Operation SANDRAS (Refuerzo graves)", L"Operation SANDRAS (저음 강조)", L"Operation SANDRAS (重低音)", L"Operation SANDRAS (تعزيز الجهير)", L"Operation SANDRAS (Усиление низких)", L"Operation SANDRAS (Bassverstärkung)", L"Operation SANDRAS (Reforço graves)", L"Operation SANDRAS (Basversterking)", L"Operation SANDRAS (Wzmocnienie basów)", L"Operation SANDRAS (Bas güçlendirme)");
+						a = LL14(L"Operation SANDRAS(重低音)", L"Operation SANDRAS (Bass Boost)", L"Opération SANDRAS (Renfort graves)", L"Operation SANDRAS (Rinforzo bassi)", L"Operation SANDRAS (Refuerzo graves)", L"Operation SANDRAS (저음 강조)", L"Operation SANDRAS (重低音)", L"Operation SANDRAS (تعزيز الجهير)", L"Operation SANDRAS (Усиление низких)", L"Operation SANDRAS (Bassverstärkung)", L"Operation SANDRAS (Reforço graves)", L"Operation SANDRAS (Basversterking)", L"Operation SANDRAS (Wzmocnienie basów)", L"Operation SANDRAS (Bas güçlendirme)");
 						fff = 1;
 					}
 					else if (ft == L"y_b100.opus") {
@@ -10024,7 +10024,7 @@ void CPlayList::Fol(CString fname)
 							a = LL14(L"目の前にいる貴方へ", L"To You Standing Before Me", L"À toi devant moi", L"A te che stai davanti a me", L"A ti que estás frente a mí", L"눈앞의 당신에게", L"致眼前的你", L"إليك الواقف أمامي", L"Тебе, стоящему передо мной", L"An dich, der vor mir steht", L"A você diante de mim", L"Aan jou die voor mij staat", L"Do ciebie stojącego przede mną", L"Karşımdaki Sana"); fff = 1;
 						}
 						if (fff == 0 && ft == L"ed95100.opus") {
-							a = LL14(L"交差する意志", L"Crossing Wills", L"Volontés qui se croisent", L"Volontà che si incrociano", L"Voluntades que se cruzan", L"교차하는 의지", L"交错的意志", L"إرادات متقاطعة", L"Пересекающиеся воли", L"Kreuzende Willen", L"Vontades que se cruzam", L"Kruisende wilskrachten", L"Krzyżujące się wole", L"Kesişen İradeler"); fff = 1;
+							a = LL14(L"交差する意志", L"Crossing Wills", L"Volontés qui se croisént", L"Volontà che si incrociano", L"Voluntades que se cruzan", L"교차하는 의지", L"交错的意志", L"إرادات متقاطعة", L"Пересекающиеся воли", L"Kreuzende Willen", L"Vontades que se cruzam", L"Kruisende wilskrachten", L"Krzyżujące się wole", L"Kesişen İradeler"); fff = 1;
 						}
 						if (fff == 0 && ft == L"ed95101.opus") {
 							a = L"Dies irae -juncture of the dawn-"; fff = 1;
@@ -10775,7 +10775,7 @@ void CPlayList::Fol(CString fname)
 							a = LL14(L"目の前にいる貴方へ", L"To You Standing Before Me", L"À toi devant moi", L"A te che stai davanti a me", L"A ti que estás frente a mí", L"눈앞의 당신에게", L"致眼前的你", L"إليك الواقف أمامي", L"Тебе, стоящему передо мной", L"An dich, der vor mir steht", L"A você diante de mim", L"Aan jou die voor mij staat", L"Do ciebie stojącego przede mną", L"Karşımdaki Sana"); fff = 1;
 						}
 						if (fff == 0 && ft == L"ed95100.opus") {
-							a = LL14(L"交差する意志", L"Crossing Wills", L"Volontés qui se croisent", L"Volontà che si incrociano", L"Voluntades que se cruzan", L"교차하는 의지", L"交错的意志", L"إرادات متقاطعة", L"Пересекающиеся воли", L"Kreuzende Willen", L"Vontades que se cruzam", L"Kruisende wilskrachten", L"Krzyżujące się wole", L"Kesişen İradeler"); fff = 1;
+							a = LL14(L"交差する意志", L"Crossing Wills", L"Volontés qui se croisént", L"Volontà che si incrociano", L"Voluntades que se cruzan", L"교차하는 의지", L"交错的意志", L"إرادات متقاطعة", L"Пересекающиеся воли", L"Kreuzende Willen", L"Vontades que se cruzam", L"Kruisende wilskrachten", L"Krzyżujące się wole", L"Kesişen İradeler"); fff = 1;
 						}
 						if (fff == 0 && ft == L"ed95101.opus") {
 							a = L"Dies irae -juncture of the dawn-"; fff = 1;
@@ -11618,7 +11618,7 @@ if (fff == 0)
 								a = LL14(L"黎明の鐘", L"Bell of Dawn", L"Cloche de l'aube", L"Campana dell'alba", L"Campana del alba", L"여명의 종", L"黎明之鐘", L"جرس الفجر", L"Колокол рассвета", L"Glocke der Dämmerung", L"Sino da aurora", L"Klok van de dageraad", L"Dzwon świtu", L"Şafak Canı");
 								break;
 							case 81018:
-								a = LL14(L"レメディファンタジア -仲間とともに-", L"Remedi Fantasia -With Comrades-", L"Remedi Fantasia -Avec des camarades-", L"Remedi Fantasia -Con i compagni-", L"Remedi Fantasia -Con camaradas-", L"레메디 판타지아 ~동료와 함께~", L"Remedi Fantasia -與夥伴一起-", L"ريميدي فانتازيا -مع الرفاق-", L"Remedi Fantasia -С товарищами-", L"Remedi Fantasia -Mit Kameraden-", L"Remedi Fantasia -Com camaradas-", L"Remedi Fantasia -Met kameraden-", L"Remedi Fantasia -Z towarzyszami-", L"Remedi Fantasia -Yoldaşlarla-");
+								a = LL14(L"レメディファンタジア -仲間とともに-", L"Remedi Fantasia -With Comrades-", L"Remedi Fantasia -Avec des camarades-", L"Remedi Fantasia -Con i compagni-", L"Remedi Fantasia -Con cámaradas-", L"레메디 판타지아 ~동료와 함께~", L"Remedi Fantasia -與夥伴一起-", L"ريميدي فانتازيا -مع الرفاق-", L"Remedi Fantasia -С товарищами-", L"Remedi Fantasia -Mit Kameraden-", L"Remedi Fantasia -Com camaradas-", L"Remedi Fantasia -Met kameraden-", L"Remedi Fantasia -Z towarzyszami-", L"Remedi Fantasia -Yoldaşlarla-");
 								break;
 							case 81019:
 								a = "Slight Suspicion";
@@ -13154,7 +13154,7 @@ void CemuWarnUnsupported()
 		L"غير مدعوم بعد.",
 		L"Пока не поддерживается.",
 		L"Noch nicht unterstuetzt.",
-		L"Ainda nao suportado.",
+		L"Ainda não suportado.",
 		L"Nog niet ondersteund.",
 		L"Jeszcze nieobslugiwane.",
 		L"Henuz desteklenmiyor."), MB_ICONINFORMATION);
@@ -15930,7 +15930,7 @@ void CPlayList::OnBnClickedButton3()
 						L"Ja existe uma playlist com o mesmo nome.",
 						L"Er bestaat al een playlist met dezelfde naam.",
 						L"Playlist o tej nazwie juz istnieje.",
-						L"Ayni isimde bir calma listesi zaten var."),
+						L"Ayni isimde bir çalma listesi zaten var."),
 						MB_ICONWARNING | MB_OK);
 					return;
 				}

@@ -1,0 +1,71 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .mpsmv — różnice wobec .mpw2</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Spis treści</a></div>
+<div class="langbar"><a href="../ja/sasami-mpsmv.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpsmv.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpsmv.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpsmv.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpsmv.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mpsmv.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mpsmv.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mpsmv.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mpsmv.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mpsmv.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpsmv.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mpsmv.htm">Nederlands</a> &nbsp;|&nbsp; <b>Polski</b> &nbsp;|&nbsp; <a href="../tr/sasami-mpsmv.htm">Türkçe</a></div>
+
+<h1>SASAMI .mpsmv — różnice wobec .mpw2</h1>
+
+<p class="lead">Treść MIDI .mpsmv to <a href="sasami-mpw2.htm">.mpw2</a> (czyli polecenia <a href="sasami-mpy.htm">.mpy</a>). Na końcu pliku jest przyczepa MPW3, a host kładzie VST takie jak HALion na partie. To nie fmmidi wewnątrz KPI, tylko ta sama droga co <a href="vst-midi.htm">Odtwarzanie .mid przez VST</a> w programie.</p>
+<h2>Przyczepa MPW3</h2>
+<p>Zaraz po treści MIDI magia <code>MPW3</code>, potem u32 wersji (1 albo 2). Dalej 32 partie.</p>
+<table class="grid">
+<tr><th>Kolumna</th><th>Wielkość</th><th>Treść</th></tr>
+<tr><td>Ścieżka</td><td>520 bajtów</td><td>Ścieżka VST odpowiadająca UTF-16. <code>@VST"…"</code> / Tone partytury.</td></tr>
+<tr><td>prog / msb / lsb / forceCh</td><td>Po 4 bajty</td><td><code>@PROG</code> <code>@BANK</code>. forceCh utrwala rzeczywisty kanał MIDI.</td></tr>
+<tr><td>compLen + blob</td><td>4 plus zmienna</td><td>Pełny stan. <code>@VSTSTATEB64</code> (ciąg dalszy to <code>@VSTSTATEB64+</code>).</td></tr>
+<tr><td>ctrlLen + blob</td><td>4 plus zmienna</td><td>Tylko parametry. <code>@VSTCTRLB64</code>.</td></tr>
+</table>
+<p>Gdy wersja jest 2 albo wyższa i są makra, za przyczepą stoi <code>MACR</code> plus liczba, nazwa 64 wchar, długość treści i treść. <code>@MACRO name ｛…｝</code> / <code>@CALL name</code>.</p>
+<h2>Insert FX</h2>
+<p><code>@VSTFX slot "path"</code> i <code>@VSTFXSTATEB64 slot</code>. Insert FX partytury. Program kładzie to na łańcuch VST partii (obszar rozszerzenia przyczepy).</p>
+<h2>Polecenia, które Composer zmienia po stronie treści</h2>
+<table class="grid">
+<tr><th>Composer</th><th>.mpy/.mpw2</th><th>.mpsmv</th></tr>
+<tr><td><code>@CC n,v</code></td><td>Robi format .mpsmv</td><td>Zostaje cmd41</td></tr>
+<tr><td><code>@MOD @SOFT @SOST @REV @CHO</code></td><td>Robi format .mpsmv</td><td>cmd41 (CC1/67/66/91/93). Nie spada do klasycznych cmd6/17/18</td></tr>
+<tr><td><code>@SVIB @STREM @SPAN</code></td><td>Rozdrobnienie na wysokość i podobne</td><td>To samo rozdrobnienie (cmd46 nie wychodzi)</td></tr>
+<tr><td><code>@SPORTA</code></td><td>Rozdrobnienie</td><td>To samo rozdrobnienie (cmd47 nie wychodzi)</td></tr>
+<tr><td><code>｛:n … ｝:</code></td><td>Rozwinięcie tekstu</td><td>Natywne cmd23/24 (bez rozwijania)</td></tr>
+<tr><td><code>@METER</code> / <code>@TS</code></td><td>Format .mpsmv</td><td>Do siatki partytury (to nie polecenie strumienia)</td></tr>
+<tr><td>Rodzina <code>@VST</code></td><td>Format się zmienia</td><td>Do przyczepy</td></tr>
+<tr><td><code>@MACRO</code> / <code>@CALL</code></td><td>Format się zmienia</td><td>Stopka MACR. Wywołanie da się rozwinąć przy kompilacji</td></tr>
+</table>
+<h2>Kiedy Composer wybiera .mpsmv</h2>
+<ul>
+<li>Jest <code>@VST</code>, <code>@VSTSTATEB64</code>, <code>@VSTCTRLB64</code> albo <code>@VSTFX</code>.</li>
+<li><code>@METER</code> / <code>@TS</code>。</li>
+<li><code>@MACRO</code> / <code>@CALL</code>。</li>
+<li>Jest <code>@CC</code> / <code>@MOD</code> / <code>@SOFT</code> / <code>@SOST</code> / <code>@REV</code> / <code>@CHO</code> (oraz aliasy CHORUS/REVERB).</li>
+<li>W tekście jest natywne <code>｛:</code>.</li>
+<li>W Tone partytury jest ścieżka VST.</li>
+</ul>
+<h2>Droga odtwarzania</h2>
+<p>Program czyta przyczepę, otwiera VST każdej partii i posyła do niej nuty odpowiadające SMF. Nie robi z tego fortepianu GM mappera MIDI. Podmiana <code>kbsasami.vst</code> i raira=1 służy midPlayPrefer na liście (fmmidi KPI albo host VST).</p>
+<h2>B64 w interfejsie tekstu</h2>
+<p>Długie <code>@VSTSTATEB64</code> da się pokazać skrócone przez „Zwiń B64”. Przy zapisie i kompilacji wraca pełny wiersz.</p>
+<div class="tip"><span class="label">Wskazówka</span>
+<p>Słownik numerów poleceń to <a href="sasami-mpy.htm">Całość .mpy</a>, zagnieżdżenie i 64 kanały to <a href="sasami-mpw2.htm">.mpw2</a>, a ta strona to tylko przyczepa i rodzina „bez rozwijania”.</p>
+</div>
+<div class="note"><span class="label">Uwaga</span>
+<p>Tymczasowa nazwa pliku podglądu to na przykład <code>ogg_sasami_score.mpsmv</code>. Skasuj, jeśli nie chcesz zostawiać jej na liście.</p>
+</div>
+<div class="related"><span class="label">Zobacz też</span><ul><li><a href="sasami-composer.htm">Kompozytor „Sasami☆Mi”</a></li><li><a href="sasami-fpy.htm">Polecenia SASAMI .fpy (wszystkie)</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — różnice wobec .fpy</a></li><li><a href="sasami-mpy.htm">Polecenia SASAMI .mpy (wszystkie)</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — różnice wobec .mpy</a></li><li><a href="kpi.htm">Dodawanie formatów wtyczkami KPI</a></li><li><a href="formats.htm">Obsługiwane formaty i tytuły</a></li><li><a href="midi-monitor.htm">Monitor FM/MIDI</a></li><li><a href="vst-midi.htm">Odtwarzanie .mid brzmieniem VST</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Wstecz: <a href="sasami-mpw2.htm">SASAMI .mpw2 — różnice wobec .mpy</a></span>
+<span class="next">Dalej: <a href="games.htm">Zabawy w dodatkach</a> &#187;</span>
+<span class="up"><a href="index.htm">Spis treści</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Odtwarzacz „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

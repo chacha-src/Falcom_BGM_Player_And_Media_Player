@@ -564,8 +564,8 @@ BEGIN
     DEFPUSHBUTTON   "OK",IDOK,320,7,50,14,WS_GROUP
     LTEXT           "スタティック",IDC_STATICin,40,34,330,8
     LTEXT           "スタティック",IDC_STATICin2,40,46,330,8
-    EDITTEXT        IDC_STATICin3,40,58,330,28,ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL | NOT WS_TABSTOP
-    LTEXT           "",IDC_ABOUT_PERF,7,90,366,310,SS_NOTIFY
+    EDITTEXT        IDC_STATICin3,7,58,366,48,ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL | NOT WS_TABSTOP
+    LTEXT           "",IDC_ABOUT_PERF,7,110,366,290,SS_NOTIFY
     LTEXT           "http://ppp.oohara.jp/",IDC_Link,40,404,330,8,SS_NOTIFY
 END
 
@@ -658,12 +658,12 @@ BEGIN
     PUSHBUTTON      "三国志2",IDC_BUTTON54,170,206,33,14
     PUSHBUTTON      "プレイリスト",IDC_BUTTON57,7,238,41,14
     PUSHBUTTON      "ジャケ",IDC_BUTTON58,99,238,31,14,WS_DISABLED
-    LTEXT           "　",IDC_STATIC_OS,7,266,203,8,SS_NOTIFY
+    LTEXT           "　",IDC_STATIC_OS,7,266,402,10,SS_NOTIFY
     RTEXT           "拡張音量",IDC_STATICaaac,102,81,28,8
     CONTROL         "",IDC_SLIDER4,"msctls_trackbar32",TBS_BOTH | TBS_NOTICKS | WS_TABSTOP,133,81,58,12
     RTEXT           "100.0",IDC_STATICds2,185,82,22,8
-    LTEXT           "　",IDC_STATIC_OS2,7,275,203,8,SS_NOTIFY
-    LTEXT           "　",IDC_STATIC_OS3,7,284,203,8,SS_NOTIFY
+    LTEXT           "　",IDC_STATIC_OS2,7,276,402,10,SS_NOTIFY
+    LTEXT           "　",IDC_STATIC_OS3,7,286,402,10,SS_NOTIFY
     LTEXT           "　",IDC_STATIC_LRC,7,299,138,8,SS_NOTIFY
     RTEXT           "テンポ",IDC_STATIC_t,102,94,28,8
     CONTROL         "",IDC_SLIDER7,"msctls_trackbar32",TBS_BOTH | TBS_NOTICKS | WS_TABSTOP,133,94,58,12
@@ -3243,6 +3243,9 @@ END
 //
 // Version
 //
+// 言語ブロックは LL14 と同じ 14 言語。各 BLOCK の VALUE 名は必ず同じ集合・同じ順。
+// （欠けると Visual Studio のバージョン リソース編集がエラーになる）
+// charset 1200 = Unicode。VarFileInfo の Translation は下の BLOCK と対で揃える。
 
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION 0,9,1,1800
@@ -3261,21 +3264,190 @@ BEGIN
     BEGIN
         BLOCK "041104b0"
         BEGIN
-            VALUE "Comments", "Falcom BGM Player & Media Player raira"
+            VALUE "Comments", "ファルコム BGM プレイヤー & メディアプレイヤ「らいら」 & タクティクスシミュレーションRPG「らいらX - シクロネーションムートス」"
             VALUE "CompanyName", "Pre Prayer Power Soft"
-            VALUE "FileDescription", "Falcom BGM Player & Media Player Ver 0.9a Rel.2026.12.05 v1800"
+            VALUE "FileDescription", "ファルコム BGM プレイヤー & メディアプレイヤ「らいら」 Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
             VALUE "FileVersion", "0.9.1.1800"
-            VALUE "InternalName", "ogg YS/ED bgm"
-            VALUE "LegalCopyright", "Copyright (C) 2026.12.05"
-            VALUE "LegalTrademarks", "Pre Prayer Power Soft"
+            VALUE "InternalName", "ファルコム BGM プレイヤー & メディアプレイヤ「らいら」 & タクティクスシミュレーションRPG「らいらX - シクロネーションムートス」"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
             VALUE "OriginalFilename", "oggYSEDbgm_uni_avx2.exe"
-            VALUE "ProductName", "Falcom BGM Player & Media Player raira"
-            VALUE "ProductVersion", "1, 0, 0, 1"
+            VALUE "ProductName", "ファルコム BGM プレイヤー & メディアプレイヤ「らいら」 & タクティクスシミュレーションRPG「らいらX - シクロネーションムートス」 & 付属ツール & さまざまなおまけゲーム類"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "Comments", "Falcom BGM Player & Media Player ""Raira"" & tactics simulation RPG ""Raira X - Cyclonation Mootos"""
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Falcom BGM Player & Media Player ""Raira"" Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "InternalName", "Falcom BGM Player & Media Player ""Raira"" & tactics simulation RPG ""Raira X - Cyclonation Mootos"""
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+            VALUE "OriginalFilename", "oggYSEDbgm_uni_avx2.exe"
+            VALUE "ProductName", "Falcom BGM Player & Media Player ""Raira"" & tactics simulation RPG ""Raira X - Cyclonation Mootos"" & bundled tools & bonus games"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "040c04b0"
+        BEGIN
+            VALUE "Comments", "Lecteur BGM Falcom et lecteur multimédia « Raira » & RPG tactique de simulation « Raira X - Cyclonation Mootos »"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Lecteur BGM Falcom et lecteur multimédia « Raira » Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "InternalName", "Lecteur BGM Falcom et lecteur multimédia « Raira » & RPG tactique de simulation « Raira X - Cyclonation Mootos »"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+            VALUE "OriginalFilename", "oggYSEDbgm_uni_avx2.exe"
+            VALUE "ProductName", "Lecteur BGM Falcom et lecteur multimédia « Raira » & RPG tactique de simulation « Raira X - Cyclonation Mootos » & outils inclus et mini-jeux"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "041004b0"
+        BEGIN
+            VALUE "Comments", "Lettore BGM Falcom e lettore multimediale ""Raira"" & RPG tattico di simulazione ""Raira X - Cyclonation Mootos"""
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Lettore BGM Falcom e lettore multimediale ""Raira"" Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "InternalName", "Lettore BGM Falcom e lettore multimediale ""Raira"" & RPG tattico di simulazione ""Raira X - Cyclonation Mootos"""
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+            VALUE "OriginalFilename", "oggYSEDbgm_uni_avx2.exe"
+            VALUE "ProductName", "Lettore BGM Falcom e lettore multimediale ""Raira"" & RPG tattico di simulazione ""Raira X - Cyclonation Mootos"" & strumenti in dotazione e minigiochi"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "040a04b0"
+        BEGIN
+            VALUE "Comments", "Reproductor BGM Falcom y reproductor multimedia ""Raira"" & SRPG táctico ""Raira X - Cyclonation Mootos"""
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Reproductor BGM Falcom y reproductor multimedia ""Raira"" Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "InternalName", "Reproductor BGM Falcom y reproductor multimedia ""Raira"" & SRPG táctico ""Raira X - Cyclonation Mootos"""
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+            VALUE "OriginalFilename", "oggYSEDbgm_uni_avx2.exe"
+            VALUE "ProductName", "Reproductor BGM Falcom y reproductor multimedia ""Raira"" & SRPG táctico ""Raira X - Cyclonation Mootos"" & herramientas incluidas y minijuegos"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "041204b0"
+        BEGIN
+            VALUE "Comments", "Falcom BGM 플레이어 & 미디어 플레이어 「라이라」 & 택틱스 시뮬레이션 RPG 「라이라 X - 사이클로네이션 무토스」"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Falcom BGM 플레이어 & 미디어 플레이어 「라이라」 Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "InternalName", "Falcom BGM 플레이어 & 미디어 플레이어 「라이라」 & 택틱스 시뮬레이션 RPG 「라이라 X - 사이클로네이션 무토스」"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+            VALUE "OriginalFilename", "oggYSEDbgm_uni_avx2.exe"
+            VALUE "ProductName", "Falcom BGM 플레이어 & 미디어 플레이어 「라이라」 & 택틱스 시뮬레이션 RPG 「라이라 X - 사이클로네이션 무토스」 & 부가 도구 & 보너스 게임"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "Comments", "Falcom BGM 播放器与媒体播放器「莱拉」 & 战棋模拟 RPG「莱拉X - 环旋穆托斯」"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Falcom BGM 播放器与媒体播放器「莱拉」 Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "InternalName", "Falcom BGM 播放器与媒体播放器「莱拉」 & 战棋模拟 RPG「莱拉X - 环旋穆托斯」"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+            VALUE "OriginalFilename", "oggYSEDbgm_uni_avx2.exe"
+            VALUE "ProductName", "Falcom BGM 播放器与媒体播放器「莱拉」 & 战棋模拟 RPG「莱拉X - 环旋穆托斯」 & 附带工具及各种附赠游戏"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "040104b0"
+        BEGIN
+            VALUE "Comments", "مشغل BGM من Falcom ومشغل الوسائط ""رايرا"" ولعبة تقمص أدوار تكتيكية ""رايرا X - سيكلونيشن موتوس"""
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "مشغل BGM من Falcom ومشغل الوسائط ""رايرا"" Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "InternalName", "مشغل BGM من Falcom ومشغل الوسائط ""رايرا"" ولعبة تقمص أدوار تكتيكية ""رايرا X - سيكلونيشن موتوس"""
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+            VALUE "OriginalFilename", "oggYSEDbgm_uni_avx2.exe"
+            VALUE "ProductName", "مشغل BGM من Falcom ومشغل الوسائط ""رايرا"" ولعبة تقمص أدوار تكتيكية ""رايرا X - سيكلونيشن موتوس"" وأدوات مرفقة وألعاب إضافية"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "041904b0"
+        BEGIN
+            VALUE "Comments", "Проигрыватель BGM Falcom и медиаплеер «Райра» и тактическая симуляция RPG «Райра X - Циклонейшн Мутос»"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Проигрыватель BGM Falcom и медиаплеер «Райра» Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "InternalName", "Проигрыватель BGM Falcom и медиаплеер «Райра» и тактическая симуляция RPG «Райра X - Циклонейшн Мутос»"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+            VALUE "OriginalFilename", "oggYSEDbgm_uni_avx2.exe"
+            VALUE "ProductName", "Проигрыватель BGM Falcom и медиаплеер «Райра» и тактическая симуляция RPG «Райра X - Циклонейшн Мутос» и прилагаемые инструменты и бонусные игры"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "040704b0"
+        BEGIN
+            VALUE "Comments", "Falcom-BGM-Player und Mediaplayer „Raira“ & Taktik-Simulations-RPG „Raira X - Cyclonation Mootos“"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Falcom-BGM-Player und Mediaplayer „Raira“ Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "InternalName", "Falcom-BGM-Player und Mediaplayer „Raira“ & Taktik-Simulations-RPG „Raira X - Cyclonation Mootos“"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+            VALUE "OriginalFilename", "oggYSEDbgm_uni_avx2.exe"
+            VALUE "ProductName", "Falcom-BGM-Player und Mediaplayer „Raira“ & Taktik-Simulations-RPG „Raira X - Cyclonation Mootos“ & mitgelieferte Werkzeuge und Bonusspiele"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "041604b0"
+        BEGIN
+            VALUE "Comments", "Reprodutor BGM Falcom e reprodutor de mídia ""Raira"" & RPG tático de simulação ""Raira X - Cyclonation Mootos"""
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Reprodutor BGM Falcom e reprodutor de mídia ""Raira"" Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "InternalName", "Reprodutor BGM Falcom e reprodutor de mídia ""Raira"" & RPG tático de simulação ""Raira X - Cyclonation Mootos"""
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+            VALUE "OriginalFilename", "oggYSEDbgm_uni_avx2.exe"
+            VALUE "ProductName", "Reprodutor BGM Falcom e reprodutor de mídia ""Raira"" & RPG tático de simulação ""Raira X - Cyclonation Mootos"" & ferramentas inclusas e jogos extras"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "041304b0"
+        BEGIN
+            VALUE "Comments", "Falcom-BGM-speler en mediaspeler ""Raira"" & tactische simulatie-RPG ""Raira X - Cyclonation Mootos"""
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Falcom-BGM-speler en mediaspeler ""Raira"" Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "InternalName", "Falcom-BGM-speler en mediaspeler ""Raira"" & tactische simulatie-RPG ""Raira X - Cyclonation Mootos"""
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+            VALUE "OriginalFilename", "oggYSEDbgm_uni_avx2.exe"
+            VALUE "ProductName", "Falcom-BGM-speler en mediaspeler ""Raira"" & tactische simulatie-RPG ""Raira X - Cyclonation Mootos"" & meegeleverde hulpprogramma's en bonusspellen"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "041504b0"
+        BEGIN
+            VALUE "Comments", "Odtwarzacz BGM Falcom i odtwarzacz multimediów „Raira” oraz taktyczne RPG „Raira X - Cyclonation Mootos”"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Odtwarzacz BGM Falcom i odtwarzacz multimediów „Raira” Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "InternalName", "Odtwarzacz BGM Falcom i odtwarzacz multimediów „Raira” oraz taktyczne RPG „Raira X - Cyclonation Mootos”"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+            VALUE "OriginalFilename", "oggYSEDbgm_uni_avx2.exe"
+            VALUE "ProductName", "Odtwarzacz BGM Falcom i odtwarzacz multimediów „Raira” oraz taktyczne RPG „Raira X - Cyclonation Mootos” oraz dołączone narzędzia i gry dodatkowe"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "041f04b0"
+        BEGIN
+            VALUE "Comments", "Falcom BGM oynatıcı ve medya oynatıcı ""Raira"" & taktik simülasyon RPG ""Raira X - Cyclonation Mootos"""
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Falcom BGM oynatıcı ve medya oynatıcı ""Raira"" Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "InternalName", "Falcom BGM oynatıcı ve medya oynatıcı ""Raira"" & taktik simülasyon RPG ""Raira X - Cyclonation Mootos"""
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+            VALUE "OriginalFilename", "oggYSEDbgm_uni_avx2.exe"
+            VALUE "ProductName", "Falcom BGM oynatıcı ve medya oynatıcı ""Raira"" & taktik simülasyon RPG ""Raira X - Cyclonation Mootos"" & birlikte gelen araçlar ve bonus oyunlar"
+            VALUE "ProductVersion", "1.0.0.1"
         END
     END
     BLOCK "VarFileInfo"
     BEGIN
-        VALUE "Translation", 0x411, 1200
+        VALUE "Translation", 0x411, 1200, 0x409, 1200, 0x40c, 1200, 0x410, 1200, 0x40a, 1200, 0x412, 1200, 0x804, 1200, 0x401, 1200, 0x419, 1200, 0x407, 1200, 0x416, 1200, 0x413, 1200, 0x415, 1200, 0x41f, 1200
     END
 END
 

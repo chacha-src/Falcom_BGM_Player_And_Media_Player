@@ -1252,7 +1252,7 @@ BOOL CTcHelpDlg::OnInitDialog()
 		L"Przewodnik eksportu audio", L"Ses dışa aktarma kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 
@@ -1356,7 +1356,7 @@ void CTcHelpDlg::OnPaint()
 		L"· Powtórzenia …… ile razy zapętlić przy eksporcie", L"· Döngü …… dışa aktarırken tekrar sayısı")); y += lh;
 	body(L, y, LL14(L"・フェードアウト …… 末尾を指定秒でフェード（小数可。例 5.5）", L"· Fade out …… fade the end over N seconds (decimals OK, e.g. 5.5)", L"· Fondu …… fondre la fin sur N sec (decimales OK, ex. 5,5)", L"· Dissolvenza …… fade finale in N sec (decimali OK, es. 5,5)",
 		L"· Fundido …… fundir el final en N seg (decimales OK, ej. 5.5)", L"· 페이드 아웃 …… 끝을 N초 페이드 (소수 가능, 예 5.5)", L"· 淡出 …… 末尾用 N 秒淡出（可用小数，例 5.5）", L"· تلاشي …… تلاشي النهاية خلال N ث (كسور مسموحة، مثل 5.5)",
-		L"· Затухание …… затухание конца за N сек (дробные OK, напр. 5.5)", L"· Ausblenden …… Ende ueber N Sek. (Dezimal OK, z.B. 5.5)", L"· Fade out …… esmaecer o fim em N seg (decimais OK, ex. 5.5)", L"· Fade-out …… einde over N sec (decimalen OK, bijv. 5.5)",
+		L"· Затухание …… затухание конца за N сек (дробные OK, напр. 5.5)", L"· Ausblenden …… Ende über N Sek. (Dezimal OK, z.B. 5.5)", L"· Fade out …… esmaecer o fim em N seg (decimais OK, ex. 5.5)", L"· Fade-out …… einde over N sec (decimalen OK, bijv. 5.5)",
 		L"· Wyciszanie …… wycisz koniec przez N sek (ulamki OK, np. 5.5)", L"· Solma …… sonu N sn sol (ondalik OK, orn. 5.5)")); y += lh;
 	body(L, y, LL14(L"・クロスフェード …… 曲を連結／ミックス枠へ等パワー投入（小数可。例 5.5）", L"· Crossfade …… join tracks or equal-power refill in mix (decimals OK, e.g. 5.5)", L"· Crossfade …… enchaîner ou refill equal-power (decimales OK, ex. 5,5)", L"· Crossfade …… unisci o refill equal-power (decimali OK, es. 5,5)",
 		L"· Crossfade …… unir o rellenar equal-power (decimales OK, ej. 5.5)", L"· 크로스페이드 …… 연결 또는 믹스 등파워 보충 (소수 가능, 예 5.5)", L"· 交叉淡入 …… 连接或混音等功率补充（可用小数，例 5.5）", L"· تلاشي متقاطع …… وصل أو إعادة تعبئة (كسور مسموحة، مثل 5.5)",
@@ -1385,7 +1385,7 @@ void CTcHelpDlg::OnPaint()
 		L"· Путь …… файл (1) или папка (несколько/микс)", L"· Pfad …… Datei (1) oder Ordner (mehr/Mix)", L"· Caminho …… arquivo (1) ou pasta (vários/mix)", L"· Pad …… bestand (1) of map (meer/mix)",
 		L"· Ścieżka …… plik (1) lub folder (wiele/mix)", L"· Yol …… tek=dosya, çoklu/mix=klasör")); y += lh;
 	body(L, y, LL14(L"・タグ／ジャケット …… コピーまたは手入力。プロンプト適用も可", L"· Tags / cover …… copy or edit; optional prompt apply", L"· Tags / pochette …… copier ou éditer; prompt optionnel", L"· Tag / copertina …… copia o modifica; prompt opzionale",
-		L"· Etiquetas / portada …… copiar o editar; prompt opcional", L"· 태그/재킷 …… 복사 또는 입력. 프롬프트 적용 가능", L"· 标签/封面 …… 复制或手填；可应用提示", L"· الوسوم/الغلاف …… نسخ أو تحرير؛ برومبت اختياري",
+		L"· Etiquetas / portada …… copiar o editar; prompt opciónal", L"· 태그/재킷 …… 복사 또는 입력. 프롬프트 적용 가능", L"· 标签/封面 …… 复制或手填；可应用提示", L"· الوسوم/الغلاف …… نسخ أو تحرير؛ برومبت اختياري",
 		L"· Теги / обложка …… копировать или править; опц. промпт", L"· Tags / Cover …… kopieren oder editieren; Prompt optional", L"· Tags / capa …… copiar ou editar; prompt opcional", L"· Tags / cover …… kopiëren of bewerken; prompt optioneel",
 		L"· Tagi / okładka …… kopiuj lub edytuj; opcjonalny prompt", L"· Etiket / kapak …… kopyala veya düzenle; isteğe bağlı prompt")); y += lh;
 	muted(L, y, LL14(
@@ -1432,8 +1432,8 @@ BOOL EncodeWavToFlac(const CString& wavPath, const CString& outPath, int compres
 
 	MpDecodeProgressReport(80, LL14(
 		L"FLACエンコード準備…", L"Preparing FLAC...", L"Prep. FLAC...", L"Prep. FLAC...", L"Prep. FLAC...",
-		L"FLAC 준비…", L"准备FLAC…", L"Preparing FLAC...", L"Подготовка FLAC...", L"FLAC vorbereiten...",
-		L"Preparando FLAC...", L"FLAC voorbereiden...", L"Przygotowanie FLAC...", L"FLAC hazirlaniyor..."));
+		L"FLAC 준비…", L"准备FLAC…", L"تجهيز FLAC...", L"Подготовка FLAC...", L"FLAC vorbereiten...",
+		L"Preparando FLAC...", L"FLAC voorbereiden...", L"Przygotowanie FLAC...", L"FLAC hazırlanıyor..."));
 
 	::DeleteFile(outPath);
 	FILE* fp = NULL;
@@ -1514,8 +1514,8 @@ BOOL EncodeWavToFlac(const CString& wavPath, const CString& outPath, int compres
 			lastEncPct = showPct;
 			MpDecodeProgressReport(showPct, LL14(
 				L"FLACエンコード中…", L"Encoding FLAC...", L"Encodage FLAC...", L"Codifica FLAC...", L"Codificando FLAC...",
-				L"FLAC 인코딩…", L"FLAC编码中…", L"Encoding FLAC...", L"Кодирование FLAC...", L"FLAC kodieren...",
-				L"Codificando FLAC...", L"FLAC coderen...", L"Kodowanie FLAC...", L"FLAC kodlaniyor..."));
+				L"FLAC 인코딩…", L"FLAC编码中…", L"ترميز FLAC...", L"Кодирование FLAC...", L"FLAC kodieren...",
+				L"Codificando FLAC...", L"FLAC coderen...", L"Kodowanie FLAC...", L"FLAC kodlanıyor..."));
 		}
 	}
 	if (!FLAC__stream_encoder_finish(enc))
@@ -1699,8 +1699,8 @@ BOOL EncodeWavToMp3(const CString& wavPath, const CString& outPath, int bitrateK
 				lastEncPct = showPct;
 				MpDecodeProgressReport(showPct, LL14(
 					L"MP3エンコード中…", L"Encoding MP3...", L"Encodage MP3...", L"Codifica MP3...", L"Codificando MP3...",
-					L"MP3 인코딩…", L"MP3编码中…", L"Encoding MP3...", L"Кодирование MP3...", L"MP3 kodieren...",
-					L"Codificando MP3...", L"MP3 coderen...", L"Kodowanie MP3...", L"MP3 kodlaniyor..."));
+					L"MP3 인코딩…", L"MP3编码中…", L"ترميز MP3...", L"Кодирование MP3...", L"MP3 kodieren...",
+					L"Codificando MP3...", L"MP3 coderen...", L"Kodowanie MP3...", L"MP3 kodlanıyor..."));
 			}
 		}
 		if (ok) {
@@ -2118,7 +2118,7 @@ void CTranscodeExport::SyncTitleFieldForPathMode()
 	}
 	else {
 		m_title.SetWindowText(LL14(L"(各曲のプレイリスト名)", L"(each playlist name)", L"(nom de chaque liste)", L"(nome di ogni brano)", L"(nombre de cada pista)",
-			L"(각 곡의 재생목록 이름)", L"(各曲的播放列表名)", L"(each playlist name)", L"(имя в плейлисте)", L"(Name je Titel)",
+			L"(각 곡의 재생목록 이름)", L"(各曲的播放列表名)", L"(اسم كل مقطع في القائمة)", L"(имя в плейлисте)", L"(Name je Titel)",
 			L"(nome de cada faixa)", L"(elke afspeellijstnaam)", L"(nazwa z playlisty)", L"(her parcanin liste adi)"));
 		m_title.EnableWindow(FALSE);
 	}
@@ -2521,7 +2521,7 @@ CString CTranscodeExport::FilterForFormat(int fmt) const
 			L"Arquivos MIDI (*.mid)|*.mid|Todos os arquivos (*.*)|*.*||",
 			L"MIDI-bestanden (*.mid)|*.mid|Alle bestanden (*.*)|*.*||",
 			L"Pliki MIDI (*.mid)|*.mid|Wszystkie pliki (*.*)|*.*||",
-			L"MIDI dosyalari (*.mid)|*.mid|Tum dosyalar (*.*)|*.*||");
+			L"MIDI dosyaları (*.mid)|*.mid|Tüm dosyalar (*.*)|*.*||");
 	}
 	if (fmt == TC_FMT_WAV) {
 		return LL14(L"WAVファイル (*.wav)|*.wav|すべてのファイル (*.*)|*.*||",
@@ -2537,7 +2537,7 @@ CString CTranscodeExport::FilterForFormat(int fmt) const
 			L"Arquivos WAV (*.wav)|*.wav|Todos os arquivos (*.*)|*.*||",
 			L"WAV-bestanden (*.wav)|*.wav|Alle bestanden (*.*)|*.*||",
 			L"Pliki WAV (*.wav)|*.wav|Wszystkie pliki (*.*)|*.*||",
-			L"WAV dosyalari (*.wav)|*.wav|Tum dosyalar (*.*)|*.*||");
+			L"WAV dosyaları (*.wav)|*.wav|Tüm dosyalar (*.*)|*.*||");
 	}
 	if (fmt == TC_FMT_FLAC) {
 		return LL14(L"FLACファイル (*.flac)|*.flac|すべてのファイル (*.*)|*.*||",
@@ -2553,7 +2553,7 @@ CString CTranscodeExport::FilterForFormat(int fmt) const
 			L"Arquivos FLAC (*.flac)|*.flac|Todos os arquivos (*.*)|*.*||",
 			L"FLAC-bestanden (*.flac)|*.flac|Alle bestanden (*.*)|*.*||",
 			L"Pliki FLAC (*.flac)|*.flac|Wszystkie pliki (*.*)|*.*||",
-			L"FLAC dosyalari (*.flac)|*.flac|Tum dosyalar (*.*)|*.*||");
+			L"FLAC dosyaları (*.flac)|*.flac|Tüm dosyalar (*.*)|*.*||");
 	}
 	return LL14(L"mp3ファイル (*.mp3)|*.mp3|すべてのファイル (*.*)|*.*||",
 		L"mp3 files (*.mp3)|*.mp3|All files (*.*)|*.*||",
@@ -2568,7 +2568,7 @@ CString CTranscodeExport::FilterForFormat(int fmt) const
 		L"Arquivos mp3 (*.mp3)|*.mp3|Todos os arquivos (*.*)|*.*||",
 		L"mp3-bestanden (*.mp3)|*.mp3|Alle bestanden (*.*)|*.*||",
 		L"Pliki mp3 (*.mp3)|*.mp3|Wszystkie pliki (*.*)|*.*||",
-		L"mp3 dosyalari (*.mp3)|*.mp3|Tum dosyalar (*.*)|*.*||");
+		L"mp3 dosyaları (*.mp3)|*.mp3|Tüm dosyalar (*.*)|*.*||");
 }
 
 CString CTranscodeExport::NormalizeOutPath(const CString& pathIn, int fmt) const
@@ -2734,7 +2734,7 @@ BOOL CTranscodeExport::OnInitDialog()
 	m_xfadeCheck.SetWindowText(LL14(L"クロスフェード", L"Crossfade", L"Fondu enchainé", L"Crossfade",
 		L"Fundido cruzado", L"크로스페이드", L"交叉淡入淡出", L"تلاشي متقاطع",
 		L"Кроссфейд", L"Überblenden", L"Crossfade", L"Crossfade",
-		L"Przejscie", L"Capraz solma"));
+		L"Przejscie", L"Çapraz solma"));
 	m_xfadeLabel.SetWindowText(LL14(L"秒", L"sec", L"sec", L"sec",
 		L"seg", L"초", L"秒", L"ث",
 		L"сек", L"Sek", L"seg", L"sec",
@@ -2782,9 +2782,9 @@ BOOL CTranscodeExport::OnInitDialog()
 	m_loop.SetWindowText(L"1");
 	// KPI秒数はリソース＋DDX（動的 Create だとアクリル下で白抜けする）
 	{
-		m_kpiSecLabel.SetWindowText(LL14(L"長さ(秒)", L"Length (sec)", L"Duree (s)", L"Durata (s)",
+		m_kpiSecLabel.SetWindowText(LL14(L"長さ(秒)", L"Length (sec)", L"Durée (s)", L"Durata (s)",
 			L"Duracion (s)", L"길이(초)", L"长度(秒)", L"المدة (ث)",
-			L"Длина (сек)", L"Dauer (s)", L"Duracao (s)", L"Duur (s)",
+			L"Длина (сек)", L"Dauer (s)", L"Duração (s)", L"Duur (s)",
 			L"Dlugosc (s)", L"Sure (sn)"));
 		CString sec;
 		sec.Format(L"%g", (double)DefaultKpiDurationSec());
@@ -2796,7 +2796,7 @@ BOOL CTranscodeExport::OnInitDialog()
 		m_srateLabel.SetWindowText(LL14(L"サンプリング", L"Sample rate", L"Echantillonnage", L"Campionamento",
 			L"Muestreo", L"샘플링", L"采样率", L"معدل العينة",
 			L"Частота", L"Abtastrate", L"Amostragem", L"Samplefreq.",
-			L"Probkowanie", L"Ornekleme"));
+			L"Probkowanie", L"Örnekleme"));
 		m_srate.ResetContent();
 		m_srate.AddString(LL14(L"ソースのまま", L"Source", L"Source", L"Sorgente",
 			L"Fuente", L"원본", L"原始", L"المصدر",
@@ -3246,9 +3246,9 @@ BOOL CTranscodeExport::OnInitDialog()
 			L"Fade out only the end of the output",
 			L"Затухание только в конце выхода",
 			L"Nur das Ende der Ausgabe ausblenden",
-			L"Fade out so no final da saida",
+			L"Fade out so no final da saída",
 			L"Alleen einde van uitvoer faden",
-			L"Wycisz tylko koniec wyjsciowego pliku",
+			L"Wycisz tylko koniec wyjściowego pliku",
 			L"Cikti sonunu verilen sn solutur"));
 		addTip(m_xfadeCheck, LL14(
 			L"単独:曲を順に連結してクロスフェード。ミックス併用:終わった枠へ次曲を指定秒で等パワー投入",
@@ -3261,10 +3261,10 @@ BOOL CTranscodeExport::OnInitDialog()
 			L"Alone: sequential crossfade. With Mix: equal-power refill",
 			L"Отдельно: склейка с кроссфейдом. С Mix: дозаполнение",
 			L"Allein: Ueberblend-Sequenz. Mit Mix: Auffuellen gleicher Leistung",
-			L"Sozinho: junta com crossfade. Com Mix: reposicao equal-power",
+			L"Sozinho: junta com crossfade. Com Mix: reposição equal-power",
 			L"Alleen: crossfade-reeks. Met Mix: equal-power bijvullen",
 			L"Samodzielnie: przejscie kolejno. Z Mix: uzupelnianie equal-power",
-			L"Tek: sirayla capraz solma. Mix ile: es guc ekleme"));
+			L"Tek: sirayla çapraz solma. Mix ile: es guc ekleme"));
 		addTip(m_trimCheck, LL14(
 			L"先頭の無音を指定秒に揃えます。長い場合はカット、短い場合は無音を足します",
 			L"Align leading silence to the given seconds (trim if longer, pad if shorter)",
@@ -3291,14 +3291,14 @@ BOOL CTranscodeExport::OnInitDialog()
 			L"Copy tags and cover from source to output",
 			L"Копировать теги и обложку из источника",
 			L"Tags und Cover von der Quelle kopieren",
-			L"Copia tags e capa da origem para a saida",
+			L"Copia tags e capa da origem para a saída",
 			L"Kopieer tags en hoes van bron naar uitvoer",
 			L"Kopiuj tagi i okladke ze zrodla",
 			L"Kaynaktan etiket ve kapagi kopyalar"));
 		addTip(m_promptCheck, LL14(
 			L"書き出し時にプロンプト実行（再生エフェクト等）を適用します",
 			L"Apply prompt execution (playback effects etc.) during export",
-			L"Appliquer l'execution du prompt a l'export",
+			L"Appliquer l'execution du prompt à l'export",
 			L"Applica l'esecuzione del prompt in esportazione",
 			L"Aplicar la ejecucion del prompt al exportar",
 			L"내보내기 시 프롬프트 실행(재생 효과 등)을 적용합니다",
@@ -3306,30 +3306,30 @@ BOOL CTranscodeExport::OnInitDialog()
 			L"Apply prompt execution during export",
 			L"Применить выполнение промпта при экспорте",
 			L"Prompt-Ausfuehrung beim Export anwenden",
-			L"Aplicar execucao do prompt na exportacao",
+			L"Aplicar execução do prompt na exportacao",
 			L"Prompt-uitvoering toepassen bij export",
 			L"Zastosuj wykonanie promptu przy eksporcie",
 			L"Disa aktarimda prompt uygulamasini kullanir"));
 		addTip(m_mixCheck, LL14(
 			L"選択曲を同時に重ねて1ファイルにします。クロスフェードONなら終了枠へ次曲を指定秒で投入",
 			L"Layer selected tracks into one file; with Crossfade ON refill ended slots over given seconds",
-			L"Superpose les pistes en un fichier; avec Fondu, inserte sur la duree",
+			L"Superpose les pistes en un fichier; avec Fondu, inserte sur la durée",
 			L"Sovrappone le tracce in un file; con Crossfade inserisce nella durata",
 			L"Superpone pistas en un archivo; con Fundido rellena en los segundos",
 			L"선택 곡을 동시 겹쳐 한 파일로. 크로스페이드 ON이면 지정 초로 보충",
 			L"同时叠加选曲为单文件；交叉淡入ON时按秒补充下一曲",
 			L"Layer tracks into one file; with Crossfade ON refill over seconds",
 			L"Накладывает треки в один файл; с кроссфейдом дозаполняет",
-			L"Mischt Titel in eine Datei; mit Ueberblendung nachfuellen",
+			L"Mischt Titel in eine Datei; mit Überblendung nachfuellen",
 			L"Sobrepoe faixas num arquivo; com Crossfade repoe em segundos",
 			L"Laagt nummers in een bestand; met Crossfade bijvullen",
 			L"Naklada utwory do jednego pliku; z Crossfade uzupelnia",
-			L"Parcalari tek dosyada karistirir; Capraz solma ile ekler"));
+			L"Parcalari tek dosyada karistirir; Çapraz solma ile ekler"));
 		// 秒数欄（関連UI）
 		addTip(m_fadeSec, LL14(
 			L"フェードアウトする秒数",
 			L"Fade-out duration in seconds",
-			L"Duree du fondu en secondes",
+			L"Durée du fondu en secondes",
 			L"Durata dissolvenza in secondi",
 			L"Duracion del fundido en segundos",
 			L"페이드 아웃 초",
@@ -3355,7 +3355,7 @@ BOOL CTranscodeExport::OnInitDialog()
 			L"Segundos de crossfade (sequencia ou troca mix)",
 			L"Crossfade-seconden (reeks of mix-overdracht)",
 			L"Sekundy przejscia (sekwencja lub zmiana mix)",
-			L"Capraz solma sn (sira veya mix devir)"));
+			L"Çapraz solma sn (sira veya mix devir)"));
 		addTip(m_trimSec, LL14(
 			L"先頭に置く無音の目標秒数",
 			L"Target seconds of leading silence",
@@ -3374,9 +3374,9 @@ BOOL CTranscodeExport::OnInitDialog()
 		addTip(m_mixN, LL14(
 			L"同時に重ねる曲数（2〜選択数）",
 			L"Number of tracks mixed at once (2 to selection count)",
-			L"Nombre de pistes superposees (2 a la selection)",
+			L"Nombre de pistes superposees (2 à la sélection)",
 			L"Tracce sovrapposte (da 2 al numero selezionato)",
-			L"Pistas simultaneas (2 al numero seleccionado)",
+			L"Pistas simultaneas (2 al número seleccionado)",
 			L"동시에 겹칠 곡 수(2~선택 수)",
 			L"同时叠加曲数（2至选择数）",
 			L"Concurrent tracks (2 to selection count)",
@@ -3385,7 +3385,7 @@ BOOL CTranscodeExport::OnInitDialog()
 			L"Faixas simultaneas (2 ate a selecao)",
 			L"Gelijktijdige nummers (2 tot selectie)",
 			L"Jednoczesne utwory (2 do liczby wybranych)",
-			L"Eszamanli parca (2..secim sayisi)"));
+			L"Eszamanli parça (2..secim sayisi)"));
 		// ボタン
 		addTip(m_browse, LL14(
 			L"出力ファイルまたはフォルダを選びます",
@@ -3398,10 +3398,10 @@ BOOL CTranscodeExport::OnInitDialog()
 			L"Choose output file or folder",
 			L"Выбрать выходной файл или папку",
 			L"Ausgabedatei oder -ordner waehlen",
-			L"Escolher arquivo ou pasta de saida",
+			L"Escolher arquivo ou pasta de saída",
 			L"Kies uitvoerbestand of map",
 			L"Wybierz plik lub folder wyjsciowy",
-			L"Cikti dosyasi veya klasoru sec"));
+			L"Cikti dosyasi veya klasoru seç"));
 		addTip(m_coverClear, LL14(
 			L"指定したジャケット画像を解除します",
 			L"Clear the selected cover image",
@@ -3415,27 +3415,27 @@ BOOL CTranscodeExport::OnInitDialog()
 			L"Cover-Bild entfernen",
 			L"Limpar a imagem de capa",
 			L"Omslag wissen",
-			L"Wyczysc obraz okladki",
-			L"Secilen kapak resmini kaldirir"));
+			L"Wyczyść obraz okladki",
+			L"Seçilen kapak resmini kaldirir"));
 		addTip(m_exec, LL14(
 			L"現在の設定で書き出しを開始します",
 			L"Start export with the current settings",
-			L"Demarrer l'export avec les reglages actuels",
+			L"Demarrer l'export avec les réglages actuels",
 			L"Avvia l'esportazione con le impostazioni attuali",
-			L"Iniciar la exportacion con la configuracion actual",
+			L"Iniciar la exportacion con la configuración actual",
 			L"현재 설정으로 내보내기를 시작합니다",
 			L"按当前设置开始导出",
 			L"Start export with current settings",
 			L"Начать экспорт с текущими настройками",
 			L"Export mit aktuellen Einstellungen starten",
-			L"Iniciar exportacao com as configuracoes atuais",
+			L"Iniciar exportacao com as configurações atuais",
 			L"Start export met huidige instellingen",
-			L"Rozpocznij eksport z biezacymi ustawieniami",
-			L"Gecerli ayarlarla disa aktarimi baslatir"));
+			L"Rozpocznij eksport z bieżącymi ustawieniami",
+			L"Geçerli ayarlarla disa aktarimi başlatir"));
 		addTip(m_cancel, LL14(
 			L"書き出しだけ止めます。この画面は開いたままです",
 			L"Stop the export. This dialog stays open",
-			L"Arrete l'export. La fenetre reste ouverte",
+			L"Arrête l'export. La fenêtre reste ouverte",
 			L"Ferma l'esportazione. La finestra resta aperta",
 			L"Detiene la exportacion. El dialogo sigue abierto",
 			L"내보내기만 멈춥니다. 창은 그대로입니다",
@@ -3446,7 +3446,7 @@ BOOL CTranscodeExport::OnInitDialog()
 			L"Para a exportacao. A janela fica aberta",
 			L"Stopt alleen de export. Venster blijft open",
 			L"Zatrzymuje eksport. Okno zostaje",
-			L"Yalnizca disa aktarimi durdurur. Pencere acik kalir"));
+			L"Yalnizca disa aktarimi durdurur. Pencere açık kalır"));
 		addTip(m_close, LL14(
 			L"書き出しを止めて、この画面を閉じます",
 			L"Stop the export and close this dialog",
@@ -3457,7 +3457,7 @@ BOOL CTranscodeExport::OnInitDialog()
 			L"不导出并关闭对话框",
 			L"Close without exporting",
 			L"Закрыть без экспорта",
-			L"Schliessen ohne Export",
+			L"Schließen ohne Export",
 			L"Fechar sem exportar",
 			L"Sluiten zonder exporteren",
 			L"Zamknij bez eksportu",
@@ -3723,7 +3723,7 @@ void CTranscodeExport::OnBnClickedExec()
 			? CString(LL14(L"フォルダを指定してください", L"Please specify folder", L"Veuillez specifier le dossier", L"Specificare la cartella",
 				L"Especifique la carpeta", L"폴더를 지정하세요", L"请指定文件夹", L"يرجى تحديد المجلد",
 				L"Укажите папку", L"Bitte Ordner angeben", L"Especifique a pasta", L"Geef map op",
-				L"Podaj folder", L"Klasor belirtin"))
+				L"Podaj folder", L"Klasör belirtin"))
 			: CString(LL14(L"ファイル名を指定してください", L"Please specify file name", L"Veuillez specifier le nom du fichier",
 				L"Specificare il nome del file", L"Especifique el nombre del archivo", L"파일 이름을 지정하세요", L"请指定文件名",
 				L"يرجى تحديد اسم الملف", L"Укажите имя файла", L"Bitte Dateinamen angeben", L"Especifique o nome do arquivo",
@@ -3845,7 +3845,7 @@ void CTranscodeExport::OnBnClickedExec()
 				pieceName = TcBaseNameFromItem(pcs[i]);
 			TcSetExportFileLabel(i + 1, n, pieceName);
 			st.Format(LL14(L"ミックス用PCM出力中... (%d/%d) %s", L"Mix PCM export... (%d/%d) %s", L"Export PCM mix... (%d/%d) %s", L"Export PCM mix... (%d/%d) %s",
-				L"Export PCM mix... (%d/%d) %s", L"믹스 PCM 출력 중... (%d/%d) %s", L"混音PCM导出中... (%d/%d) %s", L"Mix PCM export... (%d/%d) %s",
+				L"Export PCM mix... (%d/%d) %s", L"믹스 PCM 출력 중... (%d/%d) %s", L"混音PCM导出中... (%d/%d) %s", L"تصدير PCM للمزج... (%d/%d) %s",
 				L"PCM для микса... (%d/%d) %s", L"Mix-PCM Export... (%d/%d) %s", L"Export PCM mix... (%d/%d) %s", L"Mix-PCM-export... (%d/%d) %s",
 				L"Eksport PCM mix... (%d/%d) %s", L"Mix PCM... (%d/%d) %s"),
 				i + 1, n, (LPCTSTR)pieceName);
@@ -3942,9 +3942,9 @@ void CTranscodeExport::OnBnClickedExec()
 				pieceName = TcBaseNameFromItem(pcs[i]);
 			TcSetExportFileLabel((int)(i + 1), (int)total, pieceName);
 			st.Format(LL14(L"クロスフェード出力中... (%d/%d) %s", L"Crossfade export... (%d/%d) %s", L"Export fondu... (%d/%d) %s", L"Export crossfade... (%d/%d) %s",
-				L"Export fundido... (%d/%d) %s", L"크로스페이드 출력 중... (%d/%d) %s", L"交叉淡入淡出导出中... (%d/%d) %s", L"Crossfade export... (%d/%d) %s",
+				L"Export fundido... (%d/%d) %s", L"크로스페이드 출력 중... (%d/%d) %s", L"交叉淡入淡出导出中... (%d/%d) %s", L"تصدير التلاشي المتقاطع... (%d/%d) %s",
 				L"Кроссфейд... (%d/%d) %s", L"Ueberblend-Export... (%d/%d) %s", L"Export crossfade... (%d/%d) %s", L"Crossfade-export... (%d/%d) %s",
-				L"Eksport przejścia... (%d/%d) %s", L"Capraz solma... (%d/%d) %s"),
+				L"Eksport przejścia... (%d/%d) %s", L"Çapraz solma... (%d/%d) %s"),
 				(int)(i + 1), (int)total, (LPCTSTR)pieceName);
 			m_status.SetWindowText(st);
 			UpdateWindow();
@@ -3969,9 +3969,9 @@ void CTranscodeExport::OnBnClickedExec()
 			}
 			if (ok && i > 0) {
 				m_status.SetWindowText(LL14(L"クロスフェード合成中...", L"Mixing crossfade...", L"Mixage fondu...", L"Mix crossfade...",
-					L"Mezclando fundido...", L"크로스페이드 합성 중...", L"交叉淡入淡出合成中...", L"Mixing crossfade...",
-					L"Сведение кроссфейда...", L"Ueberblendung mischen...", L"Misturando crossfade...", L"Crossfade mixen...",
-					L"Mieszanie przejścia...", L"Capraz solma karistiriliyor..."));
+					L"Mezclando fundido...", L"크로스페이드 합성 중...", L"交叉淡入淡出合成中...", L"مزج التلاشي المتقاطع...",
+					L"Сведение кроссфейда...", L"Überblendung mischen...", L"Misturando crossfade...", L"Crossfade mixen...",
+					L"Mieszanie przejścia...", L"Çapraz solma karıştırılıyor..."));
 				UpdateWindow();
 				ok = TcAppendCrossfadeWav(accumWav, piecePath, xfadeSec);
 				DeleteFile(piecePath);
@@ -4073,7 +4073,7 @@ void CTranscodeExport::OnBnClickedExec()
 			return;
 		}
 		m_status.SetWindowText(LL14(
-			L"中止しました", L"Stopped", L"Arrete", L"Interrotto",
+			L"中止しました", L"Stopped", L"Arrête", L"Interrotto",
 			L"Detenido", L"중지했습니다", L"已停止", L"Stopped",
 			L"Остановлено", L"Gestoppt", L"Parado", L"Gestopt",
 			L"Zatrzymano", L"Durduruldu"));
@@ -4120,7 +4120,7 @@ void CTranscodeExport::OnBnClickedClose()
 			m_status.SetWindowText(LL14(
 				L"閉じています…", L"Closing...", L"Fermeture...", L"Chiusura...",
 				L"Cerrando...", L"닫는 중…", L"正在关闭…", L"Closing...",
-				L"Закрытие...", L"Schliessen...", L"Fechando...", L"Sluiten...",
+				L"Закрытие...", L"Schließen...", L"Fechando...", L"Sluiten...",
 				L"Zamykanie...", L"Kapatiliyor..."));
 		return;
 	}

@@ -1,0 +1,88 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Utiliser la liste de lecture</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommaire</a></div>
+<div class="langbar"><a href="../ja/playlist.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/playlist.htm">English</a> &nbsp;|&nbsp; <b>Français</b> &nbsp;|&nbsp; <a href="../it/playlist.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/playlist.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/playlist.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/playlist.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/playlist.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/playlist.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/playlist.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/playlist.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/playlist.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/playlist.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/playlist.htm">Türkçe</a></div>
+
+<h1>Utiliser la liste de lecture</h1>
+
+<p class="lead">La liste de lecture contient les morceaux, et c'est surtout la porte d'entrée de tout ce que l'on peut leur faire. Un clic droit sur une ligne donne l'ensemble, de l'édition des balises à l'export.</p>
+<div class="shot">
+<img src="../img/mp-overview.png" alt="Les listes apparaissent dans le bas de l'écran principal">
+<p class="cap">Les listes apparaissent dans le bas de l'écran principal</p>
+</div>
+<h2>Ajouter des morceaux</h2>
+<ul>
+<li>Glissez des fichiers, ou des dossiers entiers, depuis l'Explorateur.</li>
+<li>Si vous déposez un .mid, le nom de séquence en tête de fichier s'affiche sous la forme « titre (xxxx.mid) » quand il existe ; sinon le nom de fichier reste. Un nom de séquence qui n'est que « ??? », ou seulement un code de fichier comme E4A00GM ou ED5GM002, est ignoré. Pour les fichiers de Légende des Héros III, IV et V (ED3506GM, E4A00, ED5GM002, etc.), le titre intégré correspondant à ce numéro est repris.</li>
+<li>Vous venez d'un autre logiciel ? Voir <a href="playlist-import.htm">Importer une liste d'un autre logiciel</a>.</li>
+<li>Vous voulez une liste qui se remplit toute seule selon une règle ? Voir <a href="smart-lib.htm">Listes intelligentes et arbre de la bibliothèque</a>.</li>
+</ul>
+<h2>Trier et déplacer</h2>
+<ul>
+<li>Un clic sur l'en-tête d'une colonne trie selon cette colonne.</li>
+<li>Quatre boutons à côté de la liste déplacent les morceaux choisis. Un seul chevron (∧ / ∨) monte ou descend d'une ligne. Une flèche dont la pointe touche un trait va tout en haut ou tout en bas. La fenêtre de liste Falcom utilise les mêmes icônes.</li>
+<li>Les morceaux choisis peuvent être déplacés ou copiés vers une autre liste.</li>
+<li>Une liste temporaire rassemble ce que vous avez envie d'entendre maintenant, sans toucher à la liste d'origine.</li>
+<li>Un morceau placé dans la <b>file À suivre</b> passe ensuite, quel que soit l'ordre en cours. On peut aussi réordonner cette file.</li>
+</ul>
+<h2>Les marques sur une ligne</h2>
+<dl>
+<dt>♪</dt>
+<dd>Le morceau en cours de lecture. Il clignote.</dd>
+<dt>♡</dt>
+<dd>Le morceau sélectionné.</dd>
+<dt>★</dt>
+<dd>Ce morceau a des réglages enregistrés (volume, égaliseur, etc.).</dd>
+<dt>Marque d'absence</dt>
+<dd>Le fichier est introuvable.</dd>
+<dt>Pastilles de la colonne des signes (SAV ambre / LRC bleu / MONO·LR·2.1… vert)</dt>
+<dd>Elles apparaissent près du nom, ou dans la colonne Signes. Ambre : réglages par morceau. Bleu : des paroles (.lrc) sont là. Vert : le nombre de canaux. WAV et FLAC se lisent dans l'en-tête au dessin de la liste. VST MIDI, m4a et les formats du même genre ne reçoivent leur signe qu'une fois la lecture confirmée, ou après l'ouverture anticipée du <a href="crossfade.htm">fondu enchaîné de la lecture continue</a>.</dd>
+</dl>
+<h2>Le menu du clic droit</h2>
+<table class="grid">
+<tr><th>Élément</th><th>Ce qu'il fait</th></tr>
+<tr><td>Informations du fichier</td><td><a href="fileinfo.htm">Voir et corriger les informations du fichier</a></td></tr>
+<tr><td>Modifier les balises</td><td><a href="tags.htm">Modifier les balises</a></td></tr>
+<tr><td>Export audio</td><td><a href="export.htm">Export audio (WAV / mp3 / FLAC)</a></td></tr>
+<tr><td>Détails de lecture</td><td><a href="details.htm">Détails de lecture</a></td></tr>
+<tr><td>Analyseur / rouleau de piano</td><td><a href="analyzer.htm">Analyseur de forme d'onde et de spectre</a> / <a href="pianoroll.htm">Voir la musique sur le rouleau de piano</a></td></tr>
+<tr><td>Chapitre de set</td><td>Marque les lignes Warmup / Peak / Cooldown, pour prévoir le déroulement d'un set</td></tr>
+<tr><td>Annuler la suppression</td><td>Ramène la ligne que vous venez d'enlever. Un seul pas.</td></tr>
+</table>
+<h2>Remettre de l'ordre</h2>
+<dl>
+<dt>Revue des fichiers manquants</dt>
+<dd>Liste les morceaux introuvables, pour corriger les chemins, appliquer une correction à plusieurs d'un coup, ou modifier sur la ligne. Un nouveau balayage ensuite efface les marques.</dd>
+<dt>Dialogue des doublons</dt>
+<dd>Trouve les morceaux présents deux fois, pour nettoyer la liste.</dd>
+<dt>Listes synchronisées sur un dossier</dt>
+<dd>Garde une liste alignée sur le contenu d'un dossier : déposer de nouveaux morceaux dans le dossier les ajoute à la liste.</dd>
+<dt>Étoiles</dt>
+<dd>Notez les morceaux, puis utilisez ces notes comme conditions dans <a href="smart-lib.htm">Listes intelligentes et arbre de la bibliothèque</a>.</dd>
+</dl>
+<div class="tip"><span class="label">Conseil</span>
+<p>Pour varier le volume ou l'égaliseur d'un morceau, utilisez « Enregistrer les réglages par morceau ». Un morceau étoilé revient avec ses réglages à la lecture suivante.</p>
+</div>
+<div class="note"><span class="label">À noter</span>
+<p>Les lignes vidéo et les entrées illisibles sont sautées toutes seules en lecture continue : musique et vidéo peuvent cohabiter dans la même liste, et la musique continue. Pour regarder vraiment une vidéo, voir <a href="video.htm">Lire une vidéo</a>.</p>
+</div>
+<div class="related"><span class="label">Voir aussi</span><ul><li><a href="playlist-import.htm">Importer une liste d'un autre logiciel</a></li><li><a href="smart-lib.htm">Listes intelligentes et arbre de la bibliothèque</a></li><li><a href="history.htm">Revoir l'historique de lecture</a></li><li><a href="fileinfo.htm">Voir et corriger les informations du fichier</a></li><li><a href="export.htm">Export audio (WAV / mp3 / FLAC)</a></li><li><a href="crossfade.htm">Fondu enchaîné de la lecture continue</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Précédent: <a href="mp-lyrics-panel.htm">Le panneau de paroles dans le lecteur</a></span>
+<span class="next">Suivant: <a href="playlist-import.htm">Importer une liste d'un autre logiciel</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommaire</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lecteur « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

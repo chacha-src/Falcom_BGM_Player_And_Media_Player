@@ -276,7 +276,7 @@ BOOL CWrdViewDlg::OnInitDialog()
 	m_paintDisabled = false;
 	CCustomBlurDialogExBase::OnInitDialog();
 	SetWindowText(LL14(
-		L"WRD画面", L"WRD screen", L"Ecran WRD", L"Schermo WRD", L"Pantalla WRD",
+		L"WRD画面", L"WRD screen", L"Écran WRD", L"Schermo WRD", L"Pantalla WRD",
 		L"WRD 화면", L"WRD画面", L"شاشة WRD", L"Экран WRD", L"WRD-Bildschirm",
 		L"Tela WRD", L"WRD-scherm", L"Ekran WRD", L"WRD ekrani"));
 	ModifyStyle(WS_MINIMIZEBOX, 0);
@@ -538,7 +538,7 @@ void CWrdViewDlg::OnBnClickedHelp()
 		L"WRD is a PC-98 MIMPI/TMIDI lyric/screen script. Lyrics and MAG images follow MIDI playback (@WAIT/measures). Right-click to open the MIDI monitor.",
 		L"WRD est un script paroles MIMPI/TMIDI PC-98. Les paroles suivent la lecture MIDI.",
 		L"WRD e uno script testi MIMPI/TMIDI PC-98. I testi seguono la riproduzione MIDI.",
-		L"WRD es un script de letra MIMPI/TMIDI de PC-98. La letra sigue la reproduccion MIDI.",
+		L"WRD es un script de letra MIMPI/TMIDI de PC-98. La letra sigue la reproducción MIDI.",
 		L"WRD는 PC-98 MIMPI/TMIDI 가사 스크립트입니다. MIDI 재생에 맞춰 표시됩니다.",
 		L"WRD 是 PC-98 MIMPI/TMIDI 歌词脚本，随 MIDI 播放同步。",
 		L"WRD هو نص كلمات MIMPI/TMIDI لجهاز PC-98 ويتزامن مع MIDI.",
@@ -547,7 +547,7 @@ void CWrdViewDlg::OnBnClickedHelp()
 		L"WRD e um script de letra MIMPI/TMIDI do PC-98, sincronizado com MIDI.",
 		L"WRD is een PC-98 MIMPI/TMIDI-lyricsscript, gesynchroniseerd met MIDI.",
 		L"WRD to skrypt tekstow MIMPI/TMIDI PC-98, zsynchronizowany z MIDI.",
-		L"WRD, MIDI calma ile eszamanli PC-98 MIMPI/TMIDI soz betigidir."),
+		L"WRD, MIDI çalma ile eszamanli PC-98 MIMPI/TMIDI soz betigidir."),
 		MB_OK | MB_ICONINFORMATION);
 }
 
@@ -565,7 +565,7 @@ void CWrdViewDlg::OnContextMenu(CWnd*, CPoint point)
 	menu.AddCommand(IDM_WRD_MIDIMON,
 		LL14(L"MIDIモニタを開く", L"Open MIDI monitor", L"Ouvrir le moniteur MIDI", L"Apri monitor MIDI",
 			L"Abrir monitor MIDI", L"MIDI 모니터 열기", L"打开MIDI监视器", L"فتح مراقب MIDI",
-			L"Открыть MIDI-монитор", L"MIDI-Monitor oeffnen", L"Abrir monitor MIDI", L"MIDI-monitor openen",
+			L"Открыть MIDI-монитор", L"MIDI-Monitor öffnen", L"Abrir monitor MIDI", L"MIDI-monitor openen",
 			L"Otworz monitor MIDI", L"MIDI izleyiciyi ac"));
 	const int cmd = (int)menu.Track(point, this);
 	if (cmd == IDM_WRD_TOPMOST) {

@@ -266,10 +266,10 @@ namespace
 			L"تقدير تقريبي فقط. TP ذروة تقريبية بين العينات، وLUFS تقريب للجهارة اللحظية بدون ترجيح K كامل، وليست قياسات معيارية للبث.",
 			L"Приблизительная оценка. TP - примерный межсэмпловый пик, LUFS - приближение мгновенной громкости без полного K-взвешивания; это не вещательные измерения.",
 			L"Grobe Schatzung. TP ist ein naherungsweiser Inter-Sample-Peak und LUFS eine momentane Lautheitsnaherung ohne vollstandige K-Bewertung; keine sendetauglichen Messwerte.",
-			L"Estimativa aproximada. TP e um pico entre amostras aproximado e LUFS uma aproximacao de loudness momentanea sem ponderacao K completa; nao sao medidas de broadcast.",
+			L"Estimativa aproximada. TP e um pico entre amostras aproximado e LUFS uma aproximacao de loudness momentanea sem ponderacao K completa; não sao medidas de broadcast.",
 			L"Ruwe schatting. TP is een benaderde inter-sample piek en LUFS een momentane luidheidsbenadering zonder volledige K-weging; geen broadcast-nauwkeurige meting.",
-			L"Szacunkowy pomiar. TP to przyblizony szczyt miedzy probkami, a LUFS to przyblizenie chwilowej glosnosci bez pelnego wazenia K; to nie sa pomiary emisyjne.",
-			L"Kaba bir tahmindir. TP ornekler arasi yaklasik tepe, LUFS ise tam K agirliklandirmasi olmayan anlik ses yuksekligi yaklasimidir; yayin standardi olcumu degildir.");
+			L"Szacunkowy pomiar. TP to przyblizony szczyt miedzy probkami, a LUFS to przyblizenie chwilowej głośnośći bez pelnego wazenia K; to nie sa pomiary emisyjne.",
+			L"Kaba bir tahmindir. TP örnekler arasi yaklasik tepe, LUFS ise tam K agirliklandirmasi olmayan anlik ses yuksekligi yaklasimidir; yayin standardi olcumu degildir.");
 	}
 
 	enum {
@@ -380,7 +380,7 @@ BOOL CAnHelpDlg::OnInitDialog()
 		L"Przewodnik analizatora", L"Analizör kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 
@@ -564,10 +564,10 @@ void CAnHelpDlg::OnPaint()
 		y = gy + gh + 4;
 	}
 
-	title(L, y, LL14(L"ズーム・マーカー・計測", L"Zoom, markers, meters", L"Zoom, marqueurs, mesures", L"Zoom, marker, misure",
-		L"Zoom, marcadores, medidores", L"줌·마커·계측", L"缩放、标记、计量", L"تكبير وعلامات ومقاييس",
-		L"Зум, маркеры, метры", L"Zoom, Marker, Anzeigen", L"Zoom, marcadores, medidores", L"Zoom, markers, meters",
-		L"Zoom, znaczniki, mierniki", L"Zoom, işaretler, ölçerler"));
+	title(L, y, LL14(L"ズーム・マーカー・計測", L"Zoom, markers, meters", L"Zoom, marqueurs, mesures", L"Zoom, marcatori, metri",
+		L"Zoom, marcadores, medidores", L"줌·마커·계측", L"缩放·标记·计量", L"تكبير، علامات، مقاييس",
+		L"Масштаб, маркеры, метры", L"Zoom, Marker, Messer", L"Zoom, marcadores, medidores", L"Zoom, markeringen, meters",
+		L"Zoom, znaczniki, mierniki", L"Yakınlaştır, işaret, ölçü"));
 	y += titleLh;
 	body(L, y, LL14(
 		L"・周波数範囲 …… 全帯域 / 低域(20–250Hz) / 中域 / 高域(4kHz〜)",
@@ -628,11 +628,11 @@ void CAnHelpDlg::OnPaint()
 		L"· Salvar espectrograma …… direito PNG/BMP",
 		L"· Spectrogram opslaan …… RMB PNG/BMP",
 		L"· Zapisz spektrogram …… PPM PNG/BMP",
-		L"· Spektrogram kaydet …… sag tik PNG/BMP")); y += lh;
+		L"· Spektrogram kaydet …… sağ tık PNG/BMP")); y += lh;
 	body(L, y, LL14(
 		L"・相関→M/S …… 右クリックの相関ヒストから狭める/広げる/モノを提案",
 		L"· Corr→M/S …… RMB suggests narrow/wide/mono from corr history",
-		L"· Corr→M/S …… clic droit propose d apres l historique",
+		L"· Corr→M/S …… clic droit propose d'après l historique",
 		L"· Corr→M/S …… destro propone da cronologia",
 		L"· Corr→M/S …… clic der. sugiere desde historial",
 		L"· 상관→M/S …… 우클릭 이력으로 좁힘/넓힘/모노 제안",
@@ -643,10 +643,10 @@ void CAnHelpDlg::OnPaint()
 		L"· Corr→M/S …… direito sugere pelo historico",
 		L"· Corr→M/S …… RMB stelt voor uit geschiedenis",
 		L"· Kor→M/S …… PPM proponuje z historii",
-		L"· Kor→M/S …… sag tik gecmisten onerir")); y += lh;
+		L"· Kor→M/S …… sağ tık gecmisten onerir")); y += lh;
 
 	title(L, y, LL14(L"操作・ウィンドウ", L"Actions & window", L"Actions et fenêtre", L"Azioni e finestra",
-		L"Acciones y ventana", L"조작·창", L"操作与窗口", L"إجراءات والنافذة",
+		L"Acciónes y ventana", L"조작·창", L"操作与窗口", L"إجراءات والنافذة",
 		L"Действия и окно", L"Aktionen & Fenster", L"Ações e janela", L"Acties & venster",
 		L"Akcje i okno", L"İşlemler ve pencere"));
 	y += titleLh;
@@ -1701,7 +1701,7 @@ void CAnalyzerDlg::OnSaveSpectrogramJacket()
 	catch (...) {}
 	img.Destroy();
 	if (FAILED(hr)) {
-		MessageBox(LL14(L"画像の保存に失敗しました。", L"Failed to save image.", L"Echec enregistrement.", L"Salvataggio fallito.", L"Error al guardar.", L"저장 실패.", L"保存失败。", L"فشل الحفظ.", L"Не удалось сохранить.", L"Speichern fehlgeschlagen.", L"Falha ao salvar.", L"Opslaan mislukt.", L"Zapis nieudany.", L"Kayit basarisiz."), _T("Spectrogram"), MB_OK | MB_ICONWARNING);
+		MessageBox(LL14(L"画像の保存に失敗しました。", L"Failed to save image.", L"Échec enregistrement.", L"Salvataggio fallito.", L"Error al guardar.", L"저장 실패.", L"保存失败。", L"فشل الحفظ.", L"Не удалось сохранить.", L"Speichern fehlgeschlagen.", L"Falha ao salvar.", L"Opslaan mislukt.", L"Zapis nieudany.", L"Kayit başarısız."), _T("Spectrogram"), MB_OK | MB_ICONWARNING);
 		return;
 	}
 	CString msg;
@@ -1864,14 +1864,14 @@ void CAnalyzerDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 	menu.AddSeparator();
 
 	CCustomPopupMenu* subViewTop = menu.AddSubMenu(
-		LL14(L"上パネル表示", L"Upper panel view", L"Vue panneau superieur", L"Vista pannello superiore", L"Vista panel superior", L"상단 패널 표시", L"上方面板显示", L"عرض اللوح العلوي", L"Вид верхней панели", L"Obere Panelansicht", L"Vista do painel superior", L"Bovenpaneelweergave", L"Widok gornego panelu", L"Ust panel gorunumu"),
-		LL14(L"上部ペインの表示モード（通常2D／簡易3D）を選びます。", L"Choose upper pane view mode (normal 2D / soft 3D).", L"Choisir le mode du panneau superieur (2D / 3D simplifie).", L"Scegli modalita riquadro superiore (2D / 3D semplificato).", L"Elegir modo del panel superior (2D / 3D simple).", L"상단 패널 표시 모드(일반 2D/간이 3D)를 고릅니다.", L"选择上部窗格显示模式（普通2D/简易3D）。", L"اختر وضع اللوح العلوي (2D / 3D مبسط).", L"Режим верхней панели (2D / простой 3D).", L"Obere Anzeige (2D / einfaches 3D).", L"Modo do painel superior (2D / 3D simples).", L"Bovenpaneelmodus (2D / eenvoudig 3D).", L"Tryb gornego panelu (2D / uproszczone 3D).", L"Ust panel modu (2D / basit 3B)."));
+		LL14(L"上パネル表示", L"Upper panel view", L"Vue panneau superieur", L"Vista pannello superiore", L"Vista panel superior", L"상단 패널 표시", L"上方面板显示", L"عرض اللوح العلوي", L"Вид верхней панели", L"Obere Panelansicht", L"Vista do painel superior", L"Bovenpaneelweergave", L"Widok górnego panelu", L"Üst panel gorunumu"),
+		LL14(L"上部ペインの表示モード（通常2D／簡易3D）を選びます。", L"Choose upper pane view mode (normal 2D / soft 3D).", L"Choisir le mode du panneau superieur (2D / 3D simplifié).", L"Scegli modalità riquadro superiore (2D / 3D semplificato).", L"Elegir modo del panel superior (2D / 3D simple).", L"상단 패널 표시 모드(일반 2D/간이 3D)를 고릅니다.", L"选择上部窗格显示模式（普通2D/简易3D）。", L"اختر وضع اللوح العلوي (2D / 3D مبسط).", L"Режим верхней панели (2D / простой 3D).", L"Obere Anzeige (2D / einfaches 3D).", L"Modo do painel superior (2D / 3D simples).", L"Bovenpaneelmodus (2D / eenvoudig 3D).", L"Tryb górnego panelu (2D / uproszczone 3D).", L"Üst panel modu (2D / basit 3B)."));
 	if (subViewTop) {
 		subViewTop->AddCheck(IDM_VIEW_TOP_2D,
-			LL14(L"通常 (2D)", L"Normal (2D)", L"Normal (2D)", L"Normale (2D)", L"Normal (2D)", L"일반 (2D)", L"普通 (2D)", L"عادي (2D)", L"Обычный (2D)", L"Normal (2D)", L"Normal (2D)", L"Normaal (2D)", L"Zwykly (2D)", L"Normal (2D)"),
+			LL14(L"通常 (2D)", L"Normal (2D)", L"Normal (2D)", L"Normale (2D)", L"Normal (2D)", L"일반 (2D)", L"普通 (2D)", L"عادي (2D)", L"Обычный (2D)", L"Normal (2D)", L"Normal (2D)", L"Normaal (2D)", L"Zwykły (2D)", L"Normal (2D)"),
 			!IsSoft3DTop());
 		subViewTop->AddCheck(IDM_VIEW_TOP_3D,
-			LL14(L"簡易3D", L"Soft 3D", L"3D simplifie", L"3D semplificato", L"3D simple", L"간이 3D", L"简易3D", L"ثلاثي الأبعاد مبسط", L"Простой 3D", L"Einfaches 3D", L"3D simples", L"Eenvoudig 3D", L"Uproszczone 3D", L"Basit 3B"),
+			LL14(L"簡易3D", L"Soft 3D", L"3D simplifié", L"3D semplificato", L"3D simple", L"간이 3D", L"简易3D", L"ثلاثي الأبعاد مبسط", L"Простой 3D", L"Einfaches 3D", L"3D simples", L"Eenvoudig 3D", L"Uproszczone 3D", L"Basit 3B"),
 			IsSoft3DTop());
 		if (IsSoft3DTop()) {
 			int yaw10 = (int)(m_camTop.yawDeg * 10.f);
@@ -1881,34 +1881,34 @@ void CAnalyzerDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 			if (pit10 < -850) pit10 = -850; if (pit10 > 850) pit10 = 850;
 			if (zoomPct < 35) zoomPct = 35; if (zoomPct > 400) zoomPct = 400;
 			subViewTop->AddSeparator();
-			subViewTop->AddSlider(LL14(L"Yaw (0.1°)", L"Yaw (0.1°)", L"Lacet (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"偏航 (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)"),
+			subViewTop->AddSlider(LL14(L"Yaw (0.1°)", L"Yaw (0.1°)", L"Lacet (0.1°)", L"Imbardata (0.1°)", L"Guiñada (0.1°)", L"요 (0.1°)", L"偏航 (0.1°)", L"انعراج (0.1°)", L"Рыскание (0.1°)", L"Gier (0.1°)", L"Guinada (0.1°)", L"Gieren (0.1°)", L"Odchylenie (0.1°)", L"Sapma (0.1°)"),
 				-1800, 1800, yaw10, &CAnalyzerDlg::Soft3dYawTopCb, this,
-				LL14(L"水平回転（ドラッグ中に反映）", L"Horizontal rotation (live)", L"Rotation horizontale (direct)", L"Rotazione orizzontale (live)", L"Rotacion horizontal (en vivo)", L"수평 회전(즉시)", L"水平旋转（即时）", L"دوران أفقي (مباشر)", L"Горизонтальный поворот (сразу)", L"Horizontale Drehung (live)", L"Rotacao horizontal (ao vivo)", L"Horizontale rotatie (live)", L"Obrot poziomy (na zywo)", L"Yatay donus (anlik)"));
-			subViewTop->AddSlider(LL14(L"Pitch (0.1°)", L"Pitch (0.1°)", L"Tangage (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"俯仰 (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)"),
+				LL14(L"水平回転（ドラッグ中に反映）", L"Horizontal rotation (live)", L"Rotation horizontale (direct)", L"Rotazione orizzontale (live)", L"Rotación horizontal (en vivo)", L"수평 회전(즉시)", L"水平旋转（即时）", L"دوران أفقي (مباشر)", L"Горизонтальный поворот (сразу)", L"Horizontale Drehung (live)", L"Rotação horizontal (ao vivo)", L"Horizontale rotatie (live)", L"Obrót poziomy (na żywo)", L"Yatay donus (anlik)"));
+			subViewTop->AddSlider(LL14(L"Pitch (0.1°)", L"Pitch (0.1°)", L"Tangage (0.1°)", L"Beccheggio (0.1°)", L"Cabeceo (0.1°)", L"피치 (0.1°)", L"俯仰 (0.1°)", L"انحدار (0.1°)", L"Тангаж (0.1°)", L"Nick (0.1°)", L"Arfagem (0.1°)", L"Stampen (0.1°)", L"Pochylenie (0.1°)", L"Yunuslama (0.1°)"),
 				-850, 850, pit10, &CAnalyzerDlg::Soft3dPitchTopCb, this,
-				LL14(L"仰角（ドラッグ中に反映）", L"Elevation angle (live)", L"Angle d'elevation (direct)", L"Angolo di elevazione (live)", L"Angulo de elevacion (en vivo)", L"앙각(즉시)", L"仰角（即时）", L"زاوية الارتفاع (مباشر)", L"Угол наклона (сразу)", L"Neigungswinkel (live)", L"Angulo de elevacao (ao vivo)", L"Elevatiehoek (live)", L"Kat nachylenia (na zywo)", L"Yukselis acisi (anlik)"));
-			subViewTop->AddSlider(LL14(L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"缩放 (%)", L"تكبير (%)", L"Масштаб (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)"),
+				LL14(L"仰角（ドラッグ中に反映）", L"Elevation angle (live)", L"Angle d'élévation (direct)", L"Angolo di elevazione (live)", L"Ángulo de elevacion (en vivo)", L"앙각(즉시)", L"仰角（即时）", L"زاوية الارتفاع (مباشر)", L"Угол наклона (сразу)", L"Neigungswinkel (live)", L"Ângulo de elevação (ao vivo)", L"Elevatiehoek (live)", L"Kat nachylenia (na żywo)", L"Yukselis acisi (anlik)"));
+			subViewTop->AddSlider(LL14(L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"확대 (%)", L"缩放 (%)", L"تكبير (%)", L"Масштаб (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)"),
 				35, 400, zoomPct, &CAnalyzerDlg::Soft3dZoomTopCb, this,
-				LL14(L"拡大縮小（ドラッグ中に反映）", L"Zoom (live)", L"Zoom (direct)", L"Zoom (live)", L"Zoom (en vivo)", L"확대/축소(즉시)", L"缩放（即时）", L"تكبير (مباشر)", L"Масштаб (сразу)", L"Zoom (live)", L"Zoom (ao vivo)", L"Zoom (live)", L"Powiększenie (na zywo)", L"Yakinlastirma (anlik)"));
+				LL14(L"拡大縮小（ドラッグ中に反映）", L"Zoom (live)", L"Zoom (direct)", L"Zoom (live)", L"Zoom (en vivo)", L"확대/축소(즉시)", L"缩放（即时）", L"تكبير (مباشر)", L"Масштаб (сразу)", L"Zoom (live)", L"Zoom (ao vivo)", L"Zoom (live)", L"Powiększenie (na żywo)", L"Yakınlaştırma (anlik)"));
 			subViewTop->AddSeparator();
 			subViewTop->AddCommand(IDM_VIEW_TOP_RESET,
-				LL14(L"視点をリセット", L"Reset view", L"Reinitialiser la vue", L"Reimposta vista", L"Restablecer vista",
-					L"시점 재설정", L"重置视角", L"إعادة ضبط العرض", L"Сбросить вид", L"Ansicht zurucksetzen",
-					L"Redefinir vista", L"Weergave resetten", L"Resetuj widok", L"Gorunumu sifirla"),
-				LL14(L"カメラを既定の視点（Yaw/Pitch/Zoom）に戻します。", L"Restore the default camera (yaw / pitch / zoom).", L"Retablir la camera par defaut (lacet / tangage / zoom).", L"Ripristina la camera predefinita (yaw / pitch / zoom).", L"Restaurar la camara predeterminada (yaw / pitch / zoom).",
-					L"기본 카메라(요/피치/줌)로 되돌립니다.", L"将相机恢复为默认视角（偏航/俯仰/缩放）。", L"استعادة الكاميرا الافتراضية (الانحراف / الميل / التكبير).", L"Вернуть камеру к значениям по умолчанию (yaw / pitch / zoom).", L"Kamera auf Standardansicht (Yaw / Pitch / Zoom) zurucksetzen.",
-					L"Restaurar a camera padrao (yaw / pitch / zoom).", L"Herstel de standaardcamera (yaw / pitch / zoom).", L"Przywroc domyslna kamere (yaw / pitch / zoom).", L"Kamerayi varsayilan gorunume (yaw / pitch / zoom) dondur."));
+				LL14(L"視点をリセット", L"Reset view", L"Réinitialiser la vue", L"Reimposta vista", L"Restablecer vista",
+					L"시점 재설정", L"重置视角", L"إعادة ضبط العرض", L"Сбросить вид", L"Ansicht zurücksetzen",
+					L"Redefinir vista", L"Weergave resetten", L"Resetuj widok", L"Görünümu sifirla"),
+				LL14(L"カメラを既定の視点（Yaw/Pitch/Zoom）に戻します。", L"Restore the default camera (yaw / pitch / zoom).", L"Rétablir la caméra par défaut (lacet / tangage / zoom).", L"Ripristina la camera predefinita (yaw / pitch / zoom).", L"Restaurar la cámara predeterminada (yaw / pitch / zoom).",
+					L"기본 카메라(요/피치/줌)로 되돌립니다.", L"将相机恢复为默认视角（偏航/俯仰/缩放）。", L"استعادة الكاميرا الافتراضية (الانحراف / الميل / التكبير).", L"Вернуть камеру к значениям по умолчанию (yaw / pitch / zoom).", L"Kamera auf Standardansicht (Yaw / Pitch / Zoom) zurücksetzen.",
+					L"Restaurar a camera padrao (yaw / pitch / zoom).", L"Herstel de standaardcamera (yaw / pitch / zoom).", L"Przywróć domyslna kamere (yaw / pitch / zoom).", L"Kamerayi varsayilan gorunume (yaw / pitch / zoom) dondur."));
 		}
 	}
 	CCustomPopupMenu* subViewBot = menu.AddSubMenu(
 		LL14(L"下パネル表示", L"Lower panel view", L"Vue panneau inferieur", L"Vista pannello inferiore", L"Vista panel inferior", L"하단 패널 표시", L"下方面板显示", L"عرض اللوح السفلي", L"Вид нижней панели", L"Untere Panelansicht", L"Vista do painel inferior", L"Onderpaneelweergave", L"Widok dolnego panelu", L"Alt panel gorunumu"),
-		LL14(L"下部ペインの表示モード（通常2D／簡易3D）を選びます。", L"Choose lower pane view mode (normal 2D / soft 3D).", L"Choisir le mode du panneau inferieur (2D / 3D simplifie).", L"Scegli modalita riquadro inferiore (2D / 3D semplificato).", L"Elegir modo del panel inferior (2D / 3D simple).", L"하단 패널 표시 모드(일반 2D/간이 3D)를 고릅니다.", L"选择下部窗格显示模式（普通2D/简易3D）。", L"اختر وضع اللوح السفلي (2D / 3D مبسط).", L"Режим нижней панели (2D / простой 3D).", L"Untere Anzeige (2D / einfaches 3D).", L"Modo do painel inferior (2D / 3D simples).", L"Onderpaneelmodus (2D / eenvoudig 3D).", L"Tryb dolnego panelu (2D / uproszczone 3D).", L"Alt panel modu (2D / basit 3B)."));
+		LL14(L"下部ペインの表示モード（通常2D／簡易3D）を選びます。", L"Choose lower pane view mode (normal 2D / soft 3D).", L"Choisir le mode du panneau inferieur (2D / 3D simplifié).", L"Scegli modalità riquadro inferiore (2D / 3D semplificato).", L"Elegir modo del panel inferior (2D / 3D simple).", L"하단 패널 표시 모드(일반 2D/간이 3D)를 고릅니다.", L"选择下部窗格显示模式（普通2D/简易3D）。", L"اختر وضع اللوح السفلي (2D / 3D مبسط).", L"Режим нижней панели (2D / простой 3D).", L"Untere Anzeige (2D / einfaches 3D).", L"Modo do painel inferior (2D / 3D simples).", L"Onderpaneelmodus (2D / eenvoudig 3D).", L"Tryb dolnego panelu (2D / uproszczone 3D).", L"Alt panel modu (2D / basit 3B)."));
 	if (subViewBot) {
 		subViewBot->AddCheck(IDM_VIEW_BOT_2D,
-			LL14(L"通常 (2D)", L"Normal (2D)", L"Normal (2D)", L"Normale (2D)", L"Normal (2D)", L"일반 (2D)", L"普通 (2D)", L"عادي (2D)", L"Обычный (2D)", L"Normal (2D)", L"Normal (2D)", L"Normaal (2D)", L"Zwykly (2D)", L"Normal (2D)"),
+			LL14(L"通常 (2D)", L"Normal (2D)", L"Normal (2D)", L"Normale (2D)", L"Normal (2D)", L"일반 (2D)", L"普通 (2D)", L"عادي (2D)", L"Обычный (2D)", L"Normal (2D)", L"Normal (2D)", L"Normaal (2D)", L"Zwykły (2D)", L"Normal (2D)"),
 			!IsSoft3DBot());
 		subViewBot->AddCheck(IDM_VIEW_BOT_3D,
-			LL14(L"簡易3D", L"Soft 3D", L"3D simplifie", L"3D semplificato", L"3D simple", L"간이 3D", L"简易3D", L"ثلاثي الأبعاد مبسط", L"Простой 3D", L"Einfaches 3D", L"3D simples", L"Eenvoudig 3D", L"Uproszczone 3D", L"Basit 3B"),
+			LL14(L"簡易3D", L"Soft 3D", L"3D simplifié", L"3D semplificato", L"3D simple", L"간이 3D", L"简易3D", L"ثلاثي الأبعاد مبسط", L"Простой 3D", L"Einfaches 3D", L"3D simples", L"Eenvoudig 3D", L"Uproszczone 3D", L"Basit 3B"),
 			IsSoft3DBot());
 		if (IsSoft3DBot()) {
 			int yaw10 = (int)(m_camBot.yawDeg * 10.f);
@@ -1918,47 +1918,47 @@ void CAnalyzerDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 			if (pit10 < -850) pit10 = -850; if (pit10 > 850) pit10 = 850;
 			if (zoomPct < 35) zoomPct = 35; if (zoomPct > 400) zoomPct = 400;
 			subViewBot->AddSeparator();
-			subViewBot->AddSlider(LL14(L"Yaw (0.1°)", L"Yaw (0.1°)", L"Lacet (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"偏航 (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)", L"Yaw (0.1°)"),
+			subViewBot->AddSlider(LL14(L"Yaw (0.1°)", L"Yaw (0.1°)", L"Lacet (0.1°)", L"Imbardata (0.1°)", L"Guiñada (0.1°)", L"요 (0.1°)", L"偏航 (0.1°)", L"انعراج (0.1°)", L"Рыскание (0.1°)", L"Gier (0.1°)", L"Guinada (0.1°)", L"Gieren (0.1°)", L"Odchylenie (0.1°)", L"Sapma (0.1°)"),
 				-1800, 1800, yaw10, &CAnalyzerDlg::Soft3dYawBotCb, this,
-				LL14(L"水平回転（ドラッグ中に反映）", L"Horizontal rotation (live)", L"Rotation horizontale (direct)", L"Rotazione orizzontale (live)", L"Rotacion horizontal (en vivo)", L"수평 회전(즉시)", L"水平旋转（即时）", L"دوران أفقي (مباشر)", L"Горизонтальный поворот (сразу)", L"Horizontale Drehung (live)", L"Rotacao horizontal (ao vivo)", L"Horizontale rotatie (live)", L"Obrot poziomy (na zywo)", L"Yatay donus (anlik)"));
-			subViewBot->AddSlider(LL14(L"Pitch (0.1°)", L"Pitch (0.1°)", L"Tangage (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"俯仰 (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)", L"Pitch (0.1°)"),
+				LL14(L"水平回転（ドラッグ中に反映）", L"Horizontal rotation (live)", L"Rotation horizontale (direct)", L"Rotazione orizzontale (live)", L"Rotación horizontal (en vivo)", L"수평 회전(즉시)", L"水平旋转（即时）", L"دوران أفقي (مباشر)", L"Горизонтальный поворот (сразу)", L"Horizontale Drehung (live)", L"Rotação horizontal (ao vivo)", L"Horizontale rotatie (live)", L"Obrót poziomy (na żywo)", L"Yatay donus (anlik)"));
+			subViewBot->AddSlider(LL14(L"Pitch (0.1°)", L"Pitch (0.1°)", L"Tangage (0.1°)", L"Beccheggio (0.1°)", L"Cabeceo (0.1°)", L"피치 (0.1°)", L"俯仰 (0.1°)", L"انحدار (0.1°)", L"Тангаж (0.1°)", L"Nick (0.1°)", L"Arfagem (0.1°)", L"Stampen (0.1°)", L"Pochylenie (0.1°)", L"Yunuslama (0.1°)"),
 				-850, 850, pit10, &CAnalyzerDlg::Soft3dPitchBotCb, this,
-				LL14(L"仰角（ドラッグ中に反映）", L"Elevation angle (live)", L"Angle d'elevation (direct)", L"Angolo di elevazione (live)", L"Angulo de elevacion (en vivo)", L"앙각(즉시)", L"仰角（即时）", L"زاوية الارتفاع (مباشر)", L"Угол наклона (сразу)", L"Neigungswinkel (live)", L"Angulo de elevacao (ao vivo)", L"Elevatiehoek (live)", L"Kat nachylenia (na zywo)", L"Yukselis acisi (anlik)"));
-			subViewBot->AddSlider(LL14(L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"缩放 (%)", L"تكبير (%)", L"Масштаб (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)"),
+				LL14(L"仰角（ドラッグ中に反映）", L"Elevation angle (live)", L"Angle d'élévation (direct)", L"Angolo di elevazione (live)", L"Ángulo de elevacion (en vivo)", L"앙각(즉시)", L"仰角（即时）", L"زاوية الارتفاع (مباشر)", L"Угол наклона (сразу)", L"Neigungswinkel (live)", L"Ângulo de elevação (ao vivo)", L"Elevatiehoek (live)", L"Kat nachylenia (na żywo)", L"Yukselis acisi (anlik)"));
+			subViewBot->AddSlider(LL14(L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"확대 (%)", L"缩放 (%)", L"تكبير (%)", L"Масштаб (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)", L"Zoom (%)"),
 				35, 400, zoomPct, &CAnalyzerDlg::Soft3dZoomBotCb, this,
-				LL14(L"拡大縮小（ドラッグ中に反映）", L"Zoom (live)", L"Zoom (direct)", L"Zoom (live)", L"Zoom (en vivo)", L"확대/축소(즉시)", L"缩放（即时）", L"تكبير (مباشر)", L"Масштаб (сразу)", L"Zoom (live)", L"Zoom (ao vivo)", L"Zoom (live)", L"Powiększenie (na zywo)", L"Yakinlastirma (anlik)"));
+				LL14(L"拡大縮小（ドラッグ中に反映）", L"Zoom (live)", L"Zoom (direct)", L"Zoom (live)", L"Zoom (en vivo)", L"확대/축소(즉시)", L"缩放（即时）", L"تكبير (مباشر)", L"Масштаб (сразу)", L"Zoom (live)", L"Zoom (ao vivo)", L"Zoom (live)", L"Powiększenie (na żywo)", L"Yakınlaştırma (anlik)"));
 			subViewBot->AddSeparator();
 			subViewBot->AddCommand(IDM_VIEW_BOT_RESET,
-				LL14(L"視点をリセット", L"Reset view", L"Reinitialiser la vue", L"Reimposta vista", L"Restablecer vista",
-					L"시점 재설정", L"重置视角", L"إعادة ضبط العرض", L"Сбросить вид", L"Ansicht zurucksetzen",
-					L"Redefinir vista", L"Weergave resetten", L"Resetuj widok", L"Gorunumu sifirla"),
-				LL14(L"カメラを既定の視点（Yaw/Pitch/Zoom）に戻します。", L"Restore the default camera (yaw / pitch / zoom).", L"Retablir la camera par defaut (lacet / tangage / zoom).", L"Ripristina la camera predefinita (yaw / pitch / zoom).", L"Restaurar la camara predeterminada (yaw / pitch / zoom).",
-					L"기본 카메라(요/피치/줌)로 되돌립니다.", L"将相机恢复为默认视角（偏航/俯仰/缩放）。", L"استعادة الكاميرا الافتراضية (الانحراف / الميل / التكبير).", L"Вернуть камеру к значениям по умолчанию (yaw / pitch / zoom).", L"Kamera auf Standardansicht (Yaw / Pitch / Zoom) zurucksetzen.",
-					L"Restaurar a camera padrao (yaw / pitch / zoom).", L"Herstel de standaardcamera (yaw / pitch / zoom).", L"Przywroc domyslna kamere (yaw / pitch / zoom).", L"Kamerayi varsayilan gorunume (yaw / pitch / zoom) dondur."));
+				LL14(L"視点をリセット", L"Reset view", L"Réinitialiser la vue", L"Reimposta vista", L"Restablecer vista",
+					L"시점 재설정", L"重置视角", L"إعادة ضبط العرض", L"Сбросить вид", L"Ansicht zurücksetzen",
+					L"Redefinir vista", L"Weergave resetten", L"Resetuj widok", L"Görünümu sifirla"),
+				LL14(L"カメラを既定の視点（Yaw/Pitch/Zoom）に戻します。", L"Restore the default camera (yaw / pitch / zoom).", L"Rétablir la caméra par défaut (lacet / tangage / zoom).", L"Ripristina la camera predefinita (yaw / pitch / zoom).", L"Restaurar la cámara predeterminada (yaw / pitch / zoom).",
+					L"기본 카메라(요/피치/줌)로 되돌립니다.", L"将相机恢复为默认视角（偏航/俯仰/缩放）。", L"استعادة الكاميرا الافتراضية (الانحراف / الميل / التكبير).", L"Вернуть камеру к значениям по умолчанию (yaw / pitch / zoom).", L"Kamera auf Standardansicht (Yaw / Pitch / Zoom) zurücksetzen.",
+					L"Restaurar a camera padrao (yaw / pitch / zoom).", L"Herstel de standaardcamera (yaw / pitch / zoom).", L"Przywróć domyslna kamere (yaw / pitch / zoom).", L"Kamerayi varsayilan gorunume (yaw / pitch / zoom) dondur."));
 		}
 	}
 
 	CCustomPopupMenu* subWave = menu.AddSubMenu(
-		LL14(L"上部の表示", L"Upper display", L"Affichage superieur", L"Display superiore", L"Pantalla superior", L"상단 표시", L"上部显示", L"العرض العلوي", L"Верхняя область", L"Obere Anzeige", L"Exibicao superior", L"Bovenste weergave", L"Gorny widok", L"Ust gosterim"),
-		LL14(L"上部ペインの表示内容を選びます。", L"Choose what the upper pane shows.", L"Choisir l'affichage du panneau superieur.", L"Scegli cosa mostra il riquadro superiore.", L"Elegir que muestra el panel superior.", L"상단 패널 표시 내용을 고릅니다.", L"选择上部窗格显示内容。", L"اختر ما يعرضه اللوح العلوي.", L"Выбрать содержимое верхней панели.", L"Obere Anzeige wahlen.", L"Escolher o que o painel superior mostra.", L"Kies wat het bovenpaneel toont.", L"Wybierz zawartosc gornego panelu.", L"Ust panelde ne gosterilecegini sec."));
+		LL14(L"上部の表示", L"Upper display", L"Affichage superieur", L"Display superiore", L"Pantalla superior", L"상단 표시", L"上部显示", L"العرض العلوي", L"Верхняя область", L"Obere Anzeige", L"Exibição superior", L"Bovenste weergave", L"Gorny widok", L"Üst gösterim"),
+		LL14(L"上部ペインの表示内容を選びます。", L"Choose what the upper pane shows.", L"Choisir l'affichage du panneau superieur.", L"Scegli cosa mostra il riquadro superiore.", L"Elegir que muestra el panel superior.", L"상단 패널 표시 내용을 고릅니다.", L"选择上部窗格显示内容。", L"اختر ما يعرضه اللوح العلوي.", L"Выбрать содержимое верхней панели.", L"Obere Anzeige wählen.", L"Escolher o que o painel superior mostra.", L"Kies wat het bovenpaneel toont.", L"Wybierz zawartość górnego panelu.", L"Üst panelde ne gösterilecegini seç."));
 	if (subWave) {
 		CCustomPopupMenu* subWaveTime = subWave->AddSubMenu(
 			LL14(L"時間軸", L"Time domain", L"Domaine temporel", L"Dominio tempo", L"Dominio temporal", L"시간축", L"时域", L"مجال زمني", L"Временная область", L"Zeitbereich", L"Dominio do tempo", L"Tijdsdomein", L"Domena czasu", L"Zaman alani"),
-			LL14(L"スクロール波形・エンベロープ・M/S・ラウドネス。", L"Scrolling wave, envelope, M/S, loudness.", L"Onde, enveloppe, M/S, loudness.", L"Onda, inviluppo, M/S, loudness.", L"Onda, envolvente, M/S, loudness.", L"스크롤 파형·엔벨로프·M/S·라우드니스.", L"滚动波形、包络、M/S、响度。", L"موجة وغلاف وM/S وloudness.", L"Волна, огибающая, M/S, громкость.", L"Scrollwelle, Hüllkurve, M/S, Loudness.", L"Onda, envelope, M/S, loudness.", L"Golf, omhullende, M/S, loudness.", L"Fala, obwiednia, M/S, glosnosc.", L"Kayan dalga, zarf, M/S, loudness."));
+			LL14(L"スクロール波形・エンベロープ・M/S・ラウドネス。", L"Scrolling wave, envelope, M/S, loudness.", L"Onde, enveloppe, M/S, loudness.", L"Onda, inviluppo, M/S, loudness.", L"Onda, envolvente, M/S, loudness.", L"스크롤 파형·엔벨로프·M/S·라우드니스.", L"滚动波形、包络、M/S、响度。", L"موجة وغلاف وM/S وloudness.", L"Волна, огибающая, M/S, громкость.", L"Scrollwelle, Hüllkurve, M/S, Loudness.", L"Onda, envelope, M/S, loudness.", L"Golf, omhullende, M/S, loudness.", L"Fala, obwiednia, M/S, głośność.", L"Kayan dalga, zarf, M/S, loudness."));
 		if (subWaveTime) {
 			subWaveTime->AddCheck(IDM_WAVE_SCROLL,
 				LL14(L"スクロール波形", L"Scrolling wave", L"Onde defilante", L"Onda scorrevole", L"Onda desplazable", L"스크롤 파형", L"滚动波形", L"موجة متمررة", L"Прокрутка волны", L"Scrollende Welle", L"Onda rolante", L"Scrollende golf", L"Przewijana fala", L"Kayan dalga"),
 				m_waveMode == WaveScroll);
 			subWaveTime->AddCheck(IDM_WAVE_ENVELOPE,
-				LL14(L"エンベロープ (min/max)", L"Envelope (min/max)", L"Enveloppe (min/max)", L"Inviluppo (min/max)", L"Envolvente (min/max)", L"엔벨로프 (min/max)", L"包络 (min/max)", L"غلاف (min/max)", L"Огибающая (min/max)", L"Hüllkurve (min/max)", L"Envelope (min/max)", L"Omhullende (min/max)", L"Obwiednia (min/max)", L"Zarf (min/max)"),
+				LL14(L"エンベロープ (min/max)", L"Envelope (min/max)", L"Enveloppe (min/max)", L"Inviluppo (min/max)", L"Envolvente (mín/máx)", L"엔벨로프 (min/max)", L"包络 (min/max)", L"غلاف (أدنى/أقصى)", L"Огибающая (min/max)", L"Hüllkurve (min/max)", L"Envelope (mín/máx)", L"Omhullende (min/max)", L"Obwiednia (min/max)", L"Zarflama (min/max)"),
 				m_waveMode == WaveEnvelope,
 				LL14(L"各列の最小〜最大を塗り潰した DAW 風波形です。", L"DAW-style filled min-to-max per column.", L"Onde DAW remplie min-max par colonne.", L"Onda DAW riempita min-max per colonna.", L"Onda DAW rellena min-max por columna.", L"열마다 최소~최대를 채운 DAW 풍 파형.", L"按列填充最小到最大的 DAW 风格波形。", L"موجة DAW تملأ الأدنى-الأقصى لكل عمود.", L"DAW-волна с заливкой min-max по столбцам.", L"DAW-Welle mit Min-Max-Füllung je Spalte.", L"Onda DAW preenchida min-max por coluna.", L"DAW-golf gevuld min-max per kolom.", L"Fala DAW wypelniona min-max w kolumnie.", L"Sutun basina min-max dolgulu DAW dalgasi."));
 			subWaveTime->AddCheck(IDM_WAVE_MS,
 				LL14(L"Mid / Side", L"Mid / Side", L"Mid / Side", L"Mid / Side", L"Mid / Side", L"Mid / Side", L"Mid / Side", L"Mid / Side", L"Mid / Side", L"Mid / Side", L"Mid / Side", L"Mid / Side", L"Mid / Side", L"Mid / Side"),
 				m_waveMode == WaveMidSide,
-				LL14(L"Mid=(L+R)/2 と Side=(L-R)/2 を2レーンで表示します。", L"Show Mid=(L+R)/2 and Side=(L-R)/2 on two lanes.", L"Afficher Mid=(L+R)/2 et Side=(L-R)/2.", L"Mostra Mid=(L+R)/2 e Side=(L-R)/2.", L"Mostrar Mid=(L+R)/2 y Side=(L-R)/2.", L"Mid=(L+R)/2와 Side=(L-R)/2를 두 레인으로.", L"以两行显示 Mid=(L+R)/2 与 Side=(L-R)/2。", L"عرض Mid=(L+R)/2 و Side=(L-R)/2.", L"Показать Mid=(L+R)/2 и Side=(L-R)/2.", L"Mid=(L+R)/2 und Side=(L-R)/2 in zwei Bahnen.", L"Mostrar Mid=(L+R)/2 e Side=(L-R)/2.", L"Toon Mid=(L+R)/2 en Side=(L-R)/2.", L"Pokaz Mid=(L+R)/2 i Side=(L-R)/2.", L"Mid=(L+R)/2 ve Side=(L-R)/2 iki seritte."));
+				LL14(L"Mid=(L+R)/2 と Side=(L-R)/2 を2レーンで表示します。", L"Show Mid=(L+R)/2 and Side=(L-R)/2 on two lanes.", L"Afficher Mid=(L+R)/2 et Side=(L-R)/2.", L"Mostra Mid=(L+R)/2 e Side=(L-R)/2.", L"Mostrar Mid=(L+R)/2 y Side=(L-R)/2.", L"Mid=(L+R)/2와 Side=(L-R)/2를 두 레인으로.", L"以两行显示 Mid=(L+R)/2 与 Side=(L-R)/2。", L"عرض Mid=(L+R)/2 و Side=(L-R)/2.", L"Показать Mid=(L+R)/2 и Side=(L-R)/2.", L"Mid=(L+R)/2 und Side=(L-R)/2 in zwei Bahnen.", L"Mostrar Mid=(L+R)/2 e Side=(L-R)/2.", L"Toon Mid=(L+R)/2 en Side=(L-R)/2.", L"Pokaż Mid=(L+R)/2 i Side=(L-R)/2.", L"Mid=(L+R)/2 ve Side=(L-R)/2 iki seritte."));
 			subWaveTime->AddCheck(IDM_WAVE_LOUDNESS,
-				LL14(L"ラウドネス履歴 (RMS)", L"Loudness history (RMS)", L"Historique loudness (RMS)", L"Cronologia loudness (RMS)", L"Historial de loudness (RMS)", L"라우드니스 이력 (RMS)", L"响度历史 (RMS)", L"سجل الجهارة (RMS)", L"История громкости (RMS)", L"Loudness-Verlauf (RMS)", L"Historico de loudness (RMS)", L"Loudness-geschiedenis (RMS)", L"Historia glosnosci (RMS)", L"Loudness gecmisi (RMS)"),
+				LL14(L"ラウドネス履歴 (RMS)", L"Loudness history (RMS)", L"Historique loudness (RMS)", L"Cronologia loudness (RMS)", L"Historial de loudness (RMS)", L"라우드니스 이력 (RMS)", L"响度历史 (RMS)", L"سجل الجهارة (RMS)", L"История громкости (RMS)", L"Loudness-Verlauf (RMS)", L"Historico de loudness (RMS)", L"Loudness-geschiedenis (RMS)", L"Historia głośnośći (RMS)", L"Loudness gecmisi (RMS)"),
 				m_waveMode == WaveLoudness,
 				LL14(L"列ごとの RMS と簡易 LUFS 目安線です。", L"Per-column RMS with a simple LUFS guide line.", L"RMS par colonne avec un guide LUFS simple.", L"RMS per colonna con linea guida LUFS.", L"RMS por columna con linea guia LUFS.", L"열별 RMS와 간이 LUFS 기준선.", L"每列 RMS，带简易 LUFS 参考线。", L"RMS لكل عمود مع خط إرشاد LUFS.", L"RMS по столбцам и простая линия LUFS.", L"RMS je Spalte mit einfacher LUFS-Linie.", L"RMS por coluna com linha guia LUFS.", L"RMS per kolom met eenvoudige LUFS-lijn.", L"RMS w kolumnie z linia LUFS.", L"Sutun RMS ve basit LUFS cizgisi."));
 		}
@@ -1977,8 +1977,8 @@ void CAnalyzerDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 	}
 
 	CCustomPopupMenu* subLower = menu.AddSubMenu(
-		LL14(L"下部の表示", L"Lower display", L"Affichage inferieur", L"Display inferiore", L"Pantalla inferior", L"하단 표시", L"下部显示", L"العرض السفلي", L"Нижняя область", L"Untere Anzeige", L"Exibicao inferior", L"Onderste weergave", L"Dolny widok", L"Alt gosterim"),
-		LL14(L"下部ペインの表示内容を選びます。", L"Choose what the lower pane shows.", L"Choisir l'affichage du panneau inferieur.", L"Scegli cosa mostra il riquadro inferiore.", L"Elegir que muestra el panel inferior.", L"하단 패널 표시 내용을 고릅니다.", L"选择下部窗格显示内容。", L"اختر ما يعرضه اللوح السفلي.", L"Выбрать содержимое нижней панели.", L"Untere Anzeige wahlen.", L"Escolher o que o painel inferior mostra.", L"Kies wat het onderpaneel toont.", L"Wybierz zawartosc dolnego panelu.", L"Alt panelde ne gosterilecegini sec."));
+		LL14(L"下部の表示", L"Lower display", L"Affichage inferieur", L"Display inferiore", L"Pantalla inferior", L"하단 표시", L"下部显示", L"العرض السفلي", L"Нижняя область", L"Untere Anzeige", L"Exibição inferior", L"Onderste weergave", L"Dolny widok", L"Alt gösterim"),
+		LL14(L"下部ペインの表示内容を選びます。", L"Choose what the lower pane shows.", L"Choisir l'affichage du panneau inferieur.", L"Scegli cosa mostra il riquadro inferiore.", L"Elegir que muestra el panel inferior.", L"하단 패널 표시 내용을 고릅니다.", L"选择下部窗格显示内容。", L"اختر ما يعرضه اللوح السفلي.", L"Выбрать содержимое нижней панели.", L"Untere Anzeige wählen.", L"Escolher o que o painel inferior mostra.", L"Kies wat het onderpaneel toont.", L"Wybierz zawartość dolnego panelu.", L"Alt panelde ne gösterilecegini seç."));
 	if (subLower) {
 		CCustomPopupMenu* subLspec = subLower->AddSubMenu(
 			LL14(L"スペクトル", L"Spectrum", L"Spectre", L"Spettro", L"Espectro", L"스펙트럼", L"频谱", L"طيف", L"Спектр", L"Spektrum", L"Espectro", L"Spectrum", L"Widmo", L"Spektrum"),
@@ -1996,7 +1996,7 @@ void CAnalyzerDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 			LL14(L"スペクトログラム", L"Spectrogram", L"Spectrogramme", L"Spettrogramma", L"Espectrograma", L"스펙트로그램", L"频谱图", L"مخطط طيفي", L"Спектрограмма", L"Spektrogramm", L"Espectrograma", L"Spectrogram", L"Spektrogram", L"Spektrogram"),
 			m_lowerMode == LowerWaterfall);
 		CCustomPopupMenu* subLstereo = subLower->AddSubMenu(
-			LL14(L"ステレオ場", L"Stereo field", L"Champ stereo", L"Campo stereo", L"Campo estereo", L"스테레오 장", L"立体声场", L"مجال ستيريو", L"Стереополе", L"Stereofeld", L"Campo estereo", L"Stereoveld", L"Pole stereo", L"Stereo alani"),
+			LL14(L"ステレオ場", L"Stereo field", L"Champ stéréo", L"Campo stereo", L"Campo estereo", L"스테레오 장", L"立体声场", L"مجال ستيريو", L"Стереополе", L"Stereofeld", L"Campo estereo", L"Stereoveld", L"Pole stereo", L"Stereo alani"),
 			LL14(L"位相スコープと密度ゴニオメータ。", L"Phase scope and density goniometer.", L"Scope de phase et goniometre densite.", L"Scope di fase e goniometro densita.", L"Osciloscopio de fase y goniometro.", L"위상 스코프와 밀도 고니오미터.", L"相位示波与密度测向仪。", L"راسم طور ومقياس اتجاه كثافة.", L"Фазовый скоп и гониометр.", L"Phasenskop und Dichte-Goniometer.", L"Escopo de fase e goniometro.", L"Fasescoop en dichtheidsgoniometer.", L"Skop fazy i goniometr gestosci.", L"Faz skopu ve yogunluk gonyometresi."));
 		if (subLstereo) {
 			subLstereo->AddCheck(IDM_LOWER_PHASE,
@@ -2008,12 +2008,12 @@ void CAnalyzerDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 		}
 		CCustomPopupMenu* subLband = subLower->AddSubMenu(
 			LL14(L"帯域解析", L"Band analysis", L"Analyse par bande", L"Analisi per banda", L"Analisis por banda", L"대역 분석", L"频段分析", L"تحليل النطاق", L"Анализ полос", L"Bandanalyse", L"Analise por faixa", L"Bandanalyse", L"Analiza pasm", L"Bant analizi"),
-			LL14(L"周波数ごとの相関と位相差。", L"Correlation and phase difference vs frequency.", L"Correlation et phase par frequence.", L"Correlazione e fase per frequenza.", L"Correlacion y fase por frecuencia.", L"주파수별 상관과 위상차.", L"按频率的相关与相位差。", L"ترابط وطور حسب التردد.", L"Корреляция и фаза по частоте.", L"Korrelation und Phase vs. Frequenz.", L"Correlacao e fase por frequencia.", L"Correlatie en fase vs frequentie.", L"Korelacja i faza vs czestotliwosc.", L"Frekansa gore korelasyon ve faz."));
+			LL14(L"周波数ごとの相関と位相差。", L"Correlation and phase difference vs frequency.", L"Corrélation et phase par frequence.", L"Correlazione e fase per frequenza.", L"Correlacion y fase por frecuencia.", L"주파수별 상관과 위상차.", L"按频率的相关与相位差。", L"ترابط وطور حسب التردد.", L"Корреляция и фаза по частоте.", L"Korrelation und Phase vs. Frequenz.", L"Correlacao e fase por frequencia.", L"Correlatie en fase vs frequentie.", L"Korelacja i faza vs czestotliwosc.", L"Frekansa gore korelasyon ve faz."));
 		if (subLband) {
 			subLband->AddCheck(IDM_LOWER_CORRFREQ,
-				LL14(L"帯域相関", L"Correlation vs frequency", L"Correlation par frequence", L"Correlazione per frequenza", L"Correlacion por frecuencia", L"대역 상관", L"频段相关", L"ترابط حسب التردد", L"Корреляция по частоте", L"Korrelation vs. Frequenz", L"Correlacao por frequencia", L"Correlatie vs frequentie", L"Korelacja vs czestotliwosc", L"Frekansa gore korelasyon"),
+				LL14(L"帯域相関", L"Correlation vs frequency", L"Corrélation par frequence", L"Correlazione per frequenza", L"Correlacion por frecuencia", L"대역 상관", L"频段相关", L"ترابط حسب التردد", L"Корреляция по частоте", L"Korrelation vs. Frequenz", L"Correlacao por frequencia", L"Correlatie vs frequentie", L"Korelacja vs czestotliwosc", L"Frekansa gore korelasyon"),
 				m_lowerMode == LowerCorrFreq,
-				LL14(L"L/R クロススペクトルから周波数ごとの相関 (−1…+1) を出します。", L"Per-band L/R correlation (−1…+1) from the cross-spectrum.", L"Correlation L/R par bande (−1…+1) via le spectre croise.", L"Correlazione L/R per banda (−1…+1) dallo spettro incrociato.", L"Correlacion L/R por banda (−1…+1) del espectro cruzado.", L"L/R 크로스 스펙트럼으로 주파수별 상관(−1…+1).", L"由 L/R 交叉谱得到各频段相关（−1…+1）。", L"ترابط L/R لكل نطاق (−1…+1) من الطيف المتقاطع.", L"Корреляция L/R по полосам (−1…+1) из кросс-спектра.", L"L/R-Korrelation je Band (−1…+1) aus dem Kreuzspektrum.", L"Correlacao L/R por faixa (−1…+1) do espectro cruzado.", L"L/R-correlatie per band (−1…+1) uit het kruisspectrum.", L"Korelacja L/R w pasmie (−1…+1) ze spektrum skrośnego.", L"Capraz spektrumdan bant basina L/R korelasyonu (−1…+1)."));
+				LL14(L"L/R クロススペクトルから周波数ごとの相関 (−1…+1) を出します。", L"Per-band L/R correlation (−1…+1) from the cross-spectrum.", L"Corrélation L/R par bande (−1…+1) via le spectre croisé.", L"Correlazione L/R per banda (−1…+1) dallo spettro incrociato.", L"Correlacion L/R por banda (−1…+1) del espectro cruzado.", L"L/R 크로스 스펙트럼으로 주파수별 상관(−1…+1).", L"由 L/R 交叉谱得到各频段相关（−1…+1）。", L"ترابط L/R لكل نطاق (−1…+1) من الطيف المتقاطع.", L"Корреляция L/R по полосам (−1…+1) из кросс-спектра.", L"L/R-Korrelation je Band (−1…+1) aus dem Kreuzspektrum.", L"Correlacao L/R por faixa (−1…+1) do espectro cruzado.", L"L/R-correlatie per band (−1…+1) uit het kruisspectrum.", L"Korelacja L/R w pasmie (−1…+1) ze spektrum skrośnego.", L"Çapraz spektrumdan bant basina L/R korelasyonu (−1…+1)."));
 			subLband->AddCheck(IDM_LOWER_PHASEFREQ,
 				LL14(L"帯域位相差", L"Phase vs frequency", L"Phase par frequence", L"Fase per frequenza", L"Fase por frecuencia", L"대역 위상차", L"频段相位差", L"طور حسب التردد", L"Фаза по частоте", L"Phase vs. Frequenz", L"Fase por frequencia", L"Fase vs frequentie", L"Faza vs czestotliwosc", L"Frekansa gore faz"),
 				m_lowerMode == LowerPhaseFreq,
@@ -2026,17 +2026,17 @@ void CAnalyzerDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 		LL14(L"スナップショットとの差分表示で周波数特性の変化を比較します。", L"Compare spectrum changes against a captured snapshot.", L"Comparer le spectre a un instantane capture.", L"Confronta lo spettro con un'istantanea.", L"Comparar el espectro con una instantanea.", L"스냅샷과 비교해 스펙트럼 변화를 봅니다.", L"对照快照比较频谱变化。", L"مقارنة تغيّر الطيف مع لقطة محفوظة.", L"Сравнивать спектр со снимком.", L"Spektrumanderungen mit Momentaufnahme vergleichen.", L"Comparar mudancas do espectro com um instantaneo.", L"Vergelijk spectrumwijzigingen met een momentopname.", L"Porownuj zmiany widma ze snapshotem.", L"Spektrum degisimini anlik goruntuyle karsilastir."));
 	if (subDiff) {
 		subDiff->AddCheck(IDM_SPEC_DIFF,
-			LL14(L"差分を表示", L"Show difference", L"Afficher la difference", L"Mostra differenza", L"Mostrar diferencia", L"차분 표시", L"显示差分", L"إظهار الفرق", L"Показать разницу", L"Differenz anzeigen", L"Mostrar diferenca", L"Verschil tonen", L"Pokaz roznice", L"Farki goster"),
+			LL14(L"差分を表示", L"Show difference", L"Afficher la difference", L"Mostra differenza", L"Mostrar diferencia", L"차분 표시", L"显示差分", L"إظهار الفرق", L"Показать разницу", L"Differenz anzeigen", L"Mostrar diferenca", L"Verschil tonen", L"Pokaż roznice", L"Farki göster"),
 			m_specDiff);
 		subDiff->AddCommand(IDM_SPEC_SNAP,
 			LL14(L"現在をスナップショット", L"Capture snapshot", L"Capturer un instantane", L"Cattura istantanea", L"Capturar instantanea", L"현재를 스냅샷", L"捕获快照", L"التقاط لقطة", L"Сделать снимок", L"Momentaufnahme erstellen", L"Capturar instantaneo", L"Momentopname maken", L"Zrob migawke", L"Anlik goruntu al"));
 		subDiff->AddCommand(IDM_SPEC_SNAP_CLEAR,
-			LL14(L"スナップショットを消去", L"Clear snapshot", L"Effacer l'instantane", L"Cancella istantanea", L"Borrar instantanea", L"스냅샷 지우기", L"清除快照", L"مسح اللقطة", L"Удалить снимок", L"Momentaufnahme loschen", L"Limpar instantaneo", L"Momentopname wissen", L"Wyczysc migawke", L"Anlik goruntuyu sil"),
+			LL14(L"スナップショットを消去", L"Clear snapshot", L"Effacer l'instantane", L"Cancella istantanea", L"Borrar instantanea", L"스냅샷 지우기", L"清除快照", L"مسح اللقطة", L"Удалить снимок", L"Momentaufnahme löschen", L"Limpar instantaneo", L"Momentopname wissen", L"Wyczyść migawke", L"Anlik goruntuyu sil"),
 			NULL, m_specSnapValid);
 	}
 
 	CCustomPopupMenu* subZoom = menu.AddSubMenu(
-		LL14(L"周波数の範囲", L"Frequency range", L"Plage de frequences", L"Intervallo di frequenza", L"Rango de frecuencias", L"주파수 범위", L"频率范围", L"نطاق التردد", L"Диапазон частот", L"Frequenzbereich", L"Faixa de frequencia", L"Frequentiebereik", L"Zakres czestotliwosci", L"Frekans araligi"),
+		LL14(L"周波数の範囲", L"Frequency range", L"Plage de frequences", L"Intervallo di frequenza", L"Rango de frecuencias", L"주파수 범위", L"频率范围", L"نطاق التردد", L"Диапазон частот", L"Frequenzbereich", L"Faixa de frequencia", L"Frequentiebereik", L"Zakres czestotliwosci", L"Frekans aralığı"),
 		LL14(L"表示する周波数帯域をズームします（全帯域／低域／中域／高域）。", L"Zoom the spectrum to a frequency band (full / low / mid / high).", L"Zoomer le spectre sur une bande (complete / graves / mediums / aigus).", L"Zoom dello spettro su una banda (intera / bassi / medi / alti).", L"Acercar el espectro a una banda (completa / graves / medios / agudos).", L"스펙트럼을 주파수 대역으로 확대합니다(전대역/저역/중역/고역).", L"将频谱缩放到频段（全频/低频/中频/高频）。", L"تكبير الطيف إلى نطاق تردد (كامل/منخفض/متوسط/عالي).", L"Масштабировать спектр по полосе (весь / низ / середина / верх).", L"Spektrum auf Frequenzband zoomen (voll / Tiefen / Mitten / Hohen).", L"Aproximar o espectro a uma faixa (completa / graves / medios / agudos).", L"Zoom het spectrum naar een band (volledig / laag / midden / hoog).", L"Przybliz widmo do pasma (pelne / niskie / srednie / wysokie).", L"Spektrumu frekans bandina yaklastir (tam / bas / orta / tiz)."));
 	if (subZoom) {
 		subZoom->AddCheck(IDM_ZOOM_FULL,
@@ -2055,20 +2055,20 @@ void CAnalyzerDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 
 	CCustomPopupMenu* subMarker = menu.AddSubMenu(
 		LL14(L"周波数マーカー", L"Frequency markers", L"Marqueurs de frequence", L"Marcatori di frequenza", L"Marcadores de frecuencia", L"주파수 마커", L"频率标记", L"علامات التردد", L"Частотные маркеры", L"Frequenzmarker", L"Marcadores de frequencia", L"Frequentiemarkeringen", L"Znaczniki czestotliwosci", L"Frekans isaretleri"),
-		LL14(L"ホバー位置への追加や、近いマーカー／すべての削除など周波数マーカーを管理します。", L"Manage frequency markers (add at hover, remove nearest, or clear all).", L"Gerer les marqueurs (ajouter au survol, retirer le plus proche, tout effacer).", L"Gestisci i marcatori (aggiungi all'hover, rimuovi il piu vicino, cancella tutti).", L"Administrar marcadores (anadir al hover, quitar el mas cercano, borrar todos).", L"호버에 추가·가까운 것/전체 삭제 등 주파수 마커를 관리합니다.", L"管理频率标记（悬停处添加、删除最近、全部清除）。", L"إدارة علامات التردد (إضافة عند التمرير، إزالة الأقرب، مسح الكل).", L"Управлять частотными маркерами (добавить, удалить ближайший, очистить все).", L"Frequenzmarker verwalten (an Hover, Nachsten entfernen, alle loschen).", L"Gerenciar marcadores (adicionar no hover, remover o mais proximo, limpar todos).", L"Beheer frequentiemarkers (toevoegen bij hover, dichtstbij verwijderen, alles wissen).", L"Zarzadzaj znacznikami (dodaj przy hover, usun najblizszy, wyczysc wszystkie).", L"Frekans isaretlerini yonet (hover'a ekle, en yakini sil, tumunu temizle)."));
+		LL14(L"ホバー位置への追加や、近いマーカー／すべての削除など周波数マーカーを管理します。", L"Manage frequency markers (add at hover, remove nearest, or clear all).", L"Gerer les marqueurs (ajouter au survol, retirer le plus proche, tout effacer).", L"Gestisci i marcatori (aggiungi all'hover, rimuovi il piu vicino, cancella tutti).", L"Administrar marcadores (añadir al hover, quitar el mas cercano, borrar todos).", L"호버에 추가·가까운 것/전체 삭제 등 주파수 마커를 관리합니다.", L"管理频率标记（悬停处添加、删除最近、全部清除）。", L"إدارة علامات التردد (إضافة عند التمرير، إزالة الأقرب، مسح الكل).", L"Управлять частотными маркерами (добавить, удалить ближайший, очистить все).", L"Frequenzmarker verwalten (an Hover, Nächsten entfernen, alle löschen).", L"Gerenciar marcadores (adicionar no hover, remover o mais próximo, limpar todos).", L"Beheer frequentiemarkers (toevoegen bij hover, dichtstbij verwijderen, alles wissen).", L"Zarzadzaj znacznikami (dodaj przy hover, usun najblizszy, wyczyść wszystkie).", L"Frekans işaretlerini yönet (hover'a ekle, en yakini sil, tümünü temizle)."));
 	if (subMarker) {
 		subMarker->AddCommand(IDM_MARKER_ADD,
-			LL14(L"ホバー位置に追加", L"Add at hover position", L"Ajouter a la position du survol", L"Aggiungi alla posizione del cursore", L"Anadir en la posicion del cursor", L"호버 위치에 추가", L"在悬停位置添加", L"إضافة عند موضع المؤشر", L"Добавить в позиции курсора", L"An Hover-Position hinzufugen", L"Adicionar na posicao do cursor", L"Toevoegen op hoverpositie", L"Dodaj w miejscu kursora", L"Imlec konumuna ekle"),
+			LL14(L"ホバー位置に追加", L"Add at hover position", L"Ajouter à la position du survol", L"Aggiungi alla posizione del cursore", L"Añadir en la posicion del cursor", L"호버 위치에 추가", L"在悬停位置添加", L"إضافة عند موضع المؤشر", L"Добавить в позиции курсора", L"An Hover-Position hinzufügen", L"Adicionar na posição do cursor", L"Toevoegen op hoverpositie", L"Dodaj w miejscu kursora", L"İmleç konumuna ekle"),
 			NULL, m_hoverValid);
 		subMarker->AddCommand(IDM_MARKER_REMOVE,
-			LL14(L"最も近いものを削除", L"Remove nearest", L"Supprimer le plus proche", L"Rimuovi il piu vicino", L"Eliminar el mas cercano", L"가장 가까운 것 삭제", L"删除最近的", L"إزالة الأقرب", L"Удалить ближайший", L"Nachsten entfernen", L"Remover o mais proximo", L"Dichtstbijzijnde verwijderen", L"Usun najblizszy", L"En yakini kaldir"));
+			LL14(L"最も近いものを削除", L"Remove nearest", L"Supprimer le plus proche", L"Rimuovi il piu vicino", L"Eliminar el mas cercano", L"가장 가까운 것 삭제", L"删除最近的", L"إزالة الأقرب", L"Удалить ближайший", L"Nächsten entfernen", L"Remover o mais próximo", L"Dichtstbijzijnde verwijderen", L"Usuń najblizszy", L"En yakini kaldir"));
 		subMarker->AddCommand(IDM_MARKER_CLEAR,
-			LL14(L"すべて削除", L"Clear all", L"Tout effacer", L"Cancella tutti", L"Borrar todos", L"모두 삭제", L"全部清除", L"مسح الكل", L"Удалить все", L"Alle loschen", L"Limpar todos", L"Alles wissen", L"Usun wszystkie", L"Tumunu temizle"));
+			LL14(L"すべて削除", L"Clear all", L"Tout effacer", L"Cancella tutti", L"Borrar todos", L"모두 삭제", L"全部清除", L"مسح الكل", L"Удалить все", L"Alle löschen", L"Limpar todos", L"Alles wissen", L"Usuń wszystkie", L"Tümünü temizle"));
 	}
 
 	CCustomPopupMenu* subMs = menu.AddSubMenu(
-		LL14(L"相関→M/S", L"Correlation→M/S", L"Correlation→M/S", L"Correlazione→M/S", L"Correlacion→M/S", L"상관→M/S", L"相关→M/S", L"ترابط→M/S", L"Корреляция→M/S", L"Korrelation→M/S", L"Correlacao→M/S", L"Correlatie→M/S", L"Korelacja→M/S", L"Korelasyon→M/S"),
-		LL14(L"相関メーターの傾向から Mid/Side 幅プリセットを適用します。", L"Apply Mid/Side width presets from correlation trends.", L"Appliquer des presets Mid/Side selon la correlation.", L"Applica preset Mid/Side dalla correlazione.", L"Aplicar presets Mid/Side segun la correlacion.", L"상관 추세에 따라 Mid/Side 폭 프리셋을 적용합니다.", L"根据相关趋势应用 Mid/Side 宽度预设。", L"تطبيق إعدادات عرض Mid/Side من اتجاه الترابط.", L"Применять пресеты ширины Mid/Side по корреляции.", L"Mid/Side-Breitenpresets aus Korrelationstrends.", L"Aplicar presets Mid/Side pela correlacao.", L"Pas Mid/Side-breedtepresets toe via correlatie.", L"Stosuj presety szerokosci Mid/Side z korelacji.", L"Korelasyon egiliminden Mid/Side genislik onayarlarini uygula."));
+		LL14(L"相関→M/S", L"Correlation→M/S", L"Corrélation→M/S", L"Correlazione→M/S", L"Correlación→M/S", L"상관→M/S", L"相关→M/S", L"ارتباط→M/S", L"Корреляция→M/S", L"Korrelation→M/S", L"Correlação→M/S", L"Correlatie→M/S", L"Korelacja→M/S", L"Korelasyon→M/S"),
+		LL14(L"相関メーターの傾向から Mid/Side 幅プリセットを適用します。", L"Apply Mid/Side width presets from correlation trends.", L"Appliquer des presets Mid/Side selon la corrélation.", L"Applica preset Mid/Side dalla correlazione.", L"Aplicar presets Mid/Side segun la correlacion.", L"상관 추세에 따라 Mid/Side 폭 프리셋을 적용합니다.", L"根据相关趋势应用 Mid/Side 宽度预设。", L"تطبيق إعدادات عرض Mid/Side من اتجاه الترابط.", L"Применять пресеты ширины Mid/Side по корреляции.", L"Mid/Side-Breitenpresets aus Korrelationstrends.", L"Aplicar presets Mid/Side pela correlacao.", L"Pas Mid/Side-breedtepresets toe via correlatie.", L"Stosuj presety szerokosci Mid/Side z korelacji.", L"Korelasyon egiliminden Mid/Side genislik onayarlarıni uygula."));
 	if (subMs) {
 		subMs->AddSlider(
 			LL14(L"M/S 幅 (%)", L"M/S width (%)", L"Largeur M/S (%)", L"Larghezza M/S (%)", L"Ancho M/S (%)",
@@ -2078,7 +2078,7 @@ void CAnalyzerDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 			AnalyzerMsWidthSliderCb, NULL,
 			LL14(L"Mid/Side 幅（ドラッグ中に反映・モノ解除）", L"Mid/Side width (live; clears mono)", L"Largeur Mid/Side (direct; coupe mono)", L"Larghezza Mid/Side (live; toglie mono)", L"Ancho Mid/Side (en vivo; quita mono)",
 				L"Mid/Side 폭(즉시·모노 해제)", L"Mid/Side 宽度（即时；清除 mono）", L"عرض Mid/Side (مباشر؛ يلغي mono)", L"Ширина Mid/Side (сразу; сброс mono)", L"Mid/Side-Breite (live; Mono aus)",
-				L"Largura Mid/Side (ao vivo; limpa mono)", L"Mid/Side-breedte (live; mono uit)", L"Szerokosc Mid/Side (na zywo; bez mono)", L"Mid/Side genislik (anlik; mono kapat)"));
+				L"Largura Mid/Side (ao vivo; limpa mono)", L"Mid/Side-breedte (live; mono uit)", L"Szerokosc Mid/Side (na żywo; bez mono)", L"Mid/Side genislik (anlik; mono kapat)"));
 		subMs->AddCheck(IDM_MS_NARROW,
 			LL14(L"M/S 狭め (40%)", L"M/S narrow (40%)", L"M/S etroit (40%)", L"M/S stretto (40%)", L"M/S estrecho (40%)", L"M/S 좁게 (40%)", L"M/S 窄 (40%)", L"M/S ضيق (40%)", L"M/S узко (40%)", L"M/S schmal (40%)", L"M/S estreito (40%)", L"M/S smal (40%)", L"M/S wasko (40%)", L"M/S dar (40%)"),
 			savedata.pro_ms_width == 40 && !savedata.pro_ms_mono);
@@ -2086,10 +2086,10 @@ void CAnalyzerDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 			LL14(L"M/S 広げ (160%)", L"M/S wide (160%)", L"M/S large (160%)", L"M/S ampio (160%)", L"M/S ancho (160%)", L"M/S 넓게 (160%)", L"M/S 宽 (160%)", L"M/S واسع (160%)", L"M/S широко (160%)", L"M/S breit (160%)", L"M/S largo (160%)", L"M/S breed (160%)", L"M/S szeroko (160%)", L"M/S genis (160%)"),
 			savedata.pro_ms_width == 160 && !savedata.pro_ms_mono);
 		subMs->AddCheck(IDM_MS_MONO,
-			LL14(L"M/S モノ", L"M/S mono", L"M/S mono", L"M/S mono", L"M/S mono", L"M/S 모노", L"M/S  mono", L"M/S mono", L"M/S моно", L"M/S mono", L"M/S mono", L"M/S mono", L"M/S mono", L"M/S mono"),
+			LL14(L"M/S モノ", L"M/S mono", L"M/S mono", L"M/S mono", L"M/S mono", L"M/S 모노", L"M/S 单声道", L"M/S أحادي", L"M/S моно", L"M/S Mono", L"M/S mono", L"M/S mono", L"M/S mono", L"M/S mono"),
 			savedata.pro_ms_mono != 0);
 		subMs->AddCheck(IDM_MS_RESET,
-			LL14(L"M/S リセット", L"M/S reset", L"M/S reinit.", L"M/S reset", L"M/S restablecer", L"M/S 리셋", L"M/S 重置", L"M/S reset", L"M/S сброс", L"M/S reset", L"M/S reset", L"M/S reset", L"M/S reset", L"M/S sifirla"),
+			LL14(L"M/S リセット", L"M/S reset", L"Réinit. M/S", L"Reset M/S", L"Restablecer M/S", L"M/S 재설정", L"M/S 重置", L"إعادة ضبط M/S", L"Сброс M/S", L"M/S zurücksetzen", L"Redefinir M/S", L"M/S resetten", L"Reset M/S", L"M/S sıfırla"),
 			savedata.pro_ms_width == 100 && !savedata.pro_ms_mono);
 		subMs->AddCommand(IDM_MS_FROM_CORR,
 			LL14(L"相関ヒストから提案", L"Suggest from corr history", L"Suggérer depuis corr.", L"Suggerisci da corr.", L"Sugerir desde corr.", L"상관 이력에서 제안", L"根据相关历史建议", L"اقتراح من الارتباط", L"Предложить по корреляции", L"Aus Korr.-Verlauf vorschlagen", L"Sugerir pelo hist. corr.", L"Voorstel uit corr.-geschiedenis", L"Zaproponuj z historii kor.", L"Korelasyon gecmisinden oner"));
@@ -2100,8 +2100,8 @@ void CAnalyzerDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 	menu.AddSeparator();
 
 	CCustomPopupMenu* subLayout = menu.AddSubMenu(
-		LL14(L"周波数特性の表示", L"Frequency display", L"Affichage frequence", L"Visualizzazione frequenza", L"Vista de frecuencia", L"주파수 표시", L"频率显示", L"عرض التردد", L"Отображение АЧХ", L"Frequenzanzeige", L"Exibicao de frequencia", L"Frequentieweergave", L"Wyswietlanie czest.", L"Frekans gorunumu"),
-		LL14(L"チャンネルの配置（重ね描き／上下・左右分割／グリッド）を選びます。", L"Choose channel layout (overlay / split / grid).", L"Choisir la disposition des canaux (superpose / division / grille).", L"Scegli layout canali (sovrapposto / divisione / griglia).", L"Elegir disposicion de canales (superpuesto / division / cuadrícula).", L"채널 배치(겹침/상하·좌우 분할/그리드)를 고릅니다.", L"选择声道布局（叠加/上下·左右分割/网格）。", L"اختر تخطيط القنوات (تراكب/تقسيم/شبكة).", L"Выбрать раскладку каналов (наложение / разделение / сетка).", L"Kanallage wahlen (Uberlagerung / Teilung / Raster).", L"Escolher layout dos canais (sobreposto / divisao / grade).", L"Kies kanaallayout (overlay / splitsen / raster).", L"Wybierz uklad kanalow (nakladanie / podzial / siatka).", L"Kanal duzenini sec (ustuste / bolme / izgara)."));
+		LL14(L"周波数特性の表示", L"Frequency display", L"Affichage frequence", L"Visualizzazione frequenza", L"Vista de frecuencia", L"주파수 표시", L"频率显示", L"عرض التردد", L"Отображение АЧХ", L"Frequenzanzeige", L"Exibição de frequencia", L"Frequentieweergave", L"Wyswietlanie czest.", L"Frekans gorunumu"),
+		LL14(L"チャンネルの配置（重ね描き／上下・左右分割／グリッド）を選びます。", L"Choose channel layout (overlay / split / grid).", L"Choisir la disposition des canaux (superpose / division / grille).", L"Scegli layout canali (sovrapposto / divisione / griglia).", L"Elegir disposicion de canales (superpuesto / division / cuadrícula).", L"채널 배치(겹침/상하·좌우 분할/그리드)를 고릅니다.", L"选择声道布局（叠加/上下·左右分割/网格）。", L"اختر تخطيط القنوات (تراكب/تقسيم/شبكة).", L"Выбрать раскладку каналов (наложение / разделение / сетка).", L"Kanallage wählen (Uberlagerung / Teilung / Raster).", L"Escolher layout dos canais (sobreposto / divisao / grade).", L"Kies kanaallayout (overlay / splitsen / raster).", L"Wybierz uklad kanalow (nakladanie / podzial / siatka).", L"Kanal duzenini seç (ustuste / bolme / izgara)."));
 	if (subLayout) {
 		subLayout->AddCheck(IDM_SPEC_OVERLAY,
 			LL14(L"重ね描き", L"Overlay", L"Superpose", L"Sovrapposto", L"Superpuesto", L"겹침", L"叠加", L"تراكب", L"Наложение", L"Uberlagert", L"Sobreposto", L"Overlay", L"Nakladanie", L"Ustuste"),
@@ -2121,8 +2121,8 @@ void CAnalyzerDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 	}
 
 	CCustomPopupMenu* subStyle = menu.AddSubMenu(
-		LL14(L"周波数の表示モード", L"Frequency display mode", L"Mode d'affichage frequence", L"Modalita visualizzazione", L"Modo de visualizacion", L"주파수 표시 모드", L"频率显示模式", L"وضع عرض التردد", L"Режим АЧХ", L"Frequenz-Anzeigemodus", L"Modo de frequencia", L"Frequentieweergavemodus", L"Tryb wyswietlania czest.", L"Frekans gorunum modu"),
-		LL14(L"周波数特性の見た目（Ozone／Cubase／SPAN／Ableton／FabFilter 風など）を選びます。", L"Choose spectrum visual style (Ozone / Cubase / SPAN / Ableton / FabFilter looks, etc.).", L"Choisir le style visuel du spectre (Ozone / Cubase / SPAN / Ableton / FabFilter…).", L"Scegli lo stile visuale dello spettro (Ozone / Cubase / SPAN / Ableton / FabFilter…).", L"Elegir el estilo visual del espectro (Ozone / Cubase / SPAN / Ableton / FabFilter…).", L"스펙트럼 시각 스타일(Ozone/Cubase/SPAN/Ableton/FabFilter 등)을 고릅니다.", L"选择频谱视觉风格（Ozone/Cubase/SPAN/Ableton/FabFilter 等）。", L"اختر نمط عرض الطيف (Ozone/Cubase/SPAN/Ableton/FabFilter…).", L"Выбрать визуальный стиль спектра (Ozone / Cubase / SPAN / Ableton / FabFilter…).", L"Visuellen Spektrumstil wahlen (Ozone / Cubase / SPAN / Ableton / FabFilter…).", L"Escolher o estilo visual do espectro (Ozone / Cubase / SPAN / Ableton / FabFilter…).", L"Kies visuele spectrumstijl (Ozone / Cubase / SPAN / Ableton / FabFilter…).", L"Wybierz styl wizualny widma (Ozone / Cubase / SPAN / Ableton / FabFilter…).", L"Spektrum gorsel stilini sec (Ozone / Cubase / SPAN / Ableton / FabFilter…)."));
+		LL14(L"周波数の表示モード", L"Frequency display mode", L"Mode d'affichage frequence", L"Modalità visualizzazione", L"Modo de visualización", L"주파수 표시 모드", L"频率显示模式", L"وضع عرض التردد", L"Режим АЧХ", L"Frequenz-Anzeigemodus", L"Modo de frequencia", L"Frequentieweergavemodus", L"Tryb wyświetlania czest.", L"Frekans gorunum modu"),
+		LL14(L"周波数特性の見た目（Ozone／Cubase／SPAN／Ableton／FabFilter 風など）を選びます。", L"Choose spectrum visual style (Ozone / Cubase / SPAN / Ableton / FabFilter looks, etc.).", L"Choisir le style visuel du spectre (Ozone / Cubase / SPAN / Ableton / FabFilter…).", L"Scegli lo stile visuale dello spettro (Ozone / Cubase / SPAN / Ableton / FabFilter…).", L"Elegir el estilo visual del espectro (Ozone / Cubase / SPAN / Ableton / FabFilter…).", L"스펙트럼 시각 스타일(Ozone/Cubase/SPAN/Ableton/FabFilter 등)을 고릅니다.", L"选择频谱视觉风格（Ozone/Cubase/SPAN/Ableton/FabFilter 等）。", L"اختر نمط عرض الطيف (Ozone/Cubase/SPAN/Ableton/FabFilter…).", L"Выбрать визуальный стиль спектра (Ozone / Cubase / SPAN / Ableton / FabFilter…).", L"Visuellen Spektrumstil wählen (Ozone / Cubase / SPAN / Ableton / FabFilter…).", L"Escolher o estilo visual do espectro (Ozone / Cubase / SPAN / Ableton / FabFilter…).", L"Kies visuele spectrumstijl (Ozone / Cubase / SPAN / Ableton / FabFilter…).", L"Wybierz styl wizualny widma (Ozone / Cubase / SPAN / Ableton / FabFilter…).", L"Spektrum gorsel stilini seç (Ozone / Cubase / SPAN / Ableton / FabFilter…)."));
 	if (subStyle) {
 		subStyle->AddCheck(IDM_STYLE_FILL,
 			LL14(L"Ozone 風 (塗+線)", L"Ozone (fill+line)", L"Ozone (rempl.+ligne)", L"Ozone (riemp.+linea)", L"Ozone (relleno+linea)", L"Ozone (채움+선)", L"Ozone(填充+线)", L"Ozone (تعبئة+خط)", L"Ozone (заливка+линия)", L"Ozone (Fullung+Linie)", L"Ozone (preench.+linha)", L"Ozone (vulling+lijn)", L"Ozone (wypeln.+linia)", L"Ozone (dolgu+cizgi)"),
@@ -2149,76 +2149,76 @@ void CAnalyzerDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 
 	CCustomPopupMenu* subSpeed = menu.AddSubMenu(
 		LL14(L"波形の流れる速度", L"Wave scroll speed", L"Vitesse de defilement", L"Velocita scorrimento", L"Velocidad de desplazamiento", L"파형 스크롤 속도", L"波形滚动速度", L"سرعة تمرير الموجة", L"Скорость прокрутки волны", L"Wellen-Scrollgeschwindigkeit", L"Velocidade de rolagem", L"Golf-scrolsnelheid", L"Predkosc przewijania fali", L"Dalga kaydirma hizi"),
-		LL14(L"上部波形の横スクロール速さを調整します。", L"Adjust horizontal scroll speed of the upper waveform.", L"Regler la vitesse de defilement de l'onde.", L"Regola la velocita di scorrimento dell'onda.", L"Ajustar la velocidad de desplazamiento de la onda.", L"상단 파형의 가로 스크롤 속도를 조정합니다.", L"调整上部波形的横向滚动速度。", L"ضبط سرعة التمرير الأفقي للموجة العلوية.", L"Скорость горизонтальной прокрутки верхней волны.", L"Horizontale Scrollgeschwindigkeit der oberen Welle.", L"Ajustar a velocidade de rolagem da onda superior.", L"Pas horizontale scrollsnelheid van de golf aan.", L"Dostosuj predkosc przewijania fali gornej.", L"Ust dalganin yatay kaydirma hizini ayarla."));
+		LL14(L"上部波形の横スクロール速さを調整します。", L"Adjust horizontal scroll speed of the upper waveform.", L"Regler la vitesse de defilement de l'onde.", L"Regola la velocita di scorrimento dell'onda.", L"Ajustar la velocidad de desplazamiento de la onda.", L"상단 파형의 가로 스크롤 속도를 조정합니다.", L"调整上部波形的横向滚动速度。", L"ضبط سرعة التمرير الأفقي للموجة العلوية.", L"Скорость горизонтальной прокрутки верхней волны.", L"Horizontale Scrollgeschwindigkeit der oberen Welle.", L"Ajustar a velocidade de rolagem da onda superior.", L"Pas horizontale scrollsnelheid van de golf aan.", L"Dostosuj predkosc przewijania fali gornej.", L"Üst dalganin yatay kaydirma hizini ayarla."));
 	if (subSpeed) {
 		subSpeed->AddSlider(
 			LL14(L"速度 (%)", L"Speed (%)", L"Vitesse (%)", L"Velocita (%)", L"Velocidad (%)", L"속도 (%)", L"速度 (%)", L"السرعة (%)", L"Скорость (%)", L"Geschwindigkeit (%)", L"Velocidade (%)", L"Snelheid (%)", L"Predkosc (%)", L"Hiz (%)"),
 			25, 200, m_waveSpeedPct, &CAnalyzerDlg::WaveSpeedSliderCb, this,
-			LL14(L"25%=遅い … 100%=標準 … 200%=速い（ドラッグ中に即反映）", L"25%=slow … 100%=normal … 200%=fast (live while dragging)", L"25%=lent … 100%=normal … 200%=rapide (temps reel)", L"25%=lento … 100%=normale … 200%=veloce (in tempo reale)", L"25%=lento … 100%=normal … 200%=rapido (en vivo)", L"25%=느림 … 100%=표준 … 200%=빠름(드래그 중 즉시 반영)", L"25%=慢 … 100%=标准 … 200%=快（拖动时即时生效）", L"25%=بطيء … 100%=عادي … 200%=سريع (مباشر أثناء السحب)", L"25%=медленно … 100%=обычно … 200%=быстро (сразу при перетаскивании)", L"25%=langsam … 100%=normal … 200%=schnell (live beim Ziehen)", L"25%=lento … 100%=normal … 200%=rapido (ao vivo)", L"25%=traag … 100%=normaal … 200%=snel (live tijdens slepen)", L"25%=wolno … 100%=normalnie … 200%=szybko (na zywo)", L"25%=yavas … 100%=normal … 200%=hizli (suruklerken anlik)"));
+			LL14(L"25%=遅い … 100%=標準 … 200%=速い（ドラッグ中に即反映）", L"25%=slow … 100%=normal … 200%=fast (live while dragging)", L"25%=lent … 100%=normal … 200%=rapide (temps reel)", L"25%=lento … 100%=normale … 200%=veloce (in tempo reale)", L"25%=lento … 100%=normal … 200%=rápido (en vivo)", L"25%=느림 … 100%=표준 … 200%=빠름(드래그 중 즉시 반영)", L"25%=慢 … 100%=标准 … 200%=快（拖动时即时生效）", L"25%=بطيء … 100%=عادي … 200%=سريع (مباشر أثناء السحب)", L"25%=медленно … 100%=обычно … 200%=быстро (сразу при перетаскивании)", L"25%=langsam … 100%=normal … 200%=schnell (live beim Ziehen)", L"25%=lento … 100%=normal … 200%=rapido (ao vivo)", L"25%=traag … 100%=normaal … 200%=snel (live tijdens slepen)", L"25%=wolno … 100%=normalnie … 200%=szybko (na żywo)", L"25%=yavas … 100%=normal … 200%=hizli (suruklerken anlik)"));
 		subSpeed->AddSeparator();
 		subSpeed->AddCommand(IDM_WAVE_SPEED_BASE + 3,
-			LL14(L"100% に戻す", L"Reset to 100%", L"Remettre a 100%", L"Ripristina a 100%", L"Restablecer a 100%", L"100%로 되돌리기", L"重置为 100%", L"إعادة إلى 100%", L"Сбросить на 100%", L"Auf 100% zurucksetzen", L"Redefinir para 100%", L"Terugzetten naar 100%", L"Przywroc 100%", L"100%'e sifirla"));
+			LL14(L"100% に戻す", L"Reset to 100%", L"Remettre a 100%", L"Ripristina a 100%", L"Restablecer a 100%", L"100%로 되돌리기", L"重置为 100%", L"إعادة إلى 100%", L"Сбросить на 100%", L"Auf 100% zurücksetzen", L"Redefinir para 100%", L"Terugzetten naar 100%", L"Przywróć 100%", L"100%'e sifirla"));
 	}
 
 	menu.AddSeparator();
 	{
 		CCustomPopupMenu* meter = menu.AddSubMenu(
 			LL14(L"メーター", L"Meter", L"Indicateurs", L"Misuratori", L"Medidores", L"미터", L"电平表", L"المقاييس", L"Метры", L"Anzeigen", L"Medidores", L"Meters", L"Mierniki", L"Olcerler"),
-			LL14(L"ピークホールド／EQオーバーレイ／レベル／フリーズ／リセット", L"Peak hold, EQ overlay, level, freeze, reset", L"Maintien de crete, superposition EQ, niveau, gel, reset", L"Picco, EQ overlay, livello, congelamento, reset", L"Retencion de pico, superposicion EQ, nivel, congelar, reset", L"피크 홀드/EQ 오버레이/레벨/프리즈/리셋", L"峰值保持/EQ叠加/电平/冻结/重置", L"الاحتفاظ بالذروة وتراكب EQ والمستوى والتجميد وإعادة الضبط", L"Удержание пика, оверлей EQ, уровень, заморозка, сброс", L"Peak Hold, EQ-Overlay, Pegel, Einfrieren, Reset", L"Retencao de pico, sobreposicao EQ, nivel, congelar, reset", L"Piekvasthouden, EQ-overlay, niveau, bevriezen, reset", L"Przytrzymanie szczytu, nakladka EQ, poziom, zamroz, reset", L"Tepe tutma, EQ kaplama, seviye, dondur, sifirla"));
+			LL14(L"ピークホールド／EQオーバーレイ／レベル／フリーズ／リセット", L"Peak hold, EQ overlay, level, freeze, reset", L"Maintien de crete, superposition EQ, niveau, gel, reset", L"Picco, EQ overlay, livello, congelamento, reset", L"Retencion de pico, superposicion EQ, nivel, congelar, reset", L"피크 홀드/EQ 오버레이/레벨/프리즈/리셋", L"峰值保持/EQ叠加/电平/冻结/重置", L"الاحتفاظ بالذروة وتراكب EQ والمستوى والتجميد وإعادة الضبط", L"Удержание пика, оверлей EQ, уровень, заморозка, сброс", L"Peak Hold, EQ-Overlay, Pegel, Einfrieren, Reset", L"Retencao de pico, sobreposição EQ, nivel, congelar, reset", L"Piekvasthouden, EQ-overlay, niveau, bevriezen, reset", L"Przytrzymanie szczytu, nakladka EQ, poziom, zamroz, reset", L"Tepe tutma, EQ kaplama, seviye, dondur, sifirla"));
 		if (meter) {
 			meter->AddCheck(IDM_PEAK_HOLD,
 				LL14(L"ピークホールド", L"Peak hold", L"Maintien de crete", L"Picco trattenuto", L"Retencion de pico", L"피크 홀드", L"峰值保持", L"الاحتفاظ بالذروة", L"Удержание пика", L"Peak Hold", L"Retencao de pico", L"Piekvasthouden", L"Przytrzymanie szczytu", L"Tepe tutma"),
 				m_peakHold,
 				LL14(L"メーター／スペクトル上のピークレベルを保持表示します。", L"Hold peak levels on meters and the spectrum.", L"Maintenir les niveaux de crete sur les indicateurs et le spectre.", L"Trattiene i livelli di picco su misuratori e spettro.", L"Retener niveles de pico en medidores y espectro.", L"미터/스펙트럼의 피크 레벨을 유지 표시합니다.", L"在电平表和频谱上保持峰值电平显示。", L"الاحتفاظ بمستويات الذروة على المقاييس والطيف.", L"Удерживать пиковые уровни на метрах и спектре.", L"Peak-Pegel auf Anzeigen und Spektrum halten.", L"Reter niveis de pico nos medidores e no espectro.", L"Pieklevels op meters en spectrum vasthouden.", L"Przytrzymuj poziomy szczytu na miernikach i widmie.", L"Olcerlerde ve spektrumda tepe seviyelerini tut."));
 			meter->AddCheck(IDM_EQ_OVERLAY,
-				LL14(L"EQオーバーレイ", L"EQ overlay", L"Superposition EQ", L"Sovrapposizione EQ", L"Superposicion EQ", L"EQ 오버레이", L"EQ叠加", L"تراكب EQ", L"Оверлей EQ", L"EQ-Overlay", L"Sobreposicao EQ", L"EQ-overlay", L"Nakladka EQ", L"EQ kaplama"),
+				LL14(L"EQオーバーレイ", L"EQ overlay", L"Superposition EQ", L"Sovrapposizione EQ", L"Superposicion EQ", L"EQ 오버레이", L"EQ叠加", L"تراكب EQ", L"Оверлей EQ", L"EQ-Overlay", L"Sobreposição EQ", L"EQ-overlay", L"Nakladka EQ", L"EQ kaplama"),
 				m_eqOverlay,
-				LL14(L"周波数特性の上に EQ カーブを重ねてドラッグ調整できます。", L"Overlay the EQ curve on the spectrum for drag adjustment.", L"Superposer la courbe EQ pour un reglage au glisser.", L"Sovrapponi la curva EQ per regolarla trascinando.", L"Superponer la curva EQ para ajustar arrastrando.", L"스펙트럼 위에 EQ 곡선을 겹쳐 드래그 조정합니다.", L"在频谱上叠加 EQ 曲线以便拖动调整。", L"تراكب منحنى EQ على الطيف للضبط بالسحب.", L"Наложить кривую EQ на спектр для правки перетаскиванием.", L"EQ-Kurve uber Spektrum legen und per Ziehen anpassen.", L"Sobrepor a curva EQ no espectro para ajustar arrastando.", L"EQ-curve over spectrum leggen om te slepen.", L"Nakladka krzywej EQ na widmo do regulacji przeciagnieciem.", L"Spektrum uzerine EQ egrisini bindirip surukleyerek ayarla."));
+				LL14(L"周波数特性の上に EQ カーブを重ねてドラッグ調整できます。", L"Overlay the EQ curve on the spectrum for drag adjustment.", L"Superposer la courbe EQ pour un réglage au glisser.", L"Sovrapponi la curva EQ per regolarla trascinando.", L"Superponer la curva EQ para ajustar arrastrando.", L"스펙트럼 위에 EQ 곡선을 겹쳐 드래그 조정합니다.", L"在频谱上叠加 EQ 曲线以便拖动调整。", L"تراكب منحنى EQ على الطيف للضبط بالسحب.", L"Наложить кривую EQ на спектр для правки перетаскиванием.", L"EQ-Kurve über Spektrum legen und per Ziehen anpassen.", L"Sobrepor a curva EQ no espectro para ajustar arrastando.", L"EQ-curve over spectrum leggen om te slepen.", L"Nakladka krzywej EQ na widmo do regulacji przeciagnieciem.", L"Spektrum uzerine EQ egrisini bindirip surukleyerek ayarla."));
 			meter->AddCheck(IDM_LEVEL_METER,
 				LL14(L"レベルメーター", L"Level meter", L"Indicateur de niveau", L"Misuratore di livello", L"Medidor de nivel", L"레벨 미터", L"电平表", L"مقياس المستوى", L"Уровень сигнала", L"Pegelanzeige", L"Medidor de nivel", L"Niveaumeter", L"Miernik poziomu", L"Seviye olcer"),
 				m_showLevelMeter,
-				LL14(L"レベルメーターの表示／非表示を切り替えます。LR を消しても位相相関は残ります。", L"Show or hide the level meters. Correlation stays if LR is hidden.", L"Afficher ou masquer les indicateurs de niveau. La correlation reste sans LR.", L"Mostra o nasconde i misuratori di livello. La correlazione resta senza LR.", L"Mostrar u ocultar los medidores de nivel. La correlacion permanece sin LR.", L"레벨 미터 표시/숨기기. LR를 꺼도 상관 미터는 남습니다.", L"显示或隐藏电平表。关掉 LR 后相位相关仍保留。", L"إظهار أو إخفاء مقاييس المستوى. يبقى الترابط دون LR.", L"Показать или скрыть измерители уровня. Корреляция остается без LR.", L"Pegelanzeigen ein- oder ausblenden. Korrelation bleibt ohne LR.", L"Mostrar ou ocultar os medidores de nivel. A correlacao permanece sem LR.", L"Niveaumeters tonen of verbergen. Correlatie blijft zonder LR.", L"Pokaz lub ukryj mierniki poziomu. Korelacja zostaje bez LR.", L"Seviye olcerlerini goster veya gizle. LR kapali olsa da korelasyon kalir."));
+				LL14(L"レベルメーターの表示／非表示を切り替えます。LR を消しても位相相関は残ります。", L"Show or hide the level meters. Correlation stays if LR is hidden.", L"Afficher ou masquer les indicateurs de niveau. La corrélation reste sans LR.", L"Mostra o nasconde i misuratori di livello. La correlazione resta senza LR.", L"Mostrar u ocultar los medidores de nivel. La correlacion permanece sin LR.", L"레벨 미터 표시/숨기기. LR를 꺼도 상관 미터는 남습니다.", L"显示或隐藏电平表。关掉 LR 后相位相关仍保留。", L"إظهار أو إخفاء مقاييس المستوى. يبقى الترابط دون LR.", L"Показать или скрыть измерители уровня. Корреляция остается без LR.", L"Pegelanzeigen ein- oder ausblenden. Korrelation bleibt ohne LR.", L"Mostrar ou ocultar os medidores de nivel. A correlacao permanece sem LR.", L"Niveaumeters tonen of verbergen. Correlatie blijft zonder LR.", L"Pokaż lub ukryj mierniki poziomu. Korelacja zostaje bez LR.", L"Seviye ölçerlerini göster veya gizle. LR kapalı olsa da korelasyon kalır."));
 			meter->AddCheck(IDM_CORR_METER,
 				LL14(L"位相相関メーター", L"Correlation meter", L"Correlometre", L"Misuratore di correlazione", L"Medidor de correlacion", L"위상 상관 미터", L"相位相关表", L"مقياس الترابط الطوري", L"Измеритель корреляции", L"Korrelationsanzeige", L"Medidor de correlacao", L"Correlatiemeter", L"Miernik korelacji", L"Faz korelasyon olceri"),
 				savedata.pro_corr_meter != 0,
-				LL14(L"ステレオ位相相関を表示します（-1…+1）。LR バーを消しても右端に残ります。", L"Show stereo phase correlation (-1…+1). Stays at the right if LR meters are hidden.", L"Correlation de phase stereo (-1…+1). Reste a droite sans LR.", L"Correlazione di fase stereo (-1…+1). Resta a destra senza LR.", L"Correlacion de fase estereo (-1…+1). Permanece a la derecha sin LR.", L"스테레오 위상 상관(-1…+1). LR를 꺼도 오른쪽에 남습니다.", L"立体声相位相关（-1…+1）。关掉 LR 后仍留在右端。", L"ترابط الطور الاستريو (-1…+1). يبقى يميناً دون LR.", L"Фазовая корреляция стерео (-1…+1). Остается справа без LR.", L"Stereo-Phasenkorrelation (-1…+1). Bleibt rechts ohne LR.", L"Correlacao de fase stereo (-1…+1). Permanece a direita sem LR.", L"Stereo-fasecorrelatie (-1…+1). Blijft rechts zonder LR.", L"Korelacja fazy stereo (-1…+1). Zostaje po prawej bez LR.", L"Stereo faz korelasyonu (-1…+1). LR kapali olsa da sagda kalir."));
+				LL14(L"ステレオ位相相関を表示します（-1…+1）。LR バーを消しても右端に残ります。", L"Show stereo phase correlation (-1…+1). Stays at the right if LR meters are hidden.", L"Corrélation de phase stéréo (-1…+1). Reste à droite sans LR.", L"Correlazione di fase stereo (-1…+1). Resta a destra senza LR.", L"Correlacion de fase estereo (-1…+1). Permanece a la derecha sin LR.", L"스테레오 위상 상관(-1…+1). LR를 꺼도 오른쪽에 남습니다.", L"立体声相位相关（-1…+1）。关掉 LR 后仍留在右端。", L"ترابط الطور الاستريو (-1…+1). يبقى يميناً دون LR.", L"Фазовая корреляция стерео (-1…+1). Остается справа без LR.", L"Stereo-Phasenkorrelation (-1…+1). Bleibt rechts ohne LR.", L"Correlacao de fase stereo (-1…+1). Permanece a direita sem LR.", L"Stereo-fasecorrelatie (-1…+1). Blijft rechts zonder LR.", L"Korelacja fazy stereo (-1…+1). Zostaje po prawej bez LR.", L"Stereo faz korelasyonu (-1…+1). LR kapalı olsa da sagda kalır."));
 			meter->AddCheck(IDM_FREEZE,
 				LL14(L"フリーズ", L"Freeze", L"Gel", L"Congela", L"Congelar", L"정지", L"冻结", L"تجميد", L"Заморозка", L"Einfrieren", L"Congelar", L"Bevriezen", L"Zamroz", L"Dondur"),
 				m_frozen,
-				LL14(L"アナライザ表示を一時停止（フリーズ）します。", L"Freeze the analyzer display.", L"Geler l'affichage de l'analyseur.", L"Congela la visualizzazione dell'analizzatore.", L"Congelar la pantalla del analizador.", L"분석기 표시를 일시 정지(프리즈)합니다.", L"冻结分析器显示。", L"تجميد عرض المحلل.", L"Заморозить отображение анализатора.", L"Analysatoranzeige einfrieren.", L"Congelar a exibicao do analisador.", L"Bevries de analyserweergave.", L"Zamroz wyswietlacz analizatora.", L"Analizor goruntusunu dondur."));
+				LL14(L"アナライザ表示を一時停止（フリーズ）します。", L"Freeze the analyzer display.", L"Geler l'affichage de l'analyseur.", L"Congela la visualizzazione dell'analizzatore.", L"Congelar la pantalla del analizador.", L"분석기 표시를 일시 정지(프리즈)합니다.", L"冻结分析器显示。", L"تجميد عرض المحلل.", L"Заморозить отображение анализатора.", L"Analysatoranzeige einfrieren.", L"Congelar a exibição do analisador.", L"Bevries de analyserweergave.", L"Zamroz wyświetlacz analizatora.", L"Analizor goruntusunu dondur."));
 			meter->AddCommand(IDM_RESET_PEAK,
-				LL14(L"ピークをリセット (ダブルクリック)", L"Reset peaks (double-click)", L"Reinit. cretes (double-clic)", L"Reset picchi (doppio clic)", L"Restablecer picos (doble clic)", L"피크 리셋(더블클릭)", L"重置峰值(双击)", L"إعادة الذروة (نقر مزدوج)", L"Сброс пиков (двойной клик)", L"Peaks zurucksetzen (Doppelklick)", L"Redefinir picos (duplo clique)", L"Piekreset (dubbelklik)", L"Reset szczytow (dwuklik)", L"Tepe sifirla (cift tik)"),
-				LL14(L"ピークホールドをリセットします（ダブルクリックでも可）。", L"Reset peak hold (also via double-click).", L"Reinitialiser le maintien de crete (aussi double-clic).", L"Reset del picco trattenuto (anche doppio clic).", L"Restablecer retencion de pico (tambien doble clic).", L"피크 홀드를 리셋합니다(더블클릭도 가능).", L"重置峰值保持（也可双击）。", L"إعادة الاحتفاظ بالذروة (أو بالنقر المزدوج).", L"Сброс удержания пика (также двойной клик).", L"Peak Hold zurucksetzen (auch Doppelklick).", L"Redefinir retencao de pico (tambem duplo clique).", L"Piekvasthouden resetten (ook dubbelklik).", L"Reset przytrzymania szczytu (tez dwuklik).", L"Tepe tutmayi sifirla (cift tik de olur)."));
+				LL14(L"ピークをリセット (ダブルクリック)", L"Reset peaks (double-click)", L"Reinit. cretes (double-clic)", L"Reset picchi (doppio clic)", L"Restablecer picos (doble clic)", L"피크 리셋(더블클릭)", L"重置峰值(双击)", L"إعادة الذروة (نقر مزدوج)", L"Сброс пиков (двойной клик)", L"Peaks zurücksetzen (Doppelklick)", L"Redefinir picos (duplo clique)", L"Piekreset (dubbelklik)", L"Reset szczytow (dwuklik)", L"Tepe sifirla (çift tık)"),
+				LL14(L"ピークホールドをリセットします（ダブルクリックでも可）。", L"Reset peak hold (also via double-click).", L"Réinitialiser le maintien de crete (aussi double-clic).", L"Reset del picco trattenuto (anche doppio clic).", L"Restablecer retencion de pico (también doble clic).", L"피크 홀드를 리셋합니다(더블클릭도 가능).", L"重置峰值保持（也可双击）。", L"إعادة الاحتفاظ بالذروة (أو بالنقر المزدوج).", L"Сброс удержания пика (также двойной клик).", L"Peak Hold zurücksetzen (auch Doppelklick).", L"Redefinir retenção de pico (também duplo clique).", L"Piekvasthouden resetten (ook dubbelklik).", L"Reset przytrzymania szczytu (tez dwuklik).", L"Tepe tutmayi sifirla (çift tık de olur)."));
 		}
 	}
 
 	menu.AddSeparator();
 	{
 		CCustomPopupMenu* clip = menu.AddSubMenu(
-			LL14(L"クリップボード", L"Clipboard", L"Presse-papiers", L"Appunti", L"Portapapeles", L"클립보드", L"剪贴板", L"الحافظة", L"Буфер обмена", L"Zwischenablage", L"Area de transferencia", L"Klembord", L"Schowek", L"Pano"),
+			LL14(L"クリップボード", L"Clipboard", L"Presse-papiers", L"Appunti", L"Portapapeles", L"클립보드", L"剪贴板", L"الحافظة", L"Буфер обмена", L"Zwischenablage", L"Área de transferência", L"Klembord", L"Schowek", L"Pano"),
 			LL14(L"ホバー値／最大ピーク／レベルをコピー", L"Copy hover, loudest peak, or levels", L"Copier lecture au survol, pic max ou niveaux", L"Copia hover, picco max o livelli", L"Copiar hover, pico maximo o niveles", L"호버 값/최대 피크/레벨 복사", L"复制悬停读数/最大峰值/电平", L"نسخ قراءة التمرير أو أعلى قمة أو المستويات", L"Копировать наведение, макс. пик или уровни", L"Hover-, Peak- oder Pegelwerte kopieren", L"Copiar hover, pico mais alto ou niveis", L"Hover-, piek- of niveauwaarden kopieren", L"Kopiuj hover, szczyt lub poziomy", L"Hover, tepe veya seviye kopyala"));
 		if (clip) {
 			clip->AddCommand(IDM_COPY_HOVER,
 				LL14(L"ホバー値をコピー", L"Copy hover readout", L"Copier la lecture au survol", L"Copia lettura hover", L"Copiar lectura al pasar", L"호버 값 복사", L"复制悬停读数", L"نسخ قراءة التمرير", L"Копировать наведение", L"Hover-Wert kopieren", L"Copiar leitura ao pairar", L"Hoverwaarde kopieren", L"Kopiuj odczyt hover", L"Hover degerini kopyala"),
-				LL14(L"カーソル位置の周波数／レベル値をクリップボードへコピーします。", L"Copy the hover frequency/level readout to the clipboard.", L"Copier la lecture frequence/niveau au survol dans le presse-papiers.", L"Copia lettura frequenza/livello hover negli appunti.", L"Copiar la lectura de frecuencia/nivel al portapapeles.", L"호버 위치의 주파수/레벨 값을 클립보드로 복사합니다.", L"将悬停处的频率/电平读数复制到剪贴板。", L"نسخ قراءة التردد/المستوى عند التمرير إلى الحافظة.", L"Копировать частоту/уровень под курсором в буфер.", L"Hover-Frequenz/Pegel in die Zwischenablage kopieren.", L"Copiar a leitura de frequencia/nivel ao pairar para a area de transferencia.", L"Kopieer hover frequentie/niveau naar het klembord.", L"Kopiuj odczyt czestotliwosci/poziomu hover do schowka.", L"Hover frekans/seviye degerini panoya kopyala."),
+				LL14(L"カーソル位置の周波数／レベル値をクリップボードへコピーします。", L"Copy the hover frequency/level readout to the clipboard.", L"Copier la lecture frequence/niveau au survol dans le presse-papiers.", L"Copia lettura frequenza/livello hover negli appunti.", L"Copiar la lectura de frecuencia/nivel al portapapeles.", L"호버 위치의 주파수/레벨 값을 클립보드로 복사합니다.", L"将悬停处的频率/电平读数复制到剪贴板。", L"نسخ قراءة التردد/المستوى عند التمرير إلى الحافظة.", L"Копировать частоту/уровень под курсором в буфер.", L"Hover-Frequenz/Pegel in die Zwischenablage kopieren.", L"Copiar a leitura de frequencia/nivel ao pairar para a área de transferência.", L"Kopieer hover frequentie/niveau naar het klembord.", L"Kopiuj odczyt czestotliwosci/poziomu hover do schowka.", L"Hover frekans/seviye degerini panoya kopyala."),
 				m_hoverValid);
 			clip->AddCommand(IDM_COPY_PEAK,
 				LL14(L"最大ピークをコピー", L"Copy loudest peak", L"Copier le pic max", L"Copia picco massimo", L"Copiar pico maximo", L"최대 피크 복사", L"复制最大峰值", L"نسخ أعلى قمة", L"Копировать макс. пик", L"Lautesten Peak kopieren", L"Copiar pico mais alto", L"Luidste piek kopieren", L"Kopiuj najglosniejszy szczyt", L"En yuksek tepeyi kopyala"),
-				LL14(L"最大ピークの値をクリップボードへコピーします。", L"Copy the loudest peak value to the clipboard.", L"Copier la valeur du pic maximal dans le presse-papiers.", L"Copia il valore del picco massimo negli appunti.", L"Copiar el valor del pico maximo al portapapeles.", L"최대 피크 값을 클립보드로 복사합니다.", L"将最大峰值复制到剪贴板。", L"نسخ قيمة أعلى قمة إلى الحافظة.", L"Копировать значение максимального пика в буфер.", L"Lautesten Peak-Wert in die Zwischenablage kopieren.", L"Copiar o valor do pico mais alto para a area de transferencia.", L"Kopieer de luidste piekwaarde naar het klembord.", L"Kopiuj wartosc najglosniejszego szczytu do schowka.", L"En yuksek tepe degerini panoya kopyala."));
+				LL14(L"最大ピークの値をクリップボードへコピーします。", L"Copy the loudest peak value to the clipboard.", L"Copier la valeur du pic maximal dans le presse-papiers.", L"Copia il valore del picco massimo negli appunti.", L"Copiar el valor del pico maximo al portapapeles.", L"최대 피크 값을 클립보드로 복사합니다.", L"将最大峰值复制到剪贴板。", L"نسخ قيمة أعلى قمة إلى الحافظة.", L"Копировать значение максимального пика в буфер.", L"Lautesten Peak-Wert in die Zwischenablage kopieren.", L"Copiar o valor do pico mais alto para a área de transferência.", L"Kopieer de luidste piekwaarde naar het klembord.", L"Kopiuj wartosc najglosniejszego szczytu do schowka.", L"En yuksek tepe degerini panoya kopyala."));
 			clip->AddCommand(IDM_COPY_LEVELS,
 				LL14(L"レベルをコピー", L"Copy levels", L"Copier les niveaux", L"Copia livelli", L"Copiar niveles", L"레벨 복사", L"复制电平", L"نسخ المستويات", L"Копировать уровни", L"Pegel kopieren", L"Copiar niveis", L"Niveaus kopieren", L"Kopiuj poziomy", L"Seviyeleri kopyala"),
-				LL14(L"現在のレベル値をクリップボードへコピーします。", L"Copy current level values to the clipboard.", L"Copier les niveaux actuels dans le presse-papiers.", L"Copia i livelli correnti negli appunti.", L"Copiar los niveles actuales al portapapeles.", L"현재 레벨 값을 클립보드로 복사합니다.", L"将当前电平值复制到剪贴板。", L"نسخ مستويات المستوى الحالية إلى الحافظة.", L"Копировать текущие уровни в буфер.", L"Aktuelle Pegelwerte in die Zwischenablage kopieren.", L"Copiar os niveis atuais para a area de transferencia.", L"Kopieer huidige niveaus naar het klembord.", L"Kopiuj biezace poziomy do schowka.", L"Gecerli seviye degerlerini panoya kopyala."));
+				LL14(L"現在のレベル値をクリップボードへコピーします。", L"Copy current level values to the clipboard.", L"Copier les niveaux actuels dans le presse-papiers.", L"Copia i livelli correnti negli appunti.", L"Copiar los niveles actuales al portapapeles.", L"현재 레벨 값을 클립보드로 복사합니다.", L"将当前电平值复制到剪贴板。", L"نسخ مستويات المستوى الحالية إلى الحافظة.", L"Копировать текущие уровни в буфер.", L"Aktuelle Pegelwerte in die Zwischenablage kopieren.", L"Copiar os niveis atuais para a área de transferência.", L"Kopieer huidige niveaus naar het klembord.", L"Kopiuj biezace poziomy do schowka.", L"Geçerli seviye degerlerini panoya kopyala."));
 		}
 	}
 
 	menu.AddSeparator();
 	menu.AddCommand(IDM_CLEAR_DISPLAY,
-		LL14(L"表示をクリア", L"Clear display", L"Effacer l'affichage", L"Cancella visualizzazione", L"Borrar pantalla", L"표시 지우기", L"清除显示", L"مسح العرض", L"Очистить экран", L"Anzeige leeren", L"Limpar exibicao", L"Weergave wissen", L"Wyczysc wyswietlacz", L"Goruntuyu temizle"),
-		LL14(L"表示履歴（波形トレースなど）をクリアします。", L"Clear display history (wave traces, etc.).", L"Effacer l'historique d'affichage (traces d'onde, etc.).", L"Cancella la cronologia di visualizzazione (tracce onda, ecc.).", L"Borrar el historial de pantalla (trazas de onda, etc.).", L"표시 이력(파형 트레이스 등)을 지웁니다.", L"清除显示历史（波形轨迹等）。", L"مسح سجل العرض (آثار الموجة وغيرها).", L"Очистить историю отображения (трассы волны и т. д.).", L"Anzeigehistorie leeren (Wellenspuren usw.).", L"Limpar o historico de exibicao (trilhas de onda, etc.).", L"Wis weergavegeschiedenis (golfsporen enz.).", L"Wyczysc historie wyswietlania (slady fali itd.).", L"Goruntu gecmisini temizle (dalga izleri vb.)."));
+		LL14(L"表示をクリア", L"Clear display", L"Effacer l'affichage", L"Cancella visualizzazione", L"Borrar pantalla", L"표시 지우기", L"清除显示", L"مسح العرض", L"Очистить экран", L"Anzeige leeren", L"Limpar exibição", L"Weergave wissen", L"Wyczyść wyświetlacz", L"Goruntuyu temizle"),
+		LL14(L"表示履歴（波形トレースなど）をクリアします。", L"Clear display history (wave traces, etc.).", L"Effacer l'historique d'affichage (traces d'onde, etc.).", L"Cancella la cronologia di visualizzazione (tracce onda, ecc.).", L"Borrar el historial de pantalla (trazas de onda, etc.).", L"표시 이력(파형 트레이스 등)을 지웁니다.", L"清除显示历史（波形轨迹等）。", L"مسح سجل العرض (آثار الموجة وغيرها).", L"Очистить историю отображения (трассы волны и т. д.).", L"Anzeigehistorie leeren (Wellenspuren usw.).", L"Limpar o historico de exibição (trilhas de onda, etc.).", L"Wis weergavegeschiedenis (golfsporen enz.).", L"Wyczyść historie wyświetlania (slady fali itd.).", L"Goruntu gecmisini temizle (dalga izleri vb.)."));
 	menu.AddCheck(IDM_ALWAYS_ON_TOP,
 		LL14(L"常に手前に表示", L"Always on top", L"Toujours au premier plan", L"Sempre in primo piano", L"Siempre visible", L"항상 위에 표시", L"始终置顶", L"دائما في المقدمة", L"Поверх всех окон", L"Immer im Vordergrund", L"Sempre no topo", L"Altijd op voorgrond", L"Zawsze na wierzchu", L"Her zaman ustte"),
 		m_alwaysOnTop,
-		LL14(L"ウィンドウを常に他のウィンドウの手前に表示します。", L"Keep this window always on top of others.", L"Garder cette fenetre toujours au premier plan.", L"Mantieni questa finestra sempre in primo piano.", L"Mantener esta ventana siempre delante de las demas.", L"이 창을 항상 다른 창 위에 표시합니다.", L"将此窗口始终置于其他窗口之上。", L"إبقاء هذه النافذة دائماً فوق النوافذ الأخرى.", L"Держать это окно поверх остальных.", L"Dieses Fenster immer im Vordergrund halten.", L"Manter esta janela sempre acima das outras.", L"Houd dit venster altijd boven andere.", L"Trzymaj to okno zawsze na wierzchu.", L"Bu pencereyi her zaman digerlerinin ustunde tut."));
+		LL14(L"ウィンドウを常に他のウィンドウの手前に表示します。", L"Keep this window always on top of others.", L"Garder cette fenêtre toujours au premier plan.", L"Mantieni questa finestra sempre in primo piano.", L"Mantener esta ventana siempre delante de las demas.", L"이 창을 항상 다른 창 위에 표시합니다.", L"将此窗口始终置于其他窗口之上。", L"إبقاء هذه النافذة دائماً فوق النوافذ الأخرى.", L"Держать это окно поверх остальных.", L"Dieses Fenster immer im Vordergrund halten.", L"Manter esta janela sempre acima das outras.", L"Houd dit venster altijd boven andere.", L"Trzymaj to okno zawsze na wierzchu.", L"Bu pencereyi her zaman digerlerinin ustunde tut."));
 	menu.AddSeparator();
 	menu.AddCheck(IDM_SOFT3D_API_DEMO,
 		LL14(L"Soft3D APIデモ", L"Soft3D API demo", L"Demo API Soft3D", L"Demo API Soft3D", L"Demo API Soft3D", L"Soft3D API 데모", L"Soft3D API演示", L"عرض Soft3D API", L"Демо Soft3D API", L"Soft3D-API-Demo", L"Demo API Soft3D", L"Soft3D API-demo", L"Demo Soft3D API", L"Soft3D API demosu"),
@@ -2227,31 +2227,31 @@ void CAnalyzerDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 	menu.AddSeparator();
 	{
 		CCustomPopupMenu* openSub = menu.AddSubMenu(
-			LL14(L"開く", L"Open", L"Ouvrir", L"Apri", L"Abrir", L"열기", L"打开", L"فتح", L"Открыть", L"Offnen", L"Abrir", L"Openen", L"Otworz", L"Ac"),
-			LL14(L"イコライザ／ピアノロール／MIDIモニタ／操作ガイドを開きます。", L"Open equalizer, piano roll, MIDI monitor, or the operation guide.", L"Ouvrir egaliseur, piano roll, moniteur MIDI ou le guide.", L"Apri equalizzatore, piano roll, monitor MIDI o la guida.", L"Abrir ecualizador, piano roll, monitor MIDI o la guia.", L"이퀄라이저/피아노 롤/MIDI 모니터/조작 가이드를 엽니다.", L"打开均衡器/钢琴卷帘/MIDI监视器/操作指南。", L"فتح المعادل أو لفافة البيانو أو مراقب MIDI أو الدليل.", L"Открыть эквалайзер, пианоролл, MIDI-монитор или руководство.", L"Equalizer, Piano-Roll, MIDI-Monitor oder Anleitung offnen.", L"Abrir equalizador, piano roll, monitor MIDI ou o guia.", L"Open equalizer, piano-roll, MIDI-monitor of handleiding.", L"Otworz equalizer, piano roll, monitor MIDI lub przewodnik.", L"Equalizer, piyano roll, MIDI izleyici veya kilavuzu ac."));
+			LL14(L"開く", L"Open", L"Ouvrir", L"Apri", L"Abrir", L"열기", L"打开", L"فتح", L"Открыть", L"Öffnen", L"Abrir", L"Openen", L"Otworz", L"Ac"),
+			LL14(L"イコライザ／ピアノロール／MIDIモニタ／操作ガイドを開きます。", L"Open equalizer, piano roll, MIDI monitor, or the operation guide.", L"Ouvrir égaliseur, piano roll, moniteur MIDI ou le guide.", L"Apri equalizzatore, piano roll, monitor MIDI o la guida.", L"Abrir ecualizador, piano roll, monitor MIDI o la guia.", L"이퀄라이저/피아노 롤/MIDI 모니터/조작 가이드를 엽니다.", L"打开均衡器/钢琴卷帘/MIDI监视器/操作指南。", L"فتح المعادل أو لفافة البيانو أو مراقب MIDI أو الدليل.", L"Открыть эквалайзер, пианоролл, MIDI-монитор или руководство.", L"Equalizer, Piano-Roll, MIDI-Monitor oder Anleitung öffnen.", L"Abrir equalizador, piano roll, monitor MIDI ou o guia.", L"Open equalizer, piano-roll, MIDI-monitor of handleiding.", L"Otworz equalizer, piano roll, monitor MIDI lub przewodnik.", L"Equalizer, piyano roll, MIDI izleyici veya kılavuzu ac."));
 		if (openSub) {
 			openSub->AddCommand(ID_MP_OPEN_EQ,
-				LL14(L"イコライザを開く", L"Open equalizer", L"Ouvrir l'egaliseur", L"Apri equalizzatore", L"Abrir ecualizador",
+				LL14(L"イコライザを開く", L"Open equalizer", L"Ouvrir l'égaliseur", L"Apri equalizzatore", L"Abrir ecualizador",
 					L"이퀄라이저 열기", L"打开均衡器", L"فتح المعادل", L"Открыть эквалайзер", L"Equalizer öffnen",
 					L"Abrir equalizador", L"Equalizer openen", L"Otworz equalizer", L"Equalizeri ac"),
-				LL14(L"イコライザウィンドウを開きます。", L"Open the equalizer window.", L"Ouvrir la fenetre de l'egaliseur.", L"Apri la finestra dell'equalizzatore.", L"Abrir la ventana del ecualizador.", L"이퀄라이저 창을 엽니다.", L"打开均衡器窗口。", L"فتح نافذة المعادل.", L"Открыть окно эквалайзера.", L"Equalizer-Fenster offnen.", L"Abrir a janela do equalizador.", L"Open het equalizer-venster.", L"Otworz okno equalizera.", L"Equalizer penceresini ac."));
+				LL14(L"イコライザウィンドウを開きます。", L"Open the equalizer window.", L"Ouvrir la fenêtre de l'égaliseur.", L"Apri la finestra dell'equalizzatore.", L"Abrir la ventana del ecualizador.", L"이퀄라이저 창을 엽니다.", L"打开均衡器窗口。", L"فتح نافذة المعادل.", L"Открыть окно эквалайзера.", L"Equalizer-Fenster öffnen.", L"Abrir a janela do equalizador.", L"Open het equalizer-venster.", L"Otworz okno equalizera.", L"Equalizer penceresini ac."));
 			openSub->AddCommand(ID_MP_OPEN_PIANOROLL,
 				LL14(L"ピアノロールを開く", L"Open piano roll", L"Ouvrir le piano roll", L"Apri piano roll", L"Abrir piano roll",
 					L"피아노 롤 열기", L"打开钢琴卷帘", L"فتح لفافة البيانو", L"Открыть пианоролл", L"Piano-Roll öffnen",
 					L"Abrir piano roll", L"Piano-roll openen", L"Otworz piano roll", L"Piyano rolunu ac"),
-				LL14(L"ピアノロールウィンドウを開きます。", L"Open the piano roll window.", L"Ouvrir la fenetre du piano roll.", L"Apri la finestra del piano roll.", L"Abrir la ventana del piano roll.", L"피아노 롤 창을 엽니다.", L"打开钢琴卷帘窗口。", L"فتح نافذة لفافة البيانو.", L"Открыть окно пианоролла.", L"Piano-Roll-Fenster offnen.", L"Abrir a janela do piano roll.", L"Open het piano-roll-venster.", L"Otworz okno piano roll.", L"Piyano roll penceresini ac."));
+				LL14(L"ピアノロールウィンドウを開きます。", L"Open the piano roll window.", L"Ouvrir la fenêtre du piano roll.", L"Apri la finestra del piano roll.", L"Abrir la ventana del piano roll.", L"피아노 롤 창을 엽니다.", L"打开钢琴卷帘窗口。", L"فتح نافذة لفافة البيانو.", L"Открыть окно пианоролла.", L"Piano-Roll-Fenster öffnen.", L"Abrir a janela do piano roll.", L"Open het piano-roll-venster.", L"Otworz okno piano roll.", L"Piyano roll penceresini ac."));
 			openSub->AddCommand(ID_MP_OPEN_MIDIMON,
 				LL14(L"MIDIモニタを開く", L"Open MIDI monitor", L"Ouvrir le moniteur MIDI", L"Apri monitor MIDI", L"Abrir monitor MIDI",
 					L"MIDI 모니터 열기", L"打开MIDI监视器", L"فتح مراقب MIDI", L"Открыть MIDI-монитор", L"MIDI-Monitor öffnen",
 					L"Abrir monitor MIDI", L"MIDI-monitor openen", L"Otworz monitor MIDI", L"MIDI izleyiciyi ac"),
-				LL14(L"MIDI 32パート・モニタを開きます。", L"Open the 32-part MIDI monitor.", L"Ouvrir le moniteur MIDI 32 parties.", L"Apri il monitor MIDI a 32 parti.", L"Abrir el monitor MIDI de 32 partes.", L"MIDI 32파트 모니터를 엽니다.", L"打开 MIDI 32 声部监视器。", L"فتح مراقب MIDI ذا 32 جزءاً.", L"Открыть MIDI-монитор на 32 партии.", L"32-Part-MIDI-Monitor offnen.", L"Abrir o monitor MIDI de 32 partes.", L"Open de MIDI-monitor met 32 partijen.", L"Otworz monitor MIDI 32 partii.", L"32 part MIDI izleyiciyi ac."));
+				LL14(L"MIDI 32パート・モニタを開きます。", L"Open the 32-part MIDI monitor.", L"Ouvrir le moniteur MIDI 32 parties.", L"Apri il monitor MIDI a 32 parti.", L"Abrir el monitor MIDI de 32 partes.", L"MIDI 32파트 모니터를 엽니다.", L"打开 MIDI 32 声部监视器。", L"فتح مراقب MIDI ذا 32 جزءاً.", L"Открыть MIDI-монитор на 32 партии.", L"32-Part-MIDI-Monitor öffnen.", L"Abrir o monitor MIDI de 32 partes.", L"Open de MIDI-monitor met 32 partijen.", L"Otworz monitor MIDI 32 partii.", L"32 part MIDI izleyiciyi ac."));
 			openSub->AddSeparator();
 			openSub->AddCommand(ID_HELP_SHOWSHEET,
 				LL14(L"操作ガイド", L"Operation guide", L"Guide d'utilisation", L"Guida operativa",
 					L"Guía de operación", L"조작 가이드", L"操作指南", L"دليل التشغيل",
 					L"Руководство", L"Bedienungsanleitung", L"Guia de operação", L"Handleiding",
 					L"Przewodnik", L"İşlem kılavuzu"),
-				LL14(L"アナライザの操作ガイドを表示します。", L"Show the analyzer operation guide.", L"Afficher le guide d'utilisation de l'analyseur.", L"Mostra la guida operativa dell'analizzatore.", L"Mostrar la guia de operacion del analizador.", L"분석기 조작 가이드를 표시합니다.", L"显示分析器操作指南。", L"عرض دليل تشغيل المحلل.", L"Показать руководство по анализатору.", L"Bedienungsanleitung des Analysators anzeigen.", L"Mostrar o guia de operacao do analisador.", L"Toon de handleiding van de analyser.", L"Pokaz przewodnik po analizatorze.", L"Analizor islem kilavuzunu goster."));
+				LL14(L"アナライザの操作ガイドを表示します。", L"Show the analyzer operation guide.", L"Afficher le guide d'utilisation de l'analyseur.", L"Mostra la guida operativa dell'analizzatore.", L"Mostrar la guia de operacion del analizador.", L"분석기 조작 가이드를 표시합니다.", L"显示分析器操作指南。", L"عرض دليل تشغيل المحلل.", L"Показать руководство по анализатору.", L"Bedienungsanleitung des Analysators anzeigen.", L"Mostrar o guia de operacao do analisador.", L"Toon de handleiding van de analyser.", L"Pokaż przewodnik po analizatorze.", L"Analizor islem kılavuzunu göster."));
 		}
 	}
 
@@ -3537,12 +3537,12 @@ void CAnalyzerDlg::RedrawSpectrum(COLORREF bg)
 			m_specDC.SetTextColor(RGB(200, 180, 140));
 			m_specDC.TextOut(plot.left + 8, plot.top + 8,
 				LL14(L"ステレオ音源でのみ表示されます。", L"Shown for stereo sources only.",
-					L"Affiche uniquement pour les sources stereo.", L"Mostrato solo per sorgenti stereo.",
+					L"Affiche uniquement pour les sources stéréo.", L"Mostrato solo per sorgenti stereo.",
 					L"Solo se muestra con fuentes estereo.", L"스테레오 음원에서만 표시됩니다.",
 					L"仅在立体声音源时显示。", L"يظهر لمصادر ستيريو فقط.",
 					L"Показывается только для стерео.", L"Nur bei Stereoquellen sichtbar.",
 					L"Exibido apenas para fontes estereo.", L"Alleen bij stereobronnen.",
-					L"Widoczne tylko dla zrodel stereo.", L"Sadece stereo kaynaklarda gosterilir."));
+					L"Widoczne tylko dla zrodel stereo.", L"Sadece stereo kaynaklarda gösterilir."));
 		}
 		else {
 			int wr = 0, wf = 0, wch = 0;
@@ -3748,7 +3748,7 @@ void CAnalyzerDlg::RedrawSpectrum(COLORREF bg)
 		m_specDC.SetTextColor(RGB(180, 190, 210));
 		m_specDC.TextOut(plot.left + 2, (int)(std::max)(0L, plot.top - 13),
 			isCorr
-			? CString(LL14(L"帯域相関 (L/R)", L"Correlation vs frequency (L/R)", L"Correlation par frequence (L/R)", L"Correlazione per frequenza (L/R)",
+			? CString(LL14(L"帯域相関 (L/R)", L"Correlation vs frequency (L/R)", L"Corrélation par frequence (L/R)", L"Correlazione per frequenza (L/R)",
 				L"Correlacion por frecuencia (L/R)", L"대역 상관 (L/R)", L"频段相关 (L/R)", L"ترابط حسب التردد (L/R)",
 				L"Корреляция по частоте (L/R)", L"Korrelation vs. Frequenz (L/R)", L"Correlacao por frequencia (L/R)", L"Correlatie vs frequentie (L/R)",
 				L"Korelacja vs czestotliwosc (L/R)", L"Frekansa gore korelasyon (L/R)"))

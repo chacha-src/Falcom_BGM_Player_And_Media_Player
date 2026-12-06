@@ -7,6 +7,16 @@
 
 // プレイリスト行の表示用メタデータを og 側へ反映(未再生時のバナー/情報パネル用)
 void ApplyPlaylistRowDisplay(const playlistdata0& row);
+/* 使用可能命令。POPCNT 以降は長いので本体1行には載せない。アバウトと歌詞なし行で全文。 */
+CString OggCpuIsaPrefix();
+CString OggCpuIsaCoreTokens();
+CString OggCpuIsaExtrasTokens();
+CString OggCpuIsaGpuString();
+CString OggCpuIsaFullMultiline();
+BOOL OggCpuIsaTextFits(CWnd* wnd, const CString& text, float minScale = 0.90f);
+CString OggCpuIsaFitCompact(CWnd* wnd, const CString& gpu);
+void OggCpuIsaFitExtraLines(CWnd* line1, CWnd* line2, CString& out1, CString& out2);
+void OggCpuIsaApplyPlayerRows(CWnd* os3, CWnd* extra1, CWnd* extra2);
 void OggPersistSaveDatNow();
 void OggKpiNotifyConfigChange();
 /* IDirectSoundBuffer 操作の直列化。Lock 中に UI から Stop/Release するとドライバで戻らない。 */

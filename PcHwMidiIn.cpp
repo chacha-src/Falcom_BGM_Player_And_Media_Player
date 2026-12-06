@@ -599,7 +599,7 @@ static int WriteSmf(int port, CWnd* owner)
 			owner->MessageBox(
 				LL14(L"録った MIDI がありません。デバイスを選んでから SMF 保存を開始してください。",
 					L"No MIDI captured. Choose a device, then start SMF save.",
-					L"Aucun MIDI. Choisissez un peripherique puis demarrez.",
+					L"Aucun MIDI. Choisissez un périphérique puis demarrez.",
 					L"Nessun MIDI. Scegli un dispositivo e avvia.",
 					L"Sin MIDI. Elija un dispositivo y luego inicie.",
 					L"녹음된 MIDI가 없습니다. 장치를 고른 뒤 SMF 저장을 시작하세요.",
@@ -609,8 +609,8 @@ static int WriteSmf(int port, CWnd* owner)
 					L"Kein MIDI. Geraet waehlen, dann SMF starten.",
 					L"Sem MIDI. Escolha um dispositivo e inicie.",
 					L"Geen MIDI. Kies een apparaat en start.",
-					L"Brak MIDI. Wybierz urzadzenie i zacznij.",
-					L"MIDI yok. Aygit secip SMF kaydini baslatin."),
+					L"Brak MIDI. Wybierz urządzenie i zacznij.",
+					L"MIDI yok. Aygit seçip SMF kaydini başlatin."),
 				LL14(L"SMF保存", L"SMF save", L"Enregistrement SMF", L"Salvataggio SMF", L"Guardar SMF",
 					L"SMF 저장", L"SMF保存", L"حفظ SMF", L"Сохранение SMF", L"SMF speichern",
 					L"Gravar SMF", L"SMF opslaan", L"Zapis SMF", L"SMF kaydet"),
@@ -782,7 +782,7 @@ static void AddPortSub(CCustomPopupMenu* parent, int port)
 				L"Escolher entrada. Enviar ao monitor (parte A), SMF e MIDI Out.",
 				L"Kies invoer. Naar monitor (partij A), SMF en MIDI Out.",
 				L"Wybierz wejscie. Na monitor (partia A), SMF i MIDI Out.",
-				L"Giris aygitini sec. Izleyici (parti A), SMF ve MIDI Out."))
+				L"Giris aygıtını seç. Izleyici (parti A), SMF ve MIDI Out."))
 			: CString(LL14(L"入力デバイスを選び、モニタ（パートB）へ送り SMF／MIDI Out します。",
 				L"Pick an input device; send to the monitor (part B), SMF, and MIDI Out.",
 				L"Choisir l'entree. Envoyer au moniteur (partie B), SMF et MIDI Out.",
@@ -796,7 +796,7 @@ static void AddPortSub(CCustomPopupMenu* parent, int port)
 				L"Escolher entrada. Enviar ao monitor (parte B), SMF e MIDI Out.",
 				L"Kies invoer. Naar monitor (partij B), SMF en MIDI Out.",
 				L"Wybierz wejscie. Na monitor (partia B), SMF i MIDI Out.",
-				L"Giris aygitini sec. Izleyici (parti B), SMF ve MIDI Out.")));
+				L"Giris aygıtını seç. Izleyici (parti B), SMF ve MIDI Out.")));
 	if (!sub) return;
 
 	RecycleSysexUi();
@@ -822,9 +822,9 @@ static void AddPortSub(CCustomPopupMenu* parent, int port)
 		inCount++;
 	}
 	sub->AddCombo(
-		LL14(L"入力デバイス", L"Input device", L"Peripherique d'entree", L"Dispositivo di ingresso",
+		LL14(L"入力デバイス", L"Input device", L"Périphérique d'entree", L"Dispositivo di ingresso",
 			L"Dispositivo de entrada", L"입력 장치", L"输入设备", L"جهاز الإدخال", L"Устройство ввода",
-			L"Eingabegeraet", L"Dispositivo de entrada", L"Invoerapparaat", L"Urzadzenie wejsciowe", L"Giris aygiti"),
+			L"Eingabegeraet", L"Dispositivo de entrada", L"Invoerapparaat", L"Urzadzenie wejsciowe", L"Giris aygıti"),
 		inItems, inCount, inSel, InComboCb, (void*)(INT_PTR)port,
 		LL14(L"この口の MIDI In。選択ですぐモニタへ反映します。",
 			L"MIDI In for this port. Applies to the monitor immediately.",
@@ -839,7 +839,7 @@ static void AddPortSub(CCustomPopupMenu* parent, int port)
 			L"MIDI In desta porta. Imediato no monitor.",
 			L"MIDI In van deze poort. Meteen op de monitor.",
 			L"MIDI In tego portu. Od razu na monitorze.",
-			L"Bu portun MIDI In. Izleyiciye hemen yansir."));
+			L"Bu portun MIDI In. Izleyiciye hemen yansır."));
 
 	wchar_t outStore[PCHW_DEV_MAX + 2][64];
 	LPCTSTR outItems[PCHW_DEV_MAX + 2];
@@ -867,7 +867,7 @@ static void AddPortSub(CCustomPopupMenu* parent, int port)
 	sub->AddCombo(
 		LL14(L"MIDI 出力", L"MIDI Out", L"Sortie MIDI", L"Uscita MIDI", L"Salida MIDI",
 			L"MIDI 출력", L"MIDI 输出", L"خرج MIDI", L"MIDI-выход", L"MIDI-Ausgang",
-			L"Saida MIDI", L"MIDI-uitgang", L"Wyjscie MIDI", L"MIDI cikis"),
+			L"Saída MIDI", L"MIDI-uitgang", L"Wyjscie MIDI", L"MIDI cikis"),
 		outItems, outCount, outSel, OutComboCb, NULL,
 		LL14(L"In 1/2 のリアルタイム MIDI スルー先（なし＝出力しない）。",
 			L"Realtime MIDI thru target for In 1/2 (None = no output).",
@@ -878,21 +878,21 @@ static void AddPortSub(CCustomPopupMenu* parent, int port)
 			L"In 1/2 的实时 MIDI 直通目标（无=不输出）。",
 			L"هدف تمرير MIDI الفوري لـ In 1/2 (بلا = لا خرج).",
 			L"Цель MIDI-thru для In 1/2 (Нет = без выхода).",
-			L"Echtzeit-MIDI-Thru fuer In 1/2 (Keine = keine Ausgabe).",
-			L"Destino thru MIDI em tempo real de In 1/2 (Nenhum = sem saida).",
+			L"Echtzeit-MIDI-Thru für In 1/2 (Keine = keine Ausgabe).",
+			L"Destino thru MIDI em tempo real de In 1/2 (Nenhum = sem saída).",
 			L"Realtime MIDI-thru voor In 1/2 (Geen = geen uitvoer).",
 			L"Cel MIDI thru In 1/2 w czasie rzeczywistym (Brak = bez wyjscia).",
-			L"In 1/2 gercek zamanli MIDI thru hedefi (Yok = cikis yok)."));
+			L"In 1/2 gercek zamanli MIDI thru hedefi (Yok = çıkış yok)."));
 
 	sub->AddCheck(
 		(port == 0) ? IDM_PCHW_IN1_SMF : IDM_PCHW_IN2_SMF,
 		g_recOn[port]
-			? CString(LL14(L"SMF保存を終了…", L"Stop SMF save…", L"Arreter SMF…", L"Termina SMF…", L"Detener SMF…",
+			? CString(LL14(L"SMF保存を終了…", L"Stop SMF save…", L"Arrêter SMF…", L"Termina SMF…", L"Detener SMF…",
 				L"SMF 저장 끝내기…", L"结束 SMF 保存…", L"إيقاف حفظ SMF…", L"Закончить SMF…", L"SMF beenden…",
 				L"Parar SMF…", L"SMF stoppen…", L"Zakoncz SMF…", L"SMF kaydini bitir…"))
 			: CString(LL14(L"SMF保存を開始", L"Start SMF save", L"Demarrer SMF", L"Avvia SMF", L"Iniciar SMF",
 				L"SMF 저장 시작", L"开始 SMF 保存", L"بدء حفظ SMF", L"Начать SMF", L"SMF starten",
-				L"Iniciar SMF", L"SMF starten", L"Rozpocznij SMF", L"SMF kaydini baslat")),
+				L"Iniciar SMF", L"SMF starten", L"Rozpocznij SMF", L"SMF kaydini başlat")),
 		g_recOn[port] != 0,
 		LL14(L"この口の MIDI In を SMF (.mid) として録ります。もう一度で保存終了。",
 			L"Record this port's MIDI In to SMF (.mid). Click again to finish and save.",
@@ -907,7 +907,7 @@ static void AddPortSub(CCustomPopupMenu* parent, int port)
 			L"Gravar o MIDI In desta porta em SMF. Clique de novo para guardar.",
 			L"MIDI In van deze poort als SMF opnemen. Opnieuw klikken om op te slaan.",
 			L"Nagrywaj MIDI In tego portu do SMF. Kliknij ponownie, aby zapisac.",
-			L"Bu portun MIDI In kaydini SMF olarak al. Bitirmek icin tekrar tikla."));
+			L"Bu portun MIDI In kaydini SMF olarak al. Bitirmek için tekrar tikla."));
 }
 
 void PcHwMidiInRestoreFromSave()

@@ -1,0 +1,111 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .fpy 命令（全部）</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/sasami-fpy.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-fpy.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-fpy.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-fpy.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-fpy.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-fpy.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/sasami-fpy.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-fpy.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-fpy.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-fpy.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-fpy.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-fpy.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-fpy.htm">Türkçe</a></div>
+
+<h1>SASAMI .fpy 命令（全部）</h1>
+
+<p class="lead">这里全部列出 kbsasami 所读的经典 .fpy（YM2608 OPNA / YM2203 OPN / BEEP）可用的命令。平时的做法汇总在 <a href="sasami-composer.htm">作曲「Sasami☆Mi」</a>，会变成哪个文件汇总在 <a href="sasami-files.htm">会变成哪个文件</a>。嵌套循环和 Misao PCM 等见 <a href="sasami-fpy2.htm">.fpy2 的差异</a>。</p>
+<h2>文件的形式</h2>
+<p>开头 10 个字是通道指针（绝对地址 0x1xxx。未使用是 0x10F0）。0x1C 的 versionWord 若是经典则为 0。0x1E 为 0xFFFF 则是 OPNA 10ch。曲名、作者、注释从 0x50 起各 64 字节，用 Shift-JIS。流本体从文件偏移 0x100 附近开始，命令基本上是 3 字节。</p>
+<ul>
+<li>指针为 0 或 0x10F0、跳转目标 0xF0，表示通道结束。</li>
+<li>当 FNEIRO（cmd2）的操作数为 0xFE00|编号 时，会补丁到文件末尾的 25 字节音色块。</li>
+<li>播放音源是播放列表的「Sasami☆Mi FM 模式」，或 <code>kbsasami.fmmode</code>。0=BEEP，1=OPN（FM3+SSG3），2=OPNA（默认）。</li>
+</ul>
+<h2>通道</h2>
+<p>内部从 0 开始。文本的 <code>#n</code> 从 1 开始（<code>#1</code>＝ch0）。</p>
+<table class="grid">
+<tr><th>内部</th><th>文本</th><th>作用</th></tr>
+<tr><td>0..2</td><td>#1..#3</td><td>FM 1–3（YM2608 的 bank 0）</td></tr>
+<tr><td>3..5</td><td>#4..#6</td><td>SSG A/B/C。音量是 PSG 0..15</td></tr>
+<tr><td>6</td><td>#7</td><td>节奏（OPNA 的 $10。在 BEEP/OPN 里是休止）</td></tr>
+<tr><td>7..9</td><td>#8..#10</td><td>FM 4–6（OPNA 的 bank 1。OPN 不使用）</td></tr>
+</table>
+<h2>速度的单位</h2>
+<p>cmd9 的 T 是「1 tick 的长度 = 输出 Hz × T / 1248000 采样」。T=0 是默认值。Composer 的 <code>t120</code> / <code>T120</code> 会转换成这个 T。</p>
+<h2>二进制命令（全部）</h2>
+<p>若无特别说明，就是 3 字节 <code>[cmd][b1][b2]</code>。字 w1 是小端序。</p>
+<table class="grid">
+<tr><th>cmd</th><th>名称</th><th>操作数</th><th>作用</th></tr>
+<tr><td>0</td><td>FNOTE</td><td>b1=音高字节，b2=等待</td><td>对 FM/SSG 做 key-on。音高是高半字节＝八度，低半字节＝音名。节奏通道只有等待。</td></tr>
+<tr><td>1</td><td>FKYU</td><td>b2=等待</td><td>做 key-off，成为休止符。</td></tr>
+<tr><td>2</td><td>FNEIRO</td><td>w1=音色</td><td>内置 0..31，或嵌入的 25 字节音色的绝对地址。Composer 的 <code>@n</code>。</td></tr>
+<tr><td>3</td><td>FJUMP</td><td>w1=跳转目标</td><td>无条件跳转。0xF0 结束。Composer 的 <code>J</code>。</td></tr>
+<tr><td>4</td><td>PSGVOL</td><td>b1=0..15</td><td>SSG 音量。<code>#4..#6</code> 的 <code>v</code>。在 FM 里把寄存器号错开来写。</td></tr>
+<tr><td>5</td><td>NEXTF</td><td>—</td><td>跳过 3 字节（兼容用的空实现）。</td></tr>
+<tr><td>6</td><td>PSGAND</td><td>b1=寄存器，b2=掩码</td><td>对 SSG 寄存器做 AND。</td></tr>
+<tr><td>7</td><td>PSGOR</td><td>b1=寄存器，b2=位</td><td>对 SSG 寄存器做 OR。</td></tr>
+<tr><td>8</td><td>FMOUT / PSGOUT</td><td>b1=寄存器，b2=数据</td><td>直接写入 YM（相当于 XCHG 之后 AL=data、AH=reg）。</td></tr>
+<tr><td>9</td><td>FTMPO</td><td>w1=T</td><td>速度。<code>t</code> / <code>T</code>。</td></tr>
+<tr><td>10</td><td>FSLR</td><td>b2=等待</td><td>不做 key-off 的等待。Composer 的 <code>@FSLR</code>（写出更接近 .fpy2）。</td></tr>
+<tr><td>11</td><td>FVOL</td><td>b1=YM TL</td><td>0=大，127=无声。FM 的 <code>v</code>。</td></tr>
+<tr><td>12</td><td>FPICH</td><td>b1=A4、b2=A0</td><td>直接写 F-number（不是小端序）。</td></tr>
+<tr><td>13</td><td>循环开始</td><td>b1=次数</td><td>把次数压入栈。<code>|:n</code>。经典播放器假定为 1 层。</td></tr>
+<tr><td>14</td><td>循环结束</td><td>w1=返回位置</td><td>减少次数，若还有剩余就返回。返回前做 key-off。<code>:|</code>。</td></tr>
+<tr><td>15</td><td>PPICH</td><td>b1/b2=周期</td><td>直接写 SSG 周期（加上 DETUNE 之后）。</td></tr>
+<tr><td>16</td><td>FLR</td><td>b1=LR 掩码</td><td>立体声 $B4 的高位。<code>@FLR</code>。</td></tr>
+<tr><td>17</td><td>F2JP</td><td>w1=跳转目标</td><td>只有 OPNA 10ch 时才是 FJUMP。其他情况跳过不读。</td></tr>
+<tr><td>18</td><td>FDETUN</td><td>w1</td><td>0x8000 是中央。<code>@DETUNE</code>。</td></tr>
+<tr><td>19</td><td>frzmvl</td><td>b1=0..5，b2=音量</td><td>节奏音色的音量（$18+idx 的低位）。</td></tr>
+<tr><td>20</td><td>节奏声像</td><td>b1=0..5、b2</td><td>$18+idx 的高 2 位。</td></tr>
+<tr><td>21</td><td>FLFO_DP</td><td>b1=AMS/PMS</td><td>$B4 的低位。<code>@LFO</code> 的前半。</td></tr>
+<tr><td>22</td><td>LFO 允许</td><td>b1</td><td>寄存器 $22。<code>@LFO</code> 的后半。</td></tr>
+<tr><td>23</td><td>（保留）</td><td>—</td><td>在经典里什么也不做，前进 3 字节。在 <a href="sasami-fpy2.htm">.fpy2</a> 里用作 EX。</td></tr>
+<tr><td>其他情况</td><td>跳过不读</td><td>3 字节</td><td>未知命令丢掉 3 字节后继续。cmd 在中途被当成 0 的结束，归 FNOTE 一侧。</td></tr>
+</table>
+<h2>与 Composer 的对应（经典 .fpy）</h2>
+<p>文字／FM 乐谱在编译时落到上面的命令。循环嵌套最多 1 层，并且没有 FPY2 专用的 @ 时，就成为 <b>.fpy</b>。</p>
+<table class="grid">
+<tr><th>Composer / MML</th><th>写出的命令</th><th>备注</th></tr>
+<tr><td>开头的 <code>OPNA</code> / <code>OPN</code> / <code>;FM</code></td><td>文件头 0x1E</td><td>没有它就容易被当成 MIDI</td></tr>
+<tr><td><code>#1</code>..<code>#10</code></td><td>切换通道</td><td>从 1 开始</td></tr>
+<tr><td><code>cdefgab</code>、<code>+</code>/<code>-</code>、<code>#</code></td><td>cmd0 FNOTE</td><td>长度是 <code>l</code> 和数字，附点是 <code>.</code></td></tr>
+<tr><td><code>r</code>，乐谱上的 Tick 空白</td><td>cmd1 FKYU</td><td></td></tr>
+<tr><td><code>^</code></td><td>把长度加到前一个音上</td><td>延音线。不做 key-off 的连接是 .fpy2 的连奏</td></tr>
+<tr><td><code>t120</code> / <code>T120</code></td><td>cmd9</td><td>与乐谱的 Tempo 同步</td></tr>
+<tr><td><code>o4</code>、＜ ＞</td><td>八度</td><td>音高字节的高半字节</td></tr>
+<tr><td><code>v</code>（FM）</td><td>cmd11 FVOL</td><td>YM TL</td></tr>
+<tr><td><code>v</code>（SSG #4-6）</td><td>cmd4 PSGVOL</td><td>0..15</td></tr>
+<tr><td><code>q90</code></td><td>发声比例％</td><td>缩短音符的实际等待（用休止符填上）</td></tr>
+<tr><td><code>@0</code>..<code>@31</code></td><td>cmd2 FNEIRO</td><td>乐谱的 Voice 也一样</td></tr>
+<tr><td><code>|:n</code> … <code>:|</code></td><td>cmd13 / cmd14</td><td>不展开，保持原生。嵌套 2 层以上是 .fpy2</td></tr>
+<tr><td><code>｛:n … ｝:</code>（MICP）</td><td>在文本上展开</td><td>经典 .fpy 把重复后的结果排开</td></tr>
+<tr><td><code>Q</code></td><td>软循环位置</td><td>后面的 <code>J</code> 用 FJUMP 跳到这里</td></tr>
+<tr><td><code>J</code></td><td>cmd3 FJUMP</td><td>若没有 Q，就是通道开头</td></tr>
+<tr><td><code>@SVIB</code> / <code>@STREM</code> / <code>@SPAN</code> / <code>@SPORTA</code></td><td>音高、音量、声像的细分（cmd12/11/16 的一列）</td><td>不写出新的 opcode。形式也不变。旧播放器也能响</td></tr>
+<tr><td><code>;</code> / <code>//</code></td><td>去掉</td><td></td></tr>
+<tr><td><code>|</code> <code>~</code> <code>$</code> 等</td><td>忽略</td><td>用于排版</td></tr>
+</table>
+<h2>播放时的注意</h2>
+<ul>
+<li>FM 监视器（<a href="midi-monitor.htm">FM/MIDI 监视器</a>）在 <code>kbsasami.raira=1</code> 时，会 dump 到 %TEMP%\ogg_kbsasami\。BEEP 不在对象之内。</li>
+<li>节奏波形是插件文件夹里的 <code>ym2608_adpcm_rom.bin</code> 或 <code>2608_*.WAV</code>。</li>
+<li>未知的 cmd 会被忽略，因此损坏的流也会继续往前。跳转目标是自己时会停住。</li>
+</ul>
+<div class="tip"><span class="label">提示</span>
+<p>乐谱的 Save As 会根据循环的嵌套深度自动选择 .fpy / .fpy2。即使手动只改扩展名，只要 versionWord 仍是 0，就按经典处理。</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>cmd10 / 16 / 18 / 21 / 22 在经典 FPY 里也有。不过 Composer 一旦找到 <code>@FSLR</code> <code>@FLR</code> <code>@DETUNE</code> <code>@LFO</code>，就会稳妥地做成 <a href="sasami-fpy2.htm">.fpy2</a>。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="sasami-composer.htm">作曲「Sasami☆Mi」</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — 相对 .fpy 的差异</a></li><li><a href="sasami-mpy.htm">SASAMI .mpy 命令（全部）</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — 相对 .mpy 的差异</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — 相对 .mpw2 的差异</a></li><li><a href="kpi.htm">用 KPI 插件增加支持格式</a></li><li><a href="formats.htm">支持格式与支持标题</a></li><li><a href="midi-monitor.htm">FM/MIDI 监视器</a></li><li><a href="vst-midi.htm">用 VST 音源播放 .mid</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="sasami-mml-ext.htm">SASAMI MML 扩展命令</a></span>
+<span class="next">下一页: <a href="sasami-fpy2.htm">SASAMI .fpy2 — 相对 .fpy 的差异</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

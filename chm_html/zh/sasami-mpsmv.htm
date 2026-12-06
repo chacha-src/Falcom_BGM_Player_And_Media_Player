@@ -1,0 +1,71 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .mpsmv — 相对 .mpw2 的差异</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/sasami-mpsmv.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpsmv.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpsmv.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpsmv.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpsmv.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mpsmv.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/sasami-mpsmv.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mpsmv.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mpsmv.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpsmv.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mpsmv.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mpsmv.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mpsmv.htm">Türkçe</a></div>
+
+<h1>SASAMI .mpsmv — 相对 .mpw2 的差异</h1>
+
+<p class="lead">.mpsmv 的 MIDI 本体是 <a href="sasami-mpw2.htm">.mpw2</a>（也就是 <a href="sasami-mpy.htm">.mpy</a> 的命令）。文件末尾附有 MPW3 尾部，宿主把 HALion 等 VST 放到声部上。不是 KPI 内的 fmmidi，而是与本体的 <a href="vst-midi.htm">.mid 用 VST 播放</a> 相同的路径。</p>
+<h2>尾部 MPW3</h2>
+<p>MIDI 本体正后方是魔数 <code>MPW3</code>，接着是 u32 版本（1 或 2）。之后是 32 个声部的份量。</p>
+<table class="grid">
+<tr><th>栏</th><th>大小</th><th>内容</th></tr>
+<tr><td>路径</td><td>520 字节</td><td>相当于 UTF-16 的 VST 路径。<code>@VST"…"</code> / 乐谱 Tone。</td></tr>
+<tr><td>prog / msb / lsb / forceCh</td><td>各为 4 字节</td><td><code>@PROG</code> <code>@BANK</code>。forceCh 固定为实际的 MIDI ch。</td></tr>
+<tr><td>compLen + blob</td><td>4+可变</td><td>完整状态。<code>@VSTSTATEB64</code>（后续是 <code>@VSTSTATEB64+</code>）。</td></tr>
+<tr><td>ctrlLen + blob</td><td>4+可变</td><td>只有参数。<code>@VSTCTRLB64</code>。</td></tr>
+</table>
+<p>版本为 2 以上且有宏时，尾部后面是 <code>MACR</code>＋个数、名字 64 wchar、正文长度、正文。<code>@MACRO name ｛…｝</code> / <code>@CALL name</code>。</p>
+<h2>插入 FX</h2>
+<p><code>@VSTFX slot "path"</code> 与 <code>@VSTFXSTATEB64 slot</code>。乐谱的 Insert FX。本体会载到声部的 VST 链上（尾部的扩展区域）。</p>
+<h2>正文一侧 Composer 会改的命令</h2>
+<table class="grid">
+<tr><th>Composer</th><th>.mpy/.mpw2</th><th>.mpsmv</th></tr>
+<tr><td><code>@CC n,v</code></td><td>把形式做成 .mpsmv</td><td>保持 cmd41</td></tr>
+<tr><td><code>@MOD @SOFT @SOST @REV @CHO</code></td><td>把形式做成 .mpsmv</td><td>cmd41（CC1/67/66/91/93）。不落到经典的 cmd6/17/18</td></tr>
+<tr><td><code>@SVIB @STREM @SPAN</code></td><td>细分成音高等</td><td>同样的细分（不写出 cmd46）</td></tr>
+<tr><td><code>@SPORTA</code></td><td>细分</td><td>同样的细分（不写出 cmd47）</td></tr>
+<tr><td><code>｛:n … ｝:</code></td><td>文本展开</td><td>cmd23/24 的原生（不展开）</td></tr>
+<tr><td><code>@METER</code> / <code>@TS</code></td><td>形式做成 .mpsmv</td><td>供乐谱网格使用（不是流命令）</td></tr>
+<tr><td><code>@VST</code> 一类</td><td>形式会变</td><td>到尾部</td></tr>
+<tr><td><code>@MACRO</code> / <code>@CALL</code></td><td>形式会变</td><td>MACR 尾部。调用可以在编译时展开</td></tr>
+</table>
+<h2>Composer 选择 .mpsmv 的时候</h2>
+<ul>
+<li>有 <code>@VST</code>、<code>@VSTSTATEB64</code>、<code>@VSTCTRLB64</code>、<code>@VSTFX</code>。</li>
+<li><code>@METER</code> / <code>@TS</code>。</li>
+<li><code>@MACRO</code> / <code>@CALL</code>。</li>
+<li>有 <code>@CC</code> / <code>@MOD</code> / <code>@SOFT</code> / <code>@SOST</code> / <code>@REV</code> / <code>@CHO</code>（以及 CHORUS/REVERB 的别名）。</li>
+<li>文本里有原生的 <code>｛:</code>。</li>
+<li>乐谱 Tone 里有 VST 路径。</li>
+</ul>
+<h2>播放路径</h2>
+<p>本体读取尾部，打开各声部的 VST，并把相当于 SMF 的音符送到该声部。不会做成 MIDI 映射器的 GM 钢琴。<code>kbsasami.vst</code> 与 raira=1 的替换，是给播放列表的 midPlayPrefer（KPI 的 fmmidi，还是宿主 VST）用的。</p>
+<h2>文本界面的 B64</h2>
+<p>很长的 <code>@VSTSTATEB64</code> 可以用「折叠 B64」省略显示。保存和编译时会恢复成完整的行。</p>
+<div class="tip"><span class="label">提示</span>
+<p>命令编号的字典是 <a href="sasami-mpy.htm">.mpy 全部</a>，嵌套和 64ch 是 <a href="sasami-mpw2.htm">.mpw2</a>，这一页只有尾部和「不展开」这一类。</p>
+</div>
+<div class="note"><span class="label">注意</span>
+<p>预览用的临时文件名会是 <code>ogg_sasami_score.mpsmv</code> 等。若不希望留在播放列表里，请删掉。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="sasami-composer.htm">作曲「Sasami☆Mi」</a></li><li><a href="sasami-fpy.htm">SASAMI .fpy 命令（全部）</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — 相对 .fpy 的差异</a></li><li><a href="sasami-mpy.htm">SASAMI .mpy 命令（全部）</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — 相对 .mpy 的差异</a></li><li><a href="kpi.htm">用 KPI 插件增加支持格式</a></li><li><a href="formats.htm">支持格式与支持标题</a></li><li><a href="midi-monitor.htm">FM/MIDI 监视器</a></li><li><a href="vst-midi.htm">用 VST 音源播放 .mid</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="sasami-mpw2.htm">SASAMI .mpw2 — 相对 .mpy 的差异</a></span>
+<span class="next">下一页: <a href="games.htm">附加小游戏</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

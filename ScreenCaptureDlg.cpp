@@ -1610,7 +1610,7 @@ void CScPreviewCtrl::OnRButtonUp(UINT nFlags, CPoint point)
 				CCustomPopupMenu* sizeSub = menu.AddSubMenu(
 					LL14(L"サイズ", L"Size", L"Taille", L"Dimensione", L"Tamano", L"크기", L"大小", L"الحجم",
 						L"Размер", L"Grosse", L"Tamanho", L"Grootte", L"Rozmiar", L"Boyut"),
-					LL14(L"選択レイヤのフィット／縮小／実寸。", L"Fit, 50%, or actual size for the selected layer.", L"Ajuster, 50% ou taille reelle du calque.", L"Adatta, 50% o dimensione reale del livello.", L"Ajustar, 50% o tamano real de la capa.", L"선택 레이어 맞춤/50%/실측.", L"所选层铺满/50%/实际大小。", L"ملاءمة الطبقة أو 50٪ أو الحجم الفعلي.", L"Вписать, 50% или реальный размер слоя.", L"Ebene einpassen, 50% oder Originalgroesse.", L"Ajustar, 50% ou tamanho real da camada.", L"Laag passen, 50% of ware grootte.", L"Dopasuj, 50% lub rzeczywisty rozmiar warstwy.", L"Katmani sigdir, %50 veya gercek boyut."));
+					LL14(L"選択レイヤのフィット／縮小／実寸。", L"Fit, 50%, or actual size for the selected layer.", L"Ajuster, 50% ou taille reelle du calque.", L"Adatta, 50% o dimensione reale del livello.", L"Ajustar, 50% o tamano real de la capa.", L"선택 레이어 맞춤/50%/실측.", L"所选层铺满/50%/实际大小。", L"ملاءمة الطبقة أو 50٪ أو الحجم الفعلي.", L"Вписать, 50% или реальный размер слоя.", L"Ebene einpassen, 50% oder Originalgröße.", L"Ajustar, 50% ou tamanho real da camada.", L"Laag passen, 50% of ware grootte.", L"Dopasuj, 50% lub rzeczywisty rozmiar warstwy.", L"Katmani sigdir, %50 veya gercek boyut."));
 				if (sizeSub) {
 					sizeSub->AddCommand(ID_SC_LAYER_FIT,
 						LL14(L"キャンバスにフィット", L"Fit to canvas", L"Ajuster au canevas", L"Adatta al canvas",
@@ -1633,19 +1633,19 @@ void CScPreviewCtrl::OnRButtonUp(UINT nFlags, CPoint point)
 							L"将所选层缩放到画布约 50%", L"تغيير حجم الطبقة إلى نحو 50٪ من اللوحة",
 							L"Масштаб слоя примерно 50% холста", L"Ebene auf ca. 50% der Fläche skalieren",
 							L"Dimensionar a camada a cerca de 50% da tela", L"Laag schalen naar ongeveer 50% van het canvas",
-							L"Skaluj warstwe do ok. 50% plotna", L"Secili katmani tuvalin yaklasik %50 boyutuna"));
+							L"Skaluj warstwe do ok. 50% plotna", L"Seçili katmani tuvalin yaklasik %50 boyutuna"));
 					sizeSub->AddCommand(ID_SC_LAYER_SCALE100,
 						LL14(L"実寸 (100%)", L"Actual size (100%)", L"Taille réelle (100%)", L"Dimensione reale (100%)",
 							L"Tamaño real (100%)", L"실측 (100%)", L"实际大小 (100%)", L"الحجم الفعلي (100٪)",
 							L"Реальный размер (100%)", L"Originalgröße (100%)", L"Tamanho real (100%)", L"Ware grootte (100%)",
 							L"Rzeczywisty rozmiar (100%)", L"Gerçek boyut (%100)"),
 						LL14(L"選択レイヤを実寸（100%）に戻す", L"Reset selected layer to actual size (100%)",
-							L"Remettre le calque a la taille reelle (100%)", L"Ripristina il livello a dimensione reale (100%)",
+							L"Remettre le calque à la taille reelle (100%)", L"Ripristina il livello a dimensione reale (100%)",
 							L"Restablecer la capa a tamano real (100%)", L"선택 레이어를 실측(100%)으로",
 							L"将所选层恢复为实际大小（100%）", L"إعادة الطبقة إلى الحجم الفعلي (100٪)",
-							L"Вернуть слой к реальному размеру (100%)", L"Ebene auf Originalgroesse (100%) setzen",
+							L"Вернуть слой к реальному размеру (100%)", L"Ebene auf Originalgröße (100%) setzen",
 							L"Redefinir a camada para tamanho real (100%)", L"Laag terugzetten naar ware grootte (100%)",
-							L"Przywroc warstwe do rzeczywistego rozmiaru (100%)", L"Secili katmani gercek boyuta (%100) al"));
+							L"Przywróć warstwe do rzeczywistego rozmiaru (100%)", L"Seçili katmani gercek boyuta (%100) al"));
 				}
 			}
 			menu.AddSeparator();
@@ -1653,7 +1653,7 @@ void CScPreviewCtrl::OnRButtonUp(UINT nFlags, CPoint point)
 				CCustomPopupMenu* zSub = menu.AddSubMenu(
 					LL14(L"Z順", L"Z-order", L"Ordre Z", L"Ordine Z", L"Orden Z", L"Z순서", L"Z顺序", L"ترتيب Z",
 						L"Порядок Z", L"Z-Reihenfolge", L"Ordem Z", L"Z-volgorde", L"Kolejnosc Z", L"Z sirasi"),
-					LL14(L"レイヤの重ね順（手前／奥）を変更。", L"Change layer stacking (bring forward / send back).", L"Changer l'ordre d'empilement du calque.", L"Cambia l'ordine di sovrapposizione del livello.", L"Cambiar el orden de apilado de la capa.", L"레이어 겹침 순서(앞/뒤) 변경.", L"更改层叠放顺序（前/后）。", L"تغيير ترتيب تكديس الطبقة.", L"Изменить порядок наложения слоя.", L"Stapelreihenfolge der Ebene andern.", L"Alterar a ordem de empilhamento da camada.", L"Wijzig de stapelvolgorde van de laag.", L"Zmien kolejnosc warstw.", L"Katman yigilma sirasini degistir."));
+					LL14(L"レイヤの重ね順（手前／奥）を変更。", L"Change layer stacking (bring forward / send back).", L"Changer l'ordre d'empilement du calque.", L"Cambia l'ordine di sovrapposizione del livello.", L"Cambiar el orden de apilado de la capa.", L"레이어 겹침 순서(앞/뒤) 변경.", L"更改层叠放顺序（前/后）。", L"تغيير ترتيب تكديس الطبقة.", L"Изменить порядок наложения слоя.", L"Stapelreihenfolge der Ebene andern.", L"Alterar a ordem de empilhamento da camada.", L"Wijzig de stapelvolgorde van de laag.", L"Zmien kolejność warstw.", L"Katman yigilma sirasini degistir."));
 				if (zSub) {
 					zSub->AddCommand(ID_SC_LAYER_ZUP,
 						LL14(L"手前へ (Z+)", L"Bring forward (Z+)", L"Vers l'avant (Z+)", L"Porta avanti (Z+)",
@@ -1688,7 +1688,7 @@ void CScPreviewCtrl::OnRButtonUp(UINT nFlags, CPoint point)
 				CCustomPopupMenu* mgmtSub = menu.AddSubMenu(
 					LL14(L"管理", L"Manage", L"Gerer", L"Gestisci", L"Gestionar", L"관리", L"管理", L"إدارة",
 						L"Управление", L"Verwalten", L"Gerenciar", L"Beheren", L"Zarzadzaj", L"Yonet"),
-					LL14(L"表示切替、切出解除、整列、削除。", L"Show/hide, clear crop, tile, or remove the layer.", L"Afficher/masquer, annuler rognage, aligner, retirer.", L"Mostra/nascondi, annulla ritaglio, allinea, rimuovi.", L"Mostrar/ocultar, quitar recorte, alinear, quitar.", L"표시/숨김, 잘라내기 해제, 정렬, 삭제.", L"显示/隐藏、清除裁剪、排列、删除。", L"إظهار/إخفاء وإلغاء القص وترتيب وإزالة.", L"Показать/скрыть, сброс выреза, упорядочить, удалить.", L"Ein-/ausblenden, Ausschnitt aufheben, anordnen, entfernen.", L"Mostrar/ocultar, limpar recorte, alinhar, remover.", L"Tonen/verbergen, uitsnede wissen, tegelen, verwijderen.", L"Pokaz/ukryj, wyczysc wycinek, uloz, usun.", L"Goster/gizle, kirpmayi temizle, diz, kaldir."));
+					LL14(L"表示切替、切出解除、整列、削除。", L"Show/hide, clear crop, tile, or remove the layer.", L"Afficher/masquer, annuler rognage, aligner, retirer.", L"Mostra/nascondi, annulla ritaglio, allinea, rimuovi.", L"Mostrar/ocultar, quitar recorte, alinear, quitar.", L"표시/숨김, 잘라내기 해제, 정렬, 삭제.", L"显示/隐藏、清除裁剪、排列、删除。", L"إظهار/إخفاء وإلغاء القص وترتيب وإزالة.", L"Показать/скрыть, сброс выреза, упорядочить, удалить.", L"Ein-/ausblenden, Ausschnitt aufheben, anordnen, entfernen.", L"Mostrar/ocultar, limpar recorte, alinhar, remover.", L"Tonen/verbergen, uitsnede wissen, tegelen, verwijderen.", L"Pokaz/ukryj, wyczyść wycinek, uloz, usun.", L"Göster/gizle, kirpmayi temizle, diz, kaldir."));
 				if (mgmtSub) {
 					mgmtSub->AddCommand(ID_SC_LAYER_HIDE,
 						hidden
@@ -1703,7 +1703,7 @@ void CScPreviewCtrl::OnRButtonUp(UINT nFlags, CPoint point)
 							L"重新显示此层画面（音频不变）", L"إظهار فيديو هذه الطبقة مجدداً (الصوت كما هو)",
 							L"Снова показать видео слоя (звук без изменений)", L"Video dieser Ebene wieder einblenden (Audio gleich)",
 							L"Mostrar de novo o video desta camada (audio igual)", L"Video van deze laag weer tonen (audio ongewijzigd)",
-							L"Pokaz ponownie wideo warstwy (audio bez zmian)", L"Bu katmanin videosunu tekrar goster (ses ayni)"))
+							L"Pokaż ponownie wideo warstwy (audio bez zmian)", L"Bu katmanin videosunu tekrar göster (ses ayni)"))
 						: CString(LL14(L"このレイヤの映像を隠す（音だけ載せたいときに）", L"Hide this layer's video (keep audio if needed)",
 							L"Masquer la video de ce calque (garder l'audio)", L"Nascondi il video del livello (tieni l'audio)",
 							L"Ocultar el video de esta capa (mantener audio)", L"이 레이어 영상을 숨김(소리만 남길 때)",
@@ -1717,12 +1717,12 @@ void CScPreviewCtrl::OnRButtonUp(UINT nFlags, CPoint point)
 							L"Сбросить вырез", L"Ausschnitt aufheben", L"Limpar recorte", L"Uitsnede wissen",
 							L"Wyczyść wycinek", L"Kırpmayı temizle"),
 						LL14(L"選択レイヤの切出（クロップ）を解除し全体を表示", L"Clear crop on the selected layer and show the full window",
-							L"Annuler le rognage et afficher toute la fenetre", L"Annulla il ritaglio e mostra tutta la finestra",
+							L"Annuler le rognage et afficher toute la fenêtre", L"Annulla il ritaglio e mostra tutta la finestra",
 							L"Quitar el recorte y mostrar toda la ventana", L"선택 레이어의 잘라내기를 해제하고 전체 표시",
 							L"清除所选层的裁剪并显示整个窗口", L"إلغاء القص وعرض النافذة كاملة",
 							L"Сбросить вырез и показать всё окно", L"Ausschnitt aufheben und ganzes Fenster zeigen",
 							L"Limpar o recorte e mostrar a janela inteira", L"Uitsnede wissen en hele venster tonen",
-							L"Wyczysc wycinek i pokaz cale okno", L"Kirpmayi temizle ve tum pencereyi goster"));
+							L"Wyczyść wycinek i pokaz cale okno", L"Kirpmayi temizle ve tüm pencereyi göster"));
 					mgmtSub->AddCommand(ID_SC_LAYER_TILE,
 						LL14(L"レイヤを整列", L"Tile layers", L"Aligner les calques", L"Allinea livelli",
 							L"Alinear capas", L"레이어 정렬", L"排列图层", L"ترتيب الطبقات",
@@ -1730,7 +1730,7 @@ void CScPreviewCtrl::OnRButtonUp(UINT nFlags, CPoint point)
 							L"Uloz warstwy", L"Katmanlari diz"),
 						LL14(L"全レイヤをキャンバス内に並べます。", L"Arrange all layers on the canvas.", L"Disposer tous les calques sur le canevas.", L"Disponi tutti i livelli sul canvas.", L"Disponer todas las capas en el lienzo.",
 							L"모든 레이어를 캔버스에 배치합니다.", L"将所有层排列到画布上。", L"ترتيب كل الطبقات على اللوحة.", L"Разместить все слои на холсте.", L"Alle Ebenen auf der Flache anordnen.",
-							L"Organizar todas as camadas na tela.", L"Alle lagen op het canvas schikken.", L"Uloz wszystkie warstwy na plotnie.", L"Tum katmanlari tuvalde diz."));
+							L"Organizar todas as camadas na tela.", L"Alle lagen op het canvas schikken.", L"Uloz wszystkie warstwy na plotnie.", L"Tüm katmanlari tuvalde diz."));
 					mgmtSub->AddCommand(ID_SC_LAYER_REMOVE,
 						LL14(L"レイヤを削除", L"Remove layer", L"Retirer le calque", L"Rimuovi livello",
 							L"Quitar capa", L"레이어 삭제", L"删除层", L"إزالة الطبقة",
@@ -1742,7 +1742,7 @@ void CScPreviewCtrl::OnRButtonUp(UINT nFlags, CPoint point)
 							L"从此列表中删除该层", L"إزالة هذه الطبقة من القائمة",
 							L"Удалить этот слой из списка", L"Diese Ebene aus der Liste entfernen",
 							L"Remover esta camada da lista", L"Deze laag uit de lijst verwijderen",
-							L"Usun te warstwe z listy", L"Bu katmani listeden kaldir"));
+							L"Usuń te warstwe z listy", L"Bu katmani listeden kaldir"));
 				}
 			}
 			CPoint sp = point;
@@ -2439,9 +2439,9 @@ void CScFxWireCtrl::OnRButtonUp(UINT nFlags, CPoint point)
 			L"Effacer l'effet de ce slot et decaler ceux de droite", L"Azzera l'effetto di questo slot e sposta quelli a destra",
 			L"Borrar el efecto de este slot y desplazar los de la derecha", L"이 슬롯 효과를 제거하고 오른쪽을 왼쪽으로 채움",
 			L"清除此插槽效果并将右侧效果左移", L"مسح تأثير هذه الفتحة وإزاحة اليمنى لليسار",
-			L"Очистить эффект слота и сдвинуть правые влево", L"Effekt dieses Slots loeschen und rechte nach links ruecken",
+			L"Очистить эффект слота и сдвинуть правые влево", L"Effekt dieses Slots löschen und rechte nach links ruecken",
 			L"Limpar o efeito deste slot e deslocar os da direita", L"Effect van dit slot wissen en rechts naar links schuiven",
-			L"Wyczysc efekt tego slotu i przesun prawe w lewo", L"Bu slotun efektini kaldir ve sagdakileri sola kaydir"));
+			L"Wyczyść efekt tego slotu i przesun prawe w lewo", L"Bu slotun efektini kaldir ve sagdakileri sola kaydir"));
 	menu.AddCommand(ID_SC_FX_DUP_SLOT,
 		LL14(L"この効果を右に複製", L"Duplicate effect to the right", L"Dupliquer à droite", L"Duplica a destra",
 			L"Duplicar a la derecha", L"오른쪽으로 복제", L"向右复制此效果", L"تكرار التأثير يميناً",
@@ -2546,12 +2546,12 @@ void CScFxWireCtrl::OnRButtonUp(UINT nFlags, CPoint point)
 			L"Очистить справа", L"Rechts löschen", L"Limpar à direita", L"Rechts wissen",
 			L"Wyczyść na prawo", L"Sağı temizle"),
 		LL14(L"このスロットより右の効果をすべて解除", L"Clear all effects in slots to the right of this one",
-			L"Effacer tous les effets a droite de ce slot", L"Azzera tutti gli effetti a destra di questo slot",
+			L"Effacer tous les effets à droite de ce slot", L"Azzera tutti gli effetti a destra di questo slot",
 			L"Borrar todos los efectos a la derecha de este slot", L"이 슬롯보다 오른쪽 효과를 모두 해제",
 			L"清除此插槽右侧的全部效果", L"مسح كل التأثيرات إلى يمين هذه الفتحة",
-			L"Очистить все эффекты справа от этого слота", L"Alle Effekte rechts von diesem Slot loeschen",
+			L"Очистить все эффекты справа от этого слота", L"Alle Effekte rechts von diesem Slot löschen",
 			L"Limpar todos os efeitos a direita deste slot", L"Alle effecten rechts van dit slot wissen",
-			L"Wyczysc wszystkie efekty na prawo od tego slotu", L"Bu slotun sagindaki tum efektleri temizle"),
+			L"Wyczyść wszystkie efekty na prawo od tego slotu", L"Bu slotun sagindaki tüm efektleri temizle"),
 		slot < m_slotN - 1);
 	menu.AddCommand(ID_SC_FX_CLEAR_ALL,
 		LL14(L"すべての配線を解除", L"Clear all wiring", L"Effacer tout le câblage", L"Azzera tutto",
@@ -2562,9 +2562,9 @@ void CScFxWireCtrl::OnRButtonUp(UINT nFlags, CPoint point)
 			L"Vider toute la chaine FX et effacer le cablage", L"Svuota l'intera catena FX e azzera il cablaggio",
 			L"Vaciar toda la cadena FX y borrar el cableado", L"FX 체인 전체를 비우고 배선을 클리어",
 			L"清空整个 FX 链并清除连线", L"تفريغ سلسلة FX بالكامل ومسح التوصيل",
-			L"Очистить всю FX-цепочку и схему", L"Gesamte FX-Kette leeren und Verdrahtung loeschen",
+			L"Очистить всю FX-цепочку и схему", L"Gesamte FX-Kette leeren und Verdrahtung löschen",
 			L"Esvaziar toda a cadeia FX e limpar a ligacao", L"Hele FX-keten legen en bedrading wissen",
-			L"Wyczysc caly lancuch FX i okablowanie", L"Tum FX zincirini bosalt ve kablolamayi temizle"));
+			L"Wyczyść cały lancuch FX i okablowanie", L"Tüm FX zincirini bosalt ve kablolamayi temizle"));
 	CPoint sp = point;
 	ClientToScreen(&sp);
 	CWnd* trackOwner = m_owner ? (CWnd*)m_owner : GetParent();
@@ -2674,7 +2674,7 @@ BOOL CScHelpDlg::OnInitDialog()
 		L"Przewodnik przechwytywania", L"Yakalama kılavuzu"));
 	if (CWnd* pOk = GetDlgItem(IDOK))
 		pOk->SetWindowText(LL14(L"閉じる", L"Close", L"Fermer", L"Chiudi", L"Cerrar", L"닫기", L"关闭", L"إغلاق",
-			L"Закрыть", L"Schliessen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
+			L"Закрыть", L"Schließen", L"Fechar", L"Sluiten", L"Zamknij", L"Kapat"));
 	return TRUE;
 }
 
@@ -2793,7 +2793,7 @@ void CScHelpDlg::OnPaint()
 	body(L, y, LL14(L"・マウスカーソル …… チェックで録画・プレビューに載せる／外す", L"· Mouse cursor …… checkbox to include/exclude in preview & recording", L"· Curseur …… case pour inclure/exclure aperçu et enregistrement", L"· Cursore …… casella per includere/escludere anteprima e registrazione",
 		L"· Cursor …… casilla para incluir/excluir en vista y grabación", L"· 마우스 커서 …… 체크로 미리보기·녹화에 포함/제외", L"· 鼠标光标 …… 勾选以在预览/录制中包含或排除", L"· مؤشر الفأرة …… خانة لتضمين/استبعاد في المعاينة والتسجيل",
 		L"· Курсор …… галочка — показать/скрыть в превью и записи", L"· Mauszeiger …… Haken = in Vorschau/Aufnahme ein-/ausblenden", L"· Cursor …… caixa para incluir/excluir na prévia e gravação", L"· Muiscursor …… vinkje om in voorbeeld/opname te tonen/verbergen",
-		L"· Kursor …… zaznaczenie = pokaż/ukryj w podglądzie i nagraniu", L"· Fare imleci …… onay kutusu ile önizleme/kayıtta göster/gizle")); y += lh;
+		L"· Kursor …… zaznaczenie = pokaż/ukryj w podglądzie i nagraniu", L"· Fare imleçi …… onay kutusu ile önizleme/kayıtta göster/gizle")); y += lh;
 	body(L, y, LL14(L"・ライブ配信 …… YouTube認証→配信枠作成、または Nico/カスタムで URL+キー。ffmpeg.exe 必須", L"· Live …… YouTube Auth→Create, or Nico/Custom URL+key. ffmpeg.exe required", L"· Live …… Auth YouTube→Créer, ou Nico/Perso URL+clé. ffmpeg.exe requis", L"· Live …… Auth YouTube→Crea, o Nico/Custom URL+chiave. Serve ffmpeg.exe",
 		L"· En vivo …… Auth YouTube→Crear, o Nico/Pers. URL+clave. Requiere ffmpeg.exe", L"· 라이브 …… YouTube 인증→방송 생성, 또는 Nico/사용자 URL+키. ffmpeg.exe 필수", L"· 直播 …… YouTube 认证→创建直播，或 Nico/自定义 URL+密钥。需要 ffmpeg.exe", L"· بث …… مصادقة YouTube→إنشاء، أو Nico/مخصص رابط+مفتاح. يلزم ffmpeg.exe",
 		L"· Эфир …… Auth YouTube→Создать, или Nico/свой URL+ключ. Нужен ffmpeg.exe", L"· Live …… YouTube-Auth→Anlegen, oder Nico/Custom URL+Key. ffmpeg.exe nötig", L"· Ao vivo …… Auth YouTube→Criar, ou Nico/Pers. URL+chave. Requer ffmpeg.exe", L"· Live …… YouTube-auth→Maken, of Nico/Custom URL+key. ffmpeg.exe vereist",
@@ -5855,7 +5855,7 @@ BOOL CScreenCaptureDlg::OnInitDialog()
 		L"マウスカーソルを載せる", L"Include mouse cursor", L"Inclure le curseur", L"Includi cursore",
 		L"Incluir cursor", L"마우스 커서 포함", L"包含鼠标光标", L"تضمين مؤشر الفأرة",
 		L"Включить курсор", L"Mauszeiger einbeziehen", L"Incluir cursor", L"Muiscursor opnemen",
-		L"Dołącz kursor myszy", L"Fare imlecini ekle"));
+		L"Dołącz kursor myszy", L"Fare imleçini ekle"));
 	m_availLabel.SetWindowText(LL14(L"ウィンドウ一覧", L"Windows", L"Fenêtres", L"Finestre", L"Ventanas", L"창 목록", L"窗口列表", L"النوافذ",
 		L"Окна", L"Fenster", L"Janelas", L"Vensters", L"Okna", L"Pencereler"));
 	m_layerLabel.SetWindowText(LL14(L"合成レイヤ (上が手前)", L"Layers (top = front)", L"Calques (haut = avant)", L"Livelli (alto = davanti)",
@@ -5863,8 +5863,8 @@ BOOL CScreenCaptureDlg::OnInitDialog()
 		L"Слои (верх = перед)", L"Ebenen (oben = vorne)", L"Camadas (cima = frente)", L"Lagen (boven = voor)",
 		L"Warstwy (góra = przód)", L"Katmanlar (üst = ön)"));
 	m_geoLabel.SetWindowText(LL14(L"配置 X Y W H", L"Layout X Y W H", L"Disposition X Y W H", L"Layout X Y W H",
-		L"Diseño X Y W H", L"배치 X Y W H", L"布局 X Y W H", L"التخطيط X Y W H",
-		L"Раскладка X Y W H", L"Layout X Y W H", L"Layout X Y W H", L"Layout X Y W H",
+		L"Disposición X Y W H", L"배치 X Y W H", L"布局 X Y W H", L"تخطيط X Y W H",
+		L"Макет X Y W H", L"Layout X Y W H", L"Layout X Y W H", L"Indeling X Y W H",
 		L"Układ X Y W H", L"Yerleşim X Y W H"));
 	m_pick.SetWindowText(LL14(L"画面で選択", L"Pick on screen", L"Choisir à l'écran", L"Scegli sullo schermo",
 		L"Elegir en pantalla", L"화면에서 선택", L"在屏幕上选择", L"اختر على الشاشة",
@@ -6184,7 +6184,7 @@ BOOL CScreenCaptureDlg::OnInitDialog()
 			L"Inclui o cursor na prévia/gravação (off = oculto)",
 			L"Muiscursor in voorbeeld/opname (uit = verborgen)",
 			L"Kursor myszy w podglądzie/nagraniu (wył. = ukryty)",
-			L"Önizleme/kayıtta fare imleci (kapalı = gizli)"));
+			L"Önizleme/kayıtta fare imleçi (kapalı = gizli)"));
 		m_tooltip.AddTool(&m_live, LL14(
 			L"ONでRTMPライブ配信（MP4なし）。ffmpeg.exe が必要。設定は専用窓で行います。",
 			L"ON = RTMP live (no MP4). Requires ffmpeg.exe. Configure in the settings window.",
@@ -6890,13 +6890,13 @@ void CScreenCaptureDlg::OnBnClickedBrowse()
 			L"MP4 (*.mp4)|*.mp4|Todos los archivos (*.*)|*.*||",
 			L"MP4 (*.mp4)|*.mp4|모든 파일 (*.*)|*.*||",
 			L"MP4 (*.mp4)|*.mp4|所有文件 (*.*)|*.*||",
-			L"MP4 (*.mp4)|*.mp4|All Files (*.*)|*.*||",
+			L"MP4 (*.mp4)|*.mp4|كل الملفات (*.*)|*.*||",
 			L"MP4 (*.mp4)|*.mp4|Все файлы (*.*)|*.*||",
 			L"MP4 (*.mp4)|*.mp4|Alle Dateien (*.*)|*.*||",
 			L"MP4 (*.mp4)|*.mp4|Todos os ficheiros (*.*)|*.*||",
 			L"MP4 (*.mp4)|*.mp4|Alle bestanden (*.*)|*.*||",
 			L"MP4 (*.mp4)|*.mp4|Wszystkie pliki (*.*)|*.*||",
-			L"MP4 (*.mp4)|*.mp4|Tum dosyalar (*.*)|*.*||"), this);
+			L"MP4 (*.mp4)|*.mp4|Tüm dosyalar (*.*)|*.*||"), this);
 	if (dlg.DoModal() == IDOK) {
 		m_path.SetWindowText(NormalizeOutPath(dlg.GetPathName()));
 		PersistUiToSavedata();
@@ -6975,11 +6975,11 @@ BOOL CScreenCaptureDlg::StartRecording()
 					L"找不到 ffmpeg.exe。可从直播设置界面获取官方构建。",
 					L"لم يُعثر على ffmpeg.exe. يمكن تنزيل البناء الرسمي من واجهة البث.",
 					L"ffmpeg.exe не найден. Официальную сборку можно скачать из UI эфира.",
-					L"ffmpeg.exe nicht gefunden. Offizielle Build uber die Live-UI holen.",
-					L"ffmpeg.exe nao encontrado. Baixe a build oficial pela UI ao vivo.",
+					L"ffmpeg.exe nicht gefunden. Offizielle Build über die Live-UI holen.",
+					L"ffmpeg.exe não encontrado. Baixe a build oficial pela UI ao vivo.",
 					L"ffmpeg.exe niet gevonden. Download de officiele build via de live-UI.",
 					L"Nie znaleziono ffmpeg.exe. Oficjalny build mozna pobrac z UI live.",
-					L"ffmpeg.exe bulunamadi. Resmi surumu canli arayuzden indirebilirsiniz."));
+					L"ffmpeg.exe bulunamadı. Resmi surumu canli arayuzden indirebilirsiniz."));
 			}
 			return FALSE;
 		}
@@ -7128,7 +7128,7 @@ BOOL CScreenCaptureDlg::StartRecording()
 			L"جارٍ الإرسال… (إذا بقي مجدولًا فـ RTMP لا يصل)",
 			L"Отправка… (если всё ещё запланировано — RTMP не доходит)",
 			L"Sende… (Bleibt Studio geplant, kommt RTMP nicht an)",
-			L"A enviar… (Se continuar agendado, RTMP nao chega)",
+			L"A enviar… (Se continuar agendado, RTMP não chega)",
 			L"Verzenden… (Blijft Studio gepland, dan komt RTMP niet aan)",
 			L"Wysylanie… (Jesli nadal zaplanowane, RTMP nie dociera)",
 			L"Gonderiliyor… (Studio planli kalirsa RTMP ulasmıyor)"))
@@ -9031,8 +9031,8 @@ void CScreenCaptureDlg::ApplySavedataToUi(BOOL gameGuide)
 		m_status.SetWindowText(LL14(
 			L"ゲーム録画プリセット適用済み。①モードで録画したい画面/窓を選ぶ ②必要ならCrop ③赤枠を確認して「開始」。効果配線はクリア済み（高画質優先）。",
 			L"Game capture preset applied. ① Pick screen/window in Mode ② Crop if needed ③ Check red frame → Start. FX cleared for quality.",
-			L"Preset jeu applique. ① Mode ecran/fenetre ② Crop si besoin ③ Cadre rouge → Demarrer. FX effaces (qualite).",
-			L"Preset gioco applicato. ① Modalita schermo/finestra ② Crop se serve ③ Cornice rossa → Avvia. FX azzerati (qualita).",
+			L"Preset jeu applique. ① Mode écran/fenêtre ② Crop si besoin ③ Cadre rouge → Demarrer. FX effaces (qualité).",
+			L"Preset gioco applicato. ① Modalità schermo/finestra ② Crop se serve ③ Cornice rossa → Avvia. FX azzerati (qualita).",
 			L"Preset juego aplicado. ① Modo pantalla/ventana ② Crop si hace falta ③ Marco rojo → Iniciar. FX limpios (calidad).",
 			L"게임 캡처 프리셋 적용. ①모드에서 화면/창 선택 ②필요시 Crop ③빨간 틀 확인 후 시작. FX 제거(고화질).",
 			L"已应用游戏录制预设。①在模式中选画面/窗口 ②需要时Crop ③确认红框后开始。已清效果（偏画质）。",
@@ -9042,7 +9042,7 @@ void CScreenCaptureDlg::ApplySavedataToUi(BOOL gameGuide)
 			L"Preset de jogo aplicado. ① Modo tela/janela ② Crop se preciso ③ Moldura vermelha → Iniciar. FX limpos (qualidade).",
 			L"Game-preset toegepast. ① Modus scherm/venster ② Crop indien nodig ③ Rood kader → Start. FX gewist (kwaliteit).",
 			L"Preset gry zastosowany. ① Tryb ekran/okno ② Crop w razie potrzeby ③ Czerwona ramka → Start. FX wyczyszczone (jakosc).",
-			L"Oyun on ayari uygulandi. ① Modda ekran/pencere sec ② Gerekirse Crop ③ Kirmizi cerceve → Baslat. FX temiz (kalite)."));
+			L"Oyun on ayari uygulandi. ① Modda ekran/pencere seç ② Gerekirse Crop ③ Kirmizi cerceve → Başlat. FX temiz (kalite)."));
 	}
 }
 
@@ -9103,7 +9103,7 @@ void CScreenCaptureDlg::OnTimer(UINT_PTR nIDEvent)
 					L"YouTube live.",
 					L"YouTube ao vivo.",
 					L"YouTube live.",
-					L"YouTube na zywo.",
+					L"YouTube na żywo.",
 					L"YouTube canlida.");
 			} else if (ph == 4) {
 				CString detail = m_ytStreamStatus[0] ? m_ytStreamStatus : L"";
@@ -9113,7 +9113,7 @@ void CScreenCaptureDlg::OnTimer(UINT_PTR nIDEvent)
 				st = LL14(
 					L"RTMP到達済。ライブ開始に失敗。Studioで手動開始できます。",
 					L"RTMP connected. Go-live failed. Start manually in Studio.",
-					L"RTMP connecte. Echec du live. Demarrez dans Studio.",
+					L"RTMP connecte. Échec du live. Demarrez dans Studio.",
 					L"RTMP connesso. Avvio live non riuscito. Avvia in Studio.",
 					L"RTMP conectado. Fallo al ir en vivo. Inicie en Studio.",
 					L"RTMP 연결됨. 라이브 시작 실패. Studio에서 수동 시작.",
@@ -9124,7 +9124,7 @@ void CScreenCaptureDlg::OnTimer(UINT_PTR nIDEvent)
 					L"RTMP ligado. Falha ao ir ao vivo. Inicie no Studio.",
 					L"RTMP verbonden. Live-start mislukt. Start in Studio.",
 					L"RTMP polaczony. Start live nieudany. Uruchom w Studio.",
-					L"RTMP baglandi. Canli baslatma basarisiz. Studio'dan baslatin.");
+					L"RTMP baglandi. Canli başlatma başarısız. Studio'dan başlatin.");
 				if (!detail.IsEmpty()) {
 					st += L" ";
 					st += detail;
@@ -9165,7 +9165,7 @@ void CScreenCaptureDlg::OnTimer(UINT_PTR nIDEvent)
 				st = LL14(
 					L"RTMP到達済。ライブ配信を開始しています。",
 					L"RTMP connected. Starting the live broadcast.",
-					L"RTMP connecte. Demarrage de la diffusion.",
+					L"RTMP connecte. Démarrage de la diffusion.",
 					L"RTMP connesso. Avvio della diretta.",
 					L"RTMP conectado. Iniciando la emision en vivo.",
 					L"RTMP 연결됨. 라이브 방송 시작 중.",
@@ -9175,8 +9175,8 @@ void CScreenCaptureDlg::OnTimer(UINT_PTR nIDEvent)
 					L"RTMP verbunden. Live-Broadcast wird gestartet.",
 					L"RTMP ligado. A iniciar a transmissao ao vivo.",
 					L"RTMP verbonden. Live-uitzending starten.",
-					L"RTMP polaczony. Uruchamiam transmisje na zywo.",
-					L"RTMP baglandi. Canli yayin baslatiliyor.");
+					L"RTMP polaczony. Uruchamiam transmisje na żywo.",
+					L"RTMP baglandi. Canli yayin başlatiliyor.");
 			} else if (ph == 6) {
 				st = LL14(
 					L"ffmpeg が終了しました。",

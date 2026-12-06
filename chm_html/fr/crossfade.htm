@@ -1,0 +1,63 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Fondu enchaîné de la lecture continue</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommaire</a></div>
+<div class="langbar"><a href="../ja/crossfade.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/crossfade.htm">English</a> &nbsp;|&nbsp; <b>Français</b> &nbsp;|&nbsp; <a href="../it/crossfade.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/crossfade.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/crossfade.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/crossfade.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/crossfade.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/crossfade.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/crossfade.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/crossfade.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/crossfade.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/crossfade.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/crossfade.htm">Türkçe</a></div>
+
+<h1>Fondu enchaîné de la lecture continue</h1>
+
+<p class="lead">Quand la lecture continue est activée, la fin du morceau se superpose au suivant pendant le nombre de secondes indiqué, et le passage est naturel. Utile pour laisser tourner toute une soirée, ou quand le silence entre les morceaux gêne.</p>
+<h2>Comment s'en servir</h2>
+<ol>
+<li>Activez « Lecture continue » dans <a href="mp-transport.htm">Lecture, arrêt et volume</a>. C'est le préalable.</li>
+<li>Cochez le fondu enchaîné. On le règle depuis l'écran principal comme depuis l'écran du lecteur multimédia.</li>
+<li>Indiquez les secondes de superposition. Les décimales sont admises. La valeur par défaut est 5,00 secondes.</li>
+<li>En écoutant ainsi, le morceau suivant vient se superposer à la fin.</li>
+</ol>
+<h2>Comment les morceaux se rejoignent</h2>
+<ul>
+<li>Quand la fin approche, le morceau suivant s'ouvre discrètement en arrière-plan.</li>
+<li>Pendant les secondes indiquées, le morceau en cours et le suivant se mêlent en douceur. Aucun des deux ne s'efface trop : le volume ne s'affaisse pas.</li>
+<li>Le mélange fini, le morceau suivant devient la lecture principale. Le ♪ de la liste, la pochette, et les colonnes de durée et de balises se mettent à jour.</li>
+<li>Les signes de canaux (vert : <b>MONO</b> / <b>LR</b> / <b>2.1</b>…) se figent aussi, dès que le morceau suivant a été ouvert en arrière-plan, et s'attachent à la liste. Les formats que l'en-tête seul ne suffit pas à connaître, comme le VST MIDI ou le m4a, reçoivent le même signe qu'en lecture normale.</li>
+<li>Les lignes vidéo et les lignes illisibles sont sautées, et l'on passe au prochain morceau audio.</li>
+</ul>
+<h2>Différence avec le fondu enchaîné de l'export</h2>
+<table class="grid">
+<tr><th></th><th>Fondu enchaîné de la lecture continue</th><th>Fondu enchaîné de l'export</th></tr>
+<tr><td>But</td><td>Enlever les coupures pendant l'écoute</td><td>Réunir en un seul fichier à enregistrer</td></tr>
+<tr><td>Où cela se règle</td><td>La case et les secondes, sur l'écran principal ou le lecteur multimédia</td><td>Dans <a href="export.htm">Export audio (WAV / mp3 / FLAC)</a></td></tr>
+<tr><td>Résultat</td><td>Seul le son du moment change</td><td>Un fichier est créé</td></tr>
+</table>
+<h2>Quand on veut garder le son joint tel quel</h2>
+<p>Associé à <a href="wav-save.htm">Enregistrer en WAV</a>, cela devient le mode « pour vérification ».</p>
+<ul>
+<li>Tout continue de s'ajouter au fichier WAV qui porte le nom du premier morceau lancé.</li>
+<li>La sortie est fixée à un WAV soigné. C'est le son entendu, conservé tel quel.</li>
+<li>L'arrêt fige ce fichier.</li>
+</ul>
+<div class="tip"><span class="label">Conseil</span>
+<p>Pour que les morceaux se rejoignent mieux, mesurez le tempo dans <a href="bpm.htm">Mesurer le BPM</a> et reportez-le dans les secondes du fondu : le passage garde le temps. Placer ensuite un morceau dont la tonalité s'accorde est efficace aussi. « Tonalité confirmée / compatibilité Camelot », dans <a href="tools.htm">Les outils fournis</a>, sert à cela.</p>
+</div>
+<div class="note"><span class="label">À noter</span>
+<p>Pendant un fondu enchaîné, le son de deux morceaux est fabriqué à la fois : sur un ordinateur ancien, cela peut peser un peu. Si le son se coupe, augmentez le tampon dans <a href="render.htm">Réglages de rendu</a>.</p>
+</div>
+<div class="related"><span class="label">Voir aussi</span><ul><li><a href="mp-transport.htm">Lecture, arrêt et volume</a></li><li><a href="export.htm">Export audio (WAV / mp3 / FLAC)</a></li><li><a href="wav-save.htm">Enregistrer en WAV</a></li><li><a href="bpm.htm">Mesurer le BPM</a></li><li><a href="render.htm">Réglages de rendu</a></li><li><a href="playlist.htm">Utiliser la liste de lecture</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Précédent: <a href="tempo-pitch.htm">Modifier le tempo et la hauteur</a></span>
+<span class="next">Suivant: <a href="details.htm">Détails de lecture</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommaire</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lecteur « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

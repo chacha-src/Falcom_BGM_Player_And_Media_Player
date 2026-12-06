@@ -1,0 +1,72 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>CD oynatıcı</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/cd.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/cd.htm">English</a> &nbsp;|&nbsp; <a href="../fr/cd.htm">Français</a> &nbsp;|&nbsp; <a href="../it/cd.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/cd.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/cd.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/cd.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/cd.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/cd.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/cd.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/cd.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/cd.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/cd.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>CD oynatıcı</h1>
+
+<p class="lead">Medya oynatıcının alt sırasındaki "CD"den açılır. Sürücünün içindekiler okunur, parça dinlenir, MusicBrainz ve GnuDB gibi kaynaklardan parça adı çekilir, WAV / MP3 / FLAC'a aktarılır, ses CD'si ve veri CD'si yazılır; hepsi bu pencerede toplanır.</p>
+<h2>Nasıl açılır</h2>
+<p>Medya oynatıcının alt sırasında, MIDI ile labirent arasında her zaman görünen "<b>CD</b>"ye basın. Komut paletinden "CD oynatıcı" ile de açılır. Yer ve boyut bir sonraki açılışta da hatırlanır.</p>
+<h2>Çalma</h2>
+<ol>
+<li>Üstteki sürücü listesinden optik sürücüyü seçin, "Oku" ile içindekileri okuyun. Varsa CD-TEXT de burada görünür.</li>
+<li>Parça listesine çift tıklayın veya "Oynat" ile o parçayı çalın. Ana çalmadan ayrıdır, çalma listesini durdurmak gerekmez. Gövdenin ekolayzırı (surround dahil) her zaman uygulanır. Daha temiz çalma açıksa ona göre düzenlenir. Tempo veya perde oynatılıyorsa o da uygulanır. Gövdenin çalma çapraz geçişi açıksa parça sınırında sonrakine bağlanır. Analizör ve piyano rulosuna da çalan ses akar.</li>
+<li>Konum bir aralık kaydırıcısıdır. Yandaki <b>A</b> / <b>B</b> / <b>A-B×</b> ile bölüm döngüsü kurulur. [ ile A, ] ile B, bir kez daha basınca kalkar. Tutamaçla da oynatılır. Ses düzeyi, yineleme ve karıştırma da ekranın altındadır. Buradaki ses düzeyi yalnızca CD çalmasına uygulanır; Windows uygulama sesini, gövdenin ana sesini ve DS sesini oynatmaz.</li>
+<li>Çıkar ile tepsi açılır. Disk değişimi kendiliğinden de algılanır.</li>
+</ol>
+<h2>Parça adı ve kapak</h2>
+<p>"Ara", diskin bilgisinden MusicBrainz ve GnuDB'yi çeker, iTunes / Deezer gibi kaynakları da ekler. İsabet eden adaylar listeden seçilir. Elinizde aradığınız ad varsa arama kutusuna yazıp "Go" deyin. Kapak, parça adı verisi tamam olan adaylardan ağdan alınır. Ağ yoksa çevrimiçi taraf alınamaz.</p>
+<p>Aday bir kez uygulanınca o diske yönelik TEMP klasörüne hatırlanır. Aynı disk yeniden takılınca dosya duruyorsa ağa gidilmez, hatırlanan ad ve kapak kullanılır. Dosya yoksa yeniden alınır ve aday listesi çıkar. Addaki "Go" önbellek kullanmaz, her seferinde gider. Başka bir aday seçilince önbellek üzerine yazılır. TEMP boşaltılırsa bir sonraki sefer yine listeden seçilir.</p>
+<h2>Adları düzenleme</h2>
+<p>Kapağın yanındaki albüm adı ve sanatçı adı olduğu gibi yazılır. Parça listesindeki parça adı ve sanatçı, seçilen hücreye bir kez daha tıklayarak veya F2 ile doğrudan düzeltilir. Kopyalanan metin seçili birden çok satıra bir kerede yapıştırılır. Sekme ayraçlıysa parça adı ve sanatçı birlikte aktarılır. Listede parça kodu sütunu da vardır (disk tutuyorsa). Aktarmanın dosya adında da burada düzeltilen ad kullanılır.</p>
+<h2>Aktarma</h2>
+<dl>
+<dt>Biçim</dt>
+<dd>WAV (sıkıştırmasız), MP3, FLAC. Kalite MP3'te kbps, FLAC'ta sıkıştırma düzeyidir.</dd>
+<dt>Seçileni aktar</dt>
+<dd>Listede seçilen parçalar, parça başına bir dosya olarak kaydedilir.</dd>
+<dt>Tümünü aktar</dt>
+<dd>Tüm parçalar, parça başına bir dosya olarak kaydedilir.</dd>
+<dt>Tek dosyada topla</dt>
+<dd>Diskin başından sonuna kadar tek dosya olur. WAV yazmanın çapraz geçişi açıksa parça sınırında ana yazımın çoklu seçim yazmasıyla aynı bağlama kullanılır.</dd>
+<dt>Çalma listesine ekle</dt>
+<dd>Oluşan dosyalar şu anki çalma listesinin sonuna eklenir.</dd>
+</dl>
+<p>Okuma ihtiyat için iki kez bakılır, uyuşmazsa yeniden denenir. Kayıt klasörü "..." ile seçilir. Aktarma, o anki gövde ayarlarını da (ekolayzır, surround, yükseltme, tempo / perde) birlikte yazar. WAV yazmanın çapraz geçişi açık ve iki veya daha çok parça varsa tek dosyada çapraz geçişle bağlanır. Analizör ve piyano rulosuna aktarma sırasındaki ses de akar. MP3 en çok 2 kanal 16 bittir; 5.1 gibi kanal açılımı WAV / FLAC içindir.</p>
+<h2>Yazma ve silme</h2>
+<ul>
+<li>Ses CD'si …… seçilen WAV / MP3 / FLAC, parça parça müzik CD'si olarak yazılır.</li>
+<li>Veri CD'si …… dosyalar veri izi olarak yazılır.</li>
+<li>RW silme …… yeniden yazılabilir disk silinir. İçerik geri gelmez.</li>
+</ul>
+<h2>Sağ tık</h2>
+<p>Sürücü, çalma, aktarma (biçime göre), yazma, arama ve yardım alt menülere ayrılır. Toplanabilen işlemler bir basamak derin alt menüdedir. "Ana pencereyi izle" eklenince gövde penceresinin hareketine bu pencere de uyar.</p>
+<h2>Kullanım kılavuzu çizimi</h2>
+<p>Pencerenin "?"sinde Soft3D dalga demosu ve Soft2D disk resmiyle çalma ve aktarma akışı gösterilir. Akrilik başlık yüksekliği gövde yerleşimine işlendiği için üstüne binip gizlemez.</p>
+<div class="tip"><span class="label">İpucu</span>
+<p>Aktarma sırasında CD tarafının çalması durur. Ana oynatıcının çalması olduğu gibi sürer.</p>
+</div>
+<div class="note"><span class="label">Not</span>
+<p>Sürücü yoksa, disk müzik CD'si değilse veya okuma başarısızsa durum satırında gerekçe çıkar.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="tools.htm">Yan araçlar</a></li><li><a href="device-rec.htm">Çalan sesi kaydetme</a></li><li><a href="digitize.htm">Analog aktarma masası</a></li><li><a href="export.htm">Ses dışa aktarma (WAV / mp3 / FLAC)</a></li><li><a href="playlist.htm">Çalma listesini kullanma</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="photoframe.htm">Fotoğraf çerçevesi</a></span>
+<span class="next">Sonraki: <a href="sasami-composer.htm">Beste "Sasami☆Mi"</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

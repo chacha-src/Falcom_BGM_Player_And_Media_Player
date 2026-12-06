@@ -1,0 +1,72 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Le lecteur CD</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommaire</a></div>
+<div class="langbar"><a href="../ja/cd.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/cd.htm">English</a> &nbsp;|&nbsp; <b>Français</b> &nbsp;|&nbsp; <a href="../it/cd.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/cd.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/cd.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/cd.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/cd.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/cd.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/cd.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/cd.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/cd.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/cd.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/cd.htm">Türkçe</a></div>
+
+<h1>Le lecteur CD</h1>
+
+<p class="lead">On l'ouvre par « CD », sur la rangée du bas du lecteur multimédia. Lire la table des pistes du lecteur, écouter, aller chercher les titres chez MusicBrainz, GnuDB et d'autres, extraire en WAV / MP3 / FLAC, graver un CD audio ou un CD de données : tout se fait dans cette fenêtre.</p>
+<h2>Comment l'ouvrir</h2>
+<p>Appuyez sur le bouton <b>CD</b>, toujours affiché sur la rangée du bas du lecteur, entre MIDI et le labyrinthe. La palette de commandes a aussi « Lecteur CD ». La position et la taille sont retenues à la prochaine ouverture.</p>
+<h2>Lecture</h2>
+<ol>
+<li>Choisissez un lecteur optique dans la liste du haut, puis « Charger » pour lire la table des pistes. S'il y a du CD-TEXT, il s'affiche ici.</li>
+<li>Double-cliquez un morceau, ou appuyez sur « Lecture ». C'est séparé de la lecture principale : inutile d'arrêter la liste. L'égaliseur principal, surround compris, s'applique toujours. Si la lecture soignée est activée, le son s'y accorde. Si le tempo ou la hauteur ont été bougés, ils s'appliquent aussi. Si le fondu enchaîné de la lecture principale est activé, le morceau suivant prend le relais à la frontière. L'analyseur et le rouleau de piano reçoivent aussi le son pendant la lecture.</li>
+<li>La recherche est un curseur de plage. <b>A</b> / <b>B</b> / <b>A-B×</b> à côté bouclent un intervalle. [ pose A, ] pose B, un second appui efface. Les poignées se déplacent aussi. Volume, répétition et mélange sont en bas. Ce volume ne porte que sur la lecture du CD : il ne bouge ni le volume de l'application dans Windows, ni le volume principal, ni le volume DS.</li>
+<li>Éjecter ouvre le tiroir. Le changement de disque est aussi détecté tout seul.</li>
+</ol>
+<h2>Titres et pochette</h2>
+<p>« Chercher » interroge MusicBrainz et GnuDB à partir des informations du disque, puis ajoute iTunes, Deezer et d'autres. On choisit le candidat qui correspond dans la liste. Si vous avez déjà un nom en tête, tapez-le dans le champ et appuyez sur « Go ». La pochette n'est récupérée en ligne que pour un candidat dont les données de titres sont complètes. Sans réseau, le côté en ligne ne se récupère pas.</p>
+<p>Dès qu'un candidat est appliqué, il est retenu dans le dossier TEMP pour ce disque. Si vous remettez le même disque et que le fichier est encore là, les titres et la pochette mémorisés sont utilisés, sans aller en ligne. Le fichier absent, on va les rechercher et la liste des candidats réapparaît. « Go », la recherche par nom, n'utilise pas le cache : il va chercher à chaque fois. Choisir un autre candidat écrase le cache. Vider TEMP fait revenir la liste la fois suivante.</p>
+<h2>Modifier les noms</h2>
+<p>Le nom d'album et le nom d'artiste, à côté de la pochette, se saisissent directement. Dans la liste, le titre et l'artiste d'un morceau se corrigent par un second clic sur la cellule choisie, ou par F2. Un texte copié se colle d'un coup sur toutes les lignes sélectionnées. Une paire séparée par une tabulation remplit le titre et l'artiste ensemble. La liste a aussi une colonne de code de morceau, quand le disque en fournit. Les noms de fichiers de l'extraction utilisent les noms laissés ici.</p>
+<h2>Extraction</h2>
+<dl>
+<dt>Format</dt>
+<dd>WAV (sans compression), MP3 ou FLAC. La qualité est le débit en kbps pour le MP3, le niveau de compression pour le FLAC.</dd>
+<dt>Extraire la sélection</dt>
+<dd>Enregistre seulement les morceaux choisis dans la liste, un fichier par morceau.</dd>
+<dt>Extraire tous les morceaux</dt>
+<dd>Enregistre tous les morceaux, un fichier par morceau.</dd>
+<dt>Réunir en un seul fichier</dt>
+<dd>Fait un seul fichier, du début du disque jusqu'à la fin. Si le fondu enchaîné de l'export WAV est activé, les frontières de morceaux sont jointes comme dans l'export à sélection multiple du lecteur principal.</dd>
+<dt>Ajouter à la liste</dt>
+<dd>Ajoute les fichiers obtenus à la fin de la liste en cours.</dd>
+</dl>
+<p>La lecture est vérifiée deux fois, par prudence, et recommencée si les deux passes ne concordent pas. Le dossier de destination se choisit par « ... ». L'extraction inscrit aussi les réglages actuels du lecteur principal : égaliseur, surround, rehaussement, tempo et hauteur. Si le fondu enchaîné de l'export WAV est activé et qu'il y a au moins deux morceaux, ils sont réunis en un seul fichier par fondu enchaîné. L'analyseur et le rouleau de piano reçoivent aussi le son pendant l'extraction. Le MP3 s'arrête à 2 canaux et 16 bits : l'élargissement vers du 5.1 et d'autres répartitions est pour le WAV et le FLAC.</p>
+<h2>Gravure et effacement</h2>
+<ul>
+<li>CD audio — les WAV / MP3 / FLAC choisis sont gravés, un morceau à la fois, comme un CD musical.</li>
+<li>CD de données — les fichiers sont gravés comme une piste de données.</li>
+<li>Effacer un RW — efface un disque réinscriptible. Le contenu ne revient pas.</li>
+</ul>
+<h2>Clic droit</h2>
+<p>Lecteur, lecture, extraction (par format), gravure, recherche et aide sont dans des sous-menus. Les commandes que l'on peut regrouper sont un niveau plus bas. « Suivre la fenêtre principale » attache cette fenêtre au déplacement de la fenêtre principale.</p>
+<h2>Le schéma du guide</h2>
+<p>Le « ? » de la fenêtre montre, avec une démo d'onde Soft3D et un dessin de disque Soft2D, le fil de la lecture et de l'extraction. La hauteur de la légende acrylique est déjà prise dans la mise en page : rien n'est masqué par-dessus.</p>
+<div class="tip"><span class="label">Conseil</span>
+<p>Pendant l'extraction, la lecture côté CD s'arrête. La lecture du lecteur principal continue.</p>
+</div>
+<div class="note"><span class="label">À noter</span>
+<p>Pas de lecteur, disque qui n'est pas un CD audio, échec de lecture : la ligne d'état en donne la raison.</p>
+</div>
+<div class="related"><span class="label">Voir aussi</span><ul><li><a href="tools.htm">Les outils fournis</a></li><li><a href="device-rec.htm">Enregistrer le son que l'on entend</a></li><li><a href="digitize.htm">Pupitre de transfert analogique</a></li><li><a href="export.htm">Export audio (WAV / mp3 / FLAC)</a></li><li><a href="playlist.htm">Utiliser la liste de lecture</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Précédent: <a href="photoframe.htm">Cadre photo</a></span>
+<span class="next">Suivant: <a href="sasami-composer.htm">Compositeur « Sasami☆Mi »</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommaire</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lecteur « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

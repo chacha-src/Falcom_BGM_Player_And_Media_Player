@@ -1,0 +1,53 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>MIDI klavyeyle kumanda</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/midi.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/midi.htm">English</a> &nbsp;|&nbsp; <a href="../fr/midi.htm">Français</a> &nbsp;|&nbsp; <a href="../it/midi.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/midi.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/midi.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/midi.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/midi.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/midi.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/midi.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/midi.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/midi.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/midi.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>MIDI klavyeyle kumanda</h1>
+
+<p class="lead">MIDI klavye veya denetleyici bağlanınca nota (tuş) ve CC (tutamaç, fader) ile bu yazılım yönetilir. Fare bırakılıp çalgı gibi ele alınır.</p>
+<h2>Yapılabilenler</h2>
+<ul>
+<li>Tuşa basınca oynatma, durdurma, sonraki parça gibi işlemler çalışır.</li>
+<li>Tutamaç ve fader ile ses düzeyi oynar.</li>
+<li>Tempo ve <a href="eq.htm">Ekolayzır ve ortam modelleri</a>nin bandı tutamaçla sürekli oynar.</li>
+<li><a href="djpad.htm">DJ pediyle oynama</a> işlemleri eldeki aygıta taşınır.</li>
+</ul>
+<h2>MIDI öğrenmeyle atama</h2>
+<ol>
+<li>Atanacak işlev seçilir (örneğin tempo).</li>
+<li>MIDI öğrenme dinleme durumuna alınır.</li>
+<li>Eldeki tutamaç oynatılır. O tutamacın CC'si hatırlanır.</li>
+<li>Bundan sonra o tutamaçla tempo oynar.</li>
+</ol>
+<p>Öğretilen atama kaydedildiği için sonraki başlatmada da aynı aygıtla olduğu gibi yönetilir.</p>
+<h2>Ses kaynağı çalmak</h2>
+<p>MIDI ile ses çıkarmak (bu yazılımı ses kaynağı olarak kullanmak) için <a href="vst.htm">VST ana bilgisayarıyla çalgı çalma</a> kullanılır. MIDI girişi en çok 3 aygıta kadar alınır, partlara gerçek zamanlı gönderilir. Çalma listesindeki .mid dosyasını VST ile çalmak için <a href="vst-midi.htm">.mid dosyasını VST ile çalma</a>, çalma durumunun listesi <a href="midi-monitor.htm">MIDI izleyici</a>dir.</p>
+<h2>Piyano rulosuyla ilişki</h2>
+<p><a href="pianoroll.htm">Piyano rulosunda sesi görme</a>, çalan sesi toplayıp MIDI veya MusicXML olarak yazabilir. "Çalınanı kaydetmek" değil "çalan parçayı partisyon yapmak" işidir.</p>
+<div class="tip"><span class="label">İpucu</span>
+<p>MIDI aygıtı olmasa da <a href="remote.htm">Telefondan veya bilgisayardan kumanda</a>nun piyano sekmesiyle telefon ekranı tuş yerine geçer.</p>
+</div>
+<div class="note"><span class="label">Not</span>
+<p>Aygıt bağlandıktan sonra tanınmıyorsa yazılımı bir kez yeniden başlatın. Başka yazılım o aygıtı tutuyorsa da tanınmayabilir.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="vst.htm">VST ana bilgisayarıyla çalgı çalma</a></li><li><a href="vst-midi.htm">.mid dosyasını VST ile çalma</a></li><li><a href="midi-monitor.htm">FM/MIDI izleyici</a></li><li><a href="djpad.htm">DJ pediyle oynama</a></li><li><a href="pianoroll.htm">Piyano rulosunda sesi görme</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="bpm.htm">BPM ölçme</a></span>
+<span class="next">Sonraki: <a href="vst.htm">VST ana bilgisayarıyla çalgı çalma</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

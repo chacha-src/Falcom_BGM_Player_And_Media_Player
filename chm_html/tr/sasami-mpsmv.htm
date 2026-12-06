@@ -1,0 +1,71 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .mpsmv — .mpw2'den fark</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">İçindekiler</a></div>
+<div class="langbar"><a href="../ja/sasami-mpsmv.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpsmv.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpsmv.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpsmv.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpsmv.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mpsmv.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/sasami-mpsmv.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/sasami-mpsmv.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mpsmv.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mpsmv.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpsmv.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mpsmv.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mpsmv.htm">Polski</a> &nbsp;|&nbsp; <b>Türkçe</b></div>
+
+<h1>SASAMI .mpsmv — .mpw2'den fark</h1>
+
+<p class="lead">.mpsmv'nin MIDI gövdesi <a href="sasami-mpw2.htm">.mpw2</a>dir (yani <a href="sasami-mpy.htm">.mpy</a> komutları). Dosya sonuna MPW3 art alanı eklenir, ana bilgisayar HALion gibi VST'yi parta koyar. KPI içindeki fmmidi değil, gövdenin <a href="vst-midi.htm">.mid dosyasını VST ile çalma</a> yolu ile aynıdır.</p>
+<h2>Art alanı MPW3</h2>
+<p>MIDI gövdesinin hemen ardından sihir <code>MPW3</code>, sonra u32 sürüm (1 veya 2). Ondan sonra 32 part.</p>
+<table class="grid">
+<tr><th>Sütun</th><th>Büyüklük</th><th>İçerik</th></tr>
+<tr><td>Yol</td><td>520 bayt</td><td>UTF-16 karşılığı VST yolu. <code>@VST"…"</code> / partisyon Tone.</td></tr>
+<tr><td>prog / msb / lsb / forceCh</td><td>Her biri 4 bayt</td><td><code>@PROG</code> <code>@BANK</code>. forceCh gerçek MIDI kanalını sabitler.</td></tr>
+<tr><td>compLen + blob</td><td>4 artı değişken</td><td>Tam durum. <code>@VSTSTATEB64</code> (devamı <code>@VSTSTATEB64+</code>).</td></tr>
+<tr><td>ctrlLen + blob</td><td>4 artı değişken</td><td>Yalnızca parametre. <code>@VSTCTRLB64</code>.</td></tr>
+</table>
+<p>Sürüm 2 ve üzeri ve makro varken art alanının arkasına <code>MACR</code> artı adet, ad 64 wchar, gövde uzunluğu, gövde. <code>@MACRO name ｛…｝</code> / <code>@CALL name</code>.</p>
+<h2>Insert FX</h2>
+<p><code>@VSTFX slot "path"</code> ve <code>@VSTFXSTATEB64 slot</code>. Partisyonun Insert FX'i. Gövde partın VST zincirine biner (art alanının genişleme bölgesi).</p>
+<h2>Gövde tarafında Composer'ın değiştirdiği komutlar</h2>
+<table class="grid">
+<tr><th>Composer</th><th>.mpy/.mpw2</th><th>.mpsmv</th></tr>
+<tr><td><code>@CC n,v</code></td><td>Biçimi .mpsmv yapar</td><td>cmd41 olarak kalır</td></tr>
+<tr><td><code>@MOD @SOFT @SOST @REV @CHO</code></td><td>Biçimi .mpsmv yapar</td><td>cmd41 (CC1/67/66/91/93). Klasik cmd6/17/18'e düşmez</td></tr>
+<tr><td><code>@SVIB @STREM @SPAN</code></td><td>Perde vb. inceltilir</td><td>Aynı inceltme (cmd46 çıkmaz)</td></tr>
+<tr><td><code>@SPORTA</code></td><td>İnceltme</td><td>Aynı inceltme (cmd47 çıkmaz)</td></tr>
+<tr><td><code>｛:n … ｝:</code></td><td>Metin açılımı</td><td>cmd23/24'ün yereli (açılmaz)</td></tr>
+<tr><td><code>@METER</code> / <code>@TS</code></td><td>Biçimi .mpsmv</td><td>Partisyon ızgarası için (akış komutu değildir)</td></tr>
+<tr><td><code>@VST</code> türü</td><td>Biçim değişir</td><td>Art alanına</td></tr>
+<tr><td><code>@MACRO</code> / <code>@CALL</code></td><td>Biçim değişir</td><td>MACR altbilgisi. Çağrı derleme sırasında açılabilir</td></tr>
+</table>
+<h2>Composer'ın .mpsmv seçtiği zaman</h2>
+<ul>
+<li><code>@VST</code>, <code>@VSTSTATEB64</code>, <code>@VSTCTRLB64</code>, <code>@VSTFX</code> vardır.</li>
+<li><code>@METER</code> / <code>@TS</code>。</li>
+<li><code>@MACRO</code> / <code>@CALL</code>。</li>
+<li><code>@CC</code> / <code>@MOD</code> / <code>@SOFT</code> / <code>@SOST</code> / <code>@REV</code> / <code>@CHO</code> (ve CHORUS/REVERB takma adları).</li>
+<li>Metinde yerel <code>｛:</code> vardır.</li>
+<li>Partisyon Tone'da VST yolu vardır.</li>
+</ul>
+<h2>Çalma yolu</h2>
+<p>Gövde art alanını okuyup her partın VST'sini açar, SMF karşılığı notayı o parta gönderir. MIDI eşleyicisinin GM piyanosu yapılmaz. <code>kbsasami.vst</code> ile raira=1 değişimi, çalma listesinin midPlayPrefer'ı içindir (KPI fmmidi mi, ana bilgisayar VST mi).</p>
+<h2>Metin arayüzünün B64'ü</h2>
+<p>Uzun <code>@VSTSTATEB64</code> "B64 katla" ile kısaltılarak gösterilebilir. Kayıt ve derlemede tam satıra döner.</p>
+<div class="tip"><span class="label">İpucu</span>
+<p>Komut numarası sözlüğü <a href="sasami-mpy.htm">.mpy tümü</a>, iç içe ve 64 kanal <a href="sasami-mpw2.htm">.mpw2</a>, bu sayfa yalnızca art alanı ve "açılmayan" soydur.</p>
+</div>
+<div class="note"><span class="label">Not</span>
+<p>Önizleme geçici dosya adı <code>ogg_sasami_score.mpsmv</code> gibi olur. Çalma listesinde kalmasın istenirse silin.</p>
+</div>
+<div class="related"><span class="label">Ayrıca bakınız</span><ul><li><a href="sasami-composer.htm">Beste "Sasami☆Mi"</a></li><li><a href="sasami-fpy.htm">SASAMI .fpy komutları (tümü)</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — .fpy'den fark</a></li><li><a href="sasami-mpy.htm">SASAMI .mpy komutları (tümü)</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — .mpy'den fark</a></li><li><a href="kpi.htm">KPI eklentileriyle biçim ekleme</a></li><li><a href="formats.htm">Desteklenen biçimler ve yapıtlar</a></li><li><a href="midi-monitor.htm">FM/MIDI izleyici</a></li><li><a href="vst-midi.htm">.mid dosyasını VST ile çalma</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Önceki: <a href="sasami-mpw2.htm">SASAMI .mpw2 — .mpy'den fark</a></span>
+<span class="next">Sonraki: <a href="games.htm">Ekstra oyunlar</a> &#187;</span>
+<span class="up"><a href="index.htm">İçindekiler</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Ortam yürütücüsü “Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

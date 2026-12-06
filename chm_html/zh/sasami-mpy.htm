@@ -1,0 +1,121 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>SASAMI .mpy 命令（全部）</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">目录</a></div>
+<div class="langbar"><a href="../ja/sasami-mpy.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/sasami-mpy.htm">English</a> &nbsp;|&nbsp; <a href="../fr/sasami-mpy.htm">Français</a> &nbsp;|&nbsp; <a href="../it/sasami-mpy.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/sasami-mpy.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/sasami-mpy.htm">한국어</a> &nbsp;|&nbsp; <b>中文</b> &nbsp;|&nbsp; <a href="../ar/sasami-mpy.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/sasami-mpy.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/sasami-mpy.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/sasami-mpy.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/sasami-mpy.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/sasami-mpy.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/sasami-mpy.htm">Türkçe</a></div>
+
+<h1>SASAMI .mpy 命令（全部）</h1>
+
+<p class="lead">这里全部列出 kbsasami 把 .mpy 展开成 SMF 来播放时的命令。64 轨道和双端口见 <a href="sasami-mpw2.htm">.mpw2 的差异</a>，VST 绑定见 <a href="sasami-mpsmv.htm">.mpsmv 的差异</a>。</p>
+<h2>文件的形式</h2>
+<ul>
+<li>没有魔数（开头是轨道指针）。版本字节 0x80/0x81（例如 0x33 0x75）。</li>
+<li>0x82＝双 MIDI 端口，0x83＝wide（为 1 则是 64 轨道）。经典 .mpy 是 32 轨道、16 位指针（ch0 的偏移是 0，ch32 以后是 0x100）。</li>
+<li>曲名从 0x160 起，Shift-JIS 64×3（标题／作者／注释）。</li>
+<li>流从 0x200 附近开始。地址是文件偏移＋0x1000。</li>
+<li>命令基本上是 3 字节。cmd13/14/15 以及 37、46、47 是 4 字节。cmd36/40 是可变长度。</li>
+<li>跳转（cmd10/24）的操作数是 16 位绝对地址（0x1xxx）。0xF0 表示轨道结束。</li>
+</ul>
+<h2>音源映射</h2>
+<p>播放时的 GS/XG/55/88 等，由 <code>kbsasami.midimode</code> 和播放列表的「Sasami☆Mi 音源模式」决定。即使是同一编号的命令，也有在 88map 用 b1、在 55map 用 b2 的（cmd2/5/7/12）。</p>
+<h2>二进制命令（全部）</h2>
+<table class="grid">
+<tr><th>cmd</th><th>长度</th><th>名称</th><th>作用</th></tr>
+<tr><td>0</td><td>—</td><td>结束</td><td>轨道停止。不要放在中途。</td></tr>
+<tr><td>1</td><td>3</td><td>NOTE</td><td>关掉前一个音→音符开。b1=音，b2=等待。力度是 cmd19。Composer 的音符。</td></tr>
+<tr><td>2</td><td>3</td><td>PROG</td><td>程序。88 用 b1，55/GM 用 b2。<code>@n</code> / <code>@n:m</code> / <code>@PROG</code>。</td></tr>
+<tr><td>3</td><td>3</td><td>TIE</td><td>只是把音延长（等待 b2）。<code>^</code>。</td></tr>
+<tr><td>4</td><td>3</td><td>MASTERVOL</td><td>GS LCD＋GS 40 00 04＋GM Master。整体音量。</td></tr>
+<tr><td>5</td><td>3</td><td>TRACKVOL</td><td>CC7。88=b1，55=b2。<code>v</code> / <code>@V</code> / 乐谱 Vol。</td></tr>
+<tr><td>6</td><td>3</td><td>MOD</td><td>CC1（MICP 路径）。Composer 的 <code>@MOD</code> 是 cmd41。</td></tr>
+<tr><td>7</td><td>3</td><td>BANK</td><td>CC0/32。按映射分开使用 b1/b2。<code>@BANK</code> / <code>@n:m</code> 的 bank。</td></tr>
+<tr><td>8</td><td>3</td><td>REST</td><td>关掉前一个音然后等待。<code>r</code>。ch10 的 <code>r</code> 有时会变成叮叮镲，这是一种方言。</td></tr>
+<tr><td>9</td><td>3</td><td>TEMPO</td><td>w1=T。SMF 元数据 0x51。<code>t</code> / <code>T</code>。</td></tr>
+<tr><td>10</td><td>3</td><td>JUMP</td><td>w1=绝对地址。0xF0＝结束。向后跳转会记成循环开始。<code>J</code>。</td></tr>
+<tr><td>11</td><td>3</td><td>PITCH</td><td>弯音 14 位（b1,b2）。<code>@P</code> / 乐谱 Pitch。</td></tr>
+<tr><td>12</td><td>3</td><td>PAN</td><td>CC10。88 用 b2，其他用 b1。<code>P64</code>。</td></tr>
+<tr><td>13</td><td>4</td><td>LAREV</td><td>GS SysEx 10 00 01 + 3 字节。<code>@L</code> 一类。</td></tr>
+<tr><td>14</td><td>4</td><td>REVERB</td><td>GS/XG 混响类型与电平。b1/b2/b3。</td></tr>
+<tr><td>15</td><td>4</td><td>CHORUS</td><td>GS/XG 合唱。</td></tr>
+<tr><td>16</td><td>3</td><td>WHAT1 / H</td><td>原版是内部空实现（不送出 MIDI）。MICP 的 <code>H</code>。</td></tr>
+<tr><td>17</td><td>3</td><td>REV SEND</td><td>CC91。<code>I</code> / <code>@REV</code>。</td></tr>
+<tr><td>18</td><td>3</td><td>CHO SEND</td><td>CC93。<code>@CHO</code>。</td></tr>
+<tr><td>19</td><td>3</td><td>VEL</td><td>此后的音符力度。<code>v</code> 的一部分。</td></tr>
+<tr><td>20</td><td>3</td><td>PEDON</td><td>CC64=127。<code>@PEDON</code>。</td></tr>
+<tr><td>21</td><td>3</td><td>PEDOFF</td><td>CC64=0。<code>@PEDOFF</code>。</td></tr>
+<tr><td>22</td><td>3</td><td>WHAT2</td><td>仅原版的内部工作区。</td></tr>
+<tr><td>23</td><td>3</td><td>LOOP START</td><td>把次数 b1 压入栈。<code>|:n</code>。</td></tr>
+<tr><td>24</td><td>3</td><td>LOOP END</td><td>减少次数，若还有就去 dest。用尽了就到下一个。<code>:|</code>。</td></tr>
+<tr><td>25</td><td>3</td><td>NOP</td><td>跳过 3 字节。</td></tr>
+<tr><td>26</td><td>3</td><td>PICH2</td><td>RPN 弯音范围（CC101/100/6）。</td></tr>
+<tr><td>27</td><td>3</td><td>WHAT4</td><td>CC6 的后续＋RPN null。</td></tr>
+<tr><td>28</td><td>3</td><td>TITL</td><td>把文件头 0xC0 起的 11 个字符送到 GS LCD。</td></tr>
+<tr><td>29</td><td>3</td><td>KAKU1</td><td>鼓声部。XG 是 CC0，GS 是 40 1x 15。</td></tr>
+<tr><td>30</td><td>3</td><td>KAKU2</td><td>GS 40 1x 30。</td></tr>
+<tr><td>31</td><td>3</td><td>KAKU3</td><td>GS 40 1x 36。</td></tr>
+<tr><td>32</td><td>3</td><td>KAKU4</td><td>GS 40 1x 32。</td></tr>
+<tr><td>33</td><td>3</td><td>KAKU5</td><td>GS 40 1x 33。</td></tr>
+<tr><td>34</td><td>3</td><td>EXPR</td><td>CC11。<code>@EXP</code> / 乐谱 Exp。</td></tr>
+<tr><td>35</td><td>3</td><td>MD5588</td><td>仅 XG：CC32=b1+1，CC0=0。</td></tr>
+<tr><td>36</td><td>可变</td><td>SYSEX</td><td>原样送出 0xF0..0xF7，或者带上 GS 校验和。<code>@EX</code>。结尾是 0xFF。</td></tr>
+<tr><td>37</td><td>4</td><td>NRPN</td><td>CC99/98/6。<code>@NRPN msb,lsb,data</code>。</td></tr>
+<tr><td>38</td><td>3</td><td>PORT1</td><td>此后把这条轨道送到 MIDI 端口 2。</td></tr>
+<tr><td>39</td><td>3</td><td>MAPKILL</td><td>若 b1 与当前映射一致，轨道结束（机种专用声部）。</td></tr>
+<tr><td>40</td><td>可变</td><td>MAP SYSEX</td><td>只有标签列符合当前映射时才是 SysEx。</td></tr>
+<tr><td>41</td><td>3</td><td>CC</td><td>任意 CC，b1=编号，b2=值。<code>@CC</code>（Composer 做成 .mpsmv）。</td></tr>
+<tr><td>42</td><td>3</td><td>PROG2</td><td>供 XG/新 GM 使用的程序。</td></tr>
+<tr><td>43</td><td>3</td><td>BANK2</td><td>XG 的 CC32 / 新 GM 的 CC0。</td></tr>
+<tr><td>44</td><td>3</td><td>VOL2</td><td>XG/新 GM 的 CC7。</td></tr>
+<tr><td>45</td><td>3</td><td>PAN2</td><td>XG/新 GM 的 CC10。</td></tr>
+<tr><td>46</td><td>4</td><td>SOFTVIB</td><td>mode、delay、depth。供手写使用。Composer 的 <code>@SVIB</code> 会细分。</td></tr>
+<tr><td>47</td><td>4</td><td>PORTA</td><td>semi+64、delay、glide。供手写使用。<code>@SPORTA</code> 会细分。</td></tr>
+</table>
+<h2>Composer / MML（经典 .mpy）</h2>
+<table class="grid">
+<tr><th>Composer / MML</th><th>写出的命令</th><th>备注</th></tr>
+<tr><td><code>#n</code> / <code>[midiCh:dataArea]</code></td><td>轨道＋MIDI ch</td><td>1..32。也可以是 DO--.MPY 形式</td></tr>
+<tr><td><code>TIT"…"</code></td><td>文件头＋cmd28</td><td>Shift-JIS</td></tr>
+<tr><td><code>cdefgab</code>、附点、三连音 <code>(3</code></td><td>cmd1</td><td>鼓的 ch10 是 s/b/h 方言</td></tr>
+<tr><td><code>r</code></td><td>cmd8</td><td>在 ch10 有时会变成叮叮镲</td></tr>
+<tr><td><code>^</code></td><td>cmd3</td><td></td></tr>
+<tr><td><code>t</code> / <code>T</code></td><td>cmd9</td><td>乐谱 Tempo</td></tr>
+<tr><td><code>v</code> / <code>@V</code></td><td>cmd5 / cmd19</td><td>Vol 条带</td></tr>
+<tr><td><code>P</code></td><td>cmd12</td><td>0=左，64=中央，127=右。副值 <code>P64:85</code> 会被忽略</td></tr>
+<tr><td><code>@P</code></td><td>cmd11</td><td>14 位，8192=中央。Pitch 条带</td></tr>
+<tr><td><code>@n</code> / <code>@n:m</code></td><td>cmd2（±cmd7）</td><td>程序:bank</td></tr>
+<tr><td><code>@PROG</code> / <code>@BANK</code></td><td>cmd2 / cmd7</td><td>为 VST 而写时会变成 .mpsmv</td></tr>
+<tr><td><code>@METER</code> / <code>@TS</code></td><td>（正文里不会出现）</td><td>拍号是 .mpsmv。在经典里往往被忽略</td></tr>
+<tr><td><code>@RPN</code></td><td>RPN 序列</td><td>乐谱 Exc/RPN</td></tr>
+<tr><td><code>@NRPN</code></td><td>cmd37</td><td></td></tr>
+<tr><td><code>@EX</code></td><td>cmd36</td><td>名称，或 F0…F7</td></tr>
+<tr><td><code>@PEDON</code> / <code>@PEDOFF</code></td><td>cmd20 / 21</td><td></td></tr>
+<tr><td><code>|:n</code> … <code>:|</code></td><td>cmd23 / 24</td><td>1 层则是 .mpy。2 层以上是 .mpw2</td></tr>
+<tr><td><code>｛:n … ｝:</code></td><td>文本展开</td><td>经典是排开。原生保存是 .mpsmv</td></tr>
+<tr><td><code>Q</code> / <code>J</code></td><td>cmd10</td><td>软循环。0xE000 会补丁到曲子开头的 |:</td></tr>
+<tr><td><code>@SVIB</code> 一类</td><td>细分（cmd11/5/12）</td><td>不使用 cmd46。只靠这个，形式也不会变</td></tr>
+<tr><td><code>;MIDI</code></td><td>MIDI 模式</td><td>若没有 OPNA 行，就是 MIDI</td></tr>
+</table>
+<h2>Composer 选择 .mpy 的时候</h2>
+<p>没有 VST 绑定，没有原生的 <code>｛:</code>，没有 <code>@CC</code> 一类，循环嵌套最多 1 层。乐谱的 Save As 也是同一规则。</p>
+<div class="tip"><span class="label">提示</span>
+<p>kbsasami 也能用 .mpy 解释 cmd41/46/47。Composer 的 <code>@CC</code> 一类为了兼容会做成 .mpsmv＋cmd41。<code>@SVIB</code> 在任何形式里都是细分，不会写出 cmd46/47。</p>
+</div>
+<div class="related"><span class="label">相关页面</span><ul><li><a href="sasami-composer.htm">作曲「Sasami☆Mi」</a></li><li><a href="sasami-fpy.htm">SASAMI .fpy 命令（全部）</a></li><li><a href="sasami-fpy2.htm">SASAMI .fpy2 — 相对 .fpy 的差异</a></li><li><a href="sasami-mpw2.htm">SASAMI .mpw2 — 相对 .mpy 的差异</a></li><li><a href="sasami-mpsmv.htm">SASAMI .mpsmv — 相对 .mpw2 的差异</a></li><li><a href="kpi.htm">用 KPI 插件增加支持格式</a></li><li><a href="formats.htm">支持格式与支持标题</a></li><li><a href="midi-monitor.htm">FM/MIDI 监视器</a></li><li><a href="vst-midi.htm">用 VST 音源播放 .mid</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; 上一页: <a href="sasami-fpy2.htm">SASAMI .fpy2 — 相对 .fpy 的差异</a></span>
+<span class="next">下一页: <a href="sasami-mpw2.htm">SASAMI .mpw2 — 相对 .mpy 的差异</a> &#187;</span>
+<span class="up"><a href="index.htm">目录</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">媒体播放器「Raira」(oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

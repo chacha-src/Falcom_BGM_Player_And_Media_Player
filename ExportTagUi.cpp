@@ -5,19 +5,19 @@
 
 CString ExportTagUi_CoverHint()
 {
-	return LL14(L"JPG/PNGをここにドロップ", L"Drop JPG/PNG here", L"Deposer JPG/PNG ici", L"Trascina JPG/PNG qui",
-		L"Suelta JPG/PNG aqui", L"JPG/PNG를 여기에 드롭", L"将 JPG/PNG 拖到此处", L"Drop JPG/PNG here",
+	return LL14(L"JPG/PNGをここにドロップ", L"Drop JPG/PNG here", L"Déposer JPG/PNG ici", L"Trascina JPG/PNG qui",
+		L"Suelta JPG/PNG aquí", L"JPG/PNG를 여기에 드롭", L"将 JPG/PNG 拖到此处", L"أسقط JPG/PNG هنا",
 		L"Перетащите JPG/PNG сюда", L"JPG/PNG hier ablegen", L"Solte JPG/PNG aqui", L"Zet JPG/PNG hier neer",
-		L"Uprusc JPG/PNG tutaj", L"JPG/PNG buraya birakin");
+		L"Upuść JPG/PNG tutaj", L"JPG/PNG buraya bırakın");
 }
 
 static CString ExportTagUi_ExistingCoverHint()
 {
-	return LL14(L"既存ジャケット\r\n(変更なし)", L"Existing cover\r\n(unchanged)", L"Pochette existante\r\n(inchange)",
+	return LL14(L"既存ジャケット\r\n(変更なし)", L"Existing cover\r\n(unchanged)", L"Pochette existante\r\n(inchangé)",
 		L"Copertina esistente\r\n(invariata)", L"Portada existente\r\n(sin cambio)", L"기존 커버\r\n(변경 없음)",
-		L"已有封面\r\n(不更改)", L"Existing cover\r\n(unchanged)", L"Существующая обложка\r\n(без изменений)",
-		L"Vorhandenes Cover\r\n(unverändert)", L"Capa existente\r\n(sem mudanca)", L"Bestaand omslag\r\n(ongewijzigd)",
-		L"Istniejaca okladka\r\n(bez zmian)", L"Mevcut kapak\r\n(degismedi)");
+		L"已有封面\r\n(不更改)", L"غلاف موجود\r\n(بدون تغيير)", L"Существующая обложка\r\n(без изменений)",
+		L"Vorhandenes Cover\r\n(unverändert)", L"Capa existente\r\n(sem mudança)", L"Bestaand omslag\r\n(ongewijzigd)",
+		L"Istniejąca okładka\r\n(bez zmian)", L"Mevcut kapak\r\n(değişmedi)");
 }
 
 BOOL ExportTagUi_IsImagePath(const CString& path)
@@ -79,19 +79,19 @@ void ExportTagUi_SetCover(CStatic& pic, CCustomStatic& hint, CString& coverPath,
 		CString s;
 		s.Format(L"%s\r\n(%s)",
 			LL14(L"ジャケット設定済", L"Cover set", L"Pochette OK", L"Copertina OK", L"Portada OK",
-				L"커버 설정됨", L"封面已设置", L"Cover set", L"Обложка задана", L"Cover gesetzt",
-				L"Capa definida", L"Omslag gezet", L"Okładka ustawiona", L"Kapak ayarlandi"),
+				L"커버 설정됨", L"封面已设置", L"الغلاف جاهز", L"Обложка задана", L"Cover gesetzt",
+				L"Capa definida", L"Omslag gezet", L"Okładka ustawiona", L"Kapak ayarlandı"),
 			(LPCTSTR)name);
 		hint.SetWindowText(s);
 		return;
 	}
 	ExportTagUi_ClearCover(pic, hint, coverPath, coverBmp);
 	coverPath = path;
-	hint.SetWindowText(LL14(L"ジャケット設定済(プレビュー不可)", L"Cover set (no preview)", L"Pochette OK (pas d'apercu)",
+	hint.SetWindowText(LL14(L"ジャケット設定済(プレビュー不可)", L"Cover set (no preview)", L"Pochette OK (pas d'aperçu)",
 		L"Copertina OK (niente anteprima)", L"Portada OK (sin vista)", L"커버 설정됨(미리보기 불가)",
-		L"封面已设置(无法预览)", L"Cover set (no preview)", L"Обложка задана (без превью)",
+		L"封面已设置(无法预览)", L"الغلاف جاهز (بدون معاينة)", L"Обложка задана (без превью)",
 		L"Cover gesetzt (keine Vorschau)", L"Capa OK (sem preview)", L"Omslag gezet (geen preview)",
-		L"Okładka ustawiona (brak podgladu)", L"Kapak ayarlandi (onizleme yok)"));
+		L"Okładka ustawiona (brak podglądu)", L"Kapak ayarlandı (önizleme yok)"));
 }
 
 void ExportTagUi_ClearCover(CStatic& pic, CCustomStatic& hint, CString& coverPath, HBITMAP& coverBmp)
@@ -173,12 +173,12 @@ void ExportTagUi_InitFields(bool multi, const playlistdata0& pc,
 	CCustomStatic& coverL, CStatic& coverPic, CCustomStatic& coverHint,
 	CCustomStandardButton& coverClear, CString& coverPath, HBITMAP& coverBmp)
 {
-	titleL.SetWindowText(LL14(L"タイトル", L"Title", L"Titre", L"Titolo", L"Titulo", L"제목", L"标题", L"Title", L"Название", L"Titel", L"Titulo", L"Titel", L"Tytul", L"Baslik"));
-	artistL.SetWindowText(LL14(L"アーティスト", L"Artist", L"Artiste", L"Artista", L"Artista", L"아티스트", L"艺术家", L"Artist", L"Исполнитель", L"Interpret", L"Artista", L"Artiest", L"Artysta", L"Sanatci"));
-	albumL.SetWindowText(LL14(L"アルバム", L"Album", L"Album", L"Album", L"Album", L"앨범", L"专辑", L"Album", L"Альбом", L"Album", L"Album", L"Album", L"Album", L"Album"));
-	coverL.SetWindowText(LL14(L"ジャケット", L"Cover", L"Pochette", L"Copertina", L"Portada", L"커버", L"封面", L"Cover", L"Обложка", L"Cover", L"Capa", L"Omslag", L"Okładka", L"Kapak"));
+	titleL.SetWindowText(LL14(L"タイトル", L"Title", L"Titre", L"Titolo", L"Título", L"제목", L"标题", L"العنوان", L"Название", L"Titel", L"Título", L"Titel", L"Tytuł", L"Başlık"));
+	artistL.SetWindowText(LL14(L"アーティスト", L"Artist", L"Artiste", L"Artista", L"Artista", L"아티스트", L"艺术家", L"الفنان", L"Исполнитель", L"Interpret", L"Artista", L"Artiest", L"Artysta", L"Sanatçı"));
+	albumL.SetWindowText(LL14(L"アルバム", L"Album", L"Album", L"Album", L"Álbum", L"앨범", L"专辑", L"الألبوم", L"Альбом", L"Album", L"Álbum", L"Album", L"Album", L"Albüm"));
+	coverL.SetWindowText(LL14(L"ジャケット", L"Cover", L"Pochette", L"Copertina", L"Portada", L"커버", L"封面", L"الغلاف", L"Обложка", L"Cover", L"Capa", L"Omslag", L"Okładka", L"Kapak"));
 	coverHint.SetKeepFontHeight(TRUE);
-	coverClear.SetWindowText(LL14(L"解除", L"Clear", L"Effacer", L"Cancella", L"Quitar", L"해제", L"清除", L"Clear", L"Сброс", L"Entfernen", L"Limpar", L"Wissen", L"Wyczysc", L"Temizle"));
+	coverClear.SetWindowText(LL14(L"解除", L"Clear", L"Effacer", L"Cancella", L"Quitar", L"해제", L"清除", L"مسح", L"Сброс", L"Entfernen", L"Limpar", L"Wissen", L"Wyczyść", L"Temizle"));
 	ExportTagUi_ClearCover(coverPic, coverHint, coverPath, coverBmp);
 
 	FileTagFields src;
@@ -194,8 +194,8 @@ void ExportTagUi_InitFields(bool multi, const playlistdata0& pc,
 
 	if (multi) {
 		title.SetWindowText(LL14(L"(各曲のプレイリスト名)", L"(each playlist name)", L"(nom de chaque liste)", L"(nome di ogni brano)", L"(nombre de cada pista)",
-			L"(각 곡의 재생목록 이름)", L"(各曲的播放列表名)", L"(each playlist name)", L"(имя в плейлисте)", L"(Name je Titel)",
-			L"(nome de cada faixa)", L"(elke afspeellijstnaam)", L"(nazwa z playlisty)", L"(her parcanin liste adi)"));
+			L"(각 곡의 재생목록 이름)", L"(各曲的播放列表名)", L"(اسم كل مقطع في القائمة)", L"(имя в плейлисте)", L"(Name je Titel)",
+			L"(nome de cada faixa)", L"(elke afspeellijstnaam)", L"(nazwa z playlisty)", L"(her parçanın liste adı)"));
 		title.EnableWindow(FALSE);
 		artist.SetWindowText(L"");
 		album.SetWindowText(L"");

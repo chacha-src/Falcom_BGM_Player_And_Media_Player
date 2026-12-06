@@ -1,0 +1,88 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="de">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Wiedergabelisten verwenden</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhalt</a></div>
+<div class="langbar"><a href="../ja/playlist.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/playlist.htm">English</a> &nbsp;|&nbsp; <a href="../fr/playlist.htm">Français</a> &nbsp;|&nbsp; <a href="../it/playlist.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/playlist.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/playlist.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/playlist.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/playlist.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/playlist.htm">Русский</a> &nbsp;|&nbsp; <b>Deutsch</b> &nbsp;|&nbsp; <a href="../pt/playlist.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/playlist.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/playlist.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/playlist.htm">Türkçe</a></div>
+
+<h1>Wiedergabelisten verwenden</h1>
+
+<p class="lead">Die Wiedergabeliste hält die Titel und ist zugleich der Einstieg, um mit einem Titel etwas zu tun. Ein Rechtsklick auf eine Zeile listet alles auf, vom Bearbeiten der Tags bis zum Export.</p>
+<div class="shot">
+<img src="../img/mp-overview.png" alt="Die Wiedergabeliste steht im unteren Teil des Hauptfensters">
+<p class="cap">Die Wiedergabeliste steht im unteren Teil des Hauptfensters</p>
+</div>
+<h2>Titel hinzufügen</h2>
+<ul>
+<li>Ziehen Sie Dateien oder Ordner aus dem Explorer herüber. Ganze Ordner sind möglich.</li>
+<li>Kommt eine .mid hinein, zeigt das Programm den Titel aus den Metadaten am Dateianfang, falls vorhanden, als „Titel (xxxx.mid)“. Fehlt er, bleibt der Dateiname. Ein Sequenzname, der nur aus „???“ besteht oder wie E4A00GM / ED5GM002 nur eine Dateinummer ist, gilt nicht als Titel und wird verworfen. Stücke aus The Legend of Heroes III, IV und V mit passender Nummer (ED3506GM, E4A00, ED5GM002 und weitere) kommen aus der eingebauten Titeltabelle.</li>
+<li>Zum Import von Wiedergabelisten anderer Programme siehe <a href="playlist-import.htm">Wiedergabelisten anderer Programme</a>.</li>
+<li>Sollen sich Titel nach einer Bedingung von selbst sammeln, siehe <a href="smart-lib.htm">Intelligente Listen und der Bibliotheksbaum</a>.</li>
+</ul>
+<h2>Anordnen und verschieben</h2>
+<ul>
+<li>Ein Klick auf eine Spaltenüberschrift sortiert nach diesem Feld.</li>
+<li>Vier Schaltflächen neben der Wiedergabeliste ändern die Position des gewählten Titels. Ein Winkel (∧／∨) allein geht eine Zeile nach oben oder unten. Ein Pfeil mit Querstrich an der Spitze geht ganz nach oben oder ganz nach unten. Im Wiedergabelistenfenster der Falcom-BGM-Seite gilt dasselbe.</li>
+<li>Der gewählte Titel lässt sich in eine andere Wiedergabeliste verschieben oder kopieren.</li>
+<li>Eine temporäre Wiedergabeliste sammelt schnell nur das, was jetzt zu hören sein soll. Die ursprüngliche Liste bleibt erhalten.</li>
+<li>Titel in der <b>Warteschlange Up Next</b> laufen als Nächstes, unabhängig von der aktuellen Reihenfolge. Die Reihenfolge darin lässt sich tauschen.</li>
+</ul>
+<h2>Zeichen in der Zeile</h2>
+<dl>
+<dt>♪</dt>
+<dd>Der gerade spielende Titel. Er blinkt.</dd>
+<dt>♡</dt>
+<dd>Der ausgewählte Titel.</dd>
+<dt>★</dt>
+<dd>Ein Titel, der Einstellungen je Titel gemerkt hat (Lautstärke, Equalizer und mehr).</dd>
+<dt>Fehlmarke</dt>
+<dd>Ein Titel, dessen Datei nicht gefunden wird.</dd>
+<dt>QuickInfo der Markenspalte (orange SAV / blau LRC / grün MONO·LR·2.1…)</dt>
+<dd>Erscheint nahe am Namen oder in der Spalte „Zeichen“. Orange ist die titelweise Speicherung, blau ein vorhandener Liedtext (.lrc), grün die Kanalzahl. WAV und FLAC werden schon in der Liste aus dem Kopf gelesen. VST-MIDI, m4a und Ähnliches erhalten das Zeichen erst, nachdem die Wiedergabe oder das Vorauslesen von <a href="crossfade.htm">Crossfade bei fortlaufender Wiedergabe</a> es festgestellt hat.</dd>
+</dl>
+<h2>Was der Rechtsklick kann</h2>
+<table class="grid">
+<tr><th>Eintrag</th><th>Inhalt</th></tr>
+<tr><td>Dateiinfo</td><td><a href="fileinfo.htm">Dateiinfo ansehen und korrigieren</a></td></tr>
+<tr><td>Tags bearbeiten</td><td><a href="tags.htm">Tags bearbeiten</a></td></tr>
+<tr><td>Audioexport</td><td><a href="export.htm">Audioexport (WAV / mp3 / FLAC)</a></td></tr>
+<tr><td>Wiedergabedetails</td><td><a href="details.htm">Wiedergabedetails</a></td></tr>
+<tr><td>Analysator / Piano-Roll</td><td><a href="analyzer.htm">Wellenform- und Spektrumanalysator</a> / <a href="pianoroll.htm">Musik auf dem Piano-Roll</a></td></tr>
+<tr><td>Set-Abschnitte</td><td>Versieht den Titel mit den Tags Warmup / Peak / Cooldown, als Anhalt für die Abspielreihenfolge.</td></tr>
+<tr><td>Löschen rückgängig</td><td>Eine versehentlich gelöschte Zeile lässt sich um einen Schritt zurückholen.</td></tr>
+</table>
+<h2>Aufräumen</h2>
+<dl>
+<dt>Fehlende Dateien prüfen</dt>
+<dd>Listet nicht gefundene Titel, damit Sie den Pfad korrigieren oder gesammelt übernehmen können. Auch direkt in der Zeile lässt sich bearbeiten. Nach der Korrektur entfernt ein erneuter Scan die Marke.</dd>
+<dt>Dialog für Duplikate</dt>
+<dd>Prüft, ob derselbe Titel doppelt vorkommt, und räumt auf.</dd>
+<dt>Ordnerabgleich</dt>
+<dd>Hält den Inhalt eines angegebenen Ordners und die Wiedergabeliste zusammen. Kommt im Ordner ein Titel hinzu, kann er auch in die Liste aufgenommen werden.</dd>
+<dt>★-Bewertung</dt>
+<dd>Vergeben Sie Sterne. Sie lassen sich später als Bedingung unter <a href="smart-lib.htm">Intelligente Listen und der Bibliotheksbaum</a> verwenden.</dd>
+</dl>
+<div class="tip"><span class="label">Tipp</span>
+<p>Sollen Lautstärke oder Equalizer je Titel abweichen, verwenden Sie „Einstellungen je Titel speichern“. Titel mit ★ erklingen beim nächsten Abspielen mit den gespeicherten Einstellungen.</p>
+</div>
+<div class="note"><span class="label">Hinweis</span>
+<p>Videozeilen und nicht abspielbare Zeilen werden bei fortlaufender Wiedergabe übersprungen, es geht zum nächsten Audiotitel. Zum Ansehen siehe <a href="video.htm">Videos wiedergeben</a>.</p>
+</div>
+<div class="related"><span class="label">Siehe auch</span><ul><li><a href="playlist-import.htm">Wiedergabelisten anderer Programme importieren</a></li><li><a href="smart-lib.htm">Intelligente Wiedergabelisten und der Bibliotheksbaum</a></li><li><a href="history.htm">Wiedergabeverlauf</a></li><li><a href="fileinfo.htm">Dateiinfo ansehen und korrigieren</a></li><li><a href="export.htm">Audioexport (WAV / mp3 / FLAC)</a></li><li><a href="crossfade.htm">Crossfade bei fortlaufender Wiedergabe</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Zurück: <a href="mp-lyrics-panel.htm">Liedtextfeld im Player</a></span>
+<span class="next">Weiter: <a href="playlist-import.htm">Wiedergabelisten anderer Programme importieren</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhalt</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Medienplayer „Raira“ (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

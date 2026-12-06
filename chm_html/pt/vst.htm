@@ -1,0 +1,83 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pt">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Tocar instrumentos no host VST</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Conteúdo</a></div>
+<div class="langbar"><a href="../ja/vst.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/vst.htm">English</a> &nbsp;|&nbsp; <a href="../fr/vst.htm">Français</a> &nbsp;|&nbsp; <a href="../it/vst.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/vst.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/vst.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/vst.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/vst.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/vst.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/vst.htm">Deutsch</a> &nbsp;|&nbsp; <b>Português</b> &nbsp;|&nbsp; <a href="../nl/vst.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/vst.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/vst.htm">Türkçe</a></div>
+
+<h1>Tocar instrumentos no host VST</h1>
+
+<p class="lead">O host VST é a tela que carrega os plug-ins VST (instrumentos) que você tem e os toca em tempo real a partir de um teclado MIDI. Abre pelo botão «VST» na fileira de baixo do reprodutor de mídia. Para tocar um .mid da lista com VST, veja <a href="vst-midi.htm">Tocar .mid com instrumento VST</a>.</p>
+<div class="shot">
+<img src="../img/vst-host.png" alt="Host VST (plug-ins e atribuição de partes)">
+<p class="cap">Host VST (plug-ins e atribuição de partes)</p>
+</div>
+<h2>Até o som sair</h2>
+<ol>
+<li>Pressione «VST» na fileira de baixo e abra o host. À esquerda está a lista de plug-ins; à direita, a ligação das Part 1 a 32.</li>
+<li>Se não aparecer na lista, execute «Varrer de novo» ou «Varrer plug-ins de novo» no botão direito. A lista só mostra o que de fato pode ser atribuído a uma parte e soar, ou o que precisa de seleção de timbre. Na primeira vez e na nova varredura, o que passar no arrastar e soltar e na confirmação de som sai para a esquerda, na ordem. Se o mesmo instrumento estiver em várias pastas, fica só o que foi encontrado primeiro e pode ser atribuído de verdade. A DLL compartilhada de configuração (GS/XG) também é procurada. Depois do nome, <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b> é o número de bits, <b>&amp;lt;seleção de timbre&amp;gt;</b> é um instrumento cujo timbre se escolhe na tela do plug-in, e <b>[M16ch]</b> é um multi de 16 canais. O que não pode ser atribuído, como um efeito, não aparece (um FX como o LoopMash FX não é instrumento, então não entra na lista). O que não aparece na lista até a confirmação terminar não vai para a esquerda. HALion, HALion Sonic, Kontakt, Groove Agent e outros são confirmados na hora como <b>&amp;lt;seleção de timbre&amp;gt;</b>, sem abrir. A espera da varredura aparece na coluna de partes, à direita.</li>
+<li>Arraste o plug-in desejado para uma das <b>Part 1 a 32</b>, à direita. Durante a carga aparece «Inicializando o VST. Aguarde». O tipo de seleção de timbre não carrega o timbre inicial da biblioteca, então o soltar também é rápido.</li>
+<li>Em «Entrada MIDI 1 a 3», em cima, escolha o teclado. Mesmo no mesmo aparelho aparecem <b>1-16ch</b> (partes 1–16) e <b>17-32ch</b> (partes 17–32). O primeiro em 1-16ch e o segundo em 17-32ch separam os canais, e o terceiro também se escolhe na mesma faixa. Atribuir o mesmo aparelho a várias entradas chega a 32 partes, como um Super-MPU. À direita, em «Reprodução principal», «Passagem da reprodução principal» manda para este host o som que está tocando no player (mp3 e outros; o formato não importa). Pode ser usado ao mesmo tempo que as entradas MIDI 1–3. Durante a passagem, o alto-falante do próprio player fica mudo, e o som sai só da «saída de áudio» do host. No caso de MIDI, o SMF também soa junto com a execução do teclado.</li>
+<li>Ao pressionar a tecla, soa o som daquela parte. O que traz <b>&amp;lt;seleção de timbre&amp;gt;</b> abre a tela do plug-in pelo botão do slot: escolha o timbre e então toque.</li>
+</ol>
+<h2>Principais operações da tela</h2>
+<dl>
+<dt>Predefinição</dt>
+<dd>Dá para salvar, trocar, renomear e apagar a combinação de ligações e dispositivos.</dd>
+<dt>Varrer de novo</dt>
+<dd>Procura de novo a lista de plug-ins. Fica só o instrumento que de fato pode ser atribuído a uma parte. O que passar no arrastar e soltar e na confirmação de som sai para a esquerda, na ordem. Depois do nome vêm <b>&amp;lt;x86&amp;gt; &amp;lt;x64&amp;gt;</b>, <b>&amp;lt;seleção de timbre&amp;gt;</b> e <b>[M16ch]</b>. HALion, HALion Sonic, Kontakt, Groove Agent e outros viram &amp;lt;seleção de timbre&amp;gt; na hora, sem abrir. Um instrumento que soa termina a confirmação no instante em que o som sai. A espera aparece na coluna de partes, à direita.</dd>
+<dt>Salvar / renomear / apagar</dt>
+<dd>É a gestão das predefinições.</dd>
+<dt>Canal do teclado</dt>
+<dd>Em geral é o ch 1. Em ch 2 a 32, as notas do teclado do computador e do teclado MIDI passam internamente para essa parte. Num instrumento multi, soa o timbre daquele canal. Page Up / Page Down também mudam. No ch 1, o teclado MIDI permanece em 1-16ch / 17-32ch do aparelho.</dd>
+<dt>Entrada MIDI 1 a 3</dt>
+<dd>Hardware como um teclado. Cada aparelho se escolhe em 1-16ch (partes 1–16) e 17-32ch (partes 17–32). Até 3 podem ficar abertos ao mesmo tempo.</dd>
+<dt>Reprodução principal</dt>
+<dd>Com «Passagem da reprodução principal», o som que está tocando no player vai para este host. Pode ser usado ao mesmo tempo que as entradas MIDI 1–3.</dd>
+<dt>Filtrar a lista</dt>
+<dd>Filtra a lista pelo nome do plug-in. Também filtra por tags como &amp;lt;x64&amp;gt;.</dd>
+<dt>Volume</dt>
+<dd>É o volume de saída deste host. Age sobre o mix inteiro do teclado, do VST e da passagem da reprodução principal, e a mesma proporção vale na saída WAV.</dd>
+<dt>Saída WAV</dt>
+<dd>Escreve o mix deste host em WAV. Durante a passagem da reprodução principal, o som que está tocando no player também se mistura. Outro toque confirma o arquivo. Uma gravação muito longa também está bem.</dd>
+</dl>
+<p>A lista dos plug-ins encontrados fica em <code>%LOCALAPPDATA%\oggYSED\vstscan.cache</code> (o mesmo lugar dos dados para retomar a reprodução no meio). Não é pasta temporária, então limpeza de disco ou reinício não apagam. Também não é mais descartada em 24 horas, como antes. Quando acrescentar ou remover um plug-in, use «Varrer de novo».</p>
+<h2>1-16ch / 17-32ch da entrada MIDI</h2>
+<p>Na lista das entradas MIDI 1, 2 e 3, cada aparelho ligado aparece como <b>nome do aparelho 1-16ch</b> e <b>nome do aparelho 17-32ch</b>. 1-16ch entra nas Part 1–16; 17-32ch, nas Part 17–32. Para separar dois ou mais teclados por canal, ou para sobrepor o mesmo teclado em 32 partes, esta lista basta. A família Super-MPU, cujo nome traz MPU, ao escolher só 1-16ch também manda mensagens para 17–32 (e segue a indicação de cabo do F5). O botão direito na tela de ligação faz a mesma indicação, no submenu da entrada MIDI 1 / 2 / 3.</p>
+<p>«Reprodução principal» não é hardware: é o interruptor que manda ao host o som que está tocando no player. Entra o som reproduzido de modo comum na tela do reprodutor e outros, e ele pode ser somado ao VST do host. O formato não importa: mp3, KPI, áudio de vídeo e outros. Quando um MIDI está em reprodução, esse SMF também soa junto com a execução do teclado. A saída WAV grava esse mix. Durante a passagem, o alto-falante do próprio player fica mudo, e o som sai só da «saída de áudio» do host. Pode ser usado ao mesmo tempo que as entradas MIDI 1–3.</p>
+<h2>Operação do slot (parte)</h2>
+<ul>
+<li>Botão sobre o slot …… abre a tela de configuração daquele plug-in.</li>
+<li>▼ …… escolhe canal e programa / kit.</li>
+<li>Botão direito …… «Abrir a tela de configuração», «Canal entregue ao plug-in» (como o canal recebido / ch 1–16), «Programa / kit», entrada MIDI 1 / 2 / 3, passagem da reprodução principal, «Abrir o monitor MIDI», «Liberar este slot», «Varrer plug-ins de novo», «Salvar predefinição».</li>
+</ul>
+<h2>Também com o teclado do computador</h2>
+<p>Mesmo sem equipamento MIDI, dá para uma execução simples no teclado do computador. A fileira de baixo fica por volta de C4, a de cima por volta de C5. <kbd>Space</kbd> para todos os sons. Fica inativo quando o foco está num campo de texto. «Canal do teclado» ou <kbd>Page Up</kbd> / <kbd>Page Down</kbd> trocam o canal que soa, de ch 1 a 32.</p>
+<h2>Como tratar um instrumento multi</h2>
+<p>Um instrumento que, sozinho, tem vários instrumentos, como o SOUND Canvas VA ou o SGP2, ocupa 16 canais num slot. Cada canal pode soar um instrumento diferente.</p>
+<h2>Sobre plug-ins de 64 bits</h2>
+<p>O programa ogg é x64. Um plug-in de 64 bits é lido direto pelo programa. Um plug-in de 32 bits passa pelo IPC x86 (projeto KpiHost32, arquivo <code>ogghost32.exe</code>). É o mesmo mecanismo de <a href="kpi.htm">Ampliar formatos com plug-ins KPI</a>.</p>
+<div class="tip"><span class="label">Dica</span>
+<p>Sem equipamento MIDI, também dá para experimentar pela aba de piano de <a href="remote.htm">Controlar pelo celular ou pelo PC</a>. Para ver o SMF em execução ou a entrada de teclado do host, use <a href="midi-monitor.htm">Monitor MIDI</a>.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>O que mostra «Este plug-in não tem tela de configuração» é do tipo que não abre janela. O som toca.</p>
+</div>
+<div class="related"><span class="label">Ver também</span><ul><li><a href="vst-midi.htm">Tocar .mid com instrumento VST</a></li><li><a href="midi.htm">Controlar com teclado MIDI</a></li><li><a href="midi-monitor.htm">Monitor FM/MIDI</a></li><li><a href="kpi.htm">Ampliar formatos com plug-ins KPI</a></li><li><a href="remote.htm">Controlar pelo celular ou pelo PC</a></li><li><a href="wav-save.htm">Salvar em WAV</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="midi.htm">Controlar com teclado MIDI</a></span>
+<span class="next">Seguinte: <a href="vst-midi.htm">Tocar .mid com instrumento VST</a> &#187;</span>
+<span class="up"><a href="index.htm">Conteúdo</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reprodutor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="it">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Scheda di compatibilità</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommario</a></div>
+<div class="langbar"><a href="../ja/datasheet.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/datasheet.htm">English</a> &nbsp;|&nbsp; <a href="../fr/datasheet.htm">Français</a> &nbsp;|&nbsp; <b>Italiano</b> &nbsp;|&nbsp; <a href="../es/datasheet.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/datasheet.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/datasheet.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/datasheet.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/datasheet.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/datasheet.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/datasheet.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/datasheet.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/datasheet.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/datasheet.htm">Türkçe</a></div>
+
+<h1>Scheda di compatibilità</h1>
+
+<p class="lead">È la pagina che raccoglie in un solo foglio quali BGM di quali opere si ascoltano con lo stesso loop del gioco, e quale motore legge i suoni che non passano da CEmu (emulazione della CPU). Gli zip delle macchine d'epoca non stanno qui: sono divisi in <a href="cemu-pc98.htm">PC-98</a>, <a href="cemu-pc88.htm">PC-88</a>, <a href="cemu-x68k.htm">X68000</a>, <a href="cemu-x1.htm">X1</a>, <a href="cemu-msx.htm">MSX</a>, <a href="cemu-fm7.htm">FM-7</a>, <a href="cemu-pcat.htm">PC/AT</a>, <a href="cemu-arcade.htm">Arcade</a>.</p>
+<h2>Il programma e il processo accanto</h2>
+<p>Il lettore è <b>x64</b>. L'IPC che prende in carico i plug-in con un numero di bit diverso è <b>x86</b>. Il nome del progetto è KpiHost32, il file distribuito è <code>ogghost32.exe</code>.</p>
+<ul>
+<li>I VST e i KPI a 64 bit li legge direttamente il programma.</li>
+<li>I VST e i KPI a 32 bit, e i plug-in di ingresso di Winamp / XMPlay / AIMP, avviano <code>ogghost32.exe</code> e lo aprono con una named pipe. Mettilo nello stesso posto dell'eseguibile.</li>
+<li>Le note e l'audio del VST suonato dalla tastiera non passano dalla pipe: si consegnano con la memoria condivisa. Dalla pipe passano solo le procedure, come aprire e chiudere.</li>
+</ul>
+<p>I segni <b>&amp;lt;x86&amp;gt;</b> e <b>&amp;lt;x64&amp;gt;</b> attaccati all'elenco sono il numero di bit di quel plug-in. Il modo di posarli è in <a href="kpi.htm">Aggiungere formati con i plug-in KPI</a> e <a href="vst.htm">Suonare con l'host VST</a>.</p>
+<h2>Motori di riproduzione incorporati (escluso CEmu)</h2>
+<p>I file di tutti i giorni non li legge CEmu, che imita la CPU, ma i motori che seguono. Solo i formati rari passano a <a href="kpi.htm">Aggiungere formati con i plug-in KPI</a>.</p>
+<table class="grid">
+<tr><th>Motore</th><th>Estensioni principali</th><th>Come si sente</th></tr>
+<tr><td>Vorbis（libvorbisfile）</td><td>ogg</td><td>Gran parte delle BGM di gioco e gli Ogg Vorbis che hai tu.</td></tr>
+<tr><td>WAV</td><td>wav</td><td>I WAV da gioco letti dal motore incorporato possono andare in loop. Un WAV normale passa da DirectShow, e non ha loop né dissolvenza in chiusura.</td></tr>
+<tr><td>mp3</td><td>mp3 / mp2 / mp1</td><td>Decodificatore incorporato. Si può scegliere anche come destinazione di esportazione.</td></tr>
+<tr><td>AAC / ALAC</td><td>m4a / aac / alac</td><td>Incorporato.</td></tr>
+<tr><td>FLAC（libFLAC）</td><td>flac</td><td>Incorporato. Si può scegliere anche come destinazione di esportazione.</td></tr>
+<tr><td>TTA</td><td>tta</td><td>Incorporato.</td></tr>
+<tr><td>Monkey's Audio</td><td>ape</td><td>Incorporato.</td></tr>
+<tr><td>DSD</td><td>dsf / dff</td><td>Alta risoluzione. Incorporato.</td></tr>
+<tr><td>Opus（libopusfile）</td><td>opus</td><td>Incorporato. Il risultato della decodifica è a 48 kHz.</td></tr>
+<tr><td>SMF</td><td>mid / midi / kar / rmi</td><td>VST GS/XG, oppure il MIDI di Windows. <a href="vst-midi.htm">Suonare un .mid con un modulo VST</a>.</td></tr>
+<tr><td>SASAMI / PMD / FMP</td><td>fpy / fpy2 / mpy / mpw2 / mpsmv</td><td>SASAMI passa da kbsasami. I comandi vanno da <a href="sasami-fpy.htm">.fpy</a> a <a href="sasami-mpsmv.htm">.mpsmv</a>. Il monitor durante la riproduzione è <a href="midi-monitor.htm">Monitor FM/MIDI</a>.</td></tr>
+<tr><td>DirectShow / EVR</td><td>avi / mp4 / mkv / wmv / mov / webm</td><td>Video. <a href="video.htm">Riprodurre i video</a>.</td></tr>
+</table>
+<div class="note"><span class="label">Nota</span>
+<p>CPU e chip sonori di CEmu non stanno in questa tabella. Per gli zip raccolti, da <a href="cemu.htm">Extra: il suono delle macchine d'epoca</a> vai alla pagina di ogni macchina.</p>
+</div>
+<h2>Ys</h2>
+<p>Sono i pulsanti della schermata BGM Falcom e il riquadro usato quando apri la versione Steam da una cartella. Le cartelle si indicano in <a href="folder-setup.htm">Impostazioni delle cartelle di gioco</a>.</p>
+<table class="grid">
+<tr><th>Opera</th><th>Nome sulla schermata</th><th>Nota</th></tr>
+<tr><td>Ys I Complete</td><td>Ys Completo Ys1</td><td>Edizione completa per Windows. Anche i port della linea Eternal si ascoltano in questo riquadro.</td></tr>
+<tr><td>Ys II Complete</td><td>Ys Completo Ys2</td><td>Come sopra. I e II stanno in cartelle distinte.</td></tr>
+<tr><td>Ys I Chronicles</td><td>Ys I&amp;II Chronicles 1</td><td>Chronicles. I dati musicali sono diversi dall'edizione completa.</td></tr>
+<tr><td>Ys II Chronicles</td><td>Ys I&amp;II Chronicles 2</td><td>Come sopra.</td></tr>
+<tr><td>Ys VI: The Ark of Napishtim</td><td>Ys6 Napishtim</td><td>Con il loop.</td></tr>
+<tr><td>Ys: The Oath in Felghana</td><td>Ys Felghana</td><td>Con il loop.</td></tr>
+<tr><td>Ys Origin</td><td>Ys Origin</td><td>Con il loop.</td></tr>
+<tr><td>Ys: Memories of Celceta</td><td>Foresta di Celceta</td><td>Versione Steam.</td></tr>
+<tr><td>Ys VIII</td><td>Stesso riquadro di Trails of Cold Steel I e II</td><td>Versione Steam. Se apri la cartella di Ys VIII, la riproduzione è questa.</td></tr>
+<tr><td>Ys IX</td><td>Stesso riquadro di Cold Steel III e IV, Reverie, Zero Kai e Ys X</td><td>Versione Steam.</td></tr>
+<tr><td>Ys X</td><td>Come sopra</td><td>Versione Steam. Nordics.</td></tr>
+</table>
+<h2>The Legend of Heroes: Trails</h2>
+<table class="grid">
+<tr><th>Opera</th><th>Nome sulla schermata</th><th>Nota</th></tr>
+<tr><td>Trails in the Sky FC</td><td>I Sentieri del Cielo FC</td><td>The Legend of Heroes VI.</td></tr>
+<tr><td>Trails in the Sky SC</td><td>I Sentieri del Cielo SC</td><td></td></tr>
+<tr><td>Trails in the Sky the 3rd</td><td>I Sentieri del Cielo The 3rd</td><td></td></tr>
+<tr><td>Trails in the Sky the 1st</td><td>I Sentieri del Cielo The 1st</td><td>Remake su Steam.</td></tr>
+<tr><td>Trails in the Sky the 2nd</td><td>I Sentieri del Cielo The 2nd</td><td>Riquadro del remake.</td></tr>
+<tr><td>Trails from Zero</td><td>Trails from Zero</td><td></td></tr>
+<tr><td>Trails from Zero Kai</td><td>Stesso riquadro di Cold Steel III e simili</td><td>Kai. Si distingue dal nome della cartella.</td></tr>
+<tr><td>Trails to Azure</td><td>Trails to Azure</td><td>Non ha una tabella dei loop, quindi prende in prestito il t_bgm di Trails from Zero.</td></tr>
+<tr><td>Trails of Cold Steel I / II</td><td>I Sentieri d'Acciaio I, II, Ys8</td><td>Versione Steam.</td></tr>
+<tr><td>Trails of Cold Steel III / IV</td><td>Acciaio III/IV, Reverie, Zero Kai, Ys9, Ys X</td><td>Versione Steam.</td></tr>
+<tr><td>Trails into Reverie</td><td>Come sopra</td><td>Reverie。</td></tr>
+<tr><td>Trails through Daybreak</td><td>La Leggenda degli Eroi: I Sentieri dell'Alba</td><td>Daybreak。</td></tr>
+<tr><td>Trails through Daybreak II</td><td>La Leggenda degli Eroi: I Sentieri dell'Alba II</td><td>Daybreak II。</td></tr>
+<tr><td>Trails beyond the Horizon</td><td>La Leggenda degli Eroi: Oltre l'Orizzonte</td><td>beyond the Horizon。</td></tr>
+</table>
+<h2>Altre opere Falcom e titoli vicini</h2>
+<table class="grid">
+<tr><th>Opera</th><th>Nome sulla schermata</th><th>Nota</th></tr>
+<tr><td>Zwei!!</td><td>Zwei!!</td><td>L'edizione CD e l'edizione DVD trattano l'audio in modo diverso.</td></tr>
+<tr><td>Zwei II</td><td>ZWEI II</td><td></td></tr>
+<tr><td>Xanadu Next</td><td>XANADU NEXT</td><td></td></tr>
+<tr><td>Sorcerian Original</td><td>Sorcerian Original</td><td></td></tr>
+<tr><td>Gurumin</td><td>Gurumin</td><td></td></tr>
+<tr><td>Dinosaur Resurrection</td><td>Dinosauro</td><td></td></tr>
+<tr><td>Brandish 4: The Tower of Sleeping God</td><td>Brandish4</td><td>Si copiano i WAV sul disco fisso e si usano da lì.</td></tr>
+<tr><td>The Legend of Heroes III: White Witch</td><td>Strega Bianca</td><td>Gagharv. Si copiano i WAV.</td></tr>
+<tr><td>The Legend of Heroes IV: A Tear of Vermillion</td><td>Lacrima di Vermiglio</td><td>Come sopra.</td></tr>
+<tr><td>The Legend of Heroes V: Cagesong of the Ocean</td><td>Canto dell'Oceano</td><td>Come sopra.</td></tr>
+<tr><td>Rapsodia del vento d'ovest</td><td>Vento d'ovest</td><td></td></tr>
+<tr><td>Rapsodia dell'ombra lunare</td><td>Ombra lunare</td><td></td></tr>
+<tr><td>Arcturus</td><td>Arcturus</td><td></td></tr>
+<tr><td>Fantasia dei Tre Regni 1</td><td>Tre Regni 1</td><td></td></tr>
+<tr><td>Fantasia dei Tre Regni 2</td><td>Tre Regni 2</td><td></td></tr>
+</table>
+<div class="tip"><span class="label">Suggerimento</span>
+<p>Anche le opere Steam senza pulsante entrano in playlist se indichi la cartella di installazione in <a href="folder-setup.htm">Impostazioni delle cartelle di gioco</a>. Un elenco più corto sta anche in <a href="formats.htm">Formati e titoli supportati</a>.</p>
+</div>
+<div class="related"><span class="label">Vedi anche</span><ul><li><a href="formats.htm">Formati e titoli supportati</a></li><li><a href="folder-setup.htm">Impostazioni delle cartelle di gioco</a></li><li><a href="falcom-main.htm">La schermata BGM Falcom</a></li><li><a href="kpi.htm">Aggiungere formati con i plug-in KPI</a></li><li><a href="cemu.htm">Extra: il suono delle macchine d'epoca</a></li><li><a href="vst.htm">Suonare con l'host VST</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Indietro: <a href="formats.htm">Formati e titoli supportati</a></span>
+<span class="next">Avanti: <a href="mp-overview.htm">Uno sguardo alla schermata del lettore</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommario</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lettore « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

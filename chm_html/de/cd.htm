@@ -1,0 +1,72 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="de">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Der CD-Player</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Inhalt</a></div>
+<div class="langbar"><a href="../ja/cd.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/cd.htm">English</a> &nbsp;|&nbsp; <a href="../fr/cd.htm">Français</a> &nbsp;|&nbsp; <a href="../it/cd.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/cd.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/cd.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/cd.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/cd.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/cd.htm">Русский</a> &nbsp;|&nbsp; <b>Deutsch</b> &nbsp;|&nbsp; <a href="../pt/cd.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/cd.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/cd.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/cd.htm">Türkçe</a></div>
+
+<h1>Der CD-Player</h1>
+
+<p class="lead">Öffnen Sie ihn über „CD“ in der unteren Leiste des Media-Players. Das Fenster liest das Inhaltsverzeichnis des Laufwerks, spielt Titel, holt Namen über MusicBrainz, GnuDB und weitere Quellen, rippt nach WAV, MP3 oder FLAC und brennt Audio-CDs sowie Daten-CDs.</p>
+<h2>So öffnen Sie ihn</h2>
+<p>Drücken Sie das stets sichtbare <b>CD</b> in der unteren Leiste des Media-Players, zwischen MIDI und Labyrinth. Auch über die Befehlspalette mit „CD-Player“. Position und Größe bleiben beim nächsten Öffnen erhalten.</p>
+<h2>Wiedergabe</h2>
+<ol>
+<li>Wählen Sie in der Laufwerksliste oben das optische Laufwerk und lesen Sie das Inhaltsverzeichnis mit „Lesen“. Ist CD-TEXT vorhanden, erscheint er hier.</li>
+<li>Ein Doppelklick auf einen Titel oder „Wiedergabe“ spielt ihn ab. Das ist von der Hauptwiedergabe getrennt, die Wiedergabeliste muss nicht anhalten. Der Equalizer des Hauptprogramms, einschließlich Surround, liegt immer an. Ist die klarere Wiedergabe an, wird der Klang daran angepasst. Tempo und Tonhöhe greifen ebenfalls, wenn sie verändert sind. Ist der Wiedergabe-Crossfade an, gehen die Titel an der Grenze ineinander über. Analysator und Piano-Roll erhalten den Ton während der Wiedergabe.</li>
+<li>Der Suchlauf ist ein Bereichsregler. Mit <b>A</b>, <b>B</b> und <b>A-B×</b> daneben loopen Sie einen Abschnitt. [ setzt A, ] setzt B, ein weiteres Mal hebt auf. Die Griffe lassen sich auch ziehen. Lautstärke, Wiederholen und Zufall stehen unten. Diese Lautstärke gilt nur für die CD. Die Windows-Lautstärke dieser Anwendung sowie Hauptlautstärke und DS-Lautstärke des Programms bleiben unberührt.</li>
+<li>Auswerfen öffnet die Schublade. Ein Disc-Wechsel wird auch automatisch erkannt.</li>
+</ol>
+<h2>Titel und Cover</h2>
+<p>„Suchen“ fragt MusicBrainz und GnuDB anhand der Disc und ergänzt iTunes, Deezer und weitere. Treffer wählen Sie aus der Liste. Kennen Sie den Namen schon, tragen Sie ihn ins Suchfeld ein und drücken „Go“. Ein Cover holt das Programm nur für Kandidaten mit vollständigen Titeldaten aus dem Netz. Ohne Verbindung bleibt die Online-Seite leer.</p>
+<p>Wenden Sie einen Kandidaten einmal an, merkt sich das Programm die Disc im Ordner TEMP. Liegt diese Datei beim erneuten Einlegen noch vor, werden gemerkter Name und Cover ohne Netz verwendet. Fehlt die Datei, wird erneut geholt und die Kandidatenliste gezeigt. „Go“ beim Namen umgeht den Cache und holt jedes Mal neu. Ein anderer Kandidat überschreibt den Cache. Leeren Sie TEMP, erscheint beim nächsten Mal wieder die Liste.</p>
+<h2>Namen bearbeiten</h2>
+<p>Album und Künstler neben dem Cover lassen sich direkt eingeben. Titel und Künstler in der Liste bearbeiten Sie, indem Sie die gewählte Zelle noch einmal anklicken oder F2 drücken. Kopierter Text lässt sich in mehrere gewählte Zeilen zugleich einfügen. Mit Tabulator getrennt gehen Titel und Künstler in einem Schritt. Die Liste hat auch eine Spalte für den Titelcode, wenn die Disc einen führt. Beim Rippen steht der hier geänderte Name im Dateinamen.</p>
+<h2>Rippen</h2>
+<dl>
+<dt>Format</dt>
+<dd>WAV (unkomprimiert), MP3, FLAC. Die Qualität ist bei MP3 die Bitrate in kbps, bei FLAC die Kompressionsstufe.</dd>
+<dt>Auswahl rippen</dt>
+<dd>Nur die in der Liste gewählten Titel, je Titel eine Datei.</dd>
+<dt>Alle Titel rippen</dt>
+<dd>Alle Titel, je Titel eine Datei.</dd>
+<dt>Zu einer Datei zusammenfassen</dt>
+<dd>Die Disc vom Anfang bis zum Ende wird eine Datei. Ist der Crossfade des WAV-Exports an, werden die Grenzen so verbunden wie beim Export mehrerer gewählter Titel im Hauptprogramm.</dd>
+<dt>Zur Wiedergabeliste hinzufügen</dt>
+<dd>Die entstandenen Dateien werden ans Ende der aktuellen Wiedergabeliste gehängt.</dd>
+</dl>
+<p>Jeder Lesevorgang wird zur Sicherheit zweimal geprüft und bei Abweichung wiederholt. Den Zielordner wählen Sie mit „...“. Beim Rippen werden die aktuellen Einstellungen des Hauptprogramms mitgeschrieben: Equalizer, Surround, Upscaling, Tempo und Tonhöhe. Ist der Crossfade des WAV-Exports an und sind es zwei oder mehr Titel, werden sie mit Crossfade zu einer Datei verbunden. Analysator und Piano-Roll erhalten den Ton auch während des Rippens. MP3 geht nur bis 2 Kanäle und 16 Bit, eine Aufteilung wie 5.1 ist WAV und FLAC vorbehalten.</p>
+<h2>Brennen und Löschen</h2>
+<ul>
+<li>Audio-CD …… die gewählten WAV-, MP3- und FLAC-Dateien werden Titel für Titel als Musik-CD gebrannt.</li>
+<li>Daten-CD …… Dateien werden als Datenspur gebrannt.</li>
+<li>RW löschen …… eine wiederbeschreibbare Disc wird gelöscht. Der Inhalt kommt nicht zurück.</li>
+</ul>
+<h2>Rechtsklick</h2>
+<p>Laufwerk, Wiedergabe, Rippen nach Format, Brennen, Suche und Hilfe liegen in Untermenüs. Zusammengehörige Befehle liegen eine Ebene tiefer. Mit „Dem Hauptfenster folgen“ zieht dieses Fenster mit, wenn das Hauptfenster verschoben wird.</p>
+<h2>Abbildung der Bedienhilfe</h2>
+<p>Die Schaltfläche „?“ des Fensters zeigt den Ablauf von Wiedergabe und Rippen mit einer Soft3D-Wellendemonstration und einer Soft2D-Zeichnung der Disc. Die Höhe der Acryl-Titelleiste ist im Textlayout berücksichtigt, nichts wird verdeckt.</p>
+<div class="tip"><span class="label">Tipp</span>
+<p>Während des Rippens stoppt die Wiedergabe auf der CD-Seite. Die Wiedergabe des Hauptplayers läuft weiter.</p>
+</div>
+<div class="note"><span class="label">Hinweis</span>
+<p>Fehlt das Laufwerk, ist die Disc keine Musik-CD oder schlägt das Lesen fehl, steht der Grund in der Statuszeile.</p>
+</div>
+<div class="related"><span class="label">Siehe auch</span><ul><li><a href="tools.htm">Die Begleitwerkzeuge</a></li><li><a href="device-rec.htm">Den gehörten Ton aufnehmen</a></li><li><a href="digitize.htm">Analoge Digitalisierung</a></li><li><a href="export.htm">Audioexport (WAV / mp3 / FLAC)</a></li><li><a href="playlist.htm">Wiedergabelisten verwenden</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Zurück: <a href="photoframe.htm">Bilderrahmen</a></span>
+<span class="next">Weiter: <a href="sasami-composer.htm">Komponist „Sasami☆Mi“</a> &#187;</span>
+<span class="up"><a href="index.htm">Inhalt</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Medienplayer „Raira“ (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

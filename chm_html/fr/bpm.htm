@@ -1,0 +1,61 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Mesurer le BPM</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Sommaire</a></div>
+<div class="langbar"><a href="../ja/bpm.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/bpm.htm">English</a> &nbsp;|&nbsp; <b>Français</b> &nbsp;|&nbsp; <a href="../it/bpm.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/bpm.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/bpm.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/bpm.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/bpm.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/bpm.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/bpm.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/bpm.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/bpm.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/bpm.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/bpm.htm">Türkçe</a></div>
+
+<h1>Mesurer le BPM</h1>
+
+<p class="lead">Le BPM est le nombre de temps par minute, donc la vitesse du morceau. Le BPM mesuré sert à la grille rythmique de la barre de position, et à décider des secondes du fondu enchaîné.</p>
+<div class="shot">
+<img src="../img/bpm.png" alt="Détection du BPM">
+<p class="cap">Détection du BPM</p>
+</div>
+<h2>Marche à suivre</h2>
+<ol>
+<li>Appuyez sur « BPM », sur la rangée du bas du lecteur.</li>
+<li>Lancez le morceau (ou utilisez le son qui joue déjà sur l'ordinateur).</li>
+<li>Cochez la mesure : elle commence pendant l'écoute.</li>
+<li>Laissez jouer un moment. Quand le chiffre se stabilise, décochez.</li>
+<li>La valeur au moment où l'on décoche se reporte sur la grille rythmique et sur les secondes du fondu enchaîné d'export.</li>
+</ol>
+<h2>À quoi sert la valeur mesurée</h2>
+<dl>
+<dt>Grille rythmique</dt>
+<dd>Des traits verticaux de temps apparaissent sur la barre de position. On place un point au feeling, « quatre mesures plus loin ». Voir <a href="mp-seek.htm">Lire la barre de position</a>.</dd>
+<dt>Recaler les temps</dt>
+<dd>Si les traits ne tombent pas sur les temps réels, maintenez <kbd>Alt</kbd> et glissez sur la barre de position pour les décaler. Cet ajustement est mémorisé par morceau, avec le BPM.</dd>
+<dt>Les secondes du fondu enchaîné</dt>
+<dd>Quand le tempo est connu, il est plus facile de choisir des secondes qui se rejoignent sur un temps. Cela sert à la fois à <a href="crossfade.htm">le fondu enchaîné de la lecture continue</a> et à <a href="export.htm">Export audio (WAV / mp3 / FLAC)</a>.</dd>
+<dt>Le décalage ± temps</dt>
+<dd>Le « ± temps » de <a href="djpad.htm">Jouer avec le pad DJ</a> agit alors correctement.</dd>
+</dl>
+<h2>S'en servir comme métronome</h2>
+<p>Pour jouer un clic et travailler dessus, le clic (métronome) de <a href="tuner.htm">Dojo de l'accordeur</a> convient. On choisit le BPM et la mesure, et seul le premier temps sonne plus haut.</p>
+<h2>Où vont les valeurs retenues</h2>
+<p>Le BPM, le décalage des temps et la tonalité sont enregistrés par morceau dans <code>SongParams.dat</code>, et reviennent à la lecture suivante. Une fois bien mesuré, cela sert longtemps.</p>
+<div class="tip"><span class="label">Conseil</span>
+<p>On peut aussi mesurer le son d'un autre logiciel qui joue sur l'ordinateur. Utile pour connaître le tempo d'un morceau sur un site de vidéo.</p>
+</div>
+<div class="note"><span class="label">À noter</span>
+<p>Un morceau dont le tempo change en cours de route, ou dont les temps ne sont pas nets, se mesure mal. Dans ce cas, ne faites jouer que le passage où les temps sont clairs.</p>
+</div>
+<div class="related"><span class="label">Voir aussi</span><ul><li><a href="mp-seek.htm">Lire la barre de position</a></li><li><a href="crossfade.htm">Fondu enchaîné de la lecture continue</a></li><li><a href="djpad.htm">Jouer avec le pad DJ</a></li><li><a href="tuner.htm">Dojo de l'accordeur</a></li><li><a href="tools.htm">Les outils fournis</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Précédent: <a href="djpad.htm">Jouer avec le pad DJ</a></span>
+<span class="next">Suivant: <a href="midi.htm">Piloter avec un clavier MIDI</a> &#187;</span>
+<span class="up"><a href="index.htm">Sommaire</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Lecteur « Raira » (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

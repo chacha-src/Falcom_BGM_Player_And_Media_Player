@@ -1,0 +1,77 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Extra: laberinto</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Contenido</a></div>
+<div class="langbar"><a href="../ja/maze.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/maze.htm">English</a> &nbsp;|&nbsp; <a href="../fr/maze.htm">Français</a> &nbsp;|&nbsp; <a href="../it/maze.htm">Italiano</a> &nbsp;|&nbsp; <b>Español</b> &nbsp;|&nbsp; <a href="../ko/maze.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/maze.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/maze.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/maze.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/maze.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/maze.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/maze.htm">Nederlands</a> &nbsp;|&nbsp; <a href="../pl/maze.htm">Polski</a> &nbsp;|&nbsp; <a href="../tr/maze.htm">Türkçe</a></div>
+
+<h1>Extra: laberinto</h1>
+
+<p class="lead">Es un laberinto en primera persona con DirectX 11, que se abre desde «Extras» de la fila inferior del reproductor. Sirve de respiro mientras se oye el BGM, y es un extra aparte de las funciones de reproducción del programa principal. Lo que se ha recorrido se guarda solo, así que al volver a abrirlo se sigue desde donde se quedó.</p>
+<div class="shot">
+<img src="../img/maze.png" alt="Laberinto">
+<p class="cap">Laberinto</p>
+</div>
+<h2>Acción</h2>
+<table class="grid">
+<tr><th>Acción</th><th>Qué hace</th></tr>
+<tr><td><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd></td><td>Avanzar y retroceder</td></tr>
+<tr><td><kbd>A</kbd><kbd>D</kbd> / <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd></td><td>Desplazamiento lateral (strafe)</td></tr>
+<tr><td><kbd>Q</kbd><kbd>E</kbd> / <kbd>←</kbd><kbd>→</kbd></td><td>Giro</td></tr>
+<tr><td>Clic en la pantalla (arriba/abajo / izquierda/derecha)</td><td>Avance o lateral. Arrastrar a izquierda o derecha gira</td></tr>
+<tr><td>Stick izquierdo del mando y cruceta</td><td>Avance, retroceso y lateral</td></tr>
+<tr><td>Stick derecho del mando / LB·RB</td><td>Giro</td></tr>
+<tr><td><kbd>SPACE</kbd> / clic con la rueda</td><td>Cambiar el mapa general</td></tr>
+<tr><td>Clic derecho</td><td>Volver a generar el tamaño, el minimapa, los tipos de objeto, etc.</td></tr>
+<tr><td>Ayuda con <kbd>?</kbd></td><td>Tabla de leyenda del aspecto y las explicaciones</td></tr>
+</table>
+<h2>Cómo leer el mapa</h2>
+<ul>
+<li>Arriba a la derecha sale un <b>minimapa</b>.</li>
+<li>Con <kbd>SPACE</kbd> o un clic de la rueda se cambia al <b>mapa general</b>. También se cierra con <kbd>Esc</kbd>.</li>
+<li>Con el mapa general abierto, la rueda hace zoom y arrastrar desplaza.</li>
+<li>Con <kbd>Shift</kbd> y la rueda, o con <kbd>←</kbd><kbd>→</kbd>, se cambia de planta.</li>
+<li>Lo que aún no se ha visitado se pinta de negro; lo visitado, de azul claro.</li>
+</ul>
+<h2>Bajar al sótano</h2>
+<p>Con el cuadro «Sótano» se pueden crear de 0 a 3 plantas subterráneas.</p>
+<ul>
+<li>El motivo de paredes y suelo cambia en cada planta. La planta baja es ladrillo y vegetación; el S1, piedra húmeda; el S2, metal oxidado; el S3, roca volcánica. Son 50 texturas fotográficas libres de licencia (tema y detalle, objeto / truco / cristal, 512) incrustadas en el exe (no hace falta ningún archivo aparte). El sótano se ilumina con un cubo de interior y con luz, lo bastante para que se vean las paredes, y tiene reflexión y reflexión difusa.</li>
+<li>Las <b>escaleras naranjas</b> bajan y las <b>escaleras cian</b> suben. El movimiento es de dos casillas en diagonal.</li>
+<li>Las trampas semitransparentes (baba, pinchos, hielo y oscuridad), las ventanas y los espejos llevan además una etiqueta pequeña encima. No teletransportan.</li>
+<li>Si en un guardado antiguo las escaleras caían en la misma casilla, se vuelven a generar solas.</li>
+<li>La meta se coloca en alguna planta, según la dificultad.</li>
+</ul>
+<h2>Dificultad</h2>
+<p>Se puede elegir desde muy fácil hasta muy difícil. Cuanto más difícil, más estrechos son los pasillos, más escaleras hay y más se sube y se baja, y también es más fácil que haya trampas.</p>
+<h2>Densidad de malla</h2>
+<p>Con el cuadro «Densidad» se elige lo fina que es la malla de paredes, suelo, esferas y demás. Ligero es el ajuste más grueso; del 1 al 9 y del 11 al 19, cada paso multiplica por 8; Denso es unas 80 veces, y Fino es el máximo (unas 160 veces). Lo que pasa del tope de un búfer de vértices se dibuja partido. El valor predeterminado es 5 (unas 40 veces), se comparte con la carrera y se guarda.</p>
+<h2>Objetos que afectan al tema</h2>
+<p>Al tocar una esfera que flota, el efecto cae sobre el tema que se está reproduciendo: subir o bajar el tempo, subir o bajar el tono, el tema anterior o el siguiente, el volumen, el EQ y dejarlo plano, la reverberación, el fundido cruzado, el cambio a aleatorio, y así. Están en todas las plantas. El detalle está en <a href="games.htm">Los pasatiempos extra</a>.</p>
+<p>Las ventanas de las paredes son adorno: no se puede atravesarlas.</p>
+<h2>Efectos de sonido</h2>
+<p>Además de los objetos, las llaves, las puertas, las escaleras y los portales, también suena en el momento un efecto al chocar con una pared, al encontrar una puerta sin llave, en las trampas de pinchos, baba, hielo y oscuridad, y al llegar a la meta. Van por un camino distinto del tema en reproducción, así que el BGM sigue igual. También se pueden apagar desde «Visualización y cámara» del clic derecho.</p>
+<div class="tip"><span class="label">Consejo</span>
+<p>Si ha tocado demasiado el tempo o el tono y quiere volver atrás, use «Devolver el tempo y el tono a como estaban al abrir», en el clic derecho. Vuelve a los valores del momento en que se abrió el laberinto.</p>
+</div>
+<div class="note"><span class="label">Nota</span>
+<p>No se puede abrir a la vez que <a href="race.htm">Extra: carrera aérea</a> ni que <a href="tactics.htm">Táctica Raira X</a>. Si sale «No se pudo inicializar DirectX 11», pruebe a actualizar el controlador gráfico.</p>
+</div>
+<div class="related"><span class="label">Véase también</span><ul><li><a href="race.htm">Extra: carrera aérea</a></li><li><a href="tactics.htm">Táctica Raira X</a></li><li><a href="games.htm">Los pasatiempos extra</a></li><li><a href="tempo-pitch.htm">Cambiar el tempo y el tono</a></li><li><a href="eq.htm">Ecualizador y modelos de entorno</a></li><li><a href="help-buttons.htm">Guía del botón «?» en cada ventana</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Anterior: <a href="games.htm">Los pasatiempos extra</a></span>
+<span class="next">Siguiente: <a href="race.htm">Extra: carrera aérea</a> &#187;</span>
+<span class="up"><a href="index.htm">Contenido</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Reproductor «Raira» (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

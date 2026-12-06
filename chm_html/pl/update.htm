@@ -1,0 +1,68 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="pl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Sprawdzanie aktualizacji</title>
+<link rel="stylesheet" type="text/css" href="../css/help.css">
+</head>
+<body>
+
+<div class="topnav"><a href="index.htm">Spis treści</a></div>
+<div class="langbar"><a href="../ja/update.htm">日本語</a> &nbsp;|&nbsp; <a href="../en/update.htm">English</a> &nbsp;|&nbsp; <a href="../fr/update.htm">Français</a> &nbsp;|&nbsp; <a href="../it/update.htm">Italiano</a> &nbsp;|&nbsp; <a href="../es/update.htm">Español</a> &nbsp;|&nbsp; <a href="../ko/update.htm">한국어</a> &nbsp;|&nbsp; <a href="../zh/update.htm">中文</a> &nbsp;|&nbsp; <a href="../ar/update.htm">العربية</a> &nbsp;|&nbsp; <a href="../ru/update.htm">Русский</a> &nbsp;|&nbsp; <a href="../de/update.htm">Deutsch</a> &nbsp;|&nbsp; <a href="../pt/update.htm">Português</a> &nbsp;|&nbsp; <a href="../nl/update.htm">Nederlands</a> &nbsp;|&nbsp; <b>Polski</b> &nbsp;|&nbsp; <a href="../tr/update.htm">Türkçe</a></div>
+
+<h1>Sprawdzanie aktualizacji</h1>
+
+<p class="lead">Ten program przy uruchomieniu sprawdza, czy nie wyszła nowsza wersja. Gdy jest, wychodzi okno potwierdzenia. Gdy zostawisz włączone „Nie pytaj następnym razem”, od następnego uruchomienia nie pyta i używa wybranej strony (wkładać albo nie wkładać).</p>
+<h2>Kiedy sprawdza</h2>
+<ul>
+<li>Przy uruchomieniu. Gdy jest nowsza wersja, wychodzi okno potwierdzenia.</li>
+<li>W regularnych odstępach, gdy zostawisz program uruchomiony. To tylko powiadomienie. W trakcie grania samo nie podmienia.</li>
+<li>Gdy naciśniesz „Sprawdź aktualizację” w <a href="render.htm">Ustawieniach renderowania</a>. Włączenie albo wyłączenie „Nie pytaj następnym razem” nie ma tu znaczenia: gdy jest nowsza wersja, wychodzi to samo okno.</li>
+</ul>
+<h2>Okno potwierdzenia</h2>
+<p>Są Tak i Nie oraz pole „Nie pytaj następnym razem”. Pole jest od początku zaznaczone.</p>
+<ul>
+<li><b>Tak</b> wkłada nowszą wersję od razu. Gdy pole jest zaznaczone, przy następnym uruchomieniu włoży ją automatycznie, jeśli jest.</li>
+<li><b>Nie</b> tym razem nie wkłada. Gdy pole jest zaznaczone, przy następnym uruchomieniu też nie włoży.</li>
+<li>Gdy odznaczysz pole i wybierzesz Tak albo Nie, przy następnym uruchomieniu zapyta znowu.</li>
+</ul>
+<h2>Zmiana z ustawień renderowania</h2>
+<p>Na samym dole <a href="render.htm">Ustawień renderowania</a> da się w każdej chwili zmienić to samo.</p>
+<ul>
+<li><b>Nie pytaj następnym razem</b> — gdy odznaczysz, przy następnym uruchomieniu potwierdzenie wyjdzie znowu.</li>
+<li><b>Tak / Nie</b> — czy wkładać automatycznie, czy nie.</li>
+<li><b>Sprawdź aktualizację</b> od razu zagląda do oficjalnego ZIP. Gdy jest nowsza wersja, obok przycisku wychodzi „(jest aktualizacja)”.</li>
+</ul>
+<p>Przy okresowym sprawdzeniu w trakcie grania, nawet gdy „Nie pytaj następnym razem” jest włączone, samo nie wkłada. Podmiana w trakcie zatrzymałaby granie.</p>
+<p>ZIP brany przy automatycznej aktualizacji jest ten sam co <code>oggYSEDbgm09a_uni_avx2_VC2026.zip</code> na stronie dystrybucji. Gdy pobranie się uda, licznik pobrań po stronie witryny rośnie o 1. Nie rośnie jednak, gdy w ciągu poprzedniej 1 doby automatyczna aktualizacja już doliczyła raz.</p>
+<h2>Na co uważać przy aktualizacji</h2>
+<ul>
+<li>Zawartość folderu <code>Plugins</code>, którego używasz w <a href="kpi.htm">Dodawaniu formatów wtyczkami KPI</a>, zostaw tak jak jest.</li>
+<li><code>ffmpeg.exe</code> używany w <a href="live.htm">Transmisji na żywo</a> też zostaw w tym samym miejscu co plik wykonywalny.</li>
+<li>Nie kasuj <code>SongParams.dat</code>, w którym są ustawienia poszczególnych utworów. Są w nim BPM, tonacja i pozycja taktu.</li>
+</ul>
+<h2>Obsługiwany system</h2>
+<p>Obsługuje Windows 11 i nowsze.</p>
+<h2>Autor i miejsce dystrybucji</h2>
+<p>Copyright (C) PrePrayerPower Soft</p>
+<p>Miejsce dystrybucji to <code>https://ppp.oohara.jp/</code>.</p>
+<h2>Z czego korzystamy</h2>
+<ul>
+<li>FFT do analizatora widma: Copyright Takuya OOURA, 1996-2001</li>
+<li>Tabela pętli BGM Gurumin: zapożyczona z Pokan's Home Page (narzędzie konwersji archiwum danych Falcom, wer. 0.16b)</li>
+</ul>
+<div class="tip"><span class="label">Wskazówka</span>
+<p>Gdy w nowszej wersji nie wiadomo, gdzie leży dodana funkcja, najszybciej otworzyć przewodnik obsługi przyciskiem „?” na danym ekranie. Zobacz <a href="help-buttons.htm">Przewodnik „?” na każdym ekranie</a>.</p>
+</div>
+<div class="related"><span class="label">Zobacz też</span><ul><li><a href="help-buttons.htm">Przewodnik „?” na każdym ekranie</a></li><li><a href="tips.htm">Drobne wskazówki</a></li><li><a href="index.htm">Pomoc Rairy</a></li><li><a href="render.htm">Ustawienia renderowania</a></li><li><a href="kpi.htm">Dodawanie formatów wtyczkami KPI</a></li></ul></div>
+
+<div class="botnav">
+<span class="prev">&#171; Wstecz: <a href="tips.htm">Drobne wskazówki</a></span>
+<span class="up"><a href="index.htm">Spis treści</a></span>
+<div class="clear"></div>
+</div>
+
+<div class="foot">Odtwarzacz „Raira” (oggYSEDbgm) — PrePrayerPower Soft</div>
+
+</body>
+</html>

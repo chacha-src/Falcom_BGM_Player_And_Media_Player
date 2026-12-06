@@ -19,7 +19,7 @@ extern CString ext[][300];
 extern BYTE kvar[][300];
 extern BYTE kpiarch[];
 
-enum { KE_MAX_PLUG = 400, KE_MAX_EXT = 299, KE_CACHE_VER = 6 };
+enum { KE_MAX_PLUG = 400, KE_MAX_EXT = 299, KE_CACHE_VER = 7 };
 
 struct KeFileFp {
 	ULONGLONG size;
@@ -93,6 +93,35 @@ static int KeIsHiddenOggDir(const wchar_t* name)
 	return (name && name[0] == L'.') ? 1 : 0;
 }
 
+/* 台帳指紋は「列挙対象のプラグイン本体」だけ。
+   更新 oxz が上書きする d3dcompiler_47.dll や、サイレント更新が触る補助 DLL
+   （kbzlib / PMDWin 等）を混ぜると、本体更新のたびにキャッシュが外れ
+   全 KPI の LoadLibrary が走る。 */
+static int KeIsFingerprintPluginFile(const wchar_t* name)
+{
+	if (!name || !name[0]) return 0;
+	const size_t n = wcslen(name);
+	if (n < 5) return 0;
+	if (_wcsicmp(name + n - 4, L".kpi") == 0) return 1;
+	if (_wcsicmp(name + n - 4, L".dll") != 0) return 0;
+	if (_wcsnicmp(name, L"d3dcompiler", 11) == 0) return 0;
+	if (_wcsnicmp(name, L"vcruntime", 9) == 0) return 0;
+	if (_wcsnicmp(name, L"msvcp", 5) == 0) return 0;
+	if (_wcsnicmp(name, L"msvcr", 5) == 0) return 0;
+	if (_wcsicmp(name, L"ucrtbase.dll") == 0) return 0;
+	wchar_t lower[260];
+	if (n >= _countof(lower)) return 0;
+	for (size_t i = 0; i <= n; i++) {
+		wchar_t c = name[i];
+		if (c >= L'A' && c <= L'Z') c = (wchar_t)(c - L'A' + L'a');
+		lower[i] = c;
+	}
+	if (wcsncmp(lower, L"in_", 3) == 0) return 1;
+	if (wcsncmp(lower, L"xmp-", 4) == 0) return 1;
+	if (wcsstr(lower, L"aimp")) return 1;
+	return 0;
+}
+
 static void KeCollectPluginFilesRecursive(const std::wstring& dir, std::vector<KeFileFp>& out)
 {
 	std::wstring pat = dir;
@@ -111,13 +140,7 @@ static void KeCollectPluginFilesRecursive(const std::wstring& dir, std::vector<K
 			KeCollectPluginFilesRecursive(full, out);
 			continue;
 		}
-		const size_t n = wcslen(fd.cFileName);
-		if (n < 5) continue;
-		const int isKpi = (_wcsicmp(fd.cFileName + n - 4, L".kpi") == 0);
-		const int isDll = (_wcsicmp(fd.cFileName + n - 4, L".dll") == 0);
-		if (!isKpi && !isDll) continue;
-		// 指紋計算に DLL 候補判定を含めず、FindNextFileW が既に返したサイズ・更新日を直接使用
-		// （ファイルごとの余計な GetFileAttributesExW や PE ヘッダー読み取りを完全に排除）
+		if (!KeIsFingerprintPluginFile(fd.cFileName)) continue;
 		KeFileFp fp;
 		fp.path = full;
 		KeNormPath(fp.path);
@@ -175,6 +198,33 @@ struct KePreloadState {
 };
 
 static KePreloadState s_kePreload = { SRWLOCK_INIT, NULL, 0, L"", 0, FALSE, FALSE, {} };
+static HANDLE s_keEnumDone = NULL;
+
+static HANDLE KeEnumDoneEvent()
+{
+	HANDLE h = (HANDLE)InterlockedCompareExchangePointer((PVOID*)&s_keEnumDone, NULL, NULL);
+	if (h) return h;
+	HANDLE created = CreateEventW(NULL, TRUE, FALSE, NULL);
+	if (!created) return NULL;
+	HANDLE old = (HANDLE)InterlockedCompareExchangePointer((PVOID*)&s_keEnumDone, created, NULL);
+	if (old) {
+		CloseHandle(created);
+		return old;
+	}
+	return created;
+}
+
+void KpiEnumCache_NotifyEnumFinished(void)
+{
+	HANDLE h = KeEnumDoneEvent();
+	if (h) SetEvent(h);
+}
+
+void KpiEnumCache_WaitEnumFinished(DWORD timeoutMs)
+{
+	HANDLE h = KeEnumDoneEvent();
+	if (h) WaitForSingleObject(h, timeoutMs);
+}
 
 static int KeRead(HANDLE h, void* p, DWORD n);
 static ULONGLONG KeQuickFingerprint(LPCTSTR rootDir);
