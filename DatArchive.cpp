@@ -13,8 +13,16 @@ enum {
 
 static const DWORD DATARC_MAGIC = 0x4144594Fu; // 'OYDA'
 static const DWORD DATARC_VER = 1;
+#if defined(RAIRAXX_APP)
+static const TCHAR DATARC_NAME_W[] = _T("RairaXX.dat");
+static const TCHAR DATARC_STAGE_SUB[] = _T("RairaXX_stage");
+#elif defined(RAIRAX_APP)
+static const TCHAR DATARC_NAME_W[] = _T("RairaX.dat");
+static const TCHAR DATARC_STAGE_SUB[] = _T("RairaX_stage");
+#else
 static const TCHAR DATARC_NAME_W[] = _T("oggYSEDbgm_uni_avx2.dat");
 static const TCHAR DATARC_STAGE_SUB[] = _T("oggYSED_uni_avx2_stage");
+#endif
 
 #pragma pack(push, 1)
 struct DatArcFileHdr {
@@ -120,6 +128,17 @@ static BOOL DatArc_IsPackableLeaf(LPCTSTR leaf)
 	if (len < 5) return FALSE;
 	if (_tcsicmp(leaf + len - 4, _T(".dat")) != 0) return FALSE;
 
+#if defined(RAIRAXX_APP)
+	/* らいらX とプレイヤーのばら .dat は集めない。同じフォルダに置いても消さない。 */
+	if (_tcsicmp(leaf, UserDatNameW()) == 0) return TRUE;
+	if (_tcsnicmp(leaf, _T("RairaXX_"), 8) == 0) return TRUE;
+	return FALSE;
+#elif defined(RAIRAX_APP)
+	/* プレイヤーのばら .dat は集めない。同じフォルダに置いても消さない。 */
+	if (_tcsicmp(leaf, UserDatNameW()) == 0) return TRUE;
+	if (_tcsnicmp(leaf, _T("RairaX_"), 7) == 0) return TRUE;
+	return FALSE;
+#else
 	if (_tcsicmp(leaf, _T("oggYSEDbgmu.dat")) == 0) return TRUE;
 	if (_tcsicmp(leaf, _T("oggYSEDbgm.dat")) == 0) return TRUE;
 	if (_tcsicmp(leaf, _T("fmmon_geom.dat")) == 0) return TRUE;
@@ -132,6 +151,7 @@ static BOOL DatArc_IsPackableLeaf(LPCTSTR leaf)
 		if (leaf[8] >= _T('0') && leaf[8] <= _T('9')) return TRUE;
 	}
 	return FALSE;
+#endif
 }
 
 static int DatArc_FindIndex(LPCTSTR leaf)

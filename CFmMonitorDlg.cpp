@@ -1985,8 +1985,8 @@ int CFmMonitorDlg::PreferOpnaShell() const
 }
 
 /* CEmu identity / dump.titleSjis ("PC-88  OPNA", "X68000  OPM", …).
-   可聴より dump が先行する量は機種で違う。PC-98 は 950ms で一致するが、
-   サンプル同期の Z80 系 (PC-88/X1/FM-7) は同じ値だと鍵盤が遅れる。 */
+   CLOCK_DUMP は dump.curSample からこのラグを引く。PC-98/PC-88 と同じ
+   再生キューなので X1/FM-7 も 950ms。550 だと鍵盤が約 400ms 先行する。 */
 static int FmPlayCemuPlatLagMs(const char* id)
 {
 	if (!id || !id[0]) return -1;
@@ -2002,9 +2002,9 @@ static int FmPlayCemuPlatLagMs(const char* id)
 		|| _stricmp(tok, "PC80SR") == 0)
 		return 950; /* 550 だと表示が ~100ms 先行 */
 	if (_stricmp(tok, "X1") == 0)
-		return 550;
+		return 950;
 	if (_stricmp(tok, "FM-7") == 0 || _stricmp(tok, "FM7") == 0)
-		return 550;
+		return 950;
 	if (_stricmp(tok, "MSX") == 0)
 		return 600;
 	if (_stricmp(tok, "FM") == 0 && strstr(id, "Towns"))
@@ -2024,6 +2024,8 @@ static int FmPlayCemuPlatLagMs(const char* id)
 	/* titleSjis 全文フォールバック（空白無しの古いラベル等） */
 	if (strstr(id, "PC-98") || strstr(id, "PC/AT")) return 950;
 	if (strstr(id, "PC-88") || strstr(id, "PC-80")) return 950;
+	if (strstr(id, "X1")) return 950;
+	if (strstr(id, "FM-7") || strstr(id, "FM7")) return 950;
 	if (strstr(id, "X68000") || strstr(id, "X68k")) return 700;
 	if (strstr(id, "FM Towns")) return 650;
 	return -1;
@@ -2255,7 +2257,7 @@ void CFmMonitorDlg::OnClose()
 	m_userClosing = 1;
 	savedata.fmmonwindow = 0;
 	PersistGeom();
-	DatArc_InvalidateLeaf(L"oggYSEDbgmu.dat");
+	DatArc_InvalidateLeaf(UserDatNameW());
 	OggPersistSaveDatNow();
 	ShowWindow(SW_HIDE);
 	DestroyWindow();

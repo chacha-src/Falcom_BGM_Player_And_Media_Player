@@ -952,7 +952,7 @@ static void KpiPersistSavedata()
 {
 	CString ss = DatArc_Path(
 #if _UNICODE
-		L"oggYSEDbgmu.dat"
+		UserDatNameW()
 #else
 		"oggYSEDbgm.dat"
 #endif
@@ -962,7 +962,7 @@ static void KpiPersistSavedata()
 		ab.Write(&savedata, sizeof(save));
 		ab.Close();
 #if _UNICODE
-		DatArc_Commit(L"oggYSEDbgmu.dat");
+		DatArc_Commit(UserDatNameW());
 #else
 		DatArc_Commit("oggYSEDbgm.dat");
 #endif

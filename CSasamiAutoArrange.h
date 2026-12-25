@@ -225,6 +225,12 @@ struct ScAutoArrangeOpt {
 	/* 矢印。1本は直列、同じ元から複数本は同時ミックス。循環した先は鳴らさない。 */
 	ScSecLink secLinks[64];
 	uint8_t secLinkN;
+	/* --- v4 --- Ch1 既存メロディ専用アレンジ（対象パートに Ch1 をチェックしたときに作動） */
+	int melHarmMode;   /* 0:なし 1:スタイル自動 2:下3度 3:上3度 4:下6度 5:3声コーラス 6:強拍・長音だけ */
+	int melOctMode;    /* 0:なし 1:強拍・長音+1oct 2:全音+1oct 3:全音-1oct 4:上下octサンド 5:サビ/後半+1oct */
+	int melOrnMode;    /* 0:なし 1:しゃくり(前打音) 2:装飾+経過音+モルデント 3:フェイク/艶グリス 4:トリル+じゃらん */
+	int melRhythmFit;  /* 0:原曲リズム維持 1:スタイルリズムへ合わせる(16ビート/スウィング/シンコペ等) */
+	int melHarmChMode; /* 0:Ch1に直接重ねる 1:別ch(ハモリch)へ分離 2:Ch1＋別ch両方で分厚く */
 };
 
 struct ScAutoArrangeResult {

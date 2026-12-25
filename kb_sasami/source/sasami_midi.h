@@ -5,7 +5,7 @@
 static const int SASAMI_PPQN = 48;
 static const unsigned SASAMI_DEFAULT_T = 13000;
 static const uint32_t SASAMI_MAX_TICKS = 200000;
-enum { SASAMI_MAX_SMF = 2 * 1024 * 1024 };
+enum { SASAMI_MAX_SMF = 16 * 1024 * 1024 };
 
 // gsBankLsb: GS/88 系の初期 CC32 (1=55, 2=88, 3=88Pro, 4=8820)。0=付けない。
 // out must have room for SASAMI_MAX_SMF (or outCap). *outSize set on success.

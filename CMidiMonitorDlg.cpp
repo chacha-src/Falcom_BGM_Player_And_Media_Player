@@ -1639,6 +1639,7 @@ CMidiMonitorDlg::CMidiMonitorDlg(CWnd* pParent)
 	, m_fontDpi(0), m_fontH(0)
 	, m_ev(NULL), m_evCount(0), m_evPos(0), m_hadNote(0), m_hearPlayb(-1), m_barPlayb(-1), m_sx(NULL), m_sxBytes(0)
 	, m_division(480), m_sampleRate(44100), m_loopStartSample(0), m_loopEndSample(0), m_loopRewindPend(0), m_lastPlayb(-1)
+	, m_playGen(0)
 	, m_usecQn(500000), m_tsNum(4), m_tsDen(4), m_keySf(0), m_keyMin(0), m_transpose(0)
 	, m_sysMode(0), m_revType(4), m_choType(2), m_varType(0), m_revPacked(0), m_choPacked(0), m_varPacked(0), m_varConn(1), m_ins1(0), m_ins2(0), m_ins3(0), m_ins4(0), m_dlyType(0)
 	, m_noteCount(0), m_masterVol(100)
@@ -1840,6 +1841,41 @@ static int FmMidiLiveDumpWantsFm()
 	return want;
 }
 
+/* ライブ MPU がいまの再生を握っているか。残った live フラグだけで
+   通常 .mid の SMF dump を捨てない。 */
+static int MmCemuLiveOwnsPlayback()
+{
+	if (!CEmuMidiLiveActive())
+		return 0;
+	wchar_t liveMid[520];
+	liveMid[0] = 0;
+	CEmuMidiLiveMidPath(liveMid, 520);
+	if (!liveMid[0])
+		return 1;
+	if (filen.IsEmpty())
+		return 1;
+	if (_wcsicmp(filen, liveMid) == 0)
+		return 1;
+	wchar_t mid[520];
+	mid[0] = 0;
+	wchar_t hints[8][128];
+	int hc = 0;
+	if (VstResolvePlayPath(filen, mid, 520, hints, 8, &hc) && mid[0]
+		&& _wcsicmp(mid, liveMid) == 0)
+		return 1;
+	return 0;
+}
+
+static LONG MmWantPlayGeneration()
+{
+#ifdef KBSASAMI_HOST_BUILD
+	return 0;
+#else
+	extern volatile LONG g_playGeneration;
+	return g_playGeneration;
+#endif
+}
+
 static int FmMidiWantFmView(int sticky)
 {
 	extern int mode;
@@ -1851,6 +1887,19 @@ static int FmMidiWantFmView(int sticky)
 	(void)sticky;
 	return KbsHostMonIsFm() ? 1 : 0;
 #endif
+	/* いまの曲が MIDI なら、直前の CEmu / FM dump より MIDI 面を優先する。
+	   CEmu MIDI ライブは mode が MODE_CEMU のままでもパート鍵盤へ。
+	   CEmu のあと .mid を鳴らすと、残った MODE_CEMU / dump で FM 面に張り付いていた。 */
+	if (MmCemuLiveOwnsPlayback())
+		return 0;
+	if (!filen.IsEmpty() && (VstIsMidiExt(filen) || VstIsProjectExt(filen))
+		&& !FmMidiPlayPathLooksChip())
+		return 0;
+	{
+		const int dmMidi = (g_openDecoderMode != INT_MIN) ? g_openDecoderMode : mode;
+		if (IsVstMidiPlayMode(mode) || IsVstMidiPlayMode(dmMidi))
+			return 0;
+	}
 	/* dump が MSX/OPM/チップなら、mode や sticky に関係なく FM 子へ。
 	   KSS は kbmsxplug が live.opna を書いていても MIDI 16ch「?」のまま見えていた。 */
 	if (FmMidiLiveDumpWantsFm() || FmMidiPlayPathLooksChip())
@@ -1876,14 +1925,6 @@ static int FmMidiWantFmView(int sticky)
 			return 1;
 		if (dm == -3 || mode == -3)
 			return 1;
-	}
-	if (CEmuMidiLiveActive())
-		return 0;
-	if (IsVstMidiPlayMode(mode) || IsVstMidiPlayMode(dm))
-		return 0;
-	if (!filen.IsEmpty()) {
-		if (VstIsMidiExt(filen) || VstIsProjectExt(filen))
-			return 0;
 	}
 	return sticky ? 1 : 0;
 }
@@ -1964,7 +2005,12 @@ void CMidiMonitorDlg::SyncFmMidiView()
 	const int vis = (hFm && ::IsWindow(hFm) && m_fm->IsWindowVisible()) ? 1 : 0;
 	if (want == m_fmView && ((want && vis) || (!want && !vis)))
 		return;
+	const int wasFm = m_fmView;
 	m_fmView = want;
+	/* FM 面のあいだ MIDI の SMF / カーソルは止まる。戻った直後に前曲の
+	   終端カーソルのまま dump すると先頭が無視されてモニタが止まる。 */
+	if (wasFm && !want)
+		ResetPlaybackState();
 	if (want && !(hFm && ::IsWindow(hFm))) {
 		m_fmView = 0;
 		MmInvalidateBody(this);
@@ -2310,6 +2356,9 @@ void CMidiMonitorDlg::UnloadMidi()
 	m_loopStartSample = 0;
 	m_loopEndSample = 0;
 	m_loopRewindPend = 0;
+	m_lastPlayb = -1;
+	m_hearPlayb = -1;
+	m_barPlayb = -1;
 	m_loadedPath[0] = 0;
 	m_titleBuf[0] = 0;
 	m_copyBuf[0] = 0;
@@ -3262,8 +3311,10 @@ void CMidiMonitorDlg::LoadCurrentMidi()
 		&& _wcsicmp(src, s_fxKeep.path) != 0)
 		s_fxKeep.valid = 0;
 	const int wantSr = MmWantMonitorSampleRate();
+	const LONG wantGen = MmWantPlayGeneration();
 	if (src && src[0] && m_sourcePath[0] && _wcsicmp(src, m_sourcePath) == 0
-		&& m_loadedPath[0] && m_ev && m_evCount > 0 && m_sampleRate == wantSr)
+		&& m_loadedPath[0] && m_ev && m_evCount > 0 && m_sampleRate == wantSr
+		&& m_playGen == wantGen)
 		return;
 
 	wchar_t mid[520];
@@ -3286,11 +3337,13 @@ void CMidiMonitorDlg::LoadCurrentMidi()
 		MmCopyW(m_sourcePath, 520, src);
 	else
 		m_sourcePath[0] = 0;
-	if (_wcsicmp(m_loadedPath, mid) == 0 && m_sampleRate == MmWantMonitorSampleRate())
+	if (_wcsicmp(m_loadedPath, mid) == 0 && m_sampleRate == MmWantMonitorSampleRate()
+		&& m_ev && m_evCount > 0 && m_playGen == wantGen)
 		return;
 
 	UnloadMidi();
 	ResetParts();
+	m_playGen = wantGen;
 	// SMF でなくてもパスを覚える。空のままだと次のタイマーで Unload が heard を消し、
 	// ライブ行がノート中だけ点いて note-off で灰色に戻る。
 	MmCopyW(m_loadedPath, 520, mid);
@@ -4076,7 +4129,7 @@ void CMidiMonitorDlg::SyncFromPlayback()
 		/* ライブ MPU はプログラムと CC がタップに一度しか来ず、スタブ SMF には無い。
 		   ここでパートを消すと曲の残り全部が初期ピアノに戻る。巻き戻すのは SMF カーソルだけ。
 		   ループ折り返しで ResetParts すると GS リセットから再適用され、モニタ全体が点滅する。 */
-		if (!CEmuMidiLiveActive()) {
+		if (!MmCemuLiveOwnsPlayback()) {
 			const int rawBack = (m_lastPlayb >= 0 && pbRaw < m_lastPlayb) ? 1 : 0;
 			const int heardBack = (m_hearPlayb >= 0 && pbHeard < m_hearPlayb) ? 1 : 0;
 			int loopWrap = 0;
@@ -4137,16 +4190,17 @@ void CMidiMonitorDlg::SyncFromPlayback()
 				   0.5 秒を超える巻き戻しは再演奏／シーク。カーソルを残すと頭数秒が消える。 */
 				extern int playy;
 				const int srJ = (m_sampleRate > 0) ? m_sampleRate : 44100;
-#ifdef KBSASAMI_HOST_BUILD
 				const __int64 back = (m_lastPlayb >= 0) ? (m_lastPlayb - pbRaw) : 0;
+				/* 0.5 秒を超える巻き戻しは再演奏／曲切替。再生中でもカーソルを
+				   残すと先頭 dump が無視され、モニタが終端で止まったままになる。
+				   再生中の 0 はフォーカス切替の取り損ねもあるが、そのときは
+				   頭から吐き直す方が終端で固まるよりよい。 */
 				if (back > (__int64)srJ / 2) {
 					ResetParts();
 					m_evPos = 0;
 					m_hadNote = 0;
 					m_fxKeepPend = 1;
-				} else
-#endif
-				if (playy == 0 && pbRaw < (__int64)srJ / 5 && m_lastPlayb > (__int64)srJ) {
+				} else if (playy == 0 && pbRaw < (__int64)srJ / 5 && m_lastPlayb > (__int64)srJ) {
 					ResetParts();
 					m_evPos = 0;
 					m_hadNote = 0;
@@ -4162,9 +4216,9 @@ void CMidiMonitorDlg::SyncFromPlayback()
 	/* 小節・tick も鍵盤と同じ可聴位置。デコード先頭だとモニタだけ先行する。 */
 	m_barPlayb = pbHeard;
 
-	if (CEmuMidiLiveActive()) {
+	if (MmCemuLiveOwnsPlayback()) {
 		/* スタブ SMF の CC/SysEx を鍵盤に重ねるとライブ注入と点滅する。
-		   音符・バンクは DrainLiveTap。 */
+		   音符・バンクは DrainLiveTap。通常 .mid では残った live を見ない。 */
 		UpdateNoteMeter();
 		UpdatePlayPos();
 		return;
@@ -5655,7 +5709,7 @@ void CMidiMonitorDlg::DrainLiveTap()
 	/* CEmu ライブ MPU は聞こえたフレームでタップを刻む。VST 先読みはスピーカーより秒単位で先行するので、
 	   レンダ時刻ではなく再生カーソルまでタップを遅らせる。 */
 	__int64 nowFrame = -1;
-	if (CEmuMidiLiveActive())
+	if (MmCemuLiveOwnsPlayback())
 		nowFrame = OggGetCemuLiveHeardFrames();
 	/* UART は GS Reset → PC。SysEx を後にすると ResetPartsBank が
 	   同じドレインの C0 を Piano 1 に戻す（vg2 モニタ全滅）。 */
@@ -6593,6 +6647,7 @@ void CMidiMonitorDlg::DetachForDestroy()
 
 void CMidiMonitorDlg::ResetPlaybackState()
 {
+	UnloadMidi();
 	ResetParts();
 	memset(m_pcAudioOn, 0, sizeof(m_pcAudioOn));
 	m_lastPlayb = -1;
@@ -6604,7 +6659,10 @@ void CMidiMonitorDlg::ResetPlaybackState()
 	m_visLastMs = 0;
 	m_evPos = 0;
 	m_hadNote = 0;
+	m_playGen = 0;
 	m_loadedPath[0] = 0;
+	m_sourcePath[0] = 0;
+	m_fxKeepPend = 0;
 	if (::IsWindow(m_hWnd))
 		MmInvalidateBody(this);
 }
@@ -6723,7 +6781,7 @@ void CMidiMonitorDlg::IdlePulse()
 	if (fg)
 		::GetWindowThreadProcessId(fg, &fgPid);
 	const int ours = (fgPid == GetCurrentProcessId()) ? 1 : 0;
-	const int live = CEmuMidiLiveActive() ? 1 : 0;
+	const int live = MmCemuLiveOwnsPlayback() ? 1 : 0;
 	/* 前面でも 4ms 強制 UpdateWindow は FM モニタの鍵盤と UI スレッドを奪い合う。
 	   同時表示中は 16ms に落とし、描画は WM_PAINT に任せる。
 	   ライブ MPU は timerp だけで足りる。4ms IdlePulse が点滅の主因。 */

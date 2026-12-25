@@ -39,4 +39,7 @@ private:
 	unsigned wdMotion_;
 	unsigned wdReplays_;
 	int wdEverActive_;
+	/* bootcs の 1s settle 直後。曲切替でここへ戻さないと INT7F が演奏中ドライバに届かない。 */
+	int haveIdle_;
+	uint16_t idleCs_, idleIp_, idleSs_, idleSp_, idleFlags_, idleDs_, idleEs_;
 };

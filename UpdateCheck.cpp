@@ -8,6 +8,7 @@
 #include "Render.h"
 #include "CCustomControl.h"
 #include "CCustomPopupMenu.h"
+#include "DatArchive.h"
 #include <wininet.h>
 #include <ShlObj.h>
 #include <ctime>
@@ -3697,6 +3698,39 @@ static CString TacFormatBgmReceiveText(const wchar_t* title, int pct)
 
 static const wchar_t* TacBgmModeTitle(bool isHires)
 {
+#ifdef RAIRAXX_APP
+	return isHires
+		? LL14(
+			L"タクティクス「らいらXX - シクロネーションムートス-リアダクト」のハイレゾ曲",
+			L"hi-res music for Tactics \"Raira XX - Cyclonation Mootos-Reduct\"",
+			L"les musiques hi-res de Tactique « Raira XX - Cyclonation Mootos-Réduit »",
+			L"le musiche hi-res di Tattica \"Raira XX - Cyclonation Mootos-Ridotto\"",
+			L"la música hi-res de Tácticas \"Raira XX - Cyclonation Mootos-Reducido\"",
+			L"택틱스 「라이라 XX - 사이클로네이션 무토스-리덕트」 하이레조 곡",
+			L"战棋「莱拉XX - 环旋穆托斯-约化」的高解析曲目",
+			L"موسيقى تكتيك \"رايرا XX - سيكلونيشن موتوس-ريدكت\" عالية الدقة",
+			L"музыку высокого разрешения Тактики «Райра XX - Циклонейшн Мутос-Редукт»",
+			L"Hi-Res-Musik für Taktik „Raira XX - Cyclonation Mootos-Redukt“",
+			L"músicas hi-res de Táticas \"Raira XX - Cyclonation Mootos-Reducido\"",
+			L"hi-resmuziek van Tactiek \"Raira XX - Cyclonation Mootos-Gereduceerd\"",
+			L"muzykę hi-res Taktyki „Raira XX - Cyclonation Mootos-Redukt”",
+			L"Taktik \"Raira XX - Cyclonation Mootos-İndirgenmiş\" hi-res müzikleri")
+		: LL14(
+			L"タクティクス「らいらXX - シクロネーションムートス-リアダクト」の曲",
+			L"music for Tactics \"Raira XX - Cyclonation Mootos-Reduct\"",
+			L"les musiques de Tactique « Raira XX - Cyclonation Mootos-Réduit »",
+			L"le musiche di Tattica \"Raira XX - Cyclonation Mootos-Ridotto\"",
+			L"la música de Tácticas \"Raira XX - Cyclonation Mootos-Reducido\"",
+			L"택틱스 「라이라 XX - 사이클로네이션 무토스-리덕트」 곡",
+			L"战棋「莱拉XX - 环旋穆托斯-约化」曲目",
+			L"موسيقى تكتيك \"رايرا XX - سيكلونيشن موتوس-ريدكت\"",
+			L"музыку Тактики «Райра XX - Циклонейшн Мутос-Редукт»",
+			L"Musik für Taktik „Raira XX - Cyclonation Mootos-Redukt“",
+			L"músicas de Táticas \"Raira XX - Cyclonation Mootos-Reducido\"",
+			L"muziek van Tactiek \"Raira XX - Cyclonation Mootos-Gereduceerd\"",
+			L"muzykę Taktyki „Raira XX - Cyclonation Mootos-Redukt”",
+			L"Taktik \"Raira XX - Cyclonation Mootos-İndirgenmiş\" müzikleri");
+#else
 	return isHires
 		? LL14(
 			L"タクティクス「らいらX-シクロネーションムートス-」のハイレゾ曲",
@@ -3728,6 +3762,7 @@ static const wchar_t* TacBgmModeTitle(bool isHires)
 			L"muziek van Tactiek \"Raira X - Cyclonation Mootos -\"",
 			L"muzykę Taktyki „Raira X - Cyclonation Mootos -”",
 			L"Taktik \"Raira X - Cyclonation Mootos -\" müzikleri");
+#endif
 }
 
 static void PlaceExtractedTacBgmRecursive(
@@ -5049,6 +5084,23 @@ bool BonusImagesLocal(int kind)
 
 static const wchar_t* TacticsCombinedTitle()
 {
+#ifdef RAIRAXX_APP
+	return LL14(
+		L"タクティクス「らいらXX - シクロネーションムートス-リアダクト」のデータ・BGM",
+		L"Tactics \"Raira XX - Cyclonation Mootos-Reduct\" data & BGM",
+		L"données et BGM de Tactique « Raira XX - Cyclonation Mootos-Réduit »",
+		L"dati e BGM di Tattica \"Raira XX - Cyclonation Mootos-Ridotto\"",
+		L"datos y BGM de Tácticas \"Raira XX - Cyclonation Mootos-Reducido\"",
+		L"택틱스 「라이라 XX - 사이클로네이션 무토스-리덕트」 데이터 및 BGM",
+		L"战棋「莱拉XX - 环旋穆托斯-约化」的数据与BGM",
+		L"بيانات وموسيقى تكتيك \"رايرا XX - سيكلونيشن موتوس-ريدكت\"",
+		L"данные и музыку Тактики «Райра XX - Циклонейшн Мутоス-Редукт»",
+		L"Daten & BGM für Taktik „Raira XX - Cyclonation Mootos-Redukt“",
+		L"dados e BGM de Táticas \"Raira XX - Cyclonation Mootos-Reduzido\"",
+		L"gegevens en BGM van Tactiek \"Raira XX - Cyclonation Mootos-Gereduceerd\"",
+		L"dane i BGM Taktyki „Raira XX - Cyclonation Mootos-Redukt”",
+		L"Taktik \"Raira XX - Cyclonation Mootos-İndirgenmiş\" verileri ve BGM");
+#else
 	return LL14(
 		L"タクティクス「らいらX-シクロネーションムートス-」のデータ・BGM",
 		L"Tactics \"Raira X - Cyclonation Mootos -\" data & BGM",
@@ -5058,12 +5110,13 @@ static const wchar_t* TacticsCombinedTitle()
 		L"택틱스 「라이라 X-사이클로네이션 무토스-」 데이터 및 BGM",
 		L"战棋「莱拉X-环旋穆托斯-」的数据与BGM",
 		L"بيانات وموسيقى تكتيك \"رايرا X - سيكلونيشن موتوس -\"",
-		L"данные и музыку Тактики «Райра X - Циклонейшн Мутос -»",
+		L"данные и музыку Тактики «Райра X - Циклонейшн Муто스 -»",
 		L"Daten & BGM für Taktik „Raira X - Cyclonation Mootos -“",
 		L"dados e BGM de Táticas \"Raira X - Cyclonation Mootos -\"",
 		L"gegevens en BGM van Tactiek \"Raira X - Cyclonation Mootos -\"",
 		L"dane i BGM Taktyki „Raira X - Cyclonation Mootos -”",
 		L"Taktik \"Raira X - Cyclonation Mootos -\" verileri ve BGM");
+#endif
 }
 
 // タクティクス専用: 単一進捗窓の中でアセットと BGM を並列 HEAD 確認＆並列ダウンロード＆展開する
@@ -5575,6 +5628,23 @@ bool EnsureBonusImages(int kind)
 			L"dane Sky Racing „Shurizangvelg”",
 			L"Gökyüzü Yarışı \"Shurizangvelg\" verileri");
 	else if (kind == 2)
+#ifdef RAIRAXX_APP
+		title = LL14(
+			L"タクティクス「らいらXX - シクロネーションムートス-リアダクト」のデータ",
+			L"Tactics \"Raira XX - Cyclonation Mootos-Reduct\" data",
+			L"données de Tactique « Raira XX - Cyclonation Mootos-Réduit »",
+			L"dati di Tattica \"Raira XX - Cyclonation Mootos-Ridotto\"",
+			L"datos de Tácticas \"Raira XX - Cyclonation Mootos-Reducido\"",
+			L"택틱스 「라이라 XX - 사이클로네이션 무토스-리덕트」 데이터",
+			L"战棋「莱拉XX - 环旋穆托斯-约化」数据",
+			L"بيانات تكتيك \"رايرا XX - سيكلونيشن موتوس-ريدكت\"",
+			L"данные Тактики «Райра XX - Ци클로нейшн Мутос-Редукт»",
+			L"Daten für Taktik „Raira XX - Cyclonation Mootos-Redukt“",
+			L"dados de Táticas \"Raira XX - Cyclonation Mootos-Reduzido\"",
+			L"gegevens van Tactiek \"Raira XX - Cyclonation Mootos-Gereduceerd\"",
+			L"dane Taktyki „Raira XX - Cyclonation Mootos-Redukt”",
+			L"Taktik \"Raira XX - Cyclonation Mootos-İndirgenmiş\" verileri");
+#else
 		title = LL14(
 			L"タクティクス「らいらX-シクロネーションムートス-」のデータ",
 			L"Tactics \"Raira X - Cyclonation Mootos -\" data",
@@ -5584,12 +5654,13 @@ bool EnsureBonusImages(int kind)
 			L"택틱스 「라이라 X-사이클로네이션 무토스-」 데이터",
 			L"战棋「莱拉X-环旋穆托斯-」数据",
 			L"بيانات تكتيك \"رايرا X - سيكلونيشن موتوس -\"",
-			L"данные Тактики «Райра X - Циклонейшн Мутос -»",
+			L"данные Тактики «Райра X - Циклонейшн Мутоス -»",
 			L"Daten für Taktik „Raira X - Cyclonation Mootos -“",
 			L"dados de Táticas \"Raira X - Cyclonation Mootos -\"",
 			L"gegevens van Tactiek \"Raira X - Cyclonation Mootos -\"",
 			L"dane Taktyki „Raira X - Cyclonation Mootos -”",
 			L"Taktik \"Raira X - Cyclonation Mootos -\" verileri");
+#endif
 
 	static bool s_bonusChecked[3] = { false, false, false };
 
@@ -5715,4 +5786,272 @@ bool EnsureBonusImages(int kind)
 	BonusWriteUtc(utcPath, remote);
 	s_bonusChecked[kind] = true;
 	return true;
+}
+
+void RunRairaStartupUpdateCheck()
+{
+#ifndef RAIRAX_APP
+	return;
+#else
+	extern save savedata;
+
+	DWORD dwFlags = 0;
+	if (!InternetGetConnectedState(&dwFlags, 0))
+		return;
+
+	const time_t exeTime = GetExecutableModificationTimeUtc();
+	if (exeTime == 0)
+		return;
+	if (UpdateAttemptStillFailed(exeTime))
+		return;
+
+#ifdef RAIRAXX_APP
+	static const TCHAR* kUrlA = _T("https://ppp.oohara.jp/download/RairaXXexe.oxz");
+	static const TCHAR* kUrlB = _T("https://ppp.oohara.jp/download/rairaXXexe.oxz");
+	static const TCHAR* kExeName = _T("RairaXX.exe");
+#else
+	static const TCHAR* kUrlA = _T("https://ppp.oohara.jp/download/RairaXexe.oxz");
+	static const TCHAR* kUrlB = _T("https://ppp.oohara.jp/download/rairaXexe.oxz");
+	static const TCHAR* kExeName = _T("RairaX.exe");
+#endif
+
+	UpdateBusyShowCheck();
+
+	HttpHeadItem heads[2] = {};
+	wcscpy_s(heads[0].url, kUrlA);
+	wcscpy_s(heads[1].url, kUrlB);
+	HttpHeadBatchQuery(heads, 2, 2, 5000, false);
+
+	int pick = -1;
+	for (int i = 0; i < 2; ++i) {
+		if (heads[i].lastModified <= 0)
+			continue;
+		if (heads[i].contentLength > 0 && heads[i].contentLength < UPDATE_ZIP_MIN_BYTES)
+			continue;
+		if (pick < 0 || heads[i].lastModified > heads[pick].lastModified)
+			pick = i;
+	}
+	if (pick < 0 || heads[pick].lastModified <= exeTime + 120) {
+		UpdateBusyClose();
+		return;
+	}
+
+	const CString updateUrl(heads[pick].url);
+	const time_t serverTime = heads[pick].lastModified;
+
+	TCHAR exePath[MAX_PATH] = { 0 };
+	GetModuleFileName(NULL, exePath, MAX_PATH);
+	TCHAR exeDir[MAX_PATH] = { 0 };
+	_tcscpy_s(exeDir, exePath);
+	TCHAR* slash = _tcsrchr(exeDir, _T('\\'));
+	const TCHAR* runLeaf = exePath;
+	if (slash) {
+		*slash = 0;
+		runLeaf = slash + 1;
+	}
+
+	UpdateBusyShow(UpdateBusyDlWaitText(), 0);
+
+	TCHAR tempPath[MAX_PATH] = { 0 };
+	TCHAR oxzPath[MAX_PATH] = { 0 };
+	TCHAR extractDir[MAX_PATH] = { 0 };
+	TCHAR batPath[MAX_PATH] = { 0 };
+	GetTempPath(MAX_PATH, tempPath);
+	_stprintf_s(oxzPath, _T("%sraira_exe_update.oxz"), tempPath);
+	_stprintf_s(extractDir, _T("%sraira_exe_update_extract"), tempPath);
+	_stprintf_s(batPath, _T("%sraira_exe_updater.bat"), tempPath);
+	CreateDirectory(extractDir, NULL);
+
+	time_t dlTime = 0;
+	if (!HttpDownloadToFile(updateUrl, oxzPath, UPDATE_ZIP_MIN_BYTES, false, &dlTime)) {
+		UpdateBusyAlert(LL14(
+			L"本体の更新をダウンロードできませんでした。\nネットワーク接続を確認してください。",
+			L"Could not download the program update.\nPlease check your network connection.",
+			L"Impossible de telecharger la mise a jour.\nVerifiez votre connexion reseau.",
+			L"Impossibile scaricare l'aggiornamento.\nControlla la connessione di rete.",
+			L"No se pudo descargar la actualizacion.\nCompruebe su conexion de red.",
+			L"본체 업데이트를 다운로드하지 못했습니다.\n네트워크 연결을 확인하세요.",
+			L"无法下载程序更新。\n请检查网络连接。",
+			L"تعذر تنزيل تحديث البرنامج.\nيرجى التحقق من اتصال الشبكة.",
+			L"Не удалось загрузить обновление.\nПроверьте подключение к сети.",
+			L"Das Programmupdate konnte nicht geladen werden.\nBitte Netzwerkverbindung prufen.",
+			L"Nao foi possivel baixar a atualizacao.\nVerifique sua conexao de rede.",
+			L"Kan de programma-update niet downloaden.\nControleer uw netwerkverbinding.",
+			L"Nie udalo sie pobrac aktualizacji.\nSprawdz polaczenie sieciowe.",
+			L"Program guncellemesi indirilemedi.\nAg baglantisini kontrol edin."));
+		return;
+	}
+
+	UpdateBusyShow(UpdateBusyExtractText(), 100);
+
+	const TCHAR* packExe = kExeName;
+	if (!ExtractZipToDir(oxzPath, extractDir, packExe, UPDATE_MAIN_EXE_MIN_BYTES)) {
+		if (_tcsicmp(runLeaf, kExeName) != 0 && ExtractZipToDir(oxzPath, extractDir, runLeaf, UPDATE_MAIN_EXE_MIN_BYTES))
+			packExe = runLeaf;
+		else {
+			DeleteFile(oxzPath);
+			UpdateBusyAlert(LL14(
+				L"更新ファイルを展開できませんでした。\n一時フォルダへの書き込み権限やディスク容量を確認してください。",
+				L"Could not extract the update.\nCheck write permission and disk space in the temp folder.",
+				L"Impossible d'extraire la mise a jour.\nVerifiez les droits et l'espace du dossier temporaire.",
+				L"Impossibile estrarre l'aggiornamento.\nControlla permessi e spazio nella cartella temporanea.",
+				L"No se pudo extraer la actualizacion.\nCompruebe permisos y espacio en la carpeta temporal.",
+				L"업데이트 파일을 풀 수 없습니다.\n임시 폴더의 쓰기 권한과 디스크 용량을 확인하세요.",
+				L"无法展开更新文件。\n请检查临时文件夹的写入权限和磁盘空间。",
+				L"تعذر استخراج ملف التحديث.\nتحقق من أذونات الكتابة ومساحة القرص في المجلد المؤقت.",
+				L"Не удалось распаковать обновление.\nПроверьте права записи и место во временной папке.",
+				L"Das Update konnte nicht entpackt werden.\nBitte Schreibrechte und Speicherplatz im Temp-Ordner prufen.",
+				L"Nao foi possivel extrair a atualizacao.\nVerifique permissao e espaco na pasta temporaria.",
+				L"Kan de update niet uitpakken.\nControleer schrijfrechten en schijfruimte in de temp-map.",
+				L"Nie udalo sie rozpakowac aktualizacji.\nSprawdz uprawnienia i miejsce w folderze tymczasowym.",
+				L"Guncelleme acilamadi.\nGecici klasorde yazma izni ve disk alanini kontrol edin."));
+			return;
+		}
+	}
+	ExtractZipToDir(oxzPath, extractDir, TARGET_D3D_NAME, UPDATE_D3D_MIN_BYTES, true);
+
+	CString extractedPath;
+	extractedPath.Format(_T("%s\\%s"), extractDir, packExe);
+	if (!IsLikelyPeExe(extractedPath, UPDATE_MAIN_EXE_MIN_BYTES)) {
+		DeleteFile(oxzPath);
+		DeleteFile(extractedPath);
+		UpdateBusyAlert(LL14(
+			L"展開した更新ファイルが不正です。\nもう一度起動して更新を試してください。",
+			L"The extracted update file is invalid.\nPlease start again and retry the update.",
+			L"Le fichier extrait est invalide.\nRelancez et reessayez la mise a jour.",
+			L"Il file estratto non e valido.\nRiavvia e riprova l'aggiornamento.",
+			L"El archivo extraido no es valido.\nVuelva a iniciar y reintente la actualizacion.",
+			L"풀린 업데이트 파일이 올바르지 않습니다.\n다시 실행해 업데이트를 시도하세요.",
+			L"解压后的更新文件无效。\n请重新启动后再试更新。",
+			L"ملف التحديث المستخرج غير صالح.\nأعد التشغيل وحاول التحديث مرة أخرى.",
+			L"Распакованный файл обновления недействителен.\nЗапустите снова и повторите обновление.",
+			L"Die entpackte Update-Datei ist ungultig.\nBitte erneut starten und das Update wiederholen.",
+			L"O arquivo extraido e invalido.\nInicie novamente e tente a atualizacao.",
+			L"Het uitgepakte updatebestand is ongeldig.\nStart opnieuw en probeer de update opnieuw.",
+			L"Rozpakowany plik aktualizacji jest nieprawidlowy.\nUruchom ponownie i sprobuj jeszcze raz.",
+			L"Acilan guncelleme dosyasi gecersiz.\nYeniden baslatip guncellemeyi tekrar deneyin."));
+		return;
+	}
+
+	const time_t stamp = (dlTime > 0 ? dlTime : serverTime) + 1;
+	SetFileWriteTimeUtc(extractedPath, stamp);
+	CString extractedD3d;
+	extractedD3d.Format(_T("%s\\%s"), extractDir, TARGET_D3D_NAME);
+	if (GetFileAttributes(extractedD3d) != INVALID_FILE_ATTRIBUTES)
+		SetFileWriteTimeUtc(extractedD3d, stamp);
+
+	CFile bat;
+	if (!bat.Open(batPath, CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive)) {
+		UpdateBusyAlert(LL14(
+			L"更新用スクリプトの作成に失敗しました。\n一時フォルダへの書き込み権限を確認してください。",
+			L"Failed to create the update script.\nCheck write permission in the temp folder.",
+			L"Echec de la creation du script de mise a jour.\nVerifiez les droits du dossier temporaire.",
+			L"Creazione dello script di aggiornamento non riuscita.\nControlla i permessi della cartella temporanea.",
+			L"No se pudo crear el script de actualizacion.\nCompruebe permisos de la carpeta temporal.",
+			L"업데이트 스크립트 작성에 실패했습니다.\n임시 폴더 쓰기 권한을 확인하세요.",
+			L"无法创建更新脚本。\n请检查临时文件夹的写入权限。",
+			L"فشل إنشاء برنامج التحديث.\nيرجى التحقق من أذونات المجلد المؤقت.",
+			L"Не удалось создать скрипт обновления.\nПроверьте права записи во временной папке.",
+			L"Update-Skript konnte nicht erstellt werden.\nBitte Schreibrechte im Temp-Ordner prufen.",
+			L"Falha ao criar o script de atualizacao.\nVerifique a permissao na pasta temporaria.",
+			L"Kan updatescript niet maken.\nControleer schrijfrechten in de temp-map.",
+			L"Nie udalo sie utworzyc skryptu aktualizacji.\nSprawdz uprawnienia folderu tymczasowego.",
+			L"Guncelleme betigi olusturulamadi.\nGecici klasor yazma iznini kontrol edin."));
+		return;
+	}
+
+	CStringA extractDirA(extractDir);
+	CStringA packExeA(packExe);
+	CStringA exePathA(exePath);
+	CStringA exeDirA(exeDir);
+	CStringA runLeafA(runLeaf);
+	CStringA d3dA(TARGET_D3D_NAME);
+	CStringA d3dPathA(exeDir);
+	d3dPathA += "\\";
+	d3dPathA += d3dA;
+
+	CStringA cmdArgsA;
+	{
+		CWinApp* pApp = AfxGetApp();
+		if (pApp && pApp->m_lpCmdLine && pApp->m_lpCmdLine[0])
+			cmdArgsA = CStringA(pApp->m_lpCmdLine);
+		cmdArgsA.Trim();
+		cmdArgsA.Replace("%", "%%");
+	}
+
+	CStringA batContentA;
+	batContentA.Format(
+		"@echo off\r\n"
+		"setlocal\r\n"
+		"if \"%%~1\"==\"worker\" goto worker\r\n"
+		"taskkill /IM %s /F >nul 2>&1\r\n"
+		"ping -n 4 127.0.0.1 >nul\r\n"
+		"taskkill /IM %s /F >nul 2>&1\r\n"
+		"set \"PROBE=%s\\raira_upd_probe.tmp\"\r\n"
+		"type nul > \"%%PROBE%%\" 2>nul\r\n"
+		"if exist \"%%PROBE%%\" (\r\n"
+		"  del \"%%PROBE%%\" >nul 2>&1\r\n"
+		"  call :worker\r\n"
+		") else (\r\n"
+		"  powershell -NoProfile -Command \"Start-Process -FilePath '%%~f0' -ArgumentList 'worker' -Verb RunAs -Wait\" >nul 2>&1\r\n"
+		")\r\n"
+		"cd /d \"%s\"\r\n"
+		"start \"\" \"%s\" %s\r\n"
+		"del \"%%~f0\"\r\n"
+		"goto :eof\r\n"
+		":worker\r\n"
+		"set RETRY=0\r\n"
+		":wait\r\n"
+		"ping -n 4 127.0.0.1 >nul\r\n"
+		"taskkill /IM %s /F >nul 2>&1\r\n"
+		"copy /y \"%s\\%s\" \"%s\" >nul 2>&1\r\n"
+		"if errorlevel 1 goto retry\r\n"
+		"if exist \"%s\\%s\" copy /y \"%s\\%s\" \"%s\" >nul 2>&1\r\n"
+		"goto :eof\r\n"
+		":retry\r\n"
+		"set /a RETRY+=1\r\n"
+		"if %%RETRY%% geq 20 goto :eof\r\n"
+		"goto wait\r\n",
+		(LPCSTR)runLeafA,
+		(LPCSTR)runLeafA,
+		(LPCSTR)exeDirA,
+		(LPCSTR)exeDirA,
+		(LPCSTR)exePathA,
+		(LPCSTR)cmdArgsA,
+		(LPCSTR)runLeafA,
+		(LPCSTR)extractDirA, (LPCSTR)packExeA, (LPCSTR)exePathA,
+		(LPCSTR)extractDirA, (LPCSTR)d3dA, (LPCSTR)extractDirA, (LPCSTR)d3dA, (LPCSTR)d3dPathA);
+
+	bat.Write(batContentA, batContentA.GetLength());
+	bat.Close();
+
+	savedata.updateAttemptExeTime = (__int64)exeTime;
+	MpPersistSavedataQuick();
+
+	UpdateBusyShow(UpdateBusyRestartText(), 100);
+	const HINSTANCE hShell = ShellExecute(NULL, _T("open"), batPath, NULL, tempPath, SW_HIDE);
+	if ((INT_PTR)hShell <= 32) {
+		savedata.updateAttemptExeTime = 0;
+		MpPersistSavedataQuick();
+		UpdateBusyAlert(LL14(
+			L"更新用スクリプトの起動に失敗しました。",
+			L"Failed to start the update script.",
+			L"Echec du demarrage du script de mise a jour.",
+			L"Avvio dello script di aggiornamento non riuscito.",
+			L"No se pudo iniciar el script de actualizacion.",
+			L"업데이트 스크립트를 시작하지 못했습니다.",
+			L"无法启动更新脚本。",
+			L"فشل تشغيل برنامج التحديث.",
+			L"Не удалось запустить скрипт обновления.",
+			L"Update-Skript konnte nicht gestartet werden.",
+			L"Falha ao iniciar o script de atualizacao.",
+			L"Kan updatescript niet starten.",
+			L"Nie udalo sie uruchomic skryptu aktualizacji.",
+			L"Guncelleme betigi baslatilamadi."));
+		return;
+	}
+
+	DatArc_Shutdown();
+	exit(0);
+#endif
 }

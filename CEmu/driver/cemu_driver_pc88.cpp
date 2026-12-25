@@ -2,6 +2,7 @@
 #include "cemu_driver_pc88.h"
 #include "../machine/cemu_hard_pc88.h"
 #include "../chip/cemu_chip_opna.h"
+#include "../fmmon/fmmon_shadow.h"
 #include "../z80/Ay_Cpu.h"
 #include <string.h>
 #include <stdlib.h>
@@ -398,6 +399,7 @@ void CDriverPc88::BeginLeadCapture()
 	capturing_ = 1;
 	capAcc_ = 0;
 	s_leadMark = 0;
+	FmMonShadowLeadBegin();
 }
 
 /* CDriverPc88::CaptureLead の実装 */
@@ -428,6 +430,7 @@ void CDriverPc88::CaptureLead(uint64_t cpuCycles)
 		chip->Render(lead_ + leadLen_, 1);
 		leadLen_ += 2;
 		s_leadMark = (unsigned)(leadLen_ / 2);
+		FmMonShadowLeadSample(1);
 	}
 }
 
@@ -437,7 +440,10 @@ void CDriverPc88::EndLeadCapture()
 	capturing_ = 0;
 	s_leadFrames = (unsigned)(leadLen_ / 2);
 	s_leadTrimmed = 0;
-	if (leadLen_ <= 0) return;
+	if (leadLen_ <= 0) {
+		FmMonShadowLeadEnd(0);
+		return;
+	}
 	/* ブロック内 p2p。|sample| ではない。SSG が音量だけ残しミキサ OFF だと聞こえない DC が 0 にならず、p2p はその台地を無音と読む。オフセットが段差になるブロックは大きいので、リップは一瞬の静かなリードを残せる — そちらへ誤るのが意図。持続レベル必須にすると navitune の数 ms オープニングクリック（それだけが出力）が消えた。 */
 	const int block = 512 * 2;
 	const int thr = 96;
@@ -459,11 +465,13 @@ void CDriverPc88::EndLeadCapture()
 		s_leadTrimmed = (unsigned)((leadLen_ - leadPos_) / 2);
 		leadLen_ = leadPos_; /* 初期化無音だけ */
 		s_leadMark = 0xFFFFFFFFu;
+		FmMonShadowLeadEnd(s_leadTrimmed);
 		return;
 	}
 	s_leadTrimmed = (unsigned)((firstLoud - leadPos_) / 2);
 	leadPos_ = firstLoud;
 	s_leadMark = (unsigned)(leadPos_ / 2);
+	FmMonShadowLeadEnd(s_leadTrimmed);
 }
 
 /* CDriverPc88::DrainLead の実装 */

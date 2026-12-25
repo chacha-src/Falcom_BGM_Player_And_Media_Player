@@ -3030,54 +3030,742 @@ static int ToneBelow(int midi, int root, int type)
 	return fb;
 }
 
-static void DecorateMelody(Ctx* c, int melody, int harm, int keySig, const BarInfo* bars, int nBars, int pitchMode)
+static uint16_t MelodyScaleMask(int style, int keySig, int hRoot, int hType)
 {
-	if (melody < 0 || !(c->jobs & (SC_AJ_MEL_VOL | SC_AJ_MEL_PITCH))) return;
+	int tonic = TonicPc(keySig);
+	uint16_t m = 0;
+	static const uint8_t kRyukyu[]  = { 0, 4, 5, 7, 11 };
+	static const uint8_t kWafuMin[] = { 0, 1, 5, 7, 8, 10 };
+	static const uint8_t kWafuMaj[] = { 0, 2, 4, 7, 9 };
+	static const uint8_t kHijaz[]   = { 0, 1, 4, 5, 7, 8, 10 };
+	static const uint8_t kDorian[]  = { 0, 2, 3, 5, 7, 9, 10 };
+	static const uint8_t kPhryg[]   = { 0, 1, 3, 5, 7, 8, 10 };
+	static const uint8_t kLydian[]  = { 0, 2, 4, 6, 7, 9, 11 };
+	static const uint8_t kMixo[]    = { 0, 2, 4, 5, 7, 9, 10 };
+	static const uint8_t kMaj[]     = { 0, 2, 4, 5, 7, 9, 11 };
+	static const uint8_t kMin[]     = { 0, 2, 3, 5, 7, 8, 10 };
+	const uint8_t* sc = kMaj;
+	int sn = 7;
+	int base = tonic;
+	int isMinCh = (hType == CH_MIN || hType == CH_M7 || hType == CH_DIM);
+	switch (style) {
+	case SC_AS_OKINAWA:    sc = kRyukyu; sn = 5; break;
+	case SC_AS_WAFU:       if (isMinCh) { sc = kWafuMin; sn = 6; } else { sc = kWafuMaj; sn = 5; } break;
+	case SC_AS_ARABIAN:    sc = kHijaz;  sn = 7; break;
+	case SC_AS_DORIAN:     sc = kDorian; sn = 7; break;
+	case SC_AS_PHRYGIAN:   sc = kPhryg;  sn = 7; break;
+	case SC_AS_LYDIAN:     sc = kLydian; sn = 7; break;
+	case SC_AS_MIXOLYDIAN: sc = kMixo;   sn = 7; break;
+	case SC_AS_NORDIC:     sc = kDorian; sn = 7; break;
+	default:
+		if (isMinCh && (hRoot % 12) == ((tonic + 9) % 12)) { sc = kMaj; sn = 7; }
+		else if (isMinCh) { sc = kMin; sn = 7; base = hRoot >= 0 ? (hRoot % 12) : tonic; }
+		else { sc = kMaj; sn = 7; }
+		break;
+	}
+	for (int i = 0; i < sn; i++) m |= (uint16_t)(1u << ((base + sc[i]) % 12));
+	/* 現在小節のコード構成音（ルート・3度・5度・7度）も協和候補として統合 */
+	if (hRoot >= 0) {
+		int tones[4];
+		int nt = ChordTones(hRoot, hType, 0, tones, 4);
+		for (int i = 0; i < nt; i++) m |= (uint16_t)(1u << ((tones[i] % 12 + 12) % 12));
+	}
+	return m;
+}
+
+static int MelodyScaleStep(int midi, int dir, uint16_t scaleMask, int lo, int hi)
+{
+	if (dir == 0) return midi;
+	int step = (dir > 0) ? 1 : -1;
+	for (int d = 1; d <= 5; d++) {
+		int m = midi + step * d;
+		if (m < lo || m > hi) break;
+		int pc = (m % 12 + 12) % 12;
+		if (scaleMask & (1u << pc)) return m;
+	}
+	int fb = midi + step * 2;
+	if (fb < lo) fb = lo;
+	if (fb > hi) fb = hi;
+	return fb;
+}
+
+/* 指定音程近傍（下3度/上3度/下6度/4度・5度）からコード構成音優先で最も協和するハモリ音を算出 */
+static int MelodyHarmInterval(int midi, int targetSemi, uint16_t scaleMask, int hRoot, int hType, int lo, int hi)
+{
+	uint16_t chordMask = 0;
+	if (hRoot >= 0) {
+		int tones[4];
+		int nt = ChordTones(hRoot, hType, 0, tones, 4);
+		for (int i = 0; i < nt; i++) chordMask |= (uint16_t)(1u << ((tones[i] % 12 + 12) % 12));
+		int iv7 = (hType == CH_7 || hType == CH_MIN || hType == CH_M7) ? 10 : 11;
+		chordMask |= (uint16_t)(1u << ((hRoot + iv7) % 12));
+	}
+	int best = -1, bestScore = -10000;
+	int dir = (targetSemi >= 0) ? 1 : -1;
+	int mag = (targetSemi >= 0) ? targetSemi : -targetSemi;
+	int minD = mag - 1; if (minD < 2) minD = 2;
+	int maxD = mag + 2; if (maxD > 11) maxD = 11;
+	for (int d = minD; d <= maxD; d++) {
+		int cand = midi + dir * d;
+		if (cand < lo || cand > hi) continue;
+		int pc = (cand % 12 + 12) % 12;
+		int sc = 0;
+		if (chordMask & (1u << pc)) sc += 32;
+		if (scaleMask & (1u << pc)) sc += 20;
+		int dist = d - mag;
+		if (dist < 0) dist = -dist;
+		sc -= dist * 10;
+		/* 半音衝突（短2度/長7度ぶつかり）を避ける */
+		if (d == 1 || d == 2) sc -= 24;
+		if (sc > bestScore) { bestScore = sc; best = cand; }
+	}
+	if (best < 0) {
+		best = midi + targetSemi;
+		while (best < lo) best += 12;
+		while (best > hi) best -= 12;
+	}
+	return best;
+}
+
+static int MelodyStyleRhythmGroup(int style)
+{
+	/* 1:16ビート系 2:スウィング/ジャズ系 3:8ビート/ダンス系 4:レゲエ/スカ 5:ボサ/ラテン/中東 6:スロウ/バラード/艶 7:沖縄/和風/ケルト/ワルツ */
+	switch (style) {
+	case SC_AS_16BEAT: case SC_AS_FUNK: case SC_AS_DISCO: case SC_AS_CITYPOP:
+	case SC_AS_ANISON: case SC_AS_KPOP: case SC_AS_FUSION: case SC_AS_ACIDJAZZ:
+	case SC_AS_RNB: case SC_AS_NEOSOUL: case SC_AS_FUTURERNB: case SC_AS_DORIAN:
+	case SC_AS_MIXOLYDIAN: case SC_AS_SOUL: case SC_AS_GOSPEL: case SC_AS_BREAKS:
+		return 1;
+	case SC_AS_JAZZ: case SC_AS_SWINGJAZZ: case SC_AS_BEBOP: case SC_AS_BLUES:
+	case SC_AS_SLOWBLUES: case SC_AS_ROCKNROLL: case SC_AS_SHUFFLE: case SC_AS_BIGBAND:
+	case SC_AS_NOIRJAZZ: case SC_AS_LOUNGE: case SC_AS_CHILLHOP: case SC_AS_LOFI:
+		return 2;
+	case SC_AS_REGGAE: case SC_AS_SKA:
+		return 4;
+	case SC_AS_BOSSA: case SC_AS_SAMBA: case SC_AS_LATIN: case SC_AS_AFROBEAT:
+	case SC_AS_FLAMENCO: case SC_AS_TANGO: case SC_AS_ARABIAN: case SC_AS_TROPICALHOUSE:
+		return 5;
+	case SC_AS_BALLAD: case SC_AS_SLOWJAM: case SC_AS_ALTRNB: case SC_AS_DREAMPOP:
+	case SC_AS_TRIPHOP: case SC_AS_AMBIENT: case SC_AS_LYDIAN: case SC_AS_CINEMATIC:
+	case SC_AS_ORCH: case SC_AS_ENKA: case SC_AS_SLOWROCK: case SC_AS_PIANO:
+		return 6;
+	case SC_AS_OKINAWA: case SC_AS_WAFU: case SC_AS_CELTIC: case SC_AS_NORDIC:
+	case SC_AS_WALTZ: case SC_AS_SWING3: case SC_AS_MARCH: case SC_AS_POLKA:
+		return 7;
+	default:
+		return 3;
+	}
+}
+
+struct MelSnapNote {
+	int evIdx;
+	uint32_t tick;
+	int dur;
+	int midi;
+	int vel;
+	int barIdx;
+	int isTop;
+	int phraseStart;
+	int phraseEnd;
+	int phrasePeak;
+	int nextTopIdx;
+	int prevTopIdx;
+};
+
+static int CollectMelodySnap(const Ctx* c, int melody, const BarInfo* bars, int nBars, MelSnapNote** outArr)
+{
+	*outArr = NULL;
+	if (!c || !c->ev || !c->n || melody < 0 || nBars <= 0) return 0;
 	int n0 = *c->n;
-	int lastVel = -1;
-	int idx = 0;
+	int cnt = 0;
+	for (int i = 0; i < n0; i++)
+		if ((int)c->ev[i].ch == melody && IsNoteKind(c->ev[i].kind) && PitchOf(c->ev[i], c->isFm) >= 0) cnt++;
+	if (cnt <= 0) return 0;
+	MelSnapNote* arr = (MelSnapNote*)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(MelSnapNote) * (size_t)cnt);
+	if (!arr) return 0;
+	int w = 0;
 	for (int i = 0; i < n0; i++) {
-		ScEvent& e = c->ev[i];
+		const ScEvent& e = c->ev[i];
 		if ((int)e.ch != melody || !IsNoteKind(e.kind)) continue;
 		int midi = PitchOf(e, c->isFm);
 		if (midi < 0) continue;
 		int bi = 0;
 		while (bi + 1 < nBars && bars[bi + 1].t0 <= e.tick) bi++;
-		const BarInfo& bar = bars[bi];
-		uint32_t off = e.tick - bar.t0;
-		int beat = bar.len / ((bar.len == 144) ? 3 : 4);
+		int beat = bars[bi].len / ((bars[bi].len == 144) ? 3 : 4);
 		if (beat < 12) beat = 12;
+		arr[w].evIdx = i;
+		arr[w].tick = e.tick;
+		arr[w].dur = e.dur ? (int)e.dur : beat;
+		arr[w].midi = midi;
+		arr[w].vel = (!c->isFm && e.b > 0) ? (int)e.b : 100;
+		arr[w].barIdx = bi;
+		arr[w].nextTopIdx = -1;
+		arr[w].prevTopIdx = -1;
+		w++;
+	}
+	/* (tick 昇順, 同一tick内は高音優先) でソート */
+	for (int i = 1; i < w; i++) {
+		MelSnapNote key = arr[i];
+		int j = i - 1;
+		while (j >= 0 && (arr[j].tick > key.tick || (arr[j].tick == key.tick && arr[j].midi < key.midi))) {
+			arr[j + 1] = arr[j];
+			j--;
+		}
+		arr[j + 1] = key;
+	}
+	int prevTop = -1;
+	for (int i = 0; i < w; i++) {
+		if (i == 0 || arr[i].tick != arr[i - 1].tick) {
+			arr[i].isTop = 1;
+			arr[i].prevTopIdx = prevTop;
+			if (prevTop >= 0) arr[prevTop].nextTopIdx = i;
+			prevTop = i;
+		} else {
+			arr[i].isTop = 0;
+		}
+	}
+	/* フレーズ境界（休符 >= 1拍）と各フレーズ内の最高音ピークを検出 */
+	int pStart = -1;
+	for (int i = 0; i < w; i++) {
+		if (!arr[i].isTop) continue;
+		const BarInfo& b = bars[arr[i].barIdx];
+		int beat = b.len / ((b.len == 144) ? 3 : 4);
+		if (beat < 12) beat = 12;
+		int newPh = 0;
+		if (arr[i].prevTopIdx < 0) newPh = 1;
+		else {
+			const MelSnapNote& pv = arr[arr[i].prevTopIdx];
+			uint32_t pvEnd = pv.tick + (uint32_t)pv.dur;
+			if (arr[i].tick >= pvEnd + (uint32_t)(beat * 3 / 4)) newPh = 1;
+		}
+		if (newPh) {
+			arr[i].phraseStart = 1;
+			if (arr[i].prevTopIdx >= 0) arr[arr[i].prevTopIdx].phraseEnd = 1;
+			pStart = i;
+		}
+		if (arr[i].nextTopIdx < 0) arr[i].phraseEnd = 1;
+		(void)pStart;
+	}
+	for (int i = 0; i < w; i++) {
+		if (!arr[i].isTop || !arr[i].phraseStart) continue;
+		int peak = arr[i].midi;
+		int k = i;
+		while (k >= 0) {
+			if (arr[k].midi > peak) peak = arr[k].midi;
+			if (arr[k].phraseEnd) break;
+			k = arr[k].nextTopIdx;
+		}
+		k = i;
+		while (k >= 0) {
+			arr[k].phrasePeak = peak;
+			if (arr[k].phraseEnd) break;
+			k = arr[k].nextTopIdx;
+		}
+	}
+	*outArr = arr;
+	return w;
+}
+
+static int MelodyDupAt(const Ctx* c, int ch, uint32_t tick, int midi)
+{
+	if (!c || !c->ev || !c->n || ch < 0) return 0;
+	int n = *c->n;
+	for (int i = n - 1; i >= 0; i--) {
+		const ScEvent& e = c->ev[i];
+		if ((int)e.ch != ch || !IsNoteKind(e.kind)) continue;
+		if (e.tick == tick && PitchOf(e, c->isFm) == midi) return 1;
+	}
+	return 0;
+}
+
+static uint32_t* s_melWrotePtr = NULL;
+
+static void MelodyPut(Ctx* c, int ch, uint32_t tick, int midi, int dur, int vel, int gate)
+{
+	if (!c || c->overflow || ch < 0 || midi < 24 || midi > 112) return;
+	if (dur < 2) dur = 2;
+	if (vel < 28) vel = 28;
+	if (vel > 125) vel = 125;
+	if (MelodyDupAt(c, ch, tick, midi)) return;
+	PlaceNote(c, ch, tick, midi, dur, vel, gate);
+	if (s_melWrotePtr && ch >= 0 && ch < 32) *s_melWrotePtr |= (1u << ch);
+}
+
+/* Ch1 メロディ専用アレンジ（スタイル別リズム合わせ・フレーズ強弱・装飾/しゃくり/トリル・ハモリ・オクターブ重ね） */
+static void ArrangeUserMelody(Ctx* c, int melody, int harmCh, int keySig, int style,
+	const BarInfo* bars, int nBars, int harmMode, int octMode, int ornMode, int rhythmFit, int harmChMode,
+	int doMelVol, int ch1DirectAllowed, uint32_t* wroteMask)
+{
+	if (!c || melody < 0 || !bars || nBars <= 0) return;
+	s_melWrotePtr = wroteMask;
+
+	/* --- STAGE 1: スタイル別リズム合わせ（16ビート食い・スウィング・3+3+2・沖縄島唄・艶メリスマ等） --- */
+	if (rhythmFit && ch1DirectAllowed) {
+		MelSnapNote* snap = NULL;
+		int ns = CollectMelodySnap(c, melody, bars, nBars, &snap);
+		const int rGrp = MelodyStyleRhythmGroup(style);
+		for (int i = 0; i < ns && !c->overflow; i++) {
+			if (!snap[i].isTop) continue;
+			const BarInfo& b = bars[snap[i].barIdx];
+			if (b.len < 16) continue;
+			int beat = b.len / ((b.len == 144) ? 3 : 4);
+			if (beat < 12) beat = 12;
+			int slot16 = (b.len / 16 > 2) ? (b.len / 16) : 2;
+			uint32_t off = (snap[i].tick >= b.t0) ? (snap[i].tick - b.t0) : 0;
+			int sl = (int)((off * 16u + (uint32_t)(b.len / 32)) / (uint32_t)b.len);
+			if (sl > 15) sl = 15;
+			int hRoot = b.root, hType = b.type;
+			if (b.root2 >= 0 && off >= (uint32_t)(b.len / 2)) { hRoot = b.root2; hType = b.type2; }
+			uint16_t scMask = MelodyScaleMask(style, keySig, hRoot, hType);
+			ScEvent& ev0 = c->ev[snap[i].evIdx];
+			uint32_t nextTick = (snap[i].nextTopIdx >= 0) ? snap[snap[i].nextTopIdx].tick : (b.t0 + (uint32_t)b.len);
+			uint32_t prevEnd = (snap[i].prevTopIdx >= 0) ? (snap[snap[i].prevTopIdx].tick + (uint32_t)snap[snap[i].prevTopIdx].dur) : 0;
+			int avail = (nextTick > snap[i].tick) ? (int)(nextTick - snap[i].tick) : snap[i].dur;
+			int effDur = (snap[i].dur < avail) ? snap[i].dur : avail;
+
+			auto shiftGroupTick = [&](int delta) {
+				if (delta == 0) return;
+				if (delta < 0 && (int)snap[i].tick + delta < 0) return;
+				uint32_t nt = (uint32_t)((int)snap[i].tick + delta);
+				if (delta < 0 && snap[i].prevTopIdx >= 0) {
+					ScEvent& pv = c->ev[snap[snap[i].prevTopIdx].evIdx];
+					if (pv.tick >= nt) return;
+					if (pv.tick + pv.dur > nt) {
+						uint32_t nd = nt - pv.tick;
+						if (nd < 2) return;
+						pv.dur = nd;
+					}
+				}
+				if (delta > 0 && snap[i].nextTopIdx >= 0 && nt + 2 >= nextTick) return;
+				/* 同時和音があれば一緒にずらしてズレを防ぐ */
+				uint32_t origT = snap[i].tick;
+				for (int k = i; k < ns && snap[k].tick == origT; k++) {
+					ScEvent& ek = c->ev[snap[k].evIdx];
+					ek.tick = nt;
+					if (delta < 0) ek.dur = (uint32_t)((int)ek.dur - delta);
+					else if ((int)ek.dur > delta + 2) ek.dur = (uint32_t)((int)ek.dur - delta);
+				}
+			};
+
+			if (rGrp == 1) {
+				/* 16ビート／ファンク／シティポップ／アニソン／K-POP／Future R&B: 16分食いシンコペ＋16分リズミック再発音 */
+				if ((sl == 8 || (sl == 0 && (snap[i].barIdx & 1) == 1 && !snap[i].phraseStart))
+					&& effDur >= beat / 2 && snap[i].tick >= (uint32_t)slot16 && prevEnd + 2 <= snap[i].tick - (uint32_t)slot16) {
+					shiftGroupTick(-slot16);
+				} else if (effDur >= beat * 3) {
+					/* 全音符相当の長い伸ばし → 16ビート定番の 3+3+4+6 シンコペーショングルーブへ分割！ */
+					int d1 = slot16 * 3;
+					int d2 = slot16 * 3;
+					int d3 = slot16 * 4;
+					if (d1 + d2 + d3 < effDur) {
+						ev0.dur = (uint32_t)(d1 - 1 > 2 ? d1 - 1 : 2);
+						int bounce = (snap[i].barIdx & 1) ? MelodyScaleStep(snap[i].midi, -1, scMask, 48, 92) : snap[i].midi;
+						MelodyPut(c, melody, snap[i].tick + (uint32_t)d1, snap[i].midi, d2, snap[i].vel - 10, 72);
+						MelodyPut(c, melody, snap[i].tick + (uint32_t)(d1 + d2), bounce, d3, snap[i].vel - 6, 80);
+						int rem = effDur - (d1 + d2 + d3);
+						if (rem >= slot16 * 2)
+							MelodyPut(c, melody, snap[i].tick + (uint32_t)(d1 + d2 + d3), snap[i].midi, rem, snap[i].vel - 12, 76);
+					}
+				} else if (effDur >= beat * 2 && (sl == 0 || sl == 8) && (snap[i].barIdx % 3) != 2) {
+					/* 2分音符 → 付点8分 + 16分食いバウンス */
+					int d1 = slot16 * 3;
+					int d2 = effDur - d1;
+					if (d1 >= 4 && d2 >= slot16 * 2) {
+						ev0.dur = (uint32_t)(d1 - 1);
+						MelodyPut(c, melody, snap[i].tick + (uint32_t)d1, snap[i].midi, d2, snap[i].vel - 8, 78);
+					}
+				}
+			} else if (rGrp == 2) {
+				/* ジャズ／スウィング／ブルース／ノワール／ラウンジ／ローファイ: 本格スウィング跳ね＋レイドバック */
+				if ((sl % 4) == 2 && effDur >= slot16) {
+					int push = (slot16 * 2) / 3;
+					if (push < 1) push = 1;
+					shiftGroupTick(push);
+				} else if (effDur >= beat * 3) {
+					/* 長い伸ばし → ジャズ風 2拍＋スウィング裏8分ピックアップ */
+					int d1 = beat * 2 + (slot16 * 2) / 3;
+					int d2 = effDur - d1;
+					if (d2 >= slot16 * 2) {
+						ev0.dur = (uint32_t)(beat * 2 - 2);
+						int pick = MelodyScaleStep(snap[i].midi, (snap[i].barIdx & 1) ? 1 : -1, scMask, 48, 92);
+						MelodyPut(c, melody, snap[i].tick + (uint32_t)d1, pick, d2, snap[i].vel - 14, 78);
+					}
+				} else if (style == SC_AS_NOIRJAZZ || style == SC_AS_LOFI || style == SC_AS_CHILLHOP) {
+					if (sl == 4 || sl == 12) shiftGroupTick(2);
+				}
+			} else if (rGrp == 3) {
+				/* 8ビート／ロック／EDM／ハウス／ディープハウス／ユーロビート: 8分食い＆3+3+2トレシージョ推進 */
+				if (sl == 8 && (snap[i].barIdx & 1) == 0 && effDur >= beat && snap[i].tick >= (uint32_t)(slot16 * 2)
+					&& prevEnd + 2 <= snap[i].tick - (uint32_t)(slot16 * 2)) {
+					shiftGroupTick(-slot16 * 2);
+				} else if (effDur >= beat * 3) {
+					/* 全音符 → 3+3+2 (6+6+4 十六分) モダン・ダンス／ロック推進リズム */
+					int d1 = slot16 * 6;
+					int d2 = slot16 * 6;
+					int d3 = effDur - d1 - d2;
+					if (d3 >= slot16 * 2) {
+						ev0.dur = (uint32_t)(d1 - 1);
+						MelodyPut(c, melody, snap[i].tick + (uint32_t)d1, snap[i].midi, d2, snap[i].vel - 6, 82);
+						MelodyPut(c, melody, snap[i].tick + (uint32_t)(d1 + d2), snap[i].midi, d3, snap[i].vel - 4, 84);
+					}
+				}
+			} else if (rGrp == 4) {
+				/* レゲエ／スカ: 裏拍スカンクへシフト */
+				if ((sl == 0 || sl == 8) && effDur <= beat && effDur >= slot16 * 2) {
+					shiftGroupTick(slot16 * 2);
+				} else if (effDur >= beat * 2) {
+					int d1 = slot16 * 2;
+					ev0.dur = (uint32_t)(d1 - 1 > 2 ? d1 - 1 : 2);
+					MelodyPut(c, melody, snap[i].tick + (uint32_t)(slot16 * 6), snap[i].midi, slot16 * 2, snap[i].vel - 8, 60);
+				}
+			} else if (rGrp == 5) {
+				/* ボサノバ／ラテン／トロピカルハウス／アラビアン: 3-3-2 クラーベ・シンコペ */
+				if (sl == 8 && effDur >= beat && snap[i].tick >= (uint32_t)(slot16 * 2)
+					&& prevEnd + 2 <= snap[i].tick - (uint32_t)(slot16 * 2)) {
+					shiftGroupTick(-slot16 * 2);
+				} else if (effDur >= beat * 2) {
+					int d1 = slot16 * 3;
+					int d2 = slot16 * 3;
+					int d3 = effDur - d1 - d2;
+					if (d3 >= slot16 * 2) {
+						ev0.dur = (uint32_t)(d1 - 1);
+						MelodyPut(c, melody, snap[i].tick + (uint32_t)d1, snap[i].midi, d2, snap[i].vel - 10, 76);
+						MelodyPut(c, melody, snap[i].tick + (uint32_t)(d1 + d2), snap[i].midi, d3, snap[i].vel - 6, 82);
+					}
+				}
+			} else if (rGrp == 6) {
+				/* スロウジャム／バラード／Alt R&B／ドリームポップ／リディアン: 艶ブレス＆優しいメリスマ余韻 */
+				if (snap[i].phraseStart && effDur >= beat) shiftGroupTick(2);
+				if (effDur >= beat * 3) {
+					/* 長い伸ばしの終盤に歌うような16分メリスマ装飾 */
+					int tail = slot16 * 2;
+					int mainD = effDur - tail;
+					if (mainD > beat && tail >= 4) {
+						ev0.dur = (uint32_t)mainD;
+						int up = MelodyScaleStep(snap[i].midi, 1, scMask, 48, 94);
+						MelodyPut(c, melody, snap[i].tick + (uint32_t)mainD, up, tail / 2, snap[i].vel - 16, 88);
+						MelodyPut(c, melody, snap[i].tick + (uint32_t)(mainD + tail / 2), snap[i].midi, tail - tail / 2, snap[i].vel - 18, 86);
+					}
+				}
+			} else {
+				/* 沖縄・琉球／和風・雅／ケルト／北欧／ワルツ: 付点跳ね＆島唄／民謡の間 */
+				if (style == SC_AS_OKINAWA && effDur >= beat * 2) {
+					/* 沖縄島唄の軽やかな付点バウンス＋琉球ピックアップ */
+					int d1 = slot16 * 3;
+					int d2 = slot16 * 3;
+					int rem = effDur - d1 - d2;
+					if (rem >= slot16 * 2) {
+						ev0.dur = (uint32_t)(d1 - 1);
+						int ryu = MelodyScaleStep(snap[i].midi, -1, scMask, 52, 92);
+						MelodyPut(c, melody, snap[i].tick + (uint32_t)d1, ryu, d2, snap[i].vel - 12, 74);
+						MelodyPut(c, melody, snap[i].tick + (uint32_t)(d1 + d2), snap[i].midi, rem, snap[i].vel - 6, 82);
+					}
+				} else if ((style == SC_AS_CELTIC || style == SC_AS_NORDIC || style == SC_AS_WAFU) && effDur >= beat * 2) {
+					int d1 = slot16 * 3;
+					int d2 = effDur - d1;
+					if (d2 >= slot16) {
+						ev0.dur = (uint32_t)(d1 - 1);
+						int nb = MelodyScaleStep(snap[i].midi, (style == SC_AS_WAFU) ? -1 : 1, scMask, 50, 92);
+						MelodyPut(c, melody, snap[i].tick + (uint32_t)d1, nb, d2, snap[i].vel - 10, 76);
+					}
+				}
+			}
+		}
+		if (snap) HeapFree(GetProcessHeap(), 0, snap);
+	}
+
+	/* --- STAGE 2〜5: リズム確定後のCh1メロディを再スナップし、強弱・装飾・ハモリ・オクターブを完全同期付与 --- */
+	MelSnapNote* notes = NULL;
+	int nn = CollectMelodySnap(c, melody, bars, nBars, &notes);
+	if (nn <= 0 || !notes) return;
+
+	/* ハモリ・オクターブ出力先チャネル解決（MIDIはCh1直接ポリ対応、FMは単音保護のため別ch優先） */
+	const int canDirectPoly = (!c->isFm && ch1DirectAllowed) ? 1 : 0;
+	int dstHarmA = -1, dstHarmB = -1;
+	if (harmChMode == 0) {
+		if (canDirectPoly) dstHarmA = melody;
+		else if (harmCh >= 0 && harmCh != melody) dstHarmA = harmCh;
+	} else if (harmChMode == 1) {
+		if (harmCh >= 0 && harmCh != melody) dstHarmA = harmCh;
+		else if (canDirectPoly) dstHarmA = melody;
+	} else {
+		/* 両方（Ch1＋別ch） */
+		if (harmCh >= 0 && harmCh != melody) dstHarmA = harmCh;
+		if (canDirectPoly) dstHarmB = melody;
+		if (dstHarmA < 0) { dstHarmA = dstHarmB; dstHarmB = -1; }
+	}
+	int dstOct = (harmChMode == 1 && harmCh >= 0 && harmCh != melody) ? harmCh : (canDirectPoly ? melody : ((harmCh >= 0 && harmCh != melody) ? harmCh : -1));
+
+	int lastVel = -1;
+	for (int i = 0; i < nn && !c->overflow; i++) {
+		MelSnapNote& mn = notes[i];
+		const BarInfo& b = bars[mn.barIdx];
+		int beat = b.len / ((b.len == 144) ? 3 : 4);
+		if (beat < 12) beat = 12;
+		int slot16 = (b.len / 16 > 2) ? (b.len / 16) : 2;
+		uint32_t off = (mn.tick >= b.t0) ? (mn.tick - b.t0) : 0;
 		int down = (off % (uint32_t)beat) < (uint32_t)(beat / 5);
-		int accent = down ? 114 : ((off % (uint32_t)beat) < (uint32_t)(beat / 2) ? 92 : 74);
-		if (c->jobs & SC_AJ_MEL_VOL) {
-			if (!c->isFm) e.b = (uint8_t)accent;
-			if (accent != lastVel) {
+		int strongBarBeat = (off < (uint32_t)(beat / 4)) || (off >= (uint32_t)(b.len / 2) && off < (uint32_t)(b.len / 2 + beat / 4));
+		int isChorus = (b.section == SEC_BREAK || b.section == SEC_END || ((mn.barIdx >> 2) & 1) != 0) ? 1 : 0;
+		int hRoot = b.root, hType = b.type;
+		if (b.root2 >= 0 && off >= (uint32_t)(b.len / 2)) { hRoot = b.root2; hType = b.type2; }
+		uint16_t scMask = MelodyScaleMask(style, keySig, hRoot, hType);
+
+		/* --- STAGE 2: 音楽的なフレーズ強弱カーブ & ビブラート --- */
+		int vel = mn.vel;
+		if (doMelVol && ch1DirectAllowed) {
+			int baseV = down ? 108 : ((off % (uint32_t)beat) < (uint32_t)(beat / 2) ? 94 : 84);
+			if (mn.phraseStart) baseV += 4;
+			if (mn.phraseEnd) baseV -= 4;
+			if (mn.midi >= mn.phrasePeak - 1) baseV += 7;
+			if (isChorus) baseV += 4;
+			int hum = ((mn.barIdx * 17 + i * 31) % 5) - 2;
+			vel = baseV + hum;
+			if (vel < 68) vel = 68;
+			if (vel > 122) vel = 122;
+			ScEvent& eOrig = c->ev[mn.evIdx];
+			if (!c->isFm) eOrig.b = (uint8_t)vel;
+			if (vel != lastVel) {
 				if (c->isFm) {
 					int ssg = (melody >= 3 && melody <= 5);
-					int lv = ssg ? (8 + (accent - 70) / 8) : (26 - accent / 6);
+					int lv = ssg ? (8 + (vel - 70) / 8) : (26 - vel / 6);
 					if (ssg && lv < 8) lv = 8;
 					if (ssg && lv > 15) lv = 15;
 					if (!ssg && lv < 4) lv = 4;
 					if (!ssg && lv > 26) lv = 26;
-					Push(c, e.tick, melody, SC_EV_FM_VOL, (uint8_t)lv, ssg ? 1 : 0, 0, 0);
+					Push(c, mn.tick, melody, SC_EV_FM_VOL, (uint8_t)lv, ssg ? 1 : 0, 0, 0);
 				} else {
-					Push(c, e.tick, melody, SC_EV_VELO, (uint8_t)accent, 0, 0, 0);
+					Push(c, mn.tick, melody, SC_EV_VELO, (uint8_t)vel, 0, 0, 0);
 				}
-				lastVel = accent;
+				lastVel = vel;
 			}
 		}
-		if (!(c->jobs & SC_AJ_MEL_PITCH) || pitchMode <= 0) { idx++; continue; }
-		int hRoot = bar.root, hType = bar.type;
-		if (bar.root2 >= 0 && off >= (uint32_t)(bar.len / 2)) { hRoot = bar.root2; hType = bar.type2; }
-		int harmMidi = ToneBelow(midi, hRoot, hType);
-		int dur = e.dur ? (int)e.dur : beat;
-		if (harm >= 0 && dur >= beat / 2)
-			PlaceNote(c, harm, e.tick, harmMidi, dur * 9 / 10, accent - 18, 80);
-		if (harm >= 0 && pitchMode >= 3 && down && midi + 12 <= 96)
-			PlaceNote(c, harm, e.tick, midi + 12, dur / 2, accent - 28, 70);
-		idx++;
-		(void)keySig;
+		if (!mn.isTop) continue;
+
+		/* 長音への自然なビブラート付与（MIDIのみ、終了時に必ず0へ戻す） */
+		if (!c->isFm && ch1DirectAllowed && ornMode >= 1 && mn.dur >= beat * 2) {
+			int vDepth = (ornMode >= 3) ? 58 : 42;
+			uint32_t t0 = mn.tick;
+			uint32_t t1 = t0 + (uint32_t)(mn.dur / 3);
+			uint32_t t2 = t0 + (uint32_t)((mn.dur * 2) / 3);
+			uint32_t t3 = t0 + (uint32_t)mn.dur;
+			Push(c, t0, melody, SC_EV_CC, 1, 0, 0, 0);
+			if (t1 > t0 && t1 < t3) Push(c, t1, melody, SC_EV_CC, 1, (uint8_t)(vDepth / 2), 0, 0);
+			if (t2 > t1 && t2 < t3) Push(c, t2, melody, SC_EV_CC, 1, (uint8_t)vDepth, 0, 0);
+			if (t3 > t0) Push(c, t3, melody, SC_EV_CC, 1, 0, 0, 0);
+		}
+
+		/* --- STAGE 3: 装飾音・しゃくり・経過音・モルデント・フェイク・トリル＆じゃらん --- */
+		if (ornMode >= 1 && ch1DirectAllowed) {
+			int prevMidi = (mn.prevTopIdx >= 0) ? notes[mn.prevTopIdx].midi : mn.midi;
+			int nextMidi = (mn.nextTopIdx >= 0) ? notes[mn.nextTopIdx].midi : mn.midi;
+			uint32_t prevEnd = (mn.prevTopIdx >= 0) ? (notes[mn.prevTopIdx].tick + (uint32_t)notes[mn.prevTopIdx].dur) : 0;
+			uint32_t nextTick = (mn.nextTopIdx >= 0) ? notes[mn.nextTopIdx].tick : (mn.tick + (uint32_t)mn.dur + (uint32_t)beat);
+			int gDur = (slot16 >= 6) ? (slot16 / 2) : 3;
+			if (gDur < 2) gDur = 2;
+
+			/* 3a. しゃくり／前打音（フレーズ頭・上行跳躍・強拍長音） */
+			int wantScoop = mn.phraseStart || (mn.midi - prevMidi >= 3 && mn.dur >= beat / 2)
+				|| (strongBarBeat && mn.dur >= beat && (i % 3 == 0));
+			if (wantScoop && mn.tick >= (uint32_t)gDur) {
+				int gMidi = (ornMode == 3)
+					? (mn.midi - 1) /* 半音艶しゃくり */
+					: MelodyScaleStep(mn.midi, -1, scMask, 36, 96);
+				if (ornMode == 3 && mn.phraseStart && mn.tick >= (uint32_t)(gDur * 2) && prevEnd + (uint32_t)(gDur * 2) <= mn.tick) {
+					/* 複前打音しゃくり（フェイク用2音すくい上げ） */
+					int g0 = MelodyScaleStep(gMidi, -1, scMask, 36, 96);
+					MelodyPut(c, melody, mn.tick - (uint32_t)(gDur * 2), g0, gDur, vel - 26, 92);
+					MelodyPut(c, melody, mn.tick - (uint32_t)gDur, gMidi, gDur, vel - 18, 94);
+				} else if (prevEnd + (uint32_t)gDur <= mn.tick) {
+					/* 拍前グレース（原曲の拍頭を崩さず直前にすっと添える） */
+					MelodyPut(c, melody, mn.tick - (uint32_t)gDur, gMidi, gDur, vel - 20, 92);
+				} else if (mn.dur >= gDur * 4) {
+					/* 直前に隙間が無い場合は拍頭を極わずかに削って拍頭前打音 */
+					ScEvent& eOrig = c->ev[mn.evIdx];
+					eOrig.tick += (uint32_t)gDur;
+					eOrig.dur -= (uint32_t)gDur;
+					MelodyPut(c, melody, mn.tick, gMidi, gDur, vel - 18, 94);
+				}
+			}
+
+			/* 3b. モード2/3: 滑らかな経過音（次音まで3〜5半音離れていて余裕があるとき） */
+			if ((ornMode == 2 || ornMode == 3) && mn.nextTopIdx >= 0 && mn.dur >= beat) {
+				int diff = nextMidi - mn.midi;
+				int adiff = (diff >= 0) ? diff : -diff;
+				if (adiff >= 3 && adiff <= 5 && nextTick <= mn.tick + (uint32_t)mn.dur + (uint32_t)slot16) {
+					int pDur = slot16;
+					ScEvent& eOrig = c->ev[mn.evIdx];
+					if ((int)eOrig.dur > pDur * 2 + 2) {
+						eOrig.dur -= (uint32_t)pDur;
+						uint32_t pt = eOrig.tick + eOrig.dur;
+						int pm = MelodyScaleStep(mn.midi, (diff > 0) ? 1 : -1, scMask, 36, 96);
+						if (pm != mn.midi && pm != nextMidi)
+							MelodyPut(c, melody, pt, pm, pDur, vel - 16, 86);
+					}
+				}
+			}
+
+			/* 3c. モード2: モルデント 〰（長音の中盤に繊細な装飾フラッター） */
+			if (ornMode == 2 && mn.dur >= beat * 2 && (mn.barIdx & 1) == 1 && !mn.phraseEnd) {
+				int mStep = (slot16 >= 6) ? (slot16 / 2) : 3;
+				if (mStep < 2) mStep = 2;
+				ScEvent& eOrig = c->ev[mn.evIdx];
+				if ((int)eOrig.dur >= mStep * 5) {
+					uint32_t mBase = eOrig.tick;
+					int origDur = (int)eOrig.dur;
+					int upper = MelodyScaleStep(mn.midi, 1, scMask, 36, 96);
+					eOrig.dur = (uint32_t)mStep;
+					MelodyPut(c, melody, mBase + (uint32_t)mStep, upper, mStep, vel - 14, 88);
+					MelodyPut(c, melody, mBase + (uint32_t)(mStep * 2), mn.midi, origDur - mStep * 2, vel - 4, 90);
+				}
+			}
+
+			/* 3d. モード3: クライマックス高音への3音グリス駆け上がり */
+			if (ornMode == 3 && mn.midi >= mn.phrasePeak && mn.midi - prevMidi >= 5 && mn.tick >= (uint32_t)(gDur * 3)
+				&& prevEnd + (uint32_t)(gDur * 3) <= mn.tick) {
+				int g3 = MelodyScaleStep(mn.midi, -1, scMask, 36, 96);
+				int g2 = MelodyScaleStep(g3, -1, scMask, 36, 96);
+				int g1 = MelodyScaleStep(g2, -1, scMask, 36, 96);
+				MelodyPut(c, melody, mn.tick - (uint32_t)(gDur * 3), g1, gDur, vel - 28, 90);
+				MelodyPut(c, melody, mn.tick - (uint32_t)(gDur * 2), g2, gDur, vel - 22, 92);
+				MelodyPut(c, melody, mn.tick - (uint32_t)gDur,       g3, gDur, vel - 16, 94);
+			}
+
+			/* 3e. モード4: フレーズ末長音のトリル tr 〰 ＆ 拍頭じゃらん和音アクセント */
+			if (ornMode == 4) {
+				if (mn.phraseEnd && mn.dur >= beat * 2) {
+					int tStep = (slot16 >= 6) ? (slot16 / 2) : 3;
+					if (tStep < 2) tStep = 2;
+					ScEvent& eOrig = c->ev[mn.evIdx];
+					int totalD = (int)eOrig.dur;
+					int upper = MelodyScaleStep(mn.midi, 1, scMask, 36, 96);
+					if (totalD >= tStep * 4) {
+						uint32_t tBase = eOrig.tick;
+						eOrig.dur = (uint32_t)tStep;
+						int nTr = (totalD / tStep);
+						if (nTr > 8) nTr = 8;
+						for (int k = 1; k < nTr && !c->overflow; k++) {
+							int pm = (k & 1) ? upper : mn.midi;
+							int d = (k == nTr - 1) ? (totalD - k * tStep) : tStep;
+							MelodyPut(c, melody, tBase + (uint32_t)(k * tStep), pm, d, vel - 10 - (k & 1) * 6, 88);
+						}
+					}
+				}
+				if (canDirectPoly && strongBarBeat && mn.dur >= beat && hRoot >= 0) {
+					/* 拍頭メロディの下へ3音の優雅なじゃらん和音アクセント */
+					int c1 = MelodyHarmInterval(mn.midi, -4, scMask, hRoot, hType, 42, mn.midi - 2);
+					int c2 = MelodyHarmInterval(mn.midi, -7, scMask, hRoot, hType, 40, c1 - 2);
+					int c3 = MelodyHarmInterval(mn.midi, -10, scMask, hRoot, hType, 38, c2 - 2);
+					int sD = (mn.dur > 10) ? (mn.dur * 8 / 10) : mn.dur;
+					MelodyPut(c, melody, mn.tick,     c3, sD, vel - 26, 88);
+					MelodyPut(c, melody, mn.tick + 3, c2, sD - 3, vel - 22, 88);
+					MelodyPut(c, melody, mn.tick + 6, c1, sD - 6, vel - 18, 88);
+				}
+			}
+		}
+
+		/* --- STAGE 4: スケール＆コード準拠ハモリ（全6モード・スタイル自動対応） --- */
+		if (harmMode >= 1 && dstHarmA >= 0) {
+			int wantH = 1;
+			if (harmMode == 6) {
+				/* 強拍・長音だけハモリ */
+				wantH = (strongBarBeat || mn.dur >= (beat * 3) / 4 || mn.phraseEnd || isChorus) ? 1 : 0;
+			}
+			if (wantH && mn.dur >= 4) {
+				int hNotes[2];
+				int nh = 0;
+				int effMode = harmMode;
+				if (harmMode == 1) {
+					/* スタイル自動ハモリ選択 */
+					const int fam = StyleFam(style);
+					if (style == SC_AS_OKINAWA || style == SC_AS_WAFU) {
+						/* 沖縄・和風: 透明な下4度/5度（またはサビで下3度） */
+						hNotes[nh++] = MelodyHarmInterval(mn.midi, (isChorus ? -4 : -5), scMask, hRoot, hType, 40, 92);
+						effMode = -1;
+					} else if (style == SC_AS_SLOWJAM || style == SC_AS_FUTURERNB || style == SC_AS_ALTRNB
+						|| style == SC_AS_LOUNGE || style == SC_AS_NOIRJAZZ || style == SC_AS_NEOSOUL
+						|| style == SC_AS_GOSPEL || style == SC_AS_CITYPOP || style == SC_AS_RNB) {
+						/* 艶・R&B・ゴスペル: 平歌は下3度/6度、サビや長音で贅沢な3声コーラス */
+						if (isChorus || mn.dur >= beat * 2) effMode = 5;
+						else effMode = 4;
+					} else if (fam == FAM_JAZZ || fam == FAM_BOSSA || style == SC_AS_BALLAD
+						|| style == SC_AS_DREAMPOP || style == SC_AS_LYDIAN || style == SC_AS_CINEMATIC
+						|| style == SC_AS_ORCH || style == SC_AS_NORDIC) {
+						effMode = isChorus ? 5 : 4;
+					} else if (fam == FAM_8 || fam == FAM_METAL || style == SC_AS_ROCK || style == SC_AS_PUNK
+						|| style == SC_AS_GRUNGE || style == SC_AS_ANISON || style == SC_AS_VOCAROCK) {
+						effMode = isChorus ? 3 : 2;
+					} else {
+						effMode = 2; /* 定番の下3度 */
+					}
+				}
+				if (effMode == 2 || effMode == 6) {
+					hNotes[nh++] = MelodyHarmInterval(mn.midi, -3, scMask, hRoot, hType, 40, 94);
+				} else if (effMode == 3) {
+					hNotes[nh++] = MelodyHarmInterval(mn.midi, +3, scMask, hRoot, hType, 44, 96);
+				} else if (effMode == 4) {
+					hNotes[nh++] = MelodyHarmInterval(mn.midi, -8, scMask, hRoot, hType, 38, 92);
+				} else if (effMode == 5) {
+					/* 3声コーラス: 下3度＋上3度（高音域なら下3度＋下6度で耳障り防止） */
+					hNotes[nh++] = MelodyHarmInterval(mn.midi, -3, scMask, hRoot, hType, 40, 94);
+					if (mn.midi >= 79)
+						hNotes[nh++] = MelodyHarmInterval(mn.midi, -8, scMask, hRoot, hType, 38, 90);
+					else
+						hNotes[nh++] = MelodyHarmInterval(mn.midi, +3, scMask, hRoot, hType, 44, 96);
+				}
+				int hDur = (mn.dur * 92) / 100;
+				if (hDur < 2) hDur = mn.dur;
+				for (int k = 0; k < nh && !c->overflow; k++) {
+					if (hNotes[k] == mn.midi) continue;
+					int hv = vel - (k == 0 ? 15 : 20);
+					uint32_t ht = mn.tick + (uint32_t)((dstHarmA == melody && k == 0) ? 1 : 0);
+					MelodyPut(c, dstHarmA, ht, hNotes[k], hDur, hv, 86);
+					if (dstHarmB >= 0 && dstHarmB != dstHarmA && k == 0)
+						MelodyPut(c, dstHarmB, mn.tick + 1, hNotes[k], hDur, hv - 4, 86);
+				}
+			}
+		}
+
+		/* --- STAGE 5: オクターブ重ね（全5モード・高域保護つき） --- */
+		if (octMode >= 1 && dstOct >= 0 && mn.dur >= 4) {
+			int addHi = 0, addLo = 0;
+			switch (octMode) {
+			case 1: /* 強拍・長音だけ +1オクターブ */
+				if (strongBarBeat || mn.dur >= beat || mn.midi >= mn.phrasePeak) addHi = 1;
+				break;
+			case 2: /* 全音 +1オクターブ */
+				addHi = 1;
+				break;
+			case 3: /* 全音 -1オクターブ */
+				addLo = 1;
+				break;
+			case 4: /* 上下オクターブサンド */
+				addLo = 1;
+				if (strongBarBeat || mn.dur >= beat || isChorus) addHi = 1;
+				break;
+			case 5: /* サビ・後半盛り上げ +1オクターブ */
+				if (isChorus) addHi = 1;
+				break;
+			default:
+				break;
+			}
+			int oDur = (mn.dur * 90) / 100;
+			if (oDur < 2) oDur = mn.dur;
+			if (addHi) {
+				int om = (mn.midi + 12 <= 96) ? (mn.midi + 12) : (mn.midi - 12);
+				if (om >= 36 && om <= 96 && om != mn.midi)
+					MelodyPut(c, dstOct, mn.tick, om, oDur, vel - 18, 84);
+			}
+			if (addLo) {
+				int om = mn.midi - 12;
+				if (om >= 36 && om != mn.midi)
+					MelodyPut(c, dstOct, mn.tick, om, oDur, vel - 15, 86);
+			}
+		}
 	}
+
+	HeapFree(GetProcessHeap(), 0, notes);
+	s_melWrotePtr = NULL;
 }
 
 /* 16小節の定番フォーム。短い1小節ループのコピーではない。
@@ -10593,6 +11281,11 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 		if (ratio >= 50) melodyCh = -1;
 		else chordSrc = -1;
 	}
+	/* Ch1 にユーザー音符がある場合（少ない音数・低音域・一部和音含む）、確実にメロディ元として認識する */
+	if (melodyCh < 0 && notes[0] > 0 && notes[0] < 1000000 && !((opt->drumMask >> 0) & 1u)) {
+		melodyCh = 0;
+		if (chordSrc == 0) chordSrc = -1;
+	}
 	int form = opt->form;
 	if (form < 0) form = 0;
 	if (form > 100) form = 100;
@@ -10716,7 +11409,8 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 				}
 				int ratio = tickCount[ch] ? (polyTicks[ch] * 100) / tickCount[ch] : 0;
 				int avg = notes[ch] ? sumPitch[ch] / notes[ch] : 60;
-				if (ratio >= 50) role = SC_PR_CHORD;
+				if (ch == 0) role = SC_PR_MELODY; /* 音符のある Ch1 をチェックしたときは必ずメロディ専用アレンジ対象（上書き消去しない） */
+				else if (ratio >= 50) role = SC_PR_CHORD;
 				else if (avg <= 48) role = SC_PR_BASS;
 				else role = SC_PR_MELODY;
 			}
@@ -10829,9 +11523,16 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 		chDrum = nDrum > 0 ? drumChs[0] : -1;
 	}
 
+	/* ユーザーが Ch1（メロディch）にチェックを入れた場合のみ Ch1 専用メロディ・アレンジを作動（未チェック＝完全バイパス） */
+	const int ch1ArrangeActive = (userHadMelody && melodyCh >= 0 && melodyCh < 32
+		&& ((opt->targetMask >> melodyCh) & 1u) != 0) ? 1 : 0;
+	const int harm0Reserved = (ch1ArrangeActive && (opt->melHarmMode > 0 || opt->melOctMode > 0)
+		&& (opt->melHarmChMode >= 1 || isFm) && nHarm > 0) ? 1 : 0;
+
 	int canLayer = (nDrum > 0 || nBass > 0 || nChord > 0 || nPad > 0 || nArp > 0 || nHarm > 0
 		|| nCnt > 0 || nStab > 0 || nColor > 0);
-	int canMel = ((opt->jobs & SC_AJ_MEL_VOL) && melodyCh >= 0)
+	int canMel = ch1ArrangeActive
+		|| ((opt->jobs & SC_AJ_MEL_VOL) && melodyCh >= 0)
 		|| ((opt->jobs & SC_AJ_MEL_PITCH) && opt->pitchMode > 0 && melodyCh >= 0);
 	int canLead = (genMel && melodyCh >= 0) ? 1 : 0;
 	if (!canLayer && !canMel && !canLead) {
@@ -11798,11 +12499,18 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 					parCount++;
 				}
 			}
+			s_nextRootPc = (b.root >= 0) ? b.root : effTonic;
+			for (int j = bi + 1; j < nBars; j++) {
+				if (bars[j].t0 > b.t0 && bars[j].root >= 0) { s_nextRootPc = bars[j].root; break; }
+			}
 			ScoreWriteBar(&ctx, &b, opt->style, curPat, curDrum, local, finalEndBar ? 1 : 0,
 				parIdx, parCount,
 				nDrum, drumChs, drumChSlot,
 				nBass, bassCh, nChord, chordCh, nPad, padCh,
-				nArp, arpCh, nHarm, harmCh, nStab, stabCh, nCnt, cntCh,
+				nArp, arpCh,
+				harm0Reserved ? (nHarm - 1) : nHarm,
+				harm0Reserved ? (harmCh + 1) : harmCh,
+				nStab, stabCh, nCnt, cntCh,
 				nColor, colorCh, melodyCh, genMel, curForm);
 		}
 		if (0) {
@@ -12386,7 +13094,16 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 		}
 	}
 
-	DecorateMelody(&ctx, melodyCh, chHarm, opt->defKey, bars, nBars, opt->pitchMode);
+	if (ch1ArrangeActive) {
+		ArrangeUserMelody(&ctx, melodyCh, chHarm, opt->defKey, opt->style, bars, nBars,
+			opt->melHarmMode, opt->melOctMode, opt->melOrnMode, opt->melRhythmFit, opt->melHarmChMode,
+			1, 1, &s_wroteMel);
+	} else if ((opt->jobs & SC_AJ_MEL_PITCH) && melodyCh >= 0 && chHarm >= 0 && chHarm != melodyCh) {
+		/* Ch1未チェック（バイパス）でも、キャンバス上で「メロディピッチON」のときのみ別chへ控えめハモリ */
+		ArrangeUserMelody(&ctx, melodyCh, chHarm, opt->defKey, opt->style, bars, nBars,
+			(opt->melHarmMode > 0 ? opt->melHarmMode : 1), opt->melOctMode, 0, 0, 1,
+			0, 0, &s_wroteMel);
+	}
 	HeapFree(GetProcessHeap(), 0, bars);
 
 	if (out) {
@@ -12398,9 +13115,19 @@ int ScAutoArrangeApply(ScEvent* ev, int* evCount, int evMax, const ScAutoArrange
 		out->chHarm = chHarm;
 		out->usedMask = s_wroteMel;
 		out->usedDrum = s_wroteDrum;
-		out->err = ctx.overflow ? SC_AE_OVERFLOW : ((ctx.added > 0 || removedNotes > 0) ? SC_AE_OK : SC_AE_EMPTY);
+		out->err = ctx.overflow ? SC_AE_OVERFLOW : ((ctx.added > 0 || removedNotes > 0 || ch1ArrangeActive) ? SC_AE_OK : SC_AE_EMPTY);
 		FillMsg(out);
-		if (genMel && melodyCh >= 0) {
+		if (ch1ArrangeActive) {
+			wchar_t melTag[128] = L"\nCh1メロディ専用アレンジ:";
+			int anyTag = 0;
+			if (opt->melHarmMode > 0) { wcscat_s(melTag, L" ハモリ"); anyTag = 1; }
+			if (opt->melOctMode > 0)  { wcscat_s(melTag, L" オクターブ"); anyTag = 1; }
+			if (opt->melOrnMode > 0)  { wcscat_s(melTag, L" 装飾"); anyTag = 1; }
+			if (opt->melRhythmFit)    { wcscat_s(melTag, L" リズム合わせ"); anyTag = 1; }
+			if (!anyTag) wcscat_s(melTag, L" 強弱のみ");
+			if (wcslen(out->msg) + wcslen(melTag) < 255)
+				wcscat_s(out->msg, melTag);
+		} else if (genMel && melodyCh >= 0) {
 			const wchar_t* fmt = LL14(
 				L"\nメロディ ch%d",
 				L"\nMelody ch%d",

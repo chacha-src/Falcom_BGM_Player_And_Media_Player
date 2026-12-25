@@ -14,6 +14,11 @@ int FmMonShadowIsHeld(void);
 void FmMonShadowSetSource(const wchar_t* path);
 void FmMonShadowSetSampleRate(uint32_t sr);
 void FmMonShadowAddSamples(uint32_t n);
+/* PC-88/98 の TriggerPlay 先読み。キャプチャ中の dump を溜め、再生時計が
+   追いついたときに同じ curSample で出す。先読み中に live へ書くと鍵盤が先行する。 */
+void FmMonShadowLeadBegin(void);
+void FmMonShadowLeadSample(uint32_t n);
+void FmMonShadowLeadEnd(uint32_t trimSamples); /* trim 後、続く再生時計 s_cur へ時刻を載せる */
 /* ループ/シーク時の時計引き継ぎ用。UI は dump.curSample を DS の可聴位置
    (g_heardBytes 由来) と比べる。可聴側はループで 0 に戻らないので、
    Reset で時計だけ 0 にすると以後ずっと可聴より先の dump を出してしまう。 */

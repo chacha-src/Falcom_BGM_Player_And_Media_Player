@@ -9,6 +9,7 @@
 #include "machine/cemu_hard_pcat.h"
 #include "machine/cemu_hard_pc98.h"
 #include "machine/cemu_hard_x68k.h"
+#include "fmmon/fmmon_shadow.h"
 #include "VstMidiEngine.h"
 #include <string.h>
 #include <stdlib.h>
@@ -1137,6 +1138,17 @@ int CEmuMidiLiveActive(void)
 	return g_live.active ? 1 : 0;
 }
 
+void CEmuMidiLiveMidPath(wchar_t* out, int outCap)
+{
+	if (!out || outCap <= 0) return;
+	out[0] = 0;
+	LiveEnsureCs();
+	EnterCriticalSection(&g_live.cs);
+	if (g_live.active && g_live.midPath[0])
+		wcsncpy_s(out, (size_t)outCap, g_live.midPath, _TRUNCATE);
+	LeaveCriticalSection(&g_live.cs);
+}
+
 /* 最初の NoteOn を見たか (プレイリスト time=-1 / ループヒント) */
 int CEmuMidiLiveHasNotes(void)
 {
@@ -1381,6 +1393,8 @@ int CEmuMidiLiveStartPcat(const wchar_t* zipPath, unsigned titleCode,
 	outMidPath[0] = 0;
 	LiveEnsureCs();
 	CEmuMidiLiveStop();
+	/* 前セッションの due 付き tap が残ると、時計が 0 に戻ったあと FIFO が詰まる。 */
+	VstLiveTapFlush();
 
 	/* 既に GS/LA/SC-88 が選ばれていればそれを残す。汎用 "MIDI" に潰すと
 	   vg2_98 の SC-88 行が SC-55 に戻る。未選択なら XML の midiout_type へ。 */
@@ -1655,6 +1669,9 @@ int CEmuMidiLivePump(int frames)
 		if (doOvl && drv)
 			drv->OverlayTitle(ovlCode);
 		drv->Render(mix, frames);
+		/* readcemu と同じ時計。無いと MIDI ライブ中の FM dump が止まる。 */
+		FmMonShadowAddSamples((uint32_t)frames);
+		FmMonShadowFlush(0);
 	}
 
 	EnterCriticalSection(&g_live.cs);

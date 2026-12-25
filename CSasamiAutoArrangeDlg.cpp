@@ -41,7 +41,16 @@ enum {
 	IDC_SAA_GRAPH_SAVE = 4972,
 	IDC_SAA_GRAPH_LOAD = 4973,
 	IDC_SAA_GRAPH_REN = 4974,
-	IDC_SAA_GRAPH_DEL = 4975
+	IDC_SAA_GRAPH_DEL = 4975,
+	/* Ch1 メロディ専用アレンジ（対象パート1チェック時有効） */
+	IDC_SAA_LMELHARM = 4976,
+	IDC_SAA_MELHARM = 4977,
+	IDC_SAA_LMELOCT = 4978,
+	IDC_SAA_MELOCT = 4979,
+	IDC_SAA_LMELHCH = 4980,
+	IDC_SAA_MELHCH = 4981,
+	IDC_SAA_LMELSTATE = 4982,
+	IDC_SAA_MELRHYTHM = 4983
 };
 
 /* ============================================================================
@@ -1125,9 +1134,11 @@ protected:
 	CCustomComboBox m_nBars, m_nRep, m_nArr, m_nDArr, m_nFlow;
 	CCustomSliderCtrl m_nForm;
 
-	/* 下部: 足し方 + 通常パート + ドラムパート + ステータス */
-	CCustomStatic m_pitchLbl, m_targetLbl, m_drumLbl, m_hint, m_status;
-	CCustomComboBox m_pitch;
+	/* 下部: 足し方 + Ch1メロディ専用アレンジ + 通常パート + ドラムパート + ステータス */
+	CCustomStatic m_pitchLbl, m_melHarmLbl, m_melOctLbl, m_melHarmChLbl, m_melStateLbl;
+	CCustomStatic m_targetLbl, m_drumLbl, m_hint, m_status;
+	CCustomComboBox m_pitch, m_melHarm, m_melOct, m_melHarmCh;
+	CCustomCheckBox m_melRhythm;
 	CCustomCheckBox m_tgt[32], m_drm[32];
 	CCustomStandardButton m_preview, m_ok, m_cancel;
 	CCustomComboBox m_graph;
@@ -1511,7 +1522,12 @@ void CSasamiAutoArrangeDlg::ReadOpt(ScAutoArrangeOpt* o)
 
 	int pm = m_pitch.GetCurSel();
 	if (pm < 0) pm = 0;
-	o->pitchMode = pm + 1;
+	o->melOrnMode = pm;
+	o->melHarmMode = m_melHarm.GetSafeHwnd() ? max(0, m_melHarm.GetCurSel()) : 1;
+	o->melOctMode = m_melOct.GetSafeHwnd() ? max(0, m_melOct.GetCurSel()) : 1;
+	o->melHarmChMode = m_melHarmCh.GetSafeHwnd() ? max(0, m_melHarmCh.GetCurSel()) : 0;
+	o->melRhythmFit = (m_melRhythm.GetSafeHwnd() && m_melRhythm.GetCheck() == BST_CHECKED) ? 1 : 0;
+	o->pitchMode = (o->melHarmMode > 0 || o->melOctMode > 0 || o->melOrnMode > 0) ? (o->melOctMode > 0 ? 3 : (o->melOrnMode > 0 ? 2 : 1)) : 0;
 	o->isFm = m_host->isFm;
 	o->curPart = m_host->curPart;
 	o->defMeterN = m_host->defMeterN;
@@ -1568,6 +1584,11 @@ void CSasamiAutoArrangeDlg::OnTgtChClicked(UINT nID)
 	if (m_drm[ch].GetSafeHwnd()) {
 		if (chk) m_drm[ch].SetCheck(BST_UNCHECKED);
 		m_drm[ch].EnableWindow(!chk);
+	}
+	if (ch == 0 && m_melStateLbl.GetSafeHwnd()) {
+		m_melStateLbl.SetWindowText(chk
+			? LL14(L"Ch1: メロディ専用アレンジ有効", L"Ch1: Melody arrange ON", L"Ch1: Arrangement mélodie ON", L"Ch1: Arrangiamento melodia ON", L"Ch1: Arreglo melodía ON", L"Ch1: 멜로디 어레인지 ON", L"Ch1: 旋律专用编曲已启用", L"Ch1: توزيع اللحن مفعل", L"Ch1: Аранж. мелодии ВКЛ", L"Ch1: Melodie-Arr. EIN", L"Ch1: Arranjo melodia ON", L"Ch1: Melodie-arr. AAN", L"Ch1: Aranżacja melodii WŁ", L"Ch1: Melodi düzeni AÇIK")
+			: LL14(L"Ch1未選択（原曲バイパス中）", L"Ch1 unchecked (bypass)", L"Ch1 non coché (bypass)", L"Ch1 deselez. (bypass)", L"Ch1 sin marcar (bypass)", L"Ch1 미선택 (원곡 바이패스)", L"Ch1未勾选（原曲直通）", L"Ch1 غير محدد (تجاوز)", L"Ch1 не выбран (байпас)", L"Ch1 aus (Bypass)", L"Ch1 desmarcado (bypass)", L"Ch1 uit (bypass)", L"Ch1 odznaczony (bypass)", L"Ch1 seçili değil (bypass)"));
 	}
 }
 
@@ -1910,15 +1931,58 @@ BOOL CSasamiAutoArrangeDlg::OnInitDialog()
 		m_nFlow.AddString(ScAutoMelFlowName(f));
 	m_nFlow.SetCurSel(0);
 
-	/* 4. メロディへの足し方 */
-	m_pitchLbl.Create(LL14(L"メロディへの足し方（ハモリ／しゃくり）", L"Melody extras (harmony / scoop)", L"Ajouts mélodie", L"Aggiunte melodia", L"Añadidos de melodía", L"멜로디 추가(하모니/스쿱)", L"旋律加工（和声／滑音）", L"إضافات اللحن", L"Добавки к мелодии", L"Melodie-Zusätze", L"Extras da melodia", L"Melodie-toevoegingen", L"Dodatki melodii", L"Melodi ekleri"),
+	/* 4. Ch1 メロディ専用アレンジ（装飾・ハモリ・オクターブ・出力先・スタイルリズム合わせ） */
+	m_pitchLbl.Create(LL14(L"Ch1 装飾・しゃくり（ch1チェック時有効）", L"Ch1 Ornaments / Scoop (when Ch1 checked)", L"Ornements Ch1", L"Ornamenti Ch1", L"Adornos Ch1", L"Ch1 장식/스쿱", L"Ch1 旋律装饰／滑音", L"زخارف Ch1", L"Украшения Ch1", L"Ch1 Verzierungen", L"Ornamentos Ch1", L"Ch1 Versieringen", L"Ozdobniki Ch1", L"Ch1 Süslemeler"),
 		stStyle, z, this, IDC_SAA_LPITCH);
 	m_pitch.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST, CRect(0, 0, 10, 24), this, IDC_SAA_PITCHMODE);
 	m_pitch.SetAeroMode(FALSE);
-	m_pitch.AddString(LL14(L"ハモリ", L"Harmony", L"Harmonie", L"Armonia", L"Armonía", L"하모니", L"和声", L"هارموني", L"Гармония", L"Harmonie", L"Harmonia", L"Harmonie", L"Harmonia", L"Armoni"));
-	m_pitch.AddString(LL14(L"ハモリ＋しゃくり", L"Harmony + scoop", L"Harmonie + glissando", L"Armonia + scoop", L"Armonía + caída", L"하모니+스쿱", L"和声＋滑音", L"هارموني + سحب", L"Гармония + подъезд", L"Harmonie + Scoop", L"Harmonia + scoop", L"Harmonie + scoop", L"Harmonia + glissando", L"Armoni + kaydırma"));
-	m_pitch.AddString(LL14(L"ハモリ＋しゃくり＋オクターブ", L"Harmony + scoop + octave", L"Harmonie + glissando + octave", L"Armonia + scoop + ottava", L"Armonía + caída + octava", L"하모니+스쿱+옥타브", L"和声＋滑音＋八度", L"هارموني + سحب + أوكتاف", L"Гармония + подъезд + октава", L"Harmonie + Scoop + Oktave", L"Harmonia + scoop + oitava", L"Harmonia + scoop + octaaf", L"Harmonia + glissando + oktawa", L"Armoni + kaydırma + oktav"));
-	m_pitch.SetCurSel(0);
+	m_pitch.AddString(LL14(L"なし（原音のまま）", L"None (original)", L"Aucun", L"Nessuno", L"Ninguno", L"없음", L"无", L"بدون", L"Нет", L"Keine", L"Nenhum", L"Geen", L"Brak", L"Yok"));
+	m_pitch.AddString(LL14(L"しゃくり（前打音＋ビブラート）", L"Scoop (grace notes + vibrato)", L"Glissando + vibrato", L"Scoop + vibrato", L"Scoop + vibrato", L"스쿱(전타음+비브라토)", L"滑音（倚音＋颤音）", L"سحب + اهتزاز", L"Подъезд + вибрато", L"Scoop + Vibrato", L"Scoop + vibrato", L"Scoop + vibrato", L"Przednutka + vibrato", L"Kaydırma + vibrato"));
+	m_pitch.AddString(LL14(L"装飾＋経過音＋モルデント 〰", L"Ornaments + passing + mordent", L"Ornements + passage + mordant", L"Ornamenti + passaggio + mordente", L"Adornos + paso + mordente", L"장식+경과음+모르덴트", L"装饰＋经过音＋波音", L"زخارف + مرور", L"Украшения + проходящие", L"Verzierung + Durchgang", L"Ornamentos + passagem", L"Versiering + doorgang", L"Ozdobniki + przejścia", L"Süsleme + geçiş"));
+	m_pitch.AddString(LL14(L"フェイク／ブルーノート＆艶グリス", L"Fake / blue-note & sensual gliss", L"Fake / blue-note & gliss", L"Fake / blue-note & gliss", L"Fake / blue-note y gliss", L"페이크/블루노트&글리스", L"即兴花音／布鲁斯＆滑奏", L"ارتجال وسحب", L"Фейк / блюз и глисс", L"Fake / Blue-Note & Gliss", L"Fake / blue-note e gliss", L"Fake / blue-note & gliss", L"Fake / blue-note i gliss", L"Doğaçlama / gliss"));
+	m_pitch.AddString(LL14(L"トリル tr ＆ じゃらん和音アクセント", L"Trill & strummed chord accents", L"Trille & accords arpégés", L"Trillo & accordi arpeggiati", L"Trino y acordes rasgueados", L"트릴 & 스트럼 화음 악센트", L"颤音与琶音和弦重音", L"تريل وكوردات", L"Трель и перебор аккордов", L"Triller & Strum-Akzente", L"Trilo e acordes dedilhados", L"Triller & strum-accenten", L"Tryl i akordy strum", L"Tril ve arpej vurgusu"));
+	m_pitch.SetCurSel(2);
+
+	m_melHarmLbl.Create(LL14(L"Ch1 ハモリ（3度／6度／3声／自動）", L"Ch1 Harmony (3rd / 6th / 3-voice)", L"Harmonie Ch1", L"Armonia Ch1", L"Armonía Ch1", L"Ch1 하모니", L"Ch1 旋律和声", L"هارموني Ch1", L"Гармония Ch1", L"Ch1 Harmonie", L"Harmonia Ch1", L"Ch1 Harmonie", L"Harmonia Ch1", L"Ch1 Armoni"),
+		stStyle, z, this, IDC_SAA_LMELHARM);
+	m_melHarm.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST, CRect(0, 0, 10, 24), this, IDC_SAA_MELHARM);
+	m_melHarm.SetAeroMode(FALSE);
+	m_melHarm.AddString(LL14(L"なし", L"None", L"Aucun", L"Nessuno", L"Ninguno", L"없음", L"无", L"بدون", L"Нет", L"Keine", L"Nenhum", L"Geen", L"Brak", L"Yok"));
+	m_melHarm.AddString(LL14(L"スタイル自動（3度/6度/9th/琉球）", L"Style auto (3rd/6th/9th/modal)", L"Auto selon style", L"Auto stile", L"Auto estilo", L"스타일 자동", L"按风格自动和声", L"تلقائي حسب النمط", L"Авто по стилю", L"Stil-Auto", L"Auto estilo", L"Stijl-auto", L"Auto wg stylu", L"Stile göre oto"));
+	m_melHarm.AddString(LL14(L"下3度ハモリ（定番）", L"Lower 3rd (classic)", L"Tierce inférieure", L"Terza inferiore", L"3ª inferior", L"아래 3도 하모니", L"下三度（经典）", L"ثالثة سفلية", L"Терция вниз", L"Unterterz", L"3ª inferior", L"Onderterts", L"Tercja w dół", L"Alt 3'lü"));
+	m_melHarm.AddString(LL14(L"上3度ハモリ（華やか）", L"Upper 3rd (bright)", L"Tierce supérieure", L"Terza superiore", L"3ª superior", L"위 3도 하모니", L"上三度（华丽）", L"ثالثة علوية", L"Терция вверх", L"Oberterz", L"3ª superior", L"Boventerts", L"Tercja w górę", L"Üst 3'lü"));
+	m_melHarm.AddString(LL14(L"下6度ハモリ（艶・バラード）", L"Lower 6th (sweet / ballad)", L"Sixte inférieure", L"Sesta inferiore", L"6ª inferior", L"아래 6도(발라드)", L"下六度（抒情）", L"سادسة سفلية", L"Секста вниз", L"Untersexte", L"6ª inferior", L"Ondersext", L"Seksta w dół", L"Alt 6'lı"));
+	m_melHarm.AddString(LL14(L"3声コーラス（下3度＋上3度）", L"3-voice chorus (low 3rd + high 3rd)", L"Chœur 3 voix", L"Coro 3 voci", L"Coro 3 voces", L"3성 코러스", L"三声部合唱", L"كورال 3 أصوات", L"3-голосный хор", L"3-stimmiger Chor", L"Coro 3 vozes", L"3-stemmig koor", L"Chór 3-głosowy", L"3 sesli koro"));
+	m_melHarm.AddString(LL14(L"強拍・長音だけハモリ（控えめ）", L"Downbeats & long notes only", L"Temps forts / longues", L"Tempi forti / lunghe", L"Tiempos fuertes / largas", L"강박/장음만 하모니", L"仅重拍与长音和声", L"النغمات الطويلة فقط", L"Только сильные/долгие", L"Nur Schwerpunkte/Lang", L"Só tempos fortes", L"Alleen accenten/lang", L"Tylko mocne/długie", L"Sadece vurgulu/uzun"));
+	m_melHarm.SetCurSel(1);
+
+	m_melOctLbl.Create(LL14(L"Ch1 オクターブ重ね", L"Ch1 Octave doubling", L"Octave Ch1", L"Ottava Ch1", L"Octava Ch1", L"Ch1 옥타브", L"Ch1 八度叠加", L"أوكتاف Ch1", L"Октава Ch1", L"Ch1 Oktave", L"Oitava Ch1", L"Ch1 Octaaf", L"Oktawa Ch1", L"Ch1 Oktav"),
+		stStyle, z, this, IDC_SAA_LMELOCT);
+	m_melOct.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST, CRect(0, 0, 10, 24), this, IDC_SAA_MELOCT);
+	m_melOct.SetAeroMode(FALSE);
+	m_melOct.AddString(LL14(L"なし", L"None", L"Aucun", L"Nessuno", L"Ninguno", L"없음", L"无", L"بدون", L"Нет", L"Keine", L"Nenhum", L"Geen", L"Brak", L"Yok"));
+	m_melOct.AddString(LL14(L"強拍・長音だけ +1オクターブ", L"Downbeats & long notes +1 oct", L"Temps forts +1 oct", L"Tempi forti +1 ott", L"Fuertes +1 oct", L"강박/장음만 +1옥타브", L"仅重拍长音 +1八度", L"الطويلة +1 أوكتاف", L"Сильные/долгие +1 окт", L"Schwerpunkte +1 Okt", L"Fortes +1 oit", L"Accenten +1 oct", L"Mocne +1 okt", L"Vurgulu +1 oktav"));
+	m_melOct.AddString(LL14(L"全音 +1オクターブ重ね（きらびやか）", L"All notes +1 octave (bright)", L"Toutes +1 octave", L"Tutte +1 ottava", L"Todas +1 octava", L"전음 +1옥타브", L"全部 +1八度（明亮）", L"الكل +1 أوكتاف", L"Все +1 октава", L"Alle +1 Oktave", L"Todas +1 oitava", L"Alles +1 octaaf", L"Wszystkie +1 okt", L"Tümü +1 oktav"));
+	m_melOct.AddString(LL14(L"全音 -1オクターブ重ね（重厚）", L"All notes -1 octave (deep)", L"Toutes -1 octave", L"Tutte -1 ottava", L"Todas -1 octava", L"전음 -1옥타브", L"全部 -1八度（厚重）", L"الكل -1 أوكتاف", L"Все -1 октава", L"Alle -1 Oktave", L"Todas -1 oitava", L"Alles -1 octaaf", L"Wszystkie -1 okt", L"Tümü -1 oktav"));
+	m_melOct.AddString(LL14(L"上下オクターブ重ね（壮大）", L"Both +1 & -1 octave (epic)", L"+1 et -1 octave", L"+1 e -1 ottava", L"+1 y -1 octava", L"상하 옥타브(웅장)", L"上下八度叠加（宏大）", L"+1 و -1 أوكتاف", L"+1 и -1 октава", L"+1 & -1 Oktave", L"+1 e -1 oitava", L"+1 & -1 octaaf", L"+1 i -1 oktawa", L"+1 ve -1 oktav"));
+	m_melOct.AddString(LL14(L"サビ・後半盛り上げ +1オクターブ", L"Chorus / 2nd half lift +1 oct", L"Refrain +1 octave", L"Ritornello +1 ottava", L"Estribillo +1 octava", L"후렴/후반 +1옥타브", L"副歌／后半段 +1八度", L"اللازمة +1 أوكتاف", L"Припев/финал +1 окт", L"Refrain +1 Oktave", L"Refrão +1 oitava", L"Refrein +1 octaaf", L"Refren +1 oktawa", L"Nakarat +1 oktav"));
+	m_melOct.SetCurSel(1);
+
+	m_melHarmChLbl.Create(LL14(L"ハモリ／オクターブ出力先", L"Harmony / Oct output", L"Sortie harmonie", L"Uscita armonia", L"Salida armonía", L"하모니 출력 대상", L"和声／八度输出位置", L"مخرج الهارموني", L"Выход гармонии", L"Harmonie-Ausgabe", L"Saída harmonia", L"Harmonie-uitvoer", L"Wyjście harmonii", L"Armoni çıkışı"),
+		stStyle, z, this, IDC_SAA_LMELHCH);
+	m_melHarmCh.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_VSCROLL | WS_TABSTOP | CBS_DROPDOWNLIST, CRect(0, 0, 10, 24), this, IDC_SAA_MELHCH);
+	m_melHarmCh.SetAeroMode(FALSE);
+	m_melHarmCh.AddString(LL14(L"Ch1に直接重ねる（1ch完結）", L"Direct on Ch1 (polyphonic)", L"Direct sur Ch1", L"Diretto su Ch1", L"Directo en Ch1", L"Ch1에 직접 겹침", L"直接叠加到Ch1", L"مباشرة على Ch1", L"Прямо в Ch1", L"Direkt auf Ch1", L"Direto no Ch1", L"Direct op Ch1", L"Bezpośrednio na Ch1", L"Doğrudan Ch1"));
+	m_melHarmCh.AddString(LL14(L"別ch（ハモリch）へ分離", L"Separate harmony ch", L"Canal harmonie séparé", L"Canale armonia separato", L"Canal armonía separado", L"별도 하모니 ch 분리", L"分离到和声通道", L"قناة هارموني منفصلة", L"Отдельный канал гармонии", L"Separater Harmonie-Kanal", L"Canal harmonia separado", L"Apart harmoniekanaal", L"Osobny kanał harmonii", L"Ayrı armoni kanalı"));
+	m_melHarmCh.AddString(LL14(L"Ch1＋別ch両方で分厚く", L"Both Ch1 + separate ch", L"Ch1 + canal séparé", L"Ch1 + canale separato", L"Ch1 + canal separado", L"Ch1+별도ch 모두", L"Ch1与和声通道双重叠加", L"Ch1 وقناة منفصلة", L"Ch1 + отдельный канал", L"Ch1 + separater Kanal", L"Ch1 + canal separado", L"Ch1 + apart kanaal", L"Ch1 + osobny kanał", L"Ch1 + ayrı kanal"));
+	m_melHarmCh.SetCurSel((m_host && m_host->isFm) ? 1 : 0);
+
+	m_melStateLbl.Create(LL14(L"Ch1未選択（原曲バイパス中）", L"Ch1 unchecked (bypass)", L"Ch1 non coché (bypass)", L"Ch1 deselez. (bypass)", L"Ch1 sin marcar (bypass)", L"Ch1 미선택 (원곡 바이패스)", L"Ch1未勾选（原曲直通）", L"Ch1 غير محدد (تجاوز)", L"Ch1 не выбран (байпас)", L"Ch1 aus (Bypass)", L"Ch1 desmarcado (bypass)", L"Ch1 uit (bypass)", L"Ch1 odznaczony (bypass)", L"Ch1 seçili değil (bypass)"),
+		stStyle, z, this, IDC_SAA_LMELSTATE);
+	m_melRhythm.Create(LL14(L"メロディもスタイルリズムに合わせる（16ビート等）", L"Fit Ch1 rhythm to style (16-beat/swing)", L"Adapter rythme Ch1 au style", L"Adatta ritmo Ch1 allo stile", L"Ajustar ritmo Ch1 al estilo", L"멜로디도 스타일 리듬에 맞춤(16비트 등)", L"旋律也匹配风格节奏（16拍／摇摆等）", L"مطابقة إيقاع Ch1 للنمط", L"Подстроить ритм Ch1 под стиль", L"Ch1-Rhythmus an Stil anpassen", L"Ajustar ritmo Ch1 ao estilo", L"Ch1-ritme aan stijl aanpassen", L"Dopasuj rytm Ch1 do stylu", L"Ch1 ritmini stile uydur"),
+		WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_TABSTOP | BS_AUTOCHECKBOX, z, this, IDC_SAA_MELRHYTHM);
+	m_melRhythm.SetAeroMode(FALSE);
+	m_melRhythm.SetCheck(BST_CHECKED);
 
 	/* 5. 通常パート & ドラムパート */
 	const int fmScore = (m_host && m_host->isFm) ? 1 : 0;
@@ -2075,7 +2139,9 @@ BOOL CSasamiAutoArrangeDlg::OnInitDialog()
 		&m_secOrderLbl, &m_secGraph,
 		&m_nodeHdrLbl, &m_nBarsLbl, &m_nRepLbl, &m_nArrLbl, &m_nDArrLbl, &m_nFlowLbl, &m_nFormLbl, &m_nFormVal,
 		&m_nBars, &m_nRep, &m_nArr, &m_nDArr, &m_nFlow, &m_nForm,
-		&m_pitchLbl, &m_pitch, &m_targetLbl, &m_drumLbl, &m_hint, &m_status,
+		&m_pitchLbl, &m_pitch,
+		&m_melHarmLbl, &m_melHarm, &m_melOctLbl, &m_melOct, &m_melHarmChLbl, &m_melHarmCh, &m_melStateLbl, &m_melRhythm,
+		&m_targetLbl, &m_drumLbl, &m_hint, &m_status,
 		&m_graph, &m_graphSave, &m_graphLoad, &m_graphRen, &m_graphDel,
 		&m_preview, &m_ok, &m_cancel
 	};
@@ -2094,7 +2160,8 @@ BOOL CSasamiAutoArrangeDlg::OnInitDialog()
 	prepLbl(m_styleLbl); prepLbl(m_groupLbl); prepLbl(m_secOrderLbl);
 	prepLbl(m_nodeHdrLbl); prepLbl(m_nBarsLbl); prepLbl(m_nRepLbl); prepLbl(m_nArrLbl); prepLbl(m_nDArrLbl);
 	prepLbl(m_nFlowLbl); prepLbl(m_nFormLbl); prepLbl(m_nFormVal);
-	prepLbl(m_pitchLbl); prepLbl(m_targetLbl); prepLbl(m_drumLbl);
+	prepLbl(m_pitchLbl); prepLbl(m_melHarmLbl); prepLbl(m_melOctLbl); prepLbl(m_melHarmChLbl); prepLbl(m_melStateLbl);
+	prepLbl(m_targetLbl); prepLbl(m_drumLbl);
 	prepLbl(m_hint); prepLbl(m_status);
 
 	{
@@ -2181,13 +2248,13 @@ void CSasamiAutoArrangeDlg::LayoutChrome()
 	m_modeRw.MoveWindow(x + col, y, col, 22);
 	y += 28;
 
-	/* グラフより下の段数。アレンジと D.Arr、曲の運び・形式・メロディ足し方は各1段。 */
-	const int inspectorH = (labH + 3) + (labH + 2 + comboH + 6) + (labH + 2 + 26 + 8);
+	/* グラフより下の段数。アレンジと D.Arr、曲の運び・形式・Ch1装飾、Ch1ハモリ/オクターブ/リズム合わせの各段。 */
+	const int inspectorH = (labH + 3) + (labH + 2 + comboH + 6) + (labH + 2 + 26 + 6) + (labH + 2 + comboH + 8);
 	const int gridsH = (labH + 4 + grows * 22 + 8) * 2;
 	const int hintBlock = 42 + 4 + 40;
 	const int belowGraph = 8 + inspectorH + gridsH + hintBlock;
 	int graphH = (footerTop - 8) - y - (labH + 2) - belowGraph;
-	if (graphH < 320) graphH = 320;
+	if (graphH < 240) graphH = 240;
 
 	/* 3. 構成順GDI拡張ノードグラフ。空いた高さはここへ返す。 */
 	m_secOrderLbl.MoveWindow(x, y, w, labH);
@@ -2237,8 +2304,34 @@ void CSasamiAutoArrangeDlg::LayoutChrome()
 	if (m_nFlow.GetSafeHwnd()) m_nFlow.SetDroppedWidth(360);
 	if (m_nForm.GetSafeHwnd()) m_nForm.MoveWindow(xForm, y, wForm, 26);
 	placeCombo(m_pitch, xPitch, y, wPitch);
-	if (m_pitch.GetSafeHwnd()) m_pitch.SetDroppedWidth(420);
-	y += 26 + 8;
+	if (m_pitch.GetSafeHwnd()) m_pitch.SetDroppedWidth(440);
+	y += 26 + 6;
+
+	/* 4b. Ch1 メロディ専用アレンジ行（ハモリ / オクターブ / 出力先 / リズム合わせ）被りゼロ設計 */
+	{
+		const int gapM = 10;
+		const int wM = max(320, w - gapM * 3);
+		const int wHarm = wM * 24 / 100;
+		const int wOct  = wM * 24 / 100;
+		const int wHCh  = wM * 22 / 100;
+		const int wRhy  = wM - wHarm - wOct - wHCh;
+		const int xOct  = x + wHarm + gapM;
+		const int xHCh  = xOct + wOct + gapM;
+		const int xRhy  = xHCh + wHCh + gapM;
+		m_melHarmLbl.MoveWindow(x, y, wHarm, labH);
+		m_melOctLbl.MoveWindow(xOct, y, wOct, labH);
+		m_melHarmChLbl.MoveWindow(xHCh, y, wHCh, labH);
+		m_melStateLbl.MoveWindow(xRhy, y, wRhy, labH);
+		y += labH + 2;
+		placeCombo(m_melHarm, x, y, wHarm);
+		if (m_melHarm.GetSafeHwnd()) m_melHarm.SetDroppedWidth(360);
+		placeCombo(m_melOct, xOct, y, wOct);
+		if (m_melOct.GetSafeHwnd()) m_melOct.SetDroppedWidth(360);
+		placeCombo(m_melHarmCh, xHCh, y, wHCh);
+		if (m_melHarmCh.GetSafeHwnd()) m_melHarmCh.SetDroppedWidth(320);
+		if (m_melRhythm.GetSafeHwnd()) m_melRhythm.MoveWindow(xRhy, y + 1, wRhy, comboH - 2);
+		y += comboH + 8;
+	}
 
 	/* 5. 通常パート格子 */
 	m_targetLbl.MoveWindow(x, y, w, labH);
@@ -2307,7 +2400,8 @@ void CSasamiAutoArrangeDlg::LayoutChrome()
 	raise(m_styleLbl); raise(m_groupLbl); raise(m_secOrderLbl);
 	raise(m_nodeHdrLbl); raise(m_nBarsLbl); raise(m_nRepLbl); raise(m_nArrLbl); raise(m_nDArrLbl);
 	raise(m_nFlowLbl); raise(m_nFormLbl); raise(m_nFormVal);
-	raise(m_pitchLbl); raise(m_targetLbl); raise(m_drumLbl);
+	raise(m_pitchLbl); raise(m_melHarmLbl); raise(m_melOctLbl); raise(m_melHarmChLbl); raise(m_melStateLbl);
+	raise(m_targetLbl); raise(m_drumLbl);
 	ScStaffForceOpaqueKids(this);
 }
 
@@ -2412,6 +2506,21 @@ static const wchar_t* ArrangeChTip(int ch, int isFm, int drum)
 			L"Utiliser ce canal comme batterie.", L"Usa questo canale come batteria.", L"Usar este canal como batería.",
 			L"이 MIDI 채널을 드럼으로 사용.", L"把此 MIDI 通道当作鼓组。", L"استخدم القناة كطبل",
 			L"Канал как ударные", L"Kanal als Drumkit", L"Usar canal como bateria", L"Kanaal als drumkit", L"Kanał jako perkusja", L"Kanalı davul olarak kullan");
+	if (ch == 0)
+		return LL14(L"Ch1（メロディ枠）。未チェック＝原曲メロディを完全バイパス。チェック時＝Ch1メロディにハモリ・オクターブ・装飾・スタイルリズム合わせを適用します（空なら自動作曲）。",
+			L"Ch1 (Melody). Unchecked = bypass original melody untouched. Checked = apply melody harmony, octave, ornaments, and style rhythm fit (or compose if empty).",
+			L"Ch1 (Mélodie). Décoché = bypass. Coché = arrangement mélodie.",
+			L"Ch1 (Melodia). Non spuntato = bypass. Spuntato = arrangiamento melodia.",
+			L"Ch1 (Melodía). Sin marcar = bypass. Marcado = arreglo de melodía.",
+			L"Ch1(멜로디). 미체크=원곡 바이패스. 체크=하모니·옥타브·장식·리듬 맞춤 적용.",
+			L"Ch1（旋律）。不勾选＝原曲直通；勾选＝对旋律施加和声、八度、装饰与风格节奏适配。",
+			L"Ch1 (لحن). غير محدد = تجاوز، محدد = توزيع اللحن.",
+			L"Ch1 (Мелодия). Снят = байпас. Отмечен = гармония, октава, украшения, ритм.",
+			L"Ch1 (Melodie). Aus = Bypass. An = Harmonie, Oktave, Verzierungen & Rhythmus.",
+			L"Ch1 (Melodia). Desmarcado = bypass. Marcado = arranjo de melodia.",
+			L"Ch1 (Melodie). Uit = bypass. Aan = harmonie, octaaf, versiering & ritme.",
+			L"Ch1 (Melodia). Odznaczony = bypass. Zaznaczony = aranżacja melodii.",
+			L"Ch1 (Melodi). İşaretsiz = bypass. İşaretli = armoni, oktav, süsleme ve ritim.");
 	return LL14(L"伴奏を書く MIDI チャンネルです。ドラムにはしません。",
 		L"Melodic MIDI channel. Not used for drums.",
 		L"Canal MIDI mélodique.", L"Canale MIDI melodico.", L"Canal MIDI melódico.",
@@ -2448,6 +2557,11 @@ void CSasamiAutoArrangeDlg::SetupTips()
 		tip(m_tgt[ch], ArrangeChTip(ch, fm, 0));
 		tip(m_drm[ch], ArrangeChTip(ch, fm, 1));
 	}
+	tip(m_pitch, L"対象パートに 1(Ch1) をチェックしたとき、Ch1メロディにしゃくり・前打音・経過音・モルデント・フェイク・トリル・じゃらん装飾を加えます。");
+	tip(m_melHarm, L"対象パートに 1(Ch1) をチェックしたとき、コードとスケール（沖縄琉球音階・和風・艶9th等）に沿ったハモリを自動生成します。");
+	tip(m_melOct, L"対象パートに 1(Ch1) をチェックしたとき、メロディに+1/-1オクターブ重ねを加えます。");
+	tip(m_melHarmCh, L"ハモリ・オクターブをCh1に直接重ねるか、別チャンネル（ハモリch）に分離するかを選びます。FM譜面では単音保護のため自動的に別ch優先になります。");
+	tip(m_melRhythm, L"ONにすると、Ch1メロディのリズムも選択スタイル（16ビート食いシンコペ・ジャズスウィング・ボサ・沖縄島唄・艶R&B等）に合わせてノリ良くアレンジします。OFFなら原曲のリズムのままハモリや装飾のみ付けます。");
 }
 
 BOOL CSasamiAutoArrangeDlg::PreTranslateMessage(MSG* pMsg)

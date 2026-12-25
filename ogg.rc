@@ -3247,6 +3247,313 @@ END
 // （欠けると Visual Studio のバージョン リソース編集がエラーになる）
 // charset 1200 = Unicode。VarFileInfo の Translation は下の BLOCK と対で揃える。
 
+#ifdef RAIRAX_APP
+#ifdef RAIRAXX_APP
+#define RXN_JA "らいらXX - シクロネーションムートス-リアダクト"
+#define RXN_EN "Raira XX - Cyclonation Mootos-Reduct"
+#define RXN_FR "Raira XX - Cyclonation Mootos-Réduit"
+#define RXN_IT "Raira XX - Cyclonation Mootos-Ridotto"
+#define RXN_ES "Raira XX - Cyclonation Mootos-Reducido"
+#define RXN_KO "라이라 XX - 사이클로네이션 무토스-리덕트"
+#define RXN_ZH "莱拉XX - 环旋穆托斯-约化"
+#define RXN_AR "رايرا XX - سيكلونيشن موتوس-ريدكت"
+#define RXN_RU "Райра XX - Циклонейшн Мутос-Редукт"
+#define RXN_DE "Raira XX - Cyclonation Mootos-Redukt"
+#define RXN_PT "Raira XX - Cyclonation Mootos-Reduzido"
+#define RXN_NL "Raira XX - Cyclonation Mootos-Gereduceerd"
+#define RXN_PL "Raira XX - Cyclonation Mootos-Redukt"
+#define RXN_TR "Raira XX - Cyclonation Mootos-İndirgenmiş"
+#else
+#define RXN_JA "らいらX - シクロネーションムートス"
+#define RXN_EN "Raira X - Cyclonation Mootos"
+#define RXN_FR "Raira X - Cyclonation Mootos"
+#define RXN_IT "Raira X - Cyclonation Mootos"
+#define RXN_ES "Raira X - Cyclonation Mootos"
+#define RXN_KO "라이라 X - 사이클로네이션 무토스"
+#define RXN_ZH "莱拉X - 环旋穆托斯"
+#define RXN_AR "رايرا X - سيكلونيشن موتوس"
+#define RXN_RU "Райра X - Циклонейшн Муто스"
+#define RXN_DE "Raira X - Cyclonation Mootos"
+#define RXN_PT "Raira X - Cyclonation Mootos"
+#define RXN_NL "Raira X - Cyclonation Mootos"
+#define RXN_PL "Raira X - Cyclonation Mootos"
+#define RXN_TR "Raira X - Cyclonation Mootos"
+#endif
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 0,9,1,1800
+ PRODUCTVERSION 1,0,0,1
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x4L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041104b0"
+        BEGIN
+            VALUE "Comments", "タクティクスシミュレーションRPG「" RXN_JA "」"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "タクティクスシミュレーションRPG「" RXN_JA "」"
+            VALUE "FileVersion", "0.9.1.1802"
+            VALUE "InternalName", "タクティクスシミュレーションRPG「" RXN_JA "」"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+#ifdef RAIRAXX_APP
+            VALUE "OriginalFilename", "RairaXX.exe"
+#else
+            VALUE "OriginalFilename", "RairaX.exe"
+#endif
+            VALUE "ProductName", "タクティクスシミュレーションRPG「" RXN_JA "」"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "Comments", "Tactics simulation RPG """ RXN_EN """"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Tactics simulation RPG """ RXN_EN """"
+            VALUE "FileVersion", "0.9.1.1802"
+            VALUE "InternalName", "Tactics simulation RPG """ RXN_EN """"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+#ifdef RAIRAXX_APP
+            VALUE "OriginalFilename", "RairaXX.exe"
+#else
+            VALUE "OriginalFilename", "RairaX.exe"
+#endif
+            VALUE "ProductName", "Tactics simulation RPG """ RXN_EN """"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "040c04b0"
+        BEGIN
+            VALUE "Comments", "RPG tactique de simulation « " RXN_FR " »"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "RPG tactique de simulation « " RXN_FR " »"
+            VALUE "FileVersion", "0.9.1.1802"
+            VALUE "InternalName", "RPG tactique de simulation « " RXN_FR " »"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+#ifdef RAIRAXX_APP
+            VALUE "OriginalFilename", "RairaXX.exe"
+#else
+            VALUE "OriginalFilename", "RairaX.exe"
+#endif
+            VALUE "ProductName", "RPG tactique de simulation « " RXN_FR " »"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "041004b0"
+        BEGIN
+            VALUE "Comments", "RPG tattico di simulazione """ RXN_IT """"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "RPG tattico di simulazione """ RXN_IT """"
+            VALUE "FileVersion", "0.9.1.1802"
+            VALUE "InternalName", "RPG tattico di simulazione """ RXN_IT """"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+#ifdef RAIRAXX_APP
+            VALUE "OriginalFilename", "RairaXX.exe"
+#else
+            VALUE "OriginalFilename", "RairaX.exe"
+#endif
+            VALUE "ProductName", "RPG tattico di simulazione """ RXN_IT """"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "040a04b0"
+        BEGIN
+            VALUE "Comments", "SRPG táctico """ RXN_ES """"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "SRPG táctico """ RXN_ES """"
+            VALUE "FileVersion", "0.9.1.1802"
+            VALUE "InternalName", "SRPG táctico """ RXN_ES """"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+#ifdef RAIRAXX_APP
+            VALUE "OriginalFilename", "RairaXX.exe"
+#else
+            VALUE "OriginalFilename", "RairaX.exe"
+#endif
+            VALUE "ProductName", "SRPG táctico """ RXN_ES """"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "041204b0"
+        BEGIN
+            VALUE "Comments", "택틱스 시뮬레이션 RPG 「" RXN_KO "」"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "택틱스 시뮬레이션 RPG 「" RXN_KO "」"
+            VALUE "FileVersion", "0.9.1.1802"
+            VALUE "InternalName", "택틱스 시뮬레이션 RPG 「" RXN_KO "」"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+#ifdef RAIRAXX_APP
+            VALUE "OriginalFilename", "RairaXX.exe"
+#else
+            VALUE "OriginalFilename", "RairaX.exe"
+#endif
+            VALUE "ProductName", "택틱스 시뮬레이션 RPG 「" RXN_KO "」"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "Comments", "战棋模拟 RPG「" RXN_ZH "」"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "战棋模拟 RPG「" RXN_ZH "」"
+            VALUE "FileVersion", "0.9.1.1802"
+            VALUE "InternalName", "战棋模拟 RPG「" RXN_ZH "」"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+#ifdef RAIRAXX_APP
+            VALUE "OriginalFilename", "RairaXX.exe"
+#else
+            VALUE "OriginalFilename", "RairaX.exe"
+#endif
+            VALUE "ProductName", "战棋模拟 RPG「" RXN_ZH "」"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "040104b0"
+        BEGIN
+            VALUE "Comments", "لعبة تقمص أدوار تكتيكية """ RXN_AR """"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "لعبة تقمص أدوار تكتيكية """ RXN_AR """"
+            VALUE "FileVersion", "0.9.1.1802"
+            VALUE "InternalName", "لعبة تقمص أدوار تكتيكية """ RXN_AR """"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+#ifdef RAIRAXX_APP
+            VALUE "OriginalFilename", "RairaXX.exe"
+#else
+            VALUE "OriginalFilename", "RairaX.exe"
+#endif
+            VALUE "ProductName", "لعبة تقمص أدوار تكتيكية """ RXN_AR """"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "041904b0"
+        BEGIN
+            VALUE "Comments", "Тактическая симуляция RPG «" RXN_RU "»"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Тактическая симуляция RPG «" RXN_RU "»"
+            VALUE "FileVersion", "0.9.1.1802"
+            VALUE "InternalName", "Тактическая симуляция RPG «" RXN_RU "»"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+#ifdef RAIRAXX_APP
+            VALUE "OriginalFilename", "RairaXX.exe"
+#else
+            VALUE "OriginalFilename", "RairaX.exe"
+#endif
+            VALUE "ProductName", "Тактическая симуляция RPG «" RXN_RU "»"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "040704b0"
+        BEGIN
+            VALUE "Comments", "Taktik-Simulations-RPG „" RXN_DE "“"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Taktik-Simulations-RPG „" RXN_DE "“"
+            VALUE "FileVersion", "0.9.1.1802"
+            VALUE "InternalName", "Taktik-Simulations-RPG „" RXN_DE "“"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+#ifdef RAIRAXX_APP
+            VALUE "OriginalFilename", "RairaXX.exe"
+#else
+            VALUE "OriginalFilename", "RairaX.exe"
+#endif
+            VALUE "ProductName", "Taktik-Simulations-RPG „" RXN_DE "“"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "041604b0"
+        BEGIN
+            VALUE "Comments", "RPG tático de simulação """ RXN_PT """"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "RPG tático de simulação """ RXN_PT """"
+            VALUE "FileVersion", "0.9.1.1802"
+            VALUE "InternalName", "RPG tático de simulação """ RXN_PT """"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+#ifdef RAIRAXX_APP
+            VALUE "OriginalFilename", "RairaXX.exe"
+#else
+            VALUE "OriginalFilename", "RairaX.exe"
+#endif
+            VALUE "ProductName", "RPG tático de simulação """ RXN_PT """"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "041304b0"
+        BEGIN
+            VALUE "Comments", "Tactische simulatie-RPG """ RXN_NL """"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Tactische simulatie-RPG """ RXN_NL """"
+            VALUE "FileVersion", "0.9.1.1802"
+            VALUE "InternalName", "Tactische simulatie-RPG """ RXN_NL """"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+#ifdef RAIRAXX_APP
+            VALUE "OriginalFilename", "RairaXX.exe"
+#else
+            VALUE "OriginalFilename", "RairaX.exe"
+#endif
+            VALUE "ProductName", "Tactische simulatie-RPG """ RXN_NL """"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "041504b0"
+        BEGIN
+            VALUE "Comments", "Taktyczne RPG „" RXN_PL "”"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Taktyczne RPG „" RXN_PL "”"
+            VALUE "FileVersion", "0.9.1.1802"
+            VALUE "InternalName", "Taktyczne RPG „" RXN_PL "”"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+#ifdef RAIRAXX_APP
+            VALUE "OriginalFilename", "RairaXX.exe"
+#else
+            VALUE "OriginalFilename", "RairaX.exe"
+#endif
+            VALUE "ProductName", "Taktyczne RPG „" RXN_PL "”"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+        BLOCK "041f04b0"
+        BEGIN
+            VALUE "Comments", "Taktik simülasyon RPG """ RXN_TR """"
+            VALUE "CompanyName", "Pre Prayer Power Soft"
+            VALUE "FileDescription", "Taktik simülasyon RPG """ RXN_TR """"
+            VALUE "FileVersion", "0.9.1.1802"
+            VALUE "InternalName", "Taktik simülasyon RPG """ RXN_TR """"
+            VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
+            VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
+#ifdef RAIRAXX_APP
+            VALUE "OriginalFilename", "RairaXX.exe"
+#else
+            VALUE "OriginalFilename", "RairaX.exe"
+#endif
+            VALUE "ProductName", "Taktik simülasyon RPG """ RXN_TR """"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x411, 1200, 0x409, 1200, 0x40c, 1200, 0x410, 1200, 0x40a, 1200, 0x412, 1200, 0x804, 1200, 0x401, 1200, 0x419, 1200, 0x407, 1200, 0x416, 1200, 0x413, 1200, 0x415, 1200, 0x41f, 1200
+    END
+END
+
+#undef RXN_JA
+#undef RXN_EN
+#undef RXN_FR
+#undef RXN_IT
+#undef RXN_ES
+#undef RXN_KO
+#undef RXN_ZH
+#undef RXN_AR
+#undef RXN_RU
+#undef RXN_DE
+#undef RXN_PT
+#undef RXN_NL
+#undef RXN_PL
+#undef RXN_TR
+#else
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION 0,9,1,1800
  PRODUCTVERSION 1,0,0,1
@@ -3266,8 +3573,8 @@ BEGIN
         BEGIN
             VALUE "Comments", "ファルコム BGM プレイヤー & メディアプレイヤ「らいら」 & タクティクスシミュレーションRPG「らいらX - シクロネーションムートス」"
             VALUE "CompanyName", "Pre Prayer Power Soft"
-            VALUE "FileDescription", "ファルコム BGM プレイヤー & メディアプレイヤ「らいら」 Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
-            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "FileDescription", "ファルコム BGM プレイヤー & メディアプレイヤ「らいら」 Ver 0.9a Rel.2026.12.21 v1802 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1802"
             VALUE "InternalName", "ファルコム BGM プレイヤー & メディアプレイヤ「らいら」 & タクティクスシミュレーションRPG「らいらX - シクロネーションムートス」"
             VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
             VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
@@ -3279,8 +3586,8 @@ BEGIN
         BEGIN
             VALUE "Comments", "Falcom BGM Player & Media Player ""Raira"" & tactics simulation RPG ""Raira X - Cyclonation Mootos"""
             VALUE "CompanyName", "Pre Prayer Power Soft"
-            VALUE "FileDescription", "Falcom BGM Player & Media Player ""Raira"" Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
-            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "FileDescription", "Falcom BGM Player & Media Player ""Raira"" Ver 0.9a Rel.2026.12.21 v1802 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1802"
             VALUE "InternalName", "Falcom BGM Player & Media Player ""Raira"" & tactics simulation RPG ""Raira X - Cyclonation Mootos"""
             VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
             VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
@@ -3292,8 +3599,8 @@ BEGIN
         BEGIN
             VALUE "Comments", "Lecteur BGM Falcom et lecteur multimédia « Raira » & RPG tactique de simulation « Raira X - Cyclonation Mootos »"
             VALUE "CompanyName", "Pre Prayer Power Soft"
-            VALUE "FileDescription", "Lecteur BGM Falcom et lecteur multimédia « Raira » Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
-            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "FileDescription", "Lecteur BGM Falcom et lecteur multimédia « Raira » Ver 0.9a Rel.2026.12.21 v1802 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1802"
             VALUE "InternalName", "Lecteur BGM Falcom et lecteur multimédia « Raira » & RPG tactique de simulation « Raira X - Cyclonation Mootos »"
             VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
             VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
@@ -3305,8 +3612,8 @@ BEGIN
         BEGIN
             VALUE "Comments", "Lettore BGM Falcom e lettore multimediale ""Raira"" & RPG tattico di simulazione ""Raira X - Cyclonation Mootos"""
             VALUE "CompanyName", "Pre Prayer Power Soft"
-            VALUE "FileDescription", "Lettore BGM Falcom e lettore multimediale ""Raira"" Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
-            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "FileDescription", "Lettore BGM Falcom e lettore multimediale ""Raira"" Ver 0.9a Rel.2026.12.21 v1802 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1802"
             VALUE "InternalName", "Lettore BGM Falcom e lettore multimediale ""Raira"" & RPG tattico di simulazione ""Raira X - Cyclonation Mootos"""
             VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
             VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
@@ -3318,8 +3625,8 @@ BEGIN
         BEGIN
             VALUE "Comments", "Reproductor BGM Falcom y reproductor multimedia ""Raira"" & SRPG táctico ""Raira X - Cyclonation Mootos"""
             VALUE "CompanyName", "Pre Prayer Power Soft"
-            VALUE "FileDescription", "Reproductor BGM Falcom y reproductor multimedia ""Raira"" Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
-            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "FileDescription", "Reproductor BGM Falcom y reproductor multimedia ""Raira"" Ver 0.9a Rel.2026.12.21 v1802 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1802"
             VALUE "InternalName", "Reproductor BGM Falcom y reproductor multimedia ""Raira"" & SRPG táctico ""Raira X - Cyclonation Mootos"""
             VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
             VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
@@ -3331,8 +3638,8 @@ BEGIN
         BEGIN
             VALUE "Comments", "Falcom BGM 플레이어 & 미디어 플레이어 「라이라」 & 택틱스 시뮬레이션 RPG 「라이라 X - 사이클로네이션 무토스」"
             VALUE "CompanyName", "Pre Prayer Power Soft"
-            VALUE "FileDescription", "Falcom BGM 플레이어 & 미디어 플레이어 「라이라」 Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
-            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "FileDescription", "Falcom BGM 플레이어 & 미디어 플레이어 「라이라」 Ver 0.9a Rel.2026.12.21 v1802 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1802"
             VALUE "InternalName", "Falcom BGM 플레이어 & 미디어 플레이어 「라이라」 & 택틱스 시뮬레이션 RPG 「라이라 X - 사이클로네이션 무토스」"
             VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
             VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
@@ -3344,8 +3651,8 @@ BEGIN
         BEGIN
             VALUE "Comments", "Falcom BGM 播放器与媒体播放器「莱拉」 & 战棋模拟 RPG「莱拉X - 环旋穆托斯」"
             VALUE "CompanyName", "Pre Prayer Power Soft"
-            VALUE "FileDescription", "Falcom BGM 播放器与媒体播放器「莱拉」 Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
-            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "FileDescription", "Falcom BGM 播放器与媒体播放器「莱拉」 Ver 0.9a Rel.2026.12.21 v1802 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1802"
             VALUE "InternalName", "Falcom BGM 播放器与媒体播放器「莱拉」 & 战棋模拟 RPG「莱拉X - 环旋穆托斯」"
             VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
             VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
@@ -3357,8 +3664,8 @@ BEGIN
         BEGIN
             VALUE "Comments", "مشغل BGM من Falcom ومشغل الوسائط ""رايرا"" ولعبة تقمص أدوار تكتيكية ""رايرا X - سيكلونيشن موتوس"""
             VALUE "CompanyName", "Pre Prayer Power Soft"
-            VALUE "FileDescription", "مشغل BGM من Falcom ومشغل الوسائط ""رايرا"" Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
-            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "FileDescription", "مشغل BGM من Falcom ومشغل الوسائط ""رايرا"" Ver 0.9a Rel.2026.12.21 v1802 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1802"
             VALUE "InternalName", "مشغل BGM من Falcom ومشغل الوسائط ""رايرا"" ولعبة تقمص أدوار تكتيكية ""رايرا X - سيكلونيشن موتوس"""
             VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
             VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
@@ -3370,8 +3677,8 @@ BEGIN
         BEGIN
             VALUE "Comments", "Проигрыватель BGM Falcom и медиаплеер «Райра» и тактическая симуляция RPG «Райра X - Циклонейшн Мутос»"
             VALUE "CompanyName", "Pre Prayer Power Soft"
-            VALUE "FileDescription", "Проигрыватель BGM Falcom и медиаплеер «Райра» Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
-            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "FileDescription", "Проигрыватель BGM Falcom и медиаплеер «Райра» Ver 0.9a Rel.2026.12.21 v1802 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1802"
             VALUE "InternalName", "Проигрыватель BGM Falcom и медиаплеер «Райра» и тактическая симуляция RPG «Райра X - Циклонейшн Мутос»"
             VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
             VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
@@ -3383,8 +3690,8 @@ BEGIN
         BEGIN
             VALUE "Comments", "Falcom-BGM-Player und Mediaplayer „Raira“ & Taktik-Simulations-RPG „Raira X - Cyclonation Mootos“"
             VALUE "CompanyName", "Pre Prayer Power Soft"
-            VALUE "FileDescription", "Falcom-BGM-Player und Mediaplayer „Raira“ Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
-            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "FileDescription", "Falcom-BGM-Player und Mediaplayer „Raira“ Ver 0.9a Rel.2026.12.21 v1802 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1802"
             VALUE "InternalName", "Falcom-BGM-Player und Mediaplayer „Raira“ & Taktik-Simulations-RPG „Raira X - Cyclonation Mootos“"
             VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
             VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
@@ -3396,8 +3703,8 @@ BEGIN
         BEGIN
             VALUE "Comments", "Reprodutor BGM Falcom e reprodutor de mídia ""Raira"" & RPG tático de simulação ""Raira X - Cyclonation Mootos"""
             VALUE "CompanyName", "Pre Prayer Power Soft"
-            VALUE "FileDescription", "Reprodutor BGM Falcom e reprodutor de mídia ""Raira"" Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
-            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "FileDescription", "Reprodutor BGM Falcom e reprodutor de mídia ""Raira"" Ver 0.9a Rel.2026.12.21 v1802 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1802"
             VALUE "InternalName", "Reprodutor BGM Falcom e reprodutor de mídia ""Raira"" & RPG tático de simulação ""Raira X - Cyclonation Mootos"""
             VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
             VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
@@ -3409,8 +3716,8 @@ BEGIN
         BEGIN
             VALUE "Comments", "Falcom-BGM-speler en mediaspeler ""Raira"" & tactische simulatie-RPG ""Raira X - Cyclonation Mootos"""
             VALUE "CompanyName", "Pre Prayer Power Soft"
-            VALUE "FileDescription", "Falcom-BGM-speler en mediaspeler ""Raira"" Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
-            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "FileDescription", "Falcom-BGM-speler en mediaspeler ""Raira"" Ver 0.9a Rel.2026.12.21 v1802 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1802"
             VALUE "InternalName", "Falcom-BGM-speler en mediaspeler ""Raira"" & tactische simulatie-RPG ""Raira X - Cyclonation Mootos"""
             VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
             VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
@@ -3422,8 +3729,8 @@ BEGIN
         BEGIN
             VALUE "Comments", "Odtwarzacz BGM Falcom i odtwarzacz multimediów „Raira” oraz taktyczne RPG „Raira X - Cyclonation Mootos”"
             VALUE "CompanyName", "Pre Prayer Power Soft"
-            VALUE "FileDescription", "Odtwarzacz BGM Falcom i odtwarzacz multimediów „Raira” Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
-            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "FileDescription", "Odtwarzacz BGM Falcom i odtwarzacz multimediów „Raira” Ver 0.9a Rel.2026.12.21 v1802 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1802"
             VALUE "InternalName", "Odtwarzacz BGM Falcom i odtwarzacz multimediów „Raira” oraz taktyczne RPG „Raira X - Cyclonation Mootos”"
             VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
             VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
@@ -3435,8 +3742,8 @@ BEGIN
         BEGIN
             VALUE "Comments", "Falcom BGM oynatıcı ve medya oynatıcı ""Raira"" & taktik simülasyon RPG ""Raira X - Cyclonation Mootos"""
             VALUE "CompanyName", "Pre Prayer Power Soft"
-            VALUE "FileDescription", "Falcom BGM oynatıcı ve medya oynatıcı ""Raira"" Ver 0.9a Rel.2026.12.06 v1800 Rev.7 Final Release"
-            VALUE "FileVersion", "0.9.1.1800"
+            VALUE "FileDescription", "Falcom BGM oynatıcı ve medya oynatıcı ""Raira"" Ver 0.9a Rel.2026.12.21 v1802 Rev.7 Final Release"
+            VALUE "FileVersion", "0.9.1.1802"
             VALUE "InternalName", "Falcom BGM oynatıcı ve medya oynatıcı ""Raira"" & taktik simülasyon RPG ""Raira X - Cyclonation Mootos"""
             VALUE "LegalCopyright", "Copyright (C) 2026.12.06"
             VALUE "LegalTrademarks", "Pre Prayer Power Soft/ちゃちゃ/大原隆誠"
@@ -3451,6 +3758,7 @@ BEGIN
     END
 END
 
+#endif
 
 /////////////////////////////////////////////////////////////////////////////
 //

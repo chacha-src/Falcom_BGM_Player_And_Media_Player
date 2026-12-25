@@ -11,6 +11,9 @@ struct CEmuMidiLiveShort {
 
 int CEmuMidiLiveActive(void);
 
+/* ライブ中のスタブ SMF パス。非ライブは空。モニタが通常 .mid と切り分ける。 */
+void CEmuMidiLiveMidPath(wchar_t* out, int outCap);
+
 /* PCAT/PC98 midiout を起動し、スタブ SMF（数日長 + CC#111 開始）を書いてパスを返す */
 int CEmuMidiLiveStartPcat(const wchar_t* zipPath, unsigned titleCode,
 	wchar_t* outMidPath, int outCap);

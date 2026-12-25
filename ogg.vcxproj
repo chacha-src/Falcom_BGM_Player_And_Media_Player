@@ -1338,6 +1338,8 @@ if errorlevel 1 exit /b 1</Command>
     <ClCompile Include="OmakeTacticsCutShot.cpp" />
     <ClCompile Include="OmakeTacticsText.cpp" />
     <ClCompile Include="OmakeTacticsAudio.cpp" />
+    <ClCompile Include="OmakeTacticsEq.cpp" />
+    <ClCompile Include="OmakeTacticsAcoustics.cpp" />
     <ClCompile Include="OmakeTacticsDlg.cpp" />
     <ClCompile Include="Soft3DRaceDlg.cpp" />
     <ClCompile Include="Soft3DTextD2D.cpp" />
@@ -1536,6 +1538,8 @@ if errorlevel 1 exit /b 1</Command>
     <ClInclude Include="OmakeTacticsGame.h" />
     <ClInclude Include="OmakeTacticsText.h" />
     <ClInclude Include="OmakeTacticsAudio.h" />
+    <ClInclude Include="OmakeTacticsEq.h" />
+    <ClInclude Include="OmakeTacticsAcoustics.h" />
     <ClInclude Include="OmakeTacticsDlg.h" />
     <ClInclude Include="Soft3DRaceDlg.h" />
     <ClInclude Include="Soft3DGameSfx.h" />
@@ -1689,6 +1693,7 @@ if errorlevel 1 exit /b 1</Command>
     <None Include="res\cso\race_pscloud.cso" />
     <None Include="res\cso\race_gsw.cso" />
     <None Include="res\cso\race_vsw.cso" />
+    <None Include="res\cso\tac_csero.cso" />
     <None Include="res\cso\tac_cshair.cso" />
     <None Include="res\cso\tac_cshairw.cso" />
     <None Include="res\cso\tac_csskin.cso" />
@@ -1698,9 +1703,11 @@ if errorlevel 1 exit /b 1</Command>
     <None Include="res\cso\tac_cssoft.cso" />
     <None Include="res\cso\tac_cssoftw.cso" />
     <None Include="res\cso\tac_dst.cso" />
+    <None Include="res\cso\tac_gsero.cso" />
     <None Include="res\cso\tac_gsp.cso" />
     <None Include="res\cso\tac_cswx.cso" />
     <None Include="res\cso\tac_pscut.cso" />
+    <None Include="res\cso\tac_psero.cso" />
     <None Include="res\cso\tac_psg10.cso" />
     <None Include="res\cso\tac_psg11.cso" />
     <None Include="res\cso\tac_psg12.cso" />
@@ -1721,6 +1728,8 @@ if errorlevel 1 exit /b 1</Command>
     <None Include="res\cso\tac_pssky17.cso" />
     <None Include="res\cso\tac_pssky18.cso" />
     <None Include="res\cso\tac_pssky19.cso" />
+    <None Include="res\cso\tac_vsero.cso" />
+    <None Include="res\cso\tac_vseropt.cso" />
     <None Include="res\cso\tac_vspwx.cso" />
     <None Include="res\cso\tac_hst.cso" />
     <None Include="res\cso\tac_psbloom.cso" />

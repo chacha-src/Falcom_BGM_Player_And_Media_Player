@@ -65,6 +65,8 @@ extern "C" int ScStaffPreviewStopFromHost(void);
 #include <shlobj.h>
 #include <math.h>
 
+static void ResetInfoMarqueeClock();
+
 extern void equaliser(void* data, int len, BOOL reset);
 void MpSurroundAmountSliderCb(void* ctx, int value);
 #ifdef _DEBUG
@@ -5815,6 +5817,11 @@ void CMediaPlayerDlg::OnSize(UINT nType, int cx, int cy)
 		return;
 	}
 	if (::IsWindow(m_hWnd)) {
+		if (nType == SIZE_RESTORED || nType == SIZE_MAXIMIZED) {
+			extern void COgg_ResetBannerMarqueeClock();
+			COgg_ResetBannerMarqueeClock();
+			ResetInfoMarqueeClock();
+		}
 		if (nType == SIZE_RESTORED && og && ::IsWindow(og->GetSafeHwnd()))
 			og->RestoreMidiMonitorAfterMinimize();
 		if (nType == SIZE_RESTORED && m_mini.GetSafeHwnd() && m_mini.GetCheck() && og && ::IsWindow(og->GetSafeHwnd())) {
@@ -6410,26 +6417,60 @@ void CMediaPlayerDlg::ResetInfoScroll()
 //
 // （旧実装は毎フレーム CreateCompatibleBitmap/CreatePen → 長時間で GDI が死ぬ）
 // rowIdx: m_isc/m_iscW のインデックス(0=タイトル行, 1〜5=サブ行)
+static volatile LONG s_infoMarqueeReset = 0;
+
+static void ResetInfoMarqueeClock()
+{
+	InterlockedExchange(&s_infoMarqueeReset, 1);
+}
+
 static int InfoMarqueeScreenStep()
 {
 	static LARGE_INTEGER s_last = {};
 	static double s_acc = 0.0;
-	LARGE_INTEGER now = {}, freq = {};
+	static LARGE_INTEGER s_freq = {};
+	static double s_winStart = 0.0;
+	static int s_winPx = 0;
+	if (s_freq.QuadPart < 1)
+		QueryPerformanceFrequency(&s_freq);
+	LARGE_INTEGER now = {};
 	QueryPerformanceCounter(&now);
-	QueryPerformanceFrequency(&freq);
-	if (s_last.QuadPart == 0 || freq.QuadPart < 1) {
+	if (InterlockedExchange(&s_infoMarqueeReset, 0) != 0) {
 		s_last = now;
-		return 1;
+		s_acc = 0.0;
+		s_winStart = 0.0;
+		s_winPx = 0;
+		return 0;
 	}
-	double dt = (double)(now.QuadPart - s_last.QuadPart) / (double)freq.QuadPart;
+	if (s_last.QuadPart == 0 || s_freq.QuadPart < 1) {
+		s_last = now;
+		return 0;
+	}
+	double dt = (double)(now.QuadPart - s_last.QuadPart) / (double)s_freq.QuadPart;
 	s_last = now;
 	if (dt < 0.0) dt = 0.0;
-	if (dt > 0.08) dt = 0.08;
+	if (dt > 0.12) {
+		s_acc = 0.0;
+		return 0;
+	}
 	s_acc += dt * 60.0;
 	int n = (int)s_acc;
 	if (n < 0) n = 0;
-	if (n > 2) n = 2;
-	s_acc -= n;
+	if (n > 2) {
+		n = 2;
+		s_acc = 0.0;
+	}
+	else {
+		s_acc -= n;
+	}
+	const double t = (double)now.QuadPart / (double)s_freq.QuadPart;
+	if (s_winStart <= 0.0 || (t - s_winStart) >= 1.0) {
+		s_winStart = t;
+		s_winPx = 0;
+	}
+	if (s_winPx >= 90)
+		return 0;
+	s_winPx += n;
 	return n;
 }
 
@@ -8094,10 +8135,10 @@ void CMediaPlayerDlg::OnPlayXfade()
 	_tgetcwd(tmp_savedir, 1000);
 	DatArc_Chdir();
 	CFile ab;
-	if (ab.Open(L"oggYSEDbgmu.dat", CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive, NULL) == TRUE) {
+	if (ab.Open(UserDatNameW(), CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive, NULL) == TRUE) {
 		ab.Write(&savedata, sizeof(save));
 		ab.Close();
-		DatArc_Commit(L"oggYSEDbgmu.dat");
+		DatArc_Commit(UserDatNameW());
 	}
 	_tchdir(tmp_savedir);
 	SyncPlayXfadeUi(TRUE);
@@ -8115,10 +8156,10 @@ void CMediaPlayerDlg::OnPlayXfadeSec()
 	_tgetcwd(tmp_savedir, 1000);
 	DatArc_Chdir();
 	CFile ab;
-	if (ab.Open(L"oggYSEDbgmu.dat", CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive, NULL) == TRUE) {
+	if (ab.Open(UserDatNameW(), CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive, NULL) == TRUE) {
 		ab.Write(&savedata, sizeof(save));
 		ab.Close();
-		DatArc_Commit(L"oggYSEDbgmu.dat");
+		DatArc_Commit(UserDatNameW());
 	}
 	_tchdir(tmp_savedir);
 	SyncPlayXfadeUi(TRUE);

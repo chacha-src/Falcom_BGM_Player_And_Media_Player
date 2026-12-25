@@ -558,6 +558,12 @@
     <ClCompile Include="OmakeTacticsAudio.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="OmakeTacticsEq.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="OmakeTacticsAcoustics.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="OmakeTacticsDlg.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -2993,6 +2999,11 @@
     <None Include="res\cso\tac_psg13.cso" />
     <None Include="res\cso\tac_pscut.cso" />
     <None Include="kb_sasami\data\xg.wopn" />
+    <None Include="res\cso\tac_csero.cso" />
+    <None Include="res\cso\tac_vsero.cso" />
+    <None Include="res\cso\tac_vseropt.cso" />
+    <None Include="res\cso\tac_gsero.cso" />
+    <None Include="res\cso\tac_psero.cso" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="codec\APPLE_LICENSE.txt">

@@ -322,7 +322,8 @@ static void HubWaitVblank(HANDLE stopEvent)
 		QueryPerformanceCounter(&t1);
 		if (SUCCEEDED(hr)) {
 			const LONGLONG elapsed = t1.QuadPart - t0.QuadPart;
-			const LONGLONG inst = (s_qpcFreq.QuadPart > 0) ? (s_qpcFreq.QuadPart / 5000) : 2000; // 0.2ms
+			// 0.2ms だと「ほぼ即戻り」の壊れた WaitForVBlank を本物待ちと誤認する。
+			const LONGLONG inst = (s_qpcFreq.QuadPart > 0) ? (s_qpcFreq.QuadPart / 500) : 20000; // 2ms
 			if (elapsed >= inst) {
 				s_dxgiInstant = 0;
 				return;
@@ -519,22 +520,36 @@ void UiTickPump::ShutdownHub()
 void UiTickPump::WaitVblank(HANDLE stopEvent)
 {
 	EnsureHub();
+	if (s_qpcFreq.QuadPart < 1)
+		QueryPerformanceFrequency(&s_qpcFreq);
+	LARGE_INTEGER t0 = {}, t1 = {};
+	QueryPerformanceCounter(&t0);
 	HANDLE ev = s_frameEvent;
 	if (!ev) {
 		HubWaitDwmPhase(stopEvent);
-		return;
-	}
-	DWORD to = 36;
-	if (s_period > 0 && s_qpcFreq.QuadPart > 0) {
-		to = (DWORD)((s_period * 2 * 1000) / s_qpcFreq.QuadPart) + 8;
-		if (to < 20) to = 20;
-		if (to > 48) to = 48;
-	}
-	if (stopEvent) {
-		HANDLE w[2] = { ev, stopEvent };
-		WaitForMultipleObjects(2, w, FALSE, to);
 	}
 	else {
-		WaitForSingleObject(ev, to);
+		DWORD to = 36;
+		if (s_period > 0 && s_qpcFreq.QuadPart > 0) {
+			to = (DWORD)((s_period * 2 * 1000) / s_qpcFreq.QuadPart) + 8;
+			if (to < 20) to = 20;
+			if (to > 48) to = 48;
+		}
+		if (stopEvent) {
+			HANDLE w[2] = { ev, stopEvent };
+			WaitForMultipleObjects(2, w, FALSE, to);
+		}
+		else {
+			WaitForSingleObject(ev, to);
+		}
 	}
+	// 最小化復帰後に hub が空回りするとマーキー等が超高速になる。1フレ未満は埋める。
+	QueryPerformanceCounter(&t1);
+	LONGLONG period = s_period;
+	if (period < 1)
+		period = HubDefaultPeriod();
+	const LONGLONG minWait = (period > 0) ? (period / 2) : 0;
+	const LONGLONG elapsed = t1.QuadPart - t0.QuadPart;
+	if (minWait > 0 && elapsed >= 0 && elapsed < minWait)
+		HubWaitTimer(stopEvent, minWait - elapsed);
 }

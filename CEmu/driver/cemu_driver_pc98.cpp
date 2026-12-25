@@ -37,6 +37,14 @@ CDriverPc98::CDriverPc98()
 	, wdMotion_(0)
 	, wdReplays_(0)
 	, wdEverActive_(0)
+	, haveIdle_(0)
+	, idleCs_(0)
+	, idleIp_(0)
+	, idleSs_(0)
+	, idleSp_(0)
+	, idleFlags_(0)
+	, idleDs_(0)
+	, idleEs_(0)
 {
 }
 
@@ -78,6 +86,14 @@ int CDriverPc98::Open(CHard* hw, const CEmuGameEntry* ge, CEmuZipFs* fs, unsigne
 			/* bootcs: 約 1s settle */
 			const uint64_t bootCycles = (uint64_t)cpuHz_;
 			RunUntil(hw_->cpuCycles_ + bootCycles);
+			idleCs_ = np2_reg_get(NP2_R_CS);
+			idleIp_ = np2_reg_get(NP2_R_IP);
+			idleSs_ = np2_reg_get(NP2_R_SS);
+			idleSp_ = np2_reg_get(NP2_R_SP);
+			idleFlags_ = np2_reg_get(NP2_R_FLAGS);
+			idleDs_ = np2_reg_get(NP2_R_DS);
+			idleEs_ = np2_reg_get(NP2_R_ES);
+			haveIdle_ = 1;
 		}
 	}
 
@@ -106,9 +122,19 @@ int CDriverPc98::OverlayTitle(unsigned titleCode)
 		mem[0x60a5] ^= 0xff;
 		return 1;
 	}
-	/* Falcom 00BIOS / xana2e: プレーヤ内だと INT7F を取りこぼす。糊アイドルへ戻す。 */
-	if (hw_->bootIp_ == 0x0600 && hw_->funcVect_ == 0x7f)
-		np2_set_cs_ip(0x0000, 0x063C);
+	/* 演奏中のまま INT7F を撃つとコマンドを取りこぼし、Ys などは無音のまま止まる。
+	   boot 直後の待ち位置へ戻してからその曲を渡す。 */
+	if (haveIdle_ && !hw_->isDos_) {
+		if (hw_->SoundChip())
+			hw_->SoundChip()->Reset();
+		np2_set_cs_ip(idleCs_, idleIp_);
+		np2_set_ss_sp(idleSs_, idleSp_);
+		np2_reg_set(NP2_R_FLAGS, idleFlags_);
+		np2_reg_set(NP2_R_DS, idleDs_);
+		np2_reg_set(NP2_R_ES, idleEs_);
+	} else if (hw_->bootIp_ == 0x0600 && hw_->funcVect_ == 0x7f) {
+		np2_set_cs_ip((uint16_t)hw_->bootCs_, 0x063C);
+	}
 	titleCode_ = titleCode;
 	const int ok = hw_->TriggerPlay(titleCode_) ? 1 : 0;
 	if (ok) triggered_ = 1;

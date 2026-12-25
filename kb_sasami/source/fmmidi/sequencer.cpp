@@ -49,7 +49,7 @@
             const int ga = ra < 50 ? 0 : 1;
             const int gb = rb < 50 ? 0 : 1;
             if (ga != gb) return ga < gb;
-            if (ga == 0 && ra != rb) return ra < rb;
+            if (ra != rb) return ra < rb;
             return false;
         }
         uint_least32_t read_variable_value(void* fp, int(*fgetc)(void*), uint_least32_t* track_length, const char* errtext)

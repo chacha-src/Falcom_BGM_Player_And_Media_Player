@@ -255,25 +255,6 @@ extern int oggf;
 void CMp3Image::OnPaint()
 {
 	CPaintDC dcc(this); // 描画用のデバイス コンテキスト
-/*	if (IsIconic())
-	{
-
-		SendMessage(WM_ICONERASEBKGND, (WPARAM) dcc.GetSafehD1c(), 0);
-
-		// クライアントの矩形領域内の中央
-		int cxIcon = GetSystemMetrics(SM_CXICON);
-		int cyIcon = GetSystemMetrics(SM_CYICON);
-		CRect rect;
-		GetClientRect(&rect);
-		int x = (rect.Width() - cxIcon + 1) / 2;
-		int y = (rect.Height() - cyIcon + 1) / 2;
-
-		// アイコンを描画します。
-		dcc.DrawIcon(x, y, m_hIcon);
-	}
-	else
-	{
-*/		//if(plf!=0) 
 	CRect rect;
 	GetClientRect(&rect);
 
@@ -282,56 +263,33 @@ void CMp3Image::OnPaint()
 	const int capH = CCC_GetCustomCaptionHeight(m_hWnd);
 	const int contentTop = (capH > 0) ? capH : 0;
 	const int contentH = (r.bottom > contentTop) ? (r.bottom - contentTop) : r.bottom;
-#if 1
 	const int imgW = (int)((r.right - 100) * (xy));
 	const int imgH = contentH;
-#if CCUSTOM_AERO_SUPPORT
-	if (savedata.aero == 1 && CCC_IsWin11()) {
-		CDC memDC;
-		memDC.CreateCompatibleDC(&dcc);
-		CBitmap memBmp;
-		memBmp.CreateCompatibleBitmap(&dcc, rect.Width(), rect.Height());
-		CBitmap* pOldMem = memDC.SelectObject(&memBmp);
-		memDC.FillSolidRect(0, 0, rect.Width(), rect.Height(), RGB(0, 0, 0));
+	const BOOL imgReady = (dc.GetSafeHdc() != NULL && x > 0 && y > 0);
+	CDC memDC;
+	memDC.CreateCompatibleDC(&dcc);
+	CBitmap memBmp;
+	memBmp.CreateCompatibleBitmap(&dcc, rect.Width() > 0 ? rect.Width() : 1,
+		rect.Height() > 0 ? rect.Height() : 1);
+	CBitmap* pOldMem = memDC.SelectObject(&memBmp);
+	memDC.FillSolidRect(0, 0, rect.Width(), rect.Height(), RGB(0, 0, 0));
+	if (imgReady && imgW > 0 && imgH > 0) {
 		SetStretchBltMode(memDC.m_hDC, HALFTONE);
 		SetBrushOrgEx(memDC.m_hDC, 0, 0, NULL);
 		memDC.StretchBlt(0, contentTop, imgW, imgH, &dc, 0, 0, x, y, SRCCOPY);
-		CCC_BlitChromaNF(dcc.m_hDC, 0, 0, rect.Width(), rect.Height(),
-			memDC.GetSafeHdc(), 0, 0, RGB(0, 0, 0));
-		memDC.SelectObject(pOldMem);
 	}
-	else
-#endif
-	{
-		CBrush brush(RGB(0, 0, 0));
-		if (contentTop > 0) {
-			CRect body = rect;
-			body.top = contentTop;
-			dcc.FillRect(&body, &brush);
-		}
-		else {
-			dcc.FillRect(&rect, &brush);
-		}
-		SetStretchBltMode(dcc.m_hDC, HALFTONE);
-		SetBrushOrgEx(dcc.m_hDC, 0, 0, NULL);
-		dcc.StretchBlt(0, contentTop, imgW, imgH, &dc, 0, 0, x, y, SRCCOPY);
-	}
-#endif
-	//	m_x.MoveWindow((int)(rect.right - 50 * hD1), (int)(110 * hD1), (int)(50 * hD1), (int)(50 * hD1));
-	//m_y.MoveWindow((int)(rect.right - 50 * hD1), (int)(140 * hD1), (int)(50 * hD1), (int)(50 * hD1));
 	CString str;
-
-	if (savedata.aero == 0) {
-		SetTextColor(dcc, RGB(255, 255, 255));
-		SetBkColor(dcc, RGB(0, 0, 0));
-	} else {
-		SetTextColor(dcc, RGB(0, 0, 0));
-	}
-	SetBkMode(dcc, TRANSPARENT);
+	memDC.SetTextColor(RGB(255, 255, 255));
+	memDC.SetBkColor(RGB(0, 0, 0));
+	memDC.SetBkMode(TRANSPARENT);
 	str.Format(L"X: %5d", x);
-	dcc.TextOut((int)(rect.right - 50 * hD1), contentTop + (int)(110 * hD1), str);
+	memDC.TextOut((int)(rect.right - 50 * hD1), contentTop + (int)(110 * hD1), str);
 	str.Format(L"Y: %5d", y);
-	dcc.TextOut((int)(rect.right - 50 * hD1), contentTop + (int)(140 * hD1), str);
+	memDC.TextOut((int)(rect.right - 50 * hD1), contentTop + (int)(140 * hD1), str);
+	// Win11 の素 StretchBlt は α=0 のままなので、黒キー抜きではなく不透明合成する。
+	CCC_BlitStretchOpaque(dcc.m_hDC, 0, 0, rect.Width(), rect.Height(),
+		memDC.GetSafeHdc(), 0, 0, rect.Width(), rect.Height());
+	memDC.SelectObject(pOldMem);
 	CCC_CaptionPaint(dcc, m_hWnd);
 #if 0 
 	ULONG_PTR gdiplusToken;
@@ -792,8 +750,8 @@ void CMp3Image::Load(CString s)
 	::SetWindowPos(this->m_hWnd, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
 
 	//	xy = (double)r.right / (double)grect.right;
-	Invalidate(FALSE);
-//	InvalidateRect(&rect,FALSE);
+	// Invalidate だけだと vsync/timerp に WM_PAINT が負け、カーソル移動まで絵が出ない。
+	RedrawWindow(NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW | RDW_ALLCHILDREN | RDW_FRAME);
 	GlobalFree(hG);
 }
 
@@ -842,8 +800,7 @@ void CMp3Image::OnSize(UINT nType, int cx, int cy)
 {
 	CCustomBlurDialogBase::OnSize(nType, cx, cy);
 
-	// TODO: ここにメッセージ ハンドラ コードを追加します。
-	Invalidate(FALSE);
+	RedrawWindow(NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE);
 }
 
 void CMp3Image::OnSizing(UINT fwSide, LPRECT pRect)
@@ -908,7 +865,7 @@ void CMp3Image::OnSizing(UINT fwSide, LPRECT pRect)
 	::SetWindowPos(this->m_hWnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
 	::SetWindowPos(this->m_hWnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
 
-	Invalidate(FALSE);
+	RedrawWindow(NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOERASE);
 }
 
 CPoint m_pointOld1;

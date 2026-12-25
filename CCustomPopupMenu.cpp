@@ -2154,6 +2154,7 @@ void CCustomPopupMenu::EnsureChromePrefix()
 				L"MIDI esleyici gercek MT-32 ise. Banka seçimi yok. SC modul ayirt edilemez."));
 	}
 
+#ifndef RAIRAX_APP
 	/* exe 隣に arcdata.zip があるときだけ Cemu対応一覧 */
 	{
 		wchar_t arc[MAX_PATH] = {};
@@ -2198,6 +2199,7 @@ void CCustomPopupMenu::EnsureChromePrefix()
 				cemuReady);
 		}
 	}
+#endif
 
 	ClampPopupAnimSave();
 	CCustomPopupMenu* animSub = AddSubMenu(
@@ -4582,7 +4584,11 @@ BOOL CCustomPopupMenu::HandleChromeClick(int idx)
 		savedata.aero = (savedata.aero == 1) ? 0 : 1;
 		it.checked = (savedata.aero == 1);
 		if (it.checked) StartCheckBounce(idx);
+#ifndef RAIRAX_APP
 		CCC_NotifyAeroSettingChanged();
+#else
+		MpPersistSavedataQuick();
+#endif
 		CloseChain(0);
 		return TRUE;
 	}
@@ -4620,7 +4626,9 @@ BOOL CCustomPopupMenu::HandleChromeClick(int idx)
 			savedata.midPlayPrefer = 2;
 		else
 			savedata.midPlayPrefer = (it.id == CCUSTOM_POPUP_ID_MID_VST) ? 1 : 0;
+#ifndef RAIRAX_APP
 		KpiV5SyncKbsasamiOptions(savedata.midPlayPrefer);
+#endif
 		for (int i = 0; i < m_itemCount; ++i) {
 			CCustomPopupItem& x = m_items[i];
 			if (x.id == CCUSTOM_POPUP_ID_MID_KPI) x.checked = (savedata.midPlayPrefer == 0) ? TRUE : FALSE;
@@ -4631,10 +4639,12 @@ BOOL CCustomPopupMenu::HandleChromeClick(int idx)
 		MpPersistSavedataQuick();
 		{
 			// ファイル先頭の extern と同じ。PlayList.h は IDD_PLAYLIST 欠落のため include しない
+#ifndef RAIRAX_APP
 			extern void PlRefreshMidiPlayModes();
 			PlRefreshMidiPlayModes();
 			extern void CEmuRequestMidiEngineReplay();
 			CEmuRequestMidiEngineReplay();
+#endif
 		}
 		InvalidateBgOnly();
 		return TRUE;
@@ -5348,8 +5358,10 @@ UINT CCustomPopupMenu::Track(CPoint screenPt, CWnd* pOwner)
 		s_trackingHwnd = NULL;
 	}
 	// 退場中に Posted tick を落としても再生 UI が死なないようキック
+#ifndef RAIRAX_APP
 	extern void COgg_KickTimerp();
 	COgg_KickTimerp();
+#endif
 	PopupEatOpenMenuMessages();
 	// 外側右クリックで閉じた場合、同じ操作で新しいメニューを開く
 	PopupFlushReopenContextClick();

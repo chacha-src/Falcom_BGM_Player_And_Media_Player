@@ -1191,6 +1191,17 @@ const wchar_t* LangPick14(
 	const wchar_t* s12, const wchar_t* s13);
 #define LL14(ja,en,fr,it,es,ko,zh,ar,ru,de,pt,nl,pl,tr) \
 	LangPick14(ja,en,fr,it,es,ko,zh,ar,ru,de,pt,nl,pl,tr)
+
+/* 本体設定 .dat。らいらX / らいらXX はプレイヤーの oggYSEDbgmu.dat を共有しない。 */
+#if defined(RAIRAXX_APP)
+inline const wchar_t* UserDatNameW() { return L"RairaXXu.dat"; }
+#elif defined(RAIRAX_APP)
+inline const wchar_t* UserDatNameW() { return L"RairaXu.dat"; }
+#else
+inline const wchar_t* UserDatNameW() { return L"oggYSEDbgmu.dat"; }
+#endif
+/* savedata.lang と OGG_UI_LANG を同時に更新する。画面の再描画は呼び出し側。 */
+void ApplyUiLanguage(int lang);
 // LL2は使用しないこと。LL14のみ。翻訳は手抜きしない。
 #define LL2(ja, en) LL14(ja, en, en, en, en, en, en, en, en, en, en, en, en, en)
 
@@ -1233,6 +1244,23 @@ inline const wchar_t* Soft3DRaceGameTitle()
 }
 inline const wchar_t* OmakeTacticsGameTitle()
 {
+#ifdef RAIRAXX_APP
+	return LL14(
+		L"タクティクス「らいらXX - シクロネーションムートス-リアダクト」",
+		L"Tactics simulation RPG \"Raira XX - Cyclonation Mootos-Reduct\"",
+		L"RPG tactique de simulation « Raira XX - Cyclonation Mootos-Réduit »",
+		L"RPG tattico di simulazione \"Raira XX - Cyclonation Mootos-Ridotto\"",
+		L"SRPG táctico \"Raira XX - Cyclonation Mootos-Reducido\"",
+		L"택틱스 시뮬레이션 RPG 「라이라 XX - 사이클로네이션 무토스-리덕트」",
+		L"战术模拟RPG「莱拉XX - 环旋穆托斯-约化」",
+		L"لعبة تقمص أدوار تكتيكية محاكاة \"رايرا XX - سيكلونيشن موتوس-ريدكت\"",
+		L"Тактическая симуляционная RPG «Райра XX - Циклонейшн Мутос-Редукт»",
+		L"Taktik-Simulations-RPG „Raira XX - Cyclonation Mootos-Redukt“",
+		L"RPG tático de simulação \"Raira XX - Cyclonation Mootos-Reduzido\"",
+		L"Tactische simulatie-RPG \"Raira XX - Cyclonation Mootos-Gereduceerd\"",
+		L"Taktyczne RPG symulacyjne „Raira XX - Cyclonation Mootos-Redukt”",
+		L"Taktik simülasyon RPG \"Raira XX - Cyclonation Mootos-İndirgenmiş\"");
+#else
 	return LL14(
 		L"タクティクス「らいらX-シクロネーションムートス-」",
 		L"Tactics simulation RPG \"Raira X - Cyclonation Mootos -\"",
@@ -1248,6 +1276,7 @@ inline const wchar_t* OmakeTacticsGameTitle()
 		L"Tactische simulatie-RPG \"Raira X - Cyclonation Mootos -\"",
 		L"Taktyczne RPG symulacyjne „Raira X - Cyclonation Mootos -”",
 		L"Taktik simülasyon RPG \"Raira X - Cyclonation Mootos -\"");
+#endif
 }
 
 enum { S3_MESH_DENSITY_MAX = 20 };

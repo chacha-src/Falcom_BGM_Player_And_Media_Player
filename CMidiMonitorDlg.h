@@ -255,6 +255,7 @@ private:
 	__int64 m_loopEndSample;
 	int m_loopRewindPend; /* J を検知済み。可聴位置が Q に届いてからノートを描き直す */
 	__int64 m_lastPlayb;
+	LONG m_playGen; /* play() 世代。同じ .mid の再演奏で SMF を読み直す */
 	wchar_t m_loadedPath[520];
 	wchar_t m_sourcePath[520];
 	wchar_t m_titleBuf[280];

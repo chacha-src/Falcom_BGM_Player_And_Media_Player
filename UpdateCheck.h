@@ -17,6 +17,9 @@ bool UpdateCheckGetCachedUpdateUrl(TCHAR* outUrl, int cchUrl, time_t* outModifie
 // メイン画面を作る前に一度だけ同期確認し、更新があれば更新・再起動する
 void RunStartupUpdateCheck();
 
+/* らいらX / らいらXX 単体。起動時に RairaXexe.oxz / RairaXXexe.oxz を見て、新しければ更新して再起動する。 */
+void RunRairaStartupUpdateCheck();
+
 /* exe 隣に d3dcompiler_47.dll が無いとき更新 ZIP からサイレント取得→配置→再起動（成功時は exit） */
 void EnsureD3dCompilerAvailable();
 

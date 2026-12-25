@@ -1,6 +1,7 @@
 ﻿#include <windows.h>
 #include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <math.h>
 #include "fmmon_shadow.h"
 #include "kbs_gimic.h"
@@ -45,6 +46,15 @@ static uint8_t s_mpcmRegs[2][28][8];
 static uint32_t s_sr = 44100;
 static uint64_t s_cur = 0;
 static uint64_t s_lastWrite = 0;
+/* TriggerPlay 先読み dump。再生側 s_cur とは別時計。 */
+static int s_leadCap = 0;
+static int s_leadPlay = 0;
+static uint64_t s_leadCur = 0;
+static uint64_t s_leadLast = 0;
+static SasamiFmMonDump* s_leadDumps = NULL;
+static int s_leadN = 0;
+static int s_leadAlloc = 0;
+static int s_leadR = 0;
 /* dump 識別子。s_cur 下位ビットを流用していたが、同一 s_cur で 2 枚書く
    （Render 内 flush と readcemu 側 flush など）と (seq,curSample) が衝突し、
    UI が「表示中と同じ dump」と見なして 2 枚目を捨てていた＝発音が出ない。 */
@@ -204,7 +214,8 @@ static int MidiFromA4A0(uint8_t a4, uint8_t a0)
 static int MidiFromSsgPeriod(uint16_t period)
 {
 	period &= 0x0FFF;
-	if (period == 0) return -1;
+	/* AY/SSG は周期 0 を 1 として鳴らす。0 を無効にすると周期レジスタを置かない PCM 声が鍵盤から消える。 */
+	if (period == 0) period = 1;
 	/* OPN(A) SSG: master/32。単独 AY/MSX: clock/16。 */
 	const double div = (s_msxDevMask != 0 || s_opnaLayout < 0) ? 16.0 : 32.0;
 	const double freq = (double)s_ssgClock / (div * (double)period);
@@ -378,6 +389,12 @@ void FmMonShadowReset(void)
 	s_rhyKey = s_rhyPulse = 0;
 	s_cur = 0;
 	s_lastWrite = 0;
+	s_leadCap = 0;
+	s_leadPlay = 0;
+	s_leadCur = 0;
+	s_leadLast = 0;
+	s_leadN = 0;
+	s_leadR = 0;
 	s_seq = 0;
 	s_dirty = 1;
 	s_flushUrgent = 0;
@@ -604,6 +621,85 @@ void FmMonShadowAddSamples(uint32_t n)
 	s_cur += n;
 }
 
+static void FmMonLeadStore(const SasamiFmMonDump* d)
+{
+	if (!d) return;
+	if (s_leadN >= s_leadAlloc) {
+		int want = s_leadAlloc ? s_leadAlloc * 2 : 256;
+		SasamiFmMonDump* grown = (SasamiFmMonDump*)realloc(
+			s_leadDumps, (size_t)want * sizeof(SasamiFmMonDump));
+		if (!grown) return;
+		s_leadDumps = grown;
+		s_leadAlloc = want;
+	}
+	s_leadDumps[s_leadN++] = *d;
+}
+
+static void FmMonLeadEmitDue(void)
+{
+	while (s_leadR < s_leadN && s_leadDumps[s_leadR].curSample <= s_cur) {
+		FmMonWriteDump(&s_leadDumps[s_leadR]);
+		s_leadR++;
+	}
+	if (s_leadR >= s_leadN)
+		s_leadPlay = 0;
+}
+
+void FmMonShadowLeadBegin(void)
+{
+	EnsureCs();
+	EnterCriticalSection(&s_cs);
+	s_leadCap = 1;
+	s_leadPlay = 0;
+	s_leadCur = 0;
+	s_leadLast = 0;
+	s_leadN = 0;
+	s_leadR = 0;
+	LeaveCriticalSection(&s_cs);
+}
+
+void FmMonShadowLeadSample(uint32_t n)
+{
+	if (!n) return;
+	EnsureCs();
+	EnterCriticalSection(&s_cs);
+	const int on = s_leadCap;
+	if (on)
+		s_leadCur += n;
+	LeaveCriticalSection(&s_cs);
+	if (on)
+		FmMonShadowFlush(0);
+}
+
+void FmMonShadowLeadEnd(uint32_t trimSamples)
+{
+	EnsureCs();
+	EnterCriticalSection(&s_cs);
+	s_leadCap = 0;
+	if (trimSamples && s_leadN > 0) {
+		int w = 0;
+		for (int i = 0; i < s_leadN; i++) {
+			if (s_leadDumps[i].curSample < (uint64_t)trimSamples)
+				continue;
+			s_leadDumps[w] = s_leadDumps[i];
+			s_leadDumps[w].curSample -= (uint64_t)trimSamples;
+			w++;
+		}
+		s_leadN = w;
+	}
+	/* 先読み dump は 0 起点。同一 zip の曲切替では再生時計 s_cur が続くので、
+	   そのまま出すと UI が巻き戻しと見て履歴を捨て、切替中の鍵盤が消える。 */
+	if (s_leadN > 0 && s_cur > 0) {
+		for (int i = 0; i < s_leadN; i++)
+			s_leadDumps[i].curSample += s_cur;
+	}
+	s_leadR = 0;
+	s_leadPlay = (s_leadN > 0) ? 1 : 0;
+	s_leadCur = 0;
+	s_leadLast = 0;
+	LeaveCriticalSection(&s_cs);
+}
+
 uint64_t FmMonShadowGetCurSample(void)
 {
 	return s_cur;
@@ -787,7 +883,8 @@ void FmMonShadowWriteReg(unsigned addr, unsigned data)
 		}
 	} else if (addr < 0x10) {
 		/* SSG: ゲートは tone/noise enable とレベル (vol>0 またはエンベロープ) が要る。
-		   周期だけだと、ドライバが R8-RA でミュートしたとき SSG3 が張り付く。 */
+		   周期だけだと、ドライバが R8-RA でミュートしたとき SSG3 が張り付く。
+		   周期 0 はハードと同じく 1。レイドック Opening Voice は周期を置かず音量だけ振る。 */
 		for (int i = 0; i < 3; i++) {
 			const uint16_t per = (uint16_t)(s_regs[i * 2] | ((s_regs[i * 2 + 1] & 0x0F) << 8));
 			const int mid = MidiFromSsgPeriod(per);
@@ -796,7 +893,7 @@ void FmMonShadowWriteReg(unsigned addr, unsigned data)
 			const unsigned amp = s_regs[8 + i] & 0x1F;
 			const int env = (amp & 0x10) != 0;
 			const int level = env || ((amp & 0x0F) != 0);
-			const int on = (((!toneOff && per != 0) || !noiseOff) && level) ? 1 : 0;
+			const int on = (((!toneOff) || !noiseOff) && level) ? 1 : 0;
 			const int was = s_ssg[i] ? 1 : 0;
 			if (on && !was) {
 				s_hitSsg[i]++;
@@ -1212,8 +1309,28 @@ void FmMonShadowFlush(int force)
 {
 	EnsureCs();
 	EnterCriticalSection(&s_cs);
+	if (s_leadPlay && !s_leadCap) {
+		FmMonLeadEmitDue();
+		if (s_leadPlay) {
+			LeaveCriticalSection(&s_cs);
+			return;
+		}
+	}
+	uint64_t saveCur = 0, saveLast = 0;
+	const int capturing = s_leadCap;
+	if (capturing) {
+		saveCur = s_cur;
+		saveLast = s_lastWrite;
+		s_cur = s_leadCur;
+		s_lastWrite = s_leadLast;
+	}
 	if (s_keysOnly && !s_opmRegsValid) {
 		s_edgeN = 0;
+		if (capturing) {
+			s_leadLast = s_lastWrite;
+			s_cur = saveCur;
+			s_lastWrite = saveLast;
+		}
 		LeaveCriticalSection(&s_cs);
 		FmMonShadowFlushKeysOnly(force);
 		return;
@@ -1227,6 +1344,11 @@ void FmMonShadowFlush(int force)
 		if (s_opmRegsValid)
 			RefreshOpmKeysFromRegs();
 		s_edgeN = 0;
+		if (capturing) {
+			s_leadLast = s_lastWrite;
+			s_cur = saveCur;
+			s_lastWrite = saveLast;
+		}
 		LeaveCriticalSection(&s_cs);
 		FmMonShadowFlushKeysOnly(force);
 		EnsureCs();
@@ -1236,6 +1358,11 @@ void FmMonShadowFlush(int force)
 		return;
 	}
 	if (!ShouldWrite(force)) {
+		if (capturing) {
+			s_leadLast = s_lastWrite;
+			s_cur = saveCur;
+			s_lastWrite = saveLast;
+		}
 		LeaveCriticalSection(&s_cs);
 		return;
 	}
@@ -1376,6 +1503,16 @@ void FmMonShadowFlush(int force)
 	memset(s_bits, 0, sizeof(s_bits));
 	StampWaves(&d);
 	const int nEdge = FmMonTakeEdges(&d);
+	if (capturing) {
+		s_leadLast = s_lastWrite;
+		s_cur = saveCur;
+		s_lastWrite = saveLast;
+		LeaveCriticalSection(&s_cs);
+		for (int ei = 0; ei < nEdge; ei++)
+			FmMonLeadStore(&s_edgeOut[ei]);
+		FmMonLeadStore(&d);
+		return;
+	}
 	LeaveCriticalSection(&s_cs);
 	for (int ei = 0; ei < nEdge; ei++)
 		FmMonWriteDump(&s_edgeOut[ei]);
@@ -1386,7 +1523,27 @@ void FmMonShadowFlushKeysOnly(int force)
 {
 	EnsureCs();
 	EnterCriticalSection(&s_cs);
+	if (s_leadPlay && !s_leadCap) {
+		FmMonLeadEmitDue();
+		if (s_leadPlay) {
+			LeaveCriticalSection(&s_cs);
+			return;
+		}
+	}
+	uint64_t saveCur = 0, saveLast = 0;
+	const int capturing = s_leadCap;
+	if (capturing) {
+		saveCur = s_cur;
+		saveLast = s_lastWrite;
+		s_cur = s_leadCur;
+		s_lastWrite = s_leadLast;
+	}
 	if (!ShouldWrite(force)) {
+		if (capturing) {
+			s_leadLast = s_lastWrite;
+			s_cur = saveCur;
+			s_lastWrite = saveLast;
+		}
 		LeaveCriticalSection(&s_cs);
 		return;
 	}
@@ -1543,6 +1700,14 @@ void FmMonShadowFlushKeysOnly(int force)
 	s_lastWrite = s_cur;
 	if ((arcade && s_arcRegsValid) || s_auxRegsValid)
 		memset(s_bits, 0, sizeof(s_bits));
+	if (capturing) {
+		s_leadLast = s_lastWrite;
+		s_cur = saveCur;
+		s_lastWrite = saveLast;
+		LeaveCriticalSection(&s_cs);
+		FmMonLeadStore(&d);
+		return;
+	}
 	LeaveCriticalSection(&s_cs);
 	FmMonWriteDump(&d);
 }

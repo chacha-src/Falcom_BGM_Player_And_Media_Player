@@ -32,6 +32,17 @@ const wchar_t* LangPick14(
 	}
 }
 
+void ApplyUiLanguage(int lang)
+{
+	if (lang < 0 || lang > 13)
+		return;
+	savedata.lang = lang;
+	savedata.langselect = 1;
+	wchar_t lb[8];
+	_itow_s(lang, lb, 10);
+	SetEnvironmentVariableW(L"OGG_UI_LANG", lb);
+}
+
 typedef char bit;
 
 char btoc(bit *b, int len);

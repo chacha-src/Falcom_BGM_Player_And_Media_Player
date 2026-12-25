@@ -5,6 +5,10 @@ VisualStudioVersion = 18.2.11415.280
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ogg", "ogg.vcxproj", "{A09FBD07-606E-41CD-B055-88B68D6E8809}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "RairaX", "RairaX.vcxproj", "{C1F4A8E2-6B37-4D19-9E50-7A2D8C5B1F04}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "RairaXX", "RairaXX.vcxproj", "{E3B6C0A4-8D59-4F3B-9072-9C4FAD7D3156}"
+EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "KpiHost32", "KpiHost32\KpiHost32.vcxproj", "{8B16900E-38CD-4B12-9B7C-6418C5AAAF27}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "kbsasami", "kb_sasami\kbsasami.vcxproj", "{B8E4C12A-7D3F-4A91-9E2B-5C6D8F0A1B22}"
@@ -22,11 +26,23 @@ Global
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{A09FBD07-606E-41CD-B055-88B68D6E8809}.avx2_vs2026_debug|x64(oggのみ).ActiveCfg = uni_2026_de|x64
+		{C1F4A8E2-6B37-4D19-9E50-7A2D8C5B1F04}.avx2_vs2026_debug|x64(oggのみ).ActiveCfg = uni_2026_de|x64
+		{E3B6C0A4-8D59-4F3B-9072-9C4FAD7D3156}.avx2_vs2026_debug|x64(oggのみ).ActiveCfg = uni_2026_de|x64
 		{A09FBD07-606E-41CD-B055-88B68D6E8809}.avx2_vs2026_debug|x64(oggのみ).Build.0 = uni_2026_de|x64
+		{C1F4A8E2-6B37-4D19-9E50-7A2D8C5B1F04}.avx2_vs2026_debug|x64(oggのみ).Build.0 = uni_2026_de|x64
+		{E3B6C0A4-8D59-4F3B-9072-9C4FAD7D3156}.avx2_vs2026_debug|x64(oggのみ).Build.0 = uni_2026_de|x64
 		{A09FBD07-606E-41CD-B055-88B68D6E8809}.avx2_vs2026_debug|x86(ogghost32のみ).ActiveCfg = uni_2026_de|x64
+		{C1F4A8E2-6B37-4D19-9E50-7A2D8C5B1F04}.avx2_vs2026_debug|x86(ogghost32のみ).ActiveCfg = uni_2026_de|x64
+		{E3B6C0A4-8D59-4F3B-9072-9C4FAD7D3156}.avx2_vs2026_debug|x86(ogghost32のみ).ActiveCfg = uni_2026_de|x64
 		{A09FBD07-606E-41CD-B055-88B68D6E8809}.uni_avx2_vs2026|x64(oggのみ).ActiveCfg = uni_avx2_vs2026|x64
+		{C1F4A8E2-6B37-4D19-9E50-7A2D8C5B1F04}.uni_avx2_vs2026|x64(oggのみ).ActiveCfg = uni_avx2_vs2026|x64
+		{E3B6C0A4-8D59-4F3B-9072-9C4FAD7D3156}.uni_avx2_vs2026|x64(oggのみ).ActiveCfg = uni_avx2_vs2026|x64
 		{A09FBD07-606E-41CD-B055-88B68D6E8809}.uni_avx2_vs2026|x64(oggのみ).Build.0 = uni_avx2_vs2026|x64
+		{C1F4A8E2-6B37-4D19-9E50-7A2D8C5B1F04}.uni_avx2_vs2026|x64(oggのみ).Build.0 = uni_avx2_vs2026|x64
+		{E3B6C0A4-8D59-4F3B-9072-9C4FAD7D3156}.uni_avx2_vs2026|x64(oggのみ).Build.0 = uni_avx2_vs2026|x64
 		{A09FBD07-606E-41CD-B055-88B68D6E8809}.uni_avx2_vs2026|x86(ogghost32のみ).ActiveCfg = uni_avx2_vs2026|x64
+		{C1F4A8E2-6B37-4D19-9E50-7A2D8C5B1F04}.uni_avx2_vs2026|x86(ogghost32のみ).ActiveCfg = uni_avx2_vs2026|x64
+		{E3B6C0A4-8D59-4F3B-9072-9C4FAD7D3156}.uni_avx2_vs2026|x86(ogghost32のみ).ActiveCfg = uni_avx2_vs2026|x64
 		{8B16900E-38CD-4B12-9B7C-6418C5AAAF27}.avx2_vs2026_debug|x64(oggのみ).ActiveCfg = uni_2026_de|Win32
 		{8B16900E-38CD-4B12-9B7C-6418C5AAAF27}.avx2_vs2026_debug|x64(oggのみ).Build.0 = uni_2026_de|Win32
 		{8B16900E-38CD-4B12-9B7C-6418C5AAAF27}.avx2_vs2026_debug|x86(ogghost32のみ).ActiveCfg = uni_2026_de|Win32

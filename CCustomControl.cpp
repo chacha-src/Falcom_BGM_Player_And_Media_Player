@@ -320,6 +320,8 @@ static void CCC_ClearDestBlt(HDC hdcDest, int x, int y, int w, int h,
 #if CCUSTOM_AERO_SUPPORT
 static void CCC_FillRectOpaqueBits(HDC hdc, const RECT& rc, COLORREF clr);
 static void CCC_MakeRectOpaquePreserve(HDC hdc, const RECT& rc);
+static void CCC_StampHwndOpaque(HWND hWnd);
+static void CCC_PaintHwndScrollbars(HWND hWnd, HDC hdcWin);
 #endif
 static void CCC_NkBody(CDC* pDC, const CRect& rc);
 
@@ -5852,7 +5854,11 @@ static BOOL CCC_NkEx()
 }
 BOOL CCC_NkFile()
 {
+#ifdef RAIRAXX_APP
+    return TRUE;
+#else
     return CCC_NkEx();
+#endif
 }
 static void CCC_NkOn()
 {
@@ -8005,6 +8011,116 @@ void CCustomEdit::DrawEditFrame(CDC& dc, const CRect& r)
     }
 }
 
+#if CCUSTOM_AERO_SUPPORT
+// 窓全体の GDI α を 255 に戻す。NC スクロールバーの穴埋めに使う。
+static void CCC_StampHwndOpaque(HWND hWnd)
+{
+    if (!hWnd || !::IsWindow(hWnd) || CCC_AvoidBufferedPaint())
+        return;
+    RECT wr = {};
+    ::GetWindowRect(hWnd, &wr);
+    const int w = wr.right - wr.left;
+    const int h = wr.bottom - wr.top;
+    if (w <= 0 || h <= 0 || w > 7680 || h > 4320)
+        return;
+    HDC hdcWin = ::GetWindowDC(hWnd);
+    if (!hdcWin)
+        return;
+    RECT rc = { 0, 0, w, h };
+    CCC_MakeRectOpaquePreserve(hdcWin, rc);
+    ::ReleaseDC(hWnd, hdcWin);
+}
+
+// システムスクロールバーを WindowDC へ描く。CCustomEdit は OnNcPaint で既定を呼ばないため、
+// ここを通さないと WS_VSCROLL 帯が未描画のまま α=0 でガラスに抜ける。
+static void CCC_PaintHwndScrollbars(HWND hWnd, HDC hdcWin)
+{
+    if (!hWnd || !hdcWin)
+        return;
+    const LONG style = ::GetWindowLong(hWnd, GWL_STYLE);
+    if ((style & (WS_VSCROLL | WS_HSCROLL)) == 0)
+        return;
+
+    RECT wr = {};
+    ::GetWindowRect(hWnd, &wr);
+    HTHEME th = ::OpenThemeData(hWnd, L"SCROLLBAR");
+
+    auto paintOne = [&](LONG objId, BOOL vertical) {
+        SCROLLBARINFO sbi = {};
+        sbi.cbSize = sizeof(sbi);
+        if (!::GetScrollBarInfo(hWnd, objId, &sbi))
+            return;
+        if (sbi.rgstate[0] & STATE_SYSTEM_INVISIBLE)
+            return;
+        RECT r = sbi.rcScrollBar;
+        ::OffsetRect(&r, -wr.left, -wr.top);
+        if (r.right <= r.left || r.bottom <= r.top)
+            return;
+        CCC_FillRectOpaqueBits(hdcWin, r, COLOR_EDIT_BG);
+        const int btn = sbi.dxyLineButton;
+        int t0 = sbi.xyThumbTop;
+        int t1 = sbi.xyThumbBottom;
+        const int span = vertical ? (sbi.rcScrollBar.bottom - sbi.rcScrollBar.top)
+            : (sbi.rcScrollBar.right - sbi.rcScrollBar.left);
+        if (t0 > span || t1 > span) {
+            t0 -= vertical ? sbi.rcScrollBar.top : sbi.rcScrollBar.left;
+            t1 -= vertical ? sbi.rcScrollBar.top : sbi.rcScrollBar.left;
+        }
+        if (t0 < 0) t0 = 0;
+        if (t1 < t0) t1 = t0;
+        if (t1 > span) t1 = span;
+        RECT up = r, dn = r, thumb = r, trk1 = r, trk2 = r;
+        if (vertical) {
+            up.bottom = up.top + btn;
+            dn.top = dn.bottom - btn;
+            thumb.top = r.top + t0;
+            thumb.bottom = r.top + t1;
+            trk1.top = up.bottom;
+            trk1.bottom = thumb.top;
+            trk2.top = thumb.bottom;
+            trk2.bottom = dn.top;
+        }
+        else {
+            up.right = up.left + btn;
+            dn.left = dn.right - btn;
+            thumb.left = r.left + t0;
+            thumb.right = r.left + t1;
+            trk1.left = up.right;
+            trk1.right = thumb.left;
+            trk2.left = thumb.right;
+            trk2.right = dn.left;
+        }
+        if (th) {
+            const int upPart = vertical ? ABS_UPNORMAL : ABS_LEFTNORMAL;
+            const int dnPart = vertical ? ABS_DOWNNORMAL : ABS_RIGHTNORMAL;
+            ::DrawThemeBackground(th, hdcWin, SBP_ARROWBTN, upPart, &up, NULL);
+            ::DrawThemeBackground(th, hdcWin, SBP_ARROWBTN, dnPart, &dn, NULL);
+            if (trk1.bottom > trk1.top && trk1.right > trk1.left)
+                ::DrawThemeBackground(th, hdcWin, vertical ? SBP_UPPERTRACKVERT : SBP_UPPERTRACKHORZ, SCRBS_NORMAL, &trk1, NULL);
+            if (trk2.bottom > trk2.top && trk2.right > trk2.left)
+                ::DrawThemeBackground(th, hdcWin, vertical ? SBP_LOWERTRACKVERT : SBP_LOWERTRACKHORZ, SCRBS_NORMAL, &trk2, NULL);
+            if (thumb.bottom > thumb.top && thumb.right > thumb.left) {
+                ::DrawThemeBackground(th, hdcWin, vertical ? SBP_THUMBBTNVERT : SBP_THUMBBTNHORZ, SCRBS_NORMAL, &thumb, NULL);
+                ::DrawThemeBackground(th, hdcWin, vertical ? SBP_GRIPPERVERT : SBP_GRIPPERHORZ, SCRBS_NORMAL, &thumb, NULL);
+            }
+        }
+        else {
+            ::DrawFrameControl(hdcWin, &up, DFC_SCROLL, vertical ? DFCS_SCROLLUP : DFCS_SCROLLLEFT);
+            ::DrawFrameControl(hdcWin, &dn, DFC_SCROLL, vertical ? DFCS_SCROLLDOWN : DFCS_SCROLLRIGHT);
+            if (thumb.bottom > thumb.top && thumb.right > thumb.left)
+                ::FillRect(hdcWin, &thumb, ::GetSysColorBrush(COLOR_3DSHADOW));
+        }
+    };
+
+    if (style & WS_VSCROLL)
+        paintOne(OBJID_VSCROLL, TRUE);
+    if (style & WS_HSCROLL)
+        paintOne(OBJID_HSCROLL, FALSE);
+    if (th)
+        ::CloseThemeData(th);
+}
+#endif
+
 // NC 枠を WindowDC で不透明化。ガラス透過で枠が消えるのを防ぐ。
 void CCustomEdit::PaintOpaqueFrame()
 {
@@ -8017,6 +8133,8 @@ void CCustomEdit::PaintOpaqueFrame()
     /* 全面塗りは MML 本文を消してから描き直す。枠線だけにする。 */
     if (m_bMmlSyntax) {
         DrawEditFrame(dc, r);
+        PaintNcScrollbars();
+        StampNcOpaque();
         return;
     }
 
@@ -8038,20 +8156,61 @@ void CCustomEdit::PaintOpaqueFrame()
             dcBuf.Detach();
             ::BufferedPaintMakeOpaque(hBP, &rr);
             ::EndBufferedPaint(hBP, TRUE);
+            PaintNcScrollbars();
+            StampNcOpaque();
             return;
         }
     }
 #endif
     DrawEditFrame(dc, r);
+    PaintNcScrollbars();
+    StampNcOpaque();
+}
+
+void CCustomEdit::PaintNcScrollbars()
+{
+    if (!GetSafeHwnd())
+        return;
+    if ((GetStyle() & (WS_VSCROLL | WS_HSCROLL)) == 0)
+        return;
+    CWindowDC dc(this);
+#if CCUSTOM_AERO_SUPPORT
+    CCC_PaintHwndScrollbars(m_hWnd, dc.GetSafeHdc());
+#else
+    const DWORD style = GetStyle();
+    CRect wr;
+    GetWindowRect(&wr);
+    if (style & WS_VSCROLL) {
+        SCROLLBARINFO sbi = {};
+        sbi.cbSize = sizeof(sbi);
+        if (::GetScrollBarInfo(m_hWnd, OBJID_VSCROLL, &sbi)) {
+            CRect r = sbi.rcScrollBar;
+            r.OffsetRect(-wr.left, -wr.top);
+            dc.DrawFrameControl(&r, DFC_SCROLL, DFCS_SCROLLVERT);
+        }
+    }
+#endif
+}
+
+void CCustomEdit::StampNcOpaque()
+{
+#if CCUSTOM_AERO_SUPPORT
+    if (GetSafeHwnd() && (CCC_HostNeedsChildOpaque(m_hWnd) || CCC_IsWin11()))
+        CCC_StampHwndOpaque(m_hWnd);
+#endif
 }
 
 // NC のあと本文を載せ直す（不透明 NC がクライアントまで塗ることがある）。
 void CCustomEdit::OnNcPaint()
 {
+    // 既定 NC を先に通し、システムがスクロールバーを描ける経路を残す。
+    // そのあと自前枠と不透明スタンプでガラス穴を塞ぐ。
+    if (GetStyle() & (WS_VSCROLL | WS_HSCROLL))
+        Default();
     PaintOpaqueFrame();
     // 不透明NCがクライアントも塗るので、直後に本文を載せ直す
 #if CCUSTOM_AERO_SUPPORT
-    if (CCC_HostNeedsChildOpaque(m_hWnd))
+    if (CCC_HostNeedsChildOpaque(m_hWnd) || m_bMmlSyntax)
     {
         CClientDC dc(this);
         PaintOpaqueClient(dc);
@@ -8281,8 +8440,10 @@ void CCustomEdit::OnTimer(UINT_PTR nIDEvent)
 void CCustomEdit::OnShowWindow(BOOL bShow, UINT nStatus)
 {
     CEdit::OnShowWindow(bShow, nStatus);
-    if (bShow)
+    if (bShow) {
+        PaintOpaqueFrame();
         RepaintClient();
+    }
     UNREFERENCED_PARAMETER(nStatus);
 }
 
@@ -20303,18 +20464,20 @@ private:
         HDC hdcWin = ::GetWindowDC(hWnd);
         if (!hdcWin) return;
         RECT rc = { 0, 0, w, h };
+#if CCUSTOM_AERO_SUPPORT
+        // MakeOpaque だけだと Win11 で α=0 画素が残ることがある。画素の reserved も 255 にする。
+        CCC_MakeRectOpaquePreserve(hdcWin, rc);
+#else
         BP_PAINTPARAMS params = { sizeof(BP_PAINTPARAMS) };
         HDC hdcBuf = NULL;
         HPAINTBUFFER hBP = ::BeginBufferedPaint(hdcWin, &rc, BPBF_TOPDOWNDIB, &params, &hdcBuf);
         if (hdcBuf && hBP)
         {
-            // BufferedPaint で α 面を 255 に揃えてから DWM へ返す。
-            // 現在描画済みの内容(枠/スクロールバー含む)をバッファへ取り込み
             ::BitBlt(hdcBuf, 0, 0, w, h, hdcWin, 0, 0, SRCCOPY);
-            // アルファを不透明化して書き戻す
             ::BufferedPaintMakeOpaque(hBP, &rc);
             ::EndBufferedPaint(hBP, TRUE);
         }
+#endif
         ::ReleaseDC(hWnd, hdcWin);
     }
 
@@ -21848,7 +22011,11 @@ void CCC_CaptionPlaceHelpBtn(HWND hDlg, CWnd* pHelp)
     CWnd* pDlg = CWnd::FromHandle(hDlg);
     if (pDlg && (!e->pOfflineHelp || !::IsWindow(e->pOfflineHelp->GetSafeHwnd())))
     {
+#ifndef RAIRAX_APP
         e->pOfflineHelp = CCC_CaptionMakeBtn(pDlg, IDC_CAP_OFFLINE_HELP, L"");
+#else
+        e->pOfflineHelp = NULL;
+#endif
         if (e->pOfflineHelp && e->pCapTip && e->pCapTip->GetSafeHwnd())
         {
             e->pCapTip->AddTool(e->pOfflineHelp, LL14(
@@ -25461,7 +25628,9 @@ void CCustomBlurDialogBase::OnCapPin()
 // CHM。F1 と同じ。
 void CCustomBlurDialogBase::OnCapOfflineHelp()
 {
-    OfflineHelpOpen(m_hWnd);
+#ifndef RAIRAX_APP
+        OfflineHelpOpen(m_hWnd);
+#endif
 }
 
 // キャプションボタンのツールチップは各 AddTool 側。ここでは握るだけ。
@@ -25519,7 +25688,9 @@ BOOL CCustomBlurDialogBase::PreTranslateMessage(MSG* pMsg)
 #ifndef KBSASAMI_HOST_BUILD
     if (pMsg && pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_F1)
     {
+    #ifndef RAIRAX_APP
         OfflineHelpOpen(m_hWnd);
+#endif
         return TRUE;
     }
 #endif
@@ -26463,7 +26634,9 @@ void CCustomBlurDialogExBase::OnCapPin()
 // CHM。F1 と同じ。
 void CCustomBlurDialogExBase::OnCapOfflineHelp()
 {
-    OfflineHelpOpen(m_hWnd);
+#ifndef RAIRAX_APP
+        OfflineHelpOpen(m_hWnd);
+#endif
 }
 
 // キャプションボタンのツールチップは各 AddTool 側。ここでは握るだけ。
@@ -26485,7 +26658,9 @@ BOOL CCustomBlurDialogExBase::PreTranslateMessage(MSG* pMsg)
 #ifndef KBSASAMI_HOST_BUILD
     if (pMsg && pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_F1)
     {
+    #ifndef RAIRAX_APP
         OfflineHelpOpen(m_hWnd);
+#endif
         return TRUE;
     }
 #endif

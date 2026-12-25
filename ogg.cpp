@@ -944,7 +944,7 @@ BOOL COggApp::InitInstance()
 	bool savedataLoadedExact = false;
 	save savedataInitialSnapshot;
 	ZeroMemory(&savedataInitialSnapshot, sizeof(savedataInitialSnapshot));
-	if(ab.Open(L"oggYSEDbgmu.dat",CFile::modeRead | CFile::shareDenyWrite,NULL)!=TRUE && ac.Open(L"oggYSEDbgm.dat",CFile::modeRead | CFile::shareDenyWrite,NULL)==TRUE){
+	if(ab.Open(UserDatNameW(),CFile::modeRead | CFile::shareDenyWrite,NULL)!=TRUE && ac.Open(L"oggYSEDbgm.dat",CFile::modeRead | CFile::shareDenyWrite,NULL)==TRUE){
 		ac.Close();
 		AfxMessageBox(LL14(L"ANSI版からのコンバートを行います。", L"Converting from ANSI version.", L"Conversion depuis la version ANSI en cours.", L"Conversione dalla versione ANSI in corso.", L"Convirtiendo desde version ANSI.", L"ANSI 버전에서 변환합니다.", L"正在从ANSI版本转换。", L"جاري التحويل من إصدار ANSI.", L"Конвертация из версии ANSI.", L"Konvertierung von ANSI-Version.", L"Convertendo da versao ANSI.", L"Converteren van ANSI-versie.", L"Konwertowanie z wersji ANSI.", L"ANSI sürümünden donusturuluyor."));
 		convert();
@@ -2519,14 +2519,14 @@ BOOL COggApp::InitInstance()
 	UiSubGeomFlushCurrent();
 	if (!savedataLoadedExact || memcmp(&savedata, &savedataInitialSnapshot, sizeof(save)) != 0) {
 #if _UNICODE
-		if (ab.Open(L"oggYSEDbgmu.dat", CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive, NULL) == TRUE) {
+		if (ab.Open(UserDatNameW(), CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive, NULL) == TRUE) {
 #else
 		if (ab.Open("oggYSEDbgm.dat", CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive, NULL) == TRUE) {
 #endif
 			ab.Write(&savedata, sizeof(save));
 			ab.Close();
 #if _UNICODE
-			DatArc_Commit(L"oggYSEDbgmu.dat");
+			DatArc_Commit(UserDatNameW());
 #else
 			DatArc_Commit("oggYSEDbgm.dat");
 #endif
@@ -2562,7 +2562,7 @@ BOOL COggApp::InitInstance()
 		DatArc_Chdir();
 		CFile sf;
 #if _UNICODE
-		if (sf.Open(L"oggYSEDbgmu.dat", CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive, NULL) == TRUE) {
+		if (sf.Open(UserDatNameW(), CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive, NULL) == TRUE) {
 #else
 		if (sf.Open("oggYSEDbgm.dat", CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive, NULL) == TRUE) {
 #endif
@@ -2570,7 +2570,7 @@ BOOL COggApp::InitInstance()
 			sf.Write(&savedata, sizeof(save));
 			sf.Close();
 #if _UNICODE
-			DatArc_Commit(L"oggYSEDbgmu.dat");
+			DatArc_Commit(UserDatNameW());
 #else
 			DatArc_Commit("oggYSEDbgm.dat");
 #endif
@@ -2585,7 +2585,7 @@ BOOL COggApp::InitInstance()
 	SongParams_SaveFile();
 	DatArc_Chdir();
 #if _UNICODE
-		if(ab.Open(L"oggYSEDbgmu.dat",CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive,NULL)==TRUE){
+		if(ab.Open(UserDatNameW(),CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive,NULL)==TRUE){
 #else
 		if(ab.Open("oggYSEDbgm.dat",CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive,NULL)==TRUE){
 #endif
@@ -2593,7 +2593,7 @@ BOOL COggApp::InitInstance()
 		ab.Write(&savedata,sizeof(save));
 		ab.Close();
 #if _UNICODE
-		DatArc_Commit(L"oggYSEDbgmu.dat");
+		DatArc_Commit(UserDatNameW());
 #else
 		DatArc_Commit("oggYSEDbgm.dat");
 #endif
@@ -2824,10 +2824,10 @@ void COggApp::convert()
 	s3=saveold.zweiii; ss1=savedata.zweiii;
 	MultiByteToWideChar(CP_ACP,0,s3,-1,ss1,1024);
 
-	if(ab.Open(L"oggYSEDbgmu.dat",CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive,NULL)==TRUE){
+	if(ab.Open(UserDatNameW(),CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive,NULL)==TRUE){
 		ab.Write(&savedata,sizeof(save));
 		ab.Close();
-		DatArc_Commit(L"oggYSEDbgmu.dat");
+		DatArc_Commit(UserDatNameW());
 	}
 
 	//プレイリスト移植

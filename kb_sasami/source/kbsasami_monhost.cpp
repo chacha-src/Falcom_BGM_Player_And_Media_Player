@@ -149,6 +149,10 @@ int PcHwMidiInHandleCmd(UINT, CWnd*) { return 0; }
 int PcHwMidiInStealShorts(BYTE*, DWORD*, int) { return 0; }
 int PcHwMidiInStealSysex(int*, BYTE*, int) { return 0; }
 int CEmuMidiLiveActive(void) { return 0; }
+void CEmuMidiLiveMidPath(wchar_t* out, int outCap)
+{
+	if (out && outCap > 0) out[0] = 0;
+}
 
 static void OpenShm()
 {

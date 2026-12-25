@@ -490,14 +490,14 @@ static void SongParams_PersistSaveData()
 	DatArc_Chdir();
 	CFile ab;
 #if _UNICODE
-	if (ab.Open(L"oggYSEDbgmu.dat", CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive, NULL) == TRUE) {
+	if (ab.Open(UserDatNameW(), CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive, NULL) == TRUE) {
 #else
 	if (ab.Open("oggYSEDbgm.dat", CFile::modeCreate | CFile::modeWrite | CFile::shareExclusive, NULL) == TRUE) {
 #endif
 		ab.Write(&savedata, sizeof(save));
 		ab.Close();
 #if _UNICODE
-		DatArc_Commit(L"oggYSEDbgmu.dat");
+		DatArc_Commit(UserDatNameW());
 #else
 		DatArc_Commit("oggYSEDbgm.dat");
 #endif

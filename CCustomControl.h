@@ -822,6 +822,7 @@ public:
     void RepaintClient();
     void DrawClientText(CDC& dc, const CRect& r);
     void PaintOpaqueFrame(); // NC枠(フォーカス色含む)を α=255 で描く
+    void PaintNcScrollbars(); // WS_VSCROLL/HSCROLL をテーマ描画して α=255 にする
     // Opaque 再描画でシステムキャレットが消えるため自前描画。IME 候補位置もここから合わせる
     BOOL GetCaretClientPos(CPoint& pt, int& lineH);
     void DrawCaretIfNeeded(CDC& dc);
@@ -869,6 +870,7 @@ private:
     int m_lastSel0;        // 選択始端。変化検知用スナップ
     int m_lastSel1;        // 選択終端
     void PaintOpaqueClient(CDC& dc);     // OpaqueFixer 面へ本文＋枠＋自前キャレット
+    void StampNcOpaque();                // NC 全面の α を 255 に戻す
     void ScheduleOpaqueRepaint();        // CCC_WM_POST_OPAQUE_PAINT を Post（再入回避）
     void RepaintIfSelChanged();          // 選択矩形だけ Invalidate
     void DrawMultilineVisibleText(CDC& dc, const CRect& rc); // ES_MULTILINE 可視行のみ

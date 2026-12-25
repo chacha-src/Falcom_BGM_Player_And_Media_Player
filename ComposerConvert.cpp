@@ -165,7 +165,8 @@ void ComposerTempMidiPath(const wchar_t* src, wchar_t* dest, int destChars)
 			h *= 1099511628211ULL;
 		}
 	}
-	_snwprintf_s(dest, destChars, _TRUNCATE, L"%s\\%016I64X_%s.mid", dir, h, stem);
+	/* 変換規則を変えたら上げる。古い .mid を日時だけで使い回すと、同じ tick のオン→オフが残る */
+	_snwprintf_s(dest, destChars, _TRUNCATE, L"%s\\%016I64X_%s_c405.mid", dir, h, stem);
 }
 
 int ComposerFindSidecar(const wchar_t* src, const wchar_t* ext, wchar_t* out, int outChars)
@@ -396,9 +397,14 @@ static void SmfBuild(const std::vector<SmfTrk>& trks, unsigned div, std::vector<
 			continue;
 		std::stable_sort(ev.begin(), ev.end(), [](const SmfEv& a, const SmfEv& b) {
 			if (a.tick != b.tick) return a.tick < b.tick;
-			const int ao = (a.a == 0xff) ? -1 : ((a.a & 0xf0) == 0x80 ? 1 : 0);
-			const int bo = (b.a == 0xff) ? -1 : ((b.a & 0xf0) == 0x80 ? 1 : 0);
-			return ao < bo;
+			/* 同じ tick では meta/SysEx → ノートオフ → その他。オフが後だと同音の打ち直しが消える。 */
+			auto rank = [](const SmfEv& e) -> int {
+				if (e.a == 0xff || e.a == 0xf0) return -1;
+				if ((e.a & 0xf0) == 0x80) return 0;
+				if ((e.a & 0xf0) == 0x90 && e.c == 0) return 0;
+				return 1;
+			};
+			return rank(a) < rank(b);
 		});
 		std::vector<unsigned char> body;
 		unsigned last = 0;
@@ -583,18 +589,26 @@ static int ConvertRcpMem(const unsigned char* d, unsigned size, int kind, std::v
 	for (unsigned ti = 0; ti < trkN && pos + hdrSize <= size; ++ti) {
 		const unsigned char* th = d + pos;
 		unsigned trkLen = isV3 ? RcpU32(th) : RcpU16(th);
+		if (!isV3) {
+			/* v2: 長さの下位 2bit が bit16/17。ItoR 変換などで 64KB 超のトラックに使う */
+			trkLen = (trkLen & ~3u) | ((trkLen & 3u) << 16);
+		}
 		if (trkLen < hdrSize) trkLen = hdrSize;
 		if (pos + trkLen > size) trkLen = size - pos;
 		const int rhythm = th[3];
 		int midiCh = th[4];
-		int key = (signed char)(th[5] & 0x7f);
-		if (th[5] & 0x80) key = 0;
+		/* +5 bit7 = 移調なし。それ以外は 7bit 符号付き（64..127 = -64..-1） */
+		int key = 0;
+		if ((th[5] & 0x80) == 0) {
+			key = th[5] & 0x7f;
+			if (key & 0x40) key -= 0x80;
+		}
 		const int stPlus = (signed char)th[6];
 		const int mute = th[7];
 		unsigned char port = 0;
 		int ch = 0;
-		/* Recomposer は 01 だけミュート。02 などは演奏する */
-		int skipNotes = (mute == 1) ? 1 : 0;
+		/* ミュートは bit0。2/4/32 などは演奏する */
+		int skipNotes = (mute & 1) ? 1 : 0;
 		if (midiCh == 0xff || midiCh < 0) {
 			skipNotes = 1;
 			ch = 0;
@@ -612,14 +626,18 @@ static int ConvertRcpMem(const unsigned char* d, unsigned size, int kind, std::v
 			unsigned startOff;
 			int remain;
 			unsigned startTick;
+			unsigned sameRet;
+			unsigned sameJump;
 		};
 		Loop loops[12];
 		int loopN = 0;
-		unsigned sameRet[8];
-		int sameN = 0;
-		unsigned tick = (stPlus > 0) ? (unsigned)stPlus : 0;
-		if (stPlus < 0 && (unsigned)(-stPlus) < tickQ)
-			tick = 0;
+		/* セームメジャーは戻り先を1段だけ持つ。入れ子にすると 0xFC 連鎖で溢れてノートが落ちる */
+		unsigned sameRet = 0;
+		unsigned sameJump = 0;
+		unsigned sameSeen[64];
+		int sameSeenN = 0;
+		int tickSigned = stPlus;
+		unsigned tick = (tickSigned > 0) ? (unsigned)tickSigned : 0;
 		unsigned char rDev = 0x10, rMod = 0x42, yDev = 0x10, yMod = 0x4c;
 		unsigned char raH = 0, raM = 0, yaH = 0, yaM = 0;
 		int tempoMul = 0x40;
@@ -646,7 +664,7 @@ static int ConvertRcpMem(const unsigned char* d, unsigned size, int kind, std::v
 			return 1;
 		};
 
-		while (ip + evSize <= dataEnd && bomb < 80000 && tr.ev.size() < 60000) {
+		while (ip + evSize <= dataEnd && bomb < 2000000) {
 			bomb++;
 			unsigned char cmd;
 			unsigned delay = 0, p1 = 0, p2 = 0;
@@ -657,8 +675,12 @@ static int ConvertRcpMem(const unsigned char* d, unsigned size, int kind, std::v
 
 			if (cmd == 0xFD) {
 				measOff.push_back(ip);
-				if (sameN > 0)
-					ip = sameRet[--sameN];
+				if (sameRet) {
+					ip = sameRet;
+					sameRet = 0;
+					sameJump = 0;
+					sameSeenN = 0;
+				}
 				continue;
 			}
 			if (cmd == 0xFE)
@@ -668,6 +690,8 @@ static int ConvertRcpMem(const unsigned char* d, unsigned size, int kind, std::v
 					loops[loopN].startOff = ip;
 					loops[loopN].remain = -1;
 					loops[loopN].startTick = tick;
+					loops[loopN].sameRet = sameRet;
+					loops[loopN].sameJump = sameJump;
 					loopN++;
 				}
 				continue;
@@ -677,13 +701,16 @@ static int ConvertRcpMem(const unsigned char* d, unsigned size, int kind, std::v
 				if (loopN > 0) {
 					Loop& L = loops[loopN - 1];
 					if (L.remain < 0) {
-						if (cnt == 0) cnt = 2;
-						if (cnt > 16) cnt = 16;
+						/* step = 通過回数。0 と 0x7F 以上は無限なので 2 回展開 */
+						if (cnt == 0 || cnt >= 0x7F) cnt = 2;
+						if (cnt > 255) cnt = 255;
 						L.remain = cnt;
 					}
 					L.remain--;
 					if (L.remain > 0) {
 						ip = L.startOff;
+						sameRet = L.sameRet;
+						sameJump = L.sameJump;
 					} else {
 						loopN--;
 					}
@@ -691,19 +718,56 @@ static int ConvertRcpMem(const unsigned char* d, unsigned size, int kind, std::v
 				continue;
 			}
 			if (cmd == 0xFC) {
-				unsigned tgt = 0;
-				if (isV3) {
-					unsigned idx = p1;
-					if (idx >= 0x30)
-						tgt = pos + hdrSize + (idx - 0x30) * evSize;
-				} else {
-					/* v2: オフセットは (p1&~3)|(p2<<8)。下位2bit は小節番号の上位 */
-					unsigned repeatPos = (p1 & ~3u) | (p2 << 8);
-					tgt = pos + repeatPos;
+				/* 繰り返し中に、飛び先以外の FC が来たら次小節なので戻る */
+				if (sameRet && thisOff != sameJump) {
+					ip = sameRet;
+					sameRet = 0;
+					sameJump = 0;
+					sameSeenN = 0;
+					continue;
 				}
-				if (tgt >= dataBeg && tgt < dataEnd && tgt != thisOff && sameN < 8) {
-					sameRet[sameN++] = ip;
+				if (!sameRet)
+					sameRet = ip;
+				unsigned chainFrom = thisOff;
+				unsigned chainP1 = p1, chainP2 = p2;
+				int hopped = 0;
+				for (int guard = 0; guard < 64; ++guard) {
+					int seen = 0;
+					for (int s = 0; s < sameSeenN; ++s) {
+						if (sameSeen[s] == chainFrom) { seen = 1; break; }
+					}
+					if (seen) break;
+					if (sameSeenN < 64)
+						sameSeen[sameSeenN++] = chainFrom;
+					unsigned tgt = 0;
+					if (isV3) {
+						unsigned idx = chainP1;
+						if (idx >= 0x30)
+							tgt = pos + hdrSize + (idx - 0x30) * evSize;
+					} else {
+						unsigned repeatPos = chainP1 | (chainP2 << 8);
+						if (repeatPos & 3u)
+							repeatPos &= ~3u;
+						tgt = pos + repeatPos;
+					}
+					if (tgt < dataBeg || tgt >= dataEnd || tgt == chainFrom)
+						break;
 					ip = tgt;
+					sameJump = tgt;
+					hopped = 1;
+					unsigned char c2 = 0;
+					unsigned dly2 = 0, a1 = 0, a2 = 0;
+					if (!readEv(ip, c2, dly2, a1, a2) || c2 != 0xFC)
+						break;
+					chainFrom = ip;
+					chainP1 = a1;
+					chainP2 = a2;
+					ip += evSize;
+				}
+				if (!hopped && sameRet == ip) {
+					sameRet = 0;
+					sameJump = 0;
+					sameSeenN = 0;
 				}
 				continue;
 			}
@@ -713,20 +777,34 @@ static int ConvertRcpMem(const unsigned char* d, unsigned size, int kind, std::v
 			FlushOffs(tr, offs, tick);
 
 			if (cmd <= 0x7F) {
-				if (!skipNotes && p2 > 0) {
+				/* gate 0 はノートなし。vel 0 は休符扱い */
+				if (!skipNotes && p1 > 0 && p2 > 0) {
 					int note = (int)cmd + key + ((th[5] & 0x80) ? 0 : gTrans);
-					while (note < 0) note += 12;
-					while (note > 127) note -= 12;
+					if (note < 0) note = 0;
+					if (note > 127) note = 127;
 					unsigned char nn = (unsigned char)note;
 					unsigned char vel = (unsigned char)(p2 > 127 ? 127 : p2);
-					SmfPush(tr, tick, (unsigned char)(0x90 | ch), nn, vel, 3, port);
-					noteN++;
-					RcpNoteOff of;
-					of.tick = tick + (p1 > 0 ? p1 : 1);
-					of.ch = (unsigned char)ch;
-					of.note = nn;
-					of.port = port;
-					offs.push_back(of);
+					int ext = -1;
+					for (size_t oi = 0; oi < offs.size(); ++oi) {
+						if (offs[oi].ch == (unsigned char)ch && offs[oi].note == nn
+							&& offs[oi].port == port) {
+							ext = (int)oi;
+							break;
+						}
+					}
+					if (ext >= 0) {
+						/* gate > step の同音はタイ。前のオフを延ばして打ち直さない */
+						offs[(size_t)ext].tick = tick + p1;
+					} else {
+						SmfPush(tr, tick, (unsigned char)(0x90 | ch), nn, vel, 3, port);
+						noteN++;
+						RcpNoteOff of;
+						of.tick = tick + p1;
+						of.ch = (unsigned char)ch;
+						of.note = nn;
+						of.port = port;
+						offs.push_back(of);
+					}
 				}
 			} else if (cmd >= 0x90 && cmd <= 0x97) {
 				SendUserSysex(tr, tick, userSx[cmd - 0x90], (unsigned char)p1, (unsigned char)p2,
@@ -755,7 +833,7 @@ static int ConvertRcpMem(const unsigned char* d, unsigned size, int kind, std::v
 				int v = (int)p1;
 				if (v == 0) skipNotes = 1;
 				else {
-					skipNotes = mute ? 1 : 0;
+					skipNotes = (mute & 1) ? 1 : 0;
 					int mc = v - 1;
 					port = (unsigned char)((mc >> 4) & 1);
 					ch = mc & 15;
@@ -822,8 +900,14 @@ static int ConvertRcpMem(const unsigned char* d, unsigned size, int kind, std::v
 				SmfSysex(tr, tick, sx, 7, port);
 			}
 
-			if (cmd < 0xF0)
-				tick += delay;
+			if (cmd < 0xF0) {
+				if (tickSigned < 0) {
+					tickSigned += (int)delay;
+					tick = (tickSigned > 0) ? (unsigned)tickSigned : 0;
+				} else {
+					tick += delay;
+				}
+			}
 			(void)thisOff; (void)rhythm;
 		}
 		FlushOffs(tr, offs, tick + tickQ * 4);
@@ -837,7 +921,67 @@ static int ConvertRcpMem(const unsigned char* d, unsigned size, int kind, std::v
 
 static int ConvertEupMem(const unsigned char* d, unsigned size, std::vector<unsigned char>& mid)
 {
-	if (!d || size < 200 || d[0] != 'S' || d[1] != 'O') return 0;
+	if (!d || size < 200) return 0;
+	if (!(d[0] == 'S' && d[1] == 'O')) {
+		/* MIX-pro 系。先頭は曲名で、その後に EUP 風 6 バイトイベントが並ぶ */
+		unsigned mix = 0xffffffffu;
+		for (unsigned i = 0; i + 8 < size; ++i) {
+			if (memcmp(d + i, "MIX-pro", 7) == 0) { mix = i; break; }
+		}
+		if (mix == 0xffffffffu) return 0;
+		unsigned pos = mix + 16;
+		const unsigned ppqn = 48;
+		std::vector<SmfTrk> trks;
+		trks.resize(2);
+		SmfTempo(trks[0], 0, 500000);
+		int notes = 0;
+		int pendCh = -1, pendNote = -1;
+		unsigned pendTick = 0;
+		unsigned char pendVel = 0;
+		while (pos + 6 <= size) {
+			unsigned char st = d[pos];
+			unsigned char trk = d[pos + 1];
+			unsigned tick = (unsigned)d[pos + 2] | ((unsigned)d[pos + 3] << 8);
+			unsigned char a = d[pos + 4];
+			unsigned char b = d[pos + 5];
+			pos += 6;
+			if (st == 0xFE || st == 0xFD || st == 0xFF) break;
+			unsigned char typ = st & 0xF0;
+			unsigned char ch = (trk < 16) ? trk : (unsigned char)(trk & 15);
+			if (typ == 0x90 && b > 0) {
+				if (pendCh >= 0)
+					SmfPush(trks[1], pendTick + 1, (unsigned char)(0x80 | pendCh), (unsigned char)pendNote, 0x40, 3, 0);
+				pendCh = ch;
+				pendNote = a & 0x7f;
+				pendTick = tick;
+				pendVel = b & 0x7f;
+				SmfPush(trks[1], tick, (unsigned char)(0x90 | ch), (unsigned char)pendNote, pendVel, 3, 0);
+				notes++;
+			} else if (typ == 0x80) {
+				/* 80 イベントの time は長さ。ノートオン時刻に足してオフにする */
+				if (pendCh >= 0) {
+					unsigned dur = tick ? tick : 1;
+					SmfPush(trks[1], pendTick + dur, (unsigned char)(0x80 | pendCh), (unsigned char)pendNote, 0x40, 3, 0);
+					pendCh = -1;
+				}
+			} else if (typ == 0xB0) {
+				SmfPush(trks[1], tick, (unsigned char)(0xb0 | ch), (unsigned char)(a & 0x7f), (unsigned char)(b & 0x7f), 3, 0);
+			} else if (typ == 0xC0) {
+				SmfPush(trks[1], tick, (unsigned char)(0xc0 | ch), (unsigned char)(a & 0x7f), 0, 2, 0);
+			} else if (typ == 0xE0) {
+				SmfPush(trks[1], tick, (unsigned char)(0xe0 | ch), (unsigned char)(a & 0x7f), (unsigned char)(b & 0x7f), 3, 0);
+			} else if (st == 0xF8) {
+				unsigned bpm = a | ((unsigned)b << 8);
+				if (bpm >= 30 && bpm <= 280)
+					SmfTempo(trks[0], tick, 60000000u / bpm);
+			}
+		}
+		if (pendCh >= 0)
+			SmfPush(trks[1], pendTick + 24, (unsigned char)(0x80 | pendCh), (unsigned char)pendNote, 0x40, 3, 0);
+		if (notes <= 0) return 0;
+		SmfBuild(trks, ppqn, mid);
+		return mid.size() > 22 ? 1 : 0;
+	}
 	unsigned pos = 16;
 	if (pos >= size) return 0;
 	unsigned nInst = d[pos];
@@ -967,19 +1111,62 @@ static int ConvertZmsMem(const unsigned char* d, unsigned size, std::vector<unsi
 		if (text[i] == '\r') text[i] = '\n';
 		if (text[i] == '\t') text[i] = ' ';
 	}
+	/* |:n ... :| を展開しないとループ内のノートが1回しか出ない */
+	{
+		std::string exp;
+		exp.reserve(text.size() * 2);
+		std::vector<size_t> loopAt;
+		std::vector<int> loopN;
+		std::vector<std::string> loopBody;
+		for (size_t i = 0; i < text.size(); ) {
+			if (text[i] == '/' ) {
+				while (i < text.size() && text[i] != '\n') exp.push_back(text[i++]);
+				continue;
+			}
+			if (i + 1 < text.size() && text[i] == '|' && text[i + 1] == ':') {
+				i += 2;
+				int times = 0;
+				while (i < text.size() && text[i] >= '0' && text[i] <= '9')
+					times = times * 10 + (text[i++] - '0');
+				if (times <= 0) times = 2;
+				if (times > 32) times = 32;
+				loopAt.push_back(exp.size());
+				loopN.push_back(times);
+				loopBody.push_back(std::string());
+				continue;
+			}
+			if (i + 1 < text.size() && text[i] == ':' && text[i + 1] == '|') {
+				i += 2;
+				if (!loopN.empty()) {
+					std::string body = exp.substr(loopAt.back());
+					exp.resize(loopAt.back());
+					int times = loopN.back();
+					loopAt.pop_back();
+					loopN.pop_back();
+					loopBody.pop_back();
+					for (int t = 0; t < times; ++t)
+						exp += body;
+				}
+				continue;
+			}
+			exp.push_back(text[i++]);
+		}
+		text.swap(exp);
+	}
 	const unsigned ppqn = 48;
 	std::vector<SmfTrk> trks;
-	trks.resize(17);
+	trks.resize(33);
 	unsigned tempoBpm = 120;
 	wchar_t titleW[256] = {};
 	int assignCh[32];
-	for (int i = 0; i < 32; i++) assignCh[i] = (i < 16) ? i : 0;
+	for (int i = 0; i < 32; i++) assignCh[i] = i % 16;
 
 	struct St {
 		int ch, oct, defLen, vel, vol, q, pan, prog;
 		unsigned tick;
 		int lastNote, lastLen;
 		int tie;
+		int lastOff;
 	};
 	St st[32];
 	memset(st, 0, sizeof(st));
@@ -992,6 +1179,7 @@ static int ConvertZmsMem(const unsigned char* d, unsigned size, std::vector<unsi
 		st[i].q = 8;
 		st[i].pan = 64;
 		st[i].prog = -1;
+		st[i].lastOff = -1;
 	}
 	int curTrk = 0;
 
@@ -1068,11 +1256,11 @@ static int ConvertZmsMem(const unsigned char* d, unsigned size, std::vector<unsi
 			if ((tag[0] == 't' || tag[0] == 'T') && tag[1] >= '0') {
 				curTrk = atoi(tag + 1);
 				if (curTrk < 1) curTrk = 1;
-				if (curTrk > 16) curTrk = 16;
+				if (curTrk > 32) curTrk = 32;
 			} else if ((tag[0] == 'a' || tag[0] == 'A') && tag[1] >= '0') {
 				int tr = atoi(tag + 1);
 				int ch = arg ? arg : arg2;
-				if (tr >= 1 && tr <= 16 && ch >= 1 && ch <= 16)
+				if (tr >= 1 && tr <= 32 && ch >= 1 && ch <= 16)
 					assignCh[tr - 1] = ch - 1;
 			} else if ((tag[0] == 'o' || tag[0] == 'O') && tag[1] >= '0') {
 				int v = atoi(tag + 1);
@@ -1084,7 +1272,7 @@ static int ConvertZmsMem(const unsigned char* d, unsigned size, std::vector<unsi
 			continue;
 		}
 		/* MML for current track */
-		if (curTrk < 1 || curTrk > 16) {
+		if (curTrk < 1 || curTrk > 32) {
 			pos++;
 			continue;
 		}
@@ -1098,12 +1286,21 @@ static int ConvertZmsMem(const unsigned char* d, unsigned size, std::vector<unsi
 			if (pos < text.size()) pos++;
 			continue;
 		}
+		if (c == 't' || c == 'T') {
+			pos++;
+			int v = 0, digits = 0;
+			while (pos < text.size() && text[pos] >= '0' && text[pos] <= '9') {
+				v = v * 10 + (text[pos++] - '0');
+				digits++;
+			}
+			if (digits && v >= 32 && v <= 300) {
+				tempoBpm = (unsigned)v;
+				SmfTempo(trks[0], s.tick, 60000000u / tempoBpm);
+			}
+			continue;
+		}
 		if (c == '|' && pos + 1 < text.size() && text[pos + 1] == ':') {
 			pos += 2;
-			int times = 0;
-			while (pos < text.size() && text[pos] >= '0' && text[pos] <= '9')
-				times = times * 10 + (text[pos++] - '0');
-			(void)times;
 			continue;
 		}
 		if (c == ':' && pos + 1 < text.size() && text[pos + 1] == '|') {
@@ -1211,14 +1408,17 @@ static int ConvertZmsMem(const unsigned char* d, unsigned size, std::vector<unsi
 			if (!gate) gate = 1;
 		}
 		unsigned char vv = (unsigned char)(s.vel > 127 ? 127 : (s.vel < 1 ? 1 : s.vel));
-		if (s.tie && s.lastNote == nn) {
-			/* タイ: 前のノートオフを延ばすので、ここでは on を重ねず tick だけ進める */
+		if (s.tie && s.lastNote == nn && s.lastOff >= 0 && s.lastOff < (int)tr.ev.size()) {
+			/* タイ: 前のノートオフをこの音の終わりまで延ばす */
+			tr.ev[(size_t)s.lastOff].tick = s.tick + dur;
 			s.tick += dur;
 			s.lastLen += (int)dur;
+			s.tie = 0;
 			continue;
 		}
 		SmfPush(tr, s.tick, (unsigned char)(0x90 | s.ch), (unsigned char)nn, vv, 3, 0);
 		SmfPush(tr, s.tick + gate, (unsigned char)(0x80 | s.ch), (unsigned char)nn, 0x40, 3, 0);
+		s.lastOff = (int)tr.ev.size() - 1;
 		s.tick += dur;
 		s.lastNote = nn;
 		s.lastLen = (int)dur;
@@ -1234,112 +1434,170 @@ static int ConvertZmsMem(const unsigned char* d, unsigned size, std::vector<unsi
 	return mid.size() > 22 ? 1 : 0;
 }
 
-/* BALLADE / ミュージクン SNG。ヘッダの後は RCP に近い 4 バイトイベント */
+/* BALLADE / ミュージクン SNG。
+   Ver.3/4 はブロック表 + パートヘッダの used 長で area1(8byte ノート) / area2(4byte CC) を読む。
+   旧実装の 4 バイト RCP 風読みはノート位置がずれて大量に落ちていた。 */
+static int SngLooksNoteRec(const unsigned char* r)
+{
+	if (r[0] == 0xFC) return 1;
+	if (r[0] > 127) return 0;
+	if (r[4] > 127) return 0;
+	return 1;
+}
+
 static int ConvertSngMem(const unsigned char* d, unsigned size, std::vector<unsigned char>& mid)
 {
-	if (!d || size < 64) return 0;
-	unsigned i = 0;
-	while (i + 12 < size && memcmp(d + i, "BALLADE SONG", 12) != 0)
-		i++;
-	if (i + 12 >= size) return 0;
-	unsigned eofMark = i;
-	while (eofMark < size && d[eofMark] != 0x1a)
-		eofMark++;
-	if (eofMark >= size) return 0;
-	unsigned nowAt = 0;
-	for (unsigned p = eofMark; p + 4 < size && p < eofMark + 64; p++) {
-		if (d[p] == 'n' && d[p + 1] == 'o' && d[p + 2] == 'w' && d[p + 3] == ' ') {
-			nowAt = p;
-			break;
-		}
-	}
-	if (!nowAt) nowAt = eofMark + 1;
-	unsigned titleAt = nowAt + 4;
-	unsigned tableAt = titleAt + 6;
-	if (tableAt + 8 > size) return 0;
-	unsigned lens[16] = {};
-	int nTrk = 0;
-	unsigned sum = 0;
-	for (int t = 0; t < 16; t++) {
-		unsigned v = RcpU32(d + tableAt + (unsigned)t * 4);
-		if (v == 0) continue;
-		if (v >= size) break;
-		if (sum + v > size) break;
-		lens[nTrk++] = v;
-		sum += v;
-	}
-	if (nTrk <= 0) return 0;
-	unsigned dataAt = size - sum;
-	if (dataAt < tableAt || dataAt >= size) {
-		dataAt = tableAt + 16 * 4 + 32;
-		if (dataAt + sum > size)
-			dataAt = tableAt + (unsigned)nTrk * 4;
-	}
+	if (!d || size < 0x80) return 0;
+	if (memcmp(d, "BALLADE SONG Ver. ", 18) != 0) return 0;
+	double ver = atof((const char*)d + 18);
+	int parts = (ver >= 4.0) ? 16 : 10;
+	const unsigned tableAt = 0x46;
+	if (tableAt + 4u * (unsigned)(parts + 1) > size) return 0;
+	unsigned sizes[17];
+	for (int i = 0; i < parts + 1; ++i)
+		sizes[i] = RcpU32(d + tableAt + (unsigned)i * 4);
+	const unsigned S = tableAt + 4u * (unsigned)(parts + 1);
+	const unsigned settings = (ver >= 2.0) ? 94u : 2u;
+	if (S + settings + sizes[0] > size) return 0;
+	int gTrans = 0;
+	if (S + 11 <= size)
+		gTrans = (short)(d[S + 9] | (d[S + 10] << 8));
 	unsigned tempoBpm = 120;
-	for (unsigned p = tableAt; p + 2 < dataAt && p + 2 < size; p++) {
-		if (d[p] == 0x4b && d[p + 2] >= 32 && d[p + 2] <= 240) {
-			tempoBpm = d[p + 2];
-			break;
-		}
-	}
 	const unsigned ppqn = 48;
 	std::vector<SmfTrk> trks;
-	trks.resize((size_t)nTrk + 1);
+	trks.resize((size_t)parts + 1);
 	SmfTempo(trks[0], 0, 60000000u / tempoBpm);
-	unsigned off = dataAt;
-	for (int t = 0; t < nTrk; t++) {
-		unsigned ts = lens[t];
-		if (off + ts > size) break;
-		const unsigned char* trd = d + off;
-		unsigned ip = 0;
-		unsigned tick = 0;
-		int ch = t % 16;
-		std::vector<RcpNoteOff> offs;
-		SmfTrk& tr = trks[t + 1];
-		while (ip + 4 <= ts) {
-			unsigned char st = trd[ip];
-			unsigned char n1 = trd[ip + 1];
-			unsigned char gt = trd[ip + 2];
-			unsigned char vel = trd[ip + 3];
-			ip += 4;
-			FlushOffs(tr, offs, tick);
-			if (n1 < 0x80) {
-				if (n1 > 0 && vel > 0) {
-					unsigned gate = gt ? gt : 1;
-					SmfPush(tr, tick, (unsigned char)(0x90 | ch), n1, vel, 3, 0);
-					RcpNoteOff no;
-					no.tick = tick + gate;
-					no.ch = (unsigned char)ch;
-					no.note = n1;
-					no.port = 0;
-					offs.push_back(no);
+	unsigned pos = S + settings + sizes[0];
+	int noteN = 0;
+	const int ver34 = (ver >= 3.0) ? 1 : 0;
+
+	for (int pi = 0; pi < parts; ++pi) {
+		unsigned blk = sizes[pi + 1] + 81u;
+		if (pos >= size) break;
+		if (pos + blk > size) blk = size - pos;
+		unsigned area1 = 0, used1 = 0, area2 = 0, used2 = 0;
+		int module = 0;
+		if (ver34 && pos + 158 <= size) {
+			module = d[pos + 94];
+			used1 = RcpU16(d + pos + 112);
+			used2 = RcpU16(d + pos + 114);
+			area1 = pos + 158;
+			area2 = area1 + used1;
+		} else {
+			/* Ver.2 はヘッダ配置が違う。パート内で 8byte ノート列が FC で終わる位置を探す */
+			unsigned best = 0, bestN = 0;
+			for (unsigned s = 0; s + 16 < blk; ++s) {
+				unsigned ip = pos + s;
+				unsigned n = 0, rec = 0;
+				while (ip + 8 <= pos + blk && rec < 4096) {
+					if (d[ip] == 0xFC) {
+						if (n > bestN) { bestN = n; best = s; }
+						break;
+					}
+					if (!SngLooksNoteRec(d + ip)) break;
+					if (d[ip + 1] && d[ip + 4]) n++;
+					ip += 8;
+					rec++;
 				}
-				tick += st ? st : 0;
-			} else if (n1 == 0xfc || n1 == 0xfd) {
-				break;
-			} else if (n1 == 0xe7) {
-				/* テンポ */
-				if (gt >= 32 && gt <= 240)
-					SmfTempo(trks[0], tick, 60000000u / gt);
-				tick += st;
-			} else if (n1 == 0xe2) {
-				SmfPush(tr, tick, (unsigned char)(0xc0 | ch), gt, 0, 2, 0);
-				tick += st;
-			} else if (n1 == 0xeb) {
-				SmfPush(tr, tick, (unsigned char)(0xb0 | ch), gt, vel, 3, 0);
-				tick += st;
-			} else {
-				tick += st;
 			}
-			if (tick > ppqn * 600u * 8u) break;
+			if (bestN >= 4) {
+				area1 = pos + best;
+				used1 = 0;
+				unsigned ip = area1;
+				while (ip + 8 <= pos + blk) {
+					used1 += 8;
+					if (d[ip] == 0xFC) break;
+					ip += 8;
+				}
+				area2 = area1 + used1;
+				used2 = (pos + blk > area2) ? (pos + blk - area2) : 0;
+			}
+		}
+		int ch = pi % 16;
+		if (module == 2 || module == 5) ch = 9;
+		int rhythm = (ch == 9) ? 1 : 0;
+		SmfTrk& tr = trks[pi + 1];
+		std::vector<RcpNoteOff> offs;
+		unsigned tick = 192; /* 1 小節の食い込み */
+		int lastNote = -1;
+		if (area1 && used1 && area1 + used1 <= size) {
+			unsigned ip = area1;
+			unsigned end = area1 + used1;
+			while (ip + 8 <= end) {
+				if (d[ip] == 0xFC) break;
+				int note = d[ip];
+				unsigned gate = d[ip + 1];
+				unsigned step = d[ip + 2];
+				int nudge = (signed char)d[ip + 3];
+				unsigned vel = d[ip + 4];
+				int tied = (d[ip + 7] & 0x80) ? 1 : 0;
+				FlushOffs(tr, offs, tick);
+				if (gate && vel && note < 128) {
+					int nn = note;
+					if (!rhythm) {
+						nn += gTrans;
+						if (nn < 0) nn = 0;
+						if (nn > 127) nn = 127;
+					}
+					unsigned onTick = tick;
+					if (nudge < 0 && (unsigned)(-nudge) <= onTick)
+						onTick -= (unsigned)(-nudge);
+					else if (nudge > 0)
+						onTick += (unsigned)nudge;
+					int ext = -1;
+					if (tied) {
+						for (size_t oi = 0; oi < offs.size(); ++oi) {
+							if (offs[oi].ch == (unsigned char)ch && offs[oi].note == (unsigned char)nn) {
+								ext = (int)oi;
+								break;
+							}
+						}
+					}
+					if (ext >= 0) {
+						offs[(size_t)ext].tick = onTick + gate;
+					} else {
+						SmfPush(tr, onTick, (unsigned char)(0x90 | ch), (unsigned char)nn,
+							(unsigned char)(vel > 127 ? 127 : vel), 3, 0);
+						RcpNoteOff of;
+						of.tick = onTick + gate;
+						of.ch = (unsigned char)ch;
+						of.note = (unsigned char)nn;
+						of.port = 0;
+						offs.push_back(of);
+						noteN++;
+					}
+					lastNote = nn;
+				}
+				tick += step;
+				ip += 8;
+			}
+		}
+		if (area2 && area2 < size) {
+			unsigned ip = area2;
+			unsigned end = area2 + used2;
+			if (end > size) end = size;
+			if (!ver34) end = pos + blk;
+			unsigned ctick = 192;
+			while (ip + 4 <= end) {
+				unsigned char st = d[ip];
+				unsigned char step = d[ip + 1];
+				unsigned char a = d[ip + 2];
+				unsigned char b = d[ip + 3];
+				ip += 4;
+				if (st == 0xFC) break;
+				if (st == 0xB0 || (st & 0xF0) == 0xB0)
+					SmfPush(tr, ctick, (unsigned char)(0xb0 | ch), (unsigned char)(a & 0x7f), (unsigned char)(b & 0x7f), 3, 0);
+				else if ((st & 0xF0) == 0xC0)
+					SmfPush(tr, ctick, (unsigned char)(0xc0 | ch), (unsigned char)(a & 0x7f), 0, 2, 0);
+				else if ((st & 0xF0) == 0xE0)
+					SmfPush(tr, ctick, (unsigned char)(0xe0 | ch), (unsigned char)(a & 0x7f), (unsigned char)(b & 0x7f), 3, 0);
+				ctick += step;
+			}
 		}
 		FlushOffs(tr, offs, tick + ppqn * 4);
-		off += ts;
+		pos += blk;
 	}
-	int any = 0;
-	for (size_t t = 1; t < trks.size(); ++t)
-		if (!trks[t].ev.empty()) any = 1;
-	if (!any) return 0;
+	if (noteN <= 0) return 0;
 	SmfBuild(trks, ppqn, mid);
 	return mid.size() > 22 ? 1 : 0;
 }

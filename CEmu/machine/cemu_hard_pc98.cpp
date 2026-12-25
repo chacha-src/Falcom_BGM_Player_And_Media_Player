@@ -11452,6 +11452,7 @@ int CHardPc98::BootDos(CEmuZipFs* fs, const CEmuGameEntry* ge, unsigned titleCod
 enum { BOOT_PCM_MAX_SECONDS = 16 };
 
 static unsigned s_pc98LeadMark = 0;
+static int s_pc98LeadArmed = 0;
 unsigned CEmuPc98LeadMark(void) { return s_pc98LeadMark; }
 
 static int BootPcmClamp16(int v)
@@ -11473,6 +11474,10 @@ void CHardPc98::BootPcmFree()
 	bootPcmPos_ = 0;
 	bootPcmAcc_ = 0;
 	s_pc98LeadMark = 0;
+	if (s_pc98LeadArmed) {
+		s_pc98LeadArmed = 0;
+		FmMonShadowLeadEnd(0);
+	}
 }
 
 void CHardPc98::BootPcmBegin()
@@ -11482,11 +11487,17 @@ void CHardPc98::BootPcmBegin()
 	bootPcmPos_ = 0;
 	bootPcmAcc_ = 0;
 	s_pc98LeadMark = 0;
+	s_pc98LeadArmed = 1;
+	FmMonShadowLeadBegin();
 }
 
 void CHardPc98::BootPcmStopCapture()
 {
 	bootPcmOn_ = 0;
+	if (!s_pc98LeadArmed)
+		return;
+	s_pc98LeadArmed = 0;
+	FmMonShadowLeadEnd(0);
 }
 
 void CHardPc98::BootPcmTick(uint64_t cpuCycles)
@@ -11525,6 +11536,7 @@ void CHardPc98::BootPcmTick(uint64_t cpuCycles)
 		}
 		bootPcmLen_ += 2;
 		s_pc98LeadMark = (unsigned)(bootPcmLen_ / 2);
+		FmMonShadowLeadSample(1);
 	}
 }
 
@@ -12230,8 +12242,9 @@ int CHardPc98::TriggerPlay(unsigned titleCode)
 	unsigned song = titleCode & 0xff;
 	extSong_ = (uint16_t)(titleCode & 0xffff);
 	extParam_ = (uint16_t)((titleCode >> 16) & 0xffff);
-	if (!modeMidi_ && (pumpPlayCode_ == 0 || pumpPlayCode_ == titleCode))
-		BootPcmBegin();
+	/* 同一 zip の曲切替でも TriggerPlay 窓を録る。title 0 初回や別曲 overlay で
+	   ここを飛ばすと、ポンプ中の発音が dump にも PCM にも乗らない。 */
+	BootPcmBegin();
 
 	const uint64_t drainBudget = (uint64_t)cpuHz_ / 2ull;
 
