@@ -42,7 +42,7 @@
       <ExceptionHandling>Sync</ExceptionHandling>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <AdditionalIncludeDirectories>..\..\zlib-develop;..\..\zlib-develop\contrib\infback9;..\minizip;..\lzma_sdk;..\..\kpi_sources_20240712\kpi_unarc\kbunarc\source\un7z\lzma\C;..;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\zlib-develop;..\..\zlib-develop\contrib\infback9;..\minizip;..\lzma_sdk;..\..\kpi_sources_20240712\kpi_unarc\kbunarc\source\un7z\lzma\C;..\OxzCore\third\brotli\c\include;..;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
@@ -142,6 +142,16 @@
     </ClCompile>
     <ClCompile Include="OxzOpen.cpp" />
     <ClCompile Include="OxzFmt.cpp" />
+    <ClCompile Include="OxzPackW.cpp" />
+    <ClCompile Include="..\..\kpi_sources_20240712\kpi_unarc\kbunarc\source\un7z\lzma\C\LzFind.c">
+      <PreprocessorDefinitions>Z7_ST;_7ZIP_ST;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="..\..\kpi_sources_20240712\kpi_unarc\kbunarc\source\un7z\lzma\C\LzmaEnc.c">
+      <PreprocessorDefinitions>Z7_ST;_7ZIP_ST;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="..\..\kpi_sources_20240712\kpi_unarc\kbunarc\source\un7z\lzma\C\Lzma2Enc.c">
+      <PreprocessorDefinitions>Z7_ST;_7ZIP_ST;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="OxzView.cpp" />
     <ClCompile Include="OxzLook.cpp" />
     <ClCompile Include="OxzMenu.cpp" />

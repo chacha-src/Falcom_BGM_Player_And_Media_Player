@@ -9,8 +9,12 @@
 #include "7zAlloc.h"
 #include "7zCrc.h"
 #include "LzmaDec.h"
+#include "LzmaEnc.h"
 #include "Xz.h"
 #include "XzEnc.h"
+#include "Alloc.h"
+#include <brotli/decode.h>
+#include <brotli/encode.h>
 #include "zlib.h"
 #include "../OxzCore/third/lz4/lib/lz4.h"
 #include "../OxzCore/third/libdeflate/libdeflate.h"
@@ -39,21 +43,22 @@ int OxzEndsI(const wchar_t* path, const wchar_t* ext)
 
 int OxzNameIsTar(const wchar_t* path)
 {
-	return OxzEndsI(path, L".tar") || OxzEndsI(path, L".tgz") || OxzEndsI(path, L".tar.gz")
-		|| OxzEndsI(path, L".tbz") || OxzEndsI(path, L".tbz2") || OxzEndsI(path, L".tar.bz2")
-		|| OxzEndsI(path, L".txz") || OxzEndsI(path, L".tar.xz")
-		|| OxzEndsI(path, L".tzst") || OxzEndsI(path, L".tar.zst")
-		|| OxzEndsI(path, L".tar.lz4") || OxzEndsI(path, L".tlz4");
+	return OxzTarWrap(path) >= 0;
 }
 
 int OxzTarWrap(const wchar_t* path)
 {
 	if (!path) return -1;
-	if (OxzEndsI(path, L".tar.gz") || OxzEndsI(path, L".tgz")) return 1;
-	if (OxzEndsI(path, L".tar.bz2") || OxzEndsI(path, L".tbz2") || OxzEndsI(path, L".tbz")) return 2;
+	if (OxzEndsI(path, L".tar.gz") || OxzEndsI(path, L".tar.gzip") || OxzEndsI(path, L".tgz")) return 1;
+	if (OxzEndsI(path, L".tar.bz2") || OxzEndsI(path, L".tar.bzip2") || OxzEndsI(path, L".tar.bzip")
+		|| OxzEndsI(path, L".tbz2") || OxzEndsI(path, L".tbz") || OxzEndsI(path, L".tb2")) return 2;
 	if (OxzEndsI(path, L".tar.xz") || OxzEndsI(path, L".txz")) return 3;
-	if (OxzEndsI(path, L".tar.zst") || OxzEndsI(path, L".tzst")) return 4;
+	if (OxzEndsI(path, L".tar.zst") || OxzEndsI(path, L".tar.zstd") || OxzEndsI(path, L".tzst") || OxzEndsI(path, L".tzstd")) return 4;
 	if (OxzEndsI(path, L".tar.lz4") || OxzEndsI(path, L".tlz4") || OxzEndsI(path, L".lz4")) return 5;
+	if (OxzEndsI(path, L".tar.Z") || OxzEndsI(path, L".taz") || OxzEndsI(path, L".taZ")) return 6;
+	if (OxzEndsI(path, L".tar.lzma") || OxzEndsI(path, L".tlzma")) return 7;
+	if (OxzEndsI(path, L".tar.lz") || OxzEndsI(path, L".tlz")) return 8;
+	if (OxzEndsI(path, L".tar.br") || OxzEndsI(path, L".tar.brotli") || OxzEndsI(path, L".tbr")) return 9;
 	if (OxzEndsI(path, L".tar")) return 0;
 	return -1;
 }
@@ -61,12 +66,14 @@ int OxzTarWrap(const wchar_t* path)
 void OxzApplyTarExt(std::wstring& path, int wrap)
 {
 	static const wchar_t* cut[] = {
-		L".tar.gz", L".tar.bz2", L".tar.xz", L".tar.zst", L".tar.lz4",
-		L".tbz2", L".tgz", L".tbz", L".txz", L".tzst", L".tlz4", L".lz4", L".tar", NULL
+		L".tar.gzip", L".tar.bzip2", L".tar.brotli", L".tar.lzma", L".tar.zstd",
+		L".tar.gz", L".tar.bz2", L".tar.xz", L".tar.zst", L".tar.lz4", L".tar.lz", L".tar.br", L".tar.Z",
+		L".tbz2", L".tgz", L".tbz", L".tb2", L".txz", L".tzst", L".tzstd", L".tlz4", L".tlzma", L".tlz", L".tbr", L".taz",
+		L".lz4", L".tar", NULL
 	};
-	static const wchar_t* put[] = { L".tar", L".tgz", L".tbz2", L".txz", L".tzst", L".lz4" };
+	static const wchar_t* put[] = { L".tar", L".tgz", L".tbz2", L".txz", L".tzst", L".lz4", L".tar.Z", L".tar.lzma", L".tar.lz", L".tar.br" };
 	int i;
-	if (wrap < 0 || wrap > 5) wrap = 0;
+	if (wrap < 0 || wrap > 9) wrap = 0;
 	for (i = 0; cut[i]; ++i) {
 		if (OxzEndsI(path.c_str(), cut[i])) {
 			path.resize(path.size() - wcslen(cut[i]));
@@ -742,6 +749,383 @@ struct Lz4Src : Src {
 	}
 };
 
+struct ZSrc : Src {
+	std::vector<unsigned char> data, outq;
+	size_t outAt;
+	int bitPos, sectionBit, nbits, maxbits, maxcode, freeEnt, finchar, oldcode, block, bad, eof;
+	std::vector<int> prefix;
+	std::vector<unsigned char> suffix, stack;
+	explicit ZSrc(const wchar_t* path) : outAt(0), bitPos(24), sectionBit(24), nbits(9), maxbits(16), maxcode(511),
+		freeEnt(257), finchar(0), oldcode(-1), block(1), bad(0), eof(0)
+	{
+		HANDLE h = OxzOpenReadA(path);
+		uint64_t n;
+		DWORD g = 0;
+		prefix.resize(65536);
+		suffix.resize(65536);
+		stack.resize(65536);
+		if (h == INVALID_HANDLE_VALUE) { bad = 1; return; }
+		n = OxzLenA(h);
+		if (n < 3 || n > 0x7fffffffull) { CloseHandle(h); bad = 1; return; }
+		data.resize((size_t)n);
+		if (!ReadFile(h, data.data(), (DWORD)n, &g, NULL) || g != n) { CloseHandle(h); bad = 1; return; }
+		CloseHandle(h);
+		if (data[0] != 0x1F || data[1] != 0x9D) { bad = 1; return; }
+		maxbits = data[2] & 0x1F;
+		block = (data[2] & 0x80) ? 1 : 0;
+		if (maxbits < 9 || maxbits > 16) { bad = 1; return; }
+		freeEnt = block ? 257 : 256;
+		maxcode = (nbits == maxbits) ? (1 << maxbits) : ((1 << nbits) - 1);
+		for (int i = 0; i < 256; ++i) { prefix[i] = -1; suffix[i] = (unsigned char)i; }
+	}
+	int GetCode()
+	{
+		int code, i;
+		if (bitPos + nbits > (int)data.size() * 8) return -1;
+		code = 0;
+		for (i = 0; i < nbits; ++i) {
+			int bp = bitPos + i;
+			if (data[bp >> 3] & (1 << (bp & 7))) code |= 1 << i;
+		}
+		bitPos += nbits;
+		return code;
+	}
+	void Align()
+	{
+		int rel = bitPos - sectionBit, n = nbits << 3, mod;
+		if (rel <= 0) { bitPos = sectionBit; return; }
+		mod = (rel - 1) % n;
+		bitPos = sectionBit + (rel - 1) + (n - mod);
+		sectionBit = bitPos;
+	}
+	int Fill()
+	{
+		if (bad) return -1;
+		if (eof) return 0;
+		outq.clear();
+		outAt = 0;
+		for (;;) {
+			int code, incode, sp = 0;
+			if (freeEnt > maxcode) {
+				Align();
+				if (nbits < maxbits) {
+					nbits++;
+					maxcode = (nbits == maxbits) ? (1 << maxbits) : ((1 << nbits) - 1);
+				}
+			}
+			code = GetCode();
+			if (code < 0) { eof = 1; return outq.empty() ? 0 : 1; }
+			if (oldcode < 0) {
+				if (code >= 256) { bad = 1; return -1; }
+				finchar = oldcode = code;
+				outq.push_back((unsigned char)finchar);
+				return 1;
+			}
+			if (block && code == 256) {
+				for (int i = 0; i < 256; ++i) prefix[i] = -1;
+				freeEnt = 256;
+				Align();
+				nbits = 9;
+				maxcode = (nbits == maxbits) ? (1 << maxbits) : 511;
+				continue;
+			}
+			incode = code;
+			if (code >= freeEnt) {
+				if (code > freeEnt) { bad = 1; return -1; }
+				stack[sp++] = (unsigned char)finchar;
+				code = oldcode;
+			}
+			while (code >= 256) {
+				if (sp >= (int)stack.size() || code > 65535 || prefix[code] < 0) { bad = 1; return -1; }
+				stack[sp++] = suffix[code];
+				code = prefix[code];
+			}
+			finchar = suffix[code];
+			stack[sp++] = (unsigned char)finchar;
+			if (freeEnt < (1 << maxbits)) {
+				prefix[freeEnt] = oldcode;
+				suffix[freeEnt] = (unsigned char)finchar;
+				freeEnt++;
+			}
+			oldcode = incode;
+			while (sp) outq.push_back(stack[--sp]);
+			return 1;
+		}
+	}
+	int Read(void* p, int n) override
+	{
+		unsigned char* d = (unsigned char*)p;
+		int got = 0;
+		if (bad || n <= 0) return bad ? -1 : 0;
+		while (got < n) {
+			if (outAt >= outq.size()) {
+				int f = Fill();
+				if (f < 0) return -1;
+				if (f == 0) break;
+			}
+			d[got++] = outq[outAt++];
+		}
+		pos += (uint64_t)got;
+		return got;
+	}
+};
+
+
+struct LzmaSrc : Src {
+	HANDLE h;
+	CLzmaDec dec;
+	ISzAlloc alloc;
+	std::vector<unsigned char> in;
+	size_t have, used;
+	uint64_t left;
+	int eof, bad, ready, sized;
+	explicit LzmaSrc(const wchar_t* path) : h(OxzOpenReadA(path)), have(0), used(0), left(0), eof(0), bad(0), ready(0), sized(0)
+	{
+		unsigned char hd[13];
+		DWORD g = 0;
+		alloc.Alloc = SzAlloc;
+		alloc.Free = SzFree;
+		LzmaDec_Construct(&dec);
+		in.resize(1 << 16);
+		if (h == INVALID_HANDLE_VALUE || !ReadFile(h, hd, 13, &g, NULL) || g != 13) { bad = 1; return; }
+		if (LzmaDec_Allocate(&dec, hd, 5, &alloc) != SZ_OK) { bad = 1; return; }
+		LzmaDec_Init(&dec);
+		left = 0;
+		for (int i = 0; i < 8; ++i) left |= (uint64_t)hd[5 + i] << (8 * i);
+		sized = left != ~(uint64_t)0;
+		ready = 1;
+	}
+	~LzmaSrc() override
+	{
+		if (ready) LzmaDec_Free(&dec, &alloc);
+		if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+	}
+	int Read(void* p, int n) override
+	{
+		int produced = 0;
+		if (bad || n <= 0) return bad ? -1 : 0;
+		if (sized && left == 0) return 0;
+		while (produced < n) {
+			SizeT outLen, inLen;
+			ELzmaStatus st;
+			SRes r;
+			if (used >= have && !eof) {
+				DWORD g = 0;
+				if (!ReadFile(h, in.data(), (DWORD)in.size(), &g, NULL)) return -1;
+				have = g;
+				used = 0;
+				if (g < in.size()) eof = 1;
+			}
+			outLen = (SizeT)(n - produced);
+			if (sized && left < outLen) outLen = (SizeT)left;
+			inLen = (SizeT)(have - used);
+			if (outLen == 0) break;
+			r = LzmaDec_DecodeToBuf(&dec, (Byte*)p + produced, &outLen, in.data() + used, &inLen,
+				(sized && left == outLen) ? LZMA_FINISH_END : LZMA_FINISH_ANY, &st);
+			used += inLen;
+			if (r != SZ_OK) return produced ? produced : -1;
+			produced += (int)outLen;
+			if (sized) left -= outLen;
+			if (st == LZMA_STATUS_FINISHED_WITH_MARK) { if (sized) left = 0; break; }
+			if (outLen == 0 && inLen == 0) {
+				if (eof) break;
+			}
+			if (sized && left == 0) break;
+		}
+		pos += (uint64_t)produced;
+		return produced;
+	}
+};
+
+struct LzipSrc : Src {
+	HANDLE h;
+	CLzmaDec dec;
+	ISzAlloc alloc;
+	std::vector<unsigned char> in, pend;
+	size_t have, used, pendAt;
+	uint32_t crc, expectCrc;
+	uint64_t dataSize, got;
+	int eof, bad, ready, member;
+	explicit LzipSrc(const wchar_t* path) : h(OxzOpenReadA(path)), have(0), used(0), pendAt(0),
+		crc(0xFFFFFFFFu), expectCrc(0), dataSize(0), got(0), eof(0), bad(0), ready(0), member(0)
+	{
+		alloc.Alloc = SzAlloc;
+		alloc.Free = SzFree;
+		LzmaDec_Construct(&dec);
+		in.resize(1 << 16);
+		if (h == INVALID_HANDLE_VALUE || OpenMember() != 1) bad = 1;
+	}
+	~LzipSrc() override
+	{
+		if (ready) LzmaDec_Free(&dec, &alloc);
+		if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+	}
+	int Raw(void* p, DWORD n, int* ended)
+	{
+		unsigned char* d = (unsigned char*)p;
+		DWORD gotb = 0;
+		if (ended) *ended = 0;
+		while (gotb < n) {
+			if (used >= have) {
+				DWORD g = 0;
+				if (!ReadFile(h, in.data(), (DWORD)in.size(), &g, NULL)) return 0;
+				have = g;
+				used = 0;
+				if (!g) { eof = 1; if (ended && gotb == 0) *ended = 1; return 0; }
+			}
+			size_t c = have - used;
+			if (c > n - gotb) c = n - gotb;
+			memcpy(d + gotb, in.data() + used, c);
+			used += c;
+			gotb += (DWORD)c;
+		}
+		return 1;
+	}
+	int OpenMember()
+	{
+		unsigned char hd[6];
+		unsigned dict;
+		unsigned char props[5];
+		int ended = 0;
+		if (!Raw(hd, 6, &ended)) return ended ? 2 : 0;
+		if (memcmp(hd, "LZIP", 4) != 0 || hd[4] != 1) return 0;
+		dict = 1u << (hd[5] & 31);
+		dict -= (dict / 16) * ((hd[5] >> 5) & 7);
+		if (dict < 4096) return 0;
+		props[0] = 93;
+		props[1] = (unsigned char)dict;
+		props[2] = (unsigned char)(dict >> 8);
+		props[3] = (unsigned char)(dict >> 16);
+		props[4] = (unsigned char)(dict >> 24);
+		if (ready) LzmaDec_Free(&dec, &alloc);
+		LzmaDec_Construct(&dec);
+		if (LzmaDec_Allocate(&dec, props, 5, &alloc) != SZ_OK) return 0;
+		LzmaDec_Init(&dec);
+		ready = 1;
+		crc = 0;
+		got = 0;
+		member++;
+		pend.clear();
+		pendAt = 0;
+		return 1;
+	}
+	int FinishMember()
+	{
+		unsigned char tr[20];
+		uint64_t sz = 0, msz = 0;
+		if (!Raw(tr, 20, NULL)) return 0;
+		expectCrc = (uint32_t)tr[0] | ((uint32_t)tr[1] << 8) | ((uint32_t)tr[2] << 16) | ((uint32_t)tr[3] << 24);
+		for (int i = 0; i < 8; ++i) sz |= (uint64_t)tr[4 + i] << (8 * i);
+		for (int i = 0; i < 8; ++i) msz |= (uint64_t)tr[12 + i] << (8 * i);
+		(void)msz;
+		if (crc != expectCrc || sz != got) return 0;
+		return 1;
+	}
+	int Pull()
+	{
+		unsigned char buf[1 << 15];
+		SizeT outLen, inLen;
+		ELzmaStatus st;
+		SRes r;
+		for (;;) {
+		if (used >= have && !eof) {
+			DWORD g = 0;
+			if (!ReadFile(h, in.data(), (DWORD)in.size(), &g, NULL)) return -1;
+			have = g;
+			used = 0;
+			if (g < in.size()) eof = 1;
+		}
+		outLen = sizeof(buf);
+		inLen = (SizeT)(have - used);
+		st = LZMA_STATUS_NOT_SPECIFIED;
+		r = LzmaDec_DecodeToBuf(&dec, buf, &outLen, in.data() + used, &inLen, LZMA_FINISH_ANY, &st);
+		used += inLen;
+		if (r != SZ_OK) return -1;
+		if (outLen) {
+			crc = (uint32_t)crc32(crc, buf, (uInt)outLen);
+			got += outLen;
+			pend.assign(buf, buf + outLen);
+			pendAt = 0;
+			return 1;
+		}
+		if (st == LZMA_STATUS_FINISHED_WITH_MARK) {
+			if (!FinishMember()) return -1;
+			{
+				int nx = OpenMember();
+				if (nx == 2) return 0;
+				if (nx != 1) return -1;
+			}
+			continue;
+		}
+		if (eof && inLen == 0) return -1;
+		}
+	}
+	int Read(void* p, int n) override
+	{
+		unsigned char* d = (unsigned char*)p;
+		int gotn = 0;
+		if (bad || n <= 0) return bad ? -1 : 0;
+		while (gotn < n) {
+			if (pendAt >= pend.size()) {
+				int f = Pull();
+				if (f < 0) return -1;
+				if (f == 0) break;
+			}
+			size_t c = pend.size() - pendAt;
+			if (c > (size_t)(n - gotn)) c = (size_t)(n - gotn);
+			memcpy(d + gotn, pend.data() + pendAt, c);
+			pendAt += c;
+			gotn += (int)c;
+		}
+		pos += (uint64_t)gotn;
+		return gotn;
+	}
+};
+
+struct BrSrc : Src {
+	HANDLE h;
+	BrotliDecoderState* st;
+	std::vector<unsigned char> in;
+	const uint8_t* nextIn;
+	size_t availIn;
+	int eof, bad, done;
+	explicit BrSrc(const wchar_t* path) : h(OxzOpenReadA(path)), st(BrotliDecoderCreateInstance(NULL, NULL, NULL)),
+		nextIn(NULL), availIn(0), eof(0), bad(0), done(0)
+	{
+		in.resize(1 << 16);
+		if (h == INVALID_HANDLE_VALUE || !st) bad = 1;
+	}
+	~BrSrc() override
+	{
+		if (st) BrotliDecoderDestroyInstance(st);
+		if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+	}
+	int Read(void* p, int n) override
+	{
+		uint8_t* nextOut = (uint8_t*)p;
+		size_t availOut = (size_t)n;
+		if (bad || n <= 0 || done) return bad ? -1 : 0;
+		while (availOut) {
+			BrotliDecoderResult r;
+			if (availIn == 0 && !eof) {
+				DWORD g = 0;
+				if (!ReadFile(h, in.data(), (DWORD)in.size(), &g, NULL)) return -1;
+				nextIn = in.data();
+				availIn = g;
+				if (g < in.size()) eof = 1;
+			}
+			r = BrotliDecoderDecompressStream(st, &availIn, &nextIn, &availOut, &nextOut, NULL);
+			if (r == BROTLI_DECODER_RESULT_ERROR) return -1;
+			if (r == BROTLI_DECODER_RESULT_SUCCESS) { done = 1; break; }
+			if (r == BROTLI_DECODER_RESULT_NEEDS_MORE_INPUT && eof && availIn == 0) return (int)((size_t)n - availOut) ? (int)((size_t)n - availOut) : -1;
+			if (availOut == 0) break;
+			if (eof && availIn == 0 && r != BROTLI_DECODER_RESULT_NEEDS_MORE_OUTPUT) break;
+		}
+		pos += (uint64_t)((size_t)n - availOut);
+		return (int)((size_t)n - availOut);
+	}
+};
+
 static int ReadFull(Src& s, void* p, int n)
 {
 	int g = 0;
@@ -914,25 +1298,48 @@ static uint32_t GzISize(const wchar_t* path)
 	return (uint32_t)b[0] | ((uint32_t)b[1] << 8) | ((uint32_t)b[2] << 16) | ((uint32_t)b[3] << 24);
 }
 
+static int CompBad(Src* s, int kind)
+{
+	if (!s) return 1;
+	if (kind == EK_GZ || kind == EK_GZTAR) return !((GzSrc*)s)->g;
+	if (kind == EK_BZ || kind == EK_BZTAR) return !((BzSrc*)s)->b;
+	if (kind == EK_ZST || kind == EK_ZSTTAR) return ((ZstSrc*)s)->h == INVALID_HANDLE_VALUE;
+	if (kind == EK_LZ4 || kind == EK_LZ4TAR) return ((Lz4Src*)s)->bad;
+	if (kind == EK_XZ || kind == EK_XZTAR) return ((XzSrc*)s)->h == INVALID_HANDLE_VALUE;
+	if (kind == EK_Z || kind == EK_ZTAR) return ((ZSrc*)s)->bad;
+	if (kind == EK_LZMA || kind == EK_LZMATAR) return ((LzmaSrc*)s)->bad;
+	if (kind == EK_LZIP || kind == EK_LZIPTAR) return ((LzipSrc*)s)->bad;
+	if (kind == EK_BR || kind == EK_BRTAR) return ((BrSrc*)s)->bad;
+	return 1;
+}
+
+static Src* CompNew(const wchar_t* path, int kind)
+{
+	if (kind == EK_GZ || kind == EK_GZTAR) return new GzSrc(path);
+	if (kind == EK_BZ || kind == EK_BZTAR) return new BzSrc(path);
+	if (kind == EK_ZST || kind == EK_ZSTTAR) return new ZstSrc(path);
+	if (kind == EK_LZ4 || kind == EK_LZ4TAR) return new Lz4Src(path);
+	if (kind == EK_XZ || kind == EK_XZTAR) return new XzSrc(path);
+	if (kind == EK_Z || kind == EK_ZTAR) return new ZSrc(path);
+	if (kind == EK_LZMA || kind == EK_LZMATAR) return new LzmaSrc(path);
+	if (kind == EK_LZIP || kind == EK_LZIPTAR) return new LzipSrc(path);
+	if (kind == EK_BR || kind == EK_BRTAR) return new BrSrc(path);
+	return NULL;
+}
+
 static int ListCompressed(const wchar_t* path, int plainKind, int tarKind, const wchar_t* codec, std::vector<OxzEnt>& out, std::wstring& err)
 {
 	int tar = OxzNameIsTar(path);
 	if (!tar) {
-		if (plainKind == EK_GZ) { GzSrc s(path); if (!s.g) { err = OxzTxt(OS_OPEN_FAIL); return 2; } tar = UseTar(s, path); }
-		else if (plainKind == EK_BZ) { BzSrc s(path); if (!s.b) { err = OxzTxt(OS_OPEN_FAIL); return 2; } tar = UseTar(s, path); }
-		else if (plainKind == EK_ZST) { ZstSrc s(path); if (s.h == INVALID_HANDLE_VALUE) { err = OxzTxt(OS_OPEN_FAIL); return 2; } tar = UseTar(s, path); }
-		else if (plainKind == EK_LZ4) { Lz4Src s(path); if (s.bad) { err = OxzTxt(OS_OPEN_FAIL); return 2; } tar = UseTar(s, path); }
-		else { XzSrc s(path); if (s.h == INVALID_HANDLE_VALUE) { err = OxzTxt(OS_OPEN_FAIL); return 2; } tar = UseTar(s, path); }
+		std::unique_ptr<Src> s(CompNew(path, plainKind));
+		if (CompBad(s.get(), plainKind)) { err = OxzTxt(OS_OPEN_FAIL); return 2; }
+		tar = UseTar(*s, path);
 		if (tar < 0) { err = OxzTxt(OS_OPEN_FAIL); return 2; }
 	}
 	if (tar) {
-		int rc;
-		if (plainKind == EK_GZ) { GzSrc s(path); if (!s.g) { err = OxzTxt(OS_OPEN_FAIL); return 2; } rc = TarStream(s, tarKind, codec, NULL, NULL, &out, err, 0, 100); }
-		else if (plainKind == EK_BZ) { BzSrc s(path); if (!s.b) { err = OxzTxt(OS_OPEN_FAIL); return 2; } rc = TarStream(s, tarKind, codec, NULL, NULL, &out, err, 0, 100); }
-		else if (plainKind == EK_ZST) { ZstSrc s(path); if (s.h == INVALID_HANDLE_VALUE) { err = OxzTxt(OS_OPEN_FAIL); return 2; } rc = TarStream(s, tarKind, codec, NULL, NULL, &out, err, 0, 100); }
-		else if (plainKind == EK_LZ4) { Lz4Src s(path); if (s.bad) { err = OxzTxt(OS_OPEN_FAIL); return 2; } rc = TarStream(s, tarKind, codec, NULL, NULL, &out, err, 0, 100); }
-		else { XzSrc s(path); if (s.h == INVALID_HANDLE_VALUE) { err = OxzTxt(OS_OPEN_FAIL); return 2; } rc = TarStream(s, tarKind, codec, NULL, NULL, &out, err, 0, 100); }
-		return rc;
+		std::unique_ptr<Src> s(CompNew(path, plainKind));
+		if (CompBad(s.get(), plainKind)) { err = OxzTxt(OS_OPEN_FAIL); return 2; }
+		return TarStream(*s, tarKind, codec, NULL, NULL, &out, err, 0, 100);
 	}
 	{
 		OxzEnt e = Blank();
@@ -968,67 +1375,38 @@ static int TakeCompressed(const wchar_t* path, const wchar_t* dest, const std::v
 {
 	if (ents.empty()) return 0;
 	int k = ents[0].kind;
-	if (k == EK_GZ || k == EK_BZ || k == EK_ZST || k == EK_XZ || k == EK_LZ4) {
+	if (k == EK_GZ || k == EK_BZ || k == EK_ZST || k == EK_XZ || k == EK_LZ4 || k == EK_Z || k == EK_LZMA || k == EK_LZIP || k == EK_BR) {
 		std::wstring full = std::wstring(dest) + L"\\" + ents[0].rel;
 		HANDLE o = OxzCreateA(full);
 		unsigned char buf[1 << 16];
+		std::unique_ptr<Src> s(CompNew(path, k));
 		if (o == INVALID_HANDLE_VALUE) { err = OxzTxt(OS_OPEN_FAIL); return 2; }
 		OxzNoteA(0, 1, ents[0].rel.c_str(), base, span);
 		OxzPulseSize(ents[0].size);
-		if (k == EK_GZ) {
-			GzSrc s(path);
-			if (!s.g) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-			for (;;) {
-				int n = s.Read(buf, sizeof(buf));
-				if (n < 0) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-				if (!n) break;
-				if (!OxzWriteA(o, buf, (DWORD)n, NULL, NULL)) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-			}
-		} else if (k == EK_BZ) {
-			BzSrc s(path);
-			if (!s.b) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-			for (;;) {
-				int n = s.Read(buf, sizeof(buf));
-				if (n < 0) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-				if (!n) break;
-				if (!OxzWriteA(o, buf, (DWORD)n, NULL, NULL)) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-			}
-		} else if (k == EK_ZST) {
-			ZstSrc s(path);
-			if (s.h == INVALID_HANDLE_VALUE) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-			for (;;) {
-				int n = s.Read(buf, sizeof(buf));
-				if (n < 0) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-				if (!n) break;
-				if (!OxzWriteA(o, buf, (DWORD)n, NULL, NULL)) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-			}
-		} else if (k == EK_LZ4) {
-			Lz4Src s(path);
-			if (s.bad) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-			for (;;) {
-				int n = s.Read(buf, sizeof(buf));
-				if (n < 0) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-				if (!n) break;
-				if (!OxzWriteA(o, buf, (DWORD)n, NULL, NULL)) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-			}
-		} else {
-			XzSrc s(path);
-			if (s.h == INVALID_HANDLE_VALUE) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-			for (;;) {
-				int n = s.Read(buf, sizeof(buf));
-				if (n < 0) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-				if (!n) break;
-				if (!OxzWriteA(o, buf, (DWORD)n, NULL, NULL)) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
-			}
+		if (CompBad(s.get(), k)) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
+		for (;;) {
+			int n = s->Read(buf, sizeof(buf));
+			if (n < 0) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
+			if (!n) break;
+			if (!OxzWriteA(o, buf, (DWORD)n, NULL, NULL)) { CloseHandle(o); err = OxzTxt(OS_OPEN_FAIL); return 2; }
 		}
 		CloseHandle(o);
 		return 0;
 	}
-	if (k == EK_GZTAR) { GzSrc s(path); if (!s.g) { err = OxzTxt(OS_OPEN_FAIL); return 2; } return TarStream(s, k, L"gzip", dest, &ents, NULL, err, base, span); }
-	if (k == EK_BZTAR) { BzSrc s(path); if (!s.b) { err = OxzTxt(OS_OPEN_FAIL); return 2; } return TarStream(s, k, L"bzip2", dest, &ents, NULL, err, base, span); }
-	if (k == EK_ZSTTAR) { ZstSrc s(path); if (s.h == INVALID_HANDLE_VALUE) { err = OxzTxt(OS_OPEN_FAIL); return 2; } return TarStream(s, k, L"zstd", dest, &ents, NULL, err, base, span); }
-	if (k == EK_XZTAR) { XzSrc s(path); if (s.h == INVALID_HANDLE_VALUE) { err = OxzTxt(OS_OPEN_FAIL); return 2; } return TarStream(s, k, L"xz", dest, &ents, NULL, err, base, span); }
-	if (k == EK_LZ4TAR) { Lz4Src s(path); if (s.bad) { err = OxzTxt(OS_OPEN_FAIL); return 2; } return TarStream(s, k, L"lz4", dest, &ents, NULL, err, base, span); }
+	if (k == EK_GZTAR || k == EK_BZTAR || k == EK_ZSTTAR || k == EK_XZTAR || k == EK_LZ4TAR || k == EK_ZTAR || k == EK_LZMATAR || k == EK_LZIPTAR || k == EK_BRTAR) {
+		const wchar_t* codec = L"gzip";
+		std::unique_ptr<Src> s(CompNew(path, k));
+		if (k == EK_BZTAR) codec = L"bzip2";
+		else if (k == EK_ZSTTAR) codec = L"zstd";
+		else if (k == EK_XZTAR) codec = L"xz";
+		else if (k == EK_LZ4TAR) codec = L"lz4";
+		else if (k == EK_ZTAR) codec = L"compress";
+		else if (k == EK_LZMATAR) codec = L"lzma";
+		else if (k == EK_LZIPTAR) codec = L"lzip";
+		else if (k == EK_BRTAR) codec = L"brotli";
+		if (CompBad(s.get(), k)) { err = OxzTxt(OS_OPEN_FAIL); return 2; }
+		return TarStream(*s, k, codec, dest, &ents, NULL, err, base, span);
+	}
 	if (k == EK_TAR) {
 		HANDLE h = OxzOpenReadA(path);
 		int rc;
@@ -1955,12 +2333,18 @@ int OxzListArchive(const wchar_t* path, std::vector<OxzEnt>& out, std::wstring& 
 	else if (n >= 6 && b[0] == 0xFD && memcmp(b + 1, "7zXZ", 4) == 0) rc = ListCompressed(path, EK_XZ, EK_XZTAR, L"xz", out, err);
 	else if (n >= 4 && b[0] == 0x28 && b[1] == 0xB5 && b[2] == 0x2F && b[3] == 0xFD) rc = ListCompressed(path, EK_ZST, EK_ZSTTAR, L"zstd", out, err);
 	else if (n >= 4 && b[0] == 0x04 && b[1] == 0x22 && b[2] == 0x4D && b[3] == 0x18) rc = ListCompressed(path, EK_LZ4, EK_LZ4TAR, L"lz4", out, err);
+	else if (n >= 2 && b[0] == 0x1F && b[1] == 0x9D) rc = ListCompressed(path, EK_Z, EK_ZTAR, L"compress", out, err);
+	else if (n >= 4 && memcmp(b, "LZIP", 4) == 0) rc = ListCompressed(path, EK_LZIP, EK_LZIPTAR, L"lzip", out, err);
 	else if (n >= 4 && memcmp(b, "MSCF", 4) == 0) rc = OxzListCab(path, out, err);
 	else if (n >= 8 && memcmp(b, "MSWIM", 5) == 0) rc = OxzWimList(path, out, err);
 	else if (n >= 2 && b[0] == 0x60 && b[1] == 0xEA) rc = OxzListArj(path, out, err);
-	else if (OxzEndsI(path, L".lzh") || OxzEndsI(path, L".lha")) rc = OxzListLzh(path, out, err);
+	else if ((n >= 7 && b[2] == '-' && b[3] == 'l' && (b[4] == 'h' || b[4] == 'z') && b[6] == '-') || OxzEndsI(path, L".lzh") || OxzEndsI(path, L".lha")) rc = OxzListLzh(path, out, err);
 	else if (OxzEndsI(path, L".iso")) rc = OxzListIso(path, out, err);
 	else if (OxzEndsI(path, L".tar")) rc = ListTarFile(path, out, err);
+	else if (OxzEndsI(path, L".lzma") || OxzEndsI(path, L".tar.lzma") || OxzEndsI(path, L".tlzma")) rc = ListCompressed(path, EK_LZMA, EK_LZMATAR, L"lzma", out, err);
+	else if (OxzEndsI(path, L".br") || OxzEndsI(path, L".tar.br") || OxzEndsI(path, L".tbr") || OxzEndsI(path, L".tar.brotli")) rc = ListCompressed(path, EK_BR, EK_BRTAR, L"brotli", out, err);
+	else if (OxzEndsI(path, L".lz") || OxzEndsI(path, L".tar.lz") || OxzEndsI(path, L".tlz")) rc = ListCompressed(path, EK_LZIP, EK_LZIPTAR, L"lzip", out, err);
+	else if (OxzEndsI(path, L".Z") || OxzEndsI(path, L".tar.Z") || OxzEndsI(path, L".taz")) rc = ListCompressed(path, EK_Z, EK_ZTAR, L"compress", out, err);
 	else { err = OxzTxt(OS_OPEN_FAIL); return 2; }
 	if (rc == 0) OxzAddDirsA(out);
 	return rc;
@@ -1980,7 +2364,8 @@ static int TakeAll(const wchar_t* arc, const wchar_t* dest, const std::vector<Ox
 	if (k == EK_ISO) return OxzTakeIso(arc, dest, ents, err, base, span);
 	if (k == EK_WIM) return OxzWimTake(arc, dest, ents, err, base, span);
 	if (k == EK_ARJ) return OxzTakeArj(arc, dest, ents, err, base, span);
-	if (k == EK_TAR || k == EK_GZ || k == EK_BZ || k == EK_ZST || k == EK_XZ || k == EK_LZ4 || k == EK_GZTAR || k == EK_BZTAR || k == EK_ZSTTAR || k == EK_XZTAR || k == EK_LZ4TAR)
+	if (k == EK_TAR || k == EK_GZ || k == EK_BZ || k == EK_ZST || k == EK_XZ || k == EK_LZ4 || k == EK_Z || k == EK_LZMA || k == EK_LZIP || k == EK_BR
+		|| k == EK_GZTAR || k == EK_BZTAR || k == EK_ZSTTAR || k == EK_XZTAR || k == EK_LZ4TAR || k == EK_ZTAR || k == EK_LZMATAR || k == EK_LZIPTAR || k == EK_BRTAR)
 		return TakeCompressed(arc, dest, ents, err, base, span);
 	err = OxzTxt(OS_OPEN_FAIL);
 	return 2;
@@ -2943,6 +3328,182 @@ static int WriteXzFile(const wchar_t* src, const wchar_t* dest)
 	return r == SZ_OK;
 }
 
+static int WriteAllBytes(HANDLE h, const void* p, size_t n)
+{
+	const unsigned char* b = (const unsigned char*)p;
+	while (n) {
+		DWORD c = n > 0x100000u ? 0x100000u : (DWORD)n;
+		DWORD g = 0;
+		if (!WriteFile(h, b, c, &g, NULL) || g != c) return 0;
+		b += c;
+		n -= c;
+	}
+	return 1;
+}
+
+static int ReadWhole(const wchar_t* path, std::vector<unsigned char>& data)
+{
+	HANDLE h = OxzOpenReadA(path);
+	uint64_t n;
+	DWORD g = 0;
+	if (h == INVALID_HANDLE_VALUE) return 0;
+	n = OxzLenA(h);
+	if (n > 0x7fffffffull) { CloseHandle(h); return 0; }
+	data.resize((size_t)n);
+	if (n && (!ReadFile(h, data.data(), (DWORD)n, &g, NULL) || g != n)) { CloseHandle(h); return 0; }
+	CloseHandle(h);
+	return 1;
+}
+
+static int WriteZFile(const wchar_t* src, const wchar_t* dest)
+{
+	enum { MAXBITS = 16, HSIZE = 69001 };
+	std::vector<unsigned char> raw, out;
+	std::vector<int> htab(HSIZE, -1);
+	std::vector<unsigned short> codetab(HSIZE, 0);
+	int nbits = 9, freeEnt = 257, extcode = (1 << 9) + 1, stcode = 1;
+	int bitPos, sectionBit, ent;
+	size_t at;
+	auto put = [&](int code) {
+		int i;
+		while ((int)out.size() < ((bitPos + nbits + 7) >> 3)) out.push_back(0);
+		for (i = 0; i < nbits; ++i) if (code & (1 << i)) out[(bitPos + i) >> 3] |= (unsigned char)(1 << ((bitPos + i) & 7));
+		bitPos += nbits;
+	};
+	auto align = [&]() {
+		int rel = bitPos - sectionBit, n = nbits << 3, mod;
+		if (rel <= 0) { bitPos = sectionBit; return; }
+		mod = (rel - 1) % n;
+		bitPos = sectionBit + (rel - 1) + (n - mod);
+		sectionBit = bitPos;
+	};
+	if (!ReadWhole(src, raw)) return 0;
+	out.push_back(0x1F); out.push_back(0x9D); out.push_back((unsigned char)(MAXBITS | 0x80));
+	bitPos = 24;
+	sectionBit = 24;
+	if (raw.empty()) {
+		HANDLE h = OxzCreateA(dest);
+		int ok;
+		if (h == INVALID_HANDLE_VALUE) return 0;
+		ok = WriteAllBytes(h, out.data(), out.size());
+		CloseHandle(h);
+		return ok;
+	}
+	ent = raw[0];
+	for (at = 1; at < raw.size(); ++at) {
+		int c = raw[at], disp, i;
+		long fcode;
+		if (freeEnt >= extcode && ent < 257) {
+			if (nbits < MAXBITS) {
+				align();
+				nbits++;
+				extcode = (nbits < MAXBITS) ? ((1 << nbits) + 1) : (1 << nbits);
+			} else {
+				extcode = (1 << 16) + 8192;
+				stcode = 0;
+			}
+		}
+		fcode = ((long)c << MAXBITS) + ent;
+		i = (c << (MAXBITS - 8)) ^ ent;
+		if (htab[i] == fcode) { ent = codetab[i]; continue; }
+		if (htab[i] >= 0) {
+			disp = (HSIZE - i) - 1;
+			do {
+				i -= disp;
+				if (i < 0) i += HSIZE;
+				if (htab[i] == fcode) { ent = codetab[i]; goto nextc; }
+			} while (htab[i] >= 0);
+		}
+		put(ent);
+		ent = c;
+		if (stcode) {
+			codetab[i] = (unsigned short)freeEnt++;
+			htab[i] = (int)fcode;
+		}
+	nextc:;
+	}
+	put(ent);
+	{
+		HANDLE h = OxzCreateA(dest);
+		int ok;
+		size_t nbytes = (size_t)((bitPos + 7) >> 3);
+		if (h == INVALID_HANDLE_VALUE) return 0;
+		if (out.size() < nbytes) out.resize(nbytes);
+		ok = WriteAllBytes(h, out.data(), nbytes);
+		CloseHandle(h);
+		return ok;
+	}
+}
+
+
+static int WriteLzmaRaw(const wchar_t* src, const wchar_t* dest, int alone)
+{
+	std::vector<unsigned char> raw, packed, outb;
+	CLzmaEncProps props;
+	Byte prop[5];
+	SizeT propSize = 5, destLen;
+	SRes r;
+	uint64_t n;
+	if (!ReadWhole(src, raw)) return 0;
+	LzmaEncProps_Init(&props);
+	props.level = 5;
+	props.dictSize = 1u << 23;
+	props.lc = 3;
+	props.lp = 0;
+	props.pb = 2;
+	props.numThreads = 1;
+	props.writeEndMark = 1;
+	destLen = raw.size() + raw.size() / 3 + 1024;
+	packed.resize(destLen);
+	r = LzmaEncode(packed.data(), &destLen, raw.data(), raw.size(), &props, prop, &propSize, 1, NULL, &g_Alloc, &g_Alloc);
+	if (r != SZ_OK) return 0;
+	packed.resize(destLen);
+	n = raw.size();
+	if (alone) {
+		outb.insert(outb.end(), prop, prop + 5);
+		for (int i = 0; i < 8; ++i) outb.push_back((unsigned char)(n >> (8 * i)));
+		outb.insert(outb.end(), packed.begin(), packed.end());
+	} else {
+		unsigned char hd[6] = { 'L', 'Z', 'I', 'P', 1, 23 };
+		uint32_t crc = (uint32_t)crc32(0, raw.data(), (uInt)raw.size());
+		uint64_t member;
+		outb.insert(outb.end(), hd, hd + 6);
+		outb.insert(outb.end(), packed.begin(), packed.end());
+		for (int i = 0; i < 4; ++i) outb.push_back((unsigned char)(crc >> (8 * i)));
+		for (int i = 0; i < 8; ++i) outb.push_back((unsigned char)(n >> (8 * i)));
+		member = outb.size() + 8;
+		for (int i = 0; i < 8; ++i) outb.push_back((unsigned char)(member >> (8 * i)));
+	}
+	{
+		HANDLE h = OxzCreateA(dest);
+		int ok;
+		if (h == INVALID_HANDLE_VALUE) return 0;
+		ok = WriteAllBytes(h, outb.data(), outb.size());
+		CloseHandle(h);
+		return ok;
+	}
+}
+
+static int WriteBrFile(const wchar_t* src, const wchar_t* dest)
+{
+	std::vector<unsigned char> raw, packed;
+	size_t outn;
+	if (!ReadWhole(src, raw)) return 0;
+	outn = BrotliEncoderMaxCompressedSize(raw.size());
+	if (!outn) outn = raw.size() + 1024;
+	packed.resize(outn);
+	if (!BrotliEncoderCompress(5, BROTLI_DEFAULT_WINDOW, BROTLI_DEFAULT_MODE, raw.size(), raw.data(), &outn, packed.data())) return 0;
+	packed.resize(outn);
+	{
+		HANDLE h = OxzCreateA(dest);
+		int ok;
+		if (h == INVALID_HANDLE_VALUE) return 0;
+		ok = packed.empty() || WriteAllBytes(h, packed.data(), packed.size());
+		CloseHandle(h);
+		return ok;
+	}
+}
+
 static int PutOut(TarOut& o, const void* p, size_t n)
 {
 	const unsigned char* b = (const unsigned char*)p;
@@ -2967,7 +3528,7 @@ int OxzWriteTar(const std::wstring& work, const std::wstring& archive, unsigned 
 	WalkDisk(work, L"", files);
 	for (size_t k = 0; k < files.size(); ++k) if (!files[k].dir) n++;
 	if (n < 1) n = 1;
-	if (wrap == 3) {
+	if (wrap == 3 || wrap == 6 || wrap == 7 || wrap == 8 || wrap == 9) {
 		temp = archive + L".plain";
 		out.reset(new FileOut(temp.c_str()));
 	} else if (wrap == 1) out.reset(new GzOut(archive));
@@ -3055,8 +3616,14 @@ int OxzWriteTar(const std::wstring& work, const std::wstring& archive, unsigned 
 		if (!PutOut(*out, z, 1024) || !out->Finish(bytes)) { out.reset(); DeleteFileW(archive.c_str()); if (!temp.empty()) DeleteFileW(temp.c_str()); err = OxzTxt(OS_OPEN_FAIL); return 2; }
 	}
 	out.reset();
-	if (wrap == 3) {
-		if (!WriteXzFile(temp.c_str(), archive.c_str())) { DeleteFileW(archive.c_str()); DeleteFileW(temp.c_str()); err = OxzTxt(OS_OPEN_FAIL); return 2; }
+	if (wrap == 3 || wrap == 6 || wrap == 7 || wrap == 8 || wrap == 9) {
+		int wok = 0;
+		if (wrap == 3) wok = WriteXzFile(temp.c_str(), archive.c_str());
+		else if (wrap == 6) wok = WriteZFile(temp.c_str(), archive.c_str());
+		else if (wrap == 7) wok = WriteLzmaRaw(temp.c_str(), archive.c_str(), 1);
+		else if (wrap == 8) wok = WriteLzmaRaw(temp.c_str(), archive.c_str(), 0);
+		else wok = WriteBrFile(temp.c_str(), archive.c_str());
+		if (!wok) { DeleteFileW(archive.c_str()); DeleteFileW(temp.c_str()); err = OxzTxt(OS_OPEN_FAIL); return 2; }
 		DeleteFileW(temp.c_str());
 		{
 			HANDLE h = OxzOpenReadA(archive.c_str());

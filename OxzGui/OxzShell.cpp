@@ -254,7 +254,7 @@ enum {
 	ACT_OPEN = 1, ACT_EXTRACT_DLG, ACT_EXTRACT_HERE, ACT_EXTRACT_TO, ACT_TEST,
 	ACT_COMPRESS_DLG, ACT_COMPRESS, ACT_DRAG_HERE, ACT_DRAG_FOLDER, ACT_DRAG_CREATE,
 	ACT_TAG = 20, ACT_CONV = 21, ACT_PACK_EACH = 22,
-	ACT_TO_OXZ = 30, ACT_TO_ZIP = 31, ACT_TO_TAR = 32
+	ACT_TO_OXZ = 30, ACT_TO_ZIP = 31, ACT_TO_TAR = 32, ACT_TO_7Z = 33
 };
 
 struct OxzCmd { int act; std::wstring extra; };
@@ -527,9 +527,10 @@ public:
 			if (!m_drag && oxzCount) {
 				HMENU conv = CreatePopupMenu();
 				if (conv) {
-					AddItem(conv, OxzTxt(OS_TO_OXZ), ACT_TO_OXZ, one);
-					AddItem(conv, OxzTxt(OS_TO_ZIP), ACT_TO_ZIP, one);
-					AddItem(conv, OxzTxt(OS_TO_TAR), ACT_TO_TAR, one);
+					AddItem(conv, OxzTxt(OS_TO_OXZ), ACT_TO_OXZ, L"oxz");
+					AddItem(conv, OxzTxt(OS_TO_ZIP), ACT_TO_ZIP, L"zip");
+					AddItem(conv, OxzTxt(OS_TO_TAR), ACT_TO_TAR, L"tar");
+					AddItem(conv, OxzTxt(OS_TO_7Z), ACT_TO_7Z, L"7z");
 					MENUITEMINFOW top;
 					memset(&top, 0, sizeof(top));
 					top.cbSize = sizeof(top);
@@ -668,6 +669,7 @@ private:
 			AddItem(sub, OxzTxt(OS_TO_OXZ), ACT_TO_OXZ, L"oxz");
 			AddItem(sub, OxzTxt(OS_TO_ZIP), ACT_TO_ZIP, L"zip");
 			AddItem(sub, OxzTxt(OS_TO_TAR), ACT_TO_TAR, L"tar");
+			AddItem(sub, OxzTxt(OS_TO_7Z), ACT_TO_7Z, L"7z");
 			AddSep(sub);
 		}
 		AddItem(sub, OxzTxt(OS_COMPRESS_DLG), ACT_COMPRESS_DLG, L"");
@@ -696,7 +698,7 @@ private:
 				if (IsExtractable(m_files[i])) use.push_back(m_files[i]);
 			if (use.empty()) return false;
 		}
-		if (c.act == ACT_TO_OXZ || c.act == ACT_TO_ZIP || c.act == ACT_TO_TAR) {
+		if (c.act == ACT_TO_OXZ || c.act == ACT_TO_ZIP || c.act == ACT_TO_TAR || c.act == ACT_TO_7Z) {
 			use.clear();
 			for (size_t i = 0; i < m_files.size(); ++i)
 				if (IsExtractable(m_files[i])) use.push_back(m_files[i]);
@@ -720,7 +722,8 @@ private:
 		case ACT_CONV: args = L"/convert " + OxzQ(list); break;
 		case ACT_TO_OXZ:
 		case ACT_TO_ZIP:
-		case ACT_TO_TAR: args = L"/convto " + c.extra + L" " + OxzQ(list); break;
+		case ACT_TO_TAR:
+		case ACT_TO_7Z: args = L"/convto " + c.extra + L" " + OxzQ(list); break;
 		case ACT_COMPRESS_DLG: args = L"/editlist " + OxzQ(list); break;
 		case ACT_COMPRESS:
 		case ACT_DRAG_CREATE: args = L"/packto " + OxzQ(c.extra) + L" /list " + OxzQ(list); break;

@@ -50,6 +50,11 @@ int OxzArchiveKind(const wchar_t* path)
 	if (EndsWithI(path, L".lz4") || EndsWithI(path, L".tlz4") || EndsWithI(path, L".tar.lz4")) return 14;
 		if (EndsWithI(path, L".bz2") || EndsWithI(path, L".tbz") || EndsWithI(path, L".tbz2") || EndsWithI(path, L".tar.bz2")) return 7;
 		if (EndsWithI(path, L".xz") || EndsWithI(path, L".txz") || EndsWithI(path, L".tar.xz")) return 8;
+		if (EndsWithI(path, L".Z") || EndsWithI(path, L".tar.Z") || EndsWithI(path, L".taz")) return 15;
+		if (EndsWithI(path, L".lzma") || EndsWithI(path, L".tar.lzma") || EndsWithI(path, L".tlzma")) return 16;
+		if (EndsWithI(path, L".lz") || EndsWithI(path, L".tar.lz") || EndsWithI(path, L".tlz")) return 17;
+		if (EndsWithI(path, L".br") || EndsWithI(path, L".tar.br") || EndsWithI(path, L".tbr") || EndsWithI(path, L".tar.brotli")) return 18;
+		if (OxzTarWrap(path) >= 0) return 4;
 		if (EndsWithI(path, L".cab")) return 9;
 		if (EndsWithI(path, L".iso")) return 10;
 		if (EndsWithI(path, L".wim")) return 11;
@@ -66,9 +71,12 @@ int OxzArchiveKind(const wchar_t* path)
 	if (n >= 6 && b[0] == 0xFD && memcmp(b + 1, "7zXZ", 4) == 0) return 8;
 	if (n >= 4 && b[0] == 0x28 && b[1] == 0xB5 && b[2] == 0x2F && b[3] == 0xFD) return 6;
 	if (n >= 4 && b[0] == 0x04 && b[1] == 0x22 && b[2] == 0x4D && b[3] == 0x18) return 14;
+	if (n >= 2 && b[0] == 0x1F && b[1] == 0x9D) return 15;
+	if (n >= 4 && memcmp(b, "LZIP", 4) == 0) return 17;
 	if (n >= 4 && memcmp(b, "MSCF", 4) == 0) return 9;
 	if (n >= 5 && memcmp(b, "MSWIM", 5) == 0) return 11;
 	if (n >= 2 && b[0] == 0x60 && b[1] == 0xEA) return 13;
+	if (n >= 7 && b[2] == '-' && b[3] == 'l' && (b[4] == 'h' || b[4] == 'z') && b[6] == '-') return 12;
 	if (EndsWithI(path, L".oxz") || EndsWithI(path, L".7z")) return 1;
 	if (EndsWithI(path, L".zip")) return 2;
 	if (EndsWithI(path, L".gz") || EndsWithI(path, L".tgz") || EndsWithI(path, L".tar.gz")) return 3;
@@ -78,6 +86,11 @@ int OxzArchiveKind(const wchar_t* path)
 	if (EndsWithI(path, L".lz4") || EndsWithI(path, L".tlz4") || EndsWithI(path, L".tar.lz4")) return 14;
 	if (EndsWithI(path, L".bz2") || EndsWithI(path, L".tbz") || EndsWithI(path, L".tbz2") || EndsWithI(path, L".tar.bz2")) return 7;
 	if (EndsWithI(path, L".xz") || EndsWithI(path, L".txz") || EndsWithI(path, L".tar.xz")) return 8;
+	if (EndsWithI(path, L".Z") || EndsWithI(path, L".tar.Z") || EndsWithI(path, L".taz")) return 15;
+	if (EndsWithI(path, L".lzma") || EndsWithI(path, L".tar.lzma") || EndsWithI(path, L".tlzma")) return 16;
+	if (EndsWithI(path, L".lz") || EndsWithI(path, L".tar.lz") || EndsWithI(path, L".tlz")) return 17;
+	if (EndsWithI(path, L".br") || EndsWithI(path, L".tar.br") || EndsWithI(path, L".tbr") || EndsWithI(path, L".tar.brotli")) return 18;
+	if (OxzTarWrap(path) >= 0) return 4;
 	if (EndsWithI(path, L".cab")) return 9;
 	if (EndsWithI(path, L".iso")) return 10;
 	if (EndsWithI(path, L".wim")) return 11;

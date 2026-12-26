@@ -169,7 +169,7 @@ static void OpenShm()
 static __int64 s_lastHeard = 0;
 static int s_haveHeard = 0;
 static __int64 s_lastPlaySample = -1;
-static int s_lagMs = 1700;
+static int s_lagMs = 1800;
 static int s_sawStop = 0;
 static int s_held = 0;
 
@@ -202,14 +202,15 @@ void KbsHostMonPull()
 	playf = 1;
 	playy = 1;
 	const int sr = (c.sampleRate >= 8000) ? c.sampleRate : 44100;
-	/* 本家が Render を止めても、前回の時刻から壁時計を足すとモニタだけ進む。
-	   更新が 250ms 途切れたら、その位置で止める。 */
+	/* 本家が Render を止めても、渡済みサンプルまでは壁時計で進める。
+	   250ms で止めると、大きな Render 間隔のあと tick が拍単位で飛ぶ。
+	   プラグインが落ちて更新が 2.5 秒途切れたときだけ止める。 */
 	int stale = 0;
 	if (c.qpcFreq > 0 && c.qpc > 0) {
 		LARGE_INTEGER now;
 		QueryPerformanceCounter(&now);
 		const __int64 ageMs = (now.QuadPart - c.qpc) * 1000 / c.qpcFreq;
-		if (ageMs > 250) stale = 1;
+		if (ageMs > 2500) stale = 1;
 	}
 	if (stale) {
 		s_held = 1;
@@ -235,13 +236,19 @@ void KbsHostMonPull()
 		QueryPerformanceCounter(&now);
 		__int64 dt = now.QuadPart - c.qpc;
 		if (dt < 0) dt = 0;
-		if (dt > c.qpcFreq / 4) dt = c.qpcFreq / 4;
+		if (dt > c.qpcFreq * 2) dt = c.qpcFreq * 2;
 		heard += dt * (__int64)c.sampleRate / c.qpcFreq;
 	}
 	if (heard > c.playSample) heard = c.playSample;
 	{
 		const __int64 devLag = (__int64)sr * s_lagMs / 1000;
 		if (heard > devLag) heard -= devLag;
+		else heard = 0;
+	}
+	/* 壁時計に合わせたあと、表示がスピーカより数ms 先に出る。 */
+	{
+		const __int64 fine = (__int64)sr * 5 / 1000;
+		if (heard > fine) heard -= fine;
 		else heard = 0;
 	}
 	/* デコード位置は J の先へ進む。聞こえている位置が J を過ぎたら Q へ戻す。

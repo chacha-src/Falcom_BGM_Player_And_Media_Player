@@ -22642,10 +22642,7 @@ int playwavkpi(BYTE* bw, int old, int l1, int l2)
 			}
 		}
 	}
-	if (l1 > 0)
-		wl += PlaybackCcWrite(bw + old, (UINT)l1);
-	if (l2 > 0)
-		wl += PlaybackCcWrite(bw, (UINT)l2);
+	/* G:(wl) と WAV 書き出しは readkpi 側で一度だけ行う。ここで再度足すと合計が倍速になる。 */
 	return l1 + l2;
 }
 
@@ -28573,6 +28570,38 @@ static void SpeanaPeakDecayTick()
 	}
 }
 
+// G:合計秒。wl は WAV OFF ならソースPCMバイト、WAV ON なら書込(変換後)バイト。
+// クロスフェード確認WAVはデコード側がソース長を返すので、ロック形式ではなくソースで割る。
+static double BannerTotalSecondsFromWl(__int64 wlBytes)
+{
+	int rate = wavbit_sample_Hz;
+	int ch = wavchannel;
+	int bits = abs(wavsam_depth);
+	extern volatile LONG g_mpPromptAnalyzeOnly;
+	const int useWrittenFormat = (cc1 == 1 && PlaybackCcFormatLocked()
+		&& !PlaybackCcXfadeCheckMode() && !g_mpPromptAnalyzeOnly) ? 1 : 0;
+	if (useWrittenFormat)
+		PlaybackCcGetFormat(rate, ch, bits);
+	if (rate < 8000)
+		rate = 44100;
+	if (ch < 1)
+		ch = 2;
+	if (!(bits == 8 || bits == 16 || bits == 24 || bits == 32))
+		bits = 16;
+	double bytesPerSec;
+	if (useWrittenFormat) {
+		bytesPerSec = (double)rate * (double)ch * (double)(bits / 8);
+	}
+	else {
+		// WAV OFF の wl はソースバイト。従来のバナー総時間と同じ割り方を維持する。
+		const double wavv = WavBannerChFromBytes(ch);
+		bytesPerSec = (double)rate * 2.0 * wavv * ((double)bits / 16.0);
+	}
+	if (bytesPerSec <= 0.0 || wlBytes <= 0)
+		return 0.0;
+	return (double)wlBytes / bytesPerSec;
+}
+
 void COggDlg::timerp()
 {
 	struct TickGuard {
@@ -28881,7 +28910,7 @@ void COggDlg::timerp()
 		tb1 = t1 % 60;
 		tc1 = tt % 100;
 		ttt = (UINT)tt;
-		t3 = (double)snap_wl / (double)(hz * 2.0 * wavv) / (double)(wavsam_depth / 16.0f);
+		t3 = BannerTotalSecondsFromWl(snap_wl);
 		if (t3 < 0.0) t3 = 0.0;
 		tt = (int)(t3 * 100.0);
 		if (tt < 0) tt = 0;
@@ -34454,15 +34483,20 @@ const double* SpeanaHannTable(int N)
 {
 	static double h4096[4096];
 	static double h8192[8192];
+	static double h16384[16384];
 	static bool ready = false;
 	if (!ready) {
 		for (int n = 0; n < 4096; n++)
 			h4096[n] = 0.5 - 0.5 * cos(2.0 * M_PI * (double)n / 4095.0);
 		for (int n = 0; n < 8192; n++)
 			h8192[n] = 0.5 - 0.5 * cos(2.0 * M_PI * (double)n / 8191.0);
+		for (int n = 0; n < 16384; n++)
+			h16384[n] = 0.5 - 0.5 * cos(2.0 * M_PI * (double)n / 16383.0);
 		ready = true;
 	}
-	return (N == 8192) ? h8192 : h4096;
+	if (N == 16384) return h16384;
+	if (N == 8192) return h8192;
+	return h4096;
 }
 
 /* rdft の並び: a[2k],a[2k+1] がビン k の実部・虚部。a[0] は直流、a[1] はナイキスト。 */
@@ -34476,12 +34510,31 @@ static double SpeanaBinMag(const double* a, int k, int n)
 void SpeanaApplyHann(const double* src, double* dst, int N)
 {
 	const double* h = SpeanaHannTable(N);
+	if (N != 4096 && N != 8192 && N != 16384) {
+		for (int n = 0; n < N; n++)
+			dst[n] = src[n] * (0.5 - 0.5 * cos(2.0 * M_PI * (double)n / (double)((N > 1) ? (N - 1) : 1)));
+		return;
+	}
 	for (int n = 0; n < N; n++)
 		dst[n] = src[n] * h[n];
 }
 
+int SpeanaScaleFftSize(int base, double sampleRate)
+{
+	if (base < 4096) base = 4096;
+	if (base > 16384) base = 16384;
+	if (sampleRate <= 48000.0)
+		return base;
+	int n = base;
+	const double want = (double)base * sampleRate / 44100.0;
+	while ((double)n + 0.5 < want && n < 16384)
+		n *= 2;
+	if (n > 16384) n = 16384;
+	return n;
+}
+
 void SpeanaEnsureBandCache(int cacheKey, bool mode1_Low, bool mode3_High, int fftSize,
-	double* band_edges, int* band_bins)
+	double sampleRate, double* band_edges, int* band_bins)
 {
 	static int s_key = -1;
 	static double s_edges[kSpeanaDispKeys + 1];
@@ -34492,15 +34545,22 @@ void SpeanaEnsureBandCache(int cacheKey, bool mode1_Low, bool mode3_High, int ff
 		return;
 	}
 	s_key = cacheKey;
-	const double fs = 44100.0;
+	double fs = sampleRate;
+	if (fs < 8000.0) fs = 44100.0;
+	const double nyquist = fs * 0.5;
 	const int splitIndex = kSpeanaDispKeys / 2;
 	if (mode1_Low) {
-		const double lowStart = 20.0, highEnd = 800.0;
+		double lowStart = 20.0, highEnd = 800.0;
+		if (highEnd > nyquist * 0.98) highEnd = nyquist * 0.98;
+		if (lowStart >= highEnd) lowStart = highEnd * 0.5;
 		for (int k = 0; k <= kSpeanaDispKeys; ++k)
 			s_edges[k] = lowStart * pow(highEnd / lowStart, (double)k / kSpeanaDispKeys);
 	}
 	else if (mode3_High) {
-		const double lowStart = 40.0, splitFreq = 3000.0, highEnd = 22000.0;
+		double lowStart = 40.0, splitFreq = 3000.0, highEnd = 22000.0;
+		if (highEnd > nyquist * 0.98) highEnd = nyquist * 0.98;
+		if (splitFreq > highEnd) splitFreq = highEnd;
+		if (lowStart >= splitFreq) lowStart = splitFreq * 0.5;
 		for (int k = 0; k <= kSpeanaDispKeys; ++k) {
 			if (k <= splitIndex)
 				s_edges[k] = lowStart * pow(splitFreq / lowStart, (double)k / splitIndex);
@@ -34509,12 +34569,14 @@ void SpeanaEnsureBandCache(int cacheKey, bool mode1_Low, bool mode3_High, int ff
 		}
 	}
 	else {
-		const double minFreq = 30.0, maxFreq = 22000.0;
+		double minFreq = 30.0, maxFreq = 22000.0;
+		if (maxFreq > nyquist * 0.98) maxFreq = nyquist * 0.98;
+		if (minFreq >= maxFreq) minFreq = maxFreq * 0.5;
 		for (int k = 0; k <= kSpeanaDispKeys; ++k)
 			s_edges[k] = minFreq * pow(maxFreq / minFreq, (double)k / kSpeanaDispKeys);
 	}
 	for (int k = 0; k <= kSpeanaDispKeys; ++k) {
-		s_bins[k] = (int)(s_edges[k] * fftSize / fs);
+		s_bins[k] = (int)(s_edges[k] * (double)fftSize / fs);
 		if (s_bins[k] < 0) s_bins[k] = 0;
 		if (s_bins[k] >= fftSize / 2) s_bins[k] = fftSize / 2 - 1;
 	}
@@ -35407,7 +35469,8 @@ void COggDlg::Speana(BOOL bPaintBars, BOOL bFillLevels)
 	// 解析バッファサイズ
 	// 低音解像度が必要なモード(0,1)はサイズを大きく取る
 	// mode0(音階)は88鍵ノート検出エンジン用に低音窓16384サンプルを確保する。
-	// FFT/ddst・Hann テーブルは 4096/8192/16384 固定のためレート比例にしない。
+	// 44.1/48kHz は 4096/8192/16384。それより高い再生レートでは Hz 分解能を保つため
+	// 2の冪で伸ばす（192kHz の標準FFTは16384）。帯域ビンは実サンプルレートで切る。
 	// readPos+bytesTotalToRead = PlayCursor+latencyBytes なので、読み取り長を
 	// 伸ばしても末尾(同期点)はlatencySettingで決まり、表示タイミングは不変。
 	int analysisSize = 4096;
@@ -35415,13 +35478,11 @@ void COggDlg::Speana(BOOL bPaintBars, BOOL bFillLevels)
 	if (needLevels) {
 		if (mode1_Low) analysisSize = 8192;
 		if (mode0_Note) analysisSize = 16384;
-		// リモート専用パスは 4096 固定（UI を塞がない）
-		if (bFillLevels && !bPaintBars)
-			analysisSize = 4096;
+		analysisSize = SpeanaScaleFftSize(analysisSize, sampleRate);
 	}
 
 	// タイミング調整 (Latency) — ユーザー調整値。低音長窓→-1600ms / 4096→-800ms
-	int latencySetting = (mode0_Note || analysisSize == 8192) ? -1600 : -800;
+	int latencySetting = (mode0_Note || mode1_Low) ? -1600 : -800;
 
 	{
 		const int rateForLatency = (int)(sampleRate + 0.5);
@@ -35675,8 +35736,10 @@ void COggDlg::Speana(BOOL bPaintBars, BOOL bFillLevels)
 		double band_edges[DISP_KEYS + 1];
 		int band_bins[DISP_KEYS + 1];
 		const double normFactor = 4.0 / fftSize;
-		const int bandCacheKey = (mode1_Low ? 1 : 0) | (mode3_High ? 2 : 0) | (mode4_Vox ? 4 : 0) | (fftSize << 4);
-		SpeanaEnsureBandCache(bandCacheKey, mode1_Low, mode3_High, fftSize, band_edges, band_bins);
+		const int srKey = (int)(sampleRate + 0.5);
+		const int bandCacheKey = (mode1_Low ? 1 : 0) | (mode3_High ? 2 : 0) | (mode4_Vox ? 4 : 0)
+			| (fftSize << 4) | (srKey << 16);
+		SpeanaEnsureBandCache(bandCacheKey, mode1_Low, mode3_High, fftSize, sampleRate, band_edges, band_bins);
 
 		for (i = 0; i < DISP_KEYS; i++) {
 			int bin_start = band_bins[i];

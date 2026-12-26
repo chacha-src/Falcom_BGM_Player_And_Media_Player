@@ -410,7 +410,7 @@ static int LzhScan(HANDLE h, std::vector<LzhItem>& items)
 						if (n < 0 || (n & 1) || n > 8192) return 0;
 						dst->resize(n / 2);
 						if (n && !OxzReadExactA(h, &(*dst)[0], n)) return 0;
-						for (size_t i = 0; i < dst->size(); ++i) if ((*dst)[i] == 0xFFFF) (*dst)[i] = L'/';
+						for (size_t i = 0; i < dst->size(); ++i) if ((*dst)[i] == 0xFFFF || (*dst)[i] == 0xFF) (*dst)[i] = L'/';
 					}
 					ex += hs;
 				}
@@ -459,11 +459,11 @@ static int LzhScan(HANDLE h, std::vector<LzhItem>& items)
 					if (n < 0 || (n & 1) || n > 8192) return 0;
 					dst->resize(n / 2);
 					if (n && !OxzReadExactA(h, &(*dst)[0], n)) return 0;
-					for (size_t i = 0; i < dst->size(); ++i) if ((*dst)[i] == 0xFFFF) (*dst)[i] = L'/';
+					for (size_t i = 0; i < dst->size(); ++i) if ((*dst)[i] == 0xFFFF || (*dst)[i] == 0xFF) (*dst)[i] = L'/';
 				}
 				ex += hs;
 			}
-			it.off = exAt + ex + 2;
+			it.off = pos + Ru16(h2);
 			next = it.off + comp;
 		} else return 0;
 		it.comp = comp;

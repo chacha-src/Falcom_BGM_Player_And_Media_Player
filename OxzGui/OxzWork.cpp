@@ -789,6 +789,8 @@ int OxzMergePack(const std::wstring& existing, const std::vector<std::wstring>& 
 	int has = !existing.empty() && GetFileAttributesW(existing.c_str()) != INVALID_FILE_ATTRIBUTES;
 	int wrap = OxzTarWrap(dest.c_str());
 	int isZip = OxzEndsI(dest.c_str(), L".zip");
+	int is7z = OxzIs7zName(dest.c_str());
+	int noWrite = OxzIsLzhName(dest.c_str()) || OxzEndsI(dest.c_str(), L".rar");
 
 	std::vector<std::wstring> validPaths;
 	validPaths.reserve(inputs.size());
@@ -804,7 +806,8 @@ int OxzMergePack(const std::wstring& existing, const std::vector<std::wstring>& 
 	OxzProgArchive(dest.c_str());
 
 	/* Fast zero-temp direct compression path for .oxz (new or incremental pure OXZPKG) */
-	if (wrap < 0 && !isZip) {
+	if (noWrite) { err = OxzTxt(OS_SAVE_FAIL); return 2; }
+	if (wrap < 0 && !isZip && !is7z) {
 		if (OxzIsOxz(dest) && OxzOptSfx()) {
 			std::wstring stub = OxzBeside(L"OxzSfx.exe");
 			if (GetFileAttributesW(stub.c_str()) == INVALID_FILE_ATTRIBUTES) { err = OxzTxt(OS_SFX_MISSING); return 2; }
@@ -888,6 +891,7 @@ int OxzMergePack(const std::wstring& existing, const std::vector<std::wstring>& 
 	}
 	if (wrap >= 0) rc = OxzWriteTar(work, dest, bytes, err, packBase, packSpan);
 	else if (isZip) rc = OxzWriteZip(work, dest, bytes, err, packBase, packSpan);
+	else if (is7z) rc = OxzWrite7z(work, dest, bytes, err, packBase, packSpan);
 	else rc = OxzPackWork(work, dest, bytes, err, packBase, packSpan);
 	OxzRmTree(work);
 	return rc;
@@ -920,6 +924,8 @@ int OxzSaveAdded(const std::wstring& work, const std::wstring& destDir, const st
 		int wrap = OxzTarWrap(archive.c_str());
 		if (wrap >= 0) return OxzWriteTar(work, archive, bytes, err, 15, 85);
 		if (OxzEndsI(archive.c_str(), L".zip")) return OxzWriteZip(work, archive, bytes, err, 15, 85);
+		if (OxzIs7zName(archive.c_str())) return OxzWrite7z(work, archive, bytes, err, 15, 85);
+		if (OxzIsLzhName(archive.c_str()) || OxzEndsI(archive.c_str(), L".rar")) { err = OxzTxt(OS_SAVE_FAIL); return 2; }
 	}
 	return OxzPackWork(work, archive, bytes, err, 15, 85);
 }

@@ -41,7 +41,7 @@ enum {
 	ID_PROG_FILE, ID_LBL_ALL, ID_LBL_FILE, ID_PCT_ALL, ID_PCT_FILE,
 	ID_NAV_UP = 1080, ID_NAV_PATH, ID_SEARCH_LBL, ID_SEARCH_BOX, ID_SEARCH_CLR, ID_JOB_CANCEL, ID_FOCUS_SEARCH,
 	ID_COPY = 1301, ID_CUT, ID_PASTE, ID_SELECTALL, ID_REFRESH, ID_UP, ID_OPENSEL, ID_NEWFOLDER,
-	ID_CONV_OXZ = 1310, ID_CONV_ZIP, ID_CONV_TAR,
+	ID_CONV_OXZ = 1310, ID_CONV_ZIP, ID_CONV_TAR, ID_CONV_7Z, ID_CONV_LZH,
 	ID_SET_LANG = 1101, ID_SET_INSTALL, ID_SET_REMOVE, ID_SET_CLOSE, ID_SET_HELP, ID_SET_STAT,
 	ID_SET_LEVEL = 1107, ID_SET_LEVEL_LBL, ID_SET_LEVEL_VAL, ID_SET_LEVEL_HINT, ID_SET_PPMD,
 	ID_SET_SPLIT_LBL = 1112, ID_SET_SPLIT, ID_SET_ASK, ID_SET_SFX, ID_SET_THREADS_LBL, ID_SET_THREADS,
@@ -50,7 +50,7 @@ enum {
 	ID_ASK_LEVEL_LBL, ID_ASK_SPLIT_LBL, ID_ASK_THREADS_LBL, ID_ASK_LEVEL_VAL,
 	ID_ASK_NAME_LBL, ID_ASK_NAME, ID_ASK_BROWSE,
 	ID_ASK_COMPAT = 1230, ID_ASK_PRE2, ID_ASK_PRE6, ID_ASK_PRE9, ID_ASK_PRE10, ID_ASK_TH_HINT,
-	ID_TAR_0 = 1240, ID_TAR_1, ID_TAR_2, ID_TAR_3, ID_TAR_4, ID_TAR_5, ID_TAR_OK, ID_TAR_CANCEL
+	ID_TAR_0 = 1240, ID_TAR_1, ID_TAR_2, ID_TAR_3, ID_TAR_4, ID_TAR_5, ID_TAR_6, ID_TAR_7, ID_TAR_8, ID_TAR_9, ID_TAR_OK, ID_TAR_CANCEL
 };
 enum { JOB_OPEN = 1, JOB_SAVE, JOB_EXTRACT, JOB_PACK, JOB_ADD, JOB_EXTHERE, JOB_EXTRACTTO, JOB_EXTAT, JOB_TEST, JOB_DROPSAVE, JOB_PACKEACH, JOB_CONVERT, WM_JOB = WM_APP + 1, WM_START = WM_APP + 5 };
 
@@ -1502,6 +1502,7 @@ static DWORD WINAPI JobThread(LPVOID p)
 			const wchar_t* name = j->archive.c_str();
 			size_t ln = wcslen(name);
 			int zip = ln >= 4 && _wcsicmp(name + ln - 4, L".zip") == 0;
+			int seven = OxzIs7zName(name);
 			int wrap = OxzTarWrap(name);
 			int loneLz4 = 0;
 			if (wrap == 5 && !OxzEndsI(name, L".tar.lz4") && !OxzEndsI(name, L".tlz4")) {
@@ -1517,6 +1518,8 @@ static DWORD WINAPI JobThread(LPVOID p)
 				j->rc = OxzWriteOneLz4(j->work, j->archive, j->bytes, j->err, 35, 65);
 				if (j->rc == 3) j->rc = OxzWriteTar(j->work, j->archive, j->bytes, j->err, 35, 65);
 			} else if (zip) j->rc = OxzWriteZip(j->work, j->archive, j->bytes, j->err, 35, 65);
+			else if (seven) j->rc = OxzWrite7z(j->work, j->archive, j->bytes, j->err, 35, 65);
+			else if (OxzIsLzhName(name) || OxzEndsI(name, L".rar")) { j->rc = 2; j->err = OxzTxt(OS_SAVE_FAIL); }
 			else if (wrap >= 0) j->rc = OxzWriteTar(j->work, j->archive, j->bytes, j->err, 35, 65);
 			else j->rc = OxzPackWork(j->work, j->archive, j->bytes, j->err, 35, 65);
 		}
@@ -1648,6 +1651,7 @@ static DWORD WINAPI JobThread(LPVOID p)
 				int rest = span - half;
 				if (rest < 1) rest = 1;
 				if (_wcsicmp(ext, L".zip") == 0) rc = OxzWriteZip(work, pick, bytes, e, base + half, rest);
+				else if (_wcsicmp(ext, L".7z") == 0) rc = OxzWrite7z(work, pick, bytes, e, base + half, rest);
 				else if (OxzTarWrap((std::wstring(L"a") + ext).c_str()) >= 0) rc = OxzWriteTar(work, pick, bytes, e, base + half, rest);
 				else rc = OxzPackWork(work, pick, bytes, e, base + half, rest);
 				j->bytes += bytes;
@@ -1767,7 +1771,7 @@ static std::vector<wchar_t> MakeOpenFilter()
 	std::vector<wchar_t> v;
 	auto add = [&](const wchar_t* s) { while (*s) v.push_back(*s++); v.push_back(0); };
 	add(OxzTxt(OS_OPEN_ARCH));
-	add(L"*.oxz;*.7z;*.zip;*.rar;*.gz;*.tgz;*.tar;*.tar.gz;*.bz2;*.tbz;*.tbz2;*.tar.bz2;*.xz;*.txz;*.tar.xz;*.zst;*.tzst;*.tar.zst;*.lz4;*.tlz4;*.tar.lz4;*.cab;*.iso;*.wim;*.lzh;*.lha;*.arj");
+	add(L"*.oxz;*.7z;*.zip;*.rar;*.gz;*.tgz;*.tar;*.tar.gz;*.tar.gzip;*.bz2;*.tbz;*.tbz2;*.tb2;*.tar.bz2;*.xz;*.txz;*.tar.xz;*.zst;*.tzst;*.tar.zst;*.lz4;*.tlz4;*.tar.lz4;*.Z;*.taz;*.tar.Z;*.lzma;*.tlzma;*.tar.lzma;*.lz;*.tlz;*.tar.lz;*.br;*.tbr;*.tar.br;*.cab;*.iso;*.wim;*.lzh;*.lha;*.arj");
 	add(OxzTxt(OS_OXZFILTER));
 	add(L"*.oxz");
 	add(OxzTxt(OS_ALLFILES));
@@ -1790,7 +1794,8 @@ static int PickArchive(std::wstring& path, int save)
 		auto add = [&](const wchar_t* s) { while (*s) filt.push_back(*s++); filt.push_back(0); };
 		add(OxzTxt(OS_OXZFILTER)); add(L"*.oxz");
 		add(OxzTxt(OS_ZIPFILTER)); add(L"*.zip");
-		add(OxzTxt(OS_TARFILTER)); add(L"*.tar");
+		add(OxzTxt(OS_TARFILTER)); add(L"*.tar;*.tar.gz;*.tgz;*.tar.bz2;*.tbz2;*.tar.xz;*.txz;*.tar.zst;*.tzst;*.tar.lz4;*.tar.Z;*.taz;*.tar.lzma;*.tlzma;*.tar.lz;*.tlz;*.tar.br;*.tbr");
+		add(OxzTxt(OS_7ZFILTER)); add(L"*.7z");
 		add(OxzTxt(OS_ALLFILES)); add(L"*.*");
 		filt.push_back(0);
 	} else filt = MakeOpenFilter();
@@ -1810,6 +1815,7 @@ static int PickArchive(std::wstring& path, int save)
 		if (leaf.find(L'.') == std::wstring::npos) {
 			if (ofn.nFilterIndex == 2) path += L".zip";
 			else if (ofn.nFilterIndex == 3) path += L".tar";
+			else if (ofn.nFilterIndex == 4) path += L".7z";
 			else path += L".oxz";
 		}
 	}
@@ -2374,7 +2380,12 @@ static const wchar_t* ConvExt(const std::wstring& fmt)
 		L"tbz2", L".tbz2", L"tbz", L".tbz", L"tar.bz2", L".tar.bz2",
 		L"txz", L".txz", L"tar.xz", L".tar.xz",
 		L"tzst", L".tzst", L"tar.zst", L".tar.zst",
-		L"lz4", L".lz4", L"tlz4", L".tlz4", L"tar.lz4", L".tar.lz4"
+		L"lz4", L".lz4", L"tlz4", L".tlz4", L"tar.lz4", L".tar.lz4",
+		L"7z", L".7z",
+		L"tar.Z", L".tar.Z", L"taz", L".taz",
+		L"tar.lzma", L".tar.lzma", L"tlzma", L".tlzma",
+		L"tar.lz", L".tar.lz", L"tlz", L".tlz",
+		L"tar.br", L".tar.br", L"tbr", L".tbr"
 	};
 	static const wchar_t* ext[] = {
 		L".oxz", L".oxz", L".zip", L".zip", L".tar", L".tar",
@@ -2382,7 +2393,12 @@ static const wchar_t* ConvExt(const std::wstring& fmt)
 		L".tbz2", L".tbz2", L".tbz2", L".tbz2", L".tbz2", L".tbz2",
 		L".txz", L".txz", L".txz", L".txz",
 		L".tzst", L".tzst", L".tzst", L".tzst",
-		L".lz4", L".lz4", L".lz4", L".lz4", L".lz4", L".lz4"
+		L".lz4", L".lz4", L".lz4", L".lz4", L".lz4", L".lz4",
+		L".7z", L".7z",
+		L".tar.Z", L".tar.Z", L".taz", L".taz",
+		L".tar.lzma", L".tar.lzma", L".tlzma", L".tlzma",
+		L".tar.lz", L".tar.lz", L".tlz", L".tlz",
+		L".tar.br", L".tar.br", L".tbr", L".tbr"
 	};
 	for (int i = 0; i < (int)(sizeof(name) / sizeof(name[0])); ++i)
 		if (_wcsicmp(fmt.c_str(), name[i]) == 0) return ext[i];
@@ -2393,7 +2409,7 @@ static void StartConvert(const std::vector<std::wstring>& inputs, const std::wst
 {
 	std::wstring use = fmt;
 	if (!gExit && (_wcsicmp(fmt.c_str(), L"tar") == 0 || _wcsicmp(fmt.c_str(), L".tar") == 0)) {
-		static const wchar_t* exts[] = { L".tar", L".tgz", L".tbz2", L".txz", L".tzst", L".lz4" };
+		static const wchar_t* exts[] = { L".tar", L".tgz", L".tbz2", L".txz", L".tzst", L".lz4", L".tar.Z", L".tar.lzma", L".tar.lz", L".tar.br" };
 		int pick = AskTar(gHwnd, 0);
 		if (pick < 0) {
 			if (gCloseWhenDone) PostMessageW(gHwnd, WM_CLOSE, 0, 0);
@@ -3148,7 +3164,8 @@ static int BrowseArchive(HWND owner, wchar_t* buf, int cap)
 	auto add = [&](const wchar_t* s) { while (*s) filt.push_back(*s++); filt.push_back(0); };
 	add(OxzTxt(OS_OXZFILTER)); add(L"*.oxz");
 	add(OxzTxt(OS_ZIPFILTER)); add(L"*.zip");
-	add(OxzTxt(OS_TARFILTER)); add(L"*.tar");
+	add(OxzTxt(OS_TARFILTER)); add(L"*.tar;*.tar.gz;*.tgz;*.tar.bz2;*.tbz2;*.tar.xz;*.txz;*.tar.zst;*.tzst;*.tar.lz4;*.tar.Z;*.taz;*.tar.lzma;*.tlzma;*.tar.lz;*.tlz;*.tar.br;*.tbr");
+	add(OxzTxt(OS_7ZFILTER)); add(L"*.7z");
 	add(OxzTxt(OS_ALLFILES)); add(L"*.*");
 	filt.push_back(0);
 	memset(&ofn, 0, sizeof(ofn));
@@ -3165,6 +3182,7 @@ static int BrowseArchive(HWND owner, wchar_t* buf, int cap)
 	if (leaf.find(L'.') == std::wstring::npos) {
 		if (ofn.nFilterIndex == 2) path += L".zip";
 		else if (ofn.nFilterIndex == 3) path += L".tar";
+		else if (ofn.nFilterIndex == 4) path += L".7z";
 		else path += L".oxz";
 		wcsncpy_s(buf, cap, path.c_str(), _TRUNCATE);
 	}
@@ -3388,25 +3406,26 @@ static int AskCompress(HWND owner, const std::wstring& suggest, std::wstring& ou
 static LRESULT CALLBACK TarProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 {
 	static const wchar_t* lbl[] = {
-		L"tar", L"tar.gz (.tgz)", L"tar.bz2 (.tbz2)", L"tar.xz (.txz)", L"tar.zst (.tzst)", L"lz4 (.lz4)"
+		L"tar", L"tar.gz (.tgz)", L"tar.bz2 (.tbz2)", L"tar.xz (.txz)", L"tar.zst (.tzst)", L"lz4 (.lz4)",
+		L"tar.Z (.taz)", L"tar.lzma", L"tar.lz", L"tar.br"
 	};
 	switch (msg) {
 	case WM_PARENTNOTIFY:
 		if (LOWORD(wp) == WM_CREATE) OxzBindAcrylic(hwnd);
 		return 0;
 	case WM_CREATE: {
-		HWND boxes[6], ok, cancel;
+		HWND boxes[10], ok, cancel;
 		int i;
-		for (i = 0; i < 6; ++i) {
+		for (i = 0; i < 10; ++i) {
 			boxes[i] = CreateWindowExW(0, L"BUTTON", lbl[i], WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP,
 				20, 16 + i * 28, 380, 24, hwnd, (HMENU)(UINT_PTR)(ID_TAR_0 + i), NULL, NULL);
 			SendMessageW(boxes[i], WM_SETFONT, (WPARAM)gFont, TRUE);
 			SendMessageW(boxes[i], BM_SETCHECK, i == gTarPick ? BST_CHECKED : BST_UNCHECKED, 0);
 		}
 		ok = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | BS_DEFPUSHBUTTON | WS_TABSTOP,
-			180, 196, 110, 32, hwnd, (HMENU)ID_TAR_OK, NULL, NULL);
+			180, 308, 110, 32, hwnd, (HMENU)ID_TAR_OK, NULL, NULL);
 		cancel = CreateWindowExW(0, L"BUTTON", L"", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_TABSTOP,
-			300, 196, 110, 32, hwnd, (HMENU)ID_TAR_CANCEL, NULL, NULL);
+			300, 308, 110, 32, hwnd, (HMENU)ID_TAR_CANCEL, NULL, NULL);
 		SetWindowTextW(ok, OxzTxt(OS_DO_PACK));
 		SetWindowTextW(cancel, OxzTxt(OS_CLOSE));
 		SendMessageW(ok, WM_SETFONT, (WPARAM)gFont, TRUE);
@@ -3424,15 +3443,15 @@ static LRESULT CALLBACK TarProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 		OxzHostPaint(hwnd);
 		return 0;
 	case WM_COMMAND:
-		if (HIWORD(wp) == BN_CLICKED && LOWORD(wp) >= ID_TAR_0 && LOWORD(wp) <= ID_TAR_5) {
+		if (HIWORD(wp) == BN_CLICKED && LOWORD(wp) >= ID_TAR_0 && LOWORD(wp) <= ID_TAR_9) {
 			int id = LOWORD(wp);
-			for (int i = 0; i < 6; ++i)
+			for (int i = 0; i < 10; ++i)
 				SendMessageW(GetDlgItem(hwnd, ID_TAR_0 + i), BM_SETCHECK, (ID_TAR_0 + i) == id ? BST_CHECKED : BST_UNCHECKED, 0);
 			return 0;
 		}
 		if (LOWORD(wp) == ID_TAR_OK) {
 			gTarPick = 0;
-			for (int i = 0; i < 6; ++i)
+			for (int i = 0; i < 10; ++i)
 				if (SendMessageW(GetDlgItem(hwnd, ID_TAR_0 + i), BM_GETCHECK, 0, 0) == BST_CHECKED) gTarPick = i;
 			gTarOk = 1;
 			DestroyWindow(hwnd);
@@ -3463,11 +3482,11 @@ static int AskTar(HWND owner, int current)
 	RECT r;
 	HWND d;
 	gTarOk = 0;
-	gTarPick = (current >= 0 && current <= 5) ? current : 0;
+	gTarPick = (current >= 0 && current <= 9) ? current : 0;
 	if (owner) GetWindowRect(owner, &r);
 	else { r.left = 80; r.top = 80; }
 	d = CreateWindowExW(WS_EX_DLGMODALFRAME, L"OxzTar", OxzTxt(OS_TAR_TITLE), WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN,
-		r.left + 80, r.top + 80, 440, 280, owner, NULL, GetModuleHandleW(NULL), NULL);
+		r.left + 80, r.top + 80, 440, 400, owner, NULL, GetModuleHandleW(NULL), NULL);
 	if (!d) return -1;
 	ShowWindow(d, SW_SHOW);
 	UpdateWindow(d);
@@ -3741,7 +3760,7 @@ static void ShowListMenu(int x, int y)
 		add[n].sep = (ids[i] == ID_ADDFILE || ids[i] == ID_DEL) ? 1 : 0;
 		n++;
 	}
-	if (!gArchive.empty() && CanOpen(gArchive) && n + 3 <= 20) {
+	if (!gArchive.empty() && CanOpen(gArchive) && n + 5 <= 20) {
 		add[n].id = ID_CONV_OXZ;
 		add[n].text = OxzTxt(OS_TO_OXZ);
 		add[n].sep = 1;
@@ -3752,6 +3771,10 @@ static void ShowListMenu(int x, int y)
 		n++;
 		add[n].id = ID_CONV_TAR;
 		add[n].text = OxzTxt(OS_TO_TAR);
+		add[n].sep = 0;
+		n++;
+		add[n].id = ID_CONV_7Z;
+		add[n].text = OxzTxt(OS_TO_7Z);
 		add[n].sep = 0;
 		n++;
 	}
@@ -4276,6 +4299,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 		case ID_CONV_OXZ: { std::vector<std::wstring> one(1, gArchive); StartConvert(one, L"oxz"); break; }
 		case ID_CONV_ZIP: { std::vector<std::wstring> one(1, gArchive); StartConvert(one, L"zip"); break; }
 		case ID_CONV_TAR: { std::vector<std::wstring> one(1, gArchive); StartConvert(one, L"tar"); break; }
+		case ID_CONV_7Z: { std::vector<std::wstring> one(1, gArchive); StartConvert(one, L"7z"); break; }
 		case ID_TESTVIEW: OnTestView(); break;
 		case ID_MAP: OnMap(); break;
 		case ID_SETTINGS: ShowSettings(); break;

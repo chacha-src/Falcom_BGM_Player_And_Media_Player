@@ -45,10 +45,13 @@ int OxzTestArchive(const wchar_t* arc, std::vector<OxzTestRow>& rows, std::wstri
 int OxzWriteZip(const std::wstring& work, const std::wstring& archive, unsigned long long& bytes, std::wstring& err, int base, int span);
 int OxzWriteZipInputs(const std::vector<std::wstring>& inputs, const std::wstring& archive, unsigned long long& bytes, std::wstring& err, int base, int span);
 int OxzWriteTar(const std::wstring& work, const std::wstring& archive, unsigned long long& bytes, std::wstring& err, int base, int span);
+int OxzWrite7z(const std::wstring& work, const std::wstring& archive, unsigned long long& bytes, std::wstring& err, int base, int span);
+int OxzIsLzhName(const wchar_t* path);
+int OxzIs7zName(const wchar_t* path);
 std::wstring OxzFormatCodec(unsigned short method, unsigned short flags);
 /* One uncompressed file, written as an lz4 frame. Returns 3 when the folder is not a single file. */
 int OxzWriteOneLz4(const std::wstring& work, const std::wstring& archive, unsigned long long& bytes, std::wstring& err, int base, int span);
-/* 0 plain tar, 1 gz, 2 bz2, 3 xz, 4 zst, 5 lz4, -1 otherwise */
+/* 0 plain tar, 1 gz, 2 bz2, 3 xz, 4 zst, 5 lz4, 6 Z, 7 lzma, 8 lzip, 9 brotli, -1 otherwise */
 int OxzTarWrap(const wchar_t* path);
 void OxzApplyTarExt(std::wstring& path, int wrap);
 

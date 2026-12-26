@@ -132,6 +132,29 @@ namespace
 		return fMin * powf(fMax / fMin, t);
 	}
 
+	int AnalyzerPickFftSize(int sr)
+	{
+		int n = CAnalyzerDlg::FFT_SIZE_MIN;
+		if (sr <= 48000)
+			return n;
+		const double want = (double)CAnalyzerDlg::FFT_SIZE_MIN * (double)sr / 44100.0;
+		while ((double)n + 0.5 < want && n < CAnalyzerDlg::FFT_SIZE_MAX)
+			n *= 2;
+		if (n > CAnalyzerDlg::FFT_SIZE_MAX)
+			n = CAnalyzerDlg::FFT_SIZE_MAX;
+		return n;
+	}
+
+	// 44.1/48kHz はナイキストまで。96/192kHz は可聴上限 22.05kHz に軸を合わせ、
+	// 音楽成分が左（低域）へ寄って見えないようにする。ビン変換は実サンプルレートを使う。
+	float AnalyzerSpecAxisMaxHz(int sr)
+	{
+		float nyq = (sr >= 8000) ? (float)sr * 0.5f : 22050.f;
+		if (sr > 48000 && nyq > 22050.f)
+			nyq = 22050.f;
+		return nyq;
+	}
+
 	float SpecCenterHz(int bin, int bins, float nyquist)
 	{
 		return sqrtf(SpecEdgeHz(bin, bins, nyquist) * SpecEdgeHz(bin + 1, bins, nyquist));
@@ -811,11 +834,12 @@ CAnalyzerDlg::CAnalyzerDlg(CWnd* pParent)	: CCustomBlurDialogExBase(IDD_ANALYZER
 		m_meterHold[c] = 0.0f;
 		m_meterRms[c] = 0.0f;
 	}
-	m_fftRe.assign(FFT_SIZE, 0.0f);
-	m_fftIm.assign(FFT_SIZE, 0.0f);
-	m_fftWindow.assign(FFT_SIZE, 0.0f);
-	for (int i = 0; i < FFT_SIZE; ++i)
-		m_fftWindow[i] = 0.5f * (1.0f - cosf(6.28318530718f * (float)i / (float)(FFT_SIZE - 1)));
+	m_fftSize = FFT_SIZE_MIN;
+	m_fftRe.assign(m_fftSize, 0.0f);
+	m_fftIm.assign(m_fftSize, 0.0f);
+	m_fftWindow.assign(m_fftSize, 0.0f);
+	for (int i = 0; i < m_fftSize; ++i)
+		m_fftWindow[i] = 0.5f * (1.0f - cosf(6.28318530718f * (float)i / (float)(m_fftSize - 1)));
 	for (int c = 0; c < CH_MAX; ++c) {
 		for (int b = 0; b < SPEC_BINS; ++b) {
 			m_specDb[c][b] = -96.0f;
@@ -1815,7 +1839,7 @@ void CAnalyzerDlg::OnCopyPeakFreq()
 	}
 	LeaveCriticalSection(&m_cs);
 
-	const float nyquist = (float)sr * 0.5f;
+	const float nyquist = AnalyzerSpecAxisMaxHz(sr);
 	const float hz = SpecCenterHz(bestBin, SPEC_BINS, nyquist);
 	CString s;
 	if (hz >= 1000.0f)
@@ -2378,6 +2402,8 @@ void CAnalyzerDlg::FeedPCM(const void* pData, int frames, int sampleRate, int bi
 	float tpPrev2[2] = { 0.0f, 0.0f };
 	float framePeakTp = 0.0f;
 	EnterCriticalSection(&m_cs);
+	if (sampleRate > 0)
+		EnsureFftSizeLocked(sampleRate);
 	if (m_channels != channels) {
 		m_channels = channels;
 		m_waveReady = false;
@@ -2512,26 +2538,53 @@ bool CAnalyzerDlg::SnapshotRing(int& outWrite, int& outFilled, int& outChannels)
 	return true;
 }
 
+void CAnalyzerDlg::EnsureFftSizeLocked(int sampleRate)
+{
+	const int want = AnalyzerPickFftSize(sampleRate);
+	if (want == m_fftSize && (int)m_fftRe.size() == want && (int)m_fftWindow.size() == want)
+		return;
+	m_fftSize = want;
+	m_fftRe.assign((size_t)want, 0.0f);
+	m_fftIm.assign((size_t)want, 0.0f);
+	m_fftWindow.assign((size_t)want, 0.0f);
+	for (int i = 0; i < want; ++i)
+		m_fftWindow[i] = 0.5f * (1.0f - cosf(6.28318530718f * (float)i / (float)(want - 1)));
+	m_ringWrite = 0;
+	m_ringFilled = 0;
+	m_accSamples = 0;
+	m_specDirty = true;
+}
+
 void CAnalyzerDlg::UpdateSpectrumFromRing()
 {
 	// 波形と同じタイマー周期で更新(バックバッファへ描いてから Present)。間引きしない。
 	int channels = 0, sr = 44100, filled = 0, write = 0;
 	if (!SnapshotRing(write, filled, channels))
 		return;
+	int fftN = FFT_SIZE_MIN;
 	EnterCriticalSection(&m_cs);
 	sr = m_sampleRate > 0 ? m_sampleRate : 44100;
-	LeaveCriticalSection(&m_cs);
-	if (filled < 64) return;
+	fftN = m_fftSize;
+	if (fftN < FFT_SIZE_MIN) fftN = FFT_SIZE_MIN;
+	if (fftN > FFT_SIZE_MAX) fftN = FFT_SIZE_MAX;
+	if ((int)m_fftRe.size() < fftN || (int)m_fftWindow.size() < fftN) {
+		LeaveCriticalSection(&m_cs);
+		return;
+	}
+	if (filled < 64) {
+		LeaveCriticalSection(&m_cs);
+		return;
+	}
 
-	const int use = (std::min)(filled, FFT_SIZE);
+	const int use = (std::min)(filled, fftN);
 	int start = write - use;
 	while (start < 0) start += RING_SAMPLES;
 
-	const float nyquist = (float)sr * 0.5f;
+	const float nyquist = AnalyzerSpecAxisMaxHz(sr);
 	// |X|*2/N。Hann 時は正弦≈-6dBFS 読み(窓補正なし)。過大表示を避けるため窓補正はしない。
-	const float norm = 2.0f / (float)FFT_SIZE;
-	const int kNyq = FFT_SIZE / 2;
-	float magLin[FFT_SIZE / 2 + 1];
+	const float norm = 2.0f / (float)fftN;
+	const int kNyq = fftN / 2;
+	float magLin[FFT_SIZE_MAX / 2 + 1];
 	float instant[CH_MAX][SPEC_BINS];
 	float smoothed[SPEC_BINS];
 	float corrTmp[SPEC_BINS];
@@ -2550,16 +2603,16 @@ void CAnalyzerDlg::UpdateSpectrumFromRing()
 	};
 
 	for (int c = 0; c < channels; ++c) {
-		for (int i = 0; i < FFT_SIZE; ++i) {
+		for (int i = 0; i < fftN; ++i) {
 			float v = 0.0f;
-			if (i >= FFT_SIZE - use) {
-				const int src = (start + (i - (FFT_SIZE - use))) % RING_SAMPLES;
+			if (i >= fftN - use) {
+				const int src = (start + (i - (fftN - use))) % RING_SAMPLES;
 				v = m_ringSnap[c][src];
 			}
 			m_fftRe[i] = v * m_fftWindow[i];
 			m_fftIm[i] = 0.0f;
 		}
-		FftRadix2(m_fftRe.data(), m_fftIm.data(), FFT_SIZE);
+		FftRadix2(m_fftRe.data(), m_fftIm.data(), fftN);
 
 		magLin[0] = 0.0f;
 		for (int k = 1; k <= kNyq; ++k)
@@ -2578,8 +2631,8 @@ void CAnalyzerDlg::UpdateSpectrumFromRing()
 		for (int b = 0; b < SPEC_BINS; ++b) {
 			const float fLo = SpecEdgeHz(b, SPEC_BINS, nyquist);
 			const float fHi = SpecEdgeHz(b + 1, SPEC_BINS, nyquist);
-			float kLo = fLo * (float)FFT_SIZE / (float)sr;
-			float kHi = fHi * (float)FFT_SIZE / (float)sr;
+			float kLo = fLo * (float)fftN / (float)sr;
+			float kHi = fHi * (float)fftN / (float)sr;
 			if (kLo < 1.0f) kLo = 1.0f;
 			if (kHi > (float)kNyq) kHi = (float)kNyq;
 			if (kHi <= kLo) kHi = kLo + 0.05f;
@@ -2623,8 +2676,8 @@ void CAnalyzerDlg::UpdateSpectrumFromRing()
 			for (int b = 0; b < SPEC_BINS; ++b) {
 				const float fLo = SpecEdgeHz(b, SPEC_BINS, nyquist);
 				const float fHi = SpecEdgeHz(b + 1, SPEC_BINS, nyquist);
-				float kLo = fLo * (float)FFT_SIZE / (float)sr;
-				float kHi = fHi * (float)FFT_SIZE / (float)sr;
+				float kLo = fLo * (float)fftN / (float)sr;
+				float kHi = fHi * (float)fftN / (float)sr;
 				if (kLo < 1.0f) kLo = 1.0f;
 				if (kHi > (float)kNyq) kHi = (float)kNyq;
 				if (kHi <= kLo) kHi = kLo + 0.05f;
@@ -2661,7 +2714,6 @@ void CAnalyzerDlg::UpdateSpectrumFromRing()
 		}
 	}
 
-	EnterCriticalSection(&m_cs);
 	const bool peakHold = m_peakHold;
 	memcpy(m_specCorr, corrTmp, sizeof(m_specCorr));
 	memcpy(m_specPhase, phaseTmp, sizeof(m_specPhase));
@@ -3235,7 +3287,7 @@ void CAnalyzerDlg::DrawSpecPanel(CDC& dc, const CRect& plot, int chBegin, int ch
 	float spec[][SPEC_BINS], float peak[][SPEC_BINS], int channels, int sr, bool drawTitle)
 {
 	if (plot.Width() < 8 || plot.Height() < 8 || chCount <= 0) return;
-	const float nyquist = (float)sr * 0.5f;
+	const float nyquist = AnalyzerSpecAxisMaxHz(sr);
 	const int style = m_specStyle;
 	const bool drawPeak = m_peakHold;
 
@@ -3510,7 +3562,7 @@ void CAnalyzerDlg::RedrawSpectrum(COLORREF bg)
 		++m_hoverPlotCount;
 	};
 
-	const float nyquist = (float)sr * 0.5f;
+	const float nyquist = AnalyzerSpecAxisMaxHz(sr);
 
 	// --- 位相スコープ(リサージュ) ---
 	if (m_lowerMode == LowerPhase) {
@@ -4228,7 +4280,7 @@ void CAnalyzerDlg::DrawHoverReadout(CDC& dc, const CRect& clientRc)
 	if (plot.Width() < 8 || plot.Height() < 8) return;
 
 	int sr = m_sampleRate > 0 ? m_sampleRate : 44100;
-	const float nyquist = (float)sr * 0.5f;
+	const float nyquist = AnalyzerSpecAxisMaxHz(sr);
 	float fMin = 20.0f, fMax = (std::max)(20.2f, nyquist);
 	GetZoomFreqRange(m_freqZoom, nyquist, fMin, fMax);
 	float tx = logf((std::max)(m_hoverHz, fMin) / fMin) / logf(fMax / fMin);
@@ -4330,7 +4382,7 @@ bool CAnalyzerDlg::UpdateHoverFromPoint(CPoint ptClient)
 	memcpy(localBins, m_specDb, sizeof(localBins));
 	LeaveCriticalSection(&m_cs);
 
-	const float nyquist = (float)sr * 0.5f;
+	const float nyquist = AnalyzerSpecAxisMaxHz(sr);
 	float fMin = 20.0f, fMax = (std::max)(20.2f, nyquist);
 	GetZoomFreqRange(m_freqZoom, nyquist, fMin, fMax);
 	const float hz = PlotXToHz(ptClient.x, hitPlot, fMin, fMax);
@@ -4394,7 +4446,7 @@ bool CAnalyzerDlg::HitEqBand(CPoint ptClient, int& outBand, CRect& outPlot)
 	EnterCriticalSection(&m_cs);
 	sr = m_sampleRate > 0 ? m_sampleRate : 44100;
 	LeaveCriticalSection(&m_cs);
-	const float nyquist = (float)sr * 0.5f;
+	const float nyquist = AnalyzerSpecAxisMaxHz(sr);
 	float fMin = 20.0f, fMax = (std::max)(20.2f, nyquist);
 	GetZoomFreqRange(m_freqZoom, nyquist, fMin, fMax);
 
@@ -4973,7 +5025,9 @@ void CAnalyzerDlg::PresentSoft3DBot(CDC& dc, const CRect& pane)
 				200.f, 250.f, 315.f, 400.f, 500.f, 630.f, 800.f, 1000.f, 1250.f, 1600.f,
 				2000.f, 2500.f, 3150.f, 4000.f, 5000.f, 6300.f, 8000.f, 10000.f, 12500.f, 16000.f, 20000.f
 			};
-			const float nyq = (m_sampleRate > 0) ? (float)m_sampleRate * 0.5f : 22050.f;
+			const int rtaSr = (m_sampleRate > 0) ? m_sampleRate : 44100;
+			const float nyq = (float)rtaSr * 0.5f;
+			const float axisMax = AnalyzerSpecAxisMaxHz(rtaSr);
 			float lev[31];
 			int nB = 0;
 			float spec0[SPEC_BINS], spec1[SPEC_BINS];
@@ -4989,7 +5043,7 @@ void CAnalyzerDlg::PresentSoft3DBot(CDC& dc, const CRect& pane)
 				const float fHi = kRtaHz[i] * 1.122462f;
 				float best = -96.f;
 				for (int b = 0; b < SPEC_BINS; ++b) {
-					const float hz = SpecCenterHz(b, SPEC_BINS, nyq);
+					const float hz = SpecCenterHz(b, SPEC_BINS, axisMax);
 					if (hz < fLo || hz > fHi) continue;
 					if (spec0[b] > best) best = spec0[b];
 					if (chN >= 2 && spec1[b] > best) best = spec1[b];

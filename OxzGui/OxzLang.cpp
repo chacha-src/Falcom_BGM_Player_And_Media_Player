@@ -151,6 +151,10 @@ static const wchar_t* kTxt[OS_COUNT][14] = {
 	{ L"旧版互換 (v1 のみ)", L"Legacy v1 compatibility", L"Compatibilité v1", L"Compatibilità v1", L"Compatibilidad v1", L"구버전 호환 (v1)", L"旧版兼容 (仅 v1)", L"توافق الإصدار v1", L"Совместимость с v1", L"v1-Kompatibilität", L"Compatibilidade v1", L"v1-compatibiliteit", L"Zgodność z v1", L"Eski v1 uyumluluğu" },
 	{ L"中断しています...", L"Canceling...", L"Annulation...", L"Annullamento...", L"Cancelando...", L"중단하는 중...", L"正在取消...", L"جارٍ الإلغاء...", L"Отмена...", L"Wird abgebrochen...", L"Cancelando...", L"Annuleren...", L"Anulowanie...", L"İptal ediliyor..." },
 	{ L"新しいフォルダ", L"New folder", L"Nouveau dossier", L"Nuova cartella", L"Nueva carpeta", L"새 폴더", L"新建文件夹", L"مجلد جديد", L"Новая папка", L"Neuer Ordner", L"Nova pasta", L"Nieuwe map", L"Nowy folder", L"Yeni klasör" },
+	{ L"7z に変換", L"Convert to 7z", L"Convertir en 7z", L"Converti in 7z", L"Convertir a 7z", L"7z로 변환", L"转换为 7z", L"تحويل إلى 7z", L"Преобразовать в 7z", L"In 7z umwandeln", L"Converter para 7z", L"Omzetten naar 7z", L"Konwertuj do 7z", L"7z olarak dönüştür" },
+	{ L"lzh に変換", L"Convert to lzh", L"Convertir en lzh", L"Converti in lzh", L"Convertir a lzh", L"lzh로 변환", L"转换为 lzh", L"تحويل إلى lzh", L"Преобразовать в lzh", L"In lzh umwandeln", L"Converter para lzh", L"Omzetten naar lzh", L"Konwertuj do lzh", L"lzh olarak dönüştür" },
+	{ L"7z 書庫 (*.7z)", L"7z archive (*.7z)", L"Archive 7z (*.7z)", L"Archivio 7z (*.7z)", L"Archivo 7z (*.7z)", L"7z 보관함 (*.7z)", L"7z 压缩包 (*.7z)", L"أرشيف 7z ‏(*.7z)", L"Архив 7z (*.7z)", L"7z-Archiv (*.7z)", L"Arquivo 7z (*.7z)", L"7z-archief (*.7z)", L"Archiwum 7z (*.7z)", L"7z arşivi (*.7z)" },
+	{ L"lzh 書庫 (*.lzh)", L"LZH archive (*.lzh)", L"Archive lzh (*.lzh)", L"Archivio lzh (*.lzh)", L"Archivo lzh (*.lzh)", L"lzh 보관함 (*.lzh)", L"lzh 压缩包 (*.lzh)", L"أرشيف lzh ‏(*.lzh)", L"Архив lzh (*.lzh)", L"lzh-Archiv (*.lzh)", L"Arquivo lzh (*.lzh)", L"lzh-archief (*.lzh)", L"Archiwum lzh (*.lzh)", L"lzh arşivi (*.lzh)" },
 };
 
 static const wchar_t* kName[14] = {

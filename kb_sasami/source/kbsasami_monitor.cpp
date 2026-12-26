@@ -22,9 +22,30 @@ static __int64 g_lag = 0;
 static __int64 g_lastDecode = 0;
 static __int64 g_qpc = 0;
 static int g_holdPlay = 0;
-static int g_deviceLagMs = 1700;
+static int g_deviceLagMs = 1800;
 static __int64 g_loopStart = 0;
 static __int64 g_loopEnd = 0;
+static CRITICAL_SECTION g_cs;
+static LONG g_csReady = 0;
+static HANDLE g_beatThread = NULL;
+static HANDLE g_beatStop = NULL;
+
+static void MonLock()
+{
+	if (InterlockedCompareExchange(&g_csReady, 1, 0) == 0) {
+		InitializeCriticalSection(&g_cs);
+		InterlockedExchange(&g_csReady, 2);
+	} else {
+		while (InterlockedCompareExchange(&g_csReady, 2, 2) != 2)
+			Sleep(0);
+	}
+	EnterCriticalSection(&g_cs);
+}
+
+static void MonUnlock()
+{
+	LeaveCriticalSection(&g_cs);
+}
 
 static void ClockReset(__int64 sample)
 {
@@ -53,12 +74,6 @@ static void ClockNote(__int64 decode, int rate)
 	if (lead < 0) lead = 0;
 	g_lag = lead;
 	g_lastDecode = decode;
-}
-
-__int64 KbsMonHostLagSamples()
-{
-	if (!g_enable) return -1;
-	return g_lag;
 }
 
 static void OpenShm()
@@ -101,6 +116,59 @@ static void Publish(int show, __int64 sample)
 	g_shm->seq = s + 2;
 }
 
+/* Render や dump が途切れても、渡済み位置の lag を壁時計で減らして出す。
+   これが無いとホストは 250ms で止め、tick がイベント単位で飛ぶ。 */
+static void BeatOnce()
+{
+	MonLock();
+	if (g_enable && g_owner && g_clock && !g_holdPlay) {
+		ClockNote(g_lastDecode, g_rate);
+		Publish(1, g_lastDecode);
+	}
+	MonUnlock();
+}
+
+static DWORD WINAPI BeatThreadProc(void*)
+{
+	for (;;) {
+		const DWORD w = WaitForSingleObject(g_beatStop, 8);
+		if (w == WAIT_OBJECT_0)
+			break;
+		BeatOnce();
+	}
+	return 0;
+}
+
+static void StartBeat()
+{
+	if (g_beatThread) return;
+	if (!g_beatStop)
+		g_beatStop = CreateEventW(NULL, TRUE, FALSE, NULL);
+	if (!g_beatStop) return;
+	ResetEvent(g_beatStop);
+	g_beatThread = CreateThread(NULL, 0, BeatThreadProc, NULL, 0, NULL);
+}
+
+static void StopBeat()
+{
+	if (g_beatStop)
+		SetEvent(g_beatStop);
+	if (g_beatThread) {
+		WaitForSingleObject(g_beatThread, 2000);
+		CloseHandle(g_beatThread);
+		g_beatThread = NULL;
+	}
+}
+
+__int64 KbsMonHostLagSamples()
+{
+	if (!g_enable) return -1;
+	MonLock();
+	const __int64 lag = g_lag;
+	MonUnlock();
+	return lag;
+}
+
 int KbsMonIsOn()
 {
 	return g_enable ? 1 : 0;
@@ -110,18 +178,22 @@ void KbsMonSetDeviceLag(int ms)
 {
 	if (ms < 0) ms = 0;
 	if (ms > 10000) ms = 10000;
+	MonLock();
 	g_deviceLagMs = ms;
+	MonUnlock();
 }
 
 void KbsMonSetLoop(__int64 startSample, __int64 endSample)
 {
+	MonLock();
 	if (startSample < 0 || endSample <= startSample + 1) {
 		g_loopStart = 0;
 		g_loopEnd = 0;
-		return;
+	} else {
+		g_loopStart = startSample;
+		g_loopEnd = endSample;
 	}
-	g_loopStart = startSample;
-	g_loopEnd = endSample;
+	MonUnlock();
 }
 
 void KbsMonConfigure(int enable)
@@ -129,16 +201,21 @@ void KbsMonConfigure(int enable)
 	const int on = enable ? 1 : 0;
 	if (!on && g_enable)
 		KbVstMonCmd(0);
+	if (!on)
+		StopBeat();
+	MonLock();
 	g_enable = on;
 	if (!on) {
 		g_owner = NULL;
 		Publish(0, 0);
 	}
+	MonUnlock();
 }
 
 void KbsMonBegin(void* owner, int fm, const wchar_t* path, const char*)
 {
 	if (!g_enable) return;
+	MonLock();
 	g_owner = owner;
 	g_fm = fm ? 1 : 0;
 	if (path && path[0])
@@ -159,46 +236,68 @@ void KbsMonBegin(void* owner, int fm, const wchar_t* path, const char*)
 	g_clock = 0;
 	g_holdPlay = 0;
 	Publish(1, 0);
+	MonUnlock();
+	StartBeat();
 	KbVstMonCmd(1);
 }
 
 void KbsMonForgetPos()
 {
+	MonLock();
 	g_lastDecode = 0;
 	g_lag = 0;
 	g_holdPlay = 0;
 	g_clock = 0;
 	g_path[0] = 0;
+	MonUnlock();
 }
 
 void KbsMonEnd(void* owner)
 {
-	if (g_owner && owner && g_owner != owner) return;
+	MonLock();
+	if (g_owner && owner && g_owner != owner) {
+		MonUnlock();
+		return;
+	}
 	g_owner = NULL;
+	g_clock = 0;
 	Publish(0, 0);
+	MonUnlock();
+	StopBeat();
 	if (g_enable)
 		KbVstMonCmd(0);
 }
 
 void KbsMonHold(int on)
 {
+	MonLock();
 	g_holdPlay = on ? 1 : 0;
+	MonUnlock();
 }
 
 void KbsMonPlay(__int64 sample, int rate)
 {
-	if (!g_enable || !g_owner || g_holdPlay) return;
+	MonLock();
+	if (!g_enable || !g_owner || g_holdPlay) {
+		MonUnlock();
+		return;
+	}
 	if (rate >= 8000) g_rate = rate;
 	/* 原点は音を渡し始めた瞬間。Begin の時刻だと、開く前の待ちがモニタに入る。 */
 	if (!g_clock)
 		ClockReset(0);
 	ClockNote(sample, g_rate);
 	Publish(1, sample);
+	MonUnlock();
 }
 
 void KbsMonSeek(__int64 sample, int rate)
 {
-	if (!g_enable || !g_owner) return;
+	MonLock();
+	if (!g_enable || !g_owner) {
+		MonUnlock();
+		return;
+	}
 	if (rate >= 8000) g_rate = rate;
 	if (sample < 0) sample = 0;
 	g_holdPlay = 0;
@@ -208,16 +307,24 @@ void KbsMonSeek(__int64 sample, int rate)
 	if (!g_clock || !startup)
 		ClockReset(sample);
 	Publish(1, sample);
+	MonUnlock();
 }
 
 void KbsMonPublishHeard(__int64 heard, int rate)
 {
-	if (!g_enable || !g_owner) return;
+	MonLock();
+	if (!g_enable || !g_owner) {
+		MonUnlock();
+		return;
+	}
 	if (rate >= 8000) g_rate = rate;
 	if (heard < 0) heard = 0;
 	/* ホストへ渡した位置。lag はリング先行分。Hold 中でも出す（KbsMonPlay は Hold で捨てる）。 */
+	if (!g_clock)
+		ClockReset(heard);
 	ClockNote(heard, g_rate);
 	Publish(1, heard);
+	MonUnlock();
 }
 
 void KbsMonMidi(int, unsigned int) {}

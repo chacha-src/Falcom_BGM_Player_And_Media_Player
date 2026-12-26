@@ -194,9 +194,9 @@ void KbSasamiDecoder::ReadOptions()
 			mon = (int)m_pConfig->GetInt(SEC_KBSASAMI, KEY_FMMIDIMONITOR, 1) ? 1 : 0;
 	}
 	KbsMonConfigure(mon);
-	int lag = 1700;
+	int lag = 1800;
 	if (m_pConfig)
-		lag = (int)m_pConfig->GetInt(SEC_KBSASAMI, KEY_LAG, 1700);
+		lag = (int)m_pConfig->GetInt(SEC_KBSASAMI, KEY_LAG, 1800);
 	if (lag < 0) lag = 0;
 	if (lag > 10000) lag = 10000;
 	KbsMonSetDeviceLag(lag);

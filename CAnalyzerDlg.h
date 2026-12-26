@@ -29,8 +29,9 @@ public:
 #endif
 
 	static constexpr int CH_MAX = 8;
-	static constexpr int RING_SAMPLES = 8192;
-	static constexpr int FFT_SIZE = 2048;
+	static constexpr int RING_SAMPLES = 32768;
+	static constexpr int FFT_SIZE_MIN = 2048;
+	static constexpr int FFT_SIZE_MAX = 16384;
 	static constexpr int SPEC_BINS = 120;
 	static constexpr int EQ_OVERLAY_BANDS = 15;
 	static constexpr int MARKER_MAX = 4;
@@ -233,6 +234,7 @@ private:
 	void SyncEqUiFromSavedata();
 	bool HitEqBand(CPoint ptClient, int& outBand, CRect& outPlot);
 	void ApplyEqBandFromY(int band, const CRect& plot, int yClient);
+	void EnsureFftSizeLocked(int sampleRate);
 
 	CRITICAL_SECTION m_cs;
 	bool m_feedEnabled = false;
@@ -280,8 +282,9 @@ private:
 	float m_specSnapDb[CH_MAX][SPEC_BINS];
 	float m_specCorr[SPEC_BINS];
 	float m_specPhase[SPEC_BINS];
-	float m_fftLre[FFT_SIZE / 2 + 1];
-	float m_fftLim[FFT_SIZE / 2 + 1];
+	float m_fftLre[FFT_SIZE_MAX / 2 + 1];
+	float m_fftLim[FFT_SIZE_MAX / 2 + 1];
+	int m_fftSize = FFT_SIZE_MIN;
 	float m_wfHist[CH_MAX][WF_ROWS][SPEC_BINS];
 	int m_wfWrite = 0;
 	int m_wfFilled = 0;

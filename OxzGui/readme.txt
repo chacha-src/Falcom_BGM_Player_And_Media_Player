@@ -46,7 +46,7 @@ OxzGui.exe を起動します。
 インストールしたあとは、次の操作が使えます。
 
 ファイルを右クリック：
-　開く（oxz、7z、zip、rar、gz、bz2、xz、zst、tar、tgz、tar.gz、tbz2、tar.bz2、txz、tar.xz、tzst、tar.zst、cab、iso、wim、lzh、lha、arj を一つ選んだとき）
+　開く（oxz、7z、zip、rar、gz、bz2、xz、zst、lz4、Z、lzma、lz、br、tar、tgz、tar.gz、tbz2、tar.bz2、txz、tar.xz、tzst、tar.zst、tar.lz4、tar.Z、taz、tar.lzma、tar.lz、tar.br、cab、iso、wim、lzh、lha、arj を一つ選んだとき）
 　展開...
 　ここに展開
 　「名前\」に展開（複数のときは、それぞれフォルダを作って展開）
@@ -54,8 +54,8 @@ OxzGui.exe を起動します。
 　圧縮...
 　「名前.oxz」に圧縮（選んだものを一つにまとめる）
 　それぞれ oxz に圧縮（2つ以上選んだとき。一つずつ別の oxz にする）
-zip や 7z などのダブルクリック先は変えません。開く、展開、テストは oxz のメニューの中です。
-開くと oxz と同じ画面で中を見て、ドロップで追加できます。保存で作れるのは oxz、zip、tar（tar.gz、tar.bz2、tar.xz、tar.zst、lz4 を含む）です。7z の新規作成はこの exe には入っていません。開いた zip、7z、rar などの元ファイルは書き換えません。
+zip や 7z など、すでに関連付いている拡張子のダブルクリック先は変えません。プログラムから開く一覧には oxz を足します。7-Zip や WinRAR などが無く、まだ関連付いていない拡張子は、アイコンを oxz にします。そのファイルをダブルクリックすると、開くプログラムを選べます。開く、展開、テストは oxz のメニューの中です。
+開くと oxz と同じ画面で中を見て、ドロップで追加できます。保存で作れるのは oxz、zip、7z、tar です。tar は tar.gz、tar.bz2、tar.xz、tar.zst、tar.lz4、tar.Z、tar.lzma、tar.lz、tar.br にできます。lzh、rar、cab、iso、wim、arj は開けますが作りません。開いた書庫は oxz、zip、tar、7z へ変換できます。lzh や rar からも、これらの形式へ変換できます。開いた zip、7z、rar、lzh などの元ファイルは書き換えません。
 分割と自己解凍は oxz だけです。名前が zip や tar のときは、圧縮の画面でその二つは選べません。
 分割した oxz は、指定した大きさごとにファイルを作ります。続きは .o01 で、100 を超えるときは .o001 からです。
 自己解凍にすると先頭は exe です。exe 自身の大きさの分だけ、先頭に入る中身を減らすので、どの巻も指定した大きさを超えません。
@@ -238,13 +238,17 @@ After that, a right-click can open one archive, extract (choose a folder,
 extract here, or extract each archive into its own folder), test the archive, or
 compress (open the editor, compress the selection into one oxz, or, when two or
 more items are selected, compress each item into its own oxz).
-Open, extract, and test also appear for 7z, zip, rar, gz, bz2, xz, zst,
-tar, tgz, tar.gz, tbz2, tar.bz2, txz, tar.xz, tzst, tar.zst, cab, iso, wim,
-lzh, lha, and arj. Double-click on those types stays with the program
-that already opens them. Open shows the archive in this window, and a drop
-adds files. Save writes oxz, zip, or tar, including tar.gz, tar.bz2, tar.xz,
-tar.zst, and lz4. Creating a new 7z is not in this
-exe. An opened zip, 7z, or rar is left unchanged.
+Open, extract, and test also appear for 7z, zip, rar, gz, bz2, xz, zst, lz4,
+Z, lzma, lz, br, tar, tgz, tar.gz, tbz2, tar.bz2, txz, tar.xz, tzst, tar.zst,
+tar.lz4, tar.Z, taz, tar.lzma, tar.lz, tar.br, cab, iso, wim, lzh, lha, and arj.
+Double-click stays with the program already associated with that type. Oxz is added to Open with. If 7-Zip, WinRAR, or a similar archiver is not installed and the extension has no association, the icon becomes the oxz icon and a double-click asks which program to use.
+Open shows the archive in this window, and a drop adds files. Save writes
+oxz, zip, 7z, and tar, including tar.gz, tar.bz2, tar.xz, tar.zst, tar.lz4,
+tar.Z, tar.lzma, tar.lz, and tar.br. LZH, RAR, cab, iso, wim, and arj can be
+opened and are not created. An opened archive can be converted to oxz, zip,
+tar, or 7z. Formats this tool does not write, such as lzh and rar, can still
+be converted into those writable formats. An opened zip, 7z, rar, or lzh is
+left unchanged.
 Split and self-extraction apply only to oxz. Those two controls are off
 when the name is a zip or a tar. A split oxz writes one file per chosen
 size, then .o01, or .o001 once the count passes 100. A self-extractor

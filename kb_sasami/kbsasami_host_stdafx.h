@@ -31,6 +31,8 @@ struct playlistdata0 {
 #define max(a,b) (((a) > (b)) ? (a) : (b))
 #endif
 
+inline const wchar_t* UserDatNameW() { return L"kbsasami_host.dat"; }
+
 CWnd* CCC_GetActiveMainWindow();
 void CCC_MainLockSetup(CWnd* pDlg, int* pSavedLockFlag, BOOL bOverlayPaint = FALSE);
 void CCC_MainLockUnregister(HWND hWnd);
